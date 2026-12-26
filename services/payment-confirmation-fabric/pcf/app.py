@@ -191,7 +191,43 @@ def _start_watch():
         raise RuntimeError(
             "PCF requires reachable operational SQL storage with the expected schema before startup"
         ) from None
-    watch.start()
+    try:
+        ledger_api.OUTBOX.assert_durable_ready()
+        ledger_api.OUTBOX.start()
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_OUTBOX_STORAGE_UNAVAILABLE", str(uuid4())
+        )
+        raise RuntimeError(
+            "PCF requires a verified durable outbox before startup"
+        ) from None
+    try:
+        ledger_api.INBOX.assert_durable_ready()
+        ledger_api.INBOX.start()
+    except Exception:
+        ledger_api.INBOX.stop()
+        ledger_api.OUTBOX.stop()
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_INBOX_STORAGE_UNAVAILABLE", str(uuid4())
+        )
+        raise RuntimeError(
+            "PCF requires a verified durable inbox before startup"
+        ) from None
+    try:
+        watch.start()
+    except Exception:
+        ledger_api.INBOX.stop()
+        ledger_api.OUTBOX.stop()
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_WATCH_START_FAILED", str(uuid4())
+        )
+        raise RuntimeError("PCF watch failed to start") from None
+
+
+@app.on_event("shutdown")
+def _stop_outbox():
+    ledger_api.INBOX.stop()
+    ledger_api.OUTBOX.stop()
 
 
 def _report(payment_id: str):

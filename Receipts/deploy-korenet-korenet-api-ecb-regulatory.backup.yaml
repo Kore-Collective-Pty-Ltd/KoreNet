@@ -70,22 +70,22 @@ spec:
         - name: ConnectionStrings__PostgresConnection
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
-        - name: POSTGRES_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
         - name: ConnectionStrings__KoreNetDb
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
         - name: REDIS_CONNECTION_STRING
           valueFrom:

@@ -176,12 +176,13 @@ export async function dispatchArgoReconciliationRunbook(correlationId: string, c
       const original = record.controllers[index]!;
       if (document.metadata.uid !== original.uid || argoHash(spec) !== original.specSha256 || ![0, original.replicas].includes(Number(replicas))) throw new Error('Concurrent controller change');
       const desired = plan.action === 'SUSPEND' ? 0 : original.replicas;
-      await dependencies.run(['-n', 'argocd', 'patch', target.kind, target.name, '--type=json', '--patch-file=/dev/stdin', '-o', 'name', ...(dryRun ? ['--dry-run=server'] : [])], JSON.stringify([
+      const operations = JSON.stringify([
         { op: 'test', path: '/metadata/uid', value: original.uid },
         { op: 'test', path: '/metadata/resourceVersion', value: document.metadata.resourceVersion },
         { op: 'test', path: '/spec', value: document.spec },
         { op: 'replace', path: '/spec/replicas', value: desired },
-      ]));
+      ]);
+      await dependencies.run(['-n', 'argocd', 'patch', target.kind, target.name, '--type=json', `--patch=${operations}`, '-o', 'name', ...(dryRun ? ['--dry-run=server'] : [])]);
     };
     stage = 'server-dry-run';
     for (let index = 0; index < targets.length; index++) await patch(index, true);

@@ -1,0 +1,37 @@
+ABSA BANK UGANDA LIMITED
+Corporate and Investment Banking Division
+2 Hannington Road, Kampala, Uganda SWIFT: BARCUGKX | Tel: +256 31 221 8000
+VAULT SUMMARY REPORT
+Issued via Absa Bank Uganda Limited Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+ABSA-UGANDA-NCD-VAULT NCD_TREASURY kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 2 EUR 90,250,000.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+KC-ABSA-UG-TREASURY-UKSorDe-0C0o1llective - ABSA Uganda Treasury Account (USD)
+
+6009525287
+
+Joel Cox Advocate
+
+Balance USD 90,250,000.00 USD 0.00
+
+ABSA BANK UGANDA LIMITED - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Absa Bank Uganda Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+ABSA_UGANDA-VAULT-STAMP-20261030-1CCAE673 CBAEB33E9F3B0093 Absa Bank Uganda Limited (Reg. BOU-LIC-ABSA_BANK_UGANDA) N/A Bank of Uganda 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Absa Bank Uganda Limited | Reg. No. BOU-LIC-ABSA_BANK_UGANDA | FSP N/A | Regulated by Bank of Uganda 2 Hannington Road, Kampala, Uganda
+Document Hash: afd4176ac240b74ec31d85b9b9b0123d9c6b885ffb795eff2d0884e3910db644

@@ -1625,14 +1625,13 @@ namespace KoreNet.API.Handlers
                 return status;
             }
 
-            await _auditTrail.LogAsync("TransferStatusNotFoundInCache", new { transferId, note = "Assuming completed for restart scenario" });
+            await _auditTrail.LogAsync("TransferStatusNotFoundInCache", new { transferId, note = "Status unknown after restart - reporting unverified, not completed" });
 
             return new TransferStatus
             {
                 TransferId = transferId,
-                Status = "Completed",
-                CompletedAt = DateTime.UtcNow,
-                CreatedAt = DateTime.UtcNow
+                Status = "Unknown",
+                Error = "Transfer status not found - status store does not survive restart; outcome unverified and requires reconciliation"
             };
         }
 

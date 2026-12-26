@@ -21,9 +21,10 @@
       "LEAVE_UNFILTERED_NO_CONSUMER": 1
     },
     "withAnomalies": 0,
-    "members": 75,
+    "members": 80,
     "membersByCanonicalStatus": {
-      "SUBSCRIPTION_LIVE": 75
+      "NO_SUBSCRIPTION_AND_NO_CONSUMER": 6,
+      "SUBSCRIPTION_LIVE": 74
     }
   },
   "subscriptions": [
@@ -5608,24 +5609,13 @@
     },
     {
       "bankNodeId": "deutsche-bank",
-      "bic": "DEUTDEDB",
+      "bic": "DEUTDEFF",
       "membership": "ADMITTED",
       "canonicalSubscription": "deutsche-bank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
       "aliasSubscriptions": [],
       "bankKeys": [
         "DEUTSCHE_BANK"
-      ]
-    },
-    {
-      "bankNodeId": "deutsche-bank-deutdeff",
-      "bic": "DEUTDEFF",
-      "membership": "ADMITTED",
-      "canonicalSubscription": "deutsche-bank-deutdeff-ledger-sync",
-      "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
-      "bankKeys": [
-        "DEUTSCHE_BANK_DEUTDEFF"
       ]
     },
     {
@@ -5938,6 +5928,15 @@
       ]
     },
     {
+      "bankNodeId": "peoples-bank-china",
+      "bic": "PBOCCNBJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "peoples-bank-china-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
       "bankNodeId": "pnc",
       "bic": "PNCCUS33",
       "membership": "ADMITTED",
@@ -6192,6 +6191,51 @@
       "bankKeys": [
         "ZURICH_CANTONAL_BANK"
       ]
+    },
+    {
+      "bankNodeId": "afra",
+      "bic": "AFRAZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "afra-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "acb",
+      "bic": "ACBAZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "acb-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "asw",
+      "bic": "ASWMZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "asw-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "korenet",
+      "bic": "KOREZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "korenet-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "andile",
+      "bic": "ANDILEJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "andile-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
     }
   ]
 }

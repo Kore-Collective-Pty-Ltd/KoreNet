@@ -16,6 +16,13 @@ namespace KoreNet.API.Models
         public bool GenerateReports { get; set; } = true;
         public bool IncludeProofOfReserves { get; set; } = true;
         public bool IncludeCertificates { get; set; } = true;
+
+        public string? Uetr { get; set; }
+        public string? BeneficiaryAccount { get; set; }
+        public string? BeneficiaryName { get; set; }
+        public string? DebtorAgentBic { get; set; }
+        public string? CreditorAgentBic { get; set; }
+        public string? CoreBankingConnectorId { get; set; }
     }
 
     public class ComprehensiveSettlementResult

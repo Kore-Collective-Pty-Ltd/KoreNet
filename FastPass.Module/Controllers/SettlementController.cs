@@ -41,6 +41,14 @@ public sealed class SettlementController : ControllerBase
 
             return CreatedAtAction(nameof(Get), new { instructionId = instruction.InstructionId }, instruction);
         }
+        catch (TreatyAuthorizationException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { Error = "NO_ACTIVE_TREATY", ex.Message });
+        }
+        catch (TreatyAuthorityUnavailableException ex)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { Error = "TREATY_AUTHORITY_UNAVAILABLE", ex.Message });
+        }
         catch (ArgumentException ex)
         {
             return BadRequest(ex.Message);

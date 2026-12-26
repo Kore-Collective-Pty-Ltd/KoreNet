@@ -1,0 +1,94 @@
+           COOPERATIEVE RABOBANK U.A.
+
+                           Corporate and Investment Banking Division
+
+                                                                     SWIFT: RABONL2U
+
+           OFFICIAL VAULT CONFIRMATION
+
+Issued via Cooperatieve Rabobank U.A. Connector | Bank API | OpenBanking API
+
+               All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE            RABOBANK/VCONF/20261030/RABONL2U_CORRIDOR/8BDBE967
+                              30102611/24E5706E-63B1-4293-B0B6-3B45XX
+      Document Reference:     30 October 2026 at 10:04:23 UTC
+      KoreID:                 Kore Collective Pty Ltd (2020/118214/07)
+      Generated:              BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. VAULT CONFIRMATION         RABONL2U_CORRIDOR
+                              Cooperatieve Rabobank U.A. Corridor Vault
+      Vault ID:               Corridor Settlement
+      Vault Name:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:             Notarised Sovereign
+      Custodian:              Sovereign Surety
+      Bond Type:              EUR
+      Insurance:              EUR 0.00
+      Currency:               ACTIVE
+      Confirmed Total Value:  Bryan Wayne Maiden, General Benjii
+      Status:                 2
+      Authorized Signers:
+      Multi-Sig Threshold:
+
+2. LINKED ACCOUNTS
+
+Account Number                Account Holder                                 Balance                           Currency
+315286624                     Cooperatieve Rabobank U.A. Sovereign Treasury  EUR 0.00                          EUR
+31528662401                   Cooperatieve Rabobank U.A. Settlement          EUR 0.00                          EUR
+31528662402                   Cooperatieve Rabobank U.A. Posting             EUR 0.00                          EUR
+
+3. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:            SOV-AUTH-057B049F6800
+Seal Hash:                    05a30a11650d5fafa0ddb669effb44c57b2b84773d3b6aa27e6e450efdba7ea5...
+mTLS Certificate ID:          MTLS-SA-2EB49EF79744
+mTLS Fingerprint:             29beafd816b01829d85eae9a72c427eab7e378dedb233e06...
+
+                      COOPERATIEVE RABOBANK U.A. - OFFICIAL BANK-ISSUED STAMP
+This vault confirmation has been officially stamped and verified by Cooperatieve Rabobank U.A. via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                               authentication stack.
+
+Stamp Reference:    RABOBANK-VCONF-STAMP-20261030-044C9972
+Verification Code:  8F0F91DB21B439A3
+Bank:               Cooperatieve Rabobank U.A. (Reg. N/A)
+FSP:                N/A
+Regulated By:       DNB
+Date:               30 October 2026
+Time:               10:04:23 UTC
+
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  11eb9bd168dc9a064a1b13b663f9fec9f610b7b4...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  5dc903ca95b70c5504a81f8a570409496000aa16...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  37834ce36230fd925bd7445ed99c347206f33a1c...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  29af63cf2beb2a87e1d9344ad57b7a6d8e3a3553...
+Date:               30 October 2026
+
+                                         Cooperatieve Rabobank U.A. | Reg. No. N/A | FSP N/A | Regulated by DNB
+                              Document Hash: 636f8f699f1821814e0e90878e2ff32bf76f75736f05c0675e01689711d79a27

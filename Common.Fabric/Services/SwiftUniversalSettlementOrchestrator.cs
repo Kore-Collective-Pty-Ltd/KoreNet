@@ -28,7 +28,7 @@ namespace Common.Fabric.Services;
 /// <summary>
 /// SWIFT Universal Settlement Orchestrator Interface
 /// Version 7.7.7 - Genesis Celestial Quantum State
-/// 
+///
 /// Provides comprehensive SWIFT universal settlement orchestration with:
 /// - 18 Global Settlement Rails (SWIFT gpi, TARGET2, FEDWIRE, CHAPS, CHIPS, SARB RTGS, etc.)
 /// - 15 Cross-Border Payment Corridors (USD, EUR, GBP, ZAR, CNY, JPY, etc.)
@@ -36,7 +36,7 @@ namespace Common.Fabric.Services;
 /// - 10 Blockchain Bridge Protocols (Ethereum, Bitcoin, Tron, Polygon, etc.)
 /// - 8 Security Layers (Zero Trust, HSM, MPC, Quantum-Safe, etc.)
 /// - 6 AI/ML Models (Fraud Detection, Risk Assessment, Compliance, etc.)
-/// 
+///
 /// All operations use parallel 15 concurrency for maximum throughput.
 /// Integrates with OmegaCelestial, Transcendent, MilitarySovereign, and ApexSovereign orchestrators.
 /// </summary>
@@ -983,19 +983,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ValidateComplianceAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Validating compliance", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var complianceEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency, beneficiaryBic = request.BeneficiaryBIC };
         var response = await client.PostAsJsonAsync($"{complianceEndpoint}/api/v1/compliance/validate", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("ComplianceValidated", new { koreId, status = "PASSED" });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogWarning("[{KoreId}] Compliance validation failed: {Error}", koreId, error);
         await _auditTrail.LogAsync("ComplianceValidationFailed", new { koreId, error });
@@ -1005,19 +1005,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ValidateSecurityAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Validating security", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var securityEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency, senderBic = request.SenderBIC };
         var response = await client.PostAsJsonAsync($"{securityEndpoint}/api/v1/security/validate", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("SecurityValidated", new { koreId, status = "PASSED" });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogWarning("[{KoreId}] Security validation failed: {Error}", koreId, error);
         await _auditTrail.LogAsync("SecurityValidationFailed", new { koreId, error });
@@ -1027,20 +1027,20 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> SelectOptimalRailAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Selecting optimal rail", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var railEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency, urgency = "HIGH" };
         var response = await client.PostAsJsonAsync($"{railEndpoint}/api/v1/rails/select-optimal", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             var result = await response.Content.ReadAsStringAsync(ct);
             await _auditTrail.LogAsync("OptimalRailSelected", new { koreId, rail = result });
             return true;
         }
-        
+
         _logger.LogWarning("[{KoreId}] Rail selection failed, using default SWIFT-GPI", koreId);
         await _auditTrail.LogAsync("RailSelectionDefaulted", new { koreId, rail = "SWIFT-GPI" });
         return true;
@@ -1049,20 +1049,20 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ValidateCorridorAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Validating corridor", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var corridorEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var corridorId = $"{request.Currency}-{request.BeneficiaryCurrency ?? request.Currency}";
         var payload = new { koreId, corridorId, amount = request.Amount };
         var response = await client.PostAsJsonAsync($"{corridorEndpoint}/api/v1/corridors/validate", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("CorridorValidated", new { koreId, corridorId });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogWarning("[{KoreId}] Corridor validation failed: {Error}", koreId, error);
         return false;
@@ -1071,19 +1071,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> CheckLiquidityAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Checking liquidity", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var liquidityEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-treasury", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency };
         var response = await client.PostAsJsonAsync($"{liquidityEndpoint}/api/v1/liquidity/check", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("LiquidityConfirmed", new { koreId, amount = request.Amount, currency = request.Currency });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogError("[{KoreId}] Liquidity check failed: {Error}", koreId, error);
         await _auditTrail.LogAsync("LiquidityCheckFailed", new { koreId, error });
@@ -1093,20 +1093,20 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> EnrichFXRatesAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Enriching FX rates", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var fxEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-treasury", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, sourceCurrency = request.Currency, targetCurrency = request.BeneficiaryCurrency ?? request.Currency, amount = request.Amount };
         var response = await client.PostAsJsonAsync($"{fxEndpoint}/api/v1/fx/rates/enrich", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             var result = await response.Content.ReadAsStringAsync(ct);
             await _auditTrail.LogAsync("FXRatesEnriched", new { koreId, rates = result });
             return true;
         }
-        
+
         _logger.LogWarning("[{KoreId}] FX rate enrichment failed, proceeding with base currency", koreId);
         return true;
     }
@@ -1114,19 +1114,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ValidateBeneficiaryAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Validating beneficiary", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var beneficiaryEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, beneficiaryBic = request.BeneficiaryBIC, beneficiaryAccount = request.BeneficiaryAccount, beneficiaryName = request.BeneficiaryName };
         var response = await client.PostAsJsonAsync($"{beneficiaryEndpoint}/api/v1/beneficiary/validate", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("BeneficiaryValidated", new { koreId, beneficiaryBic = request.BeneficiaryBIC });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogWarning("[{KoreId}] Beneficiary validation failed: {Error}", koreId, error);
         return false;
@@ -1135,19 +1135,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ScreenSanctionsAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Screening sanctions", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var sanctionsEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, beneficiaryName = request.BeneficiaryName, beneficiaryBic = request.BeneficiaryBIC, senderBic = request.SenderBIC, amount = request.Amount, currency = request.Currency };
         var response = await client.PostAsJsonAsync($"{sanctionsEndpoint}/api/v1/sanctions/screen", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("SanctionsScreeningPassed", new { koreId, lists = "OFAC,EU,UN" });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogError("[{KoreId}] Sanctions screening BLOCKED: {Error}", koreId, error);
         await _auditTrail.LogAsync("SanctionsScreeningBlocked", new { koreId, error });
@@ -1157,19 +1157,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ValidateAMLAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Validating AML", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var amlEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency, beneficiaryName = request.BeneficiaryName, senderName = request.SenderName };
         var response = await client.PostAsJsonAsync($"{amlEndpoint}/api/v1/aml/validate", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("AMLValidationPassed", new { koreId });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogError("[{KoreId}] AML validation BLOCKED: {Error}", koreId, error);
         await _auditTrail.LogAsync("AMLValidationBlocked", new { koreId, error });
@@ -1179,19 +1179,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> VerifyKYCAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Verifying KYC", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var kycEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, beneficiaryName = request.BeneficiaryName, senderName = request.SenderName };
         var response = await client.PostAsJsonAsync($"{kycEndpoint}/api/v1/kyc/verify", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("KYCVerificationPassed", new { koreId });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogWarning("[{KoreId}] KYC verification failed: {Error}", koreId, error);
         return false;
@@ -1316,20 +1316,20 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> GenerateMT103Async(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Generating MT103", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var swiftEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koreswiftnet", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency, senderBic = request.SenderBIC, beneficiaryBic = request.BeneficiaryBIC, beneficiaryAccount = request.BeneficiaryAccount, beneficiaryName = request.BeneficiaryName, reference = request.Reference };
         var response = await client.PostAsJsonAsync($"{swiftEndpoint}/api/v1/swift/mt103/generate", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             var result = await response.Content.ReadAsStringAsync(ct);
             await _auditTrail.LogAsync("MT103Generated", new { koreId, messageId = result });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogError("[{KoreId}] MT103 generation failed: {Error}", koreId, error);
         return false;
@@ -1338,20 +1338,20 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> GeneratePACS008Async(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Generating PACS.008", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var iso20022Endpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koreswiftnet", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency, senderBic = request.SenderBIC, beneficiaryBic = request.BeneficiaryBIC, beneficiaryAccount = request.BeneficiaryAccount, beneficiaryName = request.BeneficiaryName };
         var response = await client.PostAsJsonAsync($"{iso20022Endpoint}/api/v1/iso20022/pacs008/generate", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             var result = await response.Content.ReadAsStringAsync(ct);
             await _auditTrail.LogAsync("PACS008Generated", new { koreId, messageId = result });
             return true;
         }
-        
+
         var error = await response.Content.ReadAsStringAsync(ct);
         _logger.LogError("[{KoreId}] PACS.008 generation failed: {Error}", koreId, error);
         return false;
@@ -1360,7 +1360,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> InitializeAuditTrailAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Initializing audit trail", koreId);
-        
+
         await _auditTrail.LogAsync("AuditTrailInitialized", new { koreId, amount = request.Amount, currency = request.Currency, senderBic = request.SenderBIC, beneficiaryBic = request.BeneficiaryBIC, timestamp = DateTime.UtcNow });
         return true;
     }
@@ -1368,13 +1368,13 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ActivateMonitoringAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Activating monitoring", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var monitoringEndpoint = "https://api.korenet.cloud";
-        
+
         var payload = new { koreId, amount = request.Amount, currency = request.Currency, monitoringLevel = "REAL_TIME" };
         var response = await client.PostAsJsonAsync($"{monitoringEndpoint}/api/v1/monitoring/activate", payload, ct);
-        
+
         await _auditTrail.LogAsync("MonitoringActivated", new { koreId, level = "REAL_TIME" });
         return true;
     }
@@ -1382,22 +1382,22 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> BroadcastToULLAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Broadcasting to ULL", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var ullEndpoint = "https://api.korenet.cloud";
-        
+
         // Broadcast execution state, not finality: settlementResult.Success means
         // the rail transaction executed and broadcast targets were notified — it is
         // not bank/network settlement evidence. Finality is asserted elsewhere.
         var payload = new { koreId, settlementId, timestamp = DateTime.UtcNow, status = "SETTLEMENT_EXECUTED" };
         var response = await client.PostAsJsonAsync($"{ullEndpoint}/api/v1/ull/broadcast", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("ULLBroadcastCompleted", new { koreId, settlementId });
             return true;
         }
-        
+
         _logger.LogWarning("[{KoreId}] ULL broadcast failed, will retry", koreId);
         return true;
     }
@@ -1437,16 +1437,16 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> UpdateVisibilityAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Updating visibility", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var visibilityEndpoint = "https://api.korenet.cloud";
-        
+
         // W23-NONPY truthNote: escrow release / rail settlement is not
         // beneficiary-credit evidence, so the visibility payload must not
         // assert SPENDABLE. UNCONFIRMED is the fail-safe APO state here.
         var payload = new { koreId, settlementId, visibilityState = "AVAILABLE", apoState = "UNCONFIRMED" };
         var response = await client.PostAsJsonAsync($"{visibilityEndpoint}/api/v1/visibility/update", payload, ct);
-        
+
         await _auditTrail.LogAsync("VisibilityUpdated", new { koreId, settlementId, state = "AVAILABLE" });
         return true;
     }
@@ -1454,19 +1454,19 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> SyncLedgerAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Syncing ledger", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var ledgerEndpoint = "https://api.korenet.cloud";
-        
+
         var payload = new { koreId, settlementId, ledgerType = "CORE", syncStatus = "SYNCED" };
         var response = await client.PostAsJsonAsync($"{ledgerEndpoint}/api/v1/ledger/sync", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             await _auditTrail.LogAsync("LedgerSynced", new { koreId, settlementId, ledgerType = "CORE" });
             return true;
         }
-        
+
         _logger.LogWarning("[{KoreId}] Ledger sync failed, will retry", koreId);
         return true;
     }
@@ -1474,13 +1474,13 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> DispatchNotificationsAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Dispatching notifications", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var notificationEndpoint = "https://api.korenet.cloud";
-        
+
         var payload = new { koreId, settlementId, notificationType = "SETTLEMENT_COMPLETE", channels = new[] { "EMAIL", "SMS", "PUSH" } };
         var response = await client.PostAsJsonAsync($"{notificationEndpoint}/api/v1/notifications/dispatch", payload, ct);
-        
+
         await _auditTrail.LogAsync("NotificationsDispatched", new { koreId, settlementId });
         return true;
     }
@@ -1488,7 +1488,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> FinalizeAuditAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Finalizing audit", koreId);
-        
+
         await _auditTrail.LogAsync("AuditFinalized", new { koreId, settlementId, finalizedAt = DateTime.UtcNow, status = "COMPLETE" });
         return true;
     }
@@ -1496,13 +1496,13 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> GenerateComplianceReportAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Generating compliance report", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var complianceEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-koresettlement", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, settlementId, reportType = "FULL_COMPLIANCE" };
         var response = await client.PostAsJsonAsync($"{complianceEndpoint}/api/v1/compliance/report/generate", payload, ct);
-        
+
         await _auditTrail.LogAsync("ComplianceReportGenerated", new { koreId, settlementId });
         return true;
     }
@@ -1510,20 +1510,20 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> AnchorToBlockchainAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Anchoring to blockchain", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
         var blockchainEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-payblockx", "https://api.korenet.cloud");
-        
+
         var payload = new { koreId, settlementId, anchorType = "TAMPER_LOCK", chain = "KORECHAIN" };
         var response = await client.PostAsJsonAsync($"{blockchainEndpoint}/api/v1/blockchain/anchor", payload, ct);
-        
+
         if (response.IsSuccessStatusCode)
         {
             var result = await response.Content.ReadAsStringAsync(ct);
             await _auditTrail.LogAsync("BlockchainAnchored", new { koreId, settlementId, txHash = result });
             return true;
         }
-        
+
         _logger.LogWarning("[{KoreId}] Blockchain anchoring failed, will retry", koreId);
         return true;
     }
@@ -1705,7 +1705,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1849,7 +1849,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
         var sw = System.Diagnostics.Stopwatch.StartNew();
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     -");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     �");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
             orchId, entityId, actor, sovereignOverride, godMode);
@@ -1943,8 +1943,8 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         catch { /* EventHub publish best-effort */ }
 
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE ORCHESTRATION COMPLETE             -");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  Phases: {Completed}/4  Duration: {Duration}      -", completedPhases, sw.Elapsed);
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE ORCHESTRATION COMPLETE             �");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  Phases: {Completed}/4  Duration: {Duration}      �", completedPhases, sw.Elapsed);
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
 
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,

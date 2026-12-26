@@ -207,8 +207,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "16.2.1",
-        "contentHash": "im6zTVgesjcfTRfuMpnx51Rg2svWenp/3q5XBfcIzgj8PNIkkSD2xEl9HWcVi2SaJPP9XcXUdzed9gSDEuf1TA=="
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
       "korenet.common": {
         "type": "Project",
@@ -224,7 +224,7 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Shared.Contracts": "[7.7.7, )",
-          "YamlDotNet": "[16.2.1, )"
+          "YamlDotNet": "[18.1.2, )"
         }
       },
       "korenet.genesisfinalization.application": {
@@ -291,7 +291,7 @@
       "korenet.shared.contracts": {
         "type": "Project",
         "dependencies": {
-          "YamlDotNet": "[16.2.1, )"
+          "YamlDotNet": "[18.1.2, )"
         }
       }
     }

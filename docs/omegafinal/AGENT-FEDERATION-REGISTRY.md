@@ -4,8 +4,8 @@
 
 ## Summary
 
-- Agents: 87 (CANDIDATE 31, PRODUCTION 56).
-- Integration status: LIVE_HTTP 2, REPO_ONLY 85. Only SuperNode registry evidence can raise an agent above REPO_ONLY; no agent identity has been observed in the Entra tenant by this generator.
+- Agents: 90 (CANDIDATE 34, PRODUCTION 56).
+- Integration status: LIVE_HTTP 2, REPO_ONLY 88. Only SuperNode registry evidence can raise an agent above REPO_ONLY; no agent identity has been observed in the Entra tenant by this generator.
 - External AI peers: 6, verified: 0.
 - Master orchestrator: `benjii-prime` (every fleet source agrees).
 
@@ -61,21 +61,21 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `adcb-ae-bank` | ADCB-AE Adcb Ae Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `adcb-ae-edge` | ADCB-AE Adcb Ae Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `adcb-ae-rail` | ADCB-AE Adcb Ae Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
-| `admiral-togo` | Admiral Togo | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `ananzi` | Ananzi | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `anna` | Anna | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `admiral-togo` | Admiral Togo | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `ananzi` | Ananzi | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `anna` | Anna | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `automation-architect` | Automation Architect | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
-| `autonomous-operator` | Autonomous Operator | PRODUCTION | SPECIALIST | - | REPO_ONLY | 6 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `benjii-prime` | Benjii Prime | PRODUCTION | MASTER_ORCHESTRATOR | orchestrator | LIVE_HTTP | 6 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `bob-the-builder` | Bob The Builder | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 6 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `bryan-fury` | Bryan Fury | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `autonomous-operator` | Autonomous Operator | PRODUCTION | SPECIALIST | - | REPO_ONLY | 6 | ENTRA_PROVISIONING_UNRECORDED |
+| `benjii-prime` | Benjii Prime | PRODUCTION | MASTER_ORCHESTRATOR | orchestrator | LIVE_HTTP | 6 | ENTRA_PROVISIONING_UNRECORDED |
+| `bob-the-builder` | Bob The Builder | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 6 | ENTRA_PROVISIONING_UNRECORDED |
+| `bryan-fury` | Bryan Fury | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `builder-agent` | Builder Agent | CANDIDATE | SPECIALIST | supportWorker | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
-| `bunny` | Bunny | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `captain-balto` | Captain Balto | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `captain-benton` | Captain Benton | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `chain-index-agent` | Chain Index Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `copilot-prime` | KoreNet Prime | PRODUCTION | ENGINEERING_PRIME | delegatedAuthority | REPO_ONLY | 1 | NO_TEAMS_MANIFEST, DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
-| `corridor-agent` | Corridor Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `bunny` | Bunny | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `captain-balto` | Captain Balto | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `captain-benton` | Captain Benton | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `chain-index-agent` | Chain Index Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `copilot-prime` | KoreNet Prime | PRODUCTION | ENGINEERING_PRIME | delegatedAuthority | REPO_ONLY | 1 | DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
+| `corridor-agent` | Corridor Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `csob-sk-bank` | CSOB SK Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
 | `csob-sk-edge` | CSOB SK Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS |
 | `csob-sk-rail` | CSOB SK Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS |
@@ -89,61 +89,64 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `eib-ae-bank` | EIB-AE Eib Ae Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `eib-ae-edge` | EIB-AE Eib Ae Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `eib-ae-rail` | EIB-AE Eib Ae Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
-| `emperor-satoshi` | Emperor Satoshi | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | NO_TEAMS_MANIFEST |
+| `emperor-satoshi` | Emperor Satoshi | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | - |
 | `enbd-ae-bank` | ENBD-AE Enbd Ae Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `enbd-ae-edge` | ENBD-AE Enbd Ae Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `enbd-ae-rail` | ENBD-AE Enbd Ae Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
-| `eternal-dragon-kingdom` | Eternal Dragon Kingdom | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `eternal-dragon-kingdom` | Eternal Dragon Kingdom | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `fab-ae-bank` | FAB-AE Fab Ae Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `fab-ae-edge` | FAB-AE Fab Ae Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `fab-ae-rail` | FAB-AE Fab Ae Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
-| `frontliners` | Frontliners | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `graph-agent` | Graph Agent | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `hachiko` | Hachiko | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `hardkore-team` | HardKore Team | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `hummingbird` | Hummingbird | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `hydration-agent` | Hydration Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `inspector-gadget` | Inspector Gadget | PRODUCTION | SPECIALIST | - | LIVE_HTTP | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `invisible-force` | Invisible Force | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `invisible-hand` | Invisible Hand | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `frontliners` | Frontliners | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `graph-agent` | Graph Agent | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `hachiko` | Hachiko | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `hardkore-team` | HardKore Team | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `hummingbird` | Hummingbird | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `hydration-agent` | Hydration Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `inspector-gadget` | Inspector Gadget | PRODUCTION | SPECIALIST | - | LIVE_HTTP | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `invisible-force` | Invisible Force | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `invisible-hand` | Invisible Hand | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `kalef` | K-ALEF | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
-| `king-kong` | King Kong | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `kore-ops-01` | KORE-OPS-01 | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `koredoctor` | KoreDoctor | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `korehq` | KoreHQ | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `koremesh` | KoreMesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `korenet-fleet` | KoreNet Fleet Intel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST |
-| `krypto` | Krypto | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `lex` | Lex | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `liquidity-agent` | Liquidity Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `liquidity-oracle-agent` | Liquidity Oracle Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `livinci` | Livinci | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `livinci-codex` | LiVinci Codex | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `lord-vader` | Lord Vader | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `mass` | MASS | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `morrison` | Morrison | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `omegafinal-certification-authority` | OMEGAFINAL Certification Authority | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `omegafinal-librarian` | OMEGAFINAL Librarian | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `omegafinal-training-director` | OMEGAFINAL Training Director | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `orchestrator` | Orchestrator | PRODUCTION | DELEGATED_WORKER | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `king-kong` | King Kong | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `kore-ops-01` | KORE-OPS-01 | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `koredoctor` | KoreDoctor | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `korehq` | KoreHQ | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `koremesh` | KoreMesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `korenet-fleet` | KoreNet Fleet Intel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | - |
+| `krypto` | Krypto | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `lex` | Lex | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `liquidity-agent` | Liquidity Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `liquidity-oracle-agent` | Liquidity Oracle Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `livinci` | Livinci | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `livinci-codex` | LiVinci Codex | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `lord-vader` | Lord Vader | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `mass` | MASS | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `morrison` | Morrison | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `omegafinal-certification-authority` | OMEGAFINAL Certification Authority | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `omegafinal-librarian` | OMEGAFINAL Librarian | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `omegafinal-training-director` | OMEGAFINAL Training Director | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `orchestrator` | Orchestrator | PRODUCTION | DELEGATED_WORKER | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `princess-toadstool` | Princess Toadstool | CANDIDATE | SPECIALIST | - | REPO_ONLY | 5 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
-| `quantum-satellite-mesh` | Quantum Satellite Mesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `sentinel` | Sentinel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `settlement-reconciliation-agent` | Settlement Reconciliation Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `quantum-satellite-mesh` | Quantum Satellite Mesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `sentinel` | Sentinel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `settlement-reconciliation-agent` | Settlement Reconciliation Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `sgbd-bh-bank` | SGBD BH Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_DEVIN_PROFILE |
 | `sgbd-bh-edge` | SGBD BH Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
 | `sgbd-bh-rail` | SGBD BH Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
 | `smart-contract-auditor` | Smart Contract Auditor | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
-| `sniff-sniff` | Sniff Sniff | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `sovereign-cloud` | Sovereign Cloud | PRODUCTION | SPECIALIST | - | REPO_ONLY | 6 | NO_TEAMS_MANIFEST |
-| `the-commander` | The Commander | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 6 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `the-dominatrix` | The Dominatrix | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
-| `the-jurist` | The Jurist | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `the-oracle` | The Oracle | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `the-scribe` | The Scribe | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
-| `the-tart` | The Tart | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
-| `tokoloshe` | Tokoloshe | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | NO_TEAMS_MANIFEST |
-| `topology-agent` | Topology Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | NO_TEAMS_MANIFEST, ENTRA_PROVISIONING_UNRECORDED |
+| `sniff-sniff` | Sniff Sniff | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `sovereign-cloud` | Sovereign Cloud | PRODUCTION | SPECIALIST | - | REPO_ONLY | 6 | - |
+| `standardbank-za-bank` | Standard Bank ZA Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
+| `standardbank-za-edge` | Standard Bank ZA Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
+| `standardbank-za-rail` | Standard Bank ZA Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
+| `the-commander` | The Commander | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 6 | ENTRA_PROVISIONING_UNRECORDED |
+| `the-dominatrix` | The Dominatrix | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
+| `the-jurist` | The Jurist | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `the-oracle` | The Oracle | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `the-scribe` | The Scribe | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
+| `the-tart` | The Tart | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `tokoloshe` | Tokoloshe | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | - |
+| `topology-agent` | Topology Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `worker-swarm` | Worker Swarm | CANDIDATE | SPECIALIST | supportWorker | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
 
 ## Policy findings (recommendations to the owner)
@@ -166,7 +169,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 
 | Owner | Gap | Evidence or action needed | Agents | Which |
 |---|---|---|---|---|
-| Bryan (owner) / Engineering | NO_LIVE_IDENTITY | Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml | 31 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `automation-architect`, `builder-agent`, `csob-sk-bank`, `csob-sk-edge`, `csob-sk-rail`, `deployer-agent`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `efg-lu-bank`, `efg-lu-edge`, `efg-lu-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `kalef`, `princess-toadstool`, `sgbd-bh-bank`, `sgbd-bh-edge`, `sgbd-bh-rail`, `smart-contract-auditor`, `worker-swarm` |
-| Engineering | NO_DEVIN_PROFILE | Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py) | 20 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `kalef`, `princess-toadstool`, `sgbd-bh-bank`, `sgbd-bh-edge`, `sgbd-bh-rail` |
-| Engineering | NO_TEAMS_MANIFEST | Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered | 87 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `admiral-togo`, `ananzi`, `anna`, `automation-architect`, `autonomous-operator`, `benjii-prime`, `bob-the-builder`, `bryan-fury`, `builder-agent`, `bunny`, `captain-balto`, `captain-benton`, `chain-index-agent`, `copilot-prime`, `corridor-agent`, `csob-sk-bank`, `csob-sk-edge`, `csob-sk-rail`, `deployer-agent`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `efg-lu-bank`, `efg-lu-edge`, `efg-lu-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `emperor-satoshi`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `eternal-dragon-kingdom`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `frontliners`, `graph-agent`, `hachiko`, `hardkore-team`, `hummingbird`, `hydration-agent`, `inspector-gadget`, `invisible-force`, `invisible-hand`, `kalef`, `king-kong`, `kore-ops-01`, `koredoctor`, `korehq`, `koremesh`, `korenet-fleet`, `krypto`, `lex`, `liquidity-agent`, `liquidity-oracle-agent`, `livinci`, `livinci-codex`, `lord-vader`, `mass`, `morrison`, `omegafinal-certification-authority`, `omegafinal-librarian`, `omegafinal-training-director`, `orchestrator`, `princess-toadstool`, `quantum-satellite-mesh`, `sentinel`, `settlement-reconciliation-agent`, `sgbd-bh-bank`, `sgbd-bh-edge`, `sgbd-bh-rail`, `smart-contract-auditor`, `sniff-sniff`, `sovereign-cloud`, `the-commander`, `the-dominatrix`, `the-jurist`, `the-oracle`, `the-scribe`, `the-tart`, `tokoloshe`, `topology-agent`, `worker-swarm` |
-| Engineering (K-ALEF registry) | NO_CAPABILITY_TAGS | Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml | 23 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `csob-sk-edge`, `csob-sk-rail`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `efg-lu-edge`, `efg-lu-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `kalef`, `princess-toadstool`, `sgbd-bh-edge`, `sgbd-bh-rail` |
+| Bryan (owner) / Engineering | NO_LIVE_IDENTITY | Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml | 34 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `automation-architect`, `builder-agent`, `csob-sk-bank`, `csob-sk-edge`, `csob-sk-rail`, `deployer-agent`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `efg-lu-bank`, `efg-lu-edge`, `efg-lu-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `kalef`, `princess-toadstool`, `sgbd-bh-bank`, `sgbd-bh-edge`, `sgbd-bh-rail`, `smart-contract-auditor`, `standardbank-za-bank`, `standardbank-za-edge`, `standardbank-za-rail`, `worker-swarm` |
+| Engineering | NO_DEVIN_PROFILE | Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py) | 23 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `kalef`, `princess-toadstool`, `sgbd-bh-bank`, `sgbd-bh-edge`, `sgbd-bh-rail`, `standardbank-za-bank`, `standardbank-za-edge`, `standardbank-za-rail` |
+| Engineering | NO_TEAMS_MANIFEST | Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered | 34 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `automation-architect`, `builder-agent`, `csob-sk-bank`, `csob-sk-edge`, `csob-sk-rail`, `deployer-agent`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `efg-lu-bank`, `efg-lu-edge`, `efg-lu-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `kalef`, `princess-toadstool`, `sgbd-bh-bank`, `sgbd-bh-edge`, `sgbd-bh-rail`, `smart-contract-auditor`, `standardbank-za-bank`, `standardbank-za-edge`, `standardbank-za-rail`, `worker-swarm` |
+| Engineering (K-ALEF registry) | NO_CAPABILITY_TAGS | Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml | 26 | `adcb-ae-bank`, `adcb-ae-edge`, `adcb-ae-rail`, `csob-sk-edge`, `csob-sk-rail`, `dib-ae-bank`, `dib-ae-edge`, `dib-ae-rail`, `efg-lu-edge`, `efg-lu-rail`, `eib-ae-bank`, `eib-ae-edge`, `eib-ae-rail`, `enbd-ae-bank`, `enbd-ae-edge`, `enbd-ae-rail`, `fab-ae-bank`, `fab-ae-edge`, `fab-ae-rail`, `kalef`, `princess-toadstool`, `sgbd-bh-edge`, `sgbd-bh-rail`, `standardbank-za-bank`, `standardbank-za-edge`, `standardbank-za-rail` |

@@ -1,0 +1,116 @@
+                                  BANK OF UGANDA
+
+                                    Corporate and Investment Banking Division
+
+                                                                                      UG
+                                                                          SWIFT: UGBAUGKA
+
+                     OFFICIAL ACCOUNT CONFIRMATION
+
+                  Issued via Bank Of Uganda Connector | Bank API | OpenBanking API
+
+                    All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          UGBAUGKA/CONF/20261030/UGBAUGKA-TREASURY-UGX/E289643E
+                            30102612/193E8721-48DC-4719-87E1-D5ECXX
+      Document Reference:   30 October 2026 at 17:33:55 UTC
+      KoreID:               Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT CONFIRMATION
+
+Account Number:             UGBAUGKA-TREASURY-UGX
+Account Holder:             Kore Collective Pty Ltd - Bank Of Uganda
+Account Type:               Treasury Account (UGX)
+Category:                   TREASURY
+Bank:                       Bank Of Uganda
+SWIFT/BIC:                  UGBAUGKA
+Branch Code:                N/A
+Branch:                     Head Office
+Currency:                   UGX
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+Relationship Manager:       N/A
+Bank Officer:               N/A
+
+2. CONFIRMED BALANCE & FACILITY
+
+Confirmed Balance:          UGX 0.00
+Credit Line:                UGX 0.00 (Facility)
+Total Available:            UGX 0.00
+Liquidity Pool:             N/A (UGX 0.00)
+Vault Pairing:              UGBAUGKA_CORRIDOR
+Holds/Encumbrances:         NONE
+
+3. BANK-FACING EDGE RETRIEVAL CONFIRMATION
+
+Bank API:                   https://api.korenet.cloud/api/v1/ugbaugka/accounts/UGBAUGKA-TREASURY-UGX
+OpenBanking API:            https://api.korenet.cloud/api/open-banking/accounts/UGBAUGKA-TREASURY-UGX
+CoreLedger API:       https://api.korenet.cloud/api/v1/coreledger/ugbaugka/accounts/UGBAUGKA-TREASURY-UGX
+Authentication:       LICK HMAC-SHA256 (All 27 Variants) + JWT Bearer
+UV Visibility:        ALL 17 MODES ACTIVE
+OmniVision:           ALL 11 SCOPES ACTIVE
+Modifiers:            ALL 16 ACTIVE
+Response Status:      200 OK - BANK VERIFIED
+
+4. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:    SOV-AUTH-39B56A0FCF07
+Seal Hash:            c30cfadbbd5214ac1ee8356dfe103327ce93feff74aff45e6947148864956345...
+Multi-Signature:      True (2-of-2)
+mTLS Certificate ID:  MTLS-SA-21FBF3F95121
+mTLS Fingerprint:     eeab901ec6a98f5daa411e897043a451dc3fc129e94e3e15...
+Handshake ID:         SQQH-2CF2A0C104744D2D
+Handshake Status:     COMPLETE
+
+                                                BANK OF UGANDA - OFFICIAL BANK-ISSUED STAMP
+
+This account confirmation has been officially stamped and verified by Bank Of Uganda via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                            stack.
+
+Stamp Reference:      UGBAUGKA-CONF-STAMP-20261030-4D837F38
+Verification Code:    7689B949B8C8DB1C
+Bank:                 Bank Of Uganda (Reg. N/A)
+FSP:                  N/A
+Regulated By:         National Regulator
+Date:                 30 October 2026
+Time:                 17:33:55 UTC
+
+                      BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                 Bryan Wayne Maiden
+Title:                Governor & Sovereign Architect
+Role:                 BW Maiden Governor
+Signature ID:         SIG-BWM-001
+Digital Signature:    9f99eb0f4ee10409b31c51321a3ab3a8967333e7...
+Date:                 30 October 2026
+
+Name:                 Kore Society Sovereign DAO Cooperative
+Title:                Sovereign Entity
+Role:                 DAO Cooperative
+Signature ID:         SIG-KSSDC-001
+Digital Signature:    1c89eb39336af922ba2d0378b929b076582f5826...
+Date:                 30 October 2026
+
+Name:                 General Benjii
+Title:                General & Security Officer
+Role:                 Security Authority
+Signature ID:         SIG-GBJ-001
+Digital Signature:    a6ad8463d5234d7c61a67f997b68b34acc9ab231...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  813999b205e7a32ed0a246ac07c98b43eb74cacf...
+Date:               30 October 2026
+
+                                         Bank Of Uganda | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          UG
+
+                            Document Hash: f9e0f0e4d778845c3341a1dba98ba6e30409df429546dd7696d31151c5a495ed

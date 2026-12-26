@@ -1,0 +1,73 @@
+# KoreNet OmegaEngine Host — MQSGA audits, harmonics, cascades, seals.
+# Stream C execution (directive s25). Deploys the real service, not a stub.
+# SQL persistence via Workload Identity (default SA is federated in korenet ns).
+# Fail-closed by design: without Omega:* config it runs InMemory and reports
+# honestly; with them it persists cascades/seals to Azure SQL.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-omegaengine
+  namespace: korenet
+  labels:
+    app: korenet-omegaengine
+    app.kubernetes.io/name: korenet-omegaengine
+    app.kubernetes.io/part-of: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korenet-omegaengine
+  template:
+    metadata:
+      labels:
+        app: korenet-omegaengine
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: default
+      containers:
+        - name: omegaengine
+          image: korenetsacr.azurecr.io/korenet-omegaengine-host@sha256:4ae153c7998b99c31bfb5e06f73b7de69e3ed7bbf687778ba6403ef1df889d50
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: Omega__SqlServer
+              value: "korenet-sql-san-prod.database.windows.net"
+            - name: Omega__SqlDatabase
+              value: "KoreNetProd"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-omegaengine
+  namespace: korenet
+  labels:
+    app: korenet-omegaengine
+spec:
+  selector:
+    app: korenet-omegaengine
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

@@ -26,7 +26,7 @@ const config: MlgIoltaWfAchConfig = {
   apiToken: 'test-token',
   allowedHosts: ['korenet-api.default.svc.cluster.local'],
   timeoutMs: 60000,
-  jwtSecretFile: '/nonexistent',
+  jwtSigningKeyFile: '/nonexistent',
 };
 
 function baseParameters(): Record<string, unknown> {

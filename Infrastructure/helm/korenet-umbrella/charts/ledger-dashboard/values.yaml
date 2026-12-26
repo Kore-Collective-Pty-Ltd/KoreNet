@@ -218,7 +218,7 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
-  timeoutSeconds: 5
+  timeoutSeconds: 10
   failureThreshold: 3
 startupProbe:
   httpGet:

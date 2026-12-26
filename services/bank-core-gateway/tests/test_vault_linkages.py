@@ -2,7 +2,6 @@ import asyncio
 import importlib.util
 from pathlib import Path
 
-
 APP_PATH = Path(__file__).parents[1] / "gateway" / "app.py"
 spec = importlib.util.spec_from_file_location("bank_core_gateway_app", APP_PATH)
 gateway = importlib.util.module_from_spec(spec)
@@ -69,7 +68,9 @@ def test_discover_accounts_reports_evidenced_account_currency():
 
 def test_discover_accounts_request_currency_is_fallback_not_override():
     response = asyncio.run(
-        gateway.discover_accounts("standardbank", gateway._FakeRequest({"currency": "USD"}))
+        gateway.discover_accounts(
+            "standardbank", gateway._FakeRequest({"currency": "USD"})
+        )
     )
 
     by_id = {a["accountId"]: a for a in response["accounts"]}
