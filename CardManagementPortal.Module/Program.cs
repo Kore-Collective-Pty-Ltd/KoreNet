@@ -20,6 +20,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -588,7 +589,7 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", async (FabricDbContext db) =>
+app.MapGet("/health/ready", async (CardManagementPortalDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
     return dbOk
