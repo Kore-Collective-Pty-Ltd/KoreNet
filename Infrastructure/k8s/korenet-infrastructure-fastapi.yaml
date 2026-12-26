@@ -240,10 +240,34 @@ spec:
               key: BARCLAYS_API_KEY
               name: korenet-secrets
               optional: true
+        - name: BARCLAYS_QUANTUM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_QUANTUM_API_KEY
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_API_MODE
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_API_MODE
+              name: korenet-secrets
+              optional: true
         - name: BARCLAYS_API_BASE_URL
           valueFrom:
             secretKeyRef:
               key: BARCLAYS_API_BASE_URL
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_QUANTUM_PAYMENTS_PATH
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_QUANTUM_PAYMENTS_PATH
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_STATUS_PATH_TEMPLATE
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_STATUS_PATH_TEMPLATE
               name: korenet-secrets
               optional: true
         - name: BARCLAYS_TOKEN_URL
