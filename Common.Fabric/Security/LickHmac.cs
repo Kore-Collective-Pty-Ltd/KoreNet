@@ -39,11 +39,14 @@ namespace Common.Fabric.Security
 
         public static bool EqualsSig(string expectedHex, string provided)
         {
-            if (!string.IsNullOrEmpty(provided))
+            // Hex is case-insensitive on both sides — normalize before the
+            // constant-time compare or an uppercase expected signature fails.
+            var expected = expectedHex?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(expected) && !string.IsNullOrEmpty(provided))
             {
                 // Constant-time compare — a plain string.Equals leaks timing.
                 if (CryptographicOperations.FixedTimeEquals(
-                        Encoding.ASCII.GetBytes(expectedHex),
+                        Encoding.ASCII.GetBytes(expected),
                         Encoding.ASCII.GetBytes(provided.Trim().ToLowerInvariant())))
                 {
                     return true;
@@ -53,7 +56,7 @@ namespace Common.Fabric.Security
                     var b64 = Convert.FromBase64String(provided);
                     var asHex = Convert.ToHexString(b64).ToLowerInvariant();
                     return CryptographicOperations.FixedTimeEquals(
-                        Encoding.ASCII.GetBytes(expectedHex),
+                        Encoding.ASCII.GetBytes(expected),
                         Encoding.ASCII.GetBytes(asHex));
                 }
                 catch { }
