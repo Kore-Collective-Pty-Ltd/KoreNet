@@ -210,3 +210,79 @@ WHERE dp.type IN ('E','X')
 GROUP BY dp.name ORDER BY dp.name;
 -- Zero-grant rows remaining = infra/bank-mesh/misc listed in §3.
 ```
+
+---
+
+## Hardening pass 2026-12-25 (role membership)
+
+Executed same day, same access method (Entra admin token via tedious in
+`deploy/mcp-sql-crm`). Constraint: `ALTER ROLE ... ADD MEMBER` only; existing
+schema-scoped grants retained as defense-in-depth (nothing revoked).
+
+**Method note:** writer candidates were enumerated dynamically — every `type IN
+('E','X')` user holding schema-level (`class = 3`) INSERT/UPDATE/DELETE grants —
+plus the two named readers for `db_datareader`.
+
+**Added to `db_datawriter` by this pass (8):**
+
+- `id-korenet-supernodes`
+- `id-korenet-supernodes-b`
+- `id-tenant-acb`, `id-tenant-afra`, `id-tenant-andile`, `id-tenant-asw`
+- `signing-portal-wi`
+- `akskoreneet-agentpool` — **deviation, see note below**
+
+**`db_datareader`:** `korenet-railsync-ledger-reader` added;
+`korenet-fnb-ledger-readonly` was already a member (pre-existing).
+
+**Already members (no-op skips):** 74 writer identities were already in
+`db_datawriter` (all `korenet-fleet-wi-01..13`, named module identities, and all
+audited `wi-<cid>` users). Post-state verification
+(`sys.database_role_members`): **db_datawriter = 157 members, db_datareader =
+153 members** — these counts include pre-existing members never touched by this
+pass (e.g. `korenet_svc_login`, `mcp_koreid_svc`, agentpool/KV/policy/
+`id-bank-*`/`id-edge-*` principals that already held membership).
+
+**Deviation to flag for owner:** `akskoreneet-agentpool` — an infra-only
+identity in the audit's do-not-touch set — was added to `db_datawriter` because
+it holds pre-existing schema-level IUD grants (selection criterion was
+"holds IUD schema grant", which it unexpectedly matched; the other agentpools
+did not). Reversal requires `ALTER ROLE db_datawriter DROP MEMBER`, which was
+outside this pass's permitted operations — left in place, owner decision needed
+on whether to drop it (and on its underlying IUD schema grants).
+
+**Failures:** none — 0 identities failed; every audited writer has a DB user.
+`IS_ROLEMEMBER` guard made the pass idempotent; rerun produces all-SKIP output.
+
+## Agentpool data-plane access — migrated and stripped (2026-12-25)
+
+Investigation found `akskoreneet-agentpool` (the AKS kubelet identity) was the
+ONLY writer to the `auth` schema — live production auth (login events, tokens).
+Root cause: the `default/auth` deployment's WI chain was broken
+(`AZURE_CLIENT_ID` pointed at an app registration with no federation for its
+service account), so `Active Directory Default` fell through to IMDS, minting
+tokens as the kubelet identity. The Oct-4 grants were a deliberate make-it-work
+fix for that misconfiguration — but they made every IMDS-capable pod on the
+cluster a potential auth-schema writer.
+
+Migration executed (owner-approved):
+1. `korenet-fleet-wi-16` (861b6b66-746f-43b8-b4d1-fea20bb0eff3) created,
+   federated to `system:serviceaccount:default:auth-sa` on the akskoreneet
+   OIDC issuer.
+2. Dedicated `auth-sa` service account created + annotated (the deployment
+   previously ran on the shared `default` SA — federating that would have
+   leaked the identity to every default-SA pod in the namespace).
+3. DB user created with least-privilege INSERT/SELECT/UPDATE on schema `auth`
+   only — deliberately NOT db_datawriter.
+4. Deployment patched to `serviceAccountName: auth-sa` + env aligned; rollout
+   healthy. Token exchange verified end-to-end from inside the pod:
+   TOKEN-OK appid 861b6b66 (genuine wi-16 SQL-scoped token).
+5. `akskoreneet-agentpool` stripped: auth-schema IUS revoked, db_datawriter
+   membership dropped. Post-state: zero IUD grants, CONNECT-only user.
+   The Key Vault `Certs Officer` role remains (infra-managed, adjudicated
+   legitimate in the Dec-12 vault-writers review).
+
+Follow-up still open: IMDS fallback is a cluster-wide escape hatch — any pod
+without proper WI can still borrow the kubelet identity for other resources.
+Closing it properly needs network policy / IMDS restriction, a separate
+workstream. The auth deployment also carries a Service Bus shared-access key
+in cleartext env (RootManageSharedAccessKey) — rotate to MI-based SB auth.
