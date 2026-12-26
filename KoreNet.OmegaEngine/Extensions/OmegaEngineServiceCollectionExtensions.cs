@@ -160,11 +160,21 @@ public static class OmegaEngineServiceCollectionExtensions
         // services AddCommonFabric registers (FinancialTruthCascadeHandler).
         services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
         services.AddSingleton<Cascades.DomainCascadeHandler>();
-        // FinancialTruthCascadeHandler owns the stages that assert posted /
-        // settled / reconciled / available money and answers them through the
-        // scoped FTE services; every other stage falls through to
-        // DomainCascadeHandler, which fails closed on unimplemented stages.
-        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>();
+        // Stage chain: FinancialTruthCascadeHandler owns money-claiming stages
+        // (validated by the scoped FTE services); FamilyCascadeHandlers owns the
+        // remaining families' stages with real logic over the resolved payload
+        // (MeshCustody/JubileeWorkflow/policy checks); DomainCascadeHandler is
+        // the final fallback and fails closed on unimplemented stages.
+        services.AddSingleton<Cascades.ICascadePayloadResolver>(sp =>
+            new Cascades.FilePayloadResolver(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Cascades:PayloadDirectory"] ?? "config/cascade-payloads"));
+        services.AddSingleton<Cascades.FamilyCascadeHandlers>(sp =>
+            new Cascades.FamilyCascadeHandlers(
+                sp.GetRequiredService<Cascades.ICascadePayloadResolver>(),
+                sp.GetRequiredService<Cascades.DomainCascadeHandler>()));
+        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>(sp =>
+            new Cascades.FinancialTruthCascadeHandler(sp, sp.GetRequiredService<Cascades.FamilyCascadeHandlers>()));
         services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
 
         // The engine resolves ICascadeStore at activation — fail closed if the
