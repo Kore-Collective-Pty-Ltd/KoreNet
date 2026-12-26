@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/approvals-host
-  # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
-  digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
+  # Gated build RB-TEAMS-APPROVALS-IMAGE-BUILD-001 of main 076e4294f3 (latch fix #9625).
+  digest: "sha256:19e7dd459107dec8f7bcc444a5e8f0323c2a6f928950aeb4681925d19628dbff"
   tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
   pullPolicy: Always
 serviceAccount:

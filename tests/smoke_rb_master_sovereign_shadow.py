@@ -35,11 +35,15 @@ def main() -> int:
     correlation_id = f"CORR-RB-MASTER-SOVEREIGN-FULL-STACK-V1-{uuid.uuid4().hex[:8].upper()}"
     payment = build_payment(correlation_id)
 
+    # Shadow mode no longer exists on the payment path (owner instruction
+    # 2026-12-25): USETTL rails execute real internal settlement through the
+    # durable engine. This harness runs against the local dev engine — nothing
+    # external ever moves — and the honest outcome is POSTED_INTERNAL.
     result = orchestrator.process_payment(payment, shadow_mode=True)
 
     assert result["accepted"] is True, f"Expected accepted result, got: {result}"
-    assert result["settlementStatus"] == "SHADOW_SETTLED", result
-    assert result["rail"] in {"SWIFT", "WISE"}, result
+    assert result["settlementStatus"] == "POSTED_INTERNAL", result
+    assert result["rail"] in {"OMEGA111", "OMEGASUPREME", "MASTERQUANTUM", "SOVEREIGN"}, result
     assert result["entryId"], "Expected a ledger entry id"
     assert result["correlationId"] == correlation_id
 
@@ -48,11 +52,11 @@ def main() -> int:
 
     stages = {e["stage"] for e in ops_events}
     assert "settlement.precheck" in stages, stages
-    assert f"adapter.{result['rail'].lower()}.send" in stages, stages
+    assert f"adapter.usettl.{result['rail'].lower()}.send" in stages, stages
     assert "banking.failover" in stages, stages
 
     assert settlement_events, "Expected a settlement event"
-    assert settlement_events[-1]["status"] == "SHADOW_SETTLED", settlement_events[-1]
+    assert settlement_events[-1]["status"] == "POSTED_INTERNAL", settlement_events[-1]
 
     print("SHADOW smoke test PASSED")
     print(f"  correlationId : {correlation_id}")

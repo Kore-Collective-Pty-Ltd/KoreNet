@@ -20,10 +20,9 @@ fails closed in production. This tool finds the rows written BEFORE the fix.
 
 Stores scanned
 --------------
-1. PostgreSQL ``korenet_fabric.public.payment_mirror_tranches`` — the production
-   tranche store wired by ``KorePaymentMirror.Module/Program.cs`` via
-   ``ConnectionStrings:PostgresConnection`` / ``MirrorDb`` /
-   ``ConnectionStrings__PostgresConnection``.
+1. Azure SQL ``KoreNetProd.dbo.payment_mirror_tranches`` — the production
+   tranche store (``KorePaymentMirror.Module/Services/SqlTrancheRepository.cs``).
+   PostgreSQL is retired.
 2. Local file stores: any ``.json`` / ``.jsonl`` / ``.csv`` / ``.sql`` under the
    scan roots containing tranche-shaped records (keys ``tx_hash_mint``,
    ``txHashMint``, etc. or ``payment_mirror_tranches`` INSERTs).
@@ -59,13 +58,18 @@ Recommended actions
 
 Modes
 -----
-Default is REPORT-ONLY (dry-run). Postgres mutation was retired with the
-PostgreSQL -> Azure SQL migration: ``--apply`` is refused and the DB scan is
-skipped. File stores are NEVER mutated; a remediation SQL script is emitted
-for them.
+Default is REPORT-ONLY (dry-run). ``--apply`` mutates the Azure SQL store only:
+it nulls placeholder hash columns, quarantines the records in
+``dbo.payment_mirror_tranche_quarantine`` and records every change in
+``dbo.payment_mirror_tranche_reconciliation_audit`` (both created by
+``db/azure-sql/183_scripts_misc_generators.sql``; ``--apply`` fails closed if
+they are absent). ``--apply`` REQUIRES ``--confirm APPLY`` and is intended for
+owner-approved execution only. File stores are NEVER mutated.
 
 Environment
 -----------
+- ``KORENET_SQL_CONNECTION_STRING`` (or the fallbacks in ``Scripts/_sql_env.py``)
+  — Azure SQL connection string. If unset, the DB scan is skipped.
 - ``KORECHAIN_API_ENDPOINT`` / ``KoreChain:ApiEndpoint`` — for --verify-chain.
 - ``KOREPAYMENTMIRROR_CONTRACT`` — contract address for chain lookups.
 
@@ -93,7 +97,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# Hash-bearing columns on payment_mirror_tranches (PostgresTrancheRepository.cs).
+# Hash-bearing columns on payment_mirror_tranches (SqlTrancheRepository.cs).
 HASH_FIELDS = ("tx_hash_mint", "tx_hash_settle", "tx_hash_redeem", "tx_hash_proceeds")
 HASH_FIELDS_CAMEL = tuple(f.replace("tx_hash_", "txHash") for f in HASH_FIELDS)
 ALL_HASH_KEYS = set(HASH_FIELDS) | set(HASH_FIELDS_CAMEL)
@@ -173,7 +177,7 @@ class HashFinding:
 
 @dataclass
 class RecordFinding:
-    store: str  # e.g. "postgres:korenet_fabric.public.payment_mirror_tranches"
+    store: str  # e.g. "sql:dbo.payment_mirror_tranches"
     locator: str  # uetr or file path
     record: Dict[str, Any]
     hashes: List[HashFinding] = field(default_factory=list)
@@ -192,6 +196,79 @@ class RecordFinding:
     @property
     def evidence_invalid(self) -> bool:
         return any(h.evidence_invalid for h in self.hashes)
+
+
+# --------------------------------------------------------------------------- #
+# Azure SQL store                                                              #
+# --------------------------------------------------------------------------- #
+SQL_STORE = "sql:dbo.payment_mirror_tranches"
+
+SCAN_SQL = (
+    "SELECT TOP (?) uetr, customer_kore_id, asset, recipient, destination_vault, "
+    "minted_amount, outstanding, fiat_redeemed, proceeds_captured, minted_at, "
+    "settled_at, status, rail_ref, tx_hash_mint, tx_hash_settle, "
+    "tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id "
+    "FROM dbo.payment_mirror_tranches ORDER BY minted_at DESC"
+)
+
+
+def _sql_env():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import _sql_env  # noqa: E402
+
+    return _sql_env
+
+
+def resolve_sql_connection_string() -> Optional[str]:
+    """Azure SQL connection string from the fleet env vars, or None."""
+    return _sql_env().try_sql_connection_string() or None
+
+
+def scan_sql(
+    connstr: str, limit: int = 100000
+) -> Tuple[List[RecordFinding], Optional[str]]:
+    """Read-only SELECT of dbo.payment_mirror_tranches. Returns (findings, error)."""
+    findings: List[RecordFinding] = []
+    try:
+        conn = _sql_env().connect(connstr)
+        try:
+            cur = conn.dict_cursor()
+            cur.execute(SCAN_SQL, (limit,))
+            rows = cur.fetchall()
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001
+        return findings, f"sql scan failed: {exc}"
+
+    store = SQL_STORE
+    for row in rows:
+        rec = dict(row)
+        hashes = []
+        classes = []
+        for f in HASH_FIELDS:
+            v = rec.get(f)
+            cls = classify_hash(v)
+            if v is not None and str(v).strip():
+                classes.append(cls)
+                hashes.append(
+                    HashFinding(
+                        field=f,
+                        value=str(v),
+                        classification=cls,
+                        evidence_invalid=hash_is_evidence_invalid(cls),
+                    )
+                )
+        action = recommended_action(classes, None)
+        f_ = RecordFinding(
+            store=store,
+            locator=str(rec.get("uetr", "?")),
+            record={k: (str(v) if v is not None else None) for k, v in rec.items()},
+            hashes=hashes,
+            recommended_action=action,
+        )
+        if f_.has_placeholder or action != RECOMMEND_LEAVE:
+            findings.append(f_)
+    return findings, None
 
 
 # --------------------------------------------------------------------------- #
@@ -302,7 +379,7 @@ def _scan_csv_text(text: str, path: Path) -> List[Tuple[str, Dict[str, Any]]]:
 
 
 _HASH_SQL_RE = re.compile(
-    r"INSERT\s+INTO\s+(?:public\.)?payment_mirror_tranches\s*\(([^)]*)\)\s*VALUES\s*\(([^;]*?)\)\s*;?",
+    r"INSERT\s+INTO\s+(?:public\.|dbo\.|\[dbo\]\.)?\[?payment_mirror_tranches\]?\s*\(([^)]*)\)\s*VALUES\s*\(([^;]*?)\)\s*;?",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -547,7 +624,7 @@ def build_report(
             "evidence_ref; settlement-status surfaces must treat them as "
             "NON_AUTHORITATIVE until a real KoreChain tx is proven."
         ),
-        "errors": {"file_scan": file_errors, "db": db_error},
+        "errors": {"file_scan": file_errors, "sql": db_error},
         "findings": [
             {
                 "store": f.store,
@@ -565,6 +642,102 @@ def build_report(
 
 
 # --------------------------------------------------------------------------- #
+# Apply (Azure SQL only, owner-gated)                                          #
+# --------------------------------------------------------------------------- #
+# W5 reconciliation apply — owner-approved only. Marks placeholder tx-hashes
+# NON_AUTHORITATIVE and quarantines the records. All statements run in ONE
+# transaction with bound parameters. The quarantine/audit tables are created by
+# db/azure-sql/183_scripts_misc_generators.sql (never at runtime).
+APPLY_TABLES = (
+    "dbo.payment_mirror_tranche_quarantine",
+    "dbo.payment_mirror_tranche_reconciliation_audit",
+)
+APPLY_PREFLIGHT_SQL = (
+    "SELECT OBJECT_ID(N'dbo.payment_mirror_tranche_quarantine', 'U') AS q, "
+    "OBJECT_ID(N'dbo.payment_mirror_tranche_reconciliation_audit', 'U') AS a"
+)
+APPLY_NULL_FIELD_SQL = (
+    "UPDATE dbo.payment_mirror_tranches SET [{field}] = NULL WHERE uetr = ?"
+)
+APPLY_QUARANTINE_SQL = """
+MERGE dbo.payment_mirror_tranche_quarantine WITH (HOLDLOCK) AS t
+USING (SELECT ? AS uetr, ? AS reason, ? AS original_tx_hashes) AS s
+    ON t.uetr = s.uetr
+WHEN MATCHED THEN UPDATE SET quarantined_at = SYSDATETIMEOFFSET(), reason = s.reason,
+    original_tx_hashes = s.original_tx_hashes
+WHEN NOT MATCHED THEN INSERT (uetr, reason, original_tx_hashes)
+    VALUES (s.uetr, s.reason, s.original_tx_hashes);
+"""
+APPLY_AUDIT_SQL = (
+    "INSERT INTO dbo.payment_mirror_tranche_reconciliation_audit "
+    "(uetr, field, old_value, new_value, applied_by) VALUES (?, ?, NULL, NULL, ?)"
+)
+QUARANTINE_REASON = "placeholder_or_unverified_chain_hash"
+
+
+def apply_sql(
+    connstr: str, findings: List[RecordFinding], actor: str
+) -> Dict[str, Any]:
+    """Null out evidence-invalid hash fields and quarantine affected tranches."""
+    targets = [
+        f
+        for f in findings
+        if f.recommended_action == RECOMMEND_QUARANTINE and f.store.startswith("sql:")
+    ]
+    if not targets:
+        return {"applied": False, "reason": "no sql records require quarantine"}
+    statements: List[Tuple[str, Tuple[Any, ...]]] = []
+    audit: List[Tuple[str, Tuple[Any, ...]]] = []
+    for f in targets:
+        uetr = f.locator
+        bad_fields = [
+            h.field
+            for h in f.hashes
+            if h.classification in EVIDENCE_INVALID_CLASSES
+            or (h.classification == "chain_hash_unverified" and f.chain_lookup is False)
+        ]
+        for fld in bad_fields:
+            if fld not in HASH_FIELDS:  # column names are never caller-controlled
+                raise ValueError(f"refusing to null non-hash column {fld!r}")
+            statements.append((APPLY_NULL_FIELD_SQL.format(field=fld), (uetr,)))
+            audit.append((APPLY_AUDIT_SQL, (uetr, fld, actor)))
+    for f in targets:
+        orig = {h.field: h.value for h in f.hashes}
+        statements.append(
+            (APPLY_QUARANTINE_SQL, (f.locator, QUARANTINE_REASON, json.dumps(orig)))
+        )
+    statements.extend(audit)
+
+    conn = _sql_env().connect(connstr, autocommit=False)
+    try:
+        cur = conn.cursor()
+        cur.execute(APPLY_PREFLIGHT_SQL)
+        present = cur.fetchone()
+        if present is None or any(v is None for v in tuple(present)):
+            raise RuntimeError(
+                "FAIL-CLOSED: quarantine/audit tables missing "
+                f"({', '.join(APPLY_TABLES)}); apply "
+                "db/azure-sql/183_scripts_misc_generators.sql first"
+            )
+        for sql, params in statements:
+            cur.execute(sql, params)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    return {
+        "applied": True,
+        "records_quarantined": len(targets),
+        "fields_nulled": sum(
+            len([h for h in f.hashes if h.classification in EVIDENCE_INVALID_CLASSES])
+            for f in targets
+        ),
+    }
+
+
+# --------------------------------------------------------------------------- #
 # CLI                                                                          #
 # --------------------------------------------------------------------------- #
 def main(argv: Optional[List[str]] = None) -> int:
@@ -578,6 +751,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="Directory/file to scan for tranche-shaped records "
         "(repeatable; default: repo root minus heavy dirs)",
     )
+    ap.add_argument(
+        "--sql-connection",
+        default=None,
+        help="Azure SQL connection string (default: env "
+        "KORENET_SQL_CONNECTION_STRING; see Scripts/_sql_env.py)",
+    )
+    ap.add_argument("--no-db", action="store_true", help="Skip the Azure SQL scan")
     ap.add_argument(
         "--verify-chain",
         action="store_true",
@@ -599,11 +779,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument(
         "--apply",
         action="store_true",
-        help="(retired) Postgres store mutation was removed in the Azure SQL migration",
+        help="MUTATE the Azure SQL tranche store (owner-approved runs only)",
     )
     ap.add_argument(
         "--confirm", default="", help="Required with --apply; must be exactly 'APPLY'"
     )
+    ap.add_argument("--actor", default=os.environ.get("USERNAME", "reconciler"))
     args = ap.parse_args(argv)
 
     out_path = (
@@ -621,9 +802,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     roots = [Path(r) for r in args.scan_root] if args.scan_root else [REPO_ROOT]
     findings: List[RecordFinding] = []
     file_errors: List[str] = []
-    db_error: Optional[str] = (
-        "PostgreSQL store retired — Azure SQL migration; DB scan skipped"
-    )
+    db_error: Optional[str] = None
+
+    dsn = args.sql_connection or resolve_sql_connection_string()
+    if not args.no_db and dsn:
+        sql_findings, db_error = scan_sql(dsn)
+        findings.extend(sql_findings)
+    elif not args.no_db:
+        db_error = (
+            "no Azure SQL connection configured (set KORENET_SQL_CONNECTION_STRING)"
+            " — DB scan skipped"
+        )
 
     f_findings, f_errors = scan_files(roots, exclude=out_path)
     findings.extend(f_findings)
@@ -666,16 +855,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[reconcile] file-error: {e}")
 
     if args.apply:
-        print(
-            "[reconcile] REFUSED: --apply retired — the Postgres store no longer "
-            "exists (Azure SQL migration). File-store findings are report-only.",
-            file=sys.stderr,
-        )
-        return 2
+        if args.confirm != "APPLY":
+            print(
+                "[reconcile] REFUSED: --apply requires --confirm APPLY", file=sys.stderr
+            )
+            return 2
+        if not dsn:
+            print(
+                "[reconcile] REFUSED: --apply needs an Azure SQL connection",
+                file=sys.stderr,
+            )
+            return 2
+        res = apply_sql(dsn, findings, args.actor)
+        print(f"[reconcile] apply result: {res}")
     elif findings:
         print(
-            "[reconcile] DRY-RUN: no mutations performed. Report-only; the "
-            "Postgres apply path was retired with the Azure SQL migration."
+            "[reconcile] DRY-RUN: no mutations performed. Re-run with "
+            "--apply --confirm APPLY (owner approval required) to quarantine."
         )
     return 0
 

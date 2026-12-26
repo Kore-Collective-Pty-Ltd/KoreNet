@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "andile:BAP-ANDILEJJ-KORE-ZA-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "ANDILEJJ",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-ANDILEJJ-KORE-ZA-001",
+    "ANDILEJJ"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "ANDILEJJ",
+    "nodeId": "andile",
+    "pairingId": "BAP-ANDILEJJ-KORE-ZA-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_AGENT_NODE_DESK_DECLARED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ]
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "andile",
+      "bic": "ANDILEJJ",
+      "bankName": "Andile",
+      "jurisdiction": "ZA",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-ANDILEJJ-KORE-ZA-001",
+      "routes": [
+        "USETTL",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "unsigned-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/andile.json",
+      "pairingId": "BAP-ANDILEJJ-KORE-ZA-001",
+      "issuedAt": "2026-12-24T00:00:00Z",
+      "expiresAt": "2027-12-24T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": false,
+      "name": null,
+      "namespace": null,
+      "cluster": null,
+      "deploymentEvidence": "NONE",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "a5caac63feadd6b0b4e4dd8340a25bf5b3c7584551e8a592c32a665814399d2a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/79"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/andile.json",
+      "sha256": "770793cda2556259e074549e8153f641f3bdb6b1b5ed7b90b2a3e32172b3f0a9",
+      "kind": "ksscp-pairing-manifest"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "andile",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "289dc0d9-b46a-53ea-a310-9cd8cae2f3ba",
+  "eventTimeUtc": "2026-12-25T09:34:05Z",
+  "correlationId": "9beeac9e-80ba-5dc5-8ee9-d2bc44fd4d2a",
+  "runId": "53d5edaf-e10f-5e0f-9fad-5a9bad081270",
+  "idempotencyKey": "e7f45a6d87f248cfc2323a97906560a3b960e425b2d6068f9c3e49516be969c2"
+}

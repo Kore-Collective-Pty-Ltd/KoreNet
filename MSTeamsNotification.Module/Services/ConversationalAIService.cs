@@ -43,7 +43,7 @@ public class ConversationalAIService : IConversationalAIService
         _deploymentName = configuration["AzureOpenAI__DeploymentName"]
             ?? configuration["AzureOpenAI:DeploymentName"]
             ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT")
-            ?? "gpt-5.4";
+            ?? "gpt-4.1";
 
         if (!string.IsNullOrEmpty(endpoint) && !string.IsNullOrEmpty(apiKey))
         {

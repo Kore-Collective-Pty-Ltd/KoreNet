@@ -1,0 +1,723 @@
+{
+  "mode": "Wave",
+  "executedAtUtc": "2026-11-30T14:02:17.6386215Z",
+  "results": [
+    {
+      "key": "akskoreneet-canadacentral-admin/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-germanywestcentral/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-israelcentral/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-northcentralus/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-koreacentral/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-australiasoutheast/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-southcentralus/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-westus2/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-san-2/korenet/CronJob/korenet-akskoreneet-lick-autofix",
+      "repos": [
+        "lick-autofix"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "autofix=korenetsacr.azurecr.io/lick-autofix:77.7.7"
+    },
+    {
+      "key": "australiaeast/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet-southindia/default/CronJob/korenet-umbrella-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet/bank-cekoskbx/CronJob/csob-sk-statement-collector",
+      "repos": [
+        "bank-ledger-puller"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "collector=korenetsacr.azurecr.io/bank-ledger-puller:77.7.7@sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207"
+    },
+    {
+      "key": "aks-korenet-banks-westeurope/bank-cekoskbx/CronJob/csob-sk-statement-collector",
+      "repos": [
+        "bank-ledger-puller"
+      ],
+      "bank": true,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "collector=korenetsacr.azurecr.io/bank-ledger-puller:77.7.7@sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207"
+    },
+    {
+      "key": "akskoreneet/bank-efgblull/CronJob/efg-lu-statement-collector",
+      "repos": [
+        "bank-ledger-puller"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "collector=korenetsacr.azurecr.io/bank-ledger-puller:77.7.7@sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207"
+    },
+    {
+      "key": "akskoreneet/bank-sgbdbhb2/CronJob/sgbd-bh-statement-collector",
+      "repos": [
+        "bank-ledger-puller"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "collector=korenetsacr.azurecr.io/bank-ledger-puller:77.7.7@sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/bank-application-monitor",
+      "repos": [
+        "sb-event-archiver"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "monitor=korenetsacr.azurecr.io/sb-event-archiver:sql-latest"
+    },
+    {
+      "key": "aks-korenet-banks-southafricanorth/korenet/CronJob/korenet-umbrella-lick-autofix",
+      "repos": [
+        "lick-autofix"
+      ],
+      "bank": true,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "autofix=korenetsacr.azurecr.io/lick-autofix:77.7.7"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/broker-bridge-sync",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "sync=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "aks-korenet-banks-southafricanorth/korenet/CronJob/bank-ledger-puller",
+      "repos": [
+        "bank-ledger-puller"
+      ],
+      "bank": true,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "bank-ledger-puller=korenetsacr.azurecr.io/bank-ledger-puller@sha256:1e3d44de9cb05991badcb56e8dd09d0adfe71a73319f413ec76e55087605f4ed"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-blockchain-bridges",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "blockchain-bridges=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-compliance-orchestration",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "compliance-orchestration=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-dashboard-sync",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "dashboard-sync=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-cross-integration-sync",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "cross-integration-sync=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-genesis-monitor",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "genesis-monitor=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-krpt-retention",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "FAILED",
+      "detail": "Conversion from JSON failed with error: Unexpected character encountered while parsing value: E. Path '', line 0, position 0.",
+      "logs": null,
+      "previous": null
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-genesis-phase5",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "genesis-phase5=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-genesis-phase4",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "genesis-phase4=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-health-aggregation",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "health-aggregation=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-military-commands",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "military-commands=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-module-integration",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "module-integration=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-portal-correlation",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "portal-correlation=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-portal-health-check",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "portal-health-check=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-priority-integrate",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "priority-integrate=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-military-health",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "military-health=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-priority-health",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "priority-health=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-priority-status",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "priority-status=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-proof-pack-emission",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "proof-pack-emission=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-unified-status",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "unified-status=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/cqo-priority-sync",
+      "repos": [
+        "curl"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "priority-sync=korenetsacr.azurecr.io/curl:8.11.0"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/intel-snapshot-publisher",
+      "repos": [
+        "korenet/korenet-infrastructure-fastapi"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "publisher=korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:6d7470e5d0b4378fb93781e9d8a70dd6ff7158f529b4b113f9c0e01c079c9301"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/intel-metrics-snapshot-producer",
+      "repos": [
+        "korenet/korenet-infrastructure-fastapi"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "producer=korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:6d7470e5d0b4378fb93781e9d8a70dd6ff7158f529b4b113f9c0e01c079c9301"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/dr-readiness-snapshot",
+      "repos": [
+        "sb-event-archiver"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "snapshotter=korenetsacr.azurecr.io/sb-event-archiver:1.0.2"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/korenet-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.8"
+    },
+    {
+      "key": "akskoreneet/default/CronJob/umbrella-snapshotter",
+      "repos": [
+        "umbrella-snapshotter"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "umbrella-snapshotter=korenetsacr.azurecr.io/umbrella-snapshotter:77.7.11"
+    },
+    {
+      "key": "akskoreneet/korenet-copilot/CronJob/omegafinal-stage-a-daily-verdict",
+      "repos": [
+        "korenet/korenet-infrastructure-fastapi"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "verdict=korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:885b5f7da6bf"
+    },
+    {
+      "key": "akskoreneet/korenet-copilot/CronJob/sb-payment-errors-drainer",
+      "repos": [
+        "mcp/runbook-executor"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "drainer=korenetsacr.azurecr.io/mcp/runbook-executor@sha256:61e949c65092d19cc530a9c02469adc3fce6711ddc9a088a3f8f6db9fce31f20"
+    },
+    {
+      "key": "akskoreneet/korenet/CronJob/korenet-akskoreneet-lick-autofix",
+      "repos": [
+        "korenet-prime",
+        "lick-autofix"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "autofix=korenetsacr.azurecr.io/lick-autofix:77.7.7 odbc18=korenetsacr.azurecr.io/korenet-prime:readyz-404-repair-20261027-r1"
+    },
+    {
+      "key": "akskoreneet/kip-sentinel/Deployment/sentinel",
+      "repos": [
+        "korenet/sentinel"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "sentinel-api=korenetsacr.azurecr.io/korenet/sentinel:77.7.7"
+    },
+    {
+      "key": "akskoreneet/korenet/CronJob/korenet-akskoreneet-stripe-webhook-injector",
+      "repos": [
+        "stripe-webhook-injector"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "stripe-webhook-injector=korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+    },
+    {
+      "key": "akskoreneet/korenet/CronJob/lick-autofix",
+      "repos": [
+        "korenet-prime",
+        "lick-autofix"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "autofix=korenetsacr.azurecr.io/lick-autofix:77.7.8 odbc18=korenetsacr.azurecr.io/korenet-prime:readyz-404-repair-20261027-r1"
+    },
+    {
+      "key": "akskoreneet/korenet/CronJob/migration-runner",
+      "repos": [
+        "korenet/migration-runner"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "migration-runner=korenetsacr.azurecr.io/korenet/migration-runner:77.7.16"
+    },
+    {
+      "key": "akskoreneet/korenet/CronJob/stdbank-credit-watch",
+      "repos": [
+        "bank-ledger-sync"
+      ],
+      "bank": false,
+      "replicas": 0,
+      "readyBefore": 0,
+      "status": "IMAGE_SET_SCALED0",
+      "detail": null,
+      "logs": null,
+      "previous": "watch=korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0"
+    },
+    {
+      "key": "akskoreneet/korenet/StatefulSet/korenet-akskoreneet-korebtc-node",
+      "repos": [
+        "korebtc-node"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "kbitcoind=korenetsacr.azurecr.io/korebtc-node:77.7.7"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-monetary-v2-evidence",
+      "repos": [
+        "korenet-monetary-v2-evidence"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "monetary-v2-evidence=korenetsacr.azurecr.io/korenet-monetary-v2-evidence:77.7.7"
+    },
+    {
+      "key": "akskoreneet/korenet-copilot/Deployment/globalpipelines",
+      "repos": [
+        "korenet-prime"
+      ],
+      "bank": false,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "ROLLED_BACK_PRIMARY",
+      "detail": "error: timed out waiting for the condition",
+      "logs": "Created: Created container: globalpipelines || Started: Started container globalpipelines || Unhealthy: Startup probe failed: Get \"http://10.224.1.84:8080/health\": dial tcp 10.224.1.84:8080: connect: connection refused || Unhealthy: Readiness probe failed: HTTP probe failed with statuscode: 503",
+      "previous": "pydeps=korenetsacr.azurecr.io/korenet-prime:readyz-404-repair-20261027-r1"
+    }
+  ]
+}

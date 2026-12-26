@@ -3530,7 +3530,7 @@ kores2siban:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
   image:
-    repository: korenet/kores2siban
+    repository: korenetsacr.azurecr.io/korenet/kores2siban
     tag: "7.7.7"
 ledger-truth:
   env:
@@ -6946,7 +6946,7 @@ payment-diagnostics:
         key: ConnectionStrings__SentinelDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "77.7.7"
 payments:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase

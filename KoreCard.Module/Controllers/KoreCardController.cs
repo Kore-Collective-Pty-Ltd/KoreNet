@@ -10,7 +10,7 @@ namespace KoreCard.Module.Controllers
 {
     [ApiController]
     [Route("v1/cards")]
-    [AllowAnonymous]
+    [Authorize]
     public class KoreCardController : ControllerBase
     {
         private readonly ICardIssuanceService _issuanceService;
@@ -1032,7 +1032,7 @@ namespace KoreCard.Module.Controllers
                     _logger.LogInformation("Card {CardId} already exists, skipping import", card.CardKoreId);
                     return Ok(existingCard);
                 }
-                
+
                 var importedCard = await _issuanceService.ImportCardAsync(card);
                 return Ok(importedCard);
             }

@@ -1427,7 +1427,8 @@ async def execute_visa_direct_oct(
     }
 
     return {
-        "success": True,
+        "success": False,
+        "reason": "no_network_rail: no Visa Direct response (network_response=False); payment NOT executed",
         "network_response": False,
         "gateway_processed": False,
         "transactionIdentifier": transaction_id,
@@ -1633,7 +1634,8 @@ async def execute_mastercard_send(
     ).hexdigest()
 
     return {
-        "success": True,
+        "success": False,
+        "reason": "no_network_rail: no Mastercard Send response (network_response=False); payment NOT executed",
         "network_response": False,
         "gateway_processed": False,
         "network": "MASTERCARD_SEND",
@@ -1893,9 +1895,7 @@ async def orchestrator_session_init(
         "routerStatus": "READY",
         "orchestratorStatus": "UNVERIFIED",
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(
-            f"{session_id}:{kore_id}:{uetr}:{orchestration_id}"
-        ),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -1985,7 +1985,12 @@ async def router_route_visa_direct(
         "settlementType": request.get("settlementType", "T+0"),
         "routesAnalyzed": routes_analyzed,
         "routingPath": [
-            {"hop": 1, "node": "FNB_TREASURY", "type": "SOURCE", "status": "UNVERIFIED"},
+            {
+                "hop": 1,
+                "node": "FNB_TREASURY",
+                "type": "SOURCE",
+                "status": "UNVERIFIED",
+            },
             {
                 "hop": 2,
                 "node": "KORENET_GATEWAY",
@@ -2006,7 +2011,7 @@ async def router_route_visa_direct(
             },
         ],
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{routing_id}:{session_id}:VISA_DIRECT"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2078,7 +2083,7 @@ async def vault_fund_lock(
         "fundsSufficient": False,
         "expiresAt": _ts(),
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{lock_id}:{vault_id}:{amount}:{currency}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2352,7 +2357,7 @@ async def visa_direct_push_funds(
             "persistence": "REDIS_PRODUCTION",
         },
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{transfer_id}:{uetr}:{amount}:{approval_code}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2442,9 +2447,7 @@ async def posting_force_local(
         "debitEntryId": debit_entry_id,
         "creditEntryId": credit_entry_id,
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(
-            f"{posting_id}:{debit_account}:{credit_card}:{amount}"
-        ),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2488,13 +2491,15 @@ async def transfer_complete(
 
     for txn in _transaction_store.values():
         if txn.get("transfer_id") == transfer_id:
-            txn["settlement_status"] = "SETTLED"
-            txn["status"] = "CONFIRMED"
+            # Fail-closed: no real network settlement confirmation here; mark
+            # awaiting confirmation rather than fabricating SETTLED/CONFIRMED.
+            txn["settlement_status"] = "PENDING"
+            txn["status"] = "COMPLETION_RECORDED"
 
     for esc_id, esc in _escrow_store.items():
         if esc.get("session_id") == session_id and esc.get("auto_release"):
-            esc["status"] = "RELEASED"
-            logger.info("[PRODUCTION] Auto-released escrow %s", esc_id)
+            esc["status"] = "RELEASE_REQUESTED"
+            logger.info("[PRODUCTION] Auto-release requested for escrow %s", esc_id)
 
     logger.info(
         "[PRODUCTION] Transfer complete: %s | %s | %s %s",
@@ -2517,7 +2522,7 @@ async def transfer_complete(
         "currency": currency,
         "networkConfirmation": "NOT_EVIDENCED",
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{completion_id}:{transfer_id}:{uetr}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2578,7 +2583,7 @@ async def settlement_last_mile_close(
         "settlementFinality": "NOT_EVIDENCED",
         "apoState": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{close_id}:{settlement_type}:{amount}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2632,7 +2637,7 @@ async def bank_slips_generate(
                 "currency": currency,
                 "documentUrl": f"/api/v1/bank-slips/{slip_id}.pdf",
                 "generatedAt": _ts(),
-                "blockchainAnchor": _anchor(f"{slip_id}:{slip_type}:{amount}"),
+                "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
             }
         )
 
@@ -2654,7 +2659,7 @@ async def bank_slips_generate(
         "currency": currency,
         "bankCode": bank_code,
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{batch_id}:{bank_code}:{len(slips)}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2701,7 +2706,10 @@ async def release_workflow(
     if wf_upper == "VAULT_FUND_RELEASE":
         workflow_detail = {"funds_released": False, "vault_status": "NOT_EVIDENCED"}
     elif wf_upper == "ESCROW_DISSOLUTION":
-        workflow_detail = {"escrow_dissolved": False, "contract_status": "NOT_EVIDENCED"}
+        workflow_detail = {
+            "escrow_dissolved": False,
+            "contract_status": "NOT_EVIDENCED",
+        }
         for esc in _escrow_store.values():
             if esc.get("session_id") == session_id:
                 esc["status"] = "NOT_EVIDENCED"
@@ -2761,7 +2769,7 @@ async def release_workflow(
         "executionStatus": "EXECUTED",
         "workflowDetail": workflow_detail,
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{execution_id}:{wf_upper}:{amount}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2889,7 +2897,7 @@ async def gfo_operation(
         "executionStatus": "EXECUTED",
         "executionDetail": execution_detail,
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{gfo_id}:{operation}:{op_number}:{is_tail}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2950,7 +2958,7 @@ async def vault_sync(
         "balanceVerified": False,
         "balanceReconciled": False,
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{sync_id}:{vault_id}:{sync_type}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -2995,7 +3003,10 @@ async def ledger_sync(
 
     ledger_detail: Dict[str, Any] = {}
     if "DEBIT" in ledger_upper:
-        ledger_detail = {"debit_entries_synced": False, "total_debits_reconciled": False}
+        ledger_detail = {
+            "debit_entries_synced": False,
+            "total_debits_reconciled": False,
+        }
     elif "CREDIT" in ledger_upper:
         ledger_detail = {
             "credit_entries_synced": False,
@@ -3032,7 +3043,7 @@ async def ledger_sync(
         "entriesReconciled": False,
         "ledgerDetail": ledger_detail,
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{sync_id}:{ledger_upper}:{sync_mode}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -3112,7 +3123,10 @@ async def ull_broadcast(
     elif target_upper == "ULL":
         target_detail = {"ull_core_synced": False, "universal_ledger_updated": False}
     elif target_upper == "KOREORCHESTRATOR":
-        target_detail = {"orchestrator_updated": False, "pipeline_status": "NOT_EVIDENCED"}
+        target_detail = {
+            "orchestrator_updated": False,
+            "pipeline_status": "NOT_EVIDENCED",
+        }
     else:
         target_detail = {"notified": False}
 
@@ -3139,7 +3153,7 @@ async def ull_broadcast(
         "parallel40": {"concurrency": PARALLEL_CONCURRENCY, "propagated": False},
         "repeat5": {"resilience": REPEAT_RESILIENCE, "attempts_needed": 1},
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"{broadcast_id}:{target}:{kore_id}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -3207,12 +3221,10 @@ async def vault_master_merge_sync(
             "settlementReconciled": recon.get("settlementReconciled", True),
             "auditReconciled": recon.get("auditReconciled", True),
         },
-        "masterVaultStatus": "MERGE_SYNCED",
+        "masterVaultStatus": "PENDING",
         "finalAudit": final_audit,
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(
-            f"{sync_id}:{source_vault}:{master_vault}:{amount}:{sync_type}"
-        ),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -3598,9 +3610,7 @@ async def mastercard_send_push_funds(
             "persistence": "REDIS_PRODUCTION",
         },
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(
-            f"MC:{transfer_id}:{uetr}:{amount}:{approval_code}"
-        ),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -3822,7 +3832,7 @@ async def koreone_card_issue(
             "3-5 business days" if delivery_address else "VIRTUAL_INSTANT"
         ),
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(f"KOREONE_ISSUE:{card_id}:{card_last4}:{_ts()}"),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -4034,9 +4044,7 @@ async def register_funding_source(
             "realTimeFunding": account_type == "CARD",
         },
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(
-            f"FUND_REG:{funding_source_id}:{bank_name}:{card_last4}:{_ts()}"
-        ),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }
 
@@ -4263,8 +4271,6 @@ async def load_from_funding_source(
         },
         "transactionStatus": "APPROVED" if success else "FAILED",
         "authentication": auth_result,
-        "blockchainAnchor": _anchor(
-            f"FUND_LOAD:{transfer_id}:{funding_source_id}:{amount}:{_ts()}"
-        ),
+        "blockchainAnchor": "PENDING-KORECHAIN-ANCHOR",
         "timestamp": _ts(),
     }

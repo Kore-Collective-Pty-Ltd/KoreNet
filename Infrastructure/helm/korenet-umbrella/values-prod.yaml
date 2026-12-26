@@ -153,7 +153,7 @@ global:
     ledgerFinalityConnectionString: ""
   messageBus:
     # SharedAccessKey sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
-    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    connectionString: "Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
 
 ingress:
   enabled: true

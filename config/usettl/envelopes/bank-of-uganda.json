@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/bank-of-uganda.json",
-      "sha256": "bfdd9565ddad153101d08d1fe77b84d99ec2a17f3ec41ff037f768a3b1376728",
+      "sha256": "4103e17ff3e7a6916b25105cfff5bebe88e5dbdc41c79551ccf93c0e8cb598a1",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "47606831-1984-5826-8b38-84db96291b77",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "2f9087586651913dc0d8c988d7302b6ee349bd3944e71626acb927534df9ac27"
+  "eventId": "e95ba511-972a-5004-96c6-2ce26160a43a",
+  "eventTimeUtc": "2026-12-25T08:35:24Z",
+  "correlationId": "62f15124-30d7-5e22-a869-20c5e0485201",
+  "runId": "f0c472a4-659f-5a7e-a126-db343b751fa4",
+  "idempotencyKey": "180744af283ae24044b9a65db9609ba370a2f7af0ccde2b5ab0dbf1aa57c5c3a"
 }

@@ -98,6 +98,12 @@ function resendBoot(): void {
   if (lastBootError) win.webContents.send('boot:error', lastBootError);
 }
 
+/** Resend the cached boot state/error to the renderer (after it is ready). */
+function resendBoot(): void {
+  if (lastBoot) win?.webContents.send('boot:state', lastBoot);
+  if (lastBootError) win?.webContents.send('boot:error', lastBootError);
+}
+
 async function bootstrap(): Promise<void> {
   // Idempotent: tear down any previous mesh/bridge before re-wiring (e.g. after
   // the operator connects korenet_root) so we never leak server processes.

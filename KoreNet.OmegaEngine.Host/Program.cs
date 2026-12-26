@@ -773,6 +773,61 @@ app.MapPost("/omega/twins/{domainId}/stress",
         });
     });
 
+// ---- Unified Omega Command Centre (§40 read surface) ----------------------
+// Read-only aggregate console: one payload carrying the full capability
+// register, live probe postures, cascade run counts, twin domains and the
+// desired-state report index. Consoles read this; nothing here mutates state.
+app.MapGet("/omega/command-centre",
+    async (IEnumerable<IOmegaCapabilityService> caps,
+           KoreNet.OmegaEngine.Twins.TwinDomainRegistry twinDomains,
+           IDesiredStateManifestStore manifestStore,
+           CancellationToken ct) =>
+    {
+        var descriptors = caps.Select(c => c.Descriptor).OrderBy(d => d.CapabilityId).ToList();
+        var probes = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var cap in caps)
+        {
+            try
+            {
+                var probe = await cap.ProbeAsync(ct);
+                probes[cap.Descriptor.CapabilityId] = new
+                {
+                    operational = probe.Operational,
+                    findings = probe.Findings,
+                    evidenceDigest = probe.EvidenceDigest,
+                };
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                probes[cap.Descriptor.CapabilityId] = new
+                {
+                    operational = (bool?)null,
+                    posture = "probe-failed",
+                    error = ex.Message,
+                };
+            }
+        }
+
+        return Results.Ok(new
+        {
+            generatedAt = DateTimeOffset.UtcNow,
+            capabilityCount = descriptors.Count,
+            capabilities = descriptors.Select(d => new
+            {
+                d.CapabilityId, d.Name, d.CertificationScope, d.Dependencies,
+            }),
+            probePostures = probes,
+            twinDomains = twinDomains.All.Select(d => new { d.DomainId }),
+            desiredStateManifests = manifestStore.List().Select(m => new { m.ManifestId }),
+            desks = new[]
+            {
+                "capabilities", "seals", "cascades", "closed-loop", "mqsga",
+                "desired-state", "scale-control", "twins",
+            },
+        });
+    });
+
 app.Run();
 
 /// <summary>
