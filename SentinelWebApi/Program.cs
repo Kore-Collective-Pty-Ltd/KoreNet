@@ -226,9 +226,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
+    options.UseSqlServer(KoreDb.ApplySqlPoolCap(connectionString), sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
