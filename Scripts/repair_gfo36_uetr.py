@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-from __future__ import annotations
 import pathlib as _sqle_plib
 import sys as _sqle_sys
 
@@ -23,6 +22,7 @@ from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 correlationId: SOV-GFO36-KORE-COLLECTIVE-20260521
 """
+from __future__ import annotations
 
 import json
 import os

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-from __future__ import annotations
 import pathlib as _sqle_plib
 import sys as _sqle_sys
 
@@ -28,6 +27,7 @@ No stubs, no local fallbacks, no simulated success. Any missing prerequisite,
 credential, health signal, API ACK, or response identifier fails closed.
 """
 
+from __future__ import annotations
 
 import asyncio
 import hashlib
