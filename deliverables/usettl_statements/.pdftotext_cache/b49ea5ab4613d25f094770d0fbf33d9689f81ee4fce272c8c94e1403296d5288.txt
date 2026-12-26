@@ -1,0 +1,37 @@
+AFRICAN BANK LIMITED
+Corporate and Investment Banking Division
+ZA SWIFT: AFRCZAJJ
+VAULT SUMMARY REPORT
+Issued via African Bank Limited Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+AFRCZAJJ_CORRIDOR Corridor Settlement kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 ZAR 0.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+AFRCZAJJ-TREASURY-ZARKore Collective Pty Ltd - African Bank Limited
+
+AFRCZAJJ-SETTLEMENT-ZKAoRre Collective Pty Ltd - African Bank Limited
+
+AFRCZAJJ-NOSTRO-ZAR Kore Collective Pty Ltd - African Bank Limited
+
+Balance ZAR 0.00 ZAR 0.00 ZAR 0.00
+
+AFRICAN BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by African Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+AFRCZAJJ-VAULT-STAMP-20261030-9DAE6FE0 CD8D5074E65257FE African Bank Limited (Reg. N/A) N/A National Regulator 30 October 2026 17:33:55 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+African Bank Limited | Reg. No. N/A | FSP N/A | Regulated by National Regulator ZA
+Document Hash: 8f7ae5d24a7547263276590176dc5a75ca89417b60c862fd31dcf0cd3a92149d

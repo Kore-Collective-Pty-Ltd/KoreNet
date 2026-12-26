@@ -63,6 +63,19 @@ sys.path.insert(0, str(REPO / "Scripts"))
 
 DATABASE = "KoreNetProd"
 
+import pathlib as _sqle_plib
+import sys as _sqle_sys
+
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
+
 RUNBOOK_ID = "RB-ONBOARDING-BACKFILL-PURGE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 
@@ -131,6 +144,10 @@ def _eligible_predicate(col: str):
     )
     args = list(INTERNAL_SUBMITTERS) + [f"%{INTERNAL_EMAIL_DOMAIN}", "%@%"]
     return sql, args
+
+
+def _in_clause(ids) -> str:
+    return "(" + ",".join("?" for _ in ids) + ")"
 
 
 def _fk_children(cur, table: str):

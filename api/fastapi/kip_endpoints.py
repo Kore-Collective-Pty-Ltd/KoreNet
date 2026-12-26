@@ -9,22 +9,76 @@ KoreNet KIP Documentation Endpoints
 Handles comprehensive KIP documentation generation
 """
 
-from fastapi import APIRouter, HTTPException, Header
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, Any, List
-from datetime import datetime, timezone
-from uuid import uuid4
 import hashlib
 import hmac
-import os
-import logging
 import json
+import logging
+import os
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+from uuid import uuid4
+
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["KIP Documentation"])
 
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+
+# Settlement verification (fail-closed). KIP evidence must never assert finality
+# or on-chain anchoring that a real backend has not confirmed.
+SETTLEMENT_STATUS_URL = os.getenv("SETTLEMENT_STATUS_URL", "").rstrip("/")
+SETTLEMENT_STATUS_TIMEOUT_S = float(os.getenv("SETTLEMENT_STATUS_TIMEOUT_S", "5"))
+_KIP_SETTLED_STATES = {"SETTLED", "COMPLETED", "FINAL", "RELEASED", "CONFIRMED"}
+
+
+def _verify_kip_settlement(kore_id: str) -> Dict[str, Any]:
+    """Fail-closed settlement verification for KIP evidence.
+
+    Queries SETTLEMENT_STATUS_URL/{kore_id}. Never fabricates finality: when the
+    URL is unset/unreachable/non-2xx or the reported state is non-final, returns
+    confirmed=False so the pack renders honest PENDING/UNVERIFIED values instead
+    of a fabricated COMPLETED/anchored claim.
+    """
+    unverified: Dict[str, Any] = {
+        "confirmed": False,
+        "status": "PENDING-SETTLEMENT-UNVERIFIED",
+        "settlement_reference": "",
+        "blockchain_anchor": "",
+        "ull_anchor": "",
+    }
+    if not SETTLEMENT_STATUS_URL:
+        return unverified
+    try:
+        req = urllib.request.Request(
+            f"{SETTLEMENT_STATUS_URL}/{urllib.parse.quote(kore_id, safe='')}",
+            headers={"Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=SETTLEMENT_STATUS_TIMEOUT_S) as resp:
+            if resp.status < 200 or resp.status >= 300:
+                return unverified
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:  # fail-closed on any error
+        logger.error("KIP settlement verification failed for %s: %s", kore_id, exc)
+        return unverified
+    state = str(data.get("settlement_status") or data.get("status") or "").upper()
+    if state not in _KIP_SETTLED_STATES:
+        return {**unverified, "status": state or "PENDING-SETTLEMENT-UNVERIFIED"}
+    return {
+        "confirmed": True,
+        "status": state,
+        "settlement_reference": str(
+            data.get("settlement_reference") or data.get("reference") or ""
+        ),
+        "blockchain_anchor": str(
+            data.get("blockchain_anchor") or data.get("anchor_hash") or ""
+        ),
+        "ull_anchor": str(data.get("ull_anchor") or ""),
+    }
 
 
 class KIPGenerateRequest(BaseModel):
@@ -110,9 +164,13 @@ def generate_kip_documentation(
         "payment_reference": payment_reference,
         "amount": amount,
         "currency": currency,
-        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "sections": {},
     }
+
+    # Fail-closed: verify real settlement state once; every finality/anchor claim
+    # below derives from this, never from fabricated constants.
+    settlement = _verify_kip_settlement(kore_id)
 
     if "transaction_core" in sections:
         kip_pack["sections"]["transaction_core"] = {
@@ -137,7 +195,9 @@ def generate_kip_documentation(
             },
             "pacs008": {
                 "message_id": f"PACS-{uuid4().hex[:16].upper()}",
-                "creation_date_time": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                "creation_date_time": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
                 "instructed_amount": amount,
                 "currency": currency,
             },
@@ -151,6 +211,9 @@ def generate_kip_documentation(
         }
 
     if "compliance_approvals" in sections:
+        # Fail-closed: compliance verdicts must come from a real compliance
+        # backend. Absent one, never fabricate CLEARED/VERIFIED/PASSED or
+        # synthesize approver records.
         kip_pack["sections"]["compliance_approvals"] = {
             "aml_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
@@ -159,12 +222,16 @@ def generate_kip_documentation(
             "approvals": [
                 {
                     "approver": "Treasury Authority",
-                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
                     "status": "UNVERIFIED",
                 },
                 {
                     "approver": "Compliance Authority",
-                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
                     "status": "UNVERIFIED",
                 },
             ],
@@ -209,15 +276,23 @@ def generate_kip_documentation(
         anchor_data = (
             f"{kore_id}:{amount}:{currency}:{datetime.now(timezone.utc).isoformat()}"
         )
+        # Fail-closed: a real LICK signature is a keyed HMAC (not a bare
+        # sha256), and on-chain/ULL anchors come from the settlement backend.
+        # Never fabricate an anchor via sha256 of local data.
+        if LICK_HMAC_KEY:
+            lick_signature = hmac.new(
+                LICK_HMAC_KEY.encode("utf-8"),
+                f"LICK:{anchor_data}".encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()
+        else:
+            lick_signature = "PENDING-LICK-SIGNATURE"
         kip_pack["sections"]["assurance_anchors"] = {
-            "lick_signature": hashlib.sha256(
-                f"LICK:{anchor_data}".encode()
-            ).hexdigest(),
-            "benjii_notarization": hashlib.sha256(
-                f"BENJII:{anchor_data}".encode()
-            ).hexdigest(),
-            "blockchain_anchor": hashlib.sha256(anchor_data.encode()).hexdigest(),
-            "ull_anchor": hashlib.sha256(f"ULL:{anchor_data}".encode()).hexdigest(),
+            "lick_signature": lick_signature,
+            "benjii_notarization": "PENDING-BENJII-NOTARIZATION",
+            "blockchain_anchor": settlement["blockchain_anchor"]
+            or "PENDING-KORECHAIN-ANCHOR",
+            "ull_anchor": settlement["ull_anchor"] or "PENDING-ULL-ANCHOR",
             "qr_verification": f"QR-{uuid4().hex[:16].upper()}",
         }
 
@@ -286,6 +361,6 @@ async def get_kip_pack(kip_pack_id: str):
         "status": "AVAILABLE",
         "format": "PDF",
         "size_bytes": 2457600,  # ~2.4 MB
-        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "download_url": f"/kip/packs/{kip_pack_id}/download",
     }

@@ -1,0 +1,20 @@
+{
+  "schema": "korenet.bin-registry.v1",
+  "purpose": "BIN/IIN registry -> issuer/sponsor -> program -> attestation chain for card spendability evidence. Configured Visa/Mastercard network ranges alone are NOT institutional assignment evidence: an entry may only carry attestationState VERIFIED when an attestation evidence reference (network/issuer assignment document, program agreement, or signed operator attestation with receiptId) is on file. Entries observed in inventory but lacking that evidence remain PENDING; entries contradicted by evidence are FAILED.",
+  "evidenceStates": ["VERIFIED", "PENDING", "FAILED"],
+  "chain": ["bin", "issuerSponsor", "program", "attestation"],
+  "entryShape": {
+    "bin": "6-8 digit BIN/IIN prefix, masked to first 6 digits in all UI/log surfaces",
+    "network": "visa | mastercard | other",
+    "issuerSponsor": { "name": "issuing or sponsoring institution", "evidenceRef": "document/receipt reference or null" },
+    "program": { "programId": "card program identifier", "productTier": "e.g. WORLD_ELITE", "evidenceRef": "document/receipt reference or null" },
+    "attestation": { "state": "VERIFIED | PENDING | FAILED", "evidenceRef": "assignment evidence reference or null", "attestedAt": "ISO-8601 or null", "attestedBy": "operator/authority id or null" }
+  },
+  "entries": [],
+  "registryEvidenceState": "PENDING",
+  "notes": [
+    "No institutionally attested BIN assignments are on file in this estate as of 2026-12-02.",
+    "Card stock batches in the card-issuance inventory carry binRange values (scheme MASTERCARD, product tiers) — these are configured network ranges, not assignment evidence, and MUST NOT be rendered as VERIFIED.",
+    "Populate entries only with evidenceRef pointing at network/issuer assignment documentation or signed operator attestation receipts."
+  ]
+}

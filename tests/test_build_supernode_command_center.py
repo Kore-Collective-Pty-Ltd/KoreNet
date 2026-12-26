@@ -145,7 +145,7 @@ class CommandCenterSnapshotTests(TestCase):
         node_desk = _build()["omegaTopology"]["nodeDesk"]
         self.assertEqual(node_desk["runbookId"], "RB-RTN-GLOBAL-DESKS-001")
         self.assertEqual(node_desk["deskCount"], 33)
-        self.assertEqual(node_desk["usettl"]["memberCount"], 75)
+        self.assertEqual(node_desk["usettl"]["memberCount"], 80)
         self.assertEqual(node_desk["contract"]["movesMoney"], False)
         self.assertEqual(node_desk["contract"]["submitsBankInstructions"], False)
         self.assertIn("RUNTIME_NOT_PROBED", node_desk["evidenceState"])

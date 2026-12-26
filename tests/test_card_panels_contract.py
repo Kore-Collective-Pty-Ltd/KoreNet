@@ -216,3 +216,45 @@ def test_fleet_registry_declares_card_control_authority() -> None:
     entry = next(s for s in sources if s["key"] == "card-control-authority")
     assert entry["defaultUrl"] == "https://card.korenet.cloud"
     assert entry["contract"] == "korenet.card-state.v1"
+
+
+def test_bin_registry_chain_schema_and_evidence_honesty():
+    """bin-registry.v1.json must model the bin -> issuer -> program -> attestation
+    chain and must not attest VERIFIED without evidence references."""
+    import json
+
+    data = json.loads(
+        open("config/fleet/bin-registry.v1.json", encoding="utf-8").read()
+    )
+    assert data["schema"] == "korenet.bin-registry.v1"
+    assert data["chain"] == ["bin", "issuerSponsor", "program", "attestation"]
+    assert set(data["evidenceStates"]) == {"VERIFIED", "PENDING", "FAILED"}
+    for entry in data["entries"]:
+        att = entry.get("attestation", {})
+        if att.get("state") == "VERIFIED":
+            assert att.get("evidenceRef"), "VERIFIED entries must carry evidenceRef"
+            assert att.get("attestedBy"), "VERIFIED entries must carry attestedBy"
+
+
+def test_bin_registry_module_copy_matches_fleet_source():
+    """The copy shipped inside the cardportal module must not drift from the
+    fleet source-of-truth artifact."""
+    fleet = open("config/fleet/bin-registry.v1.json", encoding="utf-8").read()
+    module = open(
+        "CardManagementPortal.Module/bin-registry.v1.json", encoding="utf-8"
+    ).read()
+    assert fleet.strip() == module.strip()
+
+
+def test_bin_program_endpoint_is_readonly_and_authenticated():
+    """The bin-program oversight endpoint must be GET-only and [Authorize]."""
+    src = open(
+        "CardManagementPortal.Module/Controllers/CardPortalBFFController.cs",
+        encoding="utf-8-sig",
+    ).read()
+    idx = src.find('[HttpGet("bff/cards/oversight/bin-program")]')
+    assert idx != -1, "bin-program endpoint missing"
+    window = src[max(0, idx - 400) : idx + 200]
+    assert "[HttpGet(" in window
+    assert "[Authorize]" in window
+    assert "[HttpPost" not in window

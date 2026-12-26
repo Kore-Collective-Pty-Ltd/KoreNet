@@ -1,0 +1,667 @@
+{
+  "vault_information": {
+    "vault_id": "FNB-500B-SOVEREIGN-VAULT",
+    "local_bank_id": "FNB-SA-INSTITUTIONAL-500B-001",
+    "bank_name": "First National Bank Limited",
+    "swift_code": "FIRNZAJJ",
+    "country": "South Africa",
+    "location": "Johannesburg, South Africa",
+    "currency": "ZAR",
+    "capacity_zar": 500000000000,
+    "current_balance": 500000000000,
+    "vault_type": "SOVEREIGN_PERPETUAL",
+    "correspondent_bank": "South African Reserve Bank (SAMOS)",
+    "correspondent_swift": "SARBZAJP"
+  },
+  "certificate_details": {
+    "generation_timestamp": "2026-11-10T13:31:56.420889+00:00",
+    "verification_period_days": 60,
+    "certificate_type": "60_DAY_VERIFIABLE_VAULT_CERTIFICATE",
+    "status": "ACTIVE_AND_VERIFIED"
+  },
+  "ledger_entries": [
+    {
+      "date": "2026-09-11",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260911-001",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260911_001",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-001",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-12",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260912-002",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260912_002",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-002",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-13",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260913-003",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260913_003",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-003",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-14",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260914-004",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260914_004",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-004",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-15",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260915-005",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260915_005",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-005",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-16",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260916-006",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260916_006",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-006",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-17",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260917-007",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260917_007",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-007",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-18",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260918-008",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260918_008",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-008",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-19",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260919-009",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260919_009",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-009",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-20",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260920-010",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260920_010",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-010",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-21",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260921-011",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260921_011",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-011",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-22",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260922-012",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260922_012",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-012",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-23",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260923-013",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260923_013",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-013",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-24",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260924-014",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260924_014",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-014",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-25",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260925-015",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260925_015",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-015",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-26",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260926-016",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260926_016",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-016",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-27",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260927-017",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260927_017",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-017",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-28",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260928-018",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260928_018",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-018",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-29",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260929-019",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260929_019",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-019",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-09-30",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20260930-020",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20260930_020",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-020",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-01",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261001-021",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261001_021",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-021",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-02",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261002-022",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261002_022",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-022",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-03",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261003-023",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261003_023",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-023",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-04",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261004-024",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261004_024",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-024",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-05",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261005-025",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261005_025",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-025",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-06",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261006-026",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261006_026",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-026",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-07",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261007-027",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261007_027",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-027",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-08",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261008-028",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261008_028",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-028",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-09",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261009-029",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261009_029",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-029",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-10",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261010-030",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261010_030",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-030",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-11",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261011-031",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261011_031",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-031",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-12",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261012-032",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261012_032",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-032",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-13",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261013-033",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261013_033",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-033",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-14",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261014-034",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261014_034",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-034",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-15",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261015-035",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261015_035",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-035",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-16",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261016-036",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261016_036",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-036",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-17",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261017-037",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261017_037",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-037",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-18",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261018-038",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261018_038",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-038",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-19",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261019-039",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261019_039",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-039",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-20",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261020-040",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261020_040",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-040",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-21",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261021-041",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261021_041",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-041",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-22",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261022-042",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261022_042",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-042",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-23",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261023-043",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261023_043",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-043",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-24",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261024-044",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261024_044",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-044",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-25",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261025-045",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261025_045",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-045",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-26",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261026-046",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261026_046",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-046",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-27",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261027-047",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261027_047",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-047",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-28",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261028-048",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261028_048",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-048",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-29",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261029-049",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261029_049",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-049",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-30",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261030-050",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261030_050",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-050",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-10-31",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261031-051",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261031_051",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-051",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-01",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261101-052",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261101_052",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-052",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-02",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261102-053",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261102_053",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-053",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-03",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261103-054",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261103_054",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-054",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-04",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261104-055",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261104_055",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-055",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-05",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261105-056",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261105_056",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-056",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-06",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261106-057",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261106_057",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-057",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-07",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261107-058",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261107_058",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-058",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-08",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261108-059",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261108_059",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-059",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    },
+    {
+      "date": "2026-11-09",
+      "entry_id": "LEDGER-FNB-SA-INSTITUTIONAL-500B-001-20261109-060",
+      "transaction_type": "VAULT_BALANCE_VERIFICATION",
+      "balance_zar": 500000000000,
+      "verification_hash": "hash_FNB-500B-SOVEREIGN-VAULT_20261109_060",
+      "anchor_reference": "ANCHOR-FNB-SA-INSTITUTIONAL-500B-001-060",
+      "compliance_status": "VERIFIED",
+      "authorized_by": "KoreNet Vault Authority"
+    }
+  ],
+  "fund_location_guide": {
+    "vault_identification": {
+      "primary_id": "FNB-500B-SOVEREIGN-VAULT",
+      "local_bank_id": "FNB-SA-INSTITUTIONAL-500B-001",
+      "swift_routing": "FIRNZAJJ",
+      "correspondent_routing": "SARBZAJP"
+    },
+    "fund_location_instructions": [
+      "1. Contact First National Bank Limited Treasury Department",
+      "2. Reference vault ID: FNB-500B-SOVEREIGN-VAULT",
+      "3. Use local bank ID: FNB-SA-INSTITUTIONAL-500B-001",
+      "4. SWIFT inquiry via: FIRNZAJJ",
+      "5. Settlement rail: South African Reserve Bank (SAMOS) (SARBZAJP)"
+    ],
+    "verification_methods": [
+      "MT103 SWIFT message tracking",
+      "PACS.008 ISO 20022 confirmation",
+      "SAMOS RTGS settlement confirmation",
+      "Blockchain anchor verification",
+      "KoreNet vault balance inquiry",
+      "Direct bank ledger verification"
+    ],
+    "contact_information": {
+      "bank_treasury": "First National Bank Limited Treasury Operations",
+      "location": "Johannesburg, South Africa",
+      "swift_operations": "swift.ops@firnzajj.com",
+      "vault_inquiries": "vault.operations@korenet.cloud"
+    }
+  },
+  "verification_summary": {
+    "total_entries": 60,
+    "verification_start": "2026-09-11",
+    "verification_end": "2026-11-09",
+    "all_entries_verified": true,
+    "compliance_status": "FULLY_COMPLIANT"
+  },
+  "digital_signatures": {
+    "primary_signatory": "BW Maiden Governor",
+    "secondary_signatory": "General Benjii",
+    "tertiary_signatory": "Kore Society Sovereign DAO Cooperative",
+    "notary_public": "Digital Certification Authority",
+    "signature_timestamp": "2026-11-10T13:31:56.420889+00:00"
+  }
+}

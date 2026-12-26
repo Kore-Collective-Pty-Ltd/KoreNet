@@ -3220,6 +3220,12 @@
         "currency": "AED"
       },
       "777-SBZAZAJJ-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+        "accountName": "Standard Bank ZAR Nostro (Omega777)",
+        "accountType": "NOSTRO",
+        "currency": "ZAR"
+      },
+      "777-SBZAZAJJ-ZAR-VOSTRO": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
         "accountName": "Standard Bank ZAR vostro mirror - nostro 777-SBZAZAJJ-ZAR hosted at Mercantile (LISAZAJJ)",
         "accountType": "VOSTRO",

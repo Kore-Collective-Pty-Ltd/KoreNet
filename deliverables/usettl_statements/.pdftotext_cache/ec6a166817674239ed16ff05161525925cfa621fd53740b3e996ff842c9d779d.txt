@@ -1,0 +1,165 @@
+                                     ING BANK N.V.
+
+                                  Corporate and Investment Banking Division
+
+                                                   Bijlmerdreef 106, 1102 CT Amsterdam, Netherlands
+                                                         SWIFT: INGBNL2A | Tel: +31 20 563 9111
+
+                          OFFICIAL BANK STATEMENT
+
+                  Issued via ING Bank N.V. Connector | Bank API | OpenBanking API
+
+                  All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          ING/STMT/20261030/ESC-ING-001-20260418/BBD5E25D
+                            30102610/125D177A-A85F-4168-9A4D-2752XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             ESC-ING-001-20260418
+Account Holder:             Kore Collective Pty Ltd - Sovereign Escrow
+Account Type:               Escrow Facility
+Category:                   OPERATIONAL
+Bank:                       ING Bank N.V.
+SWIFT/BIC:                  INGBNL2A
+Branch:                     ING Corporate Banking
+Currency:                   EUR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            EUR 10,000,000,000.00
+Credit Line:                EUR 10,000,000,000.00 (Escrow Facility)
+Total Available:            EUR 20,000,000,000.00
+Liquidity Pool:             ING-EUR-POOL (EUR 50,000,000,000.00)
+Vault Pairing:              ING-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            EUR 10,000,000,000.00
+Total Credits:              EUR 0.00
+Total Debits:                           EUR 0.00
+Closing Balance:                        EUR 10,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                a69087baf015c5e401ab8095507a1638...
+                                        fe9978639a1ab04de4bcaec480d00695...
+2.   uv                                 85d2c7ef3b8d8420d56710f7bfadacbe...
+                                        71cc223daf5b9e79f52d80466a0463d4...
+3.   omni_view                          94437bd8efc09bddb11642f07155b31f...
+                                        5665ee973eefe93a4d6449b2b6b9147c...
+4.   omega_celestial                    a1b84ecc0db4f04faed9e534a3d648a4...
+                                        769f555944553b6e4cebebe8300fc910...
+5.   omega_quantum                      42ceadafd71728bc6e3bad877dabcfec...
+                                        c81496015bc3ad6a32275eef40fcf8c1...
+6.   omega_ultra                        e7f62151979d77bfd92e438c1bebfac6...
+                                        5f9b8444d966efe92dc778cd6266e8b1...
+7.   omega_omega                        d9031b5b2de858e6bac65faaa519cb7b...
+                                        1390ea54da21b7c3be6c464c2689c810...
+8.   omega_celestial_sovereign          f2ef5ca3c4912eeb76a24291d222f61c...
+                                        72ec9c133179b4d62cdda0dc798e9273...
+9.   omega_celestial_sovereign_quantum  7b877e4ca924ffd04ad41d128523fece...
+                                        048f7069ffa68383b11d0d68ca162120...
+10.  omega777                           9be5ce70a7ac3978df109e69dac9a0d8...
+                                        d6ccd6a28112b88e80fab6bdc2d25e10...
+11.  infinity_prime                     f3106c5403b3086e1d48c0eb16dc7d54...
+                                        1d67679ad152ed2ff63e3580c637268c...
+12.  omega_ultra_prime_infinity         956f4fbd702ec669dc715c832bcead28...
+                                        48b1a8c0edcc0b423d27769bddddadfc...
+13.  omega_ultra_prime_infinity_plus    194107530f367ab06e9c3be29a415327...
+                                        c5d7ff71e6d6ba588241b872c1ad9e6a...
+14.  universal                          9019ec308176ac53f081d6ab579b7dd8...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-696BFE558B28
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              3c30bfb438c504097d86f9a7cb2cdcf02ddfa65ba10caf2ef4285034dab61953...
+Status:                                 SEALED
+
+                                                   ING BANK N.V. - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by ING Bank N.V. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference:                        ING-STMT-STAMP-20261030-D644B434
+Verification Code:                      85921E30EAFFDAF9
+Bank:                                   ING Bank N.V. (Reg. KvK-33031431)
+FSP:                                    N/A
+Regulated By:                           De Nederlandsche Bank (DNB) / European Central Bank (ECB)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+
+                                        BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+                    ING Bank N.V. | Reg. No. KvK-33031431 | FSP N/A | Regulated by De Nederlandsche Bank (DNB) / European Central Bank (ECB)
+                                                                         Bijlmerdreef 106, 1102 CT Amsterdam, Netherlands
+
+                                            Document Hash: a4109156a0f9c6cafce1e40c6a4ab24c97bc9c79748433a4c715103595e8286f

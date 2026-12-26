@@ -182,7 +182,7 @@ namespace Common.Fabric.Services
             try
             {
                 var client = _httpClientFactory.CreateClient("QuantumService");
-                var endpoint = Environment.GetEnvironmentVariable("QUANTUM_SERVICE_ENDPOINT") 
+                var endpoint = Environment.GetEnvironmentVariable("QUANTUM_SERVICE_ENDPOINT")
                     ?? "https://quantum.korenet.cloud/api/v1";
 
                 using var request = new HttpRequestMessage(HttpMethod.Get, $"{endpoint}/dimension/{dimension.DimensionId}/state");
@@ -190,21 +190,21 @@ namespace Common.Fabric.Services
                 request.Headers.Add("X-Dimension-Level", dimension.Level.ToString());
 
                 var response = await client.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<QuantumDimensionState>(cancellationToken: ct);
                     if (result != null)
                     {
-                        _logger.LogInformation("[{KoreId}] Quantum dimension {DimensionId} state retrieved: Coherence={Coherence}", 
+                        _logger.LogInformation("[{KoreId}] Quantum dimension {DimensionId} state retrieved: Coherence={Coherence}",
                             koreId, dimension.DimensionId, result.CoherenceLevel);
                         return result;
                     }
                 }
 
-                _logger.LogWarning("[{KoreId}] Quantum service returned {StatusCode} for dimension {DimensionId}", 
+                _logger.LogWarning("[{KoreId}] Quantum service returned {StatusCode} for dimension {DimensionId}",
                     koreId, response.StatusCode, dimension.DimensionId);
-                
+
                 return new QuantumDimensionState
                 {
                     DimensionId = dimension.DimensionId,
@@ -309,7 +309,7 @@ namespace Common.Fabric.Services
             try
             {
                 var client = _httpClientFactory.CreateClient("CrossChainService");
-                var endpoint = Environment.GetEnvironmentVariable("CROSSCHAIN_API_ENDPOINT") 
+                var endpoint = Environment.GetEnvironmentVariable("CROSSCHAIN_API_ENDPOINT")
                     ?? "https://crosschain.korenet.cloud/api/v1";
 
                 using var request = new HttpRequestMessage(HttpMethod.Get, $"{endpoint}/network/{network.NetworkId}/state");
@@ -317,21 +317,21 @@ namespace Common.Fabric.Services
                 request.Headers.Add("X-Chain-Id", network.ChainId.ToString());
 
                 var response = await client.SendAsync(request, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<CrossChainNetworkState>(cancellationToken: ct);
                     if (result != null)
                     {
-                        _logger.LogInformation("[{KoreId}] Network {NetworkId} state retrieved: Active={IsActive}, BlockHeight={BlockHeight}", 
+                        _logger.LogInformation("[{KoreId}] Network {NetworkId} state retrieved: Active={IsActive}, BlockHeight={BlockHeight}",
                             koreId, network.NetworkId, result.IsActive, result.BlockHeight);
                         return result;
                     }
                 }
 
-                _logger.LogWarning("[{KoreId}] CrossChain API returned {StatusCode} for network {NetworkId} - using fail-safe (active)", 
+                _logger.LogWarning("[{KoreId}] CrossChain API returned {StatusCode} for network {NetworkId} - using fail-safe (active)",
                     koreId, response.StatusCode, network.NetworkId);
-                
+
                 return new CrossChainNetworkState
                 {
                     NetworkId = network.NetworkId,
@@ -385,7 +385,7 @@ namespace Common.Fabric.Services
             try
             {
                 var client = _httpClientFactory.CreateClient("CrossChainService");
-                var endpoint = Environment.GetEnvironmentVariable("CROSSCHAIN_API_ENDPOINT") 
+                var endpoint = Environment.GetEnvironmentVariable("CROSSCHAIN_API_ENDPOINT")
                     ?? "https://crosschain.korenet.cloud/api/v1";
 
                 var payload = new
@@ -398,24 +398,24 @@ namespace Common.Fabric.Services
                 };
 
                 var response = await client.PostAsJsonAsync($"{endpoint}/swap/channel/create", payload, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<AtomicSwapChannel>(cancellationToken: ct);
                     if (result != null)
                     {
-                        _logger.LogInformation("[{KoreId}] Swap channel created: {ChannelId} ({Source}->{Target})", 
+                        _logger.LogInformation("[{KoreId}] Swap channel created: {ChannelId} ({Source}->{Target})",
                             koreId, result.ChannelId, source.Symbol, target.Symbol);
                         return result;
                     }
                 }
 
-                _logger.LogWarning("[{KoreId}] CrossChain API returned {StatusCode} for swap channel - using fail-safe", 
+                _logger.LogWarning("[{KoreId}] CrossChain API returned {StatusCode} for swap channel - using fail-safe",
                     koreId, response.StatusCode);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[{KoreId}] Failed to create swap channel {Source}->{Target} - using fail-safe", 
+                _logger.LogWarning(ex, "[{KoreId}] Failed to create swap channel {Source}->{Target} - using fail-safe",
                     koreId, source.Symbol, target.Symbol);
             }
 
@@ -982,7 +982,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1393,7 +1393,7 @@ namespace Common.Fabric.Services
         public double ProcessingTimeMs { get; set; }
         public bool Success { get; set; }
         public string GenesisState { get; set; } = string.Empty;
-    
+
     // ---------------------------------------------------------------
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline ? Quantum Handshake ? TX Store ? All LICK Variants

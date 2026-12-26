@@ -318,9 +318,9 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "compliance-dashboard": {
-      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
+      "digest": "sha256:47c87bfb1927d290882c9ca5f77ca879aa87ee33064250711df065e8262c0be4",
       "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
+      "resolvedFrom": "pin-fix-2026-12-24"
     },
     "compliance-policy": {
       "digest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
@@ -438,9 +438,9 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "email-service": {
-      "digest": "sha256:9a4f272201134c3b2e50d9ce2df9b49c9e39fb328c9c46a44e95609b625d02f6",
-      "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
+      "digest": "sha256:e284964f21755ee572f0333648c863f828a9b15f2b12fcb08a9fcd1a66349a3a",
+      "tag": "77.7.9",
+      "resolvedFrom": "pin-fix-2026-12-24"
     },
     "emperor-satoshi": {
       "digest": "sha256:38d3a11c9508f61ab425fffa6977a27e80a0054d86cc6f91d052e4dcf62ac331",
@@ -467,9 +467,9 @@
       "resolvedFrom": "live-20261219-converged"
     },
     "eternal-dragon": {
-      "digest": "sha256:87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56",
+      "digest": "sha256:3b508ca36d0732363819d5622513051919aef3e5fff67a4f0fddf82d92ab55ef",
       "tag": "77.7.7",
-      "resolvedFrom": "3f16f8f1acc8"
+      "resolvedFrom": "77.7.8-schemafix-running"
     },
     "eternal-gateway": {
       "digest": "sha256:6d3098a709a2db8b7a3049baa525cb48276a822cc100a430fa56126c08303bd3",
@@ -1710,9 +1710,9 @@
       "resolvedFrom": "7.7.7"
     },
     "korenet/sentinel-persona": {
-      "digest": "sha256:38d78e74ac0a8df4908741519b41f5001f55166adcd42e83894868fa297cb502",
+      "digest": "sha256:4c7ca0cb813f2ac85cabb287fbb6b7b10cd7aff22e3235651af9d80127f2dc1a",
       "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
+      "resolvedFrom": "pin-fix-2026-12-24"
     },
     "korenet/sentinel-sa": {
       "digest": "sha256:016e55e20270fcf062be6d1b64fd34afc9f0fcd34232a7b22703568d387bda9c",
@@ -2205,9 +2205,9 @@
       "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
     },
     "mcp/koretradex": {
-      "digest": "sha256:d492ac109b4f70e338d2da816f2589d2f2bb56dac51628d36a94aaff926af595",
+      "digest": "sha256:e36f4d878e17c07dc1fd4342f415c512a3b1376f1442bcbed026703f747636af",
       "tag": "77.7.7",
-      "resolvedFrom": "latest"
+      "resolvedFrom": "pin-fix-2026-12-24"
     },
     "mcp/korevaults": {
       "digest": "sha256:eebaeac0839f17b1646832f4b8c6de1b015eaba93ba888c9e6aaebcecc90445d",
@@ -2906,9 +2906,9 @@
       "resolvedFrom": "existing-77.7.7"
     },
     "umbrella-snapshotter": {
-      "digest": "sha256:79784766844f6707e49cc15146682dee3a127e4a7aa36016b73968aaff9c3023",
+      "digest": "sha256:603a9a8597090a444760718fc7befdab185f49e30c001e6d362b779bfa63dc12",
       "tag": "77.7.7",
-      "resolvedFrom": "existing-77.7.7"
+      "resolvedFrom": "running-before-image-correct-variant"
     },
     "universal-bridges": {
       "digest": "sha256:180eb58edb1c1269be231c21c42e9ec0fdf23505b7bc91f893adbd202a81dceb",
@@ -3010,9 +3010,9 @@
       "resolvedFrom": "build-or-retag-2026-12-23"
     },
     "approved-payments": {
-      "digest": "sha256:a785f16633cb8550208b36e62137f73f37e7417ec1ad00c7ac6bc1ef89c2d6a1",
+      "digest": "sha256:f9d99c727b802489fe25913ab818d72815c0a6c6d82bfd75e3eabccfdb0aed17",
       "tag": "77.7.7",
-      "resolvedFrom": "build-or-retag-2026-12-23"
+      "resolvedFrom": "running-before-image-correct-app"
     },
     "arena": {
       "digest": "sha256:ef539a56cdf59803927fbb6097481934ef80c09154d92e3afcb4dfac458327cf",

@@ -1,0 +1,98 @@
+                                     BARCLAYS BANK PLC
+
+                                          Corporate and Investment Banking Division
+
+                                                  1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom
+                                                                 SWIFT: BARCGB22 | Tel: +44 20 7116 1000
+
+                             OFFICIAL VAULT CONFIRMATION
+
+                      Issued via Barclays Bank PLC Connector | Bank API | OpenBanking API
+
+                           All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE            BARCLAYS/VCONF/20261030/BARCLAYS-SOVEREIGN-PERPETUAL-20251203/056AD0E6
+                              30102611/E39A6C50-68A0-47C0-9046-D638XX
+      Document Reference:     30 October 2026 at 10:04:23 UTC
+      KoreID:                 Kore Collective Pty Ltd (2020/118214/07)
+      Generated:              BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. VAULT CONFIRMATION         BARCLAYS-SOVEREIGN-PERPETUAL-20251203
+                              Barclays Sovereign Perpetual Vault
+      Vault ID:               Perpetual Sovereign
+      Vault Name:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:             Notarised Sovereign
+      Custodian:              Sovereign Surety
+      Bond Type:              GBP
+      Insurance:              GBP 75,000,000,000.00
+      Currency:               ACTIVE
+      Confirmed Total Value:  Bryan Wayne Maiden, General Benjii
+      Status:                 2
+      Authorized Signers:
+      Multi-Sig Threshold:
+
+2. LINKED ACCOUNTS
+
+Account Number                Account Holder                              Balance                                          Currency
+BARC-SPV-30B-GBP-001          Kore Collective Pty Ltd                     GBP 30,000,000,000.00                            GBP
+BARC-USD-NOSTRO-001           Kore Collective Pty Ltd - USD Nostro        USD 10,000,000,000.00                            USD
+BARC-EUR-NOSTRO-001           Kore Collective Pty Ltd - EUR Nostro        EUR 5,000,000,000.00                             EUR
+ESC-BARC-001-20260418         Kore Collective Pty Ltd - Sovereign Escrow  GBP 30,000,000,000.00                            GBP
+
+3. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:            SOV-AUTH-6866B4FACF8D
+Seal Hash:                    d711dbb8e5fd845870a00ff44b6f6d122a005065d3bba0738c6036c39bd4cbe9...
+mTLS Certificate ID:          MTLS-SA-DF7306B47B65
+mTLS Fingerprint:             f3edd05cd07a32543a9c1181faf777e2a59b2482e9793f93...
+                                             BARCLAYS BANK PLC - OFFICIAL BANK-ISSUED STAMP
+
+This vault confirmation has been officially stamped and verified by Barclays Bank PLC via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                            stack.
+
+Stamp Reference:    BARCLAYS-VCONF-STAMP-20261030-D2F804F0
+Verification Code:  638DF2B77132401E
+Bank:               Barclays Bank PLC (Reg. 1026167)
+FSP:                N/A
+Regulated By:       Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)
+Date:               30 October 2026
+Time:               10:04:23 UTC
+
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  11eb9bd168dc9a064a1b13b663f9fec9f610b7b4...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  5dc903ca95b70c5504a81f8a570409496000aa16...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  37834ce36230fd925bd7445ed99c347206f33a1c...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  29af63cf2beb2a87e1d9344ad57b7a6d8e3a3553...
+Date:               30 October 2026
+
+Barclays Bank PLC | Reg. No. 1026167 | FSP N/A | Regulated by Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)
+                                                1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom
+
+                                Document Hash: 44ccf98afe6f0c91f7190126968514ea0a53f7df5a7b804f650fba99a5815a0c

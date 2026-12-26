@@ -1,0 +1,108 @@
+2026-12-15 18:36:43,048 - INFO - ====================================================================================================
+2026-12-15 18:36:43,048 - INFO - BATCH: ZAR 2,720,000,000.00 FROM INVESTEC NOSTRO (INFINITY FUND) -> KORE CHAIN (FNB) — LEDGER MESH + UNIVERSAL SETTLEMENT + QGM
+2026-12-15 18:36:43,049 - INFO - ====================================================================================================
+2026-12-15 18:36:43,049 - INFO - ====================================================================================================
+2026-12-15 18:36:43,053 - INFO - PAYMENT: ZAR 4,000,000.00 | Investec Bank Limited (50023258486) -> First National Bank acct 63193784006 branch 201209
+2026-12-15 18:36:43,053 - INFO - Beneficiary: Kore Chain (Pty) Ltd
+2026-12-15 18:36:43,053 - INFO - KoreID: KORE-TXN-CE950A95-98A1 | UETR: d26aa64b-ddc6-43ee-a8e1-eac3a6536c04 | TRN: MX-20261215-FNBKORECHAIN4M
+2026-12-15 18:36:43,053 - INFO - Rail: RTC | Settlement: T+0 Universal Settlement
+2026-12-15 18:36:43,054 - INFO - Ledger: ledger-sync orchestrator | Mesh: QGM anchoring
+2026-12-15 18:36:43,054 - INFO - ====================================================================================================
+2026-12-15 18:36:43,054 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:36:43,054 - INFO - STEP: SOVEREIGN ASSERTION -> /api/v1/ledger-sync/sovereignty/assert
+2026-12-15 18:36:43,054 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:36:44,202 - INFO -   OK 200: {"success": true, "assertionId": "ID-20261215163643", "startedAt": "2026-12-15T16:36:43.2595381Z", "completedAt": "2026-12-15T16:36:43.9300868Z", "duration": 0.6705487, "assertionSteps": [{"assertionType": "Identity", "success": true, "assertedAt": "2026-12-15T16:36:43.4823402Z", "errorMessage": ""}
+2026-12-15 18:36:44,203 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:36:44,203 - INFO - STEP: OMNIVISION ACTIVATE -> /api/v1/ledger-sync/omnivision/activate
+2026-12-15 18:36:44,203 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:36:44,829 - INFO -   OK 200: {"success": true, "activationId": "ID-20261215163644", "mode": "OMNIVISION_GODMODE", "duration": 48, "startedAt": "2026-12-15T16:36:44.3474226Z", "completedAt": "2026-12-15T16:36:44.5711909Z", "expiresAt": "2026-12-17T16:36:44.5711107Z", "activationSteps": [{"featureName": "OmegaOmega", "success": t
+2026-12-15 18:36:44,829 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:36:44,829 - INFO - STEP: GBCC LAUNCH -> /api/v1/ledger-sync/gbcc/launch
+2026-12-15 18:36:44,829 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:36:45,871 - INFO -   OK 200: {"success": true, "launchId": "ID-20261215163644", "status": "GO_LIVE", "startedAt": "2026-12-15T16:36:44.9456973Z", "completedAt": "2026-12-15T16:36:45.6147158Z", "duration": 0.6690185, "launchSteps": [{"systemName": "GBCCCore", "success": true, "initializedAt": "2026-12-15T16:36:45.1686715Z", "err
+2026-12-15 18:36:45,872 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:36:45,872 - INFO - STEP: GFO EXECUTE -> /api/v1/ledger-sync/gfo/execute
+2026-12-15 18:36:45,872 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:37:58,848 - INFO -   OK 200: {"success": true, "operation": "orchestrator/execute", "correlationId": "FLEET-SOV-202612151636459986", "targets": ["KoreNet", "KoreID", "KorePassport", "KoreRouter", "KoreOracle", "KoreNext", "KoreNow", "KorePulse", "KoreValues", "KoreISO", "KoreHQ", "OneKore", "KoreExchange", "KoreDex", "CryptoHos
+2026-12-15 18:37:58,848 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:37:58,848 - INFO - STEP: ORCHESTRATOR EXECUTE -> /api/v1/ledger-sync/orchestrator/execute
+2026-12-15 18:37:58,848 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:10,999 - INFO -   OK 200: {"success": true, "operation": "orchestrator/execute", "correlationId": "FLEET-SOV-202612151637590106", "targets": ["KoreNet", "KoreID", "KorePassport", "KoreRouter", "KoreOracle", "KoreNext", "KoreNow", "KorePulse", "KoreValues", "KoreISO", "KoreHQ", "OneKore", "KoreExchange", "KoreDex", "CryptoHos
+2026-12-15 18:39:10,999 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:10,999 - INFO - STEP: PACS.008 GENERATE -> /api/v1/mx/pacs008/generate
+2026-12-15 18:39:11,000 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:11,496 - INFO -   OK 200: {"success": true, "data": {"messageId": "PACS008-202612151639114545", "koreId": "KORE-TXN-CE950A95-98A1", "uetr": "d26aa64b-ddc6-43ee-a8e1-eac3a6536c04", "messageType": "pacs.008.001.08", "status": "GENERATED", "senderBic": "IVESZAJJ", "beneficiaryBic": "FIRNZAJJ", "amount": 4000000.0, "currency": "
+2026-12-15 18:39:11,496 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:11,496 - INFO - STEP: LEDGER SYNC -> /api/v1/ledger-sync/sync
+2026-12-15 18:39:11,496 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:12,658 - INFO -   OK 200: {"success": true, "syncId": "ID-20261215163911", "startedAt": "2026-12-15T16:39:11.6419707Z", "completedAt": "2026-12-15T16:39:12.3821843Z", "duration": 0.7402136, "totalLedgersSynced": 6, "totalEntriesSynced": 120000, "syncSteps": [{"ledgerType": "KoreLedger", "success": true, "entriesSynced": 1500
+2026-12-15 18:39:12,659 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:12,659 - INFO - STEP: LEDGER MERGE -> /api/v1/ledger-sync/merge
+2026-12-15 18:39:12,659 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:13,328 - INFO -   OK 200: {"success": true, "mergeId": "ID-20261215163912", "startedAt": "2026-12-15T16:39:12.8395768Z", "completedAt": "2026-12-15T16:39:13.0643181Z", "duration": 0.2247413, "totalSourceLedgers": 0, "successfulMerges": 0, "totalEntriesMerged": 0, "mergeSteps": [], "reconciliationResult": {"success": true, "m
+2026-12-15 18:39:13,329 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:13,329 - INFO - STEP: LEDGER BROADCAST -> /api/v1/ledger-sync/broadcast
+2026-12-15 18:39:13,329 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:13,966 - INFO -   OK 200: {"success": true, "broadcastId": "ID-20261215163913", "startedAt": "2026-12-15T16:39:13.4757556Z", "completedAt": "2026-12-15T16:39:13.6991198Z", "duration": 0.2233642, "successfulBroadcasts": 0, "failedBroadcasts": 0, "targetResults": [], "errors": []}
+2026-12-15 18:39:13,967 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:13,967 - INFO - STEP: UNIVERSAL SETTLEMENT EXECUTE -> /api/v1/settlement/execute
+2026-12-15 18:39:13,967 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:14,898 - INFO -   OK 200: {"success": true, "data": {"settlementId": "3ce6b472-6cc6-4bad-be74-08df5ac9f451", "koreId": "KORE-TXN-CE950A95-98A1", "uetr": "d26aa64b-ddc6-43ee-a8e1-eac3a6536c04", "status": "SETTLEMENT_PENDING_GL_POST", "glPosted": false, "pendingStatus": "PENDING_GL_POST", "amount": 4000000.0, "currency": "ZAR"
+2026-12-15 18:39:14,898 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:14,898 - INFO - STEP: ULL BROADCAST SETTLEMENT -> /api/v1/ull/broadcast/settlement
+2026-12-15 18:39:15,004 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:15,396 - ERROR - IDEMPOTENCY_GUARD /api/v1/ull/broadcast/settlement IndeterminateSubmission: KORECHAIN:/api/v1/ull/broadcast/settlement: HTTP 503 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:39:15,398 - WARNING -   FAIL None: IDEMPOTENCY_GUARD IndeterminateSubmission: KORECHAIN:/api/v1/ull/broadcast/settlement: HTTP 503 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:39:15,399 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:15,399 - INFO - STEP: ULL BROADCAST PERPETUAL -> /api/v1/ull/broadcast/perpetual
+2026-12-15 18:39:15,510 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:15,919 - ERROR - IDEMPOTENCY_GUARD /api/v1/ull/broadcast/perpetual IndeterminateSubmission: KORECHAIN:/api/v1/ull/broadcast/perpetual: HTTP 503 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:39:15,921 - WARNING -   FAIL None: IDEMPOTENCY_GUARD IndeterminateSubmission: KORECHAIN:/api/v1/ull/broadcast/perpetual: HTTP 503 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:39:15,921 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:15,921 - INFO - STEP: KIP RESYNC -> /api/v1/kip/resync
+2026-12-15 18:39:16,009 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:39:16,392 - ERROR - IDEMPOTENCY_GUARD /api/v1/kip/resync IndeterminateSubmission: KORECHAIN:/api/v1/kip/resync: HTTP 503 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:39:16,394 - WARNING -   FAIL None: IDEMPOTENCY_GUARD IndeterminateSubmission: KORECHAIN:/api/v1/kip/resync: HTTP 503 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:39:16,394 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:39:16,394 - INFO - STEP: QGM CROSS-INTEGRATION SYNC -> /api/v1/ledger-sync/cross-integration/sync
+2026-12-15 18:39:16,395 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:40:08,576 - INFO -   OK 200: {"success": true, "operation": "cross-integration/sync", "correlationId": "FLEET-SOV-202612151639165153", "targets": ["KoreNet", "KoreID", "KorePassport", "KoreRouter", "KoreOracle", "KoreNext", "KoreNow", "KorePulse", "KoreValues", "KoreISO", "KoreHQ", "OneKore", "KoreExchange", "KoreDex", "CryptoH
+2026-12-15 18:40:08,576 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:40:08,576 - INFO - STEP: TRANSFER EXECUTE -> /api/v1/transfers/execute
+2026-12-15 18:40:08,577 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:40:08,757 - ERROR - IDEMPOTENCY_GUARD /api/v1/transfers/execute IndeterminateSubmission: KORECHAIN:/api/v1/transfers/execute: HTTP 500 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:40:08,759 - WARNING -   FAIL None: IDEMPOTENCY_GUARD IndeterminateSubmission: KORECHAIN:/api/v1/transfers/execute: HTTP 500 — server outcome ambiguous; reconcile before resubmitting
+2026-12-15 18:40:08,759 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:40:08,759 - INFO - STEP: TRANSFER TRACK -> /api/v1/transfers/track?uetr=d26aa64b-ddc6-43ee-a8e1-eac3a6536c04
+2026-12-15 18:40:09,292 - INFO -   OK 200: {"uetr": "d26aa64b-ddc6-43ee-a8e1-eac3a6536c04", "trn": "STTL-202612151639143785", "koreId": "KORE-TXN-CE950A95-98A1", "status": "SETTLEMENT_PENDING_GL_POST", "gpiStatus": null, "gpiStatusDescription": "No bank-originated gpi evidence captured for this UETR", "bankEvidenceStatus": "AWAITING_BANK_CON
+2026-12-15 18:40:09,292 - INFO - --------------------------------------------------------------------------------
+2026-12-15 18:40:09,292 - INFO - STEP: FULL ORCHESTRATION -> /api/v1/ledger-sync/full-orchestration
+2026-12-15 18:40:09,293 - INFO - durable payment idempotency store: C:\Users\BryanMaiden\KoreNet-src\data\payment-idempotency.jsonl
+2026-12-15 18:40:13,514 - INFO -   OK 200: {"success": true, "orchestrationId": "ID-20261215164009", "status": "ORCHESTRATION_COMPLETE", "startedAt": "2026-12-15T16:40:09.4241467Z", "completedAt": "2026-12-15T16:40:13.2581889Z", "duration": 3.8340422, "phases": {"ledgerSync": {"success": true, "syncId": "ID-20261215164009", "totalLedgersSync
+2026-12-15 18:40:13,516 - INFO - pacs.008 XML saved: C:\Users\BryanMaiden\KoreNet-src\payment_confirmations\investec_4m_zar_fnb_korechain_us_qgm_t0\pacs008_TXN-US-QGM-INVESTEC-KORECHAIN-20261215163643.xml
+2026-12-15 18:40:13,518 - ERROR - IDEMPOTENCY_GUARD blocked steps: ['ull_settlement', 'ull_perpetual', 'kip_resync', 'transfer_execute'] — reconcile before rerun
+2026-12-15 18:40:13,522 - INFO - Transaction record saved: C:\Users\BryanMaiden\KoreNet-src\payment_confirmations\investec_4m_zar_fnb_korechain_us_qgm_t0\TXN-US-QGM-INVESTEC-KORECHAIN-20261215163643_record.json
+2026-12-15 18:40:13,680 - INFO - Pay pack PDF: C:\Users\BryanMaiden\KoreNet-src\payment_confirmations\investec_4m_zar_fnb_korechain_us_qgm_t0\FINAL_PACK_4000000_0_ZAR_Kore_Chain_(Pty)_Ltd_20261215_164013.pdf
+2026-12-15 18:40:13,681 - INFO - DONE KORECHAIN: UETR d26aa64b-ddc6-43ee-a8e1-eac3a6536c04
+2026-12-15 18:40:13,681 - INFO - ====================================================================================================
+2026-12-15 18:40:13,681 - INFO - BATCH SUMMARY
+2026-12-15 18:40:13,681 - INFO - ====================================================================================================
+2026-12-15 18:40:13,681 - INFO -   ZAR 4,000,000.00 -> Kore Chain (Pty) Ltd @ First National Bank | UETR d26aa64b-ddc6-43ee-a8e1-eac3a6536c04
+2026-12-15 18:40:13,681 - INFO -     sovereignty: OK (200)
+2026-12-15 18:40:13,681 - INFO -     omnivision: OK (200)
+2026-12-15 18:40:13,681 - INFO -     gbcc: OK (200)
+2026-12-15 18:40:13,681 - INFO -     gfo: OK (200)
+2026-12-15 18:40:13,681 - INFO -     orchestrator: OK (200)
+2026-12-15 18:40:13,681 - INFO -     pacs008: OK (200)
+2026-12-15 18:40:13,681 - INFO -     ledger_sync: OK (200)
+2026-12-15 18:40:13,681 - INFO -     ledger_merge: OK (200)
+2026-12-15 18:40:13,681 - INFO -     ledger_broadcast: OK (200)
+2026-12-15 18:40:13,681 - INFO -     settlement: OK (200)
+2026-12-15 18:40:13,682 - INFO -     ull_settlement: FAIL (None)
+2026-12-15 18:40:13,682 - INFO -     ull_perpetual: FAIL (None)
+2026-12-15 18:40:13,682 - INFO -     kip_resync: FAIL (None)
+2026-12-15 18:40:13,682 - INFO -     qgm_anchor: OK (200)
+2026-12-15 18:40:13,682 - INFO -     transfer_execute: FAIL (None)
+2026-12-15 18:40:13,682 - INFO -     track: OK (200)
+2026-12-15 18:40:13,682 - INFO -     full_orchestration: OK (200)
+2026-12-15 18:40:13,682 - INFO - ====================================================================================================

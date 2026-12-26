@@ -42,9 +42,9 @@ public static class OmegaEngineServiceCollectionExtensions
     }
 
     /// <summary>
-    /// All seventy-seven certifiable Omega capability services — the Ω01–Ω20
+    /// All ninety-four certifiable Omega capability services — the Ω01–Ω20
     /// canonical register, the Tier-20 functional requirements, Tiers Ω21–Ω50
-    /// and the Advanced register ΩA01–ΩA17.
+    /// and the Advanced register ΩA01–ΩA34.
     /// Each probes itself deterministically; capabilities wired to the live
     /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
     /// from the registered set.
@@ -119,7 +119,7 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaAuditService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSynchronyService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaEvolutionService>();
-        // Advanced register (ΩA01–ΩA17).
+        // Advanced register (ΩA01–ΩA17; ΩA18–ΩA34 continue after the Infinity services).
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedCelestialService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedTranscendentalService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAbsoluteService>();
@@ -138,6 +138,24 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<OmegaInfinityService>();
         services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaInfinityService>());
         services.AddSingleton<IOmegaCapabilityService, OmegaInfinityPrimeService>();
+        // Advanced register continuation (ΩA18–ΩA34).
+        services.AddSingleton<IOmegaCapabilityService, OmegaFederationService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaMemoryService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCommandService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaTopologyService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaEnterpriseService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaQuantumService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAiService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaBlockchainService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaFinancialEngineeringService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaGlobalComplianceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedSecurityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaPredictiveAnalyticsService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCrossChainService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSupremeService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCreditService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCollateralService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaExposureService>();
         return services;
     }
 
@@ -210,6 +228,30 @@ public static class OmegaEngineServiceCollectionExtensions
         // sources and signers — never with inferred defaults.
         services.AddSingleton<Omega777.IRouteFindingStore, Omega777.InMemoryRouteFindingStore>();
         services.AddSingleton<Omega777.IInstructionJournal, Omega777.InMemoryInstructionJournal>();
+
+        // OMEGA-03 live runtime — metrics feed, dependency-aware scheduler and
+        // chaos-evidence assessor. The metrics feed binds to
+        // Omega:Ultra:MetricsEndpoint only when configured; otherwise
+        // NullLiveMetricsFeed reports every metric Unmeasured (honest absence,
+        // never a fabricated number). Chaos evidence comes from
+        // Omega:Chaos:EvidenceDirectory (default config/chaos-experiments) —
+        // recorded experiment results only.
+        services.AddSingleton<Engines.ILiveMetricsFeed>(sp =>
+        {
+            var ep = sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                ?["Omega:Ultra:MetricsEndpoint"];
+            return string.IsNullOrWhiteSpace(ep)
+                ? new Engines.NullLiveMetricsFeed()
+                : new Engines.HttpMetricsFeed(
+                    sp.GetRequiredService<IHttpClientFactory>().CreateClient(), ep);
+        });
+        services.AddSingleton<Engines.LiveMetricsAssessor>();
+        services.AddSingleton<Engines.WorkloadScheduler>();
+        services.AddSingleton<Engines.IChaosEvidenceFeed>(sp =>
+            new Engines.FileChaosEvidenceFeed(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Chaos:EvidenceDirectory"] ?? "config/chaos-experiments"));
+        services.AddSingleton<Engines.ChaosResilienceAssessor>();
 
         return services;
     }

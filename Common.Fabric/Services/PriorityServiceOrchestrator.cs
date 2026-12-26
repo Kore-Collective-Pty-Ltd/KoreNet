@@ -46,18 +46,18 @@ namespace Common.Fabric.Services
             new PriorityServiceDefinition("korehq", "KoreHQ", "https://korehq.korenet.cloud", PriorityServiceTier.Core, "Platform headquarters and central command"),
             new PriorityServiceDefinition("quest", "Quest", "https://quest.korenet.cloud", PriorityServiceTier.Core, "Quest orchestration and mission control"),
             new PriorityServiceDefinition("one-korenet", "One.KoreNet", "https://one.korenet.cloud", PriorityServiceTier.Core, "Unified KoreNet gateway"),
-            
+
             // Tier 2: Quantum & Integration Services
             new PriorityServiceDefinition("quantum-handshake", "Quantum Handshake", "https://quantum-handshake.korenet.cloud", PriorityServiceTier.Quantum, "Quantum-secure handshake protocol"),
             new PriorityServiceDefinition("korenow", "KoreNow", "https://korenow.korenet.cloud", PriorityServiceTier.Integration, "Real-time transaction processing"),
             new PriorityServiceDefinition("hummingbird", "Hummingbird", "https://hummingbird.korenet.cloud", PriorityServiceTier.Integration, "High-frequency trading and liquidity"),
-            
+
             // Tier 3: Nation & Guard Services
             new PriorityServiceDefinition("korenation", "KoreNation", "https://korenation.korenet.cloud", PriorityServiceTier.Sovereign, "Sovereign nation-state integration"),
             new PriorityServiceDefinition("koreguard", "KoreGuard", "https://koreguard.korenet.cloud", PriorityServiceTier.Security, "Security and access control"),
             new PriorityServiceDefinition("watchdog", "Watchdog", "https://watchdog.korenet.cloud", PriorityServiceTier.Security, "System monitoring and alerting"),
             new PriorityServiceDefinition("koredoctor", "KoreDoctor", "https://koredoctor.korenet.cloud", PriorityServiceTier.Operations, "System health and diagnostics"),
-            
+
             // Tier 4: Sentinel & Mesh Services
             new PriorityServiceDefinition("sentinel", "Sentinel", "https://sentinel.korenet.cloud", PriorityServiceTier.Security, "Sentinel API with trigger handling"),
             new PriorityServiceDefinition("apikoremesh", "API KoreMesh", "https://apikoremesh.korenet.cloud", PriorityServiceTier.Infrastructure, "API mesh and service discovery"),
@@ -306,19 +306,19 @@ namespace Common.Fabric.Services
                 HealthyPortals = portalStatus.HealthyPortals,
 
                 // Service Details by Tier
-                CoreServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
+                CoreServicesHealthy = healthResult.ServiceHealthDetails?.Count(s =>
                     PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Core && s.IsHealthy) ?? 0,
-                QuantumServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
+                QuantumServicesHealthy = healthResult.ServiceHealthDetails?.Count(s =>
                     PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Quantum && s.IsHealthy) ?? 0,
-                IntegrationServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
+                IntegrationServicesHealthy = healthResult.ServiceHealthDetails?.Count(s =>
                     PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Integration && s.IsHealthy) ?? 0,
-                SecurityServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
+                SecurityServicesHealthy = healthResult.ServiceHealthDetails?.Count(s =>
                     PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Security && s.IsHealthy) ?? 0,
-                SovereignServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
+                SovereignServicesHealthy = healthResult.ServiceHealthDetails?.Count(s =>
                     PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Sovereign && s.IsHealthy) ?? 0,
-                InfrastructureServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
+                InfrastructureServicesHealthy = healthResult.ServiceHealthDetails?.Count(s =>
                     PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Infrastructure && s.IsHealthy) ?? 0,
-                OperationsServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
+                OperationsServicesHealthy = healthResult.ServiceHealthDetails?.Count(s =>
                     PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Operations && s.IsHealthy) ?? 0,
 
                 // Metadata
@@ -338,7 +338,7 @@ namespace Common.Fabric.Services
             });
 
             _logger.LogInformation("[{KoreId}] Priority Service Unified Status: Priority {Healthy}/{Total}, Ecosystem {EcoHealthy}/{EcoTotal}",
-                koreId, result.HealthyPriorityServices, result.TotalPriorityServices, 
+                koreId, result.HealthyPriorityServices, result.TotalPriorityServices,
                 result.HealthyEcosystemServices, result.TotalEcosystemServices);
 
             return result;
@@ -771,7 +771,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1178,7 +1178,7 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
         public double DurationMs { get; set; }
         public string Details { get; set; } = string.Empty;
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

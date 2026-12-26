@@ -1,0 +1,1006 @@
+L T
+
+CON SOR
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-ABN-ACCTS-20261210 · FERETSH U S E T
+
+ISSUE -- supersedes prior statements · accts 15 · vaults 31 · credit 6 · instr 4
+
+N
+
+ABN AMRO Bank N.V. · node desks abn-amro · BIC ABNANL2A · issued 2026-12-10T07:23Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+BN
+
+Sovereign vault -- ABN-AMRO-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vaultU·SbTa-nAkB-Ned-AgCeCvTaSu-l2t0261210
+
+summary
+
+T I UM · A
+
+Balance: EUR 25,000,000,000.00
+
+Corporate account ABN-SPV-10B-EUR-001 · credit line EUR 30,000,000,000.00 (Sovereign Treasury Credit Facility) · pairing BAP-ABNANL2A-KORE-SWART-001
+
+Corporate account ABN-USD-NOSTRO-001 · credit line USD 15,000,000,000.00 (Nostro Correspondent Facility) · pairing BAP-ABNANL2A-KORE-SWART-001
+
+Source: bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\vaults\ABN_AMRO_Vault_Summary_ABN-AMRO-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 487256901234
+
+Type
+sovereign_treasury / TREASURY
+
+CCY EUR
+
+48725690123401 48725690123402 ABN-SPV-10B-EUR-001
+
+settlement / SETTLEMENT
+posting / OPERATING
+Sovereign Treasury Account / TREASURY
+
+NOT EVIDENCED
+NOT EVIDENCED
+EUR
+
+ESC-ABN-001-20260418
+
+Escrow Facility / OPERATIONAL
+
+EUR
+
+METRO-SETTLE-PCHC-001
+
+NOT EVIDENCED
+
+PHP
+
+SOV-ABNANL2A-487256901234 TREASURY
+
+UBS-SETTLE-SIC-001
+
+NOT EVIDENCED
+
+EUR CHF
+
+Balance
+
+Basis
+
+balance currentBalanceEur: EUR 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+ABNANL2A_CORRIDOR · BAP-ABNANL2A-NL-001 · config vault/corridor topology · E010+E011+E012+E012+E012+ E013
+
+NOT EVIDENCED
+
+ABNANL2A_CORRIDOR · config account topology · E010
+
+NOT EVIDENCED
+
+ABNANL2A_CORRIDOR · config account topology · E010
+
+balance EUR 10,000,000,000.00 · available EUR 40,000,000,000.00 · credit line EUR 30,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+ABN-AMRO-SOVEREIGN-PE RPETUAL-20251203 · E001+E005
+
+balance EUR 10,000,000,000.00 · available EUR 20,000,000,000.00 · credit line EUR 10,000,000,000.00 (Escrow Facility)
+
+ABN-AMRO-SOVEREIGN-PE RPETUAL-20251203 · E003+E007
+
+balance hydration_balance: PHP 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+ABNANL2A_PHP_CORRIDOR · config vault/corridor topology · E012
+
+NOT EVIDENCED
+
+ABNANL2A_CORRIDOR · config account topology · E014
+
+balance hydration_balance: CHF 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+ABNANL2A_CHF_CORRIDO R · config vault/corridor topology · E012
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+ABN-USD-NOSTRO-001 ABN AMRO Bank N.V. · ABNANL2A
+
+NOSTRO-ABN-CAD-001 NOT EVIDENCED NOSTRO-ABN-CHF-001 NOT EVIDENCED NOSTRO-ABN-EUR-001 NOT EVIDENCED
+NOSTRO-ABN-PHP-001 NOT EVIDENCED NOSTRO-ABN-USD-001 NOT EVIDENCED
+
+CCY USD
+CAD CHF NOT EVIDENCED PHP USD
+
+Facility / Balance balance USD 5,000,000,000.00 · credit line USD 15,000,000,000.00 (Nostro Correspondent Facility) config vault/corridor topology · E011 config vault/corridor topology · E011 config vault/corridor topology · E012
+config vault/corridor topology · E011 config vault/corridor topology · E011
+
+Nostro RBC-NOSTRO-CAD
+
+Rail / Correspondent
+NOT EVIDENCED
+
+CCY CAD
+
+Facility / Balance config vault/corridor topology · E012
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+ABN-AMRO-SOVEREIGN-PER Perpetual Sovereign / bank-edge NOT
+
+PETUAL-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+ABNANL2A_CAD_CORRIDOR NOT EVIDENCED
+
+CAD
+
+ABNANL2A_CHF_CORRIDOR NOT EVIDENCED
+
+CHF
+
+ABNANL2A_CORRIDOR
+
+account corridor vault
+
+EUR
+
+ABNANL2A_PHP_CORRIDOR NOT EVIDENCED
+
+PHP
+
+ABNANL2A_USD_CORRIDOR NOT EVIDENCED
+
+USD
+
+ABN_EUR_CORRIDOR CSRB-EUR-ALLOC-001
+
+settlement_corridor
+NOT EVIDENCED
+
+EUR EUR
+
+CSRB-EUR-ALLOC-002
+
+NOT EVIDENCED
+
+EUR
+
+CSRB-EUR-ALLOC-003
+
+NOT EVIDENCED
+
+EUR
+
+CSRB-EUR-ALLOC-004
+
+NOT EVIDENCED
+
+EUR
+
+CSRB-EUR-ALLOC-005
+
+NOT EVIDENCED
+
+EUR
+
+CSRB-EUR-ALLOC-033
+
+NOT EVIDENCED
+
+EUR
+
+Balance
+EUR 25,000,000,000.00
+balance: CAD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+balance: CHF 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+currentBalanceEur: EUR 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+balance: PHP 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+balance: USD 5,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+amount: EUR 1,024,426,245,830,751.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: EUR 3,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: EUR 1,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: EUR 1,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: EUR 1,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: EUR 215,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state E009
+ACTIVE_PAIRED_MIR RORED · E011+E012
+ACTIVE_PAIRED_MIR RORED · E011+E012
+ACTIVE · BAP-ABNAN L2A-NL-001 · E011+E01 2+E012+E012+E013
+ACTIVE_PAIRED_MIR RORED · E011+E012
+ACTIVE_PAIRED_MIR RORED · E011+E012
+ACTIVE · E015 PAIRED-FUNDED · E016
+PAIRED-FUNDED · E016
+PAIRED-FUNDED · E016
+PAIRED-FUNDED · E016
+PAIRED-FUNDED · E016
+PAIRED-FUNDED · E016
+
+Vault Id CSRB-EUR-ALLOC-061
+
+Type / custody
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-062
+
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-070
+
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-071
+
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-072
+
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-100
+
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-108-EUR NOT EVIDENCED CSRB-EUR-ALLOC-109-R12 NOT EVIDENCED
+
+CSRB-EUR-ALLOC-109-R13 NOT EVIDENCED
+
+CSRB-EUR-ALLOC-109-R14 NOT EVIDENCED
+
+CSRB-EUR-ALLOC-109-R4
+
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-109-R5
+
+NOT EVIDENCED
+
+CSRB-EUR-ALLOC-116
+
+NOT EVIDENCED
+
+Currency EUR
+EUR
+EUR paid as ZAR EUR paid as ZAR EUR paid as ZAR EUR paid as ZAR EUR EUR
+EUR
+EUR
+EUR
+EUR
+EUR
+
+Balance
+
+Pairing state
+
+amount: EUR 5,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 5,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR paid as ZAR 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR paid as ZAR 10,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR paid as ZAR 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR paid as ZAR 10,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 10,383,972.00 PAIRED-FUNDED · (registry-declared/seeded E016 amount; not bank-confirmed)
+
+amount: EUR 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 500,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 200,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+Vault Id CSRB-EUR-ALLOC-175
+CSRB-EUR-ALLOC-176
+CSRB-EUR-ALLOC-177
+CSRB-EUR-ALLOC-191
+KORE-VLT-962E436F-8F8A POOL-ABNANL2A POOL-ABNANL2A POOL-ABNANL2A POOL-ABNANL2A ABN-EUR-POOL (EUR 50,000,000,000.00) ABN-USD-POOL (USD 30,000,000,000.00) ABN-EUR-POOL (EUR 50,000,000,000.00) ABN-EUR-POOL (EUR 50,000,000,000.00) ABN-USD-POOL (USD 30,000,000,000.00) ABN-EUR-POOL (EUR 50,000,000,000.00)
+
+Type / custody
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Currency EUR EUR EUR EUR
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+liquidity pool / config account topology
+
+EUR
+
+liquidity pool / config vault/corridor EUR topology
+
+liquidity pool / config vault/corridor EUR topology
+
+liquidity pool / config vault/corridor EUR topology
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance
+
+Pairing state
+
+amount: EUR 10,000,000.00 PAIRED-FUNDED · (registry-declared/seeded E016 amount; not bank-confirmed)
+
+amount: EUR 1,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 1,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+amount: EUR 28,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E016
+
+NOT EVIDENCED
+
+E012
+
+NOT EVIDENCED
+
+ACTIVE · E010
+
+NOT EVIDENCED
+
+ACTIVE · E011
+
+NOT EVIDENCED
+
+E012
+
+NOT EVIDENCED
+
+ACTIVE · E013
+
+NOT EVIDENCED
+
+E001
+
+NOT EVIDENCED
+
+E002
+
+NOT EVIDENCED
+
+E003
+
+NOT EVIDENCED
+
+E005
+
+NOT EVIDENCED
+
+E006
+
+NOT EVIDENCED
+
+E007
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account 487256901234
+
+Ledger account
+
+Host / branch / routing
+
+SOV-ABNANL2A-48725690 NOT EVIDENCED 1234
+
+48725690123401
+
+SOV-ABNANL2A-SETTLE NOT EVIDENCED MENT-EUR
+
+48725690123402
+
+SOV-ABNANL2A-POSTING NOT EVIDENCED -EUR
+
+ABN-SPV-10B-EUR-00 NOT EVIDENCED 1
+
+branch ABN AMRO Corporate Banking
+
+ABN-USD-NOSTRO-0 NOT EVIDENCED 01
+
+branch ABN AMRO Corporate Banking
+
+ESC-ABN-001-2026041 NOT EVIDENCED 8
+
+branch ABN AMRO Corporate Banking
+
+METRO-SETTLE-PCH NOT EVIDENCED C-001
+
+NOT EVIDENCED
+
+NOSTRO-ABN-CAD-0 NOT EVIDENCED 01
+
+NOT EVIDENCED
+
+Officer / pairing BAP-ABNANL2A-NL-001
+NOT EVIDENCED
+
+Evidence
+E010+E011+E 012+E012+E0 12+E013
+E010
+
+NOT EVIDENCED
+
+E010
+
+officer Sophie de Vries · manager Willem van den Berg
+officer Sophie de Vries · manager Willem van den Berg
+officer Sophie de Vries · manager Willem van den Berg
+NOT EVIDENCED
+
+E001+E005
+E012+E002+E 006 E003+E007
+E012
+
+NOT EVIDENCED
+
+E011
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+NOSTRO-ABN-CHF-0 NOT EVIDENCED 01
+
+NOT EVIDENCED
+
+NOSTRO-ABN-EUR-0 NOT EVIDENCED 01
+
+NOT EVIDENCED
+
+NOSTRO-ABN-PHP-00 NOT EVIDENCED 1
+
+NOT EVIDENCED
+
+NOSTRO-ABN-USD-0 NOT EVIDENCED 01
+
+NOT EVIDENCED
+
+RBC-NOSTRO-CAD NOT EVIDENCED
+
+NOT EVIDENCED
+
+SOV-ABNANL2A-487 SOV-ABNANL2A-48725690 NOT EVIDENCED
+
+256901234
+
+1234
+
+UBS-SETTLE-SIC-001 NOT EVIDENCED
+
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Evidence E011 E012 E011 E011 E012 E014 E012
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 487256901234
+NOT EVIDENCED
+
+Ledger account
+
+CCY
+
+SOV-ABNANL2A-48725690 EUR 1234
+
+ABN_AMRO-PROFILE
+
+EUR
+
+487256901234
+
+SOV-ABNANL2A-48725690 EUR 1234
+
+ABN-SPV-10B-EUR-00 ABN-SPV-10B-EUR-001 1
+
+EUR
+
+ABN-USD-NOSTRO-0 ABN-USD-NOSTRO-001 01
+
+USD
+
+ESC-ABN-001-2026041 ESC-ABN-001-20260418 8
+
+EUR
+
+Credit line
+
+Vault / pairing Status
+
+EUR 750,000,000.00 ·
+
+ABNANL2A_COR ACTIVE · E010
+
+overdraft EUR 75,000,000.00 RIDOR ·
+
+PAIR-ABNANL2A
+
+EUR 100,000,000.00 · overdraft EUR 100,000,000.00
+
+BAP-ABNANL2AKORE-SWART-00 1
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E017
+
+EUR 75,000,000.00 · overdraft EUR 75,000,000.00
+
+ABNANL2A_COR RIDOR · BAP-AB NANL2A-KORE-S WART-001
+
+CONFIG VAULT/ CORRIDOR LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E011
+
+EUR 30,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+ABN-AMRO-SOV EREIGN-PERPET UAL-20251203 · B AP-ABNANL2AKORE-SWART-00 1
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+USD 15,000,000,000.00 (Nostro Correspondent Facility)
+
+ABN-AMRO-SOV EREIGN-PERPET UAL-20251203 · B AP-ABNANL2AKORE-SWART-00 1
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+EUR 10,000,000,000.00 (Escrow Facility)
+
+ABN-AMRO-SOV EREIGN-PERPET UAL-20251203 · B AP-ABNANL2AKORE-SWART-00 1
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS CURRENCY-VAULT-PAIRING-001 · DISBURSEMENT-001 · DISBURSEMENT KORESAFE-KC-USDT-VAULT-001 · 1024426245830751 · 3000000000000 1000000000000 · 100000000000 · 1500000000000 660000000000 · 500000000000 · 10000000000000 215000000000 · 200000000000 · 400000000000 12000000000000 · 5000000000000 · 50000000000000 60000000000000 · 150000000000 · 150000000000000 DIRECTIVE-20261010 · 250000000000 · INSTITUTIONS
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+NOMFC / The 4one7 Movement global foundation allocation
+
+bank: ABN AMRO Bank N.V. | swift: ABNANL2A | currency: EUR | iban: NL91ABNA0417164300 | delivery_channel: IBAN_AMD | corridor_vault_id: ABN_EUR_CORRIDOR
+
+NOT EVIDENCED
+
+E018
+
+4ONE7 multi-currency
+
+bank_name: ABN AMRO | bic: ABNANL2A | currency: EUR | vault_id: NOT EVIDENCED
+
+sovereign vault cluster / corridor ABN_EUR_CORRIDOR | ssi_ref: KORE-ABN-EUR-CORRIDOR-001
+
+item
+
+| role: settlement_corridor | state: ACTIVE
+
+E015
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: CSRB-CURRENCY-VAULT-PAIRING-001 | binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony. | bic: IVESZAJJ | pairingRef: config/vaults/investec-vault-pairing.yaml | vaultPrefix: INV-ZAR | bic: CHASUS33 | pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml | vaultPrefix: JPM-USD | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, CURRENCY-V AULT-PAIRING-001, DISBURSEMENT-001, DISBURSEMENT, 20260926, KORESAFE-KC -USDT-VAULT-001, 1024426245830751, 3000000000000, 1000000000000, 100000000000, 50000000000, 15000000000, 10000000000, 5000000000, 1000000000, 1500000000000, 660000000000, 500000000000, 10000000000000, 215000000000, 200000000000, 400000000000, 12000000000000, 20000000000, 5000000000000, 50000000000000, 2000000000, 60000000000000, 100000000, 150000000, 150000000000, 150000000000000, 500000000, DIRECTIVE-20261010, 250000000000, 400000000, 4586932206, INSTITUTIONS, 4150000000000, DIRECTIVE-20260929
+
+E016
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+Identifiers
+
+Evidence
+
+SOVEREIGN-ACTIVATE E013 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+ABN AMRO Bank N.V. / ABN_AMRO / ABNANL2A
+
+NOSTRO_VOSTRO / EUR NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E014
+
+ABN AMRO Bank N.V. / ABN_AMRO / ABNANL2A
+
+NOSTRO_VOSTRO / EUR NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E010
+
+ABN AMRO Bank N.V. / ABN_AMRO / ABNANL2A
+
+NOSTRO_VOSTRO / EUR SEPA, SWIFT, WIRE / recon T+1
+
+overdraft True limit EUR 100,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E017
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes
+
+Value FOUNDING · signed-manifest · post=True read=True sync=True https://api.korenet.cloud · core-banking-posting ABNANL2A-TENANT · 0 SWIFT, SEPA, RTGS
+
+Field membership/pairing sources
+
+Value E019+E020+E021+E022
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-ABNANL2A-KORE-SWART-001 abn-amro agent-abn-amro ABNANL2A-TENANT KORE-COLLECTIVE-PTY-LTD TA-ABNANL2A-KORE-SWART-001 MANDATE-BAP-ABNANL2A-KORE-SWART-001 DEL-BAP-ABNANL2A-KORE-SWART-001 KSSCP-CERT-BAP-ABNANL2A-KORE-SWART-001 NL 2026-10-31T00:00:00Z 2027-10-31T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-ABNANL2A-KORE-SWART-001 2026-10-31T00:00:00Z / 2027-10-31T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST, PAYROLL_DISBURSEMENT
+PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE
+settlement, reconciliation, nostro, vostro, payroll
+swift-mx, pacs008, rtn, gpi, sepa
+treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind digital notarization / authorised signature
+digital notarization / authorised signature
+digital notarization / authorised signature
+digital notarization / authorised signature
+letter author / officer relationship manager bank officer bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication
+USETTL bank authorized officer USETTL Kore authorized officer
+
+Name / counterparty Bryan Wayne Maiden
+Kore Society Sovereign DAO Cooperative
+General Benjii
+Notary Public
+Bryan Maiden Willem van den Berg Sophie de Vries ABN AMRO Bank N.V.
+ABN AMRO Bank N.V.
+ABN AMRO Bank N.V.
+BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii ABN AMRO Bank N.V. (Reg. KvK-34334259) NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E004
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E012+E00 2+E006
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E012+E00 2+E006
+
+account-confirmation
+
+seal: SOV-AUTH-96B7A89FC1A4 | mTLS cert: MTLS-SA-97AFD0A67EAB | multi-sig: True (2-of-2)
+
+E001
+
+account-confirmation
+
+seal: SOV-AUTH-F93649ED42EF | mTLS cert: MTLS-SA-904DA7F94C75 | multi-sig: True (2-of-2)
+
+E002
+
+account-confirmation
+
+seal: SOV-AUTH-E4090A95757F | mTLS cert: MTLS-SA-3CFF05D9FA54 | multi-sig: True (2-of-2)
+
+E003
+
+statement
+
+seal: SOV-AUTH-B956129971AE | E005 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+statement
+
+seal: SOV-AUTH-5B2134093D34 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E006
+
+statement
+
+seal: SOV-AUTH-A2E8F253133F | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E007
+
+vault-confirmation
+
+seal: SOV-AUTH-2883A1CFFBA3 | mTLS cert: MTLS-SA-535CA5DDD0C6 | multi-sig: NOT EVIDENCED
+
+E008
+
+pairing-manifest signature block
+
+NOT EVIDENCED unless
+
+E019+E02
+
+separately signed artifact is supplied 0+E021+E
+
+022
+
+pairing-manifest signature block
+
+NOT EVIDENCED unless
+
+E019+E02
+
+separately signed artifact is supplied 0+E021+E
+
+022
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+account-confirmation / ABN-SPV-10B-EUR-001
+
+ABN_AMRO-CONF-STAMP-20 C92B41EEB9DDBB88 261030-5BEFB376
+
+cb86f8abf31f0817991f4b e4d323bb3ead1d156c17d 096232a7f12ef282d4bb5 / 200 OK - BANK VERIFIED
+
+E001
+
+account-confirmation / ABN-USD-NOSTRO-001
+
+ABN_AMRO-CONF-STAMP-20 C653D135F36C4784 261030-638B4725
+
+bd28c8d03c852403da58b E002 e6c50e48f9393991dd7b3 6efbb6446bb8808ec32d0 2 / 200 OK - BANK VERIFIED
+
+account-confirmation / ESC-ABN-001-20260418
+
+ABN_AMRO-CONF-STAMP-20 4E2B99EECBC2A02C 261030-AA0E0F71
+
+199537ff80245a5ac180c b83829be294e812a7c57f 2cc702ce0c2a039118886 b / 200 OK - BANK VERIFIED
+
+E003
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+statement / ABN-SPV-10B-EUR-001 ABN_AMRO-STMT-STAMP-20 E028A9EF76EDB98F 261030-CFD8BA50
+
+5a21045db57ddf6bddb54 bd9ccec2fb2523ee101b5 e73478b9fca71a812ee1c 5 / NOT EVIDENCED
+
+E005
+
+statement / ABN-USD-NOSTRO-001 ABN_AMRO-STMT-STAMP-20 E7A68ECBDF236C9F 261030-1510F26B
+
+2079911b562303e250bb a3d397271ea4421c515fe 1df565f93353a64f2954a 6a / NOT EVIDENCED
+
+E006
+
+statement / ESC-ABN-001-20260418 ABN_AMRO-STMT-STAMP-20 A9FFF6958B7C7C6B 261030-7EEDFB7F
+
+c4d05c5ca7d0f6c8ec146 7668b8627705fb5338ac8 ef2cd83d601aa4b6352df 7 / NOT EVIDENCED
+
+E007
+
+vault-confirmation / NOT EVIDENCED
+
+ABN_AMRO-VCONF-STAMP-2 415CD8C91F2010CD 0261030-522DFDBC
+
+3717f193b6c4db3d90ee1 40366ecc2d5e8ff569bbcf 618ef72d278dde27d9ceb / NOT EVIDENCED
+
+E008
+
+vault-summary / ABN-AMRO-SOVER ABN_AMRO-VAULT-STAMP-2 236C1FCB57C2C625
+
+EIGN-PERPETUAL-20251203
+
+0261030-DA7CBB11
+
+6fcb200016daabe4b5398 E009 106b2fe30731a35a069c0 9878793d450008deb0a1c 6 / NOT EVIDENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-ABN-AMRO-20261210_072341 2026-12-10 07:23:41 UTC e9dc2179e6357149b6f0b974cd2565b07668d58184d2efc5fe5e463f924b2c46 ABNANL2A: ISO 9362 correspondent directory match: ABN AMRO BANK N.V Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004
+
+Source artifact
+bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\confirmations\ABN_AMRO_AccountConfirma tion_ABN-SPV-10B-EUR-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\confirmations\ABN_AMRO_AccountConfirma tion_ABN-USD-NOSTRO-001_Kore_Collective_Pty_Ltd_-_USD_Nostro_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\confirmations\ABN_AMRO_AccountConfirma tion_ESC-ABN-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\letters\ABN_AMRO_Bank_Side_Enablement_Request_20261030_100423.pdf
+
+Ref E005
+E006
+E007
+E008
+E009
+E010 E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023
+
+Source artifact bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\statements\ABN_AMRO_Statement_ABN-SPV-10B-EUR-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\statements\ABN_AMRO_Statement_ABN-US D-NOSTRO-001_Kore_Collective_Pty_Ltd_-_USD_Nostro_20261030_100423.pdf bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\statements\ABN_AMRO_Statement_ESC-AB N-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\vaults\ABN_AMRO_VaultConfirmation_ABN-AMRO-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf bank_edge_docs_all\EUROPE\Netherlands (NL)\ABN AMRO Bank N.V. (ABN_AMRO)\vaults\ABN_AMRO_Vault_Summary_ABN-AMRO-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\accounts\_bank_accounts_abn-amro.yaml config\vaults\abn-amro-treasury-vault-pairing.yaml config\vaults\omega777-nl-nostro-estate.v1.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\accounts\abn-amro.yaml config\vaults\4one7-multi-currency-sovereign-vault-cluster.yaml config\vaults\csrb-currency-vault-pairing.v1.yaml config\banks\abn-amro.yaml config\pnr\4one7-infinity-foundation-accounts.yaml config/usettl/member-bank-roots.json site\usettl\banks\abn-amro\USETTL_PAIRING_MANIFEST_ABN_AMRO.docx site\usettl\banks\abn-amro\01_PAIRING_MANIFEST.pdf site\usettl\banks\abn-amro\USETTL_MANIFEST_ABN_AMRO.pdf config/accounts/correspondents/europe_west-6.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 07:23:41 UTC. Payload SHA-256 e9dc2179e6357149b6f0b974cd2565b07668d58184d2efc5fe5e463f924b2c46.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 07:23:41 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ ABN AMRO Bank N.V. node desk
+
+SEALED · USETTL

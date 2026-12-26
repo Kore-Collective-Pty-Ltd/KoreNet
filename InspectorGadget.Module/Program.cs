@@ -8,6 +8,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Middleware;
+using InspectorGadget.Module.Security;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -102,6 +103,7 @@ builder.Services.AddSingleton<ISovereignTierService, SovereignTierService>();
 builder.Services.AddHttpClient<IOrchestrationService, OrchestrationService>();
 builder.Services.AddHttpClient<IMonitoringService, MonitoringService>();
 builder.Services.AddHttpClient<IIntegrationService, IntegrationService>();
+builder.Services.AddBenjiiWindowAuthentication(builder.Configuration);
 
 
 // Fail fast at container-build time if AddCommonFabric's canonical
@@ -128,6 +130,7 @@ app.UseSwaggerUI(c =>
 
 app.UseCors("AllowGadgetFrontend");
 app.UseHttpsRedirection();
+app.UseMiddleware<BenjiiWindowAuthenticationMiddleware>();
 
 // LICK Authentication Middleware - enforces HMAC-SHA256 signature verification
 // All security-related endpoints additionally require all LICK variants, UV modes,
