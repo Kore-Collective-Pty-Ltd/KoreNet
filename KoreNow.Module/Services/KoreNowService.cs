@@ -19,20 +19,17 @@ public class KoreNowService : IKoreNowService
     private readonly ILogger<KoreNowService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private readonly IKoreNowPaymentEvidenceService _paymentEvidence;
 
     private const string VERSION = "7.7.7";
 
     public KoreNowService(
         ILogger<KoreNowService> logger,
         IAuditTrail auditTrail,
-        ILickSigner lickSigner,
-        IKoreNowPaymentEvidenceService paymentEvidence)
+        ILickSigner lickSigner)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
-        _paymentEvidence = paymentEvidence;
         _logger.LogInformation("KoreNowService initialized - Version: {Version}", VERSION);
     }
 
@@ -169,7 +166,7 @@ public class KoreNowService : IKoreNowService
     public Task<IEnumerable<PaymentInfo>> GetRecentPaymentsAsync(string walletId, int limit = 50)
     {
         _logger.LogInformation("Getting recent payments for wallet {WalletId}, limit: {Limit}", walletId, limit);
-
+        
         return Task.FromResult<IEnumerable<PaymentInfo>>(new List<PaymentInfo>());
     }
 
@@ -234,7 +231,7 @@ public class KoreNowService : IKoreNowService
     public Task<IEnumerable<SettlementInfo>> GetPendingSettlementsAsync()
     {
         _logger.LogInformation("Getting pending settlements");
-
+        
         return Task.FromResult<IEnumerable<SettlementInfo>>(new List<SettlementInfo>());
     }
 
@@ -245,27 +242,27 @@ public class KoreNowService : IKoreNowService
     public async Task<bool> SubscribeToPaymentUpdatesAsync(string walletId, string webhookUrl)
     {
         _logger.LogInformation("Subscribing wallet {WalletId} to payment updates at {WebhookUrl}", walletId, webhookUrl);
-
+        
         await _auditTrail.LogAsync("KoreNow.WebhookSubscribed", new
         {
             walletId,
             webhookUrl,
             timestamp = DateTime.UtcNow
         });
-
+        
         return true;
     }
 
     public async Task<bool> UnsubscribeFromPaymentUpdatesAsync(string walletId)
     {
         _logger.LogInformation("Unsubscribing wallet {WalletId} from payment updates", walletId);
-
+        
         await _auditTrail.LogAsync("KoreNow.WebhookUnsubscribed", new
         {
             walletId,
             timestamp = DateTime.UtcNow
         });
-
+        
         return true;
     }
 
@@ -311,7 +308,7 @@ public class KoreNowService : IKoreNowService
     public Task<BalanceInfo> GetRealTimeBalanceAsync(string walletId)
     {
         _logger.LogInformation("Getting real-time balance for wallet {WalletId}", walletId);
-
+        
         return Task.FromResult(new BalanceInfo(
             WalletId: walletId,
             Available: 0m,
@@ -325,7 +322,7 @@ public class KoreNowService : IKoreNowService
     public Task<IEnumerable<BalanceChange>> GetBalanceChangesAsync(string walletId, DateTime since)
     {
         _logger.LogInformation("Getting balance changes for wallet {WalletId} since {Since}", walletId, since);
-
+        
         return Task.FromResult<IEnumerable<BalanceChange>>(new List<BalanceChange>());
     }
 
@@ -373,13 +370,13 @@ public class KoreNowService : IKoreNowService
     public async Task<bool> ReleaseReserveAsync(string reserveId)
     {
         _logger.LogInformation("Releasing reserve {ReserveId}", reserveId);
-
+        
         await _auditTrail.LogAsync("KoreNow.ReserveReleased", new
         {
             reserveId,
             timestamp = DateTime.UtcNow
         });
-
+        
         return true;
     }
 
@@ -390,7 +387,7 @@ public class KoreNowService : IKoreNowService
     public Task<IEnumerable<PaymentRail>> GetAvailableRailsAsync(string sourceCurrency, string destinationCurrency)
     {
         _logger.LogInformation("Getting available rails for {Source} -> {Dest}", sourceCurrency, destinationCurrency);
-
+        
         var rails = new List<PaymentRail>
         {
             new PaymentRail("KORE_INSTANT", "Kore Instant", "INSTANT", new[] { "USD", "EUR", "GBP", "ZAR" }, 0.01m, 1000000m, TimeSpan.FromMilliseconds(100), true),
@@ -399,14 +396,14 @@ public class KoreNowService : IKoreNowService
             new PaymentRail("SEPA", "SEPA", "TRADITIONAL", new[] { "EUR" }, 0.01m, 100000000m, TimeSpan.FromHours(4), true),
             new PaymentRail("RTP", "Real-Time Payments", "INSTANT", new[] { "USD" }, 0.01m, 1000000m, TimeSpan.FromSeconds(10), true)
         };
-
+        
         return Task.FromResult<IEnumerable<PaymentRail>>(rails);
     }
 
     public Task<RailStatus> GetRailStatusAsync(string railId)
     {
         _logger.LogInformation("Getting rail status for {RailId}", railId);
-
+        
         return Task.FromResult(new RailStatus(
             RailId: railId,
             IsOperational: true,
@@ -419,10 +416,10 @@ public class KoreNowService : IKoreNowService
     {
         _logger.LogInformation("Estimating fees for {Amount} {Currency} from {From} to {To}",
             request.Amount, request.Currency, request.FromWalletId, request.ToWalletId);
-
+        
         var networkFee = request.Amount * 0.001m;
         var serviceFee = request.Amount * 0.002m;
-
+        
         return Task.FromResult(new FeeEstimate(
             NetworkFee: networkFee,
             ServiceFee: serviceFee,
@@ -564,7 +561,7 @@ public class KoreNowService : IKoreNowService
     public Task<PaymentRequestInfo> GetPaymentRequestAsync(string requestId)
     {
         _logger.LogInformation("Getting payment request {RequestId}", requestId);
-
+        
         return Task.FromResult(new PaymentRequestInfo(
             RequestId: requestId,
             PayeeWalletId: "wallet-123",
@@ -621,13 +618,13 @@ public class KoreNowService : IKoreNowService
     public async Task<bool> CancelPaymentRequestAsync(string requestId)
     {
         _logger.LogInformation("Cancelling payment request {RequestId}", requestId);
-
+        
         await _auditTrail.LogAsync("KoreNow.PaymentRequestCancelled", new
         {
             requestId,
             timestamp = DateTime.UtcNow
         });
-
+        
         return true;
     }
 
@@ -680,7 +677,7 @@ public class KoreNowService : IKoreNowService
     public Task<RecurringInfo> GetRecurringPaymentAsync(string recurringId)
     {
         _logger.LogInformation("Getting recurring payment {RecurringId}", recurringId);
-
+        
         return Task.FromResult(new RecurringInfo(
             RecurringId: recurringId,
             FromWalletId: "wallet-123",
@@ -697,20 +694,20 @@ public class KoreNowService : IKoreNowService
     public async Task<bool> CancelRecurringPaymentAsync(string recurringId)
     {
         _logger.LogInformation("Cancelling recurring payment {RecurringId}", recurringId);
-
+        
         await _auditTrail.LogAsync("KoreNow.RecurringPaymentCancelled", new
         {
             recurringId,
             timestamp = DateTime.UtcNow
         });
-
+        
         return true;
     }
 
     public Task<IEnumerable<RecurringInfo>> ListRecurringPaymentsAsync(string walletId)
     {
         _logger.LogInformation("Listing recurring payments for wallet {WalletId}", walletId);
-
+        
         return Task.FromResult<IEnumerable<RecurringInfo>>(new List<RecurringInfo>());
     }
 

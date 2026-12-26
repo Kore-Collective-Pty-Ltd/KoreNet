@@ -1,18 +1,6 @@
 version: '3.8'
 
 services:
-  mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    ports:
-      - "1433:1433"
-    environment:
-      - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
-    volumes:
-      - mssql_data:/var/opt/mssql
-    networks:
-      - korenet-network
-
   fabric-data:
     build:
       context: ..
@@ -21,11 +9,27 @@ services:
       - "5001:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+    depends_on:
+      - postgresql
+    networks:
+      - korenet-network
+
+  postgresql:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=korenet_fabric
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgresql_data:/var/lib/postgresql/data
     networks:
       - korenet-network
 
 volumes:
-  mssql_data:
+  postgresql_data:
 
 networks:
   korenet-network:

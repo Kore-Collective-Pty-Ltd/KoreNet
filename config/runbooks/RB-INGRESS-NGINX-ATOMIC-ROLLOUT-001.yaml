@@ -70,12 +70,16 @@ permissionReview:
   manifest: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml
   notes: deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md
   provisioningPath: .github/workflows/runbook-executor-bootstrap-rollout.yml#installReviewedIngressVerificationGrants
+<<<<<<< HEAD
+  status: SOURCE_ONLY_NOT_LIVE_VERIFIED
+=======
   status: PROVISIONED_LIVE_VERIFIED
   provisioningEvidence:
     workflowRunId: 46821161849
     sourceSha: 57bc9bbfab0240e1ce9acaf151dcd31a8a5704bd
     verifiedAtUtc: "2026-12-02T06:10:00Z"
     correlationId: 7c3e2a91-4b6f-4d8e-9a15-2f0c8e6b4d73
+>>>>>>> origin/main
   coversAllPreflightRights: true
   selfGrantAllowed: false
   podProxyScopeReviewRequired: true

@@ -99,19 +99,11 @@ class _FakeTransport:
         return 0, {"error": "no network in tests"}, "transport"
 
 
-def test_koresafe_address_resolves_only_from_sealed_wallet():
-    """The gate fails closed while the wallet is PENDING_KEYGEN (no address).
-    The owner-sealed wallet (RB-KORESAFE-MULTICHAIN-KEYGEN-001 EXECUTE) exposes
-    its real EVM address, but the gate still FAILs in CI because no
-    koresafe-multichain-keygen-exec evidence artifact is committed."""
+def test_koresafe_address_refuses_pending_keygen():
+    """While the wallet spec is PENDING_KEYGEN the seal gate must FAIL closed."""
     gate = rb.check_koresafe_wallet_seal()
-    addr = gate["evmAddress"]
-    if addr is None:
-        assert gate["status"] == "FAIL"
-    else:
-        assert addr.startswith("0x") and len(addr) == 42
-        assert gate["status"] == "FAIL"
-        assert "keygen" in gate["problem"]
+    assert gate["status"] == "FAIL"
+    assert gate["evmAddress"] is None
 
 
 def test_funding_attestations_fail_closed_without_evidence():

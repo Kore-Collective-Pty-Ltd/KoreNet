@@ -1,0 +1,111 @@
+runbookId: RB-KORENET-KV-SHARED-IDENTITY-NARROW-001
+version: v1
+status: PROPOSED
+omegaGap: G-P1-017
+title: Narrow Key Vault role assignments on the shared KoreNet auth identity
+
+# -------------------------------------------------------------------------------------
+# Evidence collected 2025-12-03 (read-only) against akskoreneet + koreconfigsa:
+#
+#   Shared auth identity (the gap subject):
+#     Entra app / SP displayName : "KoreNet Email Service"
+#     SP objectId (principalId)  : 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1
+#     appId (clientId)           : 806affba-91cf-427b-b5bd-2442e24b4961
+#     Also known as              : korenet-deploy workload identity
+#                                   (infra/bicep/servicebus-consumer-receiver-roles.bicep:47,
+#                                    config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml)
+#     Vault role assignments on koreconfigsa (RBAC-enabled vault, vault scope):
+#       bd5ea597-72e1-40b4-ac83-d090a8e53ee0 -> Key Vault Secrets User   (4633458b-...)
+#       056d7e9a-8a7e-4a34-b63c-08f4fd4c3330 -> Key Vault Secrets Officer (b86a8fe4-...)  <-- WRITE, the defect
+#
+#   Kubernetes secret-projection identity (context for the gap title):
+#     UAMI azurekeyvaultsecretsprovider-akskoreneet
+#       (MC_korenetprod_akskoreneet_eastus, clientId 71ab2b92-a0c1-4c66-a3c7-868df99a822b,
+#        principalId 6237e6fc-45a7-4883-98dd-1bfddbd3c2aa)
+#     Holds ONLY Key Vault Secrets User at vault scope -- read-only, correct data-plane
+#     role for CSI projection, but vault-wide (can read all ~746 secrets).
+#     74 SecretProviderClasses pin this identity (useVMManagedIdentity=true +
+#     userAssignedIdentityID); 46 of them are mounted by ~50 workloads across
+#     default, korenet, korenet-copilot, sentinel, dragon-crown and bank-* namespaces,
+#     referencing ~371 distinct vault object names.
+#
+#   Repo state:
+#     - No IaC grants Key Vault Secrets Officer to 19dc8c12; the write grant is
+#       unmanaged / out-of-band. IaC convention (infra/bicep, deploy/omega*) grants
+#       per-purpose identities "Key Vault Secrets User" at vault scope only.
+#     - The omega10/20/30/40 intelligence families already use dedicated per-purpose
+#       managed identities for secret projection -- the target pattern exists.
+#     - 71ab2b92-a0c1-4c66-a3c7-868df99a822b is pinned in ~40 repo files
+#       (deploy/, Infrastructure/helm/, k8s/, services/, config/runbooks/).
+#
+#   Catalog constraints (Scripts/omega_gap_matrix/gap_catalog.py, G-P1-017):
+#     - owner: OPERATOR; blockedBy: G-P0-012 (Key Vault diagnostic logging absent);
+#       risk: narrow ONLY the Key Vault role assignments. NEVER disable the app
+#       registration or rotate its secrets -- it is heavily shared for
+#       Graph/OIDC authentication (seven client secrets, ~23 deployments).
+# -------------------------------------------------------------------------------------
+
+armedContract:
+  executeMode: gated
+  shadowMode: false
+  failClosed: true
+  moneyMovement: false
+  financialExecution: false
+  eventBusRequired: true
+  correlationIdRequired: true
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  confirmationPhraseRequired: true
+
+scope:
+  keyVault: koreconfigsa
+  keyVaultId: /subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.KeyVault/vaults/koreconfigsa
+  targetPrincipalId: 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1
+  targetDisplayName: KoreNet Email Service (korenet-deploy workload identity)
+  entraTenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  entraApplicationClientId: 806affba-91cf-427b-b5bd-2442e24b4961
+
+inputs:
+  operatorIdentity: ""
+  reason: ""
+  execute: false
+  executionIntentObject:
+    runbookId: RB-KORENET-KV-SHARED-IDENTITY-NARROW-001
+    requestedAction: REMOVE_KV_SECRETS_OFFICER_FROM_SHARED_IDENTITY
+    movesMoney: false
+    financialExecution: false
+    verificationOnly: false
+
+executionPlan:
+  # ---- Phase 0: evidence precondition (blockedBy G-P0-012) ----
+  - "Confirm Key Vault diagnostic settings exist on koreconfigsa (G-P0-012). If absent, enable logging FIRST so the removal is auditable; otherwise record that the change is unaudited."
+  - "Re-list role assignments and re-verify both IDs still resolve to principalId 19dc8c12 before deleting anything:"
+  - "az rest --method get --url \"https://management.azure.com${scope.keyVaultId}/providers/Microsoft.Authorization/roleAssignments?api-version=2022-04-01&$filter=atScope()\" -o json"
+
+  # ---- Phase 1: remove the write grant (the defect) ----
+  - "DELETE the Key Vault Secrets Officer assignment (WRITE) -- roleAssignmentId 056d7e9a-8a7e-4a34-b63c-08f4fd4c3330:"
+  - "az rest --method delete --url \"https://management.azure.com${scope.keyVaultId}/providers/Microsoft.Authorization/roleAssignments/056d7e9a-8a7e-4a34-b63c-08f4fd4c3330?api-version=2022-04-01\""
+  - "ALTERNATIVELY, if re-listed IDs differ: az role assignment delete --assignee 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1 --role \"Key Vault Secrets Officer\" --scope ${scope.keyVaultId}"
+
+  # ---- Phase 2: evaluate the read grant ----
+  - "Secrets User (bd5ea597-...) is READ-ONLY and may be required by deploy-time secret reads. Only remove it if a sweep proves no consumer: grep the repo for KeyVault/SecretClient usage under the korenet-deploy identity, and check G-P0-012 logs for data-plane reads by 19dc8c12. If no consumer is proven, delete it too -- that fully severs the identity from the vault."
+  - "Do NOT touch: the app registration, its seven client secrets, its Graph/OIDC role assignments (Service Bus Data Receiver etc.), or any other principal's vault grants."
+
+  # ---- Phase 3 (follow-up, separate change): projection blast radius ----
+  - "The CSI UAMI 71ab2b92 already holds only Secrets User -- do not elevate it. To narrow breadth, migrate the 46 shared-identity SPCs to per-purpose identities following the existing omega10/20/30/40 pattern (dedicated UAMI + Key Vault Secrets User per workload), or move grants to per-secret scope where Key Vault RBAC permits. This is a manifest/IaC rollout, not part of this runbook's delete step."
+
+verification:
+  - "az rest roleAssignments re-list shows NO b86a8fe4-44ce-4948-aee5-eccb2c155cd7 assignment for principalId 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1 on koreconfigsa"
+  - "Workloads using the shared identity (Graph/OIDC auth) remain healthy -- no pod restarts are triggered by this change; spot-check korenet-api and teams-integration pods"
+  - "G-P1-017 validation line 'Vault-scope Secrets Officer held by no shared authentication identity' is satisfied for this principal"
+
+failurePolicy:
+  preDeleteFailure: abort; role assignments are idempotent to recreate if the delete itself fails
+  postDeleteRegression: recreate ONLY the deleted assignment (Secrets Officer) if a proven consumer breaks; record the consumer as new evidence and re-open the gap rather than re-granting silently
+  auditGap: if G-P0-012 logging is still absent, annotate the change record as unaudited
+
+prohibitions:
+  - no secret values in logs, events, command arguments, or responses
+  - never disable the app registration or rotate its client secrets (shared Graph/OIDC auth)
+  - never widen any other principal's vault scope while remediating this one
+  - no kubectl writes; no cluster changes are required by this runbook

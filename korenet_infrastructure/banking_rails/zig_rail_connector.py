@@ -38,7 +38,6 @@ from .base import (
     SlipCapture,
 )
 from .sa_rail_connector import SARailConnector
-from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.ZIG")
 
@@ -233,9 +232,7 @@ class ZIGRailConnector(BankingRailConnector):
             requests = None  # nothing sent yet — urllib fallback below is safe
         if requests is not None:
             try:
-                resp = requests.post(
-                    url, json=payload, headers=headers, timeout=timeout
-                )
+                resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
                 try:
                     body = resp.json()
                 except Exception:
@@ -422,10 +419,7 @@ class ZIGRailConnector(BankingRailConnector):
         code = int(result.get("status_code") or 0)
         outcome = idem.http_status_outcome(code)
         idem.finish_leg(
-            guard,
-            leg_id,
-            instruction,
-            outcome,
+            guard, leg_id, instruction, outcome,
             detail=f"http={code} ok={result.get('ok')}",
         )
         return result

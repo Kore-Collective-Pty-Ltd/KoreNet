@@ -163,7 +163,7 @@ class KoreNetOrchestrator:
             }
 
         data["lick_signature"] = self._generate_lick_signature(data)
-        data["timestamp"] = datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
+        data["timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         try:
             response = self.session.post(url, json=data, timeout=30)
@@ -315,7 +315,7 @@ class KoreNetOrchestrator:
             predictions=data.get("predictions", []),
             recommendations=data.get("recommendations", []),
             risk_score=data.get("risk_score", 0.5),
-            timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
             evidence_source=evidence_source,
         )
 
@@ -487,7 +487,7 @@ class KoreNetOrchestrator:
             monitoring_data["overall_health"] = all(
                 result.get("success", False) for result in validation_results.values()
             )
-            monitoring_data["timestamp"] = datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
+            monitoring_data["timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         except Exception as e:
             errors.append(f"Orchestration error: {str(e)}")
@@ -499,7 +499,7 @@ class KoreNetOrchestrator:
             ai_insights=ai_insights,
             validation_results=validation_results,
             monitoring_data=monitoring_data,
-            timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
             errors=errors if errors else None,
         )
 
@@ -517,7 +517,7 @@ class KoreNetOrchestrator:
         return {
             "valid": all(v.get("valid", False) for v in validations.values()),
             "validations": validations,
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_lick_signature(self, context: TransactionContext) -> Dict[str, Any]:
@@ -527,7 +527,7 @@ class KoreNetOrchestrator:
             "status": "UNVERIFIABLE",
             "reason": "no LICK signature material supplied in context; "
             "signature verification requires the signing service",
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_blockchain_anchor(
@@ -540,7 +540,7 @@ class KoreNetOrchestrator:
             "anchor_present": context.blockchain_anchor is not None,
             "detail": "anchor presence is not confirmation; query the chain "
             "RPC verifier for receipt/confirmation evidence",
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_escrow_contract(self, context: TransactionContext) -> Dict[str, Any]:
@@ -550,7 +550,7 @@ class KoreNetOrchestrator:
             "status": "UNVERIFIED",
             "contract_present": context.escrow_contract is not None,
             "detail": "no escrow registry consulted; contract state unknown",
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_compliance(self, context: TransactionContext) -> Dict[str, Any]:
@@ -560,7 +560,7 @@ class KoreNetOrchestrator:
             "status": "NOT_ASSESSED",
             "detail": "no AML/KYC/sanctions provider was queried; compliance "
             "is not assessed by this surface",
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _calculate_risk_score(self, context: TransactionContext) -> Dict[str, Any]:
@@ -574,7 +574,7 @@ class KoreNetOrchestrator:
             ),
             "basis": "heuristic-context-only",
             "evidence": "none",
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 
@@ -596,7 +596,7 @@ def orchestrate_portal_transaction(transaction_data: Dict[str, Any]) -> Dict[str
         escrow_contract=transaction_data.get("escrow_contract"),
         bank_msg_id=transaction_data.get("bank_msg_id"),
         swift_ref=transaction_data.get("swift_ref"),
-        timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        timestamp=datetime.now(timezone.utc).isoformat() + "Z",
         metadata=transaction_data.get("metadata", {}),
     )
 

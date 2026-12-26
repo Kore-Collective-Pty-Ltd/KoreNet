@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: Maudi.mogale@gmail.com
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    491664XXXXXX8848
-  CVV:            ***
+  Card Number:    4916 6447 6041 8848
+  CVV:            208
   Expiry:         02/32 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    491743XXXXXX1184
-  CVV:            ***
+  Card Number:    4917 4317 9225 1184
+  CVV:            553
   Expiry:         02/32 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

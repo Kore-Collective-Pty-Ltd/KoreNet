@@ -314,33 +314,21 @@ public class LedgerStateMachineService : ILedgerStateMachineService
         string? triggerEvidence,
         string? previousHash)
     {
-        var transitionedAt = DateTime.UtcNow;
-        var canonicalPayload = JsonSerializer.Serialize(new
-        {
-            Schema = "sentinel-ledger-transition.v2",
-            TransactionId = transactionId,
-            FromState = fromState.ToString(),
-            ToState = toState.ToString(),
-            TransitionedAt = transitionedAt.ToString("O"),
-            KoreId = koreId,
-            EvidenceType = evidenceType,
-            TriggerEvidence = triggerEvidence,
-            PreviousTransitionHash = previousHash
-        });
-        var transitionHash = ComputeHash(canonicalPayload);
+        var transitionData = $"{transactionId}|{fromState}|{toState}|{DateTime.UtcNow:O}|{koreId}";
+        var transitionHash = ComputeHash(transitionData + (previousHash ?? ""));
 
         return new LedgerStateTransition
         {
             TransactionId = transactionId,
             FromState = fromState,
             ToState = toState,
-            TransitionedAt = transitionedAt,
+            TransitionedAt = DateTime.UtcNow,
             EvidenceType = evidenceType,
             TriggerEvidence = triggerEvidence,
             KoreId = koreId,
             TransitionHash = transitionHash,
             PreviousTransitionHash = previousHash,
-            LickSignature = _lickService.GenerateSignatureAsync(canonicalPayload).Result,
+            LickSignature = _lickService.GenerateSignatureAsync(transitionData).Result,
             WithinSla = true
         };
     }

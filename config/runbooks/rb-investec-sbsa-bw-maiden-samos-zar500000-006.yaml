@@ -14,14 +14,6 @@ instructionVerbatim: >
   the account visible and spendable t+0. notify the member node and bank
   agent and ull and oracle and dlt and issue trns and rtns.
 
-contract:
-  movesMoney: true
-  observeOnly: false
-  dryRunByDefault: false
-  pnrPreflightRequired: true
-  approvalEnvelopeRequired: true
-  executionIntentRequired: true
-
 transaction:
   amount: "500000.00"
   currency: ZAR

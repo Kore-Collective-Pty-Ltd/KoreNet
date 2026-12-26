@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """Apply the Custodian column migration directly via SQL"""
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError(
-    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
-)
-
+import subprocess
 import json
 import os
-import subprocess
 
 print("=== Applying Migration via Direct SQL ===")
 
@@ -20,44 +14,20 @@ tenant_id = azure_creds.get("tenantId")
 
 # Login to Azure
 print("Logging into Azure...")
-subprocess.run(
-    [
-        "az",
-        "login",
-        "--service-principal",
-        "-u",
-        client_id,
-        "-p",
-        client_secret,
-        "--tenant",
-        tenant_id,
-        "--output",
-        "none",
-    ],
-    check=True,
-)
+subprocess.run([
+    "az", "login", "--service-principal",
+    "-u", client_id, "-p", client_secret, "--tenant", tenant_id,
+    "--output", "none"
+], check=True)
 
 # Get connection string
 print("Fetching connection string from Key Vault...")
-result = subprocess.run(
-    [
-        "az",
-        "keyvault",
-        "secret",
-        "show",
-        "--vault-name",
-        "koreconfigsa",
-        "-n",
-        "FabricDb-ConnectionString",
-        "--query",
-        "value",
-        "-o",
-        "tsv",
-    ],
-    capture_output=True,
-    text=True,
-    check=True,
-)
+result = subprocess.run([
+    "az", "keyvault", "secret", "show",
+    "--vault-name", "koreconfigsa",
+    "-n", "FabricDb-ConnectionString",
+    "--query", "value", "-o", "tsv"
+], capture_output=True, text=True, check=True)
 
 conn_string = result.stdout.strip()
 print(f"Connection string retrieved (length: {len(conn_string)})")
@@ -97,94 +67,83 @@ try:
         user=user,
         password=password,
         port=port,
-        sslmode="require",
+        sslmode="require"
     )
     conn.autocommit = True
     cursor = conn.cursor()
-
+    
     # Check if Custodian column exists
     print("\nChecking current schema...")
-    cursor.execute(
-        """
-        SELECT column_name
-        FROM information_schema.columns
+    cursor.execute("""
+        SELECT column_name 
+        FROM information_schema.columns 
         WHERE table_name = 'Vaults' AND column_name = 'Custodian'
-    """
-    )
+    """)
     result = cursor.fetchone()
-
+    
     if result:
         print("Custodian column ALREADY EXISTS!")
     else:
         print("Custodian column does NOT exist. Adding it now...")
-
+        
         # Add the Custodian column
-        cursor.execute(
-            """
-            ALTER TABLE "Vaults"
+        cursor.execute("""
+            ALTER TABLE "Vaults" 
             ADD COLUMN IF NOT EXISTS "Custodian" TEXT
-        """
-        )
+        """)
         print("Custodian column added successfully!")
-
+        
         # Also add other missing columns from the migration
         print("\nAdding other missing columns...")
         columns_to_add = [
-            ('"OwnerId"', "TEXT"),
-            ('"OwnerType"', "TEXT"),
-            ('"ParentVaultId"', "TEXT"),
-            ('"VaultType"', "TEXT"),
-            ('"Status"', "TEXT"),
-            ('"Metadata"', "TEXT"),
-            ('"Tags"', "TEXT"),
-            ('"IsActive"', "BOOLEAN DEFAULT TRUE"),
-            ('"CreatedBy"', "TEXT"),
-            ('"ModifiedBy"', "TEXT"),
-            ('"ModifiedAt"', "TIMESTAMP WITH TIME ZONE"),
+            ('"OwnerId"', 'TEXT'),
+            ('"OwnerType"', 'TEXT'),
+            ('"ParentVaultId"', 'TEXT'),
+            ('"VaultType"', 'TEXT'),
+            ('"Status"', 'TEXT'),
+            ('"Metadata"', 'TEXT'),
+            ('"Tags"', 'TEXT'),
+            ('"IsActive"', 'BOOLEAN DEFAULT TRUE'),
+            ('"CreatedBy"', 'TEXT'),
+            ('"ModifiedBy"', 'TEXT'),
+            ('"ModifiedAt"', 'TIMESTAMP WITH TIME ZONE')
         ]
-
+        
         for col_name, col_type in columns_to_add:
             try:
-                cursor.execute(
-                    f'ALTER TABLE "Vaults" ADD COLUMN IF NOT EXISTS {col_name} {col_type}'
-                )
+                cursor.execute(f'ALTER TABLE "Vaults" ADD COLUMN IF NOT EXISTS {col_name} {col_type}')
                 print(f"  Added {col_name}")
             except Exception as e:
                 print(f"  {col_name}: {e}")
-
+    
     # Verify the column exists now
     print("\nVerifying schema after migration...")
-    cursor.execute(
-        """
-        SELECT column_name
-        FROM information_schema.columns
+    cursor.execute("""
+        SELECT column_name 
+        FROM information_schema.columns 
         WHERE table_name = 'Vaults'
         ORDER BY ordinal_position
-    """
-    )
+    """)
     columns = cursor.fetchall()
     print(f"Vaults table columns: {[c[0] for c in columns]}")
-
+    
     # Record the migration in EF migrations history
     print("\nRecording migration in __EFMigrationsHistory...")
     try:
-        cursor.execute(
-            """
+        cursor.execute("""
             INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
             VALUES ('20251129111700_AddVaultMissingColumns', '8.0.0')
             ON CONFLICT ("MigrationId") DO NOTHING
-        """
-        )
+        """)
         print("Migration recorded in history table")
     except Exception as e:
         print(f"Could not record migration: {e}")
-
+    
     cursor.close()
     conn.close()
     print("\n=== Migration Complete ===")
-
+    
 except Exception as e:
     print(f"ERROR: {e}")
     import traceback
-
     traceback.print_exc()

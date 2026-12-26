@@ -33,6 +33,7 @@ spec:
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           {{- if .Values.image.digest }}
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
           {{- else }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           {{- end }}
@@ -55,6 +56,16 @@ spec:
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
           env:
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
             - name: SentinelLedgerFinality__WorkersEnabled
               value: "false"
             # Operator-supplied extras from .Values.env (rendered FIRST
@@ -118,7 +129,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -136,7 +147,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

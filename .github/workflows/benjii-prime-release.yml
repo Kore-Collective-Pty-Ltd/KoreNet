@@ -395,7 +395,7 @@ jobs:
           }
           for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud benjiimirror.korenet.cloud; do
             probe_json "https://${host}/healthz" '"status":"healthy"'
-            probe_json "https://${host}/api/v1/prime/autonomy-policy" '"mode":"BOUNDED_LIVE_GATED_AUTONOMY"'
+            probe_json "https://${host}/api/v1/prime/autonomy-policy" '"mode":"BOUNDED_SHADOW_AUTONOMY"'
             probe_status "https://${host}/api/v1/prime/orchestrate" "401"
           done
       - name: Logout

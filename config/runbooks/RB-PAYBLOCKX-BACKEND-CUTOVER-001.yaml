@@ -73,7 +73,7 @@ deployment:
   sourceCommitRule: must-equal-current-main-at-execution
   tagRule: caller-supplied-tags-must-end-with-sourceCommit-first-12
   registry: korenetsacr
-  repository: korenetsacr.azurecr.io/korenet/payblockx
+  repository: korenet/payblockx
   dockerfile: PayBlockX.Module/Dockerfile
   namespace: korenet
   deployment: korenet-akskoreneet-payblockx

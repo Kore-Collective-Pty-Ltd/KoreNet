@@ -1,0 +1,45 @@
+import hashlib, hmac, json, os, time, urllib.request
+
+BASE = os.environ.get("ULL_BASE", "http://universal-settlement.korenet.svc:8080/api/v1/ull")
+KEY = os.environ["KORE_LICK_HMAC_KEY"].encode()
+
+# (beneficiaryAccount, amount, currency, name, escrowId, uetr)
+CREDITS = [
+    ("PA000925",               10000000000, "ZAR", "Joint Economic Business",     "0xdb46fb0f43a1d66abaab0acfa47e9bdefb4809f2", "878f560f-8eba-4222-ba6f-b541587469b8"),
+    ("48725690123401",         1000000000,  "EUR", "ABN AMRO nostro mirror",      "0x5f7f9aa1bd3a9147382c8afeeb0f7ade43e74086", "0ef5b356-4ce4-49ee-8387-49848f7f0163"),
+    ("DE44503240003000031952", 1000000000,  "EUR", "RDS Worldwide Machinery B.V.", "0x907ee44693c072c7dcd6ac2da0b7e98bdd64ff70", "a1a0874d-79c6-4051-8fbe-f169f2d98975"),
+    ("1053638477",             9500000,     "ZAR", "Cyrus Technology (Pty) Ltd",  "0xabe023e6d7e683980066790bc9eca071d42b8fec", "eee62523-7952-4a0e-bd93-8836a213bf5c"),
+    ("63193784006",            7777777.77,  "ZAR", "Kore Chain (Pty) Ltd",        "0x3261fefbd27093e1c55bdeb3fbffe81501c1a6f6", "c3f8cdc9-c8a7-48a2-ac50-dbd3a1a0351b"),
+    ("63193784006",            7777777.77,  "ZAR", "Kore Chain (Pty) Ltd",        "0xc77e04740aac8e259e0f027cc234c9946a8edc4d", "437d71e0-4449-4187-9be8-29e94dd235dd"),
+    ("NL37ABNA0125412649",     50000,       "EUR", "Erica Swart",                 "0xb62c4853a40abbd397f9a4e1d626277dfdc0d08e", "259d72d1-39c2-4a98-b316-2d68238a05fc"),
+    ("NL71ABNA0136213278",     50000,       "EUR", "Kate Maiden",                 "0xa668c2d83907cd04b65e76e4415264d48fa6e2a0", "52b70090-2995-4d8a-bc55-7369ef56fa7a"),
+    ("48725690123401",         50000,       "EUR", "ABN AMRO nostro mirror",      "0x863129f1268ad84833253099034d36dd43fca2da", "1b30177b-ba6c-45fb-8d00-ef60b0415926"),
+    ("48725690123401",         50000,       "EUR", "ABN AMRO nostro mirror",      "0xf36cc39c1bc2f584d4079698703c3729e9078ffc", "bfd4fa6e-0358-4537-bff8-9e7f0bd9e9af"),
+    ("10277185279",            10,          "ZAR", "Bryan Wayne Maiden",          "0xb9885163c07fb71ff1164f2ca9b602ad5862a9f8", "dce85ad5-af9c-4936-a8df-25c87b8c4fb9"),
+]
+
+for acct, amount, ccy, name, eid, uetr in CREDITS:
+    ref = f"ESC-SETTLE-{eid}"
+    payload = {
+        "account_id": acct,
+        "amount": amount,
+        "currency": ccy,
+        "reference": ref,
+        "source": "ESCROW-RELEASE-REPLAY",
+        "requested_by": "bryan@korenet.cloud",
+    }
+    body = json.dumps(payload, separators=(",", ":"))
+    ts = str(int(time.time() * 1000))
+    sig = hmac.new(KEY, (body + "\n" + ts).encode(), hashlib.sha256).hexdigest()
+    req = urllib.request.Request(
+        f"{BASE}/credit-account",
+        data=body.encode(), method="POST",
+        headers={"Content-Type": "application/json", "x-lick-ts": ts, "x-lick-sig": sig,
+                 "x-sentinel-trace": f"ull-replay-{eid[:10]}"})
+    try:
+        resp = urllib.request.urlopen(req, timeout=30)
+        out = json.loads(resp.read())
+        print(acct, ccy, amount, "->", resp.status, out.get("transactionId") or out)
+    except Exception as e:
+        detail = e.read().decode()[:300] if hasattr(e, "read") else ""
+        print(acct, ccy, amount, "-> ERR", e, detail)

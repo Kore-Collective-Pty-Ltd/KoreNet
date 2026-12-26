@@ -19,14 +19,14 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Celestial Quantum Orchestrator - Genesis State Integration Spine
     /// Version: 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-    ///
+    /// 
     /// Unified orchestration service providing:
     /// - Service Registry with parallel 20 health aggregation
     /// - KoreID correlation propagation across all services
     /// - Cross-module integration with parallel 20 concurrency
     /// - Genesis/Celestial/Quantum state management
     /// - Unified status endpoints for dashboards and portals
-    ///
+    /// 
     /// Concurrency: Parallel 20 for all operations
     /// </summary>
     public interface ICelestialQuantumOrchestrator
@@ -64,13 +64,13 @@ namespace Common.Fabric.Services
             new("korenet-api", "http://korenet-api.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("fabric-data", "http://fabric-data.korenet.svc.cluster.local:8080", ServiceProtocol.GRPC, ServiceTier.Critical),
             new("common-fabric", "http://common-fabric.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
-
+            
             // Identity & Security
             new("koreid", "http://koreid.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("lick", "http://lick.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("koreguard", "http://koreguard.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("quantum-handshake", "http://quantum-handshake.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Financial Operations
             new("koresettlement", "http://koresettlement.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("korerouter", "http://korerouter.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
@@ -79,7 +79,7 @@ namespace Common.Fabric.Services
             new("escrow", "http://escrow.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("korevault", "http://korevault.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("koreledger", "http://koreledger.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
-
+            
             // Blockchain & Crypto
             new("stablecoin", "http://stablecoin.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("korevaultdao", "http://korevaultdao.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
@@ -88,14 +88,14 @@ namespace Common.Fabric.Services
             new("atomicswap", "http://atomicswap.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("flashmint", "http://flashmint.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("flashloan", "http://flashloan.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // Monitoring & Orchestration
             new("korepulse", "http://korepulse.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("sentinel", "http://sentinel.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("sniffsniff", "http://sniffsniff.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("koredoctor", "http://koredoctor.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("watchdog", "http://watchdog.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Nation & Governance
             new("korenation", "http://korenation.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("koreglobal", "http://koreglobal.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
@@ -103,7 +103,7 @@ namespace Common.Fabric.Services
             new("onekore", "http://onekore.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("governance", "http://governance.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("compliance", "http://compliance.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
-
+            
             // Advanced Services
             new("korequantum", "http://korequantum.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("korenow", "http://korenow.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
@@ -112,85 +112,85 @@ namespace Common.Fabric.Services
             new("korebridge", "http://korebridge.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("koremesh", "http://koremesh.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("globalmesh", "http://globalmesh.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // Universal Services
             new("ull", "http://ull.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("ual", "http://ual.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("ubl", "http://ubl.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("uma", "http://uma.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Triple-Flow Orchestration
             new("kore-orch", "http://kore-orch.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Critical),
             new("koreaudit", "http://koreaudit.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Integration Services
             new("omnibridge", "http://omnibridge.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("fiatbridge", "http://fiatbridge.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("sovereignbridge", "http://sovereignbridge.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("digitalbridge", "http://digitalbridge.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("blockchainswiftbridge", "http://blockchainswiftbridge.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Card Services
             new("korecard", "http://korecard.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("korecardgateway", "http://korecardgateway.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("korevirtualcardmanager", "http://korevirtualcardmanager.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("korecardorchestrator", "http://korecardorchestrator.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // Payment Services
             new("wise", "http://wise.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("stripe-webhook-injector", "http://stripe-webhook-injector.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("paystack", "http://paystack.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("revolut", "http://revolut.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // AI/ML Services
             new("hummingbird", "http://hummingbird.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("koreai-integration", "http://koreai-integration.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("nvidiaaifoundry-integration", "http://nvidiaaifoundry-integration.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Low),
-
+            
             // Portals & Dashboards
             new("omniview", "http://omniview.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("sentinel-omniview", "http://sentinel-omniview.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("globalmesh-dashboard", "http://globalmesh-dashboard.korenet.svc.cluster.local:80", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("admin-portal", "http://admin-portal.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("omegaomega-korenet-portal", "http://omegaomega-korenet-portal.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // Quest & Symbolic
             new("quest", "http://quest.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("apikoremesh", "http://apikoremesh.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("globalpassport", "http://globalpassport.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // Banking & SWIFT
             new("banking", "http://banking.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("koreswiftnet", "http://koreswiftnet.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("kores2siban", "http://kores2siban.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("koreiso20022-module", "http://koreiso20022-module.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Reconciliation & Settlement
             new("payment-reconciliation", "http://payment-reconciliation.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("ledger-monitor", "http://ledger-monitor.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("credit-reconciler", "http://credit-reconciler.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("credit-settlement", "http://credit-settlement.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // Enterprise Orchestration
             new("enterprise-orchestration", "http://enterprise-orchestration.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("orchestration", "http://orchestration.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Specialized Services
             new("smartcontract", "http://smartcontract.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("cryptohost", "http://cryptohost.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("keymanager", "http://keymanager.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
             new("isdo", "http://isdo.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("jpm-genesis", "http://jpm-genesis.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.High),
-
+            
             // Frontliners & UV
             new("frontliners", "http://frontliners.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("uv", "http://uv.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("jurist", "http://jurist.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
-
+            
             // Smart City & Fleet
             new("smartcity", "http://smartcity.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Low),
             new("korefleet", "http://korefleet.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Low),
-
+            
             // Exchange & DEX
             new("koredex", "http://koredex.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium),
             new("koreexchange", "http://koreexchange.korenet.svc.cluster.local:8080", ServiceProtocol.HTTP, ServiceTier.Medium)
@@ -996,7 +996,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1439,7 +1439,7 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
         public DateTime PropagatedAt { get; set; }
-
+    
     // ---------------------------------------------------------------
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline ? Quantum Handshake ? TX Store ? All LICK Variants

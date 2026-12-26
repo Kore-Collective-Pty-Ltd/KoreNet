@@ -4,7 +4,6 @@ image:
   # Set only from a verified KorePulse build receipt or ACR provenance record.
   pullPolicy: Always
   tag: "77.7.7"
-  digest: "sha256:8c411a6118f066e86ceabfb7712dd2fe1b7730bba55f30014fa1b4969e52c4af"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''

@@ -1,0 +1,61 @@
+# KoreOps Unified PNR Control Plane \x97 authoritative binding
+version: "1.0.0"
+armingClass: SOVEREIGN
+tenantId: korenet-production
+
+ingress:
+  mailboxes:
+    - acbops@korenet.cloud
+    - acbliquidityops@korenet.cloud
+  apim: true
+  normalization: ["LogicApps", "AzureFunctions"]
+
+eventBus:
+  service: AzureServiceBusPremium
+  topics:
+    - pnr.ingested
+    - pnr.classified
+    - pnr.ticket.created
+    - pnr.acknowledged
+    - pnr.assigned
+    - pnr.approval.requested
+    - pnr.approval.approved
+    - pnr.approval.rejected
+    - pnr.executed
+    - pnr.verified
+    - pnr.audit.complete
+    - pnr.sla.warning
+    - pnr.sla.breached
+    - pnr.policy.violation
+    - pnr.go_live.armed
+    - pnr.go_live.revoked
+    - pnr.kill.armed
+    - pnr.kill.revoked
+    - pnr.day1.attested
+    - pnr.ready
+    - pnr.not.ready
+
+domains:
+  - Support
+  - Dev
+  - Payment
+  - Release
+
+shadowAttestation:
+  # G-P1-005: static flags alone no longer attest. The validator requires a
+  # signed SHADOW_RUN_EVIDENCE artifact produced by the real side-effect-free
+  # rehearsal harness (tests/run_rb_master_sovereign_armed_shadow.py).
+  completed: true            # legacy static flag — not sufficient on its own
+  teamsVisibilityPercent: 100   # now the REQUIRED minimum for measured evidence
+  crmAnchoringPercent: 100      # now the REQUIRED minimum for measured evidence
+  silentApprovals: 0            # now the MAX allowed measured value
+  unapprovedPayments: 0         # now the MAX allowed measured value
+  unverifiedReleases: 0         # now the MAX allowed measured value
+  evidenceRunbookId: RB-MASTER-SOVEREIGN-ARMED-V1
+  evidenceDirectory: docs/runbooks/evidence   # or env PNR_SHADOW_EVIDENCE_DIR
+  evidenceMaxAgeDays: 30
+  # evidenceHmacKey: <Key Vault / env reference — NEVER inline>
+
+sovereignSigner:
+  name: Bryan Maiden
+  role: Chief Executive Officer

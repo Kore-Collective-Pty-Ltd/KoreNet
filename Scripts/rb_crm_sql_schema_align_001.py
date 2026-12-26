@@ -11,11 +11,6 @@ Applies the two prepared, reviewed and idempotent CRM migrations, in order:
 3. ``services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql`` -
    restores the reviewed ``DEFAULT NEWID()`` contract on
    ``crm.crm_payroll_employees.id`` without touching existing employee rows.
-4. ``services/crm-portal/migrations/009_crm_id_newid_defaults.sql`` - restores
-   the same ``DEFAULT NEWID()`` contract on every other reviewed ``crm.*``
-   table whose ``id`` is a plain uniqueidentifier non-identity column, fixing
-   the production drift that made CRM create/edit fail with SQL Server error
-   515 surfaced as an ODBC driver error.
 
 Optional, each behind an explicit intent flag and exact file hash:
 005 (OAuth ephemera table) and 007 (CHECK constraints rejecting CVV and full PAN
@@ -58,9 +53,6 @@ MIGRATION_007_PATH = Path(
 MIGRATION_008_PATH = Path(
     "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
 )
-MIGRATION_009_PATH = Path(
-    "services/crm-portal/migrations/009_crm_id_newid_defaults.sql"
-)
 PAYROLL_TABLE = "crm_payroll_employees"
 PAYROLL_ID_DEFAULT_CONSTRAINT = "DF_crm_payroll_employees_id"
 CARD_PCI_CONSTRAINTS = {
@@ -68,64 +60,6 @@ CARD_PCI_CONSTRAINTS = {
     "crm_card_loads": "CK_crm_card_loads_no_cvv_full_pan",
 }
 CARD_PCI_ASSIGNABLE_COLUMNS = {"card_cvv", "card_number"}
-# Reviewed crm.* tables whose plain uniqueidentifier non-identity id column
-# must carry DEFAULT (NEWID()) per the 001_main_sqlserver.sql contract.
-# crm.crm_pnr_go_live_state (legacy) and the non-uniqueidentifier id columns
-# (crm_pnr_go_live_anchor smallint, crm_schema_migrations / ncd_audit_log
-# bigint) are deliberately excluded; crm_beneficiaries, crm_m365_users and
-# crm_payroll_employees already carry the default (008 covers payroll).
-ID_DEFAULT_TABLES = (
-    "crm_accounts",
-    "crm_bank_entities",
-    "crm_banking_accounts",
-    "crm_benefit_schemes",
-    "crm_card_fund_settlements",
-    "crm_card_loads",
-    "crm_card_loads_archive_20260919",
-    "crm_cards",
-    "crm_case_events",
-    "crm_cases",
-    "crm_contacts",
-    "crm_corridor_links",
-    "crm_crypto_transactions",
-    "crm_employee_benefits",
-    "crm_enterprise_sovereign_ncd",
-    "crm_essl_records",
-    "crm_institution_branches",
-    "crm_institutions",
-    "crm_instruments",
-    "crm_liquidity_positions",
-    "crm_m365_sync_log",
-    "crm_nostro_accounts",
-    "crm_notes",
-    "crm_overdrafts",
-    "crm_payments",
-    "crm_payroll_mt199_log",
-    "crm_payroll_runs",
-    "crm_payroll_settings",
-    "crm_pipeline_deals",
-    "crm_pipeline_stages",
-    "crm_rails",
-    "crm_revenue_records",
-    "crm_tags",
-    "crm_toggles",
-    "crm_topology_edges",
-    "crm_topology_nodes",
-    "crm_treasuries",
-    "crm_vaults",
-    "crm_vostro_accounts",
-    "crm_wallets",
-    "overdraft_audit_log",
-    "overdraft_courtesy_deposits",
-    "overdraft_drawdowns",
-    "overdraft_extensions",
-    "overdraft_facilities",
-    "overdraft_releases",
-)
-
-
-def id_default_constraint_name(table: str) -> str:
-    return f"DF_crm_{table.removeprefix('crm_')}_id"
 DEFAULT_EXPECTED_DATABASE = "KoreNetProd"
 DEFAULT_EXPECTED_SERVER = "korenet-sql-san-prod.database.windows.net"
 ODBC_DRIVER_PREFERENCE = (
@@ -158,7 +92,6 @@ ALLOWED_PARAMETERS = {
     "migration005Sha256",
     "migration007Sha256",
     "migration008Sha256",
-    "migration009Sha256",
     "executionIntentObject",
     "execute",
     "sqlServer",
@@ -235,7 +168,6 @@ def migration_hashes(root: Path) -> dict[str, str]:
         "migration002Sha256": _sha256(root / MIGRATION_002_PATH),
         "migration004Sha256": _sha256(root / MIGRATION_004_PATH),
         "migration008Sha256": _sha256(root / MIGRATION_008_PATH),
-        "migration009Sha256": _sha256(root / MIGRATION_009_PATH),
     }
 
 
@@ -323,7 +255,6 @@ def inspect_migrations(root: Path) -> dict[str, object]:
         "sql002": sql_002,
         "sql004": sql_004,
         "sql008": inspect_payroll_default_migration(root),
-        "sql009": inspect_id_defaults_migration(root),
         "columns": columns,
     }
 
@@ -353,55 +284,6 @@ def inspect_payroll_default_migration(root: Path) -> str:
             raise ValidationError(
                 f"migration 008 is missing reviewed fragment {required}"
             )
-    return sql
-
-
-def inspect_id_defaults_migration(root: Path) -> str:
-    """Static checks: 009 may only add NEWID defaults on the reviewed id columns."""
-    sql = _read_sql(root / MIGRATION_009_PATH)
-    code = _strip_comments(sql)
-    upper = code.upper()
-    if _GO_RE.search(code):
-        raise ValidationError("migration 009 contains a GO batch separator")
-    for token in ("DROP ", "DELETE ", "UPDATE ", "TRUNCATE ", "MERGE ", "INSERT "):
-        if token in upper:
-            raise ValidationError(f"migration 009 contains forbidden {token.strip()}")
-    if "SET XACT_ABORT ON" not in upper or "COMMIT TRANSACTION" not in upper:
-        raise ValidationError("migration 009 must be XACT_ABORT transactional")
-    if "DEFAULT (NEWID()) FOR [ID]" not in upper:
-        raise ValidationError("migration 009 does not add NEWID id defaults")
-    if "CRM_PNR_GO_LIVE_STATE" not in upper:
-        raise ValidationError(
-            "migration 009 must exclude the legacy crm_pnr_go_live_state table"
-        )
-    if (
-        f"ALTER TABLE {SCHEMA}.[{LEGACY_TABLE}]" in upper
-        or f"OBJECT_ID(N'{SCHEMA}.{LEGACY_TABLE}'" in upper
-    ):
-        raise ValidationError("migration 009 references the legacy table")
-    expected = {table.upper() for table in ID_DEFAULT_TABLES}
-    altered = set(
-        re.findall(r"ALTER\s+TABLE\s+CRM\s*\.\s*\[?(\w+)\]?", upper)
-    )
-    if altered != expected:
-        raise ValidationError(
-            "migration 009 ALTER TABLE targets differ from the reviewed id-default set"
-        )
-    referenced = set(re.findall(r"OBJECT_ID\(N'CRM\.(\w+)'", upper))
-    if referenced != expected:
-        raise ValidationError(
-            "migration 009 OBJECT_ID references differ from the reviewed id-default set"
-        )
-    for table in ID_DEFAULT_TABLES:
-        if id_default_constraint_name(table).upper() not in upper:
-            raise ValidationError(
-                f"migration 009 does not name reviewed constraint "
-                f"{id_default_constraint_name(table)}"
-            )
-    if upper.count("ALTER TABLE") != len(ID_DEFAULT_TABLES):
-        raise ValidationError(
-            "migration 009 contains ALTER TABLE statements outside the reviewed set"
-        )
     return sql
 
 
@@ -936,22 +818,6 @@ def rollback(
                 actions.append(
                     f"dropped default constraint crm.{PAYROLL_TABLE}.{PAYROLL_ID_DEFAULT_CONSTRAINT}"
                 )
-        id_defaults_before = before.get("idDefaults")
-        if id_defaults_before:
-            current_defaults = id_defaults_evidence(connection)
-            for table in ID_DEFAULT_TABLES:
-                if id_defaults_before["tables"][table]["default"]["present"]:
-                    continue
-                state = current_defaults["tables"][table]["default"]
-                expected = id_default_constraint_name(table)
-                if state["present"] and state["name"] == expected:
-                    cursor.execute(
-                        f"ALTER TABLE {SCHEMA}.[{table}] "
-                        f"DROP CONSTRAINT [{expected}]"
-                    )
-                    actions.append(
-                        f"dropped default constraint crm.{table}.{expected}"
-                    )
         card_before = before.get("cardPci")
         if card_before:
             for table, name in CARD_PCI_CONSTRAINTS.items():
@@ -1139,81 +1005,6 @@ def verify_payroll_employee_id_default(
     }
 
 
-def id_defaults_evidence(connection: Any) -> dict[str, Any]:
-    """Read-only proof of the crm id NEWID default contract and row stability."""
-    tables: dict[str, Any] = {}
-    for table in ID_DEFAULT_TABLES:
-        _require_identifier(table)
-        if not _table_exists(connection, table):
-            raise ValidationError(f"crm.{table} does not exist")
-        columns = _columns(connection, table)
-        id_column = columns.get("id")
-        if id_column is None:
-            raise ValidationError(f"crm.{table}.id does not exist")
-        cursor = connection.cursor()
-        cursor.execute(
-            """SELECT dc.name, dc.definition
-               FROM sys.default_constraints AS dc
-               JOIN sys.columns AS c
-                 ON c.object_id = dc.parent_object_id
-                AND c.column_id = dc.parent_column_id
-               WHERE dc.parent_object_id = OBJECT_ID(?, N'U') AND c.name = N'id'""",
-            (f"{SCHEMA}.{table}",),
-        )
-        default_row = cursor.fetchone()
-        cursor.execute(
-            f"SELECT COUNT_BIG(*), "
-            f"CHECKSUM_AGG(BINARY_CHECKSUM(CONVERT(nvarchar(36), id))) "
-            f"FROM {SCHEMA}.[{table}]"
-        )
-        row_count, id_checksum = cursor.fetchone()
-        definition = None if default_row is None else str(default_row[1])
-        tables[table] = {
-            "rowCount": int(row_count),
-            "idChecksum": None if id_checksum is None else int(id_checksum),
-            "idColumn": {
-                "type": id_column["type"],
-                "nullable": id_column["nullable"],
-            },
-            "default": {
-                "present": default_row is not None,
-                "name": None if default_row is None else str(default_row[0]),
-                "definition": definition,
-                "isNewId": _is_newid_definition(definition),
-            },
-        }
-    return {"tables": tables}
-
-
-def verify_id_defaults(
-    connection: Any, before: dict[str, Any]
-) -> dict[str, Any]:
-    after = id_defaults_evidence(connection)
-    problems: list[str] = []
-    created: list[str] = []
-    for table in ID_DEFAULT_TABLES:
-        state = after["tables"][table]
-        prior = before["tables"][table]
-        if state["idColumn"].get("type") != "uniqueidentifier":
-            problems.append(f"crm.{table}.id type is {state['idColumn']}")
-        default = state["default"]
-        if not (default["present"] and default["isNewId"]):
-            problems.append(f"crm.{table}.id NEWID default is absent or unreviewed")
-        elif not prior["default"]["present"]:
-            created.append(table)
-        for key in ("rowCount", "idChecksum"):
-            if state[key] != prior[key]:
-                problems.append(f"crm.{table} {key} changed")
-    if problems:
-        raise RuntimeError(f"crm id default verification failed: {problems}")
-    return {
-        "after": after,
-        "constraintsCreated": sorted(created),
-        "rowsUnchanged": True,
-        "idsUnchanged": True,
-    }
-
-
 def execute_migrations(
     connection: Any, migrations: dict[str, object], before: dict[str, Any]
 ) -> dict[str, Any]:
@@ -1224,13 +1015,9 @@ def execute_migrations(
         _run_batch(connection, str(migrations["sql002"]))
         _run_batch(connection, str(migrations["sql004"]))
         _run_batch(connection, str(migrations["sql008"]))
-        _run_batch(connection, str(migrations["sql009"]))
         verification = verify(connection, before, columns)  # type: ignore[arg-type]
         verification["payrollEmployeeIdDefault"] = verify_payroll_employee_id_default(
             connection, before["payrollEmployeeIdDefault"]
-        )
-        verification["idDefaults"] = verify_id_defaults(
-            connection, before["idDefaults"]
         )
         if "sql005" in migrations:
             _run_batch(connection, str(migrations["sql005"]))
@@ -1443,7 +1230,6 @@ def run(
             access = check_permissions(connection)
             before = preflight(connection, columns)  # type: ignore[arg-type]
             before["payrollEmployeeIdDefault"] = payroll_employee_evidence(connection)
-            before["idDefaults"] = id_defaults_evidence(connection)
             if config["includeOauthEphemera"]:
                 before["oauthEphemera"] = oauth_table_evidence(connection)
             if config["includeCardPciConstraints"]:
@@ -1475,7 +1261,6 @@ def run(
             "before": _summary(before),
         }
         common["payrollEmployeeIdDefaultBefore"] = before["payrollEmployeeIdDefault"]
-        common["idDefaultsBefore"] = before["idDefaults"]
         if config["includeOauthEphemera"]:
             common["oauthEphemeraBefore"] = before["oauthEphemera"]
         if config["includeCardPciConstraints"]:
@@ -1510,7 +1295,7 @@ def run(
                 rollback=exc.rollback,
                 **common,
             )
-        applied = ["002", "004", "008", "009"]
+        applied = ["002", "004", "008"]
         if config["includeOauthEphemera"]:
             applied.append("005")
         if config["includeCardPciConstraints"]:

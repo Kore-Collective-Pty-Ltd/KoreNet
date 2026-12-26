@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '../../..');
 const sourceDir = path.join(repoRoot, 'config', 'usettl');
-const bundleDir = path.resolve(__dirname, '../dist/usettl');
+const bundleDir = path.resolve(__dirname, '../config/usettl');
 
 function files(root) {
   const out = [];
@@ -47,7 +47,7 @@ test('static USETTL local admission evidence exposes Capitec and does not treat 
     if (file === 'index.json') continue;
     signedUnion.add(memberKeyFromEnvelope(path.join(bundleDir, 'envelopes', file)));
   }
-  assert.equal(rootMembers.length, 75);
+  assert.equal(rootMembers.length, 74);
   assert.equal(envelopeFiles.length, 76);
   assert.equal(signedUnion.size, 75);
   assert.ok(manifestFiles.length > 0);

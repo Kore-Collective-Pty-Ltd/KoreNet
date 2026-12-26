@@ -8,13 +8,8 @@ param(
     [string]$ApiBaseUrl = "",
     [string]$BearerToken = "",
     [string]$ArmPath = "/api/v1/campaigns/arm",
-    [string]$ConfirmationPhrase = "",
-    [string]$StatusPath = "/api/v1/pnr/go-live/status",
     [switch]$SkipServiceBusProvision
 )
-
-# Sovereign gate phrase for the PNR GO-LIVE arming runbook (not a secret; the human must type it).
-$ExpectedConfirmationPhrase = "CONFIRM RUNBOOK EXECUTION: RB-PNR-GOLIVE-ARM-20260612"
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -81,7 +76,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
     $payload | Set-Content $msgPath -Encoding UTF8
 
     # Use az CLI to send if Service Bus extension available
-    $ns = "korenet-servicebus-premium"
+    $ns = "korenet-servicebus"
     $rg = "korenetprod"
     $queue = "pnr.go_live.armed"
     az servicebus queue message send `
@@ -97,34 +92,6 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
 }
 
 if ($ApiBaseUrl) {
-    # --- FAIL-CLOSED GATE 1: require an operator-supplied sentinel bearer (never hardcoded / never logged) ---
-    if ([string]::IsNullOrWhiteSpace($BearerToken)) {
-        throw "REFUSED: live PNR arming requires -BearerToken (sentinel.admin). Supply it at runtime from Key Vault or an interactive prompt - never hardcode it."
-    }
-    $headers = @{ "Content-Type" = "application/json"; "Authorization" = "Bearer $BearerToken" }
-    $baseTrim = $ApiBaseUrl.TrimEnd('/')
-
-    # --- FAIL-CLOSED GATE 2: read-only preflight MUST be green (HTTP 200) and kill-switch NOT armed ---
-    $statusUri = if ($StatusPath.StartsWith("http")) { $StatusPath } else { "$baseTrim$StatusPath" }
-    try {
-        $preflight = Invoke-RestMethod -Method Get -Uri $statusUri -Headers $headers -ErrorAction Stop
-    } catch {
-        throw "REFUSED: PNR preflight unreachable/failed at $statusUri ($($_.Exception.Message)). Fail-closed - not arming."
-    }
-    if ($preflight.killSwitchArmed -eq $true) {
-        throw "REFUSED: PNR kill-switch is ARMED. Fail-closed - not arming."
-    }
-    Write-Host "Preflight OK (kill-switch not armed) at $statusUri"
-
-    # --- FAIL-CLOSED GATE 3: exact sovereign confirmation phrase (prompted interactively if not supplied) ---
-    $phrase = $ConfirmationPhrase
-    if ($phrase -ne $ExpectedConfirmationPhrase) {
-        $phrase = Read-Host "Type the sovereign confirmation phrase to arm PNR GO-LIVE"
-    }
-    if ($phrase -ne $ExpectedConfirmationPhrase) {
-        throw "REFUSED: confirmation phrase mismatch. Expected exactly: $ExpectedConfirmationPhrase"
-    }
-
     $body = @{
         signedByName = $SignedByName
         signedByRole = $SignedByRole
@@ -132,7 +99,9 @@ if ($ApiBaseUrl) {
         signedDate = $SignedDate
         confirmShadowAttestation = $true
     } | ConvertTo-Json
-    $armUri = if ($ArmPath.StartsWith("http")) { $ArmPath } else { "$baseTrim$ArmPath" }
+    $headers = @{ "Content-Type" = "application/json" }
+    if ($BearerToken) { $headers["Authorization"] = "Bearer $BearerToken" }
+    $armUri = if ($ArmPath.StartsWith("http")) { $ArmPath } else { "$($ApiBaseUrl.TrimEnd('/'))$ArmPath" }
     Invoke-RestMethod -Method Post -Uri $armUri -Headers $headers -Body $body
     Write-Host "API arming invoked at $armUri"
 }

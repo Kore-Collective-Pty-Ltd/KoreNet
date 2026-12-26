@@ -210,9 +210,9 @@ internal static class SqlGovernanceCompatibility
 }
 
 /// <summary>
-/// Azure SQL-backed implementation of all governance data provider interfaces.
+/// PostgreSQL-backed implementation of all governance data provider interfaces.
 /// Queries real ledger, vault, treasury, corridor, compliance, exposure, and settlement data
-/// from the KoreNetProd Azure SQL database. No stubs — all queries hit real tables.
+/// from the KoreNet PostgreSQL database. No stubs — all queries hit real tables.
 /// Version 7.7.7 — Full production governance data providers.
 /// </summary>
 public sealed class SqlLiquidityProvider : ILiquidityProvider
@@ -967,10 +967,10 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
                 new SqlParameter("@txId", transactionId));
         }
 
-        if (totalLegs == 0) return 100m;
+        if (totalLegs == 0) return 0m;
         var legScore = settledLegs / totalLegs;
         var auditScore = auditComplete > 0 ? 1.0m : 0.0m;
-        return ((legScore * 0.7m) + (auditScore * 0.3m)) * 100m;
+        return (legScore * 0.7m) + (auditScore * 0.3m);
     }
 
     private async Task<bool> ColumnExistsInSchemaAsync(string table, string column, CancellationToken ct)

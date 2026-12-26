@@ -1,14 +1,14 @@
 runbookId: RB-KORECHAIN-CONTRACT-REGISTRY-001
 title: Post-Reset Contract Registry Repoint
 version: "1.0.0"
-status: BLOCKED
+status: IMPLEMENTED
 risk: HIGH
 registration:
   registered: true
   executable: true
   disabledForExecution: true
   directExecutionSupported: true
-  implementationStatus: BLOCKED_RETIRED_POSTGRES
+  implementationStatus: READY_IN_SOURCE
   preparationApproved: true
   executionApproved: false
   blockedReason: >-

@@ -31,12 +31,6 @@ from pydantic import BaseModel, Field
 _SHARED = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _SHARED not in sys.path:
     sys.path.insert(0, _SHARED)
-# The service's own modules (life_fleet, life_sql) resolve when run as a
-# script because the script directory is auto-added to sys.path; mirror
-# that when the module is imported by path (tests, harnesses).
-_SELF_DIR = os.path.dirname(os.path.abspath(__file__))
-if _SELF_DIR not in sys.path:
-    sys.path.insert(0, _SELF_DIR)
 
 from datetime import datetime, timedelta  # noqa: E402
 
@@ -51,7 +45,6 @@ import event_lineage as elg  # noqa: E402
 import exchange_network as ex  # noqa: E402
 import governance_constitution as gc  # noqa: E402
 import koreid  # noqa: E402
-import life_fleet  # noqa: E402
 import monetary_ledger as ml  # noqa: E402
 import netting as nt  # noqa: E402
 import policy_engine as pe  # noqa: E402
@@ -66,6 +59,7 @@ import trust_registry as tr  # noqa: E402
 import trusted_timestamp as tts  # noqa: E402
 import verifiable_credentials as vc  # noqa: E402
 import wallet_treasury as wt  # noqa: E402
+import life_fleet  # noqa: E402
 
 # Canonical payment-truth controls (same shared dir already on sys.path).
 # Optional import: LIFE-unit transfers are INTERNAL ledger postings (own
@@ -1271,17 +1265,15 @@ def beneficiary_advance(workflow_id: str) -> Dict[str, Any]:
     try:
         wf = WORKFLOWS.advance(workflow_id, actor="api")
     except life_fleet.WorkflowError as exc:
-        status = (
-            404
-            if exc.code == "not_found"
-            else (409 if exc.code in ("terminal", "step_failed") else 422)
-        )
+        status = 404 if exc.code == "not_found" else (
+            409 if exc.code in ("terminal", "step_failed") else 422)
         raise _fail(status, f"workflow_{exc.code}", str(exc), corr)
     return {"workflow": wf, "correlationId": corr}
 
 
 @app.post("/api/v1/beneficiaries/{workflow_id}/reject")
-def beneficiary_reject(workflow_id: str, reason: str = "") -> Dict[str, Any]:
+def beneficiary_reject(workflow_id: str,
+                       reason: str = "") -> Dict[str, Any]:
     corr = _corr(None)
     try:
         wf = WORKFLOWS.reject(workflow_id, actor="api", reason=reason)

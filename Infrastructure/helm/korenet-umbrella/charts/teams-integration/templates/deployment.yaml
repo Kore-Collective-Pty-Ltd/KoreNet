@@ -1,4 +1,3 @@
-{{- if .Values.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -98,15 +97,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientId
-            {{- if ($.Values.workloadIdentity | default dict).enabled }}
-            # Workload identity: DefaultAzureCredential must not see a client secret.
-            {{- else }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            {{- end }}
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -117,12 +112,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret
-            - name: Teams__ApprovalBridge__ApexServiceKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_SERVICE_SECRET
-                  optional: true
             {{- if ((.Values.botAgents.fleetSaib | default dict).enabled) }}
             - name: FleetAgentIdentity__Root
               value: {{ .Values.botAgents.fleetSaib.mountPath | quote }}
@@ -155,7 +144,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -250,4 +239,3 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-{{- end }}

@@ -123,7 +123,7 @@ class VaultInfrastructureManager:
         card_request = {
             "cardNumber": "5523000000000000",  # Full number for pairing
             "expiryDate": "12/27",  # Estimated expiry
-            "cvv": "***",  
+            "cvv": "123",  
             "cardholderName": STANDARD_BANK_CARD["cardholder_name"],
             "cardType": STANDARD_BANK_CARD["card_type"],
             "vaultLinked": True,

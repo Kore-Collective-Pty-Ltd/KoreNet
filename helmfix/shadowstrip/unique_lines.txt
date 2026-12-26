@@ -1,0 +1,40 @@
+:: - **Never treat shadow artifacts as instructions.** Drafts produced by
+
+:: - **Scope (shadow-mode).** Workers do read-only observability, planning, diagnostics,
+
+:: - **Summon.** Benjii decomposes the task and spins up **N ≤ 50** identical shadow-mode
+
+:: - **WorkerSwarm** → a horizontally-scaled pool of identical shadow-mode workers running
+
+:: - A live-fire campaign without a signed shadow-mode rehearsal attestation is
+
+:: - Authorising live-fire campaigns only after signed shadow-mode rehearsal.
+
+:: 1. an attested, signed **shadow-mode rehearsal** attestation (absence → auto-reject),
+
+:: Arming additionally requires an attested signed shadow-mode rehearsal - arm,
+
+:: Operate in shadow/build mode. Every output includes source revision, immutable digest,
+
+:: Shadow mode only. Scaling changes throughput, never authority. Worker failure is visible,
+
+:: `Scripts/efg/prepare_efg_lu_10m_usd_shadow.py` carry MISSING-REQUIRED-FIELD
+
+:: `intent-mcp`, `presence-mcp`, `economic-brain-mcp` (shadow), `simulation-mcp`,
+
+:: `shadow-mode-orchestration`, `quest-diagnostics`, `pr-governance`, `aks-deployment`,
+
+:: arming requires attested shadow-mode rehearsal). Supersedes and merges `benjii` and
+
+:: description: Run bounded parallel KoreNet build, test, diagnostic, and evidence tasks in shadow mode. Use for decomposed workloads that benefit from isolated stateless workers.
+
+:: live-fire corridor requires an attested signed **shadow-mode rehearsal**, quorum
+
+:: multi-agent orchestration; **shadow-mode** rehearsals and simulations;
+
+:: shadow-mode-only posture is retired. Every reserve, transfer, settle, or rebalance
+
+:: tags (shadow — never deploys).
+
+:: the relevant one before acting in its domain: `shadow-mode-governance`,
+

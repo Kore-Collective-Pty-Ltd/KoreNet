@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+option csharp_namespace = "Treasury.Module";
+
+package treasury;
+
+service TreasuryService {
+  rpc AllocateFunds (AllocateFundsRequest) returns (TreasuryOperationResponse);
+  rpc TransferToReserve (TransferToReserveRequest) returns (TreasuryOperationResponse);
+  rpc ProcessDisbursement (ProcessDisbursementRequest) returns (TreasuryOperationResponse);
+  rpc GetTreasuryBalance (GetTreasuryBalanceRequest) returns (TreasuryBalanceResponse);
+  rpc GetAggregatedBalance (GetAggregatedBalanceRequest) returns (TreasuryBalanceResponse);
+  rpc GetReserveStatus (GetReserveStatusRequest) returns (ReserveStatusResponse);
+  rpc ManageLiquidity (ManageLiquidityRequest) returns (LiquidityOperationResponse);
+  rpc RebalancePools (RebalancePoolsRequest) returns (LiquidityOperationResponse);
+  rpc GenerateTreasuryReport (GenerateTreasuryReportRequest) returns (TreasuryReportResponse);
+  rpc ValidateTreasuryCompliance (ValidateTreasuryComplianceRequest) returns (ComplianceCheckResponse);
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+}
+
+message AllocateFundsRequest {
+  string treasury_id = 1;
+  string destination_vault_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string purpose = 5;
+  repeated string authorized_signers = 6;
+}
+
+message TransferToReserveRequest {
+  string source_treasury_id = 1;
+  string reserve_type = 2;
+  double amount = 3;
+  string currency = 4;
+  string justification = 5;
+  repeated string authorized_signers = 6;
+}
+
+message ProcessDisbursementRequest {
+  string treasury_id = 1;
+  string beneficiary_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string disbursement_type = 5;
+  map<string, string> metadata = 6;
+}
+
+message GetTreasuryBalanceRequest {
+  string treasury_id = 1;
+}
+
+message GetAggregatedBalanceRequest {}
+
+message GetReserveStatusRequest {
+  string reserve_type = 1;
+}
+
+message ManageLiquidityRequest {
+  string pool_id = 1;
+  string operation = 2;
+  double amount = 3;
+  string currency = 4;
+  repeated string authorized_signers = 5;
+}
+
+message RebalancePoolsRequest {
+  repeated string pool_ids = 1;
+  map<string, double> target_allocations = 2;
+  string rebalance_strategy = 3;
+}
+
+message GenerateTreasuryReportRequest {
+  string treasury_id = 1;
+  string start_date = 2;
+  string end_date = 3;
+  string report_type = 4;
+  repeated string include_sections = 5;
+}
+
+message ValidateTreasuryComplianceRequest {
+  string treasury_id = 1;
+}
+
+message HealthRequest {}
+
+message TreasuryOperationResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string message = 3;
+  double processed_amount = 4;
+  string currency = 5;
+  string processed_at = 6;
+  map<string, string> details = 7;
+}
+
+message TreasuryBalanceResponse {
+  bool success = 1;
+  string treasury_id = 2;
+  double total_balance = 3;
+  double available_balance = 4;
+  double reserved_balance = 5;
+  string currency = 6;
+  map<string, double> balances_by_type = 7;
+  string as_of = 8;
+}
+
+message ReserveStatusResponse {
+  bool success = 1;
+  string reserve_type = 2;
+  double current_balance = 3;
+  double minimum_required = 4;
+  double maximum_allowed = 5;
+  double utilization_percentage = 6;
+  string status = 7;
+  string last_updated = 8;
+}
+
+message LiquidityOperationResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string pool_id = 3;
+  double pre_operation_balance = 4;
+  double post_operation_balance = 5;
+  string message = 6;
+  string processed_at = 7;
+}
+
+message TreasuryReportResponse {
+  bool success = 1;
+  string report_id = 2;
+  string report_type = 3;
+  bytes report_data = 4;
+  string content_type = 5;
+  string generated_at = 6;
+  map<string, string> summary = 7;
+}
+
+message ComplianceCheckResponse {
+  bool is_compliant = 1;
+  string treasury_id = 2;
+  double compliance_score = 3;
+  repeated string passed_checks = 4;
+  repeated string failed_checks = 5;
+  repeated string recommendations = 6;
+  string checked_at = 7;
+}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}

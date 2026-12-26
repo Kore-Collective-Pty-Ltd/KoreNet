@@ -36,7 +36,7 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
         _deploymentName = configuration["AzureOpenAI__DeploymentName"]
             ?? configuration["AzureOpenAI:DeploymentName"]
             ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT")
-            ?? "gpt-4.1";
+            ?? "gpt-5.4";
 
         if (!string.IsNullOrEmpty(endpoint) && !string.IsNullOrEmpty(apiKey))
         {
@@ -85,7 +85,7 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
                 Temperature = 0.7f
             };
 
-            _logger.LogInformation("[{Persona}] Sending message to Azure OpenAI with {HistoryCount} messages in context",
+            _logger.LogInformation("[{Persona}] Sending message to Azure OpenAI with {HistoryCount} messages in context", 
                 persona.Name, history.Count);
 
             var completion = await _chatClient.CompleteChatAsync(history, options, cancellationToken);
@@ -95,7 +95,7 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
             history.Add(new AssistantChatMessage(response));
             await _memoryService.AddMessageAsync(conversationId, persona.Name, "assistant", response);
 
-            _logger.LogInformation("[{Persona}] AI response generated ({Length} chars), conversation has {MessageCount} messages",
+            _logger.LogInformation("[{Persona}] AI response generated ({Length} chars), conversation has {MessageCount} messages", 
                 persona.Name, response.Length, history.Count + 1);
 
             return response;

@@ -194,19 +194,29 @@ def is_payable(row: Dict[str, Any]) -> bool:
 
 
 def resolve_jwt() -> str:
+    secret = os.getenv("KORENET_JWT_SECRET", "").strip()
+    if secret:
+        return _mint_jwt(secret)
+
     token = os.getenv("KORENET_PAYROLL_DISPATCH_JWT", "").strip()
     if token:
         return token
 
-    secret = os.getenv("KORENET_JWT_SECRET", "").strip()
-    if not secret:
-        raise RuntimeError(
-            "no dispatch credential: set KORENET_PAYROLL_DISPATCH_JWT or KORENET_JWT_SECRET"
-        )
+    raise RuntimeError(
+        "no dispatch credential: set KORENET_JWT_SECRET or KORENET_PAYROLL_DISPATCH_JWT"
+    )
 
-    # HS256 token signed with SHA256 of the shared secret, matching the
-    # production API's validation in Program.cs. Short-lived, payroll-scoped.
-    key = hashlib.sha256(secret.encode("utf-8")).digest()
+
+def _mint_jwt(secret: str) -> str:
+    # HS256 token signed with the shared secret exactly as the production API
+    # derives it: JwtValidationOptions.GetKeyBytes uses raw UTF-8 bytes unless
+    # the secret carries an explicit "base64:" prefix. Short-lived, payroll-scoped.
+    if secret.startswith("base64:"):
+        import base64 as _b64
+
+        key = _b64.b64decode(secret[len("base64:"):])
+    else:
+        key = secret.encode("utf-8")
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
@@ -499,7 +509,7 @@ def main() -> int:
                 "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
             }
         try:
-            resp = post_settlement(base, token, body)
+            resp = post_settlement(base, resolve_jwt(), body)
         except Exception as exc:
             resp = {
                 "httpStatus": None,

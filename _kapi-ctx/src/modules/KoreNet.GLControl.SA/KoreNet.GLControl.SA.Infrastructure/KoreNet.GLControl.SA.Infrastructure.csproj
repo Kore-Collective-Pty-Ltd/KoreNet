@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KoreNet.GLControl.SA.Infrastructure</RootNamespace>
+    <AssemblyName>KoreNet.GLControl.SA.Infrastructure</AssemblyName>
+    <Version>7.7.7</Version>
+    <Authors>Kore Collective</Authors>
+    <Company>Kore Collective Pty Ltd</Company>
+    <Description>KoreNet GL Control SA - Suspense and GL Controls - Infrastructure Layer</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../KoreNet.GLControl.SA.Core/KoreNet.GLControl.SA.Core.csproj" />
+    <ProjectReference Include="../KoreNet.GLControl.SA.Application/KoreNet.GLControl.SA.Application.csproj" />
+    <ProjectReference Include="../../../KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj" />
+    <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+</Project>

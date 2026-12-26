@@ -181,7 +181,7 @@
    },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml",
-    "note": "RESOLVED 2026-12-07 (owner instruction): fnb/rmb FIRNZAJJ ambiguity resolved by desk-name binding - fnb-agent-node binds member fnb, rmb-agent-node binds member rmb; FIRNZAJJ is the real-world FirstRand group BIC shared by both subsidiaries"
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): member fnb shares BIC FIRNZAJJ with member rmb (rmb-agent-node @ bank-firnzajj) - FIRNZAJJ is the FirstRand group BIC recorded by both config/accounts/fnb.yaml and config/accounts/rmb.yaml; owner to confirm which member this desk serves"
    }
   },
   {

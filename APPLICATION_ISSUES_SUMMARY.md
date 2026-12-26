@@ -1,6 +1,6 @@
 # KoreNet Application Layer Issues - Critical Findings
 
-**Date**: 2025-09-30 13:05 UTC
+**Date**: 2025-09-30 13:05 UTC  
 **Investigation**: Post Network Infrastructure Fixes
 
 ## 🎯 Network Infrastructure Status: ✅ RESOLVED
@@ -91,7 +91,7 @@ System.ArgumentException: Keyword not supported: 'port'
 - Update dependency injection configuration
 - Rebuild and push new container image
 
-**Pros**: Keeps existing PostgreSQL infrastructure
+**Pros**: Keeps existing PostgreSQL infrastructure  
 **Cons**: Requires code changes and rebuild
 
 ### Option 2: Deploy SQL Server Instead of PostgreSQL
@@ -100,7 +100,7 @@ System.ArgumentException: Keyword not supported: 'port'
 - Migrate/recreate database schema
 - Update connection strings to use SQL Server syntax
 
-**Pros**: No application code changes needed
+**Pros**: No application code changes needed  
 **Cons**: Requires database replacement and potential data migration
 
 ### Option 3: Use Existing korenet/api Image
@@ -108,7 +108,7 @@ System.ArgumentException: Keyword not supported: 'port'
 - Verify if `korenetsacr.azurecr.io/korenet/api` uses Npgsql
 - Update deployment to use that image instead
 
-**Pros**: Quick fix if image exists
+**Pros**: Quick fix if image exists  
 **Cons**: May not exist or may be outdated
 
 ## 🎯 Next Steps Recommendation
@@ -121,7 +121,7 @@ System.ArgumentException: Keyword not supported: 'port'
 
 **Current Connection String** (in korenet-secrets):
 ```
-Server=korenet-postgresql.korenet-prod.svc.cluster.local;Database=korenet_fabric;User Id=korenet;Password=<REDACTED>;Port=5432;
+Server=korenet-postgresql.korenet-prod.svc.cluster.local;Database=korenet_fabric;User Id=korenet;Password=p6aX7DbD85;Port=5432;
 ```
 
 **Error Occurring**:

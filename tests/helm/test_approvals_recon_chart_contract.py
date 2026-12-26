@@ -36,7 +36,7 @@ def test_teams_approvals_uses_dedicated_digest_and_fail_closed_dependencies() ->
     assert values["image"]["digest"].startswith("sha256:")
     assert (
         values["image"]["digest"]
-        == "sha256:19e7dd459107dec8f7bcc444a5e8f0323c2a6f928950aeb4681925d19628dbff"
+        == "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
     )
     assert values["probes"]["readiness"]["path"] == "/health/ready"
     assert values["secretProvider"]["enabled"] is True

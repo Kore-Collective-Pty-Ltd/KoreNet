@@ -51,7 +51,7 @@ public class Program
                     ?? throw new InvalidOperationException("Mapping file must contain a nonempty JSON array.");
                 LedgerHashValidator.ValidateMappings(mappings);
                 report.ComparedMappings = mappings;
-                report.VerificationScope = "Explicit mapped tables in one SQL Server snapshot: row counts, exact values, columns, defaults, constraints and index definitions. "
+                report.VerificationScope = "Explicit mapped tables in one PostgreSQL snapshot: row counts, exact values, columns, defaults, constraints and index definitions. "
                     + "Does not certify source-system migration, sequence state, views, triggers, routines, access policies, or estate-wide coverage. "
                     + "Definition differences require review; referenced table and sequence names are not rewritten.";
                 var verifier = new LedgerHashValidator(sqlCs, loggerFactory.CreateLogger<LedgerHashValidator>(), mappings);

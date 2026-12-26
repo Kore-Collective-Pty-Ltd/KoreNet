@@ -5,7 +5,7 @@ service:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/sentinel-forceclear-service
+    repository: korenet/sentinel-forceclear-service
     tag: 77.7.7
     pullPolicy: IfNotPresent
   resources:
@@ -27,7 +27,7 @@ engine:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine
+    repository: korenet/sentinel-forceclear-engine
     tag: 77.7.7
     pullPolicy: IfNotPresent
   resources:

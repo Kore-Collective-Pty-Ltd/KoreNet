@@ -58,7 +58,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-vault")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public async Task<IActionResult> VaultToVaultTransfer([FromBody] VaultTransferRequest request)
         {
             try
@@ -90,7 +90,7 @@ namespace KoreNet.API.Controllers
         /// Supports escrow settlements, forced operations, and comprehensive documentation
         /// </summary>
         [HttpPost("wire")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public IActionResult WireTransfer([FromBody] WireTransferRequest request)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new
@@ -110,7 +110,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-account")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public IActionResult VaultToAccountTransfer([FromBody] Models.VaultToAccountTransferRequest request)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new
@@ -130,7 +130,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ovex-bitcoin")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public async Task<IActionResult> OvexBitcoinPurchase([FromBody] OvexBitcoinPurchaseRequest request)
         {
             try
@@ -181,7 +181,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("crypto-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public async Task<IActionResult> ProcessCryptoTransfer([FromBody] KoreNet.API.Handlers.HandlerCryptoTransferRequest request)
         {
             try
@@ -220,7 +220,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("crypto-transfer-legacy")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> LegacyCryptoTransfer([FromBody] LegacyCryptoTransferRequest request)
         {
             try
@@ -285,7 +284,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("liquidity-bridge-crypto-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> LiquidityBridgeCryptoTransfer([FromBody] LiquidityBridgeCryptoTransferRequest request)
         {
             try
@@ -362,7 +360,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("fiat-conversion")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public async Task<IActionResult> FiatConversion([FromBody] FiatConversionRequest request)
         {
             try
@@ -392,7 +390,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick-extraction")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public async Task<IActionResult> LickExtraction([FromBody] LickExtractionRequest request)
         {
             try
@@ -422,7 +420,6 @@ namespace KoreNet.API.Controllers
         /// Fund a whitelisted USDT wallet from an institutional vault via OVEX.
         /// </summary>
         [HttpPost("fund-treasury-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> FundTreasuryFromVault([FromBody] FundTreasuryFromVaultRequest request)
         {
             try
@@ -611,7 +608,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("wise-euro-account")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> WiseEuroAccountTransfer([FromBody] Models.WiseBusinessTransferRequest request)
         {
             try
@@ -648,7 +644,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("wise-gbp")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> WiseGbpTransfer([FromBody] Models.WiseBeneficiaryRequest request)
         {
             try
@@ -707,7 +702,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-callable-bond-with-absa-drawdown")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateCallableBondWithAbsaDrawdown([FromBody] CallableBondAbsaDrawdownRequest request)
         {
             try
@@ -846,7 +840,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-star-fresh-exports")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondStarFreshExports()
         {
             try
@@ -1019,7 +1012,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("nostro-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> ProcessNostroTransfer([FromBody] Models.NostroTransferRequest request)
         {
             try
@@ -1098,7 +1090,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-awan-property")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondAwanProperty()
         {
             try
@@ -1255,7 +1246,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-muzisat")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondMuzisat()
         {
             try
@@ -1408,7 +1398,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-tocapitec")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondTocapitec()
         {
             try
@@ -1564,7 +1553,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-dixon-bloemendal")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondDixonBloemendal()
         {
             try
@@ -1748,7 +1736,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("test-vault-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> TestVaultTransfer([FromBody] VaultTransferRequest request)
         {
             // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
@@ -1794,7 +1781,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("reinitialize-absa-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> ReinitializeAbsaVault([FromBody] Models.AbsaVaultReinitializationRequest request = null)
         {
             try
@@ -1860,7 +1846,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("test-hamilton-reserve")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> TestHamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
         {
             // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
@@ -1930,7 +1915,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate-with-approval")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> InitiateTransferWithApproval([FromBody] KoreNet.API.Models.PaymentInitiationRequest request)
         {
             try
@@ -1974,7 +1958,7 @@ namespace KoreNet.API.Controllers
         /// Supports T+0 same-day settlement for internal bank transfers.
         /// </summary>
         [HttpPost("domestic-eft")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public IActionResult DomesticEftTransfer([FromBody] DomesticEftTransferRequest request)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new
@@ -1994,7 +1978,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-bank")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public async Task<IActionResult> VaultToBankTransfer([FromBody] VaultToBankTransferRequest request)
         {
             try
@@ -2034,7 +2018,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("hamilton-reserve")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> HamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
         {
             try
@@ -2089,7 +2072,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("absa-settlement")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> ABSASettlement([FromBody] Models.ABSASettlementRequest request)
         {
             try
@@ -2136,7 +2118,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("capitec-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CapitecTransfer([FromBody] CapitecTransferRequest request)
         {
             try
@@ -2189,7 +2170,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("test-capitec-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> TestCapitecTransfer([FromBody] CapitecTransferRequest request)
         {
             // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
@@ -2245,7 +2225,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bitcoin-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> BitcoinTransfer([FromBody] BitcoinTransferRequest request)
         {
             try
@@ -2307,7 +2286,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("pair-bank-account")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> PairBankAccount([FromBody] BankAccountPairingRequest request)
         {
             try
@@ -2341,7 +2319,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("hsbc-vault-dissolution")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> HSBCVaultDissolution([FromBody] HSBCVaultDissolutionRequest request)
         {
             try
@@ -2383,7 +2360,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("sasfin-treasury-dissolution")]
-        [Authorize(Policy = "MachineOrUser")]
+        [Authorize]
         public async Task<IActionResult> SasfinTreasuryDissolution([FromBody] SasfinTreasuryDissolutionRequest request)
         {
             try
@@ -2432,7 +2409,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("straight-bank-transfer")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> StraightBankTransfer([FromBody] StraightBankTransferRequest request)
         {
             try
@@ -2495,7 +2471,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("absa-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> AbsaFromVaultTransfer([FromBody] Models.AbsaFromVaultTransferRequest request)
         {
             try
@@ -2534,7 +2509,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("nedbank-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> NedbankFromVaultTransfer([FromBody] Models.NedbankFromVaultTransferRequest request)
         {
             try
@@ -2573,7 +2547,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("tymebank-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> TymebankFromVaultTransfer([FromBody] Models.TymebankFromVaultTransferRequest request)
         {
             try
@@ -2612,7 +2585,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("africanbank-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> AfricanBankFromVaultTransfer([FromBody] Models.AfricanBankFromVaultTransferRequest request)
         {
             try
@@ -2651,7 +2623,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ithala-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> IthalaFromVaultTransfer([FromBody] Models.IthalaFromVaultTransferRequest request)
         {
             try
@@ -2690,7 +2661,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("fnb-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> FnbFromVaultTransfer([FromBody] Models.FnbFromVaultTransferRequest request)
         {
             try
@@ -2729,7 +2699,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("capitec-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CapitecFromVaultTransfer([FromBody] Models.CapitecFromVaultTransferRequest request)
         {
             try
@@ -2768,7 +2737,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("stanlib-from-vault")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> StanlibFromVaultTransfer([FromBody] Models.StanlibFromVaultTransferRequest request)
         {
             try
@@ -2806,7 +2774,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("pay-williams-hunt-8500000-zar")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
         {
             var correlationId = Guid.NewGuid().ToString();
@@ -2847,7 +2814,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("standard-bank-wilko-accounting")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
         {
             try
@@ -2938,7 +2904,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-infinite-power-solutions")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondInfinitePowerSolutions()
         {
             try
@@ -3064,7 +3029,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-cis-chase-2b-usd")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondCisChase()
         {
             try
@@ -3157,7 +3121,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-promissory-bond-cis-chase-1b-usd")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreatePromissoryBondCisChase()
         {
             try
@@ -3255,7 +3218,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-bet-el-billionaires")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondBetElBillionaires()
         {
             try
@@ -3381,7 +3343,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-advocate-basson")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondAdvocateBasson()
         {
             try
@@ -3507,7 +3468,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-b-riley")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondBRiley()
         {
             try
@@ -3633,7 +3593,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-b-maiden")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondBMaiden()
         {
             try
@@ -3759,7 +3718,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-luke-lee")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondLukeLee()
         {
             try
@@ -3885,7 +3843,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-general-benjii")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondGeneralBenjii()
         {
             try
@@ -4011,7 +3968,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-denzil-thomas")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondDenzilThomas()
         {
             try
@@ -4138,7 +4094,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-latham-dixon")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondLathamDixon()
         {
             try
@@ -4264,7 +4219,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-brian-esposito")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondBrianEsposito()
         {
             try
@@ -4392,7 +4346,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-s-moyo")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondSMoyo()
         {
             try
@@ -4506,7 +4459,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-jesse-brookes")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondJesseBrookes()
         {
             try
@@ -4658,7 +4610,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-manny-potes")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondMannyPotes()
         {
             try
@@ -4791,7 +4742,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-mensah")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondMensah()
         {
             try
@@ -4912,7 +4862,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-media-law-group")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondMediaLawGroup()
         {
             try
@@ -5045,7 +4994,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-ambient-morrison-connect")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondAmbientMorrisonConnect()
         {
             try
@@ -5167,7 +5115,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-10m-callable-bond")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> Create10MCallableBond([FromBody] Models.CallableBondRequest request)
         {
             try
@@ -5295,7 +5242,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-mfundo-nela")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CreateSovereignSuretyBondMfundoNela()
         {
             try
@@ -5429,7 +5375,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("call-sovereign-surety-bond")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> CallSovereignSuretyBond([FromBody] Models.BondCallRequest request)
         {
             try

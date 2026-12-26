@@ -220,10 +220,7 @@ def _token_attrs() -> dict:
 
     with _TOKEN_LOCK:
         now = time.time()
-        if (
-            _TOKEN_ATTRS is not None
-            and _TOKEN_EXPIRES_ON - now > _TOKEN_REFRESH_MARGIN_S
-        ):
+        if _TOKEN_ATTRS is not None and _TOKEN_EXPIRES_ON - now > _TOKEN_REFRESH_MARGIN_S:
             return dict(_TOKEN_ATTRS)
         if _TOKEN_CREDENTIAL is None:
             _TOKEN_CREDENTIAL = DefaultAzureCredential()
@@ -446,7 +443,6 @@ _EVIDENCE_PARAMS = {
 OPEN_PAYMENTS_SQL = """
 SELECT TOP (?) * FROM railsync.canonical_payment
 WHERE updated_at > DATEADD(hour, -1 * ?, SYSUTCDATETIME())
-   OR finality_state IS NULL
    OR finality_state NOT IN ('END_TO_END_RECONCILED', 'CLOSED')
 ORDER BY updated_at DESC
 """

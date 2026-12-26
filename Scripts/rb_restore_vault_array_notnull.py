@@ -20,10 +20,6 @@ raise RuntimeError(
     "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
 )
 
-raise RuntimeError(
-    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
-)
-
 import argparse
 import json
 import os

@@ -83,15 +83,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
-            {{- if ($.Values.workloadIdentity | default dict).enabled }}
-            # Workload identity: DefaultAzureCredential must not see a client secret.
-            {{- else }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            {{- end }}
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET
@@ -152,7 +148,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -170,7 +166,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
           {{- end }}
           envFrom:
             - configMapRef:

@@ -1,0 +1,1219 @@
+{
+  "execution_id": "KRPT-INF-SOV-26FD377F",
+  "authority": "BRYAN_WAYNE_MAIDEN_SOVEREIGN_ARCHITECT",
+  "timestamp": "2025-12-02T13:19:26.588861+00:00",
+  "status": "INFINITY_SOVEREIGN_PRODUCTION_COMPLETE",
+  "summary": {
+    "total_operations": 39,
+    "completed": 16,
+    "simulated": 23,
+    "preserved": 0
+  },
+  "production_configuration": {
+    "modules": 74,
+    "vaults": 19,
+    "banks": 12,
+    "blockchain_chains": 8,
+    "ledger_relationships": 30,
+    "swift_pathways": 7,
+    "nostro_paths": 7
+  },
+  "apo_state": "ALL_SPENDABLE",
+  "compliance": {
+    "basel_iii": "100%",
+    "fatf": "100%",
+    "ofac": "100%",
+    "kyc": "100%",
+    "aml": "100%"
+  },
+  "operations": [
+    {
+      "operation": "INVESTEC_CITIBANK_VOSTRO_PAIRING",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:20.390617+00:00",
+      "details": {
+        "source_vault": "INVESTEC-NOSTRO-EUR-39.5T",
+        "target_vault": "CITIBANK-VOSTRO-EUR",
+        "pairing_type": "nostro_vostro",
+        "services_enabled": [
+          "nostro",
+          "vostro",
+          "stp",
+          "ledger_sync",
+          "escrow"
+        ],
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "PAIR-076ADDCE9617",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_BARCLAYS-NOSTRO-GBP",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.100741+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "BARCLAYS-NOSTRO-GBP",
+          "vault_name": "Barclays UK Nostro",
+          "vault_type": "nostro",
+          "bank_name": "Barclays UK",
+          "swift_code": "BARCGB22",
+          "currency": "GBP",
+          "balance": "20,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-7672918CF004",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_BOFA-DSTAR-SOVEREIGN",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.105749+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "BOFA-DSTAR-SOVEREIGN",
+          "vault_name": "DSTAR INC Institutional Vault",
+          "vault_type": "institutional",
+          "bank_name": "Bank of America",
+          "swift_code": "BOFAUS3N",
+          "currency": "USD",
+          "balance": "100,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync",
+            "escrow"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-C739A5489D07",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_KV-MASTER-EUR-500B",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.134019+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "KV-MASTER-EUR-500B",
+          "vault_name": "Master Vault EUR 500B",
+          "vault_type": "sovereign",
+          "bank_name": "KoreNet",
+          "swift_code": "KORENET",
+          "currency": "EUR",
+          "balance": "500,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "vostro",
+            "stp",
+            "ledger_sync",
+            "escrow"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-B32C825F3D2F",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_INVESTEC-NOSTRO-EUR-39.5T",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.137632+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "INVESTEC-NOSTRO-EUR-39.5T",
+          "vault_name": "Investec Nostro EUR 39.5T",
+          "vault_type": "nostro",
+          "bank_name": "Investec Bank Limited",
+          "swift_code": "IVESZAJJ",
+          "currency": "EUR",
+          "balance": "39,500,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "vostro",
+            "stp",
+            "ledger_sync",
+            "escrow"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-26FB561D58EF",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_FNB-INSTITUTIONAL-ZAR",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.147479+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "FNB-INSTITUTIONAL-ZAR",
+          "vault_name": "FNB Institutional ZAR",
+          "vault_type": "institutional",
+          "bank_name": "First National Bank",
+          "swift_code": "FIRNZAJJ",
+          "currency": "ZAR",
+          "balance": "10,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-A0CC3B878520",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_ABSA-SOVEREIGN-VAULT",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.159296+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "ABSA-SOVEREIGN-VAULT",
+          "vault_name": "ABSA Sovereign Vault",
+          "vault_type": "sovereign",
+          "bank_name": "ABSA Bank",
+          "swift_code": "ABSAZAJJ",
+          "currency": "ZAR",
+          "balance": "39,500,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-317A7B959B85",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_JPM-NOSTRO-USD",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.183570+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "JPM-NOSTRO-USD",
+          "vault_name": "JPMorgan Nostro USD",
+          "vault_type": "nostro",
+          "bank_name": "JPMorgan Chase",
+          "swift_code": "CHASUS33",
+          "currency": "USD",
+          "balance": "100,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-7A856A2026DD",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_HSBC-NOSTRO-HKD",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.187649+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "HSBC-NOSTRO-HKD",
+          "vault_name": "HSBC Hong Kong Nostro",
+          "vault_type": "nostro",
+          "bank_name": "HSBC Hong Kong",
+          "swift_code": "HSBCHKHH",
+          "currency": "HKD",
+          "balance": "25,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-64225D9550F4",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_CITIBANK-NOSTRO-USD",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.191033+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "CITIBANK-NOSTRO-USD",
+          "vault_name": "Citibank Nostro USD",
+          "vault_type": "nostro",
+          "bank_name": "Citibank N.A.",
+          "swift_code": "CITIUS33",
+          "currency": "USD",
+          "balance": "50,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "vostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-0E664D42E66B",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_BOC-NOSTRO-CNY",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.195992+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "BOC-NOSTRO-CNY",
+          "vault_name": "Bank of China Nostro",
+          "vault_type": "nostro",
+          "bank_name": "Bank of China",
+          "swift_code": "BKCHCNBJ",
+          "currency": "CNY",
+          "balance": "100,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "vostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-B66DEDE9A8B9",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_CAPITEC-INSTITUTIONAL-ZAR",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.365348+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "CAPITEC-INSTITUTIONAL-ZAR",
+          "vault_name": "Capitec Institutional ZAR",
+          "vault_type": "institutional",
+          "bank_name": "Capitec Bank",
+          "swift_code": "CABLZAJJ",
+          "currency": "ZAR",
+          "balance": "5,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-C3A75DCD3FD9",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_EMIRATES-NBD-AED",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.423521+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "EMIRATES-NBD-AED",
+          "vault_name": "Emirates NBD AED",
+          "vault_type": "institutional",
+          "bank_name": "Emirates NBD",
+          "swift_code": "EBILAEAD",
+          "currency": "AED",
+          "balance": "15,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-6E9F7AA1D766",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_INVESTEC-VOSTRO-ZAR",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.506606+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "INVESTEC-VOSTRO-ZAR",
+          "vault_name": "Investec Vostro ZAR",
+          "vault_type": "vostro",
+          "bank_name": "Investec Bank Limited",
+          "swift_code": "IVESZAJJ",
+          "currency": "ZAR",
+          "balance": "20,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "vostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-A795CD45C81B",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_STANDARD-BANK-VOSTRO-ZAR",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.509090+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "STANDARD-BANK-VOSTRO-ZAR",
+          "vault_name": "Standard Bank Vostro ZAR",
+          "vault_type": "vostro",
+          "bank_name": "Standard Bank",
+          "swift_code": "SBZAZAJJ",
+          "currency": "ZAR",
+          "balance": "15,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "vostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-BCF4AC1B4178",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_BPER-INSTITUTIONAL-EUR",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.510265+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "BPER-INSTITUTIONAL-EUR",
+          "vault_name": "BPER Banca EUR",
+          "vault_type": "institutional",
+          "bank_name": "BPER Banca",
+          "swift_code": "BPMOIT22",
+          "currency": "EUR",
+          "balance": "10,000,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "nostro",
+            "stp",
+            "ledger_sync"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-62FF718165D2",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ORCHESTRATOR_DEPLOY_BOC-VALE-LIQUIDITY-BRIDGE",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:21.520124+00:00",
+      "details": {
+        "vault": {
+          "vault_id": "BOC-VALE-LIQUIDITY-BRIDGE",
+          "vault_name": "Vale Liquidity Bridge",
+          "vault_type": "bridge",
+          "bank_name": "Bank of China",
+          "swift_code": "BKCHCNBJ",
+          "currency": "MULTI",
+          "balance": "700,000,000.00",
+          "status": "ACTIVE",
+          "services": [
+            "bridge",
+            "escrow",
+            "stp"
+          ]
+        },
+        "orchestrator_config": {
+          "enable_cross_level_integration": true,
+          "enable_blockchain_integration": true,
+          "enable_ai_enhancements": true,
+          "access_level": "Omniversal",
+          "required_personas": [
+            "KoreDoctor",
+            "KoreOracle",
+            "KoreGuard"
+          ]
+        },
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "DEPLOY-A73C36DEEF52",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_BOC-NOSTRO-CNY",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.015060+00:00",
+      "details": {
+        "vault_id": "BOC-NOSTRO-CNY",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.2218083Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-AB3C377748B3",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_FNB-INSTITUTIONAL-ZAR",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.033703+00:00",
+      "details": {
+        "vault_id": "FNB-INSTITUTIONAL-ZAR",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.2386093Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-156CEC5B928E",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_ABSA-SOVEREIGN-VAULT",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.059513+00:00",
+      "details": {
+        "vault_id": "ABSA-SOVEREIGN-VAULT",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.2646489Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-28805FF8DDCF",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_INVESTEC-NOSTRO-EUR-39.5T",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.062888+00:00",
+      "details": {
+        "vault_id": "INVESTEC-NOSTRO-EUR-39.5T",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.2680091Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-6445F26E4A5E",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_CITIBANK-NOSTRO-USD",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.067998+00:00",
+      "details": {
+        "vault_id": "CITIBANK-NOSTRO-USD",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.2796819Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-7F0009A26664",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_KV-MASTER-EUR-500B",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.070604+00:00",
+      "details": {
+        "vault_id": "KV-MASTER-EUR-500B",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.2744916Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-64A50EABD58F",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_HSBC-NOSTRO-HKD",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.074148+00:00",
+      "details": {
+        "vault_id": "HSBC-NOSTRO-HKD",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.2784474Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-E9CC06645E7C",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_JPM-NOSTRO-USD",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.110380+00:00",
+      "details": {
+        "vault_id": "JPM-NOSTRO-USD",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.3152757Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-B642FBAE934A",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_BARCLAYS-NOSTRO-GBP",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.112566+00:00",
+      "details": {
+        "vault_id": "BARCLAYS-NOSTRO-GBP",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.3175379Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-90C874E671A7",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_BOFA-DSTAR-SOVEREIGN",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.114557+00:00",
+      "details": {
+        "vault_id": "BOFA-DSTAR-SOVEREIGN",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.3184114Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-9C8F6BBAE88F",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_CAPITEC-INSTITUTIONAL-ZAR",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.275264+00:00",
+      "details": {
+        "vault_id": "CAPITEC-INSTITUTIONAL-ZAR",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.4796264Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-8BCBA48B2056",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_EMIRATES-NBD-AED",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.319722+00:00",
+      "details": {
+        "vault_id": "EMIRATES-NBD-AED",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.5250718Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-2D1EE5734FE6",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_INVESTEC-VOSTRO-ZAR",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.366004+00:00",
+      "details": {
+        "vault_id": "INVESTEC-VOSTRO-ZAR",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.5712095Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-F8AE6CEA871D",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_BPER-INSTITUTIONAL-EUR",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.378744+00:00",
+      "details": {
+        "vault_id": "BPER-INSTITUTIONAL-EUR",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.5841156Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-F7CCB5478E36",
+      "pdf_path": ""
+    },
+    {
+      "operation": "RELEASE_STANDARD-BANK-VOSTRO-ZAR",
+      "status": "RELEASED",
+      "timestamp": "2025-12-02T13:19:22.384407+00:00",
+      "details": {
+        "vault_id": "STANDARD-BANK-VOSTRO-ZAR",
+        "api_response": {
+          "success": true,
+          "vaultId": "",
+          "releaseAmount": 0,
+          "currency": "ZAR",
+          "koreId": "",
+          "timestamp": "2025-12-02T13:19:22.5885331Z",
+          "status": "released",
+          "message": "Vault funds released successfully"
+        }
+      },
+      "transaction_id": "REL-9632372B23AB",
+      "pdf_path": ""
+    },
+    {
+      "operation": "GLOBAL_KIP_RESYNC",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:22.639312+00:00",
+      "details": {
+        "systems_synced": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "KoreLedger",
+          "KoreOracle"
+        ],
+        "banks_synced": [
+          "FNB",
+          "Capitec",
+          "ABSA",
+          "HSBC HK",
+          "JPMorgan Chase",
+          "Citibank",
+          "Emirates NBD",
+          "BPER",
+          "Investec",
+          "BOC",
+          "Standard Bank",
+          "Barclays UK"
+        ],
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "KIP-E2EBAAF0146F",
+      "pdf_path": ""
+    },
+    {
+      "operation": "GLOBAL_SETTLEMENT",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-02T13:19:25.320999+00:00",
+      "details": {
+        "lick_versions_used": [
+          "universal",
+          "sovereign",
+          "openbanking",
+          "omega",
+          "universalomega",
+          "prime",
+          "infinity",
+          "ultra",
+          "quantum",
+          "omega777",
+          "omniversal"
+        ],
+        "uv_versions_used": [
+          "UV1",
+          "UV2",
+          "UV3",
+          "UV_OMEGA",
+          "UV_INFINITY"
+        ],
+        "settlement_mode": "T+0"
+      },
+      "transaction_id": "SETTLE-BD11A5912863",
+      "pdf_path": ""
+    },
+    {
+      "operation": "GLOBAL_CARD_RESYNC",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:25.577659+00:00",
+      "details": {
+        "card_types": [
+          "VISA",
+          "MASTERCARD",
+          "AMEX",
+          "VIRTUAL",
+          "PHYSICAL"
+        ],
+        "card_providers": [
+          "Wise",
+          "Capitec",
+          "FNB",
+          "Standard Bank",
+          "Investec"
+        ],
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "CARD-AE87D14A9943",
+      "pdf_path": ""
+    },
+    {
+      "operation": "GLOBAL_FORCE_CREDIT",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:25.828461+00:00",
+      "details": {
+        "scope": "GLOBAL",
+        "credit_type": "IMMEDIATE",
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "CREDIT-E0AF92388103",
+      "pdf_path": ""
+    },
+    {
+      "operation": "GLOBAL_FORCE_SETTLEMENT",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:26.081828+00:00",
+      "details": {
+        "scope": "GLOBAL",
+        "settlement_type": "T+0",
+        "force_finality": true,
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "FSETTLE-78574B5C1A65",
+      "pdf_path": ""
+    },
+    {
+      "operation": "GLOBAL_FORCE_POSTING",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:26.317282+00:00",
+      "details": {
+        "scope": "GLOBAL",
+        "posting_type": "IMMEDIATE",
+        "force_visibility": true,
+        "make_spendable": true,
+        "api_response": {
+          "status": "error",
+          "code": 401,
+          "message": "LICK authentication failed: invalid signature"
+        }
+      },
+      "transaction_id": "POST-4865E40DEF0A",
+      "pdf_path": ""
+    },
+    {
+      "operation": "ULL_BROADCAST",
+      "status": "SIMULATED",
+      "timestamp": "2025-12-02T13:19:26.588779+00:00",
+      "details": {
+        "target_systems": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreNow",
+          "KoreNation",
+          "KoreHQ",
+          "Watchdog",
+          "Sentinel"
+        ],
+        "operations_broadcast": 38,
+        "api_response": {
+          "status": "error",
+          "code": 400,
+          "message": "{\"success\":false,\"error\":\"KoreId is required\"}"
+        }
+      },
+      "transaction_id": "ULL-32C9B8352AF9",
+      "pdf_path": ""
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.229676+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.229686+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.229691+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.229694+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.229694+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.229694+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.229694+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.229694+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.229694+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.229694+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

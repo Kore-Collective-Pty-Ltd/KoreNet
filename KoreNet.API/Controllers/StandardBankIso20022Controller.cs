@@ -132,7 +132,7 @@ public class StandardBankIso20022Controller : ControllerBase
         [FromBody] StandardBankIso20022InboundAckRequest request,
         CancellationToken ct)
     {
-        if (!await ValidateInboundWebhookAsync())
+        if (!ValidateInboundWebhook())
         {
             return Unauthorized(new { error = "Invalid Standard Bank webhook signature" });
         }
@@ -146,7 +146,7 @@ public class StandardBankIso20022Controller : ControllerBase
         [FromBody] StandardBankIso20022InboundAckRequest request,
         CancellationToken ct)
     {
-        if (!await ValidateInboundWebhookAsync())
+        if (!ValidateInboundWebhook())
         {
             return Unauthorized(new { error = "Invalid Standard Bank webhook signature" });
         }
@@ -202,51 +202,26 @@ public class StandardBankIso20022Controller : ControllerBase
     [AllowAnonymous]
     public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "StandardBankIso20022");
 
-    private async Task<bool> ValidateInboundWebhookAsync()
+    private bool ValidateInboundWebhook()
     {
-        // Standard Bank's outbound H2H webhook sends X-StandardBank-Webhook-Secret
-        // as the SHA-256 digest of the raw request payload (hex, optionally
-        // prefixed "sha256=", or base64). Recompute over the exact bytes and
-        // compare in constant time. A configured shared secret remains accepted
-        // as a fallback for legacy senders.
+        var expected = Environment.GetEnvironmentVariable("STANDARD_BANK_WEBHOOK_SECRET")
+            ?? _configuration["StandardBankApi:WebhookSecret"];
+        if (string.IsNullOrWhiteSpace(expected))
+        {
+            // Fail closed: these endpoints are anonymous, so an unset secret would let any
+            // caller inject a bank acknowledgement for an arbitrary UETR.
+            _logger.LogError(
+                "HIGH Standard Bank inbound webhook rejected: STANDARD_BANK_WEBHOOK_SECRET is not configured "
+                + "errorTopic={ErrorTopic}", "korenet-settlement-errors");
+            return false;
+        }
+
         var provided = Request.Headers["X-StandardBank-Webhook-Secret"].FirstOrDefault();
         if (string.IsNullOrEmpty(provided))
         {
             return false;
         }
 
-        Request.EnableBuffering();
-        Request.Body.Position = 0;
-        using var buffer = new MemoryStream();
-        await Request.Body.CopyToAsync(buffer);
-        Request.Body.Position = 0;
-        var computed = Convert.ToHexString(SHA256.HashData(buffer.ToArray())).ToLowerInvariant();
-
-        var normalized = provided.Trim();
-        if (normalized.StartsWith("sha256=", StringComparison.OrdinalIgnoreCase))
-            normalized = normalized["sha256=".Length..];
-        if (!System.Text.RegularExpressions.Regex.IsMatch(normalized, "^[0-9a-fA-F]{64}$"))
-        {
-            try
-            {
-                normalized = Convert.ToHexString(Convert.FromBase64String(normalized)).ToLowerInvariant();
-            }
-            catch (FormatException) { /* leave as-is */ }
-        }
-        if (normalized.Length == 64
-            && CryptographicOperations.FixedTimeEquals(
-                Encoding.ASCII.GetBytes(computed), Encoding.ASCII.GetBytes(normalized.ToLowerInvariant())))
-            return true;
-
-        var expected = Environment.GetEnvironmentVariable("STANDARD_BANK_WEBHOOK_SECRET")
-            ?? _configuration["StandardBankApi:WebhookSecret"];
-        if (string.IsNullOrWhiteSpace(expected))
-        {
-            _logger.LogWarning(
-                "Standard Bank inbound webhook rejected: payload-hash mismatch and STANDARD_BANK_WEBHOOK_SECRET is not configured "
-                + "errorTopic={ErrorTopic}", "korenet-settlement-errors");
-            return false;
-        }
         return CryptographicOperations.FixedTimeEquals(
             Encoding.UTF8.GetBytes(provided),
             Encoding.UTF8.GetBytes(expected));

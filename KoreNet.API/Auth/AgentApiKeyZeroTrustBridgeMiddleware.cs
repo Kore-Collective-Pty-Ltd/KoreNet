@@ -26,13 +26,11 @@ public sealed class AgentApiKeyZeroTrustBridgeMiddleware
         AgentApiKeyAuthenticationHandler.SchemeName,
         ServiceAuthAuthenticationHandler.SchemeName,
         LickAuthenticationHandler.SchemeName,
-        WebhookSignatureAuthenticationHandler.SchemeName,
     };
 
     // Policy names that imply one of the machine schemes (policies hide their
     // scheme list from IAuthorizeData.AuthenticationSchemes).
-    private static readonly string[] MachinePolicies =
-        { "MachineOrUser", "ServiceCaller", "WebhookSignedOrMachine", "BondPortalOrUser" };
+    private static readonly string[] MachinePolicies = { "MachineOrUser", "ServiceCaller" };
 
     private readonly RequestDelegate _next;
     private readonly ILogger<AgentApiKeyZeroTrustBridgeMiddleware> _logger;

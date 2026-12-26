@@ -12,12 +12,16 @@ echo "Creating Bitcoin service secrets for namespace: $NAMESPACE"
 echo "Connecting to AKS cluster..."
 az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
 
-: "${DATABASE_URL:?DATABASE_URL must be set - no default credentials}"
-
 echo "Creating bitcoin-credentials secret..."
 kubectl create secret generic bitcoin-credentials \
   --from-literal=rpc-user="${BITCOIN_RPC_USER:-bitcoinrpc}" \
   --from-literal=rpc-password="${BITCOIN_RPC_PASSWORD:-$(openssl rand -base64 32)}" \
+  --namespace=$NAMESPACE \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+echo "Creating postgresql-credentials secret..."
+kubectl create secret generic postgresql-credentials \
+  --from-literal=connection-string="${DATABASE_URL:-postgresql://korenet:$(openssl rand -base64 16)@postgresql:5432/korenet}" \
   --namespace=$NAMESPACE \
   --dry-run=client -o yaml | kubectl apply -f -
 

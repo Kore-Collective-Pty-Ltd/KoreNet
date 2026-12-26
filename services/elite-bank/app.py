@@ -49,7 +49,7 @@ from urllib3.util.retry import Retry
 class _JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict = {
-            "timestamp": datetime.utcnow().isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.utcnow().isoformat() + "Z",
             "level":     record.levelname,
             "source":    "elite-bank",
             "message":   record.getMessage(),

@@ -10,9 +10,9 @@
 #     -n default --reuse-values \
 #     -f Infrastructure/helm/korenet-umbrella/charts/escrow/values-default-prod.yaml
 #
-# DB (KORENET_SQL_CONNECTION_STRING), mesh (ConnectionStrings__ServiceBus) and
+# DB (POSTGRES_CONNECTION_STRING), mesh (ConnectionStrings__ServiceBus) and
 # Fabric signing (KORE_LICK_HMAC_KEY) env are supplied by the chart template
 # from the korenet-secrets secret.
 image:
   repository: korenetsacr.azurecr.io/escrow
-  tag: "92aa1d8bce09c45e378999abcb4901eb58ffbfc3"
+  tag: "77.7.7"

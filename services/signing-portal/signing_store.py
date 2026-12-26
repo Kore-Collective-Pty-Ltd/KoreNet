@@ -234,7 +234,13 @@ class EnvelopeStore:
         signers: List[Dict[str, str]],
         message: str = "",
         creator_signature: Optional[Dict[str, Any]] = None,
+        quorum_size: Optional[int] = None,
+        idempotency_key: Optional[str] = None,
     ) -> Dict[str, Any]:
+        if idempotency_key is not None and (
+            not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key.strip()) <= 200
+        ):
+            raise StoreError("idempotency_key must contain 1 to 200 characters")
         subject = (subject or "").strip()
         if not subject:
             raise StoreError("envelope subject is required")
@@ -279,6 +285,11 @@ class EnvelopeStore:
             "signers": norm_signers,
             "audit": [],
         }
+        if quorum_size is not None:
+            qs = int(quorum_size)
+            if qs < 1 or qs > len(norm_signers):
+                raise StoreError("quorum_size must be between 1 and the signer count")
+            envelope["quorumSize"] = qs
         actor = envelope["createdBy"]["email"] or "unknown"
         self._audit(
             envelope,
@@ -298,8 +309,25 @@ class EnvelopeStore:
                 method=creator_signature.get("method"),
             )
 
+        if idempotency_key is not None:
+            envelope["submissionKey"] = _sha256_text(actor + "\n" + idempotency_key.strip())
+            envelope["submissionDigest"] = _sha256_text(json.dumps({
+                "subject": subject,
+                "payload": payload,
+                "message": envelope["message"],
+                "createdBy": envelope["createdBy"],
+                "signers": norm_signers,
+                "quorumSize": envelope.get("quorumSize"),
+                "creatorSignature": creator_signature,
+            }, sort_keys=True, separators=(",", ":")))
         with _LOCK, self._write_lock():
             doc = self._read()
+            if idempotency_key is not None:
+                for existing in doc["envelopes"].values():
+                    if existing.get("submissionKey") == envelope["submissionKey"]:
+                        if existing.get("submissionDigest") != envelope["submissionDigest"]:
+                            raise StoreError("idempotency key already used with a different request")
+                        return existing
             doc["envelopes"][envelope["id"]] = envelope
             self._write(doc)
         log.info(
@@ -331,6 +359,24 @@ class EnvelopeStore:
                 return s
         raise StoreError(f"{target} is not a signer on envelope {envelope['id']}")
 
+    def _complete_if_ready(self, envelope: Dict[str, Any], actor: str) -> None:
+        signers = envelope["signers"]
+        required = envelope.get("quorumSize", len(signers))
+        if type(required) is not int or not 1 <= required <= len(signers):
+            raise StoreError("invalid envelope quorum")
+        signed_count = sum(s["status"] == "signed" for s in signers)
+        if signed_count >= required:
+            envelope["status"] = "completed"
+            envelope["completedAt"] = _now_iso()
+            self._audit(
+                envelope,
+                actor,
+                "envelope.completed",
+                signers=[s["email"] for s in signers],
+                quorumSize=required,
+                signedCount=signed_count,
+            )
+
     def record_signature(
         self,
         *,
@@ -339,8 +385,7 @@ class EnvelopeStore:
         signature: Dict[str, Any],
         actor_ip: str = "",
     ) -> Dict[str, Any]:
-        """Apply a signer's adopted signature. Completes the envelope when all
-        signers have signed. Rejects duplicate / out-of-state signatures."""
+        """Apply a signature and complete the envelope when its quorum is met."""
 
         def _apply(envelope: Dict[str, Any]) -> None:
             if envelope.get("status") != "sent":
@@ -367,15 +412,7 @@ class EnvelopeStore:
                 method=signature.get("method"),
                 ip=actor_ip,
             )
-            if all(s["status"] == "signed" for s in envelope["signers"]):
-                envelope["status"] = "completed"
-                envelope["completedAt"] = _now_iso()
-                self._audit(
-                    envelope,
-                    signer["email"],
-                    "envelope.completed",
-                    signers=[s["email"] for s in envelope["signers"]],
-                )
+            self._complete_if_ready(envelope, signer["email"])
 
         env = self._mutate(envelope_id, _apply)
         log.info(
@@ -448,6 +485,66 @@ class EnvelopeStore:
                 creator,
                 "envelope.voided",
                 reason=(reason or "").strip(),
+            )
+
+        return self._mutate(envelope_id, _apply)
+
+    def remove_signer(
+        self, *, envelope_id: str, signer_email: str, actor_email: str, reason: str = ""
+    ) -> Dict[str, Any]:
+        """Withdraw a pending signer without reducing a configured quorum."""
+
+        def _apply(envelope: Dict[str, Any]) -> None:
+            if envelope.get("status") != "sent":
+                raise StoreError(
+                    f"envelope is {envelope.get('status')}, cannot remove signer"
+                )
+            signer = self._find_signer(envelope, signer_email)
+            if signer["status"] != "pending":
+                raise StoreError(f"signer already {signer['status']}, cannot remove")
+            remaining = [s for s in envelope["signers"] if s is not signer]
+            if not remaining:
+                raise StoreError("cannot remove the only signer — void the envelope instead")
+            quorum = envelope.get("quorumSize")
+            if quorum is not None and (
+                type(quorum) is not int or not 1 <= quorum <= len(remaining)
+            ):
+                raise StoreError("removing signer would leave an invalid quorum")
+            envelope["signers"] = remaining
+            actor = _normalise_email(actor_email) or "unknown"
+            self._audit(
+                envelope,
+                actor,
+                "envelope.signer_removed",
+                signer=signer["email"],
+                reason=(reason or "").strip(),
+            )
+            self._complete_if_ready(envelope, actor)
+
+        return self._mutate(envelope_id, _apply)
+
+    def rename_signer(
+        self, *, envelope_id: str, signer_email: str, name: str, actor_email: str
+    ) -> Dict[str, Any]:
+        """Correct a signer's display name. Identity (email) and any recorded
+        signature are untouched."""
+        new_name = (name or "").strip()
+        if not new_name:
+            raise StoreError("signer name is required")
+
+        def _apply(envelope: Dict[str, Any]) -> None:
+            signer = self._find_signer(envelope, signer_email)
+            old_name = signer.get("name")
+            if old_name == new_name:
+                return
+            signer["name"] = new_name
+            self._audit(
+                envelope,
+                _normalise_email(actor_email) or "unknown",
+                "envelope.signer_renamed",
+                signer=signer["email"],
+                previousName=old_name,
+                name=new_name,
             )
 
         return self._mutate(envelope_id, _apply)

@@ -116,92 +116,13 @@ def _find_verified(party: Any, account: Any = None) -> Optional[Dict[str, Any]]:
     return None
 
 
-# ---------------------------------------------------------------------------
-# fabric.beneficiaries — canonical beneficiary/KYC registry of record.
-# Rows are accepted as verified KYC evidence only when the ledger-of-record
-# carries kyc_status = VERIFIED, aml/sanctions CLEAR and is_verified = 1.
-# Fail closed: an unreachable database is never proof.
-# ---------------------------------------------------------------------------
-
-_FABRIC_LOOKUP_TTL = 30.0
-_fabric_cache: Dict[str, Any] = {"ts": 0.0, "rows": []}
-
-
-def _fabric_rows() -> List[Dict[str, Any]]:
-    import time as _time
-
-    now = _time.monotonic()
-    if now - _fabric_cache["ts"] < _FABRIC_LOOKUP_TTL:
-        return _fabric_cache["rows"]
-    rows: List[Dict[str, Any]] = []
-    try:
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
-
-        conn = pyodbc_connect(_sql_connection_string())
-        try:
-            cur = conn.cursor()
-            cur.execute(
-                "SELECT beneficiary_id, beneficiary_name, account_number, iban, "
-                "swift_code, branch_code, kyc_status, aml_status, sanctions_status, verified_by "
-                "FROM fabric.beneficiaries "
-                "WHERE is_verified = 1 AND is_active = 1 AND kyc_status = 'VERIFIED'"
-            )
-            cols = [c[0] for c in cur.description]
-            rows = [dict(zip(cols, r)) for r in cur.fetchall()]
-        finally:
-            conn.close()
-        _fabric_cache["ts"] = now
-        _fabric_cache["rows"] = rows
-    except Exception:
-        # fail closed — unreachable registry is not evidence of anything
-        pass
-    return rows
-
-
-def _find_fabric_verified(party: Any, account: Any = None) -> Optional[Dict[str, Any]]:
-    name = _party_name(party)
-    acct_id = _norm(getattr(account, "account_id", "")) if account is not None else ""
-    if not name and not acct_id:
-        return None
-    for row in _fabric_rows():
-        row_acct = _norm(row.get("account_number"))
-        row_name = _norm(row.get("beneficiary_name"))
-        if acct_id and row_acct == acct_id and (
-            not name or not row_name or name == row_name
-        ):
-            return {
-                "beneficiary_id": row.get("beneficiary_id") or "",
-                "kyc_status": row.get("kyc_status") or "",
-                "evidence": (
-                    f"fabric.beneficiaries {row.get('beneficiary_id')} "
-                    f"verified_by {row.get('verified_by')}"
-                ),
-                "source": "fabric",
-            }
-        if not acct_id and name and row_name == name:
-            return {
-                "beneficiary_id": row.get("beneficiary_id") or "",
-                "kyc_status": row.get("kyc_status") or "",
-                "evidence": (
-                    f"fabric.beneficiaries {row.get('beneficiary_id')} "
-                    f"verified_by {row.get('verified_by')}"
-                ),
-                "source": "fabric",
-            }
-    return None
-
-
 class KycRegistryComplianceProvider:
-    """ComplianceProvider backed by the verified-payroll KYC registry and
-    the canonical fabric.beneficiaries KYC registry of record.
+    """ComplianceProvider backed by the verified-payroll KYC registry.
 
     screen_party passes only for registry parties; every required check
     (KYC / LEGAL_ENTITY / SANCTIONS / PEP / ADVERSE_MEDIA) resolves from the
-    payroll screening record or the fabric beneficiary verification row.
-    Unknown parties and unknown accounts fail closed, matching
-    spec.onIdentityFailure = BLOCK_AND_REVIEW.
+    payroll screening record. Unknown parties and unknown accounts fail
+    closed, matching spec.onIdentityFailure = BLOCK_AND_REVIEW.
     """
 
     provider_name = "korenet-kyc-registry"
@@ -209,7 +130,7 @@ class KycRegistryComplianceProvider:
     def screen_party(
         self, party: Any, *, checks: List[str], context: Dict[str, Any]
     ) -> ScreenResult:
-        rec = _find_verified(party) or _find_fabric_verified(party)
+        rec = _find_verified(party)
         if rec is None:
             return ScreenResult(
                 check=",".join(checks),
@@ -227,13 +148,13 @@ class KycRegistryComplianceProvider:
     def verify_account_ownership(
         self, party: Any, account: Any, context: Dict[str, Any]
     ) -> ScreenResult:
-        rec = _find_verified(party, account) or _find_fabric_verified(party, account)
+        rec = _find_verified(party, account)
         ok = rec is not None
         return ScreenResult(
             check="ACCOUNT_OWNERSHIP",
             passed=ok,
             detail=(
-                f"account ownership verified ({rec['evidence']})"
+                "account ownership verified against payroll registry"
                 if ok
                 else "account not registered to party"
             ),
@@ -1655,33 +1576,6 @@ class SqlSettlementStore:
         for pid, ins in engine.instructions.items():
             rec = {f: getattr(ins, f) for f in _SCALAR_FIELDS}
             route = engine.routes.get(pid)
-            # Authorizations are otherwise in-memory per replica — a submit
-            # landing on a different replica than authorize would validate
-            # against an empty registry and fail closed. Persist the issued
-            # maker-checker records with the payment so any replica can
-            # validate the exact authorization that was granted.
-            auths = []
-            svc = getattr(engine, "authorizations", None)
-            issued = getattr(svc, "_issued", {}) if svc is not None else {}
-            for auth in issued.values():
-                if getattr(auth, "payment_id", "") != pid:
-                    continue
-                auths.append(
-                    {
-                        "authorization_id": auth.authorization_id,
-                        "payment_id": auth.payment_id,
-                        "maker": auth.maker,
-                        "checker": auth.checker,
-                        "fingerprint": auth.fingerprint,
-                        "created_at": auth.created_at.isoformat()
-                        if auth.created_at
-                        else None,
-                        "expires_at": auth.expires_at.isoformat()
-                        if auth.expires_at
-                        else None,
-                        "consumed": bool(auth.consumed),
-                    }
-                )
             out[pid] = {
                 "instruction": rec,
                 "state": engine.states.get(pid, "RECEIVED"),
@@ -1690,7 +1584,6 @@ class SqlSettlementStore:
                 "suspended": engine.suspended.get(pid),
                 "pending_auth": engine._pending_auth.get(pid, ""),
                 "external_refs": engine._external_refs.get(pid, ""),
-                "authorizations": auths,
             }
         return out
 
@@ -1824,41 +1717,6 @@ WHEN NOT MATCHED THEN INSERT
                 engine._pending_auth[payment_id] = rec["pending_auth"]
             if rec.get("external_refs"):
                 engine._external_refs[payment_id] = rec["external_refs"]
-            for auth_rec in rec.get("authorizations") or []:
-                try:
-                    from datetime import datetime
-
-                    from .authorization import Authorization
-
-                    def _dt(value):
-                        if not value:
-                            return None
-                        if isinstance(value, datetime):
-                            return value
-                        return datetime.fromisoformat(str(value))
-
-                    auth = Authorization(
-                        authorization_id=auth_rec["authorization_id"],
-                        payment_id=auth_rec["payment_id"],
-                        maker=auth_rec.get("maker", ""),
-                        checker=auth_rec.get("checker", ""),
-                        fingerprint=auth_rec.get("fingerprint", ""),
-                        created_at=_dt(auth_rec.get("created_at"))
-                        or datetime.now(),
-                        expires_at=_dt(auth_rec.get("expires_at")),
-                        consumed=bool(auth_rec.get("consumed")),
-                    )
-                    existing = engine.authorizations._issued.get(
-                        auth.authorization_id
-                    )
-                    if existing is None or not existing.consumed:
-                        # Never resurrect a consumed authorization over a
-                        # fresher in-memory state on this replica.
-                        engine.authorizations._issued[auth.authorization_id] = auth
-                except Exception:
-                    # fail closed: unrestoreable authorization simply validates
-                    # as unknown and blocks submission
-                    pass
             return True
         finally:
             conn.close()
@@ -2387,24 +2245,7 @@ class RailDispatcherBankGateway:
 
     source = RAIL_DISPATCHER_SOURCE
 
-    # Aligned with RailDispatcher.dispatch_payment's own acknowledgement set:
-    # any of these statuses means the external network accepted the submission
-    # for processing. Settlement finality is NOT implied here — the engine
-    # confirms settlement separately on authenticated evidence.
-    _ACCEPTED_STATUSES = {
-        "CREATED",
-        "VALIDATING",
-        "AUTHORIZED",
-        "SUBMITTED",
-        "DISPATCHED",
-        "ACKNOWLEDGED",
-        "PROCESSING",
-        "SETTLING",
-        "SETTLED",
-        "CONFIRMED",
-        "COMPLETED",
-        "ACCEPTED",
-    }
+    _ACCEPTED_STATUSES = {"DISPATCHED", "SETTLED", "ACCEPTED", "ACKNOWLEDGED"}
 
     def __init__(
         self, ledger: Optional[KoreLedger] = None, dispatcher: Optional[Any] = None
@@ -2493,17 +2334,6 @@ class RailDispatcherBankGateway:
             rail_type = BankingRailType(rail_type_name)
         except ValueError:
             return reject("UNMAPPED_BANK_ROUTE", "no explicit bank rail mapping")
-        def _branch_for(account: Any) -> str:
-            acct_id = str(getattr(account, "account_id", "") or "") if account else ""
-            if not acct_id:
-                return ""
-            for row in _fabric_rows():
-                if str(row.get("account_number") or "").strip() == acct_id.strip():
-                    return str(row.get("branch_code") or "").strip()
-            return ""
-
-        beneficiary_branch = _branch_for(creditor_account)
-        sender_branch = _branch_for(debtor_account)
         request = PaymentRequest(
             kore_id=instruction.payment_id,
             uetr=instruction.uetr or instruction.payment_id,
@@ -2517,8 +2347,6 @@ class RailDispatcherBankGateway:
             beneficiary_account=(
                 getattr(creditor_account, "account_id", "") if creditor_account else ""
             ),
-            beneficiary_branch=beneficiary_branch,
-            sender_branch=sender_branch,
             beneficiary_bic=beneficiary_bic,
             amount=amount_f,
             currency=str(
@@ -2604,17 +2432,6 @@ class RailDispatcherBankGateway:
             "bic": beneficiary_bic,
         }
         if self.ledger is not None:
-            beneficiary_account_id = str(
-                getattr(
-                    getattr(instruction.parties, "settlement_account", None)
-                    if instruction.parties
-                    else None,
-                    "account_id",
-                    "",
-                )
-                or getattr(creditor_account, "account_id", "")
-                or ""
-            )
             self.ledger.record_entry(
                 {
                     "PAYMENT_ID": instruction.payment_id,
@@ -2627,11 +2444,6 @@ class RailDispatcherBankGateway:
                     "NETWORK": f"rail:{beneficiary_bic}",
                     "STATUS": "RAIL_DISPATCHED",
                     "SETTLED_AT": "",
-                    "BENEFICIARY_ENDPOINT_TOKEN": beneficiary_account_id,
-                    "CREDITOR_ACCOUNT": beneficiary_account_id,
-                    "DEBTOR_ACCOUNT": str(
-                        getattr(debtor_account, "account_id", "") or ""
-                    ),
                 }
             )
         return acceptance

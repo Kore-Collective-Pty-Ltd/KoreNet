@@ -42,7 +42,6 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
-from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.Clearstream")
 
@@ -204,9 +203,7 @@ class ClearstreamConnector(BankingRailConnector):
             requests = None  # nothing sent yet — urllib fallback below is safe
         if requests is not None:
             try:
-                resp = requests.post(
-                    url, json=payload, headers=headers, timeout=timeout
-                )
+                resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
                 try:
                     body = resp.json()
                 except Exception:

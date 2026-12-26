@@ -87,7 +87,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure SQL)
+        // Query transaction store via Fabric (Azure PostgreSQL)
 
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;

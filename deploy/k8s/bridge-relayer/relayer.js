@@ -1,4 +1,4 @@
-// KoreNet lock-mint relayer â€” KoreChain <-> Amitis
+// KoreNet lock-mint relayer — KoreChain <-> Amitis
 // Watches bridge-lock custody addresses, signs mint attestations with the
 // federation keys it custodies, and submits mintFromLock on the destination.
 // HONEST POSTURE: both signer keys per direction are custodied by this one
@@ -120,7 +120,7 @@ async function scanAmitis(state, providers, bridges) {
 function initStateAtHead(state, kcHead, amHead) {
   if (state.korechainBlock == null && state.amitisBlock == null && !state.initialized) {
     state.korechainBlock = kcHead; state.amitisBlock = amHead; state.initialized = true;
-    console.log("[*] first run — initialized at heads kc", kcHead, "am", amHead, "(historical bootstrap locks excluded by design)");
+    console.log("[*] first run � initialized at heads kc", kcHead, "am", amHead, "(historical bootstrap locks excluded by design)");
   }
   return state;
 }

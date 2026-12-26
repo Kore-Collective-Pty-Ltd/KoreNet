@@ -1,31 +1,22 @@
-import sys
-from pathlib import Path
+import asyncio, asyncpg, os
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
-from _sql_env import connect  # noqa: E402
-
-# Azure SQL: `beneficiaries` exists only as [fabric].[beneficiaries]
-# (db/azure-sql/010_consolidated.sql).
-
-
-def main():
-    c = connect()
-    try:
-        rows = c.fetch(
-            "SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type FROM INFORMATION_SCHEMA.COLUMNS "
-            "WHERE TABLE_NAME = 'beneficiaries' AND TABLE_SCHEMA = 'fabric' "
-            "ORDER BY ORDINAL_POSITION"
+async def main():
+    dsn = os.environ.get('KORENET_PG_CONNECTION_STRING')
+    pool = await asyncpg.create_pool(dsn=dsn, min_size=1, max_size=1, ssl='require')
+    async with pool.acquire() as c:
+        rows = await c.fetch(
+            "SELECT column_name, data_type FROM information_schema.columns "
+            "WHERE table_name = 'beneficiaries' AND table_schema = 'public' "
+            "ORDER BY ordinal_position"
         )
         print("=== beneficiaries columns ===")
         for r in rows:
-            print(r["column_name"], r["data_type"])
-        rows2 = c.fetch("SELECT COUNT_BIG(*) AS count FROM [fabric].[beneficiaries]")
+            print(r['column_name'], r['data_type'])
+        rows2 = await c.fetch("SELECT count(*) FROM beneficiaries")
         print("count:", rows2[0][0])
-        rows3 = c.fetch("SELECT TOP (2) * FROM [fabric].[beneficiaries]")
+        rows3 = await c.fetch("SELECT * FROM beneficiaries LIMIT 2")
         for r in rows3:
             print(dict(r))
-    finally:
-        c.close()
+    await pool.close()
 
-
-main()
+asyncio.run(main())

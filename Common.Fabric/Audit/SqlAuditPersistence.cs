@@ -7,12 +7,9 @@ namespace Common.Fabric.Audit
     /// <summary>
     /// Persists encrypted audit entries to the SQL Server audit_trail table —
     /// the SqlServer implementation of <see cref="IAuditPersistence"/>.
-    /// Schema: fabric.sql_audit_trail — id UNIQUEIDENTIFIER DEFAULT NEWID(),
-    ///         action NVARCHAR(MAX), encrypted_payload NVARCHAR(MAX),
-    ///         trace_id NVARCHAR(MAX), created_at DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET().
-    ///         Owner repair 2026-12-25: the bare audit_trail name resolves through a dbo
-    ///         synonym into the incompatible fabric.audit_trail table — every insert
-    ///         would silently fail. The dedicated table is schema-qualified.
+    /// Schema: id UNIQUEIDENTIFIER DEFAULT NEWID(), action NVARCHAR(MAX),
+    ///         encrypted_payload NVARCHAR(MAX), trace_id NVARCHAR(MAX),
+    ///         created_at DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()
     /// </summary>
     public sealed class SqlAuditPersistence : IAuditPersistence
     {
@@ -32,7 +29,7 @@ namespace Common.Fabric.Audit
         public async Task PersistAsync(string action, string encryptedPayload, string traceId)
         {
             const string sql = """
-                INSERT INTO fabric.sql_audit_trail (action, encrypted_payload, trace_id)
+                INSERT INTO audit_trail (action, encrypted_payload, trace_id)
                 VALUES (@action, @payload, @traceId)
                 """;
 

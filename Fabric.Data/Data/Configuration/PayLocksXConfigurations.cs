@@ -13,7 +13,7 @@ public class PayLockXLockEntityConfiguration : IEntityTypeConfiguration<PayLockX
 {
     public void Configure(EntityTypeBuilder<PayLockXLockEntity> entity)
     {
-        entity.ToTable("PayLockXLocks", "dbo");
+        entity.ToTable("PayLockXLocks");
         entity.HasKey(e => e.LockId);
         entity.Property(e => e.Amount).HasPrecision(38, 18);
         entity.HasIndex(e => e.OwnerAddress);
@@ -27,7 +27,7 @@ public class PayLockXApprovalEntityConfiguration : IEntityTypeConfiguration<PayL
 {
     public void Configure(EntityTypeBuilder<PayLockXApprovalEntity> entity)
     {
-        entity.ToTable("PayLockXApprovals", "dbo");
+        entity.ToTable("PayLockXApprovals");
         entity.HasKey(e => new { e.LockId, e.ApproverAddress });
         entity.HasIndex(e => e.LockId);
     }
@@ -37,7 +37,7 @@ public class PayLockXDisputeEntityConfiguration : IEntityTypeConfiguration<PayLo
 {
     public void Configure(EntityTypeBuilder<PayLockXDisputeEntity> entity)
     {
-        entity.ToTable("PayLockXDisputes", "dbo");
+        entity.ToTable("PayLockXDisputes");
         entity.HasKey(e => e.DisputeId);
         entity.HasIndex(e => e.LockId);
         entity.HasIndex(e => new { e.LockId, e.Status });
@@ -48,7 +48,7 @@ public class PayLockXAuditEventEntityConfiguration : IEntityTypeConfiguration<Pa
 {
     public void Configure(EntityTypeBuilder<PayLockXAuditEventEntity> entity)
     {
-        entity.ToTable("PayLockXAuditEvents", "dbo");
+        entity.ToTable("PayLockXAuditEvents");
         entity.HasKey(e => e.Id);
         entity.Property(e => e.Id).ValueGeneratedOnAdd();
         entity.HasIndex(e => e.LockId);

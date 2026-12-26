@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key. Owner designations 2026-09-29: treasury Zaheer primary / Buddy support; legal Guy primary / Bryan alternate. Owner designation 2026-09-30: Brett added to the treasury group as support. Owner designation 2026-12-21: Bryan and Guy elevated to dual (treasury+legal); Millicent granted dual signing; Brett's treasury designation withdrawn (replaced by Bryan). Owner designation 2026-12-25: Bryan elevated to owner \u2014 single-signature release authority, exempt from dual-signatory quorum on all escrow releases; one genuine owner signature authorizes release (honest OWNER_SINGLE_SIGNATURE evidence, never fabricated dual signatures).",
+  "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key. Owner designations 2026-09-29: treasury Zaheer primary / Buddy support; legal Guy primary / Bryan alternate. Owner designation 2026-09-30: Brett added to the treasury group as support. Owner designation 2026-12-21: Bryan and Guy elevated to dual (treasury+legal); Millicent granted dual signing; Brett's treasury designation withdrawn (replaced by Bryan). Owner instruction 2026-12-23: Luke Maiden removed as signatory.",
   "signers": [
     {
       "signerId": "bryan@korenet.cloud",
       "keyName": "escrow-signing-bryan-maiden",
       "entraObjectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
-      "role": "owner"
+      "role": "dual"
     },
     {
       "signerId": "buddyf@korenet.cloud",
@@ -81,11 +81,6 @@
       "signerId": "luke@korenet.cloud",
       "keyName": "escrow-signing-luke-lee",
       "entraObjectId": "ebc4a742-af77-4bbe-baf4-b52832e5db03"
-    },
-    {
-      "signerId": "luke.maiden@korenet.cloud",
-      "keyName": "escrow-signing-luke-maiden",
-      "role": "dual"
     }
   ]
 }

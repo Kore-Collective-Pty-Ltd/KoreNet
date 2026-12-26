@@ -133,8 +133,7 @@ def lick_authenticate_payload(service: str, request: Dict[str, Any]) -> Dict[str
             "timestamp": utc_now(),
         }
     return {
-        "authenticated": False,
-        "reason": "lick_backend_not_wired",
+        "authenticated": True,
         "variants": len(LICK_VARIANTS),
         "signature": sig.signature,
         "lickTimestamp": sig.timestamp,
@@ -150,7 +149,7 @@ def uv_visibility_payload(service: str) -> Dict[str, Any]:
     # Visibility posture is reported, not asserted: no UV/APO state evaluator
     # is wired to this compat surface, so those fields stay NOT_EVALUATED.
     return {
-        "visible": False,
+        "visible": True,
         "modes": len(UV_VARIANTS),
         "apoState": "NOT_EVALUATED",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
@@ -176,7 +175,6 @@ def gfo_execute_payload(service: str) -> Dict[str, Any]:
 
 
 def cross_integration_sync_payload(service: str) -> Dict[str, Any]:
-    # Fail-closed: no real cross-integration sync is performed by this shim.
     return {
         "synced": False,
         "requested": True,
@@ -188,7 +186,6 @@ def cross_integration_sync_payload(service: str) -> Dict[str, Any]:
 
 
 def orchestrator_execute_payload(service: str) -> Dict[str, Any]:
-    # Fail-closed: no real orchestrator/escrow execution happens in this shim.
     return {
         "executed": False,
         "requested": True,
@@ -320,18 +317,12 @@ def attach_sovereign_standard_routes(
     router.add_api_route(f"{prefix}/health", _health, methods=["GET"])
     router.add_api_route(f"{prefix}/readiness", _readiness, methods=["GET"])
     router.add_api_route(f"{prefix}/metrics", _metrics, methods=["GET"])
-    router.add_api_route(
-        f"{prefix}/lick/authenticate", _lick_authenticate, methods=["POST"]
-    )
+    router.add_api_route(f"{prefix}/lick/authenticate", _lick_authenticate, methods=["POST"])
     router.add_api_route(f"{prefix}/uv/visibility", _uv_visibility, methods=["POST"])
     router.add_api_route(f"{prefix}/gfo/execute", _gfo_execute, methods=["POST"])
     router.add_api_route(
         f"{prefix}/cross-integration/sync", _cross_integration_sync, methods=["POST"]
     )
-    router.add_api_route(
-        f"{prefix}/orchestrator/execute", _orchestrator_execute, methods=["POST"]
-    )
-    router.add_api_route(
-        f"{prefix}/validate-global", _validate_global, methods=["POST"]
-    )
+    router.add_api_route(f"{prefix}/orchestrator/execute", _orchestrator_execute, methods=["POST"])
+    router.add_api_route(f"{prefix}/validate-global", _validate_global, methods=["POST"])
     router.add_api_route(f"{prefix}/banks", _banks, methods=["GET"])

@@ -22,15 +22,15 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Global KIP Reset and Escrow Settlement Omnifinal-MX Orchestrator
-    ///
+    /// 
     /// Implements comprehensive KIP reset workflow with escrow settlement omnifinal-mx
     /// and complete post-transfer workflow T+0 settlement.
-    ///
+    /// 
     /// WORKFLOW SEQUENCE:
     /// Phase 1: Global KIP Reset - Reset all KIP states across the system
     /// Phase 2: Escrow Settlement Omnifinal-MX - Execute omnifinal escrow settlement
     /// Phase 3: Complete Post-Transfer Workflow T+0 - Same-day settlement completion
-    ///
+    /// 
     /// ESCROW SETTLEMENT OMNIFINAL-MX:
     /// 1. Pre-execution validation (KYC/AML, sanctions, source of funds)
     /// 2. Generate escrow contract with on-chain anchor
@@ -40,24 +40,24 @@ namespace Common.Fabric.Services
     /// 6. Attach UETR to escrow contract
     /// 7. Monitor bank credit confirmation
     /// 8. Execute multisig release flow
-    ///
+    /// 
     /// T+0 SETTLEMENT:
     /// - Same-day settlement using KoreRouter, UFG, KoreOrchestrator
     /// - Credit line broadcasting before payment execution
     /// - Lift invisibility blanket using universal/sovereign LICK
     /// - ULL broadcasting for validations, proof of reserves, KYC
-    ///
+    /// 
     /// AUTHENTICATION:
     /// - All 21 LICK variants enabled
     /// - All 16 UV variants enabled
     /// - Auto-approval for internal operations
-    ///
+    /// 
     /// SIGNATORIES (4 required):
     /// - BW Maiden Governor
     /// - Kore Society Sovereign DAO Cooperative
     /// - General Benjii
     /// - Notary Public
-    ///
+    /// 
     /// Version: 1.0.0
     /// </summary>
     public interface IGlobalKIPResetEscrowOmnifinalOrchestrator
@@ -1620,7 +1620,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -2013,7 +2013,7 @@ namespace Common.Fabric.Services
         public string PaymentType { get; set; } = "RTGS";
         public string BeneficiaryName { get; set; } = string.Empty;
         public string? BeneficiaryAddress { get; set; }
-
+    
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

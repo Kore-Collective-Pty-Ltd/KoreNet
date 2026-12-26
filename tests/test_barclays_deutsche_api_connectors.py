@@ -74,16 +74,8 @@ def _request(**overrides) -> PaymentRequest:
 def clean_env(monkeypatch: pytest.MonkeyPatch):
     for name in (
         "BARCLAYS_API_KEY",
-        "BARCLAYS_QUANTUM_API_KEY",
-        "BARCLAYS_API_MODE",
         "BARCLAYS_API_BASE",
         "BARCLAYS_API_BASE_URL",
-        "BARCLAYS_PAYMENTS_PATH",
-        "BARCLAYS_PAYMENT_PATH",
-        "BARCLAYS_QUANTUM_PAYMENTS_PATH",
-        "BARCLAYS_INTERNATIONAL_PAYMENTS_PATH",
-        "BARCLAYS_STATUS_PATH_TEMPLATE",
-        "BARCLAYS_STATUS_PATH",
         "BARCLAYS_TOKEN_URL",
         "BARCLAYS_CLIENT_ID",
         "BARCLAYS_CLIENT_SECRET",
@@ -171,95 +163,6 @@ def test_barclays_dispatches_domestic_payment_with_api_key(monkeypatch):
     initiation = payload["Data"]["Initiation"]
     assert initiation["LocalInstrument"] == "UK.OBIE.FPS"
     assert initiation["EndToEndIdentification"] == _request().uetr
-
-
-def test_barclays_quantum_mode_connects_with_bearer_key(monkeypatch):
-    monkeypatch.setenv("BARCLAYS_API_MODE", "quantum")
-    monkeypatch.setenv("BARCLAYS_QUANTUM_API_KEY", "quantum-bearer-key")
-    monkeypatch.setenv("BARCLAYS_API_BASE_URL", "https://api.barclays.com/quantum/v1")
-    connector = BarclaysConnector()
-
-    assert connector.connect({}) is True
-    assert connector._api_mode == "quantum"
-    assert connector._payment_path == "/payments/quantum"
-    assert connector._auth_headers() == {
-        "Authorization": "Bearer quantum-bearer-key",
-        "X-Quantum-Protocol": "FIDO3-Biometric",
-    }
-
-
-def test_barclays_quantum_dispatch_uses_signed_quantum_payload(monkeypatch):
-    _allow_dispatch(monkeypatch)
-    monkeypatch.setenv("BARCLAYS_API_MODE", "quantum")
-    monkeypatch.setenv("BARCLAYS_QUANTUM_API_KEY", "quantum-bearer-key")
-    monkeypatch.setenv("BARCLAYS_API_BASE_URL", "https://api.barclays.com/quantum/v1")
-    connector = BarclaysConnector()
-    connector.connect({})
-    calls = []
-
-    def fake_post(url, payload, token="", timeout=15, extra_headers=None):
-        calls.append((url, payload, token, extra_headers))
-        return {
-            "status_code": 200,
-            "ok": True,
-            "body": json.dumps(
-                {
-                    "paymentReference": "BARC-QUANTUM-001",
-                    "status": "COMPLETED",
-                    "transactionHash": "0xabc123",
-                }
-            ),
-        }
-
-    monkeypatch.setattr(connector, "_http_post", fake_post)
-    signatures = [
-        {
-            "signer": "Bryan",
-            "signature": "sig-one",
-            "quantum_proof": "proof-one",
-            "biometric_hash": "bio-one",
-        },
-        {
-            "signer": "General_Benjii",
-            "signature": "sig-two",
-            "quantum_proof": "proof-two",
-            "biometric_hash": "bio-two",
-        },
-    ]
-    request = _request(
-        metadata={"vault_id": "VAULT-001", "quantum_signatures": signatures}
-    )
-    response = connector.initiate_payment(request)
-
-    assert response.status == PaymentStatus.COMPLETED
-    assert response.rail_payment_id == "BARC-QUANTUM-001"
-    assert response.confirmation_number == "0xabc123"
-    url, payload, _, headers = calls[0]
-    assert url == "https://api.barclays.com/quantum/v1/payments/quantum"
-    assert headers["Authorization"] == "Bearer quantum-bearer-key"
-    assert payload["vault_id"] == "VAULT-001"
-    assert payload["destination_account"] == request.beneficiary_account
-    assert payload["payment_type"] == request.rail_type.value
-    assert payload["quantum_signatures"][0]["signer"] == "Bryan"
-
-
-def test_barclays_quantum_dispatch_rejects_missing_signatures(monkeypatch):
-    _allow_dispatch(monkeypatch)
-    monkeypatch.setenv("BARCLAYS_API_MODE", "quantum")
-    monkeypatch.setenv("BARCLAYS_QUANTUM_API_KEY", "quantum-bearer-key")
-    connector = BarclaysConnector()
-    connector.connect({})
-    monkeypatch.setattr(
-        connector,
-        "_http_post",
-        lambda *args, **kwargs: pytest.fail("payment reached transport"),
-    )
-
-    response = connector.initiate_payment(_request(metadata={"vault_id": "VAULT-001"}))
-
-    assert response.status == PaymentStatus.REJECTED
-    assert response.error_code == "VALIDATION_ERROR"
-    assert "at least two quantum_signatures" in response.error_message
 
 
 def test_deutsche_dispatches_sepa_payment_with_api_key(monkeypatch):

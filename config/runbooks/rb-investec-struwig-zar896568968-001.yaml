@@ -1,0 +1,132 @@
+runbookId: RB-INVESTEC-STRUWIG-ZAR896568968-001
+title: Investec bank-side execution — Struwig beneficiary credits (50m + 846,568,968 ZAR)
+version: "1.0.0"
+risk: CRITICAL
+status: STAGED_PENDING_BANK_ENTITLEMENT
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  executablePosture: staged-bank-blocked
+
+corridor: investec-intrabank-zar
+tenant: investec@korenet.cloud
+senderBic: IVESZAJJ
+
+# OWNER-CONFIRMED BUSINESS FACT (2026-12-19): the underlying ZAR liquidity in the
+# Investec treasury/nostro account 50023258486 is real and bank-confirmed; the bank
+# is solely blocking API access. KoreNet-side defect chain is fully remediated:
+#   - investec creds copied to korenet-kv (InvestecApiKey, investec-client-id, investec-client-secret)
+#   - korenet-api workload identity granted Key Vault Secrets User on korenet-kv
+#   - beneficiary account 50019029211 provisioned in bank-core-gateway institutions (live + repo)
+# Remaining blocker: Investec bank-side API entitlement (escalated 2026-12-19T01:15Z
+# to developercommunity@investec.co.za, correlation 8f2c1a4e-3b7d-4f0a-9e3d-5a1c2b6d8e9f).
+
+korenetLedgerPosition:
+  # Already settled in the KoreNet ledger of record — these are the bank-side mirrors
+  # that must execute for funds to be visible/spendable at Investec.
+  beneficiaryVault: IVESZAJJ-TENANT-ACC-50019029211
+  beneficiaryVaultBalance: "896568968.00"
+  nostroVault: IVESZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR
+  nostroVaultBalance: "499103431032.00"
+  legs:
+    - reference: INV-ZAR50M-20261210-002
+      crossingId: XNG-MXHC15Z3-95713622
+      trn: "10122602/01140001-3483-3103-1b0e-a2f3dda0eb74"
+      amount: "50000000.00"
+      ledgerSettled: "2026-12-10T12:25:29Z"
+    - reference: INV-ZAR846568968-20261218-001
+      crossingId: XNG-MXTORAUE-3792FA43
+      trn: "19122602/01140001-3483-29a6-c430-04678d0c2c6c"
+      amount: "846568968.00"
+      ledgerSettled: "2026-12-19T00:36:03Z"
+      creditRemediationPosting: POST-20261219004031-9179AED2
+
+registration:
+  registered: true
+  registrationStatus: STAGED
+  executable: false
+  blockedReason: >-
+    Investec bank-side API entitlement dead (OAuth token issuance HTTP 401 all variants,
+    data endpoints 401/403, verified 2026-12-19). Escalation sent to Investec developer
+    support. Execution fires only after entitlement probe passes.
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-STRUWIG-ZAR896568968-001"
+  signedApprovalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disabledByDefault: true
+
+payment:
+  rail: INVESTEC_OPEN_API_PAYMULTIPLE
+  endpoint: POST /za/pb/v1/accounts/{sourceAccountId}/paymultiple
+  endpointRationale: >-
+    Struwig is a THIRD-PARTY beneficiary (not same-owner), so transfermultiple is wrong.
+    paymultiple requires beneficiaryId ALREADY REGISTERED on the sender Investec profile.
+  sourceAccount: "50023258486"
+  sourceAccountNote: treasury/nostro — confirm correct source account id as exposed by the API (opaque accountId, not account number) at execution time
+  currency: ZAR
+  beneficiary:
+    name: "Mrs Johanna Elizabeth Struwig"
+    accountNumber: "50019029211"
+    clientAccountNumber: "110033111650"
+    branchCode: "580105"
+    bank: Investec Bank Limited (same-bank, intra-bank beneficiary)
+  beneficiaryPrerequisite: >-
+    OWNER ACTION REQUIRED — the beneficiary must exist on the sender's Investec profile.
+    Investec beneficiaries are added via Investec Online (the public beneficiary-creation
+    API path is not available — repo evidence: POST /za/pb/v1/payments/beneficiary returned
+    404 'Unable to identify proxy'). If not already present, the account holder must add
+    Mrs Johanna Elizabeth Struwig acct 50019029211 branch 580105 as a beneficiary in
+    Investec Online and complete any bank-side verification/cooling-off.
+  remittancePerLeg:
+    - reference: INV-ZAR50M-20261210-002
+      amount: "50000000.00"
+      narrative: "FFC Struwig CCM 110033111650 — KoreNet treasury distribution (annual capture reserve)"
+    - reference: INV-ZAR846568968-20261218-001
+      amount: "846568968.00"
+      narrative: "FFC Struwig CCM 110033111650 — KoreNet treasury distribution (annual capture reserve)"
+
+executionSequence:
+  - step: 0-probe-entitlement
+    action: scripts/investec_entitlement_probe.py — must return TOKEN_OK before continuing
+  - step: 1-verify-read-access
+    action: GET /za/pb/v1/accounts — confirm source account visible; resolve opaque accountId for 50023258486
+  - step: 2-verify-balance
+    action: GET /za/pb/v1/accounts/{accountId}/balance — confirm available balance covers 896,568,968 ZAR total
+  - step: 3-verify-beneficiary
+    action: GET /za/pb/v1/payments/beneficiaries — confirm Struwig 50019029211 registered; capture beneficiaryId. HALT if absent (owner action required).
+  - step: 4-dry-run-validation
+    action: validate paymultiple payload shape per current Investec swagger; no submission
+  - step: 5-execute-leg-1
+    action: paymultiple 50,000,000 ZAR ref INV-ZAR50M-20261210-002; capture paymentIds
+    limitHandling: if bank rejects on per-payment limit, tranche per bank guidance and record tranche plan — never silently split
+  - step: 6-execute-leg-2
+    action: paymultiple 846,568,968 ZAR ref INV-ZAR846568968-20261218-001; capture paymentIds
+    limitHandling: same; if hard-capped, escalate to RM/assisted channel with the staged instruction pack
+  - step: 7-confirm-acceptance
+    action: GET payment status per paymentId until ACCEPTED/PROCESSING terminal evidence
+  - step: 8-reconcile
+    action: pull source account transactions; match debits by reference; capture statement evidence
+  - step: 9-beneficiary-visibility-check
+    action: beneficiary account is THIRD-PARTY — our client credentials cannot read it. Visibility evidence = payment status CONFIRMED/CREDITED + source statement debit + beneficiary/RM confirmation. Declare VISIBLE_AND_SPENDABLE only on credit-grade evidence, never on submission alone.
+  - step: 10-update-korenet-ledger
+    action: mark both crossings bankConfirmed with paymentId + statement evidence; reconcile connector vaults to bank truth
+
+acceptanceCriterion: >-
+  DONE means: credit-grade evidence that Investec has credited account 50019029211 and the
+  funds are available to the beneficiary — payment status CREDITED (or equivalent bank
+  confirmation) plus source-account statement evidence. Connector-ledger state is already
+  correct and is NOT acceptance evidence for this runbook.
+
+monitoring:
+  entitlementProbe: scripts/investec_entitlement_probe.py
+  escalationRef: 8f2c1a4e-3b7d-4f0a-9e3d-5a1c2b6d8e9f
+  escalationSent: "2026-12-19T01:15:50Z"
+  escalationTo: developercommunity@investec.co.za

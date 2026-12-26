@@ -12,11 +12,6 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp
 spec:
   replicas: 2
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
   selector:
     matchLabels:
       app: mcp-ull
@@ -42,11 +37,6 @@ spec:
             - name: health
               containerPort: 8080
               protocol: TCP
-          env:
-            - name: KORENET_CLIENT_CERT_FILE
-              value: /var/run/secrets/mcp-ull/tls.crt
-            - name: KORENET_CLIENT_KEY_FILE
-              value: /var/run/secrets/mcp-ull/tls.key
           envFrom:
             - configMapRef:
                 name: mcp-common-config
@@ -77,21 +67,9 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
           volumeMounts:
-            - name: ull-client-mtls
-              mountPath: /var/run/secrets/mcp-ull
-              readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
-        - name: ull-client-mtls
-          secret:
-            secretName: mcp-ull-client-mtls
-            defaultMode: 0440
-            items:
-              - key: tls.crt
-                path: tls.crt
-              - key: tls.key
-                path: tls.key
         - name: tmp
           emptyDir: {}
       topologySpreadConstraints:
@@ -115,34 +93,3 @@ spec:
   selector:
     matchLabels:
       app: mcp-ull
-
----
-# Separate workload identity. The API server's trust store remains independent.
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: mcp-ull-client-mtls
-  namespace: korenet-copilot
-  labels:
-    app.kubernetes.io/name: mcp-ull
-    app.kubernetes.io/part-of: korenet-mcp
-    korenet.cloud/pki-tier: workload
-spec:
-  secretName: mcp-ull-client-mtls
-  commonName: mcp-ull.korenet-copilot.svc.cluster.local
-  dnsNames:
-    - mcp-ull.korenet-copilot.svc.cluster.local
-  duration: 2160h
-  renewBefore: 360h
-  privateKey:
-    algorithm: RSA
-    size: 3072
-    rotationPolicy: Always
-  usages:
-    - digital signature
-    - key encipherment
-    - client auth
-  issuerRef:
-    name: korenet-mtls-ca-g3
-    kind: ClusterIssuer
-    group: cert-manager.io

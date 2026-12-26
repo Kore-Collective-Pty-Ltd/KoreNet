@@ -14,7 +14,7 @@
 #   docker run --rm -p 8000:8000 \
 #     korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7
 
-FROM python:3.11-slim-bookworm AS base
+FROM python:3.11-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -44,12 +44,6 @@ COPY settlement_roots/ /app/settlement_roots/
 COPY unified_settlement/ /app/unified_settlement/
 COPY symbolic/ /app/symbolic/
 COPY korenet_mtls_config.py /app/korenet_mtls_config.py
-# External FastAPI router modules loaded by app.py via _EXTERNAL_FASTAPI_DIR
-# (/app/api/fastapi). Without this the app's curated router list
-# (settlement/escrow/transaction/crm/…) warn-and-skip at boot. The money-movement
-# endpoints are fail-closed (LICK + PNR preflight + real KoreChain/escrow-deploy);
-# they refuse 503 unless the backing services are deliberately configured.
-COPY api/fastapi/ /app/api/fastapi/
 
 RUN addgroup --system --gid 1001 fastapi \
     && adduser --system --uid 1001 --ingroup fastapi fastapi \

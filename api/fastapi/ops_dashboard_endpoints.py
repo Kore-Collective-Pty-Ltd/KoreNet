@@ -4,15 +4,7 @@ Ops Dashboard Endpoints — v7.7.7
 Covers:
   - api/ops-dashboard     OpsDashboardController  (real-time operational monitoring)
 """
-
 from __future__ import annotations
-
-from datetime import datetime, timezone
-from typing import Any, Dict
-
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
@@ -21,11 +13,18 @@ from korenet_infrastructure.api.dashboard_live import (
     live_readiness,
 )
 
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
 VERSION = "7.7.7"
 
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
 
 
 _MODULE_DOMAIN = domain_from_module("ops_dashboard_endpoints")
@@ -41,7 +40,6 @@ def _live_post(service: str, route: str, body=None, **kwargs):
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
-
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
         "success": True,
@@ -55,24 +53,6 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Ops Dashboard — api/ops-dashboard  (OpsDashboardController)
 # ---------------------------------------------------------------------------
-def _backend_required(operation: str):
-    """Fail-closed: this dashboard has no wired backend, so it refuses to
-    fabricate a successful state change. State-change POST operations return 503
-    until a real backend is connected - no fabricated success, no local fallback."""
-    raise HTTPException(
-        status_code=503,
-        detail={
-            "error": "dashboard_backend_not_wired",
-            "operation": operation,
-            "message": (
-                f"{operation} requires a live backend. This endpoint will not "
-                "fabricate success (fail-closed)."
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        },
-    )
-
-
 ops_dashboard_router = APIRouter(prefix="/api/ops-dashboard", tags=["Ops Dashboard"])
 
 
@@ -123,16 +103,12 @@ async def ops_dashboard_alerts():
 
 @ops_dashboard_router.post("/alerts/{alert_id}/acknowledge")
 async def ops_dashboard_alert_acknowledge(alert_id: str, body: SovereignPayload):
-    return _live_post(
-        "OpsDashboard", "alerts/{alert_id}/acknowledge", body=body, alert_id=alert_id
-    )
+    return _live_post("OpsDashboard", "alerts/{alert_id}/acknowledge", body=body, alert_id=alert_id)
 
 
 @ops_dashboard_router.post("/alerts/{alert_id}/resolve")
 async def ops_dashboard_alert_resolve(alert_id: str, body: SovereignPayload):
-    return _live_post(
-        "OpsDashboard", "alerts/{alert_id}/resolve", body=body, alert_id=alert_id
-    )
+    return _live_post("OpsDashboard", "alerts/{alert_id}/resolve", body=body, alert_id=alert_id)
 
 
 @ops_dashboard_router.get("/sla/overview")
@@ -172,12 +148,7 @@ async def ops_dashboard_incidents():
 
 @ops_dashboard_router.post("/incidents/{incident_id}/resolve")
 async def ops_dashboard_incident_resolve(incident_id: str, body: SovereignPayload):
-    return _live_post(
-        "OpsDashboard",
-        "incidents/{incident_id}/resolve",
-        body=body,
-        incident_id=incident_id,
-    )
+    return _live_post("OpsDashboard", "incidents/{incident_id}/resolve", body=body, incident_id=incident_id)
 
 
 @ops_dashboard_router.post("/lick/authenticate")
@@ -208,7 +179,5 @@ async def ops_dashboard_orchestrator_execute(body: SovereignPayload):
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
-from sqga_audit import sqga_audit
-
 router = APIRouter()
 router.include_router(ops_dashboard_router)

@@ -25,7 +25,7 @@ public class TransactionErrorLogConfiguration : IEntityTypeConfiguration<Transac
 {
     public void Configure(EntityTypeBuilder<TransactionErrorLog> entity)
     {
-        entity.ToTable("TransactionErrorLogs", "fabric");
+        entity.ToTable("TransactionErrorLogs", "korenet");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => new { e.Context, e.EntityId });
         entity.HasIndex(e => e.CorrelationId);
@@ -38,7 +38,7 @@ public class BankConsentConfiguration : IEntityTypeConfiguration<BankConsent>
 {
     public void Configure(EntityTypeBuilder<BankConsent> entity)
     {
-        entity.ToTable("BankConsents", "fabric");
+        entity.ToTable("BankConsents", "korenet");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.UserId);
         entity.HasIndex(e => e.ConsentId).IsUnique();
@@ -53,7 +53,7 @@ public class OpenBankingLinkedAccountConfiguration : IEntityTypeConfiguration<Op
 {
     public void Configure(EntityTypeBuilder<OpenBankingLinkedAccount> entity)
     {
-        entity.ToTable("LinkedBankAccounts", "fabric");
+        entity.ToTable("LinkedBankAccounts", "korenet");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.ConsentId);
         entity.HasIndex(e => new { e.ProviderAccountId, e.Provider }).IsUnique();
@@ -69,7 +69,7 @@ public class BicDirectoryEntityConfiguration : IEntityTypeConfiguration<BicDirec
 {
     public void Configure(EntityTypeBuilder<BicDirectoryEntity> entity)
     {
-        entity.ToTable("bic_directory", "postgres");
+        entity.ToTable("bic_directory", "korenet");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.InstitutionId).IsUnique();
         entity.HasIndex(e => e.SwiftBic).IsUnique();
@@ -93,7 +93,7 @@ public class BankDeploymentEntityConfiguration : IEntityTypeConfiguration<BankDe
 {
     public void Configure(EntityTypeBuilder<BankDeploymentEntity> entity)
     {
-        entity.ToTable("bank_deployments", "fabric");
+        entity.ToTable("bank_deployments", "korenet");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.InstitutionId);
         entity.HasIndex(e => e.SwiftBic);
@@ -107,7 +107,7 @@ public class GlobalDeploymentRunEntityConfiguration : IEntityTypeConfiguration<G
 {
     public void Configure(EntityTypeBuilder<GlobalDeploymentRunEntity> entity)
     {
-        entity.ToTable("global_deployment_runs", "fabric");
+        entity.ToTable("global_deployment_runs", "korenet");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.DeploymentId).IsUnique();
         entity.HasIndex(e => e.DeployedAt);
@@ -118,7 +118,7 @@ public class OpenBankingPaymentConfiguration : IEntityTypeConfiguration<OpenBank
 {
     public void Configure(EntityTypeBuilder<OpenBankingPayment> entity)
     {
-        entity.ToTable("OpenBankingPayments", "fabric");
+        entity.ToTable("OpenBankingPayments", "korenet");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.PaymentId).IsUnique();
         entity.HasIndex(e => e.Status);

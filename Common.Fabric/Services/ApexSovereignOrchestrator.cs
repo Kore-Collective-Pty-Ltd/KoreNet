@@ -57,7 +57,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     private readonly IRailsService _railsService;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 10;
-
+    
     // Service endpoint mappings for real cluster services
     private static readonly Dictionary<string, string> TreasuryServiceEndpoints = new()
     {
@@ -68,7 +68,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         { "jpm", "http://jpm.korenet.svc.cluster.local:8080" },
         { "kore-jpm-gateway-v2", "http://kore-jpm-gateway-v2.korenet.svc.cluster.local:8080" }
     };
-
+    
     private static readonly Dictionary<string, string> PaymentRailServiceEndpoints = new()
     {
         { "korenet-payments", "http://korenet-payments.korenet.svc.cluster.local" },
@@ -79,7 +79,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         { "korenet-paylockx-settlement", "http://korenet-paylockx-settlement.korenet.svc.cluster.local" },
         { "korenet-wise", "http://korenet-wise.korenet.svc.cluster.local" }
     };
-
+    
     private static readonly Dictionary<string, string> BlockchainServiceEndpoints = new()
     {
         { "korechain-api", "http://korechain-api.korenet.svc.cluster.local:8080" },
@@ -91,7 +91,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         { "korenet-bitcoinservice", "http://korenet-bitcoinservice.korenet.svc.cluster.local" },
         { "korenet-sovereignbridge", "http://korenet-sovereignbridge.korenet.svc.cluster.local" }
     };
-
+    
     private static readonly Dictionary<string, string> ComplianceServiceEndpoints = new()
     {
         { "koreaudit", "http://koreaudit.korenet.svc.cluster.local:8082" },
@@ -100,7 +100,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         { "korenet-certify", "http://korenet-certify.korenet.svc.cluster.local" },
         { "korenet-verify", "http://korenet-verify.korenet.svc.cluster.local" }
     };
-
+    
     private static readonly Dictionary<string, string> AIMLServiceEndpoints = new()
     {
         { "korenet-azureaifoundry", "http://korenet-azureaifoundry.korenet.svc.cluster.local:5032" },
@@ -109,7 +109,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         { "korenet-risk-assessment", "http://korenet-risk-assessment.korenet.svc.cluster.local" },
         { "korenet-card-fraud-detection", "http://korenet-card-fraud-detection.korenet.svc.cluster.local" }
     };
-
+    
     private static readonly Dictionary<string, string> SecurityServiceEndpoints = new()
     {
         { "korenet-security", "http://korenet-security.korenet.svc.cluster.local" },
@@ -253,13 +253,13 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     public async Task<ApexTreasuryResult> OrchestrateApexTreasuryNetworksAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Phase 10: Orchestrating {Count} Apex Treasury Networks with parallel {Concurrency} concurrency",
+        _logger.LogInformation("Phase 10: Orchestrating {Count} Apex Treasury Networks with parallel {Concurrency} concurrency", 
             ApexTreasuryNetworks.Count, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
         var networkStates = new ConcurrentBag<ApexTreasuryNetworkState>();
 
-        await Parallel.ForEachAsync(ApexTreasuryNetworks,
+        await Parallel.ForEachAsync(ApexTreasuryNetworks, 
             new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = cancellationToken },
             async (network, ct) =>
             {
@@ -285,7 +285,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         var startTime = DateTime.UtcNow;
         var status = "Active";
         int latencyMs = 0;
-
+        
         try
         {
             foreach (var endpoint in TreasuryServiceEndpoints)
@@ -311,7 +311,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             _logger.LogWarning("Failed to connect treasury services for {Network}: {Error}", network.Name, ex.Message);
             status = "Degraded";
         }
-
+        
         return new ApexTreasuryNetworkState
         {
             NetworkId = network.Id,
@@ -329,13 +329,13 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     public async Task<SovereignPaymentRailResult> OrchestrateSovereignPaymentRailsAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Phase 10: Orchestrating {Count} Sovereign Payment Rails with parallel {Concurrency} concurrency",
+        _logger.LogInformation("Phase 10: Orchestrating {Count} Sovereign Payment Rails with parallel {Concurrency} concurrency", 
             SovereignPaymentRails.Count, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
         var railStates = new ConcurrentBag<SovereignPaymentRailState>();
 
-        await Parallel.ForEachAsync(SovereignPaymentRails,
+        await Parallel.ForEachAsync(SovereignPaymentRails, 
             new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = cancellationToken },
             async (rail, ct) =>
             {
@@ -360,7 +360,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     {
         var status = "Active";
         int throughputTPS = 0;
-
+        
         try
         {
             foreach (var endpoint in PaymentRailServiceEndpoints)
@@ -386,7 +386,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             _logger.LogWarning("Failed to connect payment rail services for {Rail}: {Error}", rail.Name, ex.Message);
             status = "Degraded";
         }
-
+        
         return new SovereignPaymentRailState
         {
             RailId = rail.Id,
@@ -404,13 +404,13 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     public async Task<ApexBlockchainResult> OrchestrateApexBlockchainProtocolsAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Phase 10: Orchestrating {Count} Apex Blockchain Protocols with parallel {Concurrency} concurrency",
+        _logger.LogInformation("Phase 10: Orchestrating {Count} Apex Blockchain Protocols with parallel {Concurrency} concurrency", 
             ApexBlockchainProtocols.Count, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
         var protocolStates = new ConcurrentBag<ApexBlockchainProtocolState>();
 
-        await Parallel.ForEachAsync(ApexBlockchainProtocols,
+        await Parallel.ForEachAsync(ApexBlockchainProtocols, 
             new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = cancellationToken },
             async (protocol, ct) =>
             {
@@ -437,7 +437,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         var status = "Active";
         int blockHeight = 0;
         int gasPrice = 0;
-
+        
         try
         {
             foreach (var endpoint in BlockchainServiceEndpoints)
@@ -464,7 +464,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             _logger.LogWarning("Failed to connect blockchain services for {Protocol}: {Error}", protocol.Name, ex.Message);
             status = "Degraded";
         }
-
+        
         return new ApexBlockchainProtocolState
         {
             ProtocolId = protocol.Id,
@@ -482,13 +482,13 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     public async Task<SovereignComplianceResult> OrchestrateSovereignComplianceEnginesAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Phase 10: Orchestrating {Count} Sovereign Compliance Engines with parallel {Concurrency} concurrency",
+        _logger.LogInformation("Phase 10: Orchestrating {Count} Sovereign Compliance Engines with parallel {Concurrency} concurrency", 
             SovereignComplianceEngines.Count, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
         var engineStates = new ConcurrentBag<SovereignComplianceEngineState>();
 
-        await Parallel.ForEachAsync(SovereignComplianceEngines,
+        await Parallel.ForEachAsync(SovereignComplianceEngines, 
             new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = cancellationToken },
             async (engine, ct) =>
             {
@@ -515,7 +515,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     {
         var status = "Active";
         double complianceScore = 99.5;
-
+        
         try
         {
             foreach (var endpoint in ComplianceServiceEndpoints)
@@ -541,7 +541,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             status = "Degraded";
             complianceScore = 0.0;
         }
-
+        
         return new SovereignComplianceEngineState
         {
             EngineId = engine.Id,
@@ -559,13 +559,13 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     public async Task<ApexAIMLResult> OrchestrateApexAIMLModelsAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Phase 10: Orchestrating {Count} Apex AI/ML Models with parallel {Concurrency} concurrency",
+        _logger.LogInformation("Phase 10: Orchestrating {Count} Apex AI/ML Models with parallel {Concurrency} concurrency", 
             ApexAIMLModels.Count, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
         var modelStates = new ConcurrentBag<ApexAIMLModelState>();
 
-        await Parallel.ForEachAsync(ApexAIMLModels,
+        await Parallel.ForEachAsync(ApexAIMLModels, 
             new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = cancellationToken },
             async (model, ct) =>
             {
@@ -592,7 +592,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     {
         var status = "Active";
         int inferencesPerSecond = 0;
-
+        
         try
         {
             foreach (var endpoint in AIMLServiceEndpoints)
@@ -618,7 +618,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             _logger.LogWarning("Failed to connect AI/ML services for {Model}: {Error}", model.Name, ex.Message);
             status = "Degraded";
         }
-
+        
         return new ApexAIMLModelState
         {
             ModelId = model.Id,
@@ -635,13 +635,13 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     public async Task<SovereignSecurityResult> OrchestrateSovereignSecurityLayersAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Phase 10: Orchestrating {Count} Sovereign Security Layers with parallel {Concurrency} concurrency",
+        _logger.LogInformation("Phase 10: Orchestrating {Count} Sovereign Security Layers with parallel {Concurrency} concurrency", 
             SovereignSecurityLayers.Count, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
         var layerStates = new ConcurrentBag<SovereignSecurityLayerState>();
 
-        await Parallel.ForEachAsync(SovereignSecurityLayers,
+        await Parallel.ForEachAsync(SovereignSecurityLayers, 
             new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = cancellationToken },
             async (layer, ct) =>
             {
@@ -668,7 +668,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     {
         var status = "Active";
         var threatLevel = "Low";
-
+        
         try
         {
             foreach (var endpoint in SecurityServiceEndpoints)
@@ -694,7 +694,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             status = "Degraded";
             threatLevel = "Unknown";
         }
-
+        
         return new SovereignSecurityLayerState
         {
             LayerId = layer.Id,
@@ -711,7 +711,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     public async Task<GenesisPhase10Result> ExecuteGenesisPhase10Async(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Phase 10: Executing Genesis Phase 10 with 15-step orchestration workflow and parallel {Concurrency} concurrency",
+        _logger.LogInformation("Phase 10: Executing Genesis Phase 10 with 15-step orchestration workflow and parallel {Concurrency} concurrency", 
             PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -792,7 +792,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         var startTime = DateTime.UtcNow;
         var status = "Completed";
         var message = $"Successfully executed: {stepName}";
-
+        
         try
         {
             var allEndpoints = TreasuryServiceEndpoints
@@ -801,7 +801,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
                 .Concat(ComplianceServiceEndpoints)
                 .Concat(AIMLServiceEndpoints)
                 .Concat(SecurityServiceEndpoints);
-
+            
             var connectedServices = 0;
             foreach (var endpoint in allEndpoints)
             {
@@ -819,7 +819,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
                     // Continue to next endpoint
                 }
             }
-
+            
             if (connectedServices > 0)
             {
                 _logger.LogInformation("Genesis step '{Step}' connected to {Count} services", stepName, connectedServices);
@@ -977,7 +977,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

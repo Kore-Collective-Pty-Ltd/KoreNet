@@ -66,7 +66,7 @@
              prompt server-independent. This is the PRIMARY conversational path; on failure the caller
              (<see cref="T:MSTeamsNotification.Module.Services.PrimaryOpusWithGptFallbackConversationalService"/>) falls back to gpt-5.4-pro via
              <see cref="T:MSTeamsNotification.Module.Services.GptResponsesFallbackService"/>.
-
+            
              Config (never inline — Key Vault / k8s secret injected):
                AzureAnthropic__Endpoint          e.g. https://bryan-1778-resource.cognitiveservices.azure.com
                AzureAnthropic__ApiKey            data-plane key (x-api-key)
@@ -132,7 +132,7 @@
              Service Bus-backed implementation. Constructed through <see cref="T:Common.Fabric.Messaging.ServiceBusClientFactory"/>
              (Workload Identity first, connection-string fallback). Fail-open by design: publishing is
              best-effort and never breaks the user-facing chat turn — a publish failure is logged, not thrown.
-
+            
              Config (never inline — Key Vault / k8s secret injected):
                Fleet:ServiceBusNamespaceFqdn / SERVICE_BUS_NAMESPACE_FQDN   preferred (Workload Identity)
                Fleet:ServiceBusConnectionString / ServiceBus:ConnectionString  fallback
@@ -177,7 +177,7 @@
              the only surface this reasoning-tier model supports — it rejects both Chat Completions and the
              Assistants API. Shares the same Redis-backed <see cref="T:MSTeamsNotification.Module.Services.IConversationMemoryService"/> history as
              <see cref="T:MSTeamsNotification.Module.Services.AnthropicConversationalService"/> so a mid-conversation fallback stays coherent.
-
+            
              Config (never inline — Key Vault / k8s secret injected):
                AzureOpenAI__Endpoint                 e.g. https://korehubservices.cognitiveservices.azure.com
                AzureOpenAI__ApiKey                   data-plane key (api-key header)
@@ -203,7 +203,7 @@
              (<c>ClientSecretCredential</c>) to obtain an application token against
              the <c>https://graph.microsoft.com/.default</c> scope, then POSTs the
              reply to <c>/teams/{teamId}/channels/{channelId}/messages/{messageId}/replies</c>.
-
+            
              Configuration is read in this order (first non-empty wins):
              <list type="number">
              <item>Environment: <c>TEAMS_GRAPH_TENANT_ID</c> /
@@ -215,7 +215,7 @@
              credentials can be reused when operating in the same Entra app
              registration.</item>
              </list>
-
+            
              If any of the three values are missing, the service fails closed with a
              warning — it does not attempt anonymous calls. The bot app must declare
              <c>ChannelMessage.Send.Group</c> (application RSC) in its Teams manifest and
@@ -270,7 +270,7 @@
              so webhook-triggered lifecycle updates for a Linear-backed NCD issuance
              ticket land as a threaded reply to the original adaptive card rather
              than as a new top-level channel message.
-
+            
              This is distinct from <see cref="T:MSTeamsNotification.Module.Services.ITeamsNotificationService"/> which
              drives outbound webhook-based notifications. Replies use a client-credentials
              Graph token plus per-team RSC <c>ChannelMessage.Send.Group</c> (declared in
@@ -307,7 +307,7 @@
              <summary>
              Central factory for every outbound Teams message so that plain text and
              Adaptive Card payloads use ONE consistent, schema-valid envelope.
-
+            
              Rules enforced here (previously duplicated and inconsistent across the
              module — some cards were v1.4 with no <c>$schema</c> and no fallback, which
              renders as "incompatible card" on clients that cannot handle the version):
@@ -430,18 +430,18 @@
         <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsNotifier">
              <summary>
              Bot Framework Connector implementation of <see cref="T:MSTeamsNotification.Module.Services.IKoreOpsCommsNotifier"/>.
-
+            
              Acquires an application token via a client-credentials flow
              (<c>ClientSecretCredential</c>) against the Bot Framework tenant and POSTs
              a proactive Adaptive Card activity to the Teams channel conversation.
-
+            
              Credentials resolve from the dedicated dispatcher configuration:
              <list type="number">
              <item><c>TeamsEventBus:BotAppId</c>.</item>
              <item><c>TeamsEventBus:BotAppPassword</c>.</item>
              <item><c>TeamsEventBus:BotServiceUrl</c>.</item>
              </list>
-
+            
              Fails closed (returns a <see cref="M:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.Failure(System.Int32,System.String)"/>, never
              throws) when credentials are missing or Connector rejects the call. Every
              successful post is mirrored to Sentinel via
@@ -503,7 +503,7 @@
              <summary>
              Shared handler for the <c>ncd.logCall</c> adaptive-card invoke raised
              by the cards built by <see cref="T:MSTeamsNotification.Module.Services.NcdIssuanceCardBuilder"/>.
-
+            
              Extracted into its own class so every IBot implementation the module
              ships (<see cref="T:MSTeamsNotification.Module.Services.KoreNetTeamsBot"/>, <see cref="T:MSTeamsNotification.Module.Services.KoreNetTeamsBotWithMemory"/>,
              etc.) routes the same way — the card's <c>Action.Execute</c> verb must
@@ -533,7 +533,7 @@
              <c>OnInvokeActivityAsync</c> override receives; Action.Submit would
              arrive as a message activity with the data in Activity.Value, which
              the router does not see.
-
+            
              The builder does not send the card — callers use
              <see cref="M:MSTeamsNotification.Module.Services.ITeamsNotificationService.SendAdaptiveCardAsync(MSTeamsNotification.Module.Services.AdaptiveCardNotification)"/> so that
              existing channel resolution, retry, and fallback policy continues to
@@ -616,7 +616,7 @@
              (and any other <c>sentinel-events</c> consumer) has a tamper-evident record
              of who executed which card verb, on which record/correlation, and in which
              team/channel — the "Adaptive Cards with Sentinel wiring" surface.
-
+            
              Publication is <b>best-effort</b>: a bus outage or missing configuration
              never blocks the card invoke from completing. Mirrors the bus wiring in
              <see cref="T:MSTeamsNotification.Module.Services.FleetHeartbeatReporterService"/> (same topic, same

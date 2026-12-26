@@ -5,7 +5,7 @@ COPY package*.json ./
 RUN npm ci --ignore-scripts
 COPY tsconfig.json ./
 COPY src/ ./src/
-RUN ./node_modules/.bin/tsc
+RUN npm run build
 
 FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
@@ -14,10 +14,6 @@ RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 WORKDIR /app
 COPY assets/ ./assets/
 COPY config/ ./config/
-# Before docker build, run node scripts/stageUsettl.cjs in the repository checkout.
-# A missing build input must fail instead of silently using partial pairing files.
-RUN rm -rf ./config/usettl
-COPY dist/usettl/ ./config/usettl/
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist

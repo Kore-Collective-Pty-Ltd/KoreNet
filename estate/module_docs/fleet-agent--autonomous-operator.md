@@ -1,17 +1,17 @@
 # autonomous-operator
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00509 |
+| Module ID | KORE-MOD-00223 |
 | Kind | fleet-agent |
 | Category | platform |
 | Family | unclassified |
 | Path | `.github/agents/autonomous-operator.agent.md` |
-| Files / size | 1 / 12437 B |
+| Files / size | 1 / 12255 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/autonomous-operator.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00509` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00223` for the full
 evidence map backing every truth state above.

@@ -2,10 +2,10 @@
   "planVersion": 1,
   "inventoryRef": {
     "ref": "config/usettl/servicebus/rail-events-live-inventory.json",
-    "sha256": "6d48b4304a298bed2ce84432d6d67718d4f1a4f356a77ef3b3427ac96e8f49bf",
+    "sha256": "985b1ff54ee2badc47d91dbd16ba809f2ecf018443488878380f853b9ecd0451",
     "capturedAtUtc": "2026-11-29T18:23:12Z"
   },
-  "namespace": "korenet-servicebus-premium",
+  "namespace": "korenet-servicebus",
   "topic": "rail-events",
   "memberTopic": {
     "name": "usettl-member-events",
@@ -23,8 +23,7 @@
     "withAnomalies": 0,
     "members": 75,
     "membersByCanonicalStatus": {
-      "NO_SUBSCRIPTION_AND_NO_CONSUMER": 1,
-      "SUBSCRIPTION_LIVE": 74
+      "SUBSCRIPTION_LIVE": 75
     }
   },
   "subscriptions": [
@@ -5609,13 +5608,24 @@
     },
     {
       "bankNodeId": "deutsche-bank",
-      "bic": "DEUTDEFF",
+      "bic": "DEUTDEDB",
       "membership": "ADMITTED",
       "canonicalSubscription": "deutsche-bank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
       "aliasSubscriptions": [],
       "bankKeys": [
         "DEUTSCHE_BANK"
+      ]
+    },
+    {
+      "bankNodeId": "deutsche-bank-deutdeff",
+      "bic": "DEUTDEFF",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "deutsche-bank-deutdeff-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "DEUTSCHE_BANK_DEUTDEFF"
       ]
     },
     {
@@ -5926,15 +5936,6 @@
       "bankKeys": [
         "NEDBANK"
       ]
-    },
-    {
-      "bankNodeId": "peoples-bank-china",
-      "bic": "PBOCCNBJ",
-      "membership": "ADMITTED",
-      "canonicalSubscription": "peoples-bank-china-ledger-sync",
-      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
-      "aliasSubscriptions": [],
-      "bankKeys": []
     },
     {
       "bankNodeId": "pnc",

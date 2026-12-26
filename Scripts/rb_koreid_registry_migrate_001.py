@@ -37,7 +37,7 @@ Safety contract (fail-closed):
 
 Database access:
   MANAGED Postgres only. The apply script reaches the KoreNet database via the
-  libpq connection string in KORENET_SQL_CONNECTION_STRING (Key Vault / Workload
+  libpq connection string in KORENET_PG_CONNECTION_STRING (Key Vault / Workload
   Identity injected in the executor environment). There is NO in-cluster pod and
   no kubectl target. Fails closed if the connection string is absent.
 
@@ -81,50 +81,22 @@ def main() -> int:
     try:
         params = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}") or "{}")
     except json.JSONDecodeError as exc:
-        _emit(
-            {
-                "runbookId": RUNBOOK_ID,
-                "correlationId": corr,
-                "status": "FAILED",
-                "reason": f"KORENET_RUNBOOK_PARAMETERS is not valid JSON: {exc}",
-                "timestamp": _utcnow(),
-            }
-        )
+        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "FAILED",
+               "reason": f"KORENET_RUNBOOK_PARAMETERS is not valid JSON: {exc}", "timestamp": _utcnow()})
         return 2
 
     # --- fail-closed gates ---
     if rid != RUNBOOK_ID:
-        _emit(
-            {
-                "runbookId": RUNBOOK_ID,
-                "correlationId": corr,
-                "status": "REJECTED",
-                "reason": f"runbook id mismatch: got '{rid}'",
-                "timestamp": _utcnow(),
-            }
-        )
+        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "REJECTED",
+               "reason": f"runbook id mismatch: got '{rid}'", "timestamp": _utcnow()})
         return 3
     if phrase != EXPECTED_PHRASE:
-        _emit(
-            {
-                "runbookId": RUNBOOK_ID,
-                "correlationId": corr,
-                "status": "REJECTED",
-                "reason": "confirmation phrase mismatch",
-                "timestamp": _utcnow(),
-            }
-        )
+        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "REJECTED",
+               "reason": "confirmation phrase mismatch", "timestamp": _utcnow()})
         return 4
     if not APPLY_SCRIPT.is_file():
-        _emit(
-            {
-                "runbookId": RUNBOOK_ID,
-                "correlationId": corr,
-                "status": "FAILED",
-                "reason": f"apply script not found: {APPLY_SCRIPT}",
-                "timestamp": _utcnow(),
-            }
-        )
+        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "FAILED",
+               "reason": f"apply script not found: {APPLY_SCRIPT}", "timestamp": _utcnow()})
         return 5
 
     execute = _truthy(params.get("execute", params.get("execute_flag", False)))
@@ -132,17 +104,11 @@ def main() -> int:
 
     env = dict(os.environ)
     # Managed Postgres only — fail closed if the connection string is not present.
-    if not env.get("KORENET_SQL_CONNECTION_STRING"):
-        _emit(
-            {
-                "runbookId": RUNBOOK_ID,
-                "correlationId": corr,
-                "status": "REJECTED",
-                "reason": "KORENET_SQL_CONNECTION_STRING is not set; this runbook targets the "
-                "managed Azure PostgreSQL only (no in-cluster pod).",
-                "timestamp": _utcnow(),
-            }
-        )
+    if not env.get("KORENET_PG_CONNECTION_STRING"):
+        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "REJECTED",
+               "reason": "KORENET_PG_CONNECTION_STRING is not set; this runbook targets the "
+                         "managed Azure PostgreSQL only (no in-cluster pod).",
+               "timestamp": _utcnow()})
         return 6
 
     args = ["bash", str(APPLY_SCRIPT)]
@@ -161,9 +127,7 @@ def main() -> int:
         "timestamp": _utcnow(),
     }
 
-    proc = subprocess.run(
-        args, cwd=str(REPO_ROOT), env=env, capture_output=True, text=True
-    )
+    proc = subprocess.run(args, cwd=str(REPO_ROOT), env=env, capture_output=True, text=True)
     report["exitCode"] = proc.returncode
     report["stdoutTail"] = (proc.stdout or "")[-8000:]
     report["stderrTail"] = (proc.stderr or "")[-3000:]

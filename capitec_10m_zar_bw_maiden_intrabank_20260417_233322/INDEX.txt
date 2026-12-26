@@ -1,0 +1,49 @@
+====================================================================================================
+LOCAL INTRABANK FALLBACK ARTIFACT INDEX — capitec_10m_zar_bw_maiden_intrabank
+====================================================================================================
+
+UETR: 805bc6c8-7249-4363-94b6-f97ee26f8a89
+KoreID: CAPITEC_10M_ZAR_BW_MAIDEN_INTRABANK-973098AC42BE
+Amount: ZAR 10,000,000.00
+Beneficiary: BW Maiden (1560706447) @ CABLZAJJ
+Executed: 2026-04-17T23:33:22.721416+00:00
+Output Dir: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322
+
+Issued Documents:
+  - proof_of_payment:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/POP.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/POP.pdf
+  - deposit_slip:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/DEPOSIT_SLIP.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/DEPOSIT_SLIP.pdf
+  - transfer_confirmation:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/TRANSFER_CONFIRMATION.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/TRANSFER_CONFIRMATION.pdf
+  - credit_notification:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/CREDIT_NOTIFICATION.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/CREDIT_NOTIFICATION.pdf
+  - debit_notification:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/DEBIT_NOTIFICATION.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/DEBIT_NOTIFICATION.pdf
+  - treasury_receipt:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/TREASURY_RECEIPT.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/TREASURY_RECEIPT.pdf
+  - statement_extract:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/STATEMENT_EXTRACT.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/STATEMENT_EXTRACT.pdf
+  - mt103:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/SWIFT_MT103.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/SWIFT_MT103.pdf
+  - mt199_ack:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/SWIFT_MT199_ACK.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/SWIFT_MT199_ACK.pdf
+  - pacs008:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/ISO20022_PACS008.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/ISO20022_PACS008.pdf
+  - pacs002_ack:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/ISO20022_PACS002_ACK.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/ISO20022_PACS002_ACK.pdf
+  - camt054:
+      TXT: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/ISO20022_CAMT054.txt
+      PDF: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/ISO20022_CAMT054.pdf
+  - SUMMARY_JSON: /home/ubuntu/repos/KoreNet/capitec_10m_zar_bw_maiden_intrabank_20260417_233322/SUMMARY_20260417_233322.json

@@ -179,7 +179,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         };
 
         await _auditTrail.LogAsync($"[{koreId}] Settlement layer health aggregation completed: {healthyLayers}/{SettlementLayers.Count} layers, {healthyEscrows}/{EscrowContracts.Count} escrows healthy in {duration.TotalMilliseconds:F0}ms", new { koreId, healthyLayers, totalLayers = SettlementLayers.Count, healthyEscrows, totalEscrows = EscrowContracts.Count, duration = duration.TotalMilliseconds });
-        _logger.LogInformation("[{KoreId}] Settlement layer health aggregation completed: {HealthyLayers}/{TotalLayers} layers, {HealthyEscrows}/{TotalEscrows} escrows healthy",
+        _logger.LogInformation("[{KoreId}] Settlement layer health aggregation completed: {HealthyLayers}/{TotalLayers} layers, {HealthyEscrows}/{TotalEscrows} escrows healthy", 
             koreId, healthyLayers, SettlementLayers.Count, healthyEscrows, EscrowContracts.Count);
 
         return result;
@@ -442,9 +442,9 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         // Step 7: Execute validation settlement (micro-amount for verification)
         _logger.LogInformation("[{KoreId}] Phase 6 Step 7: Executing validation settlement", koreId);
         // PRODUCTION ENFORCEMENT: Validation settlement uses configured vaults, not test vaults
-        var validationSourceVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_SOURCE_VAULT")
+        var validationSourceVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_SOURCE_VAULT") 
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_SOURCE_VAULT must be configured for Genesis Phase 6 validation."); // Production: operation guard
-        var validationDestVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_DEST_VAULT")
+        var validationDestVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_DEST_VAULT") 
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_DEST_VAULT must be configured for Genesis Phase 6 validation."); // Production: operation guard
         var validationSettlement = new OmniversalSettlementRequest
         {
@@ -496,7 +496,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         };
 
         await _auditTrail.LogAsync($"[{koreId}] Genesis Phase 6 execution completed: {successfulSteps}/{phaseResults.Count} steps successful, state: {result.GenesisState} in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulSteps, totalSteps = phaseResults.Count, genesisState = result.GenesisState, duration = duration.TotalMilliseconds });
-        _logger.LogInformation("[{KoreId}] Genesis Phase 6 execution completed: {SuccessfulSteps}/{TotalSteps} steps successful, state: {GenesisState}",
+        _logger.LogInformation("[{KoreId}] Genesis Phase 6 execution completed: {SuccessfulSteps}/{TotalSteps} steps successful, state: {GenesisState}", 
             koreId, successfulSteps, phaseResults.Count, result.GenesisState);
 
         return result;
@@ -511,7 +511,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(10);
             var response = await client.GetAsync($"{layer.Endpoint}/health", ct);
-
+            
             return new SettlementLayerHealthStatus
             {
                 LayerNumber = layer.LayerNumber,
@@ -545,7 +545,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(10);
             var response = await client.GetAsync($"{contract.Endpoint}/health", ct);
-
+            
             return new EscrowContractHealthStatus
             {
                 ContractId = contract.ContractId,
@@ -581,7 +581,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(30);
             var response = await client.PostAsync($"{contract.Endpoint}/orchestrate", null, ct);
-
+            
             return new EscrowContractOperationResult
             {
                 ContractId = contract.ContractId,
@@ -605,18 +605,18 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(30);
-
+            
             // Generate LICK signature for this variant
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var signature = GenerateLickSignature(variant.VariantId, timestamp, koreId);
-
+            
             client.DefaultRequestHeaders.Add("X-LICK-Variant", variant.VariantId);
             client.DefaultRequestHeaders.Add("X-LICK-Timestamp", timestamp);
             client.DefaultRequestHeaders.Add("X-LICK-Signature", signature);
             client.DefaultRequestHeaders.Add("X-KoreID", koreId);
-
+            
             var response = await client.PostAsync($"{variant.Endpoint}/validate", null, ct);
-
+            
             return new LickVariantOperationResult
             {
                 VariantId = variant.VariantId,
@@ -640,7 +640,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(60);
-
+            
             var payload = JsonSerializer.Serialize(new
             {
                 koreId,
@@ -650,10 +650,10 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
                 sourceVault = request.SourceVault,
                 destinationVault = request.DestinationVault
             });
-
+            
             var content = new StringContent(payload, Encoding.UTF8, "application/json");
             var response = await client.PostAsync($"{layer.Endpoint}/execute", content, ct);
-
+            
             return new SettlementLayerExecutionResult
             {
                 LayerNumber = layer.LayerNumber,
@@ -840,7 +840,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

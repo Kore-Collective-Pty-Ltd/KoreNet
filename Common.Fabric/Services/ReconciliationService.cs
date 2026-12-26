@@ -56,7 +56,7 @@ namespace Common.Fabric.Services
                 });
 
                 _logger.LogInformation("Production reconciliation started for category {Category}", request.Category);
-
+                
                 var result = new Models.ReconciliationResult
                 {
                     ProcessedAt = DateTime.UtcNow
@@ -229,13 +229,13 @@ namespace Common.Fabric.Services
             await _auditTrail.LogAsync("unreconciled_items_requested", new { category });
 
             _logger.LogInformation("Retrieving production unreconciled items for category {Category}", category);
-
+            
             // Production implementation: Query actual unreconciled items from database
             var unreconciledItems = await GetProductionUnreconciledItemsAsync(category);
-
-            _logger.LogInformation("Found {Count} unreconciled items for category {Category}",
+            
+            _logger.LogInformation("Found {Count} unreconciled items for category {Category}", 
                 unreconciledItems.Count, category);
-
+            
             return unreconciledItems;
         }
 
@@ -297,13 +297,13 @@ namespace Common.Fabric.Services
 
         private async Task<List<ProductionTransaction>> GetProductionTransactionsAsync(ReconciliationRequest request)
         {
-            _logger.LogInformation("Querying production transactions from {FromDate} to {ToDate}",
+            _logger.LogInformation("Querying production transactions from {FromDate} to {ToDate}", 
                 request.FromDate, request.ToDate);
-
+            
             try
             {
-                var fabricEndpoint = _configuration["FabricData:Endpoint"]
-                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                var fabricEndpoint = _configuration["FabricData:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
                 var payload = new
@@ -322,15 +322,15 @@ namespace Common.Fabric.Services
                 AddLickHeaders(requestMessage, json);
 
                 using var response = await _httpClient.SendAsync(requestMessage);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var transactions = System.Text.Json.JsonSerializer.Deserialize<List<ProductionTransaction>>(responseContent,
+                    var transactions = System.Text.Json.JsonSerializer.Deserialize<List<ProductionTransaction>>(responseContent, 
                         new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                     return transactions ?? new List<ProductionTransaction>();
                 }
-
+                
                 _logger.LogWarning("Fabric.Data returned {StatusCode} for transaction query", response.StatusCode);
                 return new List<ProductionTransaction>(); // Production: empty list return
             }
@@ -380,11 +380,11 @@ namespace Common.Fabric.Services
         private async Task<List<ReconciliationDiscrepancy>> GetProductionUnreconciledItemsAsync(string category)
         {
             _logger.LogDebug("Querying unreconciled items for category {Category}", category);
-
+            
             try
             {
-                var fabricEndpoint = _configuration["FabricData:Endpoint"]
-                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                var fabricEndpoint = _configuration["FabricData:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
                 using var requestMessage = new HttpRequestMessage(
@@ -392,15 +392,15 @@ namespace Common.Fabric.Services
                 AddLickHeaders(requestMessage, category);
 
                 using var response = await _httpClient.SendAsync(requestMessage);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var items = System.Text.Json.JsonSerializer.Deserialize<List<ReconciliationDiscrepancy>>(responseContent,
+                    var items = System.Text.Json.JsonSerializer.Deserialize<List<ReconciliationDiscrepancy>>(responseContent, 
                         new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                     return items ?? new List<ReconciliationDiscrepancy>();
                 }
-
+                
                 _logger.LogWarning("Fabric.Data returned {StatusCode} for unreconciled items query", response.StatusCode);
                 return new List<ReconciliationDiscrepancy>(); // Production: empty list return
             }
@@ -414,11 +414,11 @@ namespace Common.Fabric.Services
         private async Task<decimal> GetBookBalance(string vaultId, DateTime asOfDate)
         {
             _logger.LogDebug("Querying book balance for vault {VaultId} as of {AsOfDate}", vaultId, asOfDate);
-
+            
             try
             {
-                var fabricEndpoint = _configuration["FabricData:Endpoint"]
-                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                var fabricEndpoint = _configuration["FabricData:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
                 using var requestMessage = new HttpRequestMessage(
@@ -426,15 +426,15 @@ namespace Common.Fabric.Services
                 AddLickHeaders(requestMessage, vaultId);
 
                 using var response = await _httpClient.SendAsync(requestMessage);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var balanceResponse = System.Text.Json.JsonSerializer.Deserialize<BalanceResponse>(responseContent,
+                    var balanceResponse = System.Text.Json.JsonSerializer.Deserialize<BalanceResponse>(responseContent, 
                         new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                     return balanceResponse?.Balance ?? 0m;
                 }
-
+                
                 _logger.LogWarning("Fabric.Data returned {StatusCode} for book balance query", response.StatusCode);
                 return 0m;
             }
@@ -448,11 +448,11 @@ namespace Common.Fabric.Services
         private async Task<decimal> GetActualBalance(string vaultId, DateTime asOfDate)
         {
             _logger.LogDebug("Querying actual balance for vault {VaultId} as of {AsOfDate}", vaultId, asOfDate);
-
+            
             try
             {
-                var vaultEndpoint = _configuration["KoreVault:Endpoint"]
-                    ?? Environment.GetEnvironmentVariable("KOREVAULT_API_ENDPOINT")
+                var vaultEndpoint = _configuration["KoreVault:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("KOREVAULT_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/vault";
 
                 using var requestMessage = new HttpRequestMessage(
@@ -460,15 +460,15 @@ namespace Common.Fabric.Services
                 AddLickHeaders(requestMessage, vaultId);
 
                 var response = await _httpClient.SendAsync(requestMessage);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var balanceResponse = System.Text.Json.JsonSerializer.Deserialize<BalanceResponse>(responseContent,
+                    var balanceResponse = System.Text.Json.JsonSerializer.Deserialize<BalanceResponse>(responseContent, 
                         new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                     return balanceResponse?.Balance ?? 0m;
                 }
-
+                
                 _logger.LogWarning("KoreVault returned {StatusCode} for actual balance query", response.StatusCode);
                 return 0m;
             }
@@ -481,13 +481,13 @@ namespace Common.Fabric.Services
 
         private async Task<List<ProductionSettlement>> GetSettlements(string region, DateTime fromDate, DateTime toDate)
         {
-            _logger.LogDebug("Querying settlements for region {Region} from {FromDate} to {ToDate}",
+            _logger.LogDebug("Querying settlements for region {Region} from {FromDate} to {ToDate}", 
                 region, fromDate, toDate);
-
+            
             try
             {
-                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
-                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/settlement";
 
                 using var requestMessage = new HttpRequestMessage(
@@ -495,15 +495,15 @@ namespace Common.Fabric.Services
                 AddLickHeaders(requestMessage, region);
 
                 var response = await _httpClient.SendAsync(requestMessage);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var settlements = System.Text.Json.JsonSerializer.Deserialize<List<ProductionSettlement>>(responseContent,
+                    var settlements = System.Text.Json.JsonSerializer.Deserialize<List<ProductionSettlement>>(responseContent, 
                         new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                     return settlements ?? new List<ProductionSettlement>();
                 }
-
+                
                 _logger.LogWarning("KoreSettlement returned {StatusCode} for settlements query", response.StatusCode);
                 return new List<ProductionSettlement>(); // Production: empty list return
             }
@@ -934,7 +934,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1058,7 +1058,7 @@ namespace Common.Fabric.Services
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
-
+    
     // ---------------------------------------------------------------
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline ? Quantum Handshake ? TX Store ? All LICK Variants

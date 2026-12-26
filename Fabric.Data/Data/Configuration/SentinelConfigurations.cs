@@ -228,7 +228,7 @@ public class LedgerStateTransitionConfiguration : IEntityTypeConfiguration<Senti
 {
     public void Configure(EntityTypeBuilder<SentinelLedgerEntities.LedgerStateTransition> entity)
     {
-        entity.ToTable("state_transitions", "ledger_finality");
+        entity.ToTable("state_transitions", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.TransactionId);
         entity.HasIndex(e => e.TransitionedAt);
@@ -646,7 +646,7 @@ public class SentinelInboundIncidentEntityConfiguration : IEntityTypeConfigurati
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelInboundIncidentEntity> entity)
     {
-        entity.ToTable("sentinel_inbound_incidents", "dbo");
+        entity.ToTable("sentinel_inbound_incidents", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.IncidentId).IsUnique();
         entity.HasIndex(e => e.KoreId);
@@ -669,7 +669,7 @@ public class SentinelInboundTransitionEntityConfiguration : IEntityTypeConfigura
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelInboundTransitionEntity> entity)
     {
-        entity.ToTable("sentinel_inbound_transitions", "dbo");
+        entity.ToTable("sentinel_inbound_transitions", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.IncidentId);
         entity.HasIndex(e => e.TransitionedAtUtc);
@@ -705,7 +705,7 @@ public class SentinelInboundNarrativeEntityConfiguration : IEntityTypeConfigurat
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelInboundNarrativeEntity> entity)
     {
-        entity.ToTable("sentinel_inbound_narratives", "dbo");
+        entity.ToTable("sentinel_inbound_narratives", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.NarrativeId).IsUnique();
         entity.HasIndex(e => e.IncidentId);
@@ -726,7 +726,7 @@ public class SentinelNarrativeChangeEntityConfiguration : IEntityTypeConfigurati
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelNarrativeChangeEntity> entity)
     {
-        entity.ToTable("sentinel_narrative_changes", "dbo");
+        entity.ToTable("sentinel_narrative_changes", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.ChangeId).IsUnique();
         entity.HasIndex(e => e.IncidentId);
@@ -783,7 +783,7 @@ public class SentinelRegulatorBriefingEntityConfiguration : IEntityTypeConfigura
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelRegulatorBriefingEntity> entity)
     {
-        entity.ToTable("sentinel_regulator_briefings", "dbo");
+        entity.ToTable("sentinel_regulator_briefings", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.BriefingId).IsUnique();
         entity.HasIndex(e => e.IncidentId);
@@ -802,7 +802,7 @@ public class SentinelSubmissionEntityConfiguration : IEntityTypeConfiguration<Se
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelSubmissionEntity> entity)
     {
-        entity.ToTable("sentinel_submissions", "dbo");
+        entity.ToTable("sentinel_submissions", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.SubmissionId).IsUnique();
         entity.HasIndex(e => e.IncidentId);
@@ -823,7 +823,7 @@ public class SentinelInboundSignalEntityConfiguration : IEntityTypeConfiguration
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelInboundSignalEntity> entity)
     {
-        entity.ToTable("sentinel_inbound_signals", "dbo");
+        entity.ToTable("sentinel_inbound_signals", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.EventId).IsUnique();
         entity.HasIndex(e => e.KoreId);
@@ -841,7 +841,7 @@ public class SentinelShadowModeStateEntityConfiguration : IEntityTypeConfigurati
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelShadowModeStateEntity> entity)
     {
-        entity.ToTable("sentinel_shadow_mode_states", "dbo");
+        entity.ToTable("sentinel_shadow_mode_states", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.UpdatedAtUtc);
     }
@@ -851,7 +851,7 @@ public class SentinelShadowModeDetectionEntityConfiguration : IEntityTypeConfigu
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelShadowModeDetectionEntity> entity)
     {
-        entity.ToTable("sentinel_shadow_mode_detections", "dbo");
+        entity.ToTable("sentinel_shadow_mode_detections", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.DetectionId).IsUnique();
         entity.HasIndex(e => e.CriterionType);
@@ -866,7 +866,7 @@ public class SentinelLiveFireStateEntityConfiguration : IEntityTypeConfiguration
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelLiveFireStateEntity> entity)
     {
-        entity.ToTable("sentinel_live_fire_states", "dbo");
+        entity.ToTable("sentinel_live_fire_states", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.UpdatedAtUtc);
     }
@@ -876,7 +876,7 @@ public class SentinelLiveFireActionEntityConfiguration : IEntityTypeConfiguratio
 {
     public void Configure(EntityTypeBuilder<SentinelInboundEntities.SentinelLiveFireActionEntity> entity)
     {
-        entity.ToTable("sentinel_live_fire_actions", "dbo");
+        entity.ToTable("sentinel_live_fire_actions", "sentinel");
         entity.HasKey(e => e.Id);
         entity.HasIndex(e => e.ActionId).IsUnique();
         entity.HasIndex(e => e.IncidentId);

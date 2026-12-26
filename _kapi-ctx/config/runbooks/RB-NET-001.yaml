@@ -1,0 +1,31 @@
+# Visa Direct Operations — declared by KORENET-UNIFIED-PRODUCTION-001
+# Source of truth: config/unified-production/korenet-unified-production-001.json
+
+runbookId: RB-NET-001
+title: Visa Direct Operations
+version: "1.2.0"
+status: EXECUTABLE
+risk: CRITICAL
+configurationAuthority: KORENET-UNIFIED-PRODUCTION-001
+configurationPath: config/unified-production/korenet-unified-production-001.json
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+binding:
+  configurationSection: cardControls.visaDirect
+  relatedSections:
+    - eligibility
+    - transactions
+    - reconciliation
+    - failureHandling
+limitations:
+  - Declared by KORENET-UNIFIED-PRODUCTION-001 runbooks.index; executor wiring is not yet provisioned.
+  - Execution, when provisioned, requires PNR preflight, approval envelope, and execution intent per contract.
+  - executor wiring required for live execution

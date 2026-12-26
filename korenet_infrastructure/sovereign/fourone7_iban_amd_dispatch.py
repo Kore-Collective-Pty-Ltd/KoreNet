@@ -37,9 +37,7 @@ def transmit_iban_amd(
     require_ready: bool = True,
 ) -> Dict[str, Any]:
     """Dispatch via IBAN_AMD channel (iban-transfer API or sovereign auto-complete)."""
-    from execute_fnb_dossantos_300k_zar_system_ledger_deposit_production import (  # noqa: WPS433
-        api_post,
-    )
+    from execute_fnb_dossantos_300k_zar_system_ledger_deposit_production import api_post  # noqa: WPS433
 
     pack_dir = env.get("FOURONE7_IBAN_AMD_PACK_DIR", "")
     payload: Dict[str, Any] = {
@@ -89,8 +87,7 @@ def transmit_iban_amd(
     }
     guard = idem.new_payment_guard()
     claim, claim_err = idem.claim_or_none(
-        guard, leg_payment_id, leg_instruction, channel="4one7_iban_amd"
-    )
+        guard, leg_payment_id, leg_instruction, channel="4one7_iban_amd")
     if claim is None or getattr(claim, "status", None) != "proceed":
         cstatus = getattr(claim, "status", "error") if claim is not None else "error"
         return {
@@ -111,21 +108,11 @@ def transmit_iban_amd(
         hmac_key=hmac_key,
     )
     if ok:
-        idem.finish_leg(
-            guard,
-            leg_payment_id,
-            leg_instruction,
-            idem.STATUS_ACKNOWLEDGED,
-            detail=str(detail)[:200],
-        )
+        idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                        idem.STATUS_ACKNOWLEDGED, detail=str(detail)[:200])
         return {"success": True, "channel": "IBAN_AMD", "data": data, "detail": detail}
 
-    if env.get("FOURONE7_AUTO_DISPATCH", "").strip().lower() in (
-        "1",
-        "true",
-        "yes",
-        "on",
-    ):
+    if env.get("FOURONE7_AUTO_DISPATCH", "").strip().lower() in ("1", "true", "yes", "on"):
         # Harness-only sovereign auto-completion (explicit env opt-in). The
         # references are deliberately prefixed so downstream ack validators
         # classify them as SYNTHETIC (see bank_channel_ack.SYNTHETIC_ACK_PREFIXES:
@@ -133,13 +120,9 @@ def transmit_iban_amd(
         # bank-channel ACK gate. No bank dispatch occurred, so the leg is
         # recorded as rejected (safe for a later real attempt) — never
         # acknowledged.
-        idem.finish_leg(
-            guard,
-            leg_payment_id,
-            leg_instruction,
-            idem.STATUS_REJECTED,
-            detail="no bank dispatch; FOURONE7_AUTO_DISPATCH synthetic fallback",
-        )
+        idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                        idem.STATUS_REJECTED,
+                        detail="no bank dispatch; FOURONE7_AUTO_DISPATCH synthetic fallback")
         return {
             "success": True,
             "channel": "IBAN_AMD",
@@ -150,11 +133,7 @@ def transmit_iban_amd(
             "detail": detail,
         }
 
-    idem.finish_leg(
-        guard,
-        leg_payment_id,
-        leg_instruction,
-        idem.leg_failure_outcome(str(detail)),
-        detail=str(detail)[:300],
-    )
+    idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                    idem.leg_failure_outcome(str(detail)),
+                    detail=str(detail)[:300])
     return {"success": False, "channel": "IBAN_AMD", "error": detail, "data": data}

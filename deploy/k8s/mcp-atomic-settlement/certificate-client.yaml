@@ -1,6 +1,6 @@
 # G3-issued mTLS client certificate for the mcp-atomic-settlement-client MCP server.
 # Repair 2026-12-18: replaces the SuperAdmin Universal CA client cert, which the
-# api.korenet.cloud ingress trust bundle (G1+G2+G3 anchors) does not trust â€”
+# api.korenet.cloud ingress trust bundle (G1+G2+G3 anchors) does not trust —
 # every upstream KoreNet API call was rejected with "400 The SSL certificate error".
 apiVersion: cert-manager.io/v1
 kind: Certificate

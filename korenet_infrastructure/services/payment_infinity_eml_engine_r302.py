@@ -1,30 +1,34 @@
-"""PaymentInfinityEMLEngineR302 - Ithala SOC Ltd (EML Mutual) Infinity pre-settlement engine (real readiness wiring).
-
-Shared implementation: korenet_infrastructure.engines.bank_infinity_engine.
-Evaluates liquidity / corridor / rail / nostro / prefunding against the
-committed corridor vault pairing and the SA Infinity prefunding registry.
-Only a live rail signal and a BANK_CONFIRMED prefunding attestation can
-raise this engine to INFINITY_READY.
-"""
-
+"""Infinity Engine for EML Mutual Bank (R302)."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import uuid
 
-from korenet_infrastructure.engines.bank_infinity_engine import (
-    BankInfinityEngine,
-    BankProfile,
-)
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
-class PaymentInfinityEMLEngineR302(BankInfinityEngine):
-    """Ithala SOC Ltd (EML Mutual) Infinity pre-settlement engine."""
+@dataclass
+class Record:
+    record_id: str = field(default_factory=lambda: f"INF-{uuid.uuid4().hex[:12].upper()}")
+    bank_name: str = "EML Mutual Bank"
+    service_type: str = "Infinity Engine"
+    bic: str = "EMLMZAJJ"
+    status: str = "ACTIVE"
+    created_at: str = field(default_factory=_utcnow)
 
-    profile = BankProfile(
-        bank_name="Ithala SOC Ltd (EML Mutual)",
-        bic="EMLMZAJJ",
-        currency="ZAR",
-        corridor_vault_id="EMLMZAJJ_CORRIDOR",
-        ssi_ref="KORE-EML-MUTUAL-SETTLEMENT-ZAR-001",
-        nostro_ref="NOSTRO-EML-ZAR-001",
-        rail_subscription="eml-mutual-ledger-sync",
-        prefund_id="PREFUND-ZAR-EML-001",
-    )
+
+class PaymentInfinityEMLEngineR302:
+    """EML Mutual Bank Infinity Engine."""
+
+    def __init__(self) -> None:
+        self._records = ScaffoldPersistedRecords('payment_infinity_eml_engine_r302', Record, id_field='record_id')
+    def create(self, **kwargs) -> Record:
+        rec = Record()
+        self._records.append(rec)
+        return rec
+
+    def get_dashboard(self) -> dict:
+        return {"bank": "EML Mutual Bank", "service_type": "Infinity Engine", "bic": "EMLMZAJJ", "total_records": len(self._records), "status": "ACTIVE"}

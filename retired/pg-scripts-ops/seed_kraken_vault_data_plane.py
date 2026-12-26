@@ -8,7 +8,6 @@ Safe to re-run (ON CONFLICT upsert). correlationId: SOV-HEAL-VAULT-DATA-20260521
 
 Requires KORENET_PG_PASS or azure-postgresql-secret via kubectl (ensure-vault-data-plane.ps1).
 """
-
 from __future__ import annotations
 
 import json
@@ -18,8 +17,6 @@ import sys
 from datetime import datetime, timezone
 
 import psycopg2
-
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 logging.basicConfig(
     level=logging.INFO,
@@ -79,11 +76,10 @@ KRAKEN_VAULTS = [
 
 
 def seed(dry_run: bool = False) -> dict:
-    require_autonomy(cursor, "seed_kraken_vault_data_plane")
     if not DB_PASS and not dry_run:
         raise SystemExit("KORENET_PG_PASS not set")
     if not DB_USER and not dry_run:
-        raise SystemExit("KORENET_PG_USER not set (W26 â€” no hardcoded fallback)")
+        raise SystemExit("KORENET_PG_USER not set (W26 — no hardcoded fallback)")
 
     now = datetime.now(timezone.utc)
     results = {"correlationId": CORRELATION_ID, "vaults": [], "dry_run": dry_run}

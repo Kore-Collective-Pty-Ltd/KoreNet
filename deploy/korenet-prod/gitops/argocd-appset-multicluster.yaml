@@ -38,8 +38,6 @@ spec:
             - values-prod-tls.yaml
             - values-prod-endpoints.yaml
             - values-{{region}}.yaml
-            - values-appset.yaml
-            - values-adopt.yaml
           parameters:
             # :77.7.7 verified present in ACR for all four repos.
             - name: kore-aegis.image.tag
@@ -54,16 +52,6 @@ spec:
               value: "80"
             - name: microsoftfabric-integration.serviceAccount.workloadIdentityClientId
               value: "153559a8-cfd1-4b80-b370-44b03a2ba721"
-            - name: korenet-api.image.digest
-              value: sha256:266e05da90cd03fc0c3d28773854ed240c163dabeede940a42b7b6f2fe2cd64f
-            - name: migrationRunnerCron.image.tag
-              value: 20261219-9cf70c78c6-driftfix
-            - name: migrationRunnerCron.schedule
-              value: 0 0 * * *
-            - name: universal-settlement.image.digest
-              value: sha256:51bdb924d8d8a2fe0d126592b94337ba98d7af09fd895d3fde0bfef4a5f1b063
-            - name: banking-module.enabled
-              value: "false"
       ignoreDifferences:
         # Secrets are operator-managed (Key Vault / CSI / kubectl injection) —
         # the chart renders empty placeholders; never let a sync overwrite them.
@@ -83,7 +71,6 @@ spec:
             - .spec.template.spec.containers[].livenessProbe
             - .spec.template.spec.containers[].readinessProbe
             - .spec.template.spec.nodeSelector
-            - .spec.template.metadata.annotations["kubectl.kubernetes.io/restartedAt"]
         # Image pins are applied to the live fleet out-of-band (digest pinning
         # freezes mutable tags); do not flag tag-vs-digest drift.
         - group: apps
@@ -104,7 +91,6 @@ spec:
             - .spec.template.spec.containers[].env
             - .spec.template.spec.containers[].envFrom
             - .spec.template.spec.nodeSelector
-            - .spec.template.metadata.annotations["kubectl.kubernetes.io/restartedAt"]
         - group: apps
           kind: StatefulSet
           jsonPointers:

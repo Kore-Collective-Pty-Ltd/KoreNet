@@ -362,8 +362,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "18.1.2",
-        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
+        "resolved": "16.2.1",
+        "contentHash": "im6zTVgesjcfTRfuMpnx51Rg2svWenp/3q5XBfcIzgj8PNIkkSD2xEl9HWcVi2SaJPP9XcXUdzed9gSDEuf1TA=="
       },
       "korenet.common": {
         "type": "Project",
@@ -389,7 +389,7 @@
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
-          "YamlDotNet": "[18.1.2, )"
+          "YamlDotNet": "[16.2.1, )"
         }
       },
       "korenet.genesisfinalization.core": {
@@ -417,7 +417,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
-          "YamlDotNet": "[18.1.2, )"
+          "YamlDotNet": "[16.2.1, )"
         }
       }
     }

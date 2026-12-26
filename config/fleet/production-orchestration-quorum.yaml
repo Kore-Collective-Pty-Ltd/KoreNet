@@ -3,7 +3,7 @@
 # Benjii Prime is the sovereign quorum authority (supersedes benjii + general-benjii).
 version: "1.0.0"
 mode: FAIL_CLOSED
-updatedAt: 2026-12-23T00:00:00Z
+updatedAt: 2026-06-18T00:00:00Z
 registryRef: infra/agent-registry/agents.yaml
 expectedAgentCount: 56
 
@@ -31,13 +31,13 @@ phases:
 
   - id: TREASURY_ROUTING
     title: Multi-rail settlement and corridor routing
-    primary: emperor-satoshi
-    support: [admiral-togo, lord-vader, captain-balto, eternal-dragon-kingdom, korehq]
+    primary: admiral-togo
+    support: [lord-vader, captain-balto, eternal-dragon-kingdom, korehq]
 
   - id: CRYPTO_TREASURY
     title: Digital-asset treasury and bridge settlement
     primary: emperor-satoshi
-    support: [admiral-togo, krypto, benjii-prime, eternal-dragon-kingdom]
+    support: [krypto, benjii-prime, eternal-dragon-kingdom]
 
   - id: BATCH_SETTLEMENT
     title: Bulk batch aggregation and high-volume ops
@@ -160,7 +160,7 @@ bankIntegrationPhases:
 
   - id: SA_BANK_ACTIVATION
     fleetPhase: TREASURY_ROUTING
-    agents: [emperor-satoshi, admiral-togo, lord-vader, king-kong, eternal-dragon-kingdom]
+    agents: [admiral-togo, lord-vader, king-kong, eternal-dragon-kingdom]
 
   - id: GLOBAL_ACTIVATIONS
     fleetPhase: BATCH_SETTLEMENT

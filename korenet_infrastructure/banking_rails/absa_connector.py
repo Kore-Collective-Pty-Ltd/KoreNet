@@ -36,7 +36,6 @@ from .base import (
     SlipCapture,
     StatementRetrievalUnavailableError,
 )
-from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.ABSA")
 
@@ -192,10 +191,9 @@ class ABSAConnector(BankingRailConnector):
         if basic_auth:
             import base64
 
-            headers["Authorization"] = (
-                "Basic "
-                + base64.b64encode(f"{basic_auth[0]}:{basic_auth[1]}".encode()).decode()
-            )
+            headers["Authorization"] = "Basic " + base64.b64encode(
+                f"{basic_auth[0]}:{basic_auth[1]}".encode()
+            ).decode()
         _proxies = self._resolve_egress_proxy()
         try:
             from urllib.parse import urlencode
@@ -251,11 +249,7 @@ class ABSAConnector(BankingRailConnector):
         if requests is not None:
             try:
                 resp = requests.post(
-                    url,
-                    json=payload,
-                    headers=headers,
-                    timeout=timeout,
-                    proxies=_proxies,
+                    url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
                 )
                 try:
                     body = resp.json()
@@ -446,10 +440,7 @@ class ABSAConnector(BankingRailConnector):
         code = int(result.get("status_code") or 0)
         outcome = idem.http_status_outcome(code)
         idem.finish_leg(
-            guard,
-            leg_id,
-            instruction,
-            outcome,
+            guard, leg_id, instruction, outcome,
             detail=f"http={code} ok={result.get('ok')}",
         )
         return result
@@ -628,18 +619,18 @@ class ABSAConnector(BankingRailConnector):
         tx_body = tx.get("body") or {}
         tx_data = tx_body.get("data") or tx_body.get("Data") or {}
         entries = (
-            (
-                tx_data.get("transactions")
-                if "transactions" in tx_data
-                else tx_data.get("Transaction")
-            )
-            if isinstance(tx_data, dict)
-            else None
-        )
+            tx_data.get("transactions")
+            if "transactions" in tx_data
+            else tx_data.get("Transaction")
+        ) if isinstance(tx_data, dict) else None
         if not isinstance(entries, list):
-            raise ConnectionError(f"ABSA transactions payload malformed for {account}")
+            raise ConnectionError(
+                f"ABSA transactions payload malformed for {account}"
+            )
 
-        bal = self._http_get(f"{ABSA_API_BASE}/accounts/{account}/balance", token=token)
+        bal = self._http_get(
+            f"{ABSA_API_BASE}/accounts/{account}/balance", token=token
+        )
         if not bal.get("ok"):
             raise ConnectionError(
                 f"ABSA balance fetch failed for {account}: HTTP {bal.get('status_code')}"
@@ -669,7 +660,9 @@ class ABSAConnector(BankingRailConnector):
                         currency = str(amt.get("Currency") or currency).upper()
                         break
         if closing is None:
-            raise ConnectionError(f"ABSA balance missing currentBalance for {account}")
+            raise ConnectionError(
+                f"ABSA balance missing currentBalance for {account}"
+            )
 
         # ABSA exposes no opening balance; derive it exactly as closing - net(entries).
         net = Decimal("0")
@@ -692,11 +685,7 @@ class ABSAConnector(BankingRailConnector):
                 or ""
             ).upper()
             signed = Decimal(str(amt))
-            net += (
-                signed
-                if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW")
-                else -signed
-            )
+            net += signed if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else -signed
         opening = Decimal(str(closing)) - net
 
         composed = {

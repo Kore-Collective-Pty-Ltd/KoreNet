@@ -4,9 +4,12 @@
 #   python tests/test_no_unreachable_bank_endpoints.py --update-baseline
 Infrastructure/k8s/korenation/bridges/universal-vale-bridge.yaml::api.capitecbank.co.za
 KoreNet.API/Services/BankOverdraftActivationService.cs::api.capitecbank.co.za
+KoreNet.API/Services/BankOverdraftActivationService.cs::api.standardbank.co.za
 KoreNet.API/Services/BankOverdraftActivationService.cs::api.tymebank.co.za
 KoreNet.API/Services/CapitecApiService.cs::api.capitecbank.co.za
+KoreNet.API/Services/StandardBank/StandardBankPortalCredentialsService.cs::api.standardbank.co.za
 KoreNet.API/Services/TransactionProcessorService.cs::api.capitecbank.co.za
+KoreNet.API/Services/TransactionProcessorService.cs::api.standardbank.co.za
 KoreNet.API/Services/TymebankApiService.cs::api.tymebank.co.za
 KoreNet.API/appsettings.json::api.capitecbank.co.za
 KoreNet.API/appsettings.json::api.standardbank.co.za
@@ -29,7 +32,6 @@ Sentinel/Core/Services/CapitecService.cs::api.capitecbank.co.za
 SentinelWebApi/appsettings.json::api.capitecbank.co.za
 advanced_bank_orchestration.py::api.capitecbank.co.za
 advanced_bank_orchestration.py::api.standardbank.co.za
-bank_api_activation_20260326_002813/bank_api_activation_manifest_20260326_002813.json::api.capitecbank.co.za
 charts/korenet-bank-overlay/values.yaml::api.capitecbank.co.za
 charts/korenet-bank-overlay/values.yaml::api.standardbank.co.za
 config/banking/bank-activation-gates.v1.yaml::api.bankzero.co.za

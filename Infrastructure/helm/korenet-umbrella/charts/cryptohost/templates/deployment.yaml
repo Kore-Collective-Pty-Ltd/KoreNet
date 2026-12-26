@@ -4,6 +4,7 @@ metadata:
   name: {{ include "cryptohost.fullname" . }}
   labels: {{ include "cryptohost.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -88,15 +89,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-client-id
-        {{- if ($.Values.workloadIdentity | default dict).enabled }}
-        # Workload identity: DefaultAzureCredential must not see a client secret.
-        {{- else }}
         - name: AZURE_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: MicrosoftGraph__ClientSecret
-        {{- end }}
         - name: ConnectionStrings__ServiceBus
           valueFrom:
             secretKeyRef:

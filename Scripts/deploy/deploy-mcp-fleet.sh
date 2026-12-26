@@ -34,7 +34,7 @@ fi
 ALL_SERVERS=(
   korenet graph eventbus runbook-executor
   atomic-settlement control-plane payments settlement
-  ull koreoracle sql redis fabric-proxy
+  ull koreoracle postgres redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
   memory genesis economic-brain dream coordinator
   knowledge-graph presence intent sovereign-signing simulation
@@ -45,17 +45,6 @@ if [ "${SERVERS_PARAM}" = "all" ]; then
 else
   IFS=',' read -ra SERVERS <<< "${SERVERS_PARAM}"
 fi
-
-# mcp-postgres is retired (epic #7978): Deployment/Service mcp-sql in
-# korenet-copilot replaces it (manifests: deploy/k8s/mcp-sql/). Refuse the
-# legacy name up front, before touching the cluster, instead of silently
-# skipping a Deployment that no longer exists.
-for SERVER in "${SERVERS[@]}"; do
-  if [ "$(echo "${SERVER}" | xargs)" = "postgres" ]; then
-    echo "ERROR: 'postgres' (mcp-postgres) is retired; use '--servers sql' (mcp-sql)" >&2
-    exit 1
-  fi
-done
 
 echo "========================================"
 echo "MCP Fleet Deploy"
@@ -127,7 +116,7 @@ MCP_HOSTS=(
   mcp-settlement.korenet.cloud
   mcp-ull.korenet.cloud
   mcp-koreoracle.korenet.cloud
-  mcp-sql.korenet.cloud
+  mcp-postgres.korenet.cloud
   mcp-redis.korenet.cloud
   mcp-fabric-proxy.korenet.cloud
   mcp-github.korenet.cloud

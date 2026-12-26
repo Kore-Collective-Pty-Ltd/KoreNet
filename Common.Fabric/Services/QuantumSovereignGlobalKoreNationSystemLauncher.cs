@@ -23,7 +23,7 @@ namespace Common.Fabric.Services;
 /// Launch Order (18 ordered stages):
 ///  STAGE 01 — SYSTEM_PREFLIGHT          Health, config, secret, connectivity validation
 ///  STAGE 02 — SIMULATION_KILL           Hard-kill ALL simulation/mock/dryrun/fake states
-///  STAGE 03 — SOVEREIGN_IDENTITY        Quantum-sovereign identity assertion
+///  STAGE 03 — SOVEREIGN_IDENTITY        Quantum-sovereign identity assertion 
 ///  STAGE 04 — TREASURY_BOOT             Production treasury accounts armed
 ///  STAGE 05 — GBCC_BOOT                 GBCC bank profiles + SWIFT connections online
 ///  STAGE 06 — SENTINEL_BOOT             Sentinel live-fire, anomaly scan, KORS check
@@ -622,7 +622,7 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -745,7 +745,7 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
             signatures.Count == LickVariants.Length, DateTime.UtcNow, masterSig,
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
-
+    
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

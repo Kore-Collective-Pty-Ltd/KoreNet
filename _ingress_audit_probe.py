@@ -11,7 +11,6 @@ markdown report with the requested columns:
 
 No mutation. Only outbound GETs + a TLS handshake per host.
 """
-
 from __future__ import annotations
 
 import csv
@@ -62,9 +61,7 @@ def deploy_for_service(ns, s):
     for dp in deploy:
         if dp["metadata"]["namespace"] != ns:
             continue
-        labels = ((dp["spec"].get("template") or {}).get("metadata") or {}).get(
-            "labels"
-        ) or {}
+        labels = ((dp["spec"].get("template") or {}).get("metadata") or {}).get("labels") or {}
         if all(labels.get(k) == v for k, v in sel.items()):
             return dp
     return None
@@ -73,15 +70,8 @@ def deploy_for_service(ns, s):
 def analyze_backend(ns, name):
     s = svc_idx.get((ns, name))
     if not s:
-        return {
-            "svcExists": False,
-            "image": "",
-            "redis": False,
-            "postgres": "no",
-            "role": "unknown",
-            "externalName": None,
-            "endpoints": 0,
-        }
+        return {"svcExists": False, "image": "", "redis": False, "postgres": "no",
+                "role": "unknown", "externalName": None, "endpoints": 0}
     sp = s.get("spec") or {}
     ext = sp.get("externalName")
     dp = deploy_for_service(ns, s)
@@ -101,25 +91,10 @@ def analyze_backend(ns, name):
                 parts.append("envFrom:" + str(ref.get("name", "")))
         blob = (" ".join(parts) + " " + " ".join(imgs)).lower()
     redis = "redis" in blob
-    has_pg = any(
-        k in blob
-        for k in [
-            "postgres",
-            "postgresql",
-            "npgsql",
-            "pg_host",
-            "pgconnection",
-            "pg_connection",
-            "database_url",
-            "pguser",
-        ]
-    )
-    # An Azure-hosted Postgres hostname always contains both "postgres" and
-    # "azure", so this single predicate covers it without naming the host.
-    pg_azure = "azure" in blob and has_pg
-    inmem = any(
-        k in blob for k in ["in-memory", "inmemory", "memory_store", "use_memory"]
-    )
+    has_pg = any(k in blob for k in ["postgres", "postgresql", "npgsql", "pg_host",
+                                     "pgconnection", "pg_connection", "database_url", "pguser"])
+    pg_azure = "postgres.database.azure.com" in blob or ("azure" in blob and has_pg)
+    inmem = any(k in blob for k in ["in-memory", "inmemory", "memory_store", "use_memory"])
     if has_pg and pg_azure:
         pg = "azure"
     elif has_pg:
@@ -129,46 +104,16 @@ def analyze_backend(ns, name):
     else:
         pg = "unknown"
     low = image.lower()
-    if any(
-        k in low
-        for k in [
-            "nginx",
-            "spa",
-            "frontend",
-            "front-end",
-            "portal",
-            "dashboard",
-            "-ui",
-            "webapp",
-            "static",
-        ]
-    ):
+    if any(k in low for k in ["nginx", "spa", "frontend", "front-end", "portal",
+                              "dashboard", "-ui", "webapp", "static"]):
         role = "front-end"
-    elif any(
-        k in low
-        for k in [
-            "api",
-            "server",
-            "backend",
-            "back-end",
-            "svc",
-            "engine",
-            "worker",
-            "mcp",
-        ]
-    ):
+    elif any(k in low for k in ["api", "server", "backend", "back-end", "svc",
+                                "engine", "worker", "mcp"]):
         role = "back-end"
     else:
         role = "unknown"
-    return {
-        "svcExists": True,
-        "image": image,
-        "redis": redis,
-        "postgres": pg,
-        "role": role,
-        "externalName": ext,
-        "endpoints": ep_count.get((ns, name), 0),
-    }
+    return {"svcExists": True, "image": image, "redis": redis, "postgres": pg,
+            "role": role, "externalName": ext, "endpoints": ep_count.get((ns, name), 0)}
 
 
 # host -> claiming ingresses
@@ -186,35 +131,23 @@ for ing in ingress:
             b = p.get("backend", {}).get("service", {})
             if b.get("name"):
                 backends.append((m["namespace"], b["name"]))
-        host_ingresses[host].append(
-            {
-                "ns": m["namespace"],
-                "name": m["name"],
-                "created": m.get("creationTimestamp"),
-                "tls": host in tls_hosts,
-                "backends": backends,
-            }
-        )
+        host_ingresses[host].append({
+            "ns": m["namespace"], "name": m["name"],
+            "created": m.get("creationTimestamp"),
+            "tls": host in tls_hosts, "backends": backends,
+        })
 
 
 def best_backend(host):
     """Pick the backend from the OLDEST ingress (nginx oldest-wins), analyze it."""
     ings = sorted(host_ingresses[host], key=lambda x: x["created"] or "")
     for i in ings:
-        for ns, name in i["backends"]:
+        for (ns, name) in i["backends"]:
             det = analyze_backend(ns, name)
             det["backendRef"] = f"{ns}/{name}"
             return det
-    return {
-        "svcExists": False,
-        "image": "",
-        "redis": False,
-        "postgres": "unknown",
-        "role": "unknown",
-        "externalName": None,
-        "endpoints": 0,
-        "backendRef": "",
-    }
+    return {"svcExists": False, "image": "", "redis": False, "postgres": "unknown",
+            "role": "unknown", "externalName": None, "endpoints": 0, "backendRef": ""}
 
 
 SPA_MARKERS = [
@@ -251,30 +184,15 @@ def tls_check(host):
 def probe(host):
     url = f"https://{host}/"
     row = {
-        "domain_url": url,
-        "http": "",
-        "error": "no",
-        "blank": "no",
-        "site_has_content": "no",
-        "site_is_json": "no",
-        "site_has_error": "no",
-        "m365_login": "no",
-        "m365_sso": "no",
-        "m365_login_page_reachable": "n/a",
-        "spa": "",
-        "front_end": "no",
-        "back_end": "no",
-        "tls": "",
+        "domain_url": url, "http": "", "error": "no", "blank": "no",
+        "site_has_content": "no", "site_is_json": "no", "site_has_error": "no",
+        "m365_login": "no", "m365_sso": "no", "m365_login_page_reachable": "n/a",
+        "spa": "", "front_end": "no", "back_end": "no", "tls": "",
     }
     row["tls"] = tls_check(host)
     try:
-        r = requests.get(
-            url,
-            timeout=TIMEOUT,
-            verify=False,
-            allow_redirects=True,
-            headers={"User-Agent": "KoreNet-IngressAudit/1.0"},
-        )
+        r = requests.get(url, timeout=TIMEOUT, verify=False, allow_redirects=True,
+                         headers={"User-Agent": "KoreNet-IngressAudit/1.0"})
         code = r.status_code
         row["http"] = str(code)
         ctype = (r.headers.get("Content-Type") or "").lower()
@@ -293,20 +211,13 @@ def probe(host):
         if "json" in ctype or body.strip()[:1] in ("{", "["):
             row["site_is_json"] = "yes"
             row["back_end"] = "yes"
-        if (
-            code < 400
-            and len(stripped) >= 40
-            and ("<" in body or row["site_is_json"] == "yes")
-        ):
+        if code < 400 and len(stripped) >= 40 and ("<" in body or row["site_is_json"] == "yes"):
             row["site_has_content"] = "yes"
         # M365
         if M365_MARKERS.search(chain) or M365_MARKERS.search(low):
             row["m365_login"] = "yes"
-        if (
-            "login.microsoftonline.com" in chain.lower()
-            or "b2clogin.com" in chain.lower()
-            or "oauth2/v2.0/authorize" in chain.lower()
-        ):
+        if "login.microsoftonline.com" in chain.lower() or "b2clogin.com" in chain.lower() \
+                or "oauth2/v2.0/authorize" in chain.lower():
             row["m365_sso"] = "yes"
             row["m365_login_page_reachable"] = "yes" if code < 400 else f"no:{code}"
         # SPA
@@ -349,30 +260,11 @@ def main():
                 print(f"  {done}/{len(hosts)}")
 
     os.makedirs(os.path.dirname(OUT_CSV), exist_ok=True)
-    cols = [
-        "domain_url",
-        "http",
-        "error",
-        "blank",
-        "site_has_content",
-        "site_is_json",
-        "site_has_error",
-        "m365_login",
-        "m365_sso",
-        "m365_login_page_reachable",
-        "spa",
-        "front_end",
-        "back_end",
-        "redis_cache",
-        "postgres",
-        "role",
-        "backend_image",
-        "backend_ref",
-        "endpoints",
-        "split_brain",
-        "ingress_count",
-        "tls",
-    ]
+    cols = ["domain_url", "http", "error", "blank", "site_has_content",
+            "site_is_json", "site_has_error", "m365_login", "m365_sso",
+            "m365_login_page_reachable", "spa", "front_end", "back_end",
+            "redis_cache", "postgres", "role", "backend_image", "backend_ref",
+            "endpoints", "split_brain", "ingress_count", "tls"]
     rows = []
     for h in hosts:
         row = results[h]
@@ -427,10 +319,8 @@ def main():
 
     with open(OUT_MD, "w", encoding="utf-8") as fh:
         fh.write("# KoreNet Ingress Audit — 2026-07-26\n\n")
-        fh.write(
-            "Read-only live HTTPS + TLS probe of every ingress host merged with "
-            "the cluster ingress/service/deployment snapshot.\n\n"
-        )
+        fh.write("Read-only live HTTPS + TLS probe of every ingress host merged with "
+                 "the cluster ingress/service/deployment snapshot.\n\n")
         fh.write("## Summary\n\n")
         fh.write(f"- Total ingress hosts: **{total}**\n")
         for k, v in summary.items():
@@ -439,28 +329,19 @@ def main():
             fh.write(f"- {k.replace('_',' ')}: **{v}**\n")
         fh.write(f"\nFull per-host table (all columns): `{OUT_CSV}`\n\n")
         # problem hosts first
-        problem = [
-            r
-            for r in rows
-            if r["site_has_error"] == "yes"
-            or r["blank"] == "yes"
-            or not r["tls"].startswith("valid")
-        ]
+        problem = [r for r in rows if r["site_has_error"] == "yes" or r["blank"] == "yes"
+                   or not r["tls"].startswith("valid")]
         fh.write(f"## Problem hosts ({len(problem)})\n\n")
         fh.write("| domain | http | error | blank | tls | split-brain | backend |\n")
         fh.write("|---|---|---|---|---|---|---|\n")
         for r in sorted(problem, key=lambda x: x["domain_url"]):
-            fh.write(
-                f"| {r['domain_url']} | {r['http']} | {r['error']} | {r['blank']} "
-                f"| {r['tls']} | {r['split_brain']} | {r['backend_ref']} |\n"
-            )
+            fh.write(f"| {r['domain_url']} | {r['http']} | {r['error']} | {r['blank']} "
+                     f"| {r['tls']} | {r['split_brain']} | {r['backend_ref']} |\n")
         # full by-domain table with the exact requested columns
         fh.write("\n## Full audit by domain\n\n")
-        fh.write(
-            "| domain url | http | error | blank | site has content | site is json "
-            "| site has error | m365 login | m365 SSO | m365 login working | "
-            "which SPA | front-end | back-end | redis cache | postgres |\n"
-        )
+        fh.write("| domain url | http | error | blank | site has content | site is json "
+                 "| site has error | m365 login | m365 SSO | m365 login working | "
+                 "which SPA | front-end | back-end | redis cache | postgres |\n")
         fh.write("|" + "---|" * 15 + "\n")
         for r in sorted(rows, key=lambda x: x["domain_url"]):
             host = r["domain_url"].replace("https://", "").rstrip("/")

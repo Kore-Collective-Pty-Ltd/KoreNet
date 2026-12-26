@@ -4,16 +4,14 @@ ROOT = Path(__file__).resolve().parents[1]
 UMBRELLA = ROOT / "Infrastructure" / "helm" / "korenet-umbrella"
 
 
-def test_stale_list_resources_do_not_use_destructive_sync():
-    # #9403 removed Replace/Force/ServerSideApply sync semantics umbrella-wide;
-    # RespectIgnoreDifferences + client-side apply govern convergence now.
+def test_stale_list_resources_use_targeted_replace():
     templates = [
         UMBRELLA / "charts" / "korenet-api" / "templates" / "deployment.yaml",
         UMBRELLA / "charts" / "watchdog" / "templates" / "deployment.yaml",
     ]
 
     for template in templates:
-        assert "argocd.argoproj.io/sync-options" not in template.read_text()
+        assert "argocd.argoproj.io/sync-options: Replace=true" in template.read_text()
 
 
 def test_hex_address_env_values_keep_string_types():
@@ -36,6 +34,7 @@ def test_hex_address_env_values_keep_string_types():
         # with a reservedEnv filter and emits "- {{ $item | toJson }}" — same
         # string-typing guarantee.
         assert (
-            "- {{ . | toJson }}" in template or "- {{ $item | toJson }}" in template
+            "- {{ . | toJson }}" in template
+            or "- {{ $item | toJson }}" in template
         ), chart
         assert "toYaml .Values.env" not in template

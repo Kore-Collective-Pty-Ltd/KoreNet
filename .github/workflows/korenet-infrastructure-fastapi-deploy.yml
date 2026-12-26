@@ -72,7 +72,7 @@ jobs:
       - name: Run bank onboarding compat route tests
         env:
           # Run the app in volatile in-memory mode so importing it for tests
-          # does not require KORENET_SQL_CONNECTION_STRING (no database in CI).
+          # does not require KORENET_PG_CONNECTION_STRING (no Postgres in CI).
           KORENET_DEV_VOLATILE: "1"
         run: |
           . .venv/bin/activate
@@ -140,6 +140,7 @@ jobs:
           push: true
           no-cache: true
           tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
 
@@ -151,6 +152,7 @@ jobs:
           file: korenet_infrastructure/api/Dockerfile
           push: true
           tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
           cache-from: type=gha
@@ -393,6 +395,7 @@ jobs:
             echo "Probe attempt ${attempt}/5"
             FAILED=0
             for ROUTE_PATH in "${PROBE_PATHS[@]}"; do
+              CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
               echo "${ROUTE_PATH} -> ${CODE}"
               if [ "${CODE}" != "200" ]; then
                 cat /tmp/body.json || true

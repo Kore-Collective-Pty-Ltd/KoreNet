@@ -53,7 +53,6 @@ OWN_NAMESPACE = "korenet-autoheal"
 # Structured logging (KoreNet doctrine)
 # ---------------------------------------------------------------------------
 
-
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -75,16 +74,12 @@ def log(severity: str, message: str, **fields: Any) -> None:
     try:
         print(json.dumps(record, default=str), flush=True)
     except Exception:  # never let logging crash the loop
-        print(
-            f'{{"severity":"{severity}","source":"{SOURCE}","message":"log-serialize-failed"}}',
-            flush=True,
-        )
+        print(f'{{"severity":"{severity}","source":"{SOURCE}","message":"log-serialize-failed"}}', flush=True)
 
 
 # ---------------------------------------------------------------------------
 # Configuration (all env-driven)
 # ---------------------------------------------------------------------------
-
 
 def _split_csv(value: str) -> list[str]:
     return [p.strip().lower() for p in value.split(",") if p.strip()]
@@ -111,24 +106,9 @@ class Config:
     )
     deny_substrings: list[str] = field(
         default_factory=lambda: [
-            "payment",
-            "settlement",
-            "ledger",
-            "vault",
-            "bitcoin",
-            "besu",
-            "redis",
-            "swift",
-            "rtgs",
-            "nostro",
-            "clearing",
-            "treasury",
-            "custody",
-            "korenet-api",
-            "pnr",
-            "gbcc",
-            "lick",
-            "ull",
+            "payment", "settlement", "ledger", "vault", "bitcoin", "besu",
+            "postgres", "redis", "swift", "rtgs", "nostro", "clearing",
+            "treasury", "custody", "korenet-api", "pnr", "gbcc", "lick", "ull",
         ]
     )
     unhealthy_consecutive_checks: int = 3
@@ -142,13 +122,11 @@ class Config:
     @classmethod
     def from_env(cls) -> "Config":
         namespaces = _split_csv(os.getenv("NAMESPACES", "default")) or ["default"]
-        allow = _split_csv(
-            os.getenv("ALLOW_PREFIXES", "omega20-,omega30-,omega40-,mcp-")
-        )
+        allow = _split_csv(os.getenv("ALLOW_PREFIXES", "omega20-,omega30-,omega40-,mcp-"))
         deny = _split_csv(
             os.getenv(
                 "DENY_SUBSTRINGS",
-                "payment,settlement,ledger,vault,bitcoin,besu,redis,"
+                "payment,settlement,ledger,vault,bitcoin,besu,postgres,redis,"
                 "swift,rtgs,nostro,clearing,treasury,custody,korenet-api,pnr,"
                 "gbcc,lick,ull",
             )
@@ -172,7 +150,6 @@ class Config:
 # ---------------------------------------------------------------------------
 # Pure helpers (unit-testable, no cluster required)
 # ---------------------------------------------------------------------------
-
 
 def deployment_key(namespace: str, name: str) -> str:
     return f"{namespace}/{name}"
@@ -227,7 +204,6 @@ def is_unhealthy(deployment: Any) -> bool:
 # Per-deployment mutable state
 # ---------------------------------------------------------------------------
 
-
 @dataclass
 class DeploymentState:
     consecutive_unhealthy: int = 0
@@ -242,7 +218,6 @@ class DeploymentState:
 # ---------------------------------------------------------------------------
 # Prometheus metrics (best-effort; no-op stubs if lib missing)
 # ---------------------------------------------------------------------------
-
 
 class _NoopMetric:
     def labels(self, *_a: Any, **_k: Any) -> "_NoopMetric":
@@ -304,7 +279,6 @@ def start_metrics_server(port: int) -> None:
 # Health server (/healthz + /readyz)
 # ---------------------------------------------------------------------------
 
-
 class HealthState:
     def __init__(self) -> None:
         self.ready = False
@@ -316,9 +290,7 @@ def _make_health_handler(state: HealthState) -> type[BaseHTTPRequestHandler]:
             if self.path == "/healthz":
                 self._respond(200, "ok")
             elif self.path == "/readyz":
-                self._respond(
-                    200 if state.ready else 503, "ready" if state.ready else "not-ready"
-                )
+                self._respond(200 if state.ready else 503, "ready" if state.ready else "not-ready")
             else:
                 self._respond(404, "not-found")
 
@@ -352,10 +324,7 @@ def start_health_server(port: int, state: HealthState) -> None:
 # Notification sinks (best-effort; must never raise into the loop)
 # ---------------------------------------------------------------------------
 
-
-def send_teams_alert(
-    webhook_url: Optional[str], text: str, correlation_id: str
-) -> None:
+def send_teams_alert(webhook_url: Optional[str], text: str, correlation_id: str) -> None:
     if not webhook_url:
         return
     try:
@@ -367,12 +336,7 @@ def send_teams_alert(
             timeout=5,
         )
     except Exception as exc:  # swallow -- alerting is best-effort
-        log(
-            "MEDIUM",
-            "teams-alert-failed",
-            correlationId=correlation_id,
-            detail=str(exc),
-        )
+        log("MEDIUM", "teams-alert-failed", correlationId=correlation_id, detail=str(exc))
 
 
 def publish_event(service_bus_fqdn: Optional[str], envelope: dict[str, Any]) -> None:
@@ -387,9 +351,7 @@ def publish_event(service_bus_fqdn: Optional[str], envelope: dict[str, Any]) -> 
         with client:
             sender = client.get_topic_sender(topic_name=INFRA_ERROR_TOPIC)
             with sender:
-                sender.send_messages(
-                    ServiceBusMessage(json.dumps(envelope, default=str))
-                )
+                sender.send_messages(ServiceBusMessage(json.dumps(envelope, default=str)))
     except Exception as exc:  # swallow -- eventing is best-effort
         log(
             "MEDIUM",
@@ -402,7 +364,6 @@ def publish_event(service_bus_fqdn: Optional[str], envelope: dict[str, Any]) -> 
 # ---------------------------------------------------------------------------
 # Controller
 # ---------------------------------------------------------------------------
-
 
 class RemediationController:
     """Watches deployments and remediates unhealthy, in-scope ones.
@@ -491,18 +452,11 @@ class RemediationController:
             return self._remediate(namespace, name, key, st, now)
         except Exception as exc:  # fail-closed -- never crash the loop
             correlation_id = str(uuid.uuid4())
-            log(
-                "HIGH",
-                "process-deployment-failed",
-                correlationId=correlation_id,
-                detail=str(exc),
-            )
+            log("HIGH", "process-deployment-failed", correlationId=correlation_id, detail=str(exc))
             self._emit_alert_and_event(
                 correlation_id=correlation_id,
                 severity="HIGH",
-                namespace=getattr(
-                    getattr(deployment, "metadata", None), "namespace", "unknown"
-                ),
+                namespace=getattr(getattr(deployment, "metadata", None), "namespace", "unknown"),
                 name=getattr(getattr(deployment, "metadata", None), "name", "unknown"),
                 action="error",
                 reason=f"process-failed: {exc}",
@@ -586,13 +540,13 @@ class RemediationController:
             body = {
                 "spec": {
                     "template": {
-                        "metadata": {"annotations": {RESTART_ANNOTATION: restarted_at}}
+                        "metadata": {
+                            "annotations": {RESTART_ANNOTATION: restarted_at}
+                        }
                     }
                 }
             }
-            self.apps_api.patch_namespaced_deployment(
-                name=name, namespace=namespace, body=body
-            )
+            self.apps_api.patch_namespaced_deployment(name=name, namespace=namespace, body=body)
         except Exception as exc:  # fail-closed on the mutation itself
             log(
                 "HIGH",
@@ -651,12 +605,7 @@ class RemediationController:
         try:
             self.alert(text, correlation_id)
         except Exception as exc:  # pragma: no cover - alert sink is best-effort
-            log(
-                "MEDIUM",
-                "alert-sink-failed",
-                correlationId=correlation_id,
-                detail=str(exc),
-            )
+            log("MEDIUM", "alert-sink-failed", correlationId=correlation_id, detail=str(exc))
 
         envelope = {
             "correlationId": correlation_id,
@@ -672,12 +621,7 @@ class RemediationController:
         try:
             self.publish(envelope)
         except Exception as exc:  # pragma: no cover - event sink is best-effort
-            log(
-                "MEDIUM",
-                "event-sink-failed",
-                correlationId=correlation_id,
-                detail=str(exc),
-            )
+            log("MEDIUM", "event-sink-failed", correlationId=correlation_id, detail=str(exc))
 
     # -- single scan --------------------------------------------------------
 
@@ -692,11 +636,7 @@ class RemediationController:
                 meta = getattr(deployment, "metadata", None)
                 name = getattr(meta, "name", None) if meta is not None else None
                 ns = getattr(meta, "namespace", None) if meta is not None else namespace
-                if (
-                    name
-                    and is_in_scope(name, ns, self.config)
-                    and is_unhealthy(deployment)
-                ):
+                if name and is_in_scope(name, ns, self.config) and is_unhealthy(deployment):
                     unhealthy_seen += 1
                 self.process_deployment(deployment)
         self.metrics.unhealthy_deployments.set(unhealthy_seen)
@@ -721,10 +661,8 @@ class RemediationController:
 # Entrypoint
 # ---------------------------------------------------------------------------
 
-
 def _build_apps_api() -> Any:
-    from kubernetes import client
-    from kubernetes import config as k8s_config
+    from kubernetes import client, config as k8s_config
 
     k8s_config.load_incluster_config()
     return client.AppsV1Api()

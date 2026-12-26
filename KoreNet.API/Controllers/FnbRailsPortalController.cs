@@ -53,7 +53,6 @@ public class FnbRailsPortalController : ControllerBase
     /// Store FNB OAuth client credentials in Key Vault (gated by upload token or superadmin).
     /// </summary>
     [HttpPost("credentials")]
-    [Authorize(Policy = "MachineOrUser")]
     [FnbPortalCredentialAuthorize]
     public async Task<IActionResult> StoreCredentials(
         [FromBody] FnbPortalCredentialsStoreRequest? request,

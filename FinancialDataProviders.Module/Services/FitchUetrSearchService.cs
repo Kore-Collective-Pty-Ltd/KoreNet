@@ -51,7 +51,7 @@ public class FitchUetrSearchService : IFitchUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure SQL)
+        // Query transaction store via Fabric (Azure PostgreSQL)
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;

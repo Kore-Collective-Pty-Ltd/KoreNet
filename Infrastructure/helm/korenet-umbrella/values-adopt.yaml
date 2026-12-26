@@ -1407,7 +1407,7 @@ banking:
   image:
     digest: sha256:f93645d1690f8e94e2a09d062d25fd019949318f01760e17b2466e1ebd9e0fe3
 banking-module:
-  enabled: false
+  enabled: true
   env:
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
@@ -3801,7 +3801,7 @@ bridge-tron-eth:
 bullion-backed-carbon:
   enabled: true
   ingress:
-    enabled: true
+    enabled: false
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -4080,7 +4080,7 @@ bullion-backed-carbon:
 carbon-credits:
   enabled: true
   ingress:
-    enabled: true
+    enabled: false
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12681,7 +12681,7 @@ itt-dashboard:
   fullnameOverride: itt-dashboard
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20261224-main-lickfix1
+    tag: 20261223-main-overlay2
   replicaCount: 1
   service:
     port: 80
@@ -14605,7 +14605,7 @@ korecrm:
     value: KoreNetProd
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20261224-main-lickfix1
+    tag: 20261223-main-overlay2
   livenessProbe:
     failureThreshold: 10
     httpGet:
@@ -22861,7 +22861,7 @@ vale:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20261224-main-lickfix1
+    tag: 20261223-main-overlay2
   replicaCount: 1
   resources:
     limits:

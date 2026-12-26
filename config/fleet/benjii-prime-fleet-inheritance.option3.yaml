@@ -51,9 +51,9 @@ inheritedCapabilities:
       hotCache: redis
       scope: all-users-and-instances
       perUserRealtimeAwareness: true
-      durable: [azuresql, vectormesh]
+      durable: [postgres, vectormesh]
   # Sovereign identity documents every agent carries (inherited fleet-wide).
-  # Issued by the live KoreIDService; records persist in VectorMesh + Azure SQL.
+  # Issued by the live KoreIDService; records persist in VectorMesh + Postgres.
   # This is an identity/capability DECLARATION only - real issuance + Entra
   # permission grants are applied by the platform provisioning steps (appliedBy),
   # never autonomously, and never bypass the state-change gate.
@@ -99,7 +99,7 @@ inheritedCapabilities:
   models:
     autoUpgrade: true
     selection: auto                       # gateway picks per request down this ladder
-    primary: [claude-fable-5-1, claude-opus-5-5, model-router, gpt-6.1-sol, gpt-6-astra]   # newest-first ladder; auto-upgrades
+    primary: [claude-fable-5-1, claude-opus-5-5, model-router, gpt-6-astra]   # newest-first ladder; auto-upgrades
     reasoning: claude-opus-5-5          # Opus 5.5 is the mandated deep-reasoning tier fleet-wide
     image: gpt-image-2                    # GPT Image 2 for all image generation
     tts: azure-openai-tts                 # text-to-speech (voice output)
@@ -162,7 +162,7 @@ inheritedCapabilities:
     - vector_storage             # vector storage (embeddings) read/write
     - blob_storage               # blob storage (artifacts, uploads, evidence) read/write
     - redis_cache                # Redis hot-cache get/set (sessions, hot state)
-    - sql_read                   # sql MCP read-only queries
+    - postgres_read              # postgres.query (read-only)
   meshServers: all               # access to every MCP server in the project + specified skills/tools, 2-way rights
   controlPlaneServices: [PNR, KORS, GBCC, GBA, Sentinel, KoreOps, Watchdog, KoreChain, KoreOracle, KoreRouter]
 
@@ -266,7 +266,7 @@ foundry:
       - eventbus                   # sentinel-events, *-errors, satellite-telemetry
       - heartbeats                 # agent.heartbeat on sentinel-events
       - telemetry                  # satellite-telemetry
-      - azuresql                   # relational persistence (read-only)
+      - postgres                   # relational persistence (read-only)
       - blob                       # artifacts / evidence / uploaded files
       - korechain                  # anchored decision ledger
       - graph                      # Teams / M365 interaction signals (via graph connector)

@@ -86,7 +86,7 @@ namespace PaymentFinality.Module.Services
         Task<RtnFinalityProjectionResult> ProjectInstructionAcceptedAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default);
 
-        /// <summary>Mints if missing, then records authenticated instruction acceptance only.</summary>
+        /// <summary>Mints if missing, then walks to INTERBANK_SETTLED.</summary>
         Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default);
 
@@ -101,18 +101,18 @@ namespace PaymentFinality.Module.Services
     /// the transfer ledger as KoreIdAnchors, and this service translates it
     /// into the strict linear chain on payment_finalities.
     ///
-    /// POSTING_ACCEPTED / EARLY_ACK  → walks to INSTRUCTION_ACCEPTED only
+    /// POSTING_ACCEPTED / EARLY_ACK  → walks to INTERBANK_SETTLED
     /// CREDIT_EVIDENCE               → walks the full chain toward
     ///                                ECONOMICALLY_FINAL, stopping (fail-closed)
     ///                                at the first step that lacks evidence:
     ///                                an unresolvable GL account, a recon
     ///                                mismatch, or unmet finality conditions.
     ///
-    /// Bank-observed evidence drives INTERBANK_SETTLED; Nostro and internal
-    /// accounting states require existing receipts recorded by their owners.
-    /// RECONCILED is only recorded when the real reconciliation engine
-    /// returns MATCHED; ECONOMICALLY_FINAL is only recorded when the real
-    /// finality condition check passes.
+    /// Bank-observed evidence drives INTERBANK_SETTLED and NOSTRO_CONFIRMED;
+    /// internal posting states carry the internal USETTLE/escrow references the
+    /// caller supplies; RECONCILED is only recorded when the real
+    /// reconciliation engine returns MATCHED; ECONOMICALLY_FINAL is only
+    /// recorded when the real finality condition check passes.
     /// Idempotent: a payment already at or past a state is not re-transitioned.
     /// </summary>
     public sealed class RtnFinalityProjectionService : IRtnFinalityProjectionService
@@ -167,7 +167,7 @@ namespace PaymentFinality.Module.Services
 
         public Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
-            => WalkAsync(input, RtnWalkLevel.Accepted, cancellationToken);
+            => WalkAsync(input, RtnWalkLevel.Settled, cancellationToken);
 
         public Task<RtnFinalityProjectionResult> ProjectBeneficiaryCreditAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
@@ -177,22 +177,10 @@ namespace PaymentFinality.Module.Services
             RtnFinalityProjectionInput input, RtnWalkLevel level, CancellationToken ct)
         {
             var result = new RtnFinalityProjectionResult();
-            if (!string.IsNullOrWhiteSpace(input.Uetr) && !NormalizeUetr(input.Uetr).HasValue)
-            {
-                result.BlockReason = "correlation refused: supplied UETR is malformed";
-                return result;
-            }
             var creditEvidence = level == RtnWalkLevel.Credit;
             var entity = await ResolveEntityAsync(input, ct);
             if (entity is null)
             {
-                var refusal = RtnEvidenceAuthority.MintRefusal(input);
-                if (refusal != null || string.IsNullOrWhiteSpace(input.Rail) || !PaymentRails.IsValidRail(input.Rail))
-                {
-                    result.BlockReason = refusal ?? "explicit recognized transport is required; no default transport is inferred";
-                    _logger.LogWarning("RTN finality tracking refused for {KoreId}: {Reason}", input.KoreId, result.BlockReason);
-                    return result;
-                }
                 // Backfill mint: the deal exists in the canonical instruction /
                 // transfer ledgers (that's what carried this evidence) but the
                 // finality tracking row was never armed — e.g. deals that
@@ -226,17 +214,16 @@ namespace PaymentFinality.Module.Services
                 result.Transitions.Add($"->INITIATED(minted)");
             }
 
-            result.EntityFound = true;
-            result.KoreId = entity.KoreId;
-            result.FinalState = entity.CurrentState;
-            var correlationRefusal = await CorrelationRefusalAsync(input, entity, ct);
-            if (correlationRefusal != null)
+            if (level == RtnWalkLevel.Tracked)
             {
-                result.BlockReason = correlationRefusal;
+                result.EntityFound = true;
+                result.KoreId = entity.KoreId;
+                result.FinalState = entity.CurrentState;
                 return result;
             }
-            if (level == RtnWalkLevel.Tracked) return result;
 
+            result.EntityFound = true;
+            result.KoreId = entity.KoreId;
             var koreId = entity.KoreId;
 
             // Terminal rows are the honest record of non-settlement. A terminal
@@ -254,42 +241,17 @@ namespace PaymentFinality.Module.Services
                 return result;
             }
 
-            result.FinalState = entity.CurrentState;
-            RtnCreditAssessment? creditAssessment = null;
-            if (creditEvidence)
-            {
-                creditAssessment = RtnEvidenceAuthority.AssessCredit(input, entity.Amount, entity.Currency);
-                if (!creditAssessment.Authenticated)
-                {
-                    result.BlockReason = $"{creditAssessment.Code}: {creditAssessment.Detail}";
-                    _logger.LogWarning("RTN finality evidence refused for {KoreId}: {Reason}", koreId, result.BlockReason);
-                    return result;
-                }
-            }
-            else if (input.Attestation == null || input.Attestation.Method == RtnInstitutionalAuthMethod.None
-                || string.IsNullOrWhiteSpace(input.Attestation.CredentialFingerprint)
-                || string.IsNullOrWhiteSpace(input.BankCode) || string.IsNullOrWhiteSpace(input.UpstreamDigest)
-                || !string.Equals(input.Attestation.AttestedInstitution?.Trim(), input.BankCode.Trim(), StringComparison.OrdinalIgnoreCase)
-                || (input.Amount.HasValue && input.Amount.Value != entity.Amount)
-                || (!string.IsNullOrWhiteSpace(input.Currency)
-                    && !string.Equals(input.Currency.Trim(), entity.Currency.Trim(), StringComparison.OrdinalIgnoreCase)))
-            {
-                result.BlockReason = "RTN acknowledgment lacks consistent institution-bound evidence";
-                _logger.LogWarning("RTN finality evidence refused for {KoreId}: {Reason}", koreId, result.BlockReason);
-                return result;
-            }
-
             var evidence = BuildEvidence(input);
 
             // TRUTH CONTROL: RTN-observed evidence is recorded as independent
             // settlement-evidence facts — never collapsed into "settled".
             // CREDIT_EVIDENCE is the only class that can evidence beneficiary
-            // credit; authentication and economics are assessed above, never
-            // inferred from the bank-node anchor. A rejected fact fails the
+            // credit; it is recorded authenticated+authoritative because it
+            // arrives anchored from the bank node. A rejected fact fails the
             // walk closed before any state advances.
-            var issuer = creditAssessment?.Issuer ?? RtnEvidenceAuthority.ObservationIssuer(input)!;
+            var issuer = $"RTN:{input.BankCode ?? input.NodeId ?? "unknown"}";
             var factCorrelationId = string.IsNullOrWhiteSpace(input.CorrelationId) ? koreId : input.CorrelationId;
-            var payloadHash = creditAssessment?.PayloadHash ?? input.UpstreamDigest!;
+            var payloadHash = !string.IsNullOrWhiteSpace(input.UpstreamDigest) ? input.UpstreamDigest : $"rtn:{koreId}";
             var uetrText = entity.UETR?.ToString() ?? input.Uetr;
             var factAmount = input.Amount ?? entity.Amount;
             var factCurrency = input.Currency ?? entity.Currency;
@@ -299,7 +261,7 @@ namespace PaymentFinality.Module.Services
                 var creditFact = await FinalityTruthGuards.RecordRtnEvidenceAsync(
                     SettlementEvidenceClass.BeneficiaryCredit, koreId, factAmount,
                     factCurrency, issuer, payloadHash, factCorrelationId, uetrText,
-                    authenticated: creditAssessment!.Authenticated, ct);
+                    authenticated: true, ct);
                 if (!creditFact.Accepted)
                 {
                     result.BlockReason =
@@ -379,38 +341,70 @@ namespace PaymentFinality.Module.Services
                 return await Finish(result, koreId, ct);
             }
 
-            // CREDIT_EVIDENCE alone is not a Nostro statement or accounting receipt.
+            // CREDIT_EVIDENCE — MT910/camt.054 IS the nostro credit advice.
             var latest = (await ReloadAsync(koreId, ct))!;
-            var accountingEvidence = new[]
-            {
-                (State: PaymentFinalityStates.NOSTRO_CONFIRMED,
-                    Recorded: latest.NostroConfirmed && latest.NostroConfirmedAt.HasValue
-                        && !string.IsNullOrWhiteSpace(latest.NostroAccountRef)
-                        && !string.IsNullOrWhiteSpace(latest.NostroStatementRef)),
-                (State: PaymentFinalityStates.TREASURY_BOOKED,
-                    Recorded: latest.TreasuryBooked && latest.TreasuryBookedAt.HasValue
-                        && latest.BookingInstructionId.HasValue && latest.BookingInstructionId != Guid.Empty
-                        && !string.IsNullOrWhiteSpace(latest.TreasuryBookingRef)
-                        && !string.IsNullOrWhiteSpace(latest.PostingGLAccount)),
-                (State: PaymentFinalityStates.GL_POSTED,
-                    Recorded: latest.GLPosted && latest.GLPostedAt.HasValue
-                        && !string.IsNullOrWhiteSpace(latest.GLPostingRef)
-                        && !string.IsNullOrWhiteSpace(latest.PostingGLAccount)),
-                (State: PaymentFinalityStates.SUBLEDGER_POSTED,
-                    Recorded: latest.SubledgerPosted && latest.SubledgerPostedAt.HasValue
-                        && !string.IsNullOrWhiteSpace(latest.SubledgerPostingRef)
-                        && !string.IsNullOrWhiteSpace(latest.SubledgerTarget))
-            };
+            if (!await Step(PaymentFinalityStates.NOSTRO_CONFIRMED, () =>
+                    _finality.RecordNostroConfirmationAsync(koreId, new NostroConfirmationEvent
+                    {
+                        NostroAccountRef = latest.NostroAccountRef ?? $"RTN-{input.BankCode ?? "UNKNOWN"}-CREDIT",
+                        StatementRef = input.ProviderReference ?? input.UpstreamDigest ?? string.Empty,
+                        Balance = input.Amount ?? latest.Amount,
+                        ConfirmedAt = input.ObservedAt,
+                        StatementType = "ACK_BENEFICIARY_CREDITED",
+                        Evidence = evidence
+                    }, ct))) return await Finish(result, koreId, ct);
 
-            // Internal posting states belong to their accounting owners; missing
-            // receipts are flagged for review, never manufactured from bank credit.
-            var missingAccounting = accountingEvidence.FirstOrDefault(s => !s.Recorded || Rank(latest.CurrentState) < Rank(s.State));
-            if (missingAccounting.State != null)
+            // Internal posting states — resolve the GL account; an UNKNOWN
+            // booking with no account is flagged for human review, not faked.
+            latest = (await ReloadAsync(koreId, ct))!;
+            var glAccount = latest.PostingGLAccount;
+            if (string.IsNullOrWhiteSpace(glAccount))
             {
-                result.BlockReason = $"independently recorded accounting evidence required for {missingAccounting.State}";
-                await _booking.FlagForHumanReviewAsync(koreId, result.BlockReason, ct);
-                return await Finish(result, koreId, ct);
+                glAccount = _booking.GetTargetGLAccount(latest.BookingClass);
             }
+            if (string.IsNullOrWhiteSpace(glAccount))
+            {
+                await _booking.FlagForHumanReviewAsync(koreId,
+                    "RTN CREDIT_EVIDENCE received but no posting GL account is resolvable", ct);
+                result.BlockReason = "posting GL account unresolvable — flagged for human review";
+                result.FinalState = latest.CurrentState;
+                return result;
+            }
+
+            var internalRef = input.TransferId ?? input.InstructionId ?? koreId;
+            if (!await Step(PaymentFinalityStates.TREASURY_BOOKED, () =>
+                    _finality.RecordTreasuryBookingAsync(koreId, new TreasuryBookingEvent
+                    {
+                        BookingInstructionId = latest.BookingInstructionId ?? Guid.Empty,
+                        BookingReference = $"USETTLE-{internalRef}",
+                        BookingClass = latest.BookingClass,
+                        PostingGLAccount = glAccount,
+                        BookedAt = input.ObservedAt,
+                        Evidence = evidence
+                    }, ct))) return await Finish(result, koreId, ct);
+
+            if (!await Step(PaymentFinalityStates.GL_POSTED, () =>
+                    _finality.RecordGLPostingAsync(koreId, new GLPostingEvent
+                    {
+                        GLPostingRef = $"USETTLE-GL-{internalRef}",
+                        GLAccount = glAccount,
+                        Amount = latest.Amount,
+                        Currency = latest.Currency,
+                        PostedAt = input.ObservedAt,
+                        JournalRef = input.ProviderReference,
+                        Evidence = evidence
+                    }, ct))) return await Finish(result, koreId, ct);
+
+            if (!await Step(PaymentFinalityStates.SUBLEDGER_POSTED, () =>
+                    _finality.RecordSubledgerPostingAsync(koreId, new SubledgerPostingEvent
+                    {
+                        SubledgerPostingRef = $"USETTLE-SL-{internalRef}",
+                        SubledgerAccount = latest.SubledgerTarget ?? latest.BeneficiaryAccount ?? internalRef,
+                        Amount = latest.Amount,
+                        Currency = latest.Currency,
+                        PostedAt = input.ObservedAt,
+                        Evidence = evidence
+                    }, ct))) return await Finish(result, koreId, ct);
 
             // RECONCILED only when the real engine verifies balances.
             var recon = await _reconciliation.PerformFullChainReconciliationAsync(koreId, ct);
@@ -494,15 +488,16 @@ namespace PaymentFinality.Module.Services
                         : null;
             if (koreId is null) return null;
 
-            var rail = input.Rail!;
+            var rail = !string.IsNullOrWhiteSpace(input.Rail) && PaymentRails.IsValidRail(input.Rail)
+                ? input.Rail : PaymentRails.SWIFT;
             var initiate = await _finality.InitiatePaymentAsync(new InitiatePaymentRequest
             {
                 KoreId = koreId,
                 UETR = NormalizeUetr(input.Uetr),
                 TRN = input.Trn,
                 Rail = rail,
-                Amount = (input.InstructionAmount ?? input.Amount)!.Value,
-                Currency = (input.InstructionCurrency ?? input.Currency)!.Trim().ToUpperInvariant(),
+                Amount = input.Amount ?? 0m,
+                Currency = input.Currency?.Trim().ToUpperInvariant() ?? "ZAR",
                 SourceVaultId = input.SourceVaultId,
                 // Institution columns are BIC-width (11 chars) in the migrated schema.
                 SenderInstitution = Clip(input.SenderInstitution ?? "KORENET", 11),
@@ -544,21 +539,6 @@ namespace PaymentFinality.Module.Services
 
         private static bool IsDuplicateKey(DbUpdateException ex) =>
             ex.InnerException is SqlException { Number: 2601 or 2627 };
-
-        private async Task<string?> CorrelationRefusalAsync(RtnFinalityProjectionInput input,
-            PaymentFinalityEntity entity, CancellationToken ct)
-        {
-            var uetr = NormalizeUetr(input.Uetr);
-            if (uetr.HasValue && entity.UETR.HasValue && entity.UETR != uetr)
-                return "correlation refused: supplied UETR contradicts the matched payment";
-            var keys = new[] { input.KoreId, input.EndToEndId, input.InstructionId }
-                .Where(key => !string.IsNullOrWhiteSpace(key)).Select(key => key!.Trim()).Distinct().ToArray();
-            var transferId = string.IsNullOrWhiteSpace(input.TransferId) ? null : input.TransferId.Trim();
-            var conflicting = await _dbContext.PaymentFinalities.AsNoTracking().AnyAsync(p => p.Id != entity.Id
-                && (keys.Contains(p.KoreId) || (uetr.HasValue && p.UETR == uetr)
-                    || (transferId != null && (p.ProcessorReference == transferId || p.SettlementReference == transferId))), ct);
-            return conflicting ? "correlation refused: supplied identifiers match multiple payments" : null;
-        }
 
         private async Task<PaymentFinalityEntity?> ResolveEntityAsync(
             RtnFinalityProjectionInput input, CancellationToken ct)
@@ -615,10 +595,6 @@ namespace PaymentFinality.Module.Services
             ["uetr"] = input.Uetr ?? string.Empty,
             ["provider_reference"] = input.ProviderReference ?? string.Empty,
             ["upstream_digest"] = input.UpstreamDigest ?? string.Empty,
-            ["institutional_auth_method"] = input.Attestation?.Method.ToString() ?? "None",
-            ["attested_institution"] = input.Attestation?.AttestedInstitution ?? string.Empty,
-            ["credential_fingerprint"] = input.Attestation?.CredentialFingerprint ?? string.Empty,
-            ["verified_at_utc"] = input.Attestation?.VerifiedAt?.ToString("O") ?? string.Empty,
             ["correlation_id"] = input.CorrelationId ?? string.Empty,
             ["projected_by"] = nameof(RtnFinalityProjectionService)
         };

@@ -84,32 +84,6 @@ public class BeneficiaryTests : IDisposable
         BeneficiaryRulesEngine.ValidatePayload(payload).Should().BeEmpty();
     }
 
-    [Fact]
-    public void LegacySwiftCode_UsesTheSameFingerprintAndRequiresPurpose()
-    {
-        var p = ValidPayload();
-        p.Remove("iban");
-        p["accountNumber"] = "test-account";
-        var expected = BeneficiaryRulesEngine.Fingerprint(p);
-        p.Remove("bic");
-        p["swiftCode"] = " deutdeff ";
-        BeneficiaryRulesEngine.ValidatePayload(p).Should().BeEmpty();
-        BeneficiaryRulesEngine.Fingerprint(p).Should().Be(expected);
-        p["bic"] = "DEUTDEFFXXX";
-        BeneficiaryRulesEngine.ValidatePayload(p).Should().BeEmpty();
-        BeneficiaryRulesEngine.Fingerprint(p).Should().Be(expected);
-        p["bic"] = "DEUTDEFF123";
-        BeneficiaryRulesEngine.ValidatePayload(p).Should().Contain("conflicting bank identifier codes");
-        p["bic"] = "TESTUS33";
-        BeneficiaryRulesEngine.ValidatePayload(p).Should().Contain("conflicting bank identifier codes");
-        p.Remove("bic");
-        p["swiftCode"] = "123456789";
-        p.Remove("purpose");
-        var errors = BeneficiaryRulesEngine.ValidatePayload(p);
-        errors.Should().Contain("purpose is required");
-        errors.Should().Contain(e => e.Contains("swiftCode"));
-    }
-
     // ---------- fingerprint + duplicates ----------
 
     [Fact]

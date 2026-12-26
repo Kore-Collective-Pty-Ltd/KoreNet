@@ -77,15 +77,11 @@ spec:
                   secretKeyRef:
                     name: azure-sp-credentials
                     key: clientId
-              {{- if ($.Values.workloadIdentity | default dict).enabled }}
-              # Workload identity: DefaultAzureCredential must not see a client secret.
-              {{- else }}
               - name: AZURE_CLIENT_SECRET
                 valueFrom:
                   secretKeyRef:
                     name: azure-sp-credentials
                     key: clientSecret
-              {{- end }}
               - name: AZURE_TENANT_ID
                 valueFrom:
                   secretKeyRef:

@@ -1,17 +1,17 @@
 # fabric
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00632 |
+| Module ID | KORE-MOD-00329 |
 | Kind | infrastructure-package |
 | Category | mesh-fabric |
 | Family | unclassified |
 | Path | `Infrastructure/fabric` |
-| Files / size | 5 / 34864 B |
+| Files / size | 4 / 32808 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/fabric`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00632` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00329` for the full
 evidence map backing every truth state above.

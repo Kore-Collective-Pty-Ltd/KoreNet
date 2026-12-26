@@ -18,13 +18,11 @@
 # baseline path updated for retired/pg-ops-scripts move).
 tests/test_financial_writes_are_latch_bound.py::test_baseline_has_no_stale_entries
 tests/test_financial_writes_are_latch_bound.py::test_no_new_unbound_financial_writes
-tests/test_teams_approval_deployment_contract.py::test_approvals_migrations_stay_in_existing_runner
 # Second wave (CI run 47661679058, merge with main@21c5e5a47d): 5 more
 # inherited main failures, verified absent from this PR's diff.
 tests/test_drift_detectors.py::test_no_new_findings[operations]
 tests/test_korenet_infrastructure.py::TestRound5DashboardPanels::test_dashboard_has_sql_round4_panel
 tests/test_no_fabricated_uetrs.py::test_baseline_has_no_stale_entries
-tests/test_usettl_member_envelopes.py::CommittedEnvelopeTests::test_committed_envelopes_match_sources
 # Third wave (CI run 47826045355, merge with main@d95f07dccc4+): 24 more
 # inherited main failures. Main's own tree is red — #9002 clobbered
 # deploy-targets.json (since repaired on main) and the manifest validator

@@ -32,8 +32,6 @@ edgeNode:
     defaultSettlementCurrency: "JPY"
 
 ingress:
-  mtls:
-    clientCaSecret: mizuho-client-ca
   hosts:
     - host: mizuho.edge.korenet.cloud
       paths:
@@ -45,9 +43,9 @@ ingress:
         - mizuho.edge.korenet.cloud
 
 database:
-  host: "sql-jp-bank-observers-prod.database.windows.net"
+  host: ""
   name: "edge_ledger_mizuho"
-  username: "edge-mizuho-observer"  # Entra user — provisioned by RB-JP-BANK-EDGE-MSSQL-BOOTSTRAP-001
+  username: ""
 
 resources:
   limits:

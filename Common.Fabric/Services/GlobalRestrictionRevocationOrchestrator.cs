@@ -20,15 +20,15 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Global Restriction Revocation Orchestrator - Version 7.7.8
-    ///
+    /// 
     /// AUTHORITATIVE orchestration service for REVOKING ALL types of restrictions, blocks, and blanket holds
     /// across the entire KoreNet ecosystem. This service provides a unified, blanket approach to permanently
     /// revoking restrictions with full authority - superseding all prior restriction states.
-    ///
+    /// 
     /// DISTINCTION FROM REMOVAL:
     /// - REMOVAL: Temporary or conditional lifting of restrictions
     /// - REVOCATION: Permanent, authoritative invalidation of restrictions with full audit trail
-    ///
+    /// 
     /// SUPPORTED RESTRICTION TYPES (ALL REVOCABLE):
     /// - Soft Locks (funds locked without clear reason)
     /// - Hard Locks (regulatory or compliance holds)
@@ -50,7 +50,7 @@ namespace Common.Fabric.Services
     /// - Beneficiary Blocks (beneficiary account restrictions)
     /// - PASA Rail Blocks (PASA settlement rail restrictions)
     /// - SWIFT Blocks (SWIFT messaging restrictions)
-    ///
+    /// 
     /// KEY CAPABILITIES:
     /// - Global revocation of ALL restriction types with single operation
     /// - GBCC Authority integration with per-bank automation overrides
@@ -63,16 +63,16 @@ namespace Common.Fabric.Services
     /// - Comprehensive PDF documentation generation with release codes
     /// - Master Prompt REV 7.7.7 authority enforcement
     /// - KoreNet as single source of truth assertion
-    ///
+    /// 
     /// PRESERVED ACCOUNTS (excluded from revocation unless explicitly overridden):
     /// - Vault_BOC_CBDC_Reserve (700M DCCNY capacity)
     /// - Standard Investec nostro 50023258486 (ZAR operations)
     /// - BOC_VALE_LIQUIDITY_BRIDGE (per-currency preservation)
     /// - Vault_BOC_Institutional (CNY >= 100B)
-    ///
+    /// 
     /// NOTE: BOC-ESCROW-MARJORIE-20B-USD and INVESTEC-NOSTRO-MARJORIE-ESCROW-20B are NO LONGER preserved
     /// and should be included in standard restriction revocation operations.
-    ///
+    /// 
     /// AUTHORITY CHAIN:
     /// - Sovereign Principal: Bryan Wayne Maiden
     /// - Treasury Commander (Global & Regional): General Benjii
@@ -1846,7 +1846,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -2409,7 +2409,7 @@ namespace Common.Fabric.Services
         public DateTime? CreatedAt { get; set; }
         public string? AccountNumber { get; set; }
         public DateTime? SlaDeadline { get; set; }
-
+    
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

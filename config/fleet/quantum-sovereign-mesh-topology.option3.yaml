@@ -228,13 +228,13 @@ persistenceFabric:
     redis:
       role: low-latency cache fronting the durable tiers (sessions, hot state, rate buckets)
   durable:
-    sqlServer:
+    postgres:
       role: primary relational persistence (KoreIDService/ScaffoldStore, ledger, registry)
-      connectionEnv: KORENET_SQL_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
+      connectionEnv: KORENET_PG_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
     cosmos:
       role: globally-distributed document/state store (when relational is not the fit)
     managedServicesNote: >-
-      Azure SQL and Cosmos are the default managed durable backends; other managed
+      Postgres and Cosmos are the default managed durable backends; other managed
       services may be substituted per workload where they suit better.
   storage:
     blob:

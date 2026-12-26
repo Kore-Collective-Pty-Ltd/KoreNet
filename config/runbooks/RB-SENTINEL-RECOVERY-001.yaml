@@ -26,7 +26,6 @@ scope:
   namespace: korenet
   oneTargetPerExecution: true
   targets:
-    korenet-akskoreneet-sentinel: korenet/sentinel
     korenet-akskoreneet-sentinel-ledger-finality: sentinel-ledger-finality
     korenet-akskoreneet-sentinel-persona: sentinel-persona
     korenet-akskoreneet-sentinel-worker: korenet/sentinel-worker

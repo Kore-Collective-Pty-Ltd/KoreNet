@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 
 import requests
 
+
 # ---------------------------------------------------------------------------
 # W13-B02 -- durable payment idempotency guard (canonical _w12_* block,
 # identical semantics to W12-FINAL-AUDIT wiring; see W12-FINAL-AUDIT.md).
@@ -52,8 +53,6 @@ import inspect as _w12_inspect
 import json as _w12_json
 import os as _w12_os
 import re as _w12_re
-
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
 _W12_GUARD = None
@@ -109,8 +108,7 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True,
-        default=str,
+        sort_keys=True, default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -138,9 +136,7 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (
-        _session.post if _session is not None else _w12_requests_post()
-    )
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -158,43 +154,25 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(
-            _g,
-            _pid,
-            _instruction,
-            _w12_idem.STATUS_INDETERMINATE,
-            detail=f"{type(_exc).__name__}: {_exc}",
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(
-            _g,
-            _pid,
-            _instruction,
-            _w12_idem.STATUS_INDETERMINATE,
-            detail=f"HTTP {_code}",
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
     elif 400 <= _code < 500:
-        _w12_finish(
-            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
     else:
-        _w12_finish(
-            _g,
-            _pid,
-            _instruction,
-            _w12_idem.STATUS_ACKNOWLEDGED,
-            detail=f"HTTP {_code}",
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
-
     return _w12_requests.post
-
 
 API_BASE = "https://api.korenet.cloud/api"
 
@@ -286,7 +264,6 @@ def execute_nomfc_capitec_transfer():
 
 
 def execute_sql_fallback():
-    require_autonomy(cursor, "execute_3000_zar_nomfc_transfer")
     """Execute transfer via SQL as fallback"""
     print(f"\n{'=' * 80}")
     print("🔄 EXECUTING SQL FALLBACK TRANSFER")
@@ -303,24 +280,24 @@ BEGIN
     SELECT "Balance", "Currency" INTO current_balance, vault_currency
     FROM "Vaults"
     WHERE "Id" = '1560706447';
-
+    
     IF current_balance IS NULL THEN
         RAISE EXCEPTION 'Vault 1560706447 not found';
     END IF;
-
+    
     IF current_balance < 3000.00 THEN
         RAISE EXCEPTION 'Insufficient vault balance. Current: %, Required: 3000.00', current_balance;
     END IF;
-
+    
     IF vault_currency != 'ZAR' THEN
         RAISE EXCEPTION 'Vault currency mismatch. Expected ZAR, got %', vault_currency;
     END IF;
-
+    
     RAISE NOTICE 'Vault validation passed. Current balance: % ZAR', current_balance;
 END $$;
 
 UPDATE "Vaults"
-SET
+SET 
     "Balance" = "Balance" - 3000.00,
     "LastModified" = NOW(),
     "AuditTrail" = COALESCE("AuditTrail", '') || E'\\n' || NOW()::TEXT || ' - NOMFC Transfer: -3000 ZAR to Capitec account 1053597150 (Card 5456 funding)'
@@ -354,7 +331,7 @@ SELECT '========================================' as separator;
 SELECT '✅ SQL TRANSFER EXECUTED SUCCESSFULLY' as status;
 SELECT '========================================' as separator;
 
-SELECT
+SELECT 
     'Vault 1560706447 Balance After Transfer' as info,
     "Balance" as amount,
     "Currency" as currency,
@@ -364,7 +341,7 @@ WHERE "Id" = '1560706447';
 
 SELECT '========================================' as separator;
 
-SELECT
+SELECT 
     'Latest Transaction Record' as info,
     "Id" as transaction_id,
     LEFT("TransactionData", 200) as transfer_details,

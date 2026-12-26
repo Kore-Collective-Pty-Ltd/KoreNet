@@ -10,7 +10,6 @@ using KoreNet.API.Services;
 using KoreNet.API.Services.Sovereign;
 using BlackscreenRegistrationRequest = KoreNet.API.Services.BlackscreenRegistrationRequest;
 using BlackscreenValidationRequest = KoreNet.API.Services.BlackscreenValidationRequest;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.API.Controllers;
@@ -34,7 +33,6 @@ public partial class SovereignGlobalStackController
     };
     /// <summary>Dual approval (2-of-N) via Redis-backed approval workflow. Fail-gated.</summary>
     [HttpPost("dual-approvals/global")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> DualApprovalsGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
         request = NormalizeGlobalRequest(request);
@@ -122,7 +120,6 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>BIC validation + enrichment + correspondent routing. Fail-gated.</summary>
     [HttpPost("bic-routing/global")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> BicRoutingGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
     {
         var bic = (request.Bic ?? request.SwiftCode ?? "").Trim().ToUpperInvariant();
@@ -176,7 +173,6 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Register and validate blackscreen attestation. Fail-gated.</summary>
     [HttpPost("attestations/global")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> AttestationsGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
         request = NormalizeGlobalRequest(request);
@@ -237,7 +233,6 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Reconcile entity positions and summary - fail on discrepancy.</summary>
     [HttpPost("reconcile/global")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> ReconcileGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
         request = NormalizeGlobalRequest(request);
@@ -293,7 +288,6 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Structured audit event seal (LICK-signed).</summary>
     [HttpPost("audit/global")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> AuditGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
         request = NormalizeGlobalRequest(request);
@@ -337,7 +331,6 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Operational report from live dashboard + workflow state.</summary>
     [HttpPost("report/global")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> ReportGlobal([FromBody] SovereignStackGlobalRequest request, CancellationToken ct)
     {
         var validation = ValidateRequest(request);
@@ -401,7 +394,6 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Broadcast to UV targets + Service Bus topic. Fail-gated.</summary>
     [HttpPost("broadcast/global")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> BroadcastGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
         request = NormalizeGlobalRequest(request);
@@ -453,7 +445,6 @@ public partial class SovereignGlobalStackController
     }
     /// <summary>Run all sovereign phases; reconcile, audit, report, broadcast included. Fail-gated.</summary>
     [HttpPost("run-all")]
-    [Authorize(Policy = "MachineOrUser")]
     public async Task<IActionResult> RunAllGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {
         request = NormalizeGlobalRequest(request);
@@ -582,7 +573,6 @@ public partial class SovereignGlobalStackController
 
     /// <summary>Ordered KIP live phases for SBZAZAJJ corridor (stack alias).</summary>
     [HttpPost("kip-live-sequence")]
-    [Authorize(Policy = "MachineOrUser")]
     public Task<IActionResult> KipLiveSequenceStack([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct) =>
         KipLiveSequenceForStack(request, ct);
 
@@ -646,7 +636,6 @@ public partial class SovereignGlobalStackController
 
     /// <summary>Fail-gated bank account registration proxy (avoids Fabric gRPC when override armed).</summary>
     [HttpPost("bank-registration/register")]
-    [Authorize(Policy = "MachineOrUser")]
     public IActionResult SovereignBankRegistrationRegister([FromBody] SovereignBankRegistrationRequest? request)
     {
         request ??= new SovereignBankRegistrationRequest();
@@ -676,7 +665,6 @@ public partial class SovereignGlobalStackController
 
     /// <summary>Fail-gated bank account pairing proxy (avoids Fabric gRPC when override armed).</summary>
     [HttpPost("bank-registration/pair")]
-    [Authorize(Policy = "MachineOrUser")]
     public IActionResult SovereignBankRegistrationPair([FromBody] SovereignBankRegistrationRequest? request)
     {
         request ??= new SovereignBankRegistrationRequest();

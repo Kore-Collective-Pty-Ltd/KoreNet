@@ -39,7 +39,7 @@ public static class KoreOracleApiEndpoints
         {
             assetPair,
             samples = (await provider.GetPriceSamplesAsync(assetPair, cancellationToken))
-                .Select(sample => new { price = sample.Price, timestamp = sample.Timestamp, source = sample.Source })
+                .Select(sample => new { price = sample.Price, timestamp = sample.Timestamp })
         }));
 
     private static async Task<IResult> GetHistoricalPriceAsync(
@@ -69,14 +69,10 @@ public static class KoreOracleApiEndpoints
             var feeds = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             foreach (var assetPair in pair.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                var sourceFeeds = await provider.GetPriceSourceFeedsAsync(assetPair, cancellationToken);
+                var samples = await provider.GetPriceSamplesAsync(assetPair, cancellationToken);
                 feeds[assetPair] = new
                 {
-                    sources = sourceFeeds.Select(feed => new
-                    {
-                        source = feed.Source,
-                        samples = feed.Samples.Select(sample => new { price = sample.Price, timestamp = sample.Timestamp })
-                    })
+                    samples = samples.Select(sample => new { price = sample.Price, timestamp = sample.Timestamp })
                 };
             }
             return Results.Ok(new { feeds });

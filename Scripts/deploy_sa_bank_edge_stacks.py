@@ -27,7 +27,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -839,35 +838,8 @@ def helm_release_state(
     }
 
 
-def _workloads_ready(context: str, namespace: str, deployment_names: list[str]) -> bool:
-    deployments = kubectl_json(context, "get", "deployments", "-n", namespace)
-    by_name = {
-        item.get("metadata", {}).get("name"): item
-        for item in deployments.get("items", [])
-    }
-    for deployment_name in deployment_names:
-        deployment = by_name.get(deployment_name)
-        if not deployment:
-            return False
-        desired = int(deployment.get("spec", {}).get("replicas", 0))
-        ready = int(deployment.get("status", {}).get("readyReplicas", 0))
-        available = int(deployment.get("status", {}).get("availableReplicas", 0))
-        if desired < 2 or ready < desired or available < desired:
-            return False
-    return True
-
-
 def verify_bank(context: str, slug: str, values: dict[str, Any]) -> dict[str, Any]:
     namespace = BANKS[slug]
-    # Helm --wait returns when the apply is accepted, but a pod can still be
-    # mid-restart or momentarily NotReady (e.g. node CPU pressure from
-    # concurrent fleet work). Give readiness a bounded grace period before
-    # failing closed; a genuinely unhealthy stack still fails after ~3 min.
-    deadline = time.monotonic() + 180
-    while not _workloads_ready(context, namespace, list(WORKLOADS.values())):
-        if time.monotonic() >= deadline:
-            break
-        time.sleep(10)
     deployments = kubectl_json(context, "get", "deployments", "-n", namespace)
     by_name = {
         item.get("metadata", {}).get("name"): item

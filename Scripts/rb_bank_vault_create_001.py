@@ -89,15 +89,11 @@ INSERT INTO fabric.[Vaults] (
     [IsPayLockXVault], [MultiSigThreshold], [AuthorizedSigners],
     [WeeklyLimit], [DailyLimit], [PerTxLimit], [RegulatoryComplianceLevel],
     [CreatedAt], [LastModified], [AuditTrail], [IsLocked], [Currency],
-    [VaultName], [PairedWallets], [IssuedCards], [IntegrationTags],
-    [EnableInfinityFeatures], [EnableDrawdownManagement], [EnableImmediateSettlement],
-    [Custodian], [SecondaryCustodians], [JointOwners], [OwnershipTier],
-    [OwnershipEvidenceRef]
+    [VaultName], [PairedWallets], [IssuedCards], [IntegrationTags]
 )
 SELECT
     ?, ?, 0, ?, 0, 0, 1, N'[]', 0, 0, 0, N'QUARANTINED',
-    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, N'[]', N'[]', ?,
-    0, 0, 0, N'', N'[]', N'[]', 0, ?
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, N'[]', N'[]', ?
 WHERE NOT EXISTS (
     SELECT 1 FROM fabric.[Vaults] WITH (UPDLOCK, HOLDLOCK)
     WHERE [Id] = ?
@@ -346,10 +342,9 @@ def run() -> None:
 
     # closing() releases the connection; the inner ``with connection`` commits on
     # a clean exit and rolls back on any exception, including fail()'s SystemExit.
-    with (
-        closing(connect_sql(connection_string, correlation_id)) as connection,
-        connection,
-    ):
+    with closing(
+        connect_sql(connection_string, correlation_id)
+    ) as connection, connection:
         with connection.cursor() as cursor:
             # SERIALIZABLE, as before. SQL Server has no session read-only mode;
             # the dry-run path issues only a SELECT and always rolls back.
@@ -407,7 +402,6 @@ def run() -> None:
                     plan["currency"],
                     plan["vaultName"],
                     json.dumps(tags, separators=(",", ":")),
-                    parameters.get("bankDeclarationRef") or "",
                     plan["vaultId"],
                 ),
             )

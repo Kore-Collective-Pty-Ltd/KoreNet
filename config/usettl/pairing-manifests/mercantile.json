@@ -3,7 +3,7 @@
   "revocationState": "Active",
   "pairingId": "BAP-LISAZAJJ-KORE-ZA-001",
   "bankNodeId": "mercantile",
-  "edgeNodeId": "mercantile-agent-node",
+  "edgeNodeId": "agent-mercantile",
   "bankTenantId": "LISAZAJJ-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
   "trustAnchorId": "TA-BAP-LISAZAJJ-KORE-ZA-001",

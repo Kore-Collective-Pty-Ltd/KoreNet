@@ -26,7 +26,7 @@ spec:
           containers:
             - name: genesis-monitor
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -77,7 +77,7 @@ spec:
           containers:
             - name: health-aggregation
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -126,7 +126,7 @@ spec:
           containers:
             - name: krpt-retention
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -177,7 +177,7 @@ spec:
           containers:
             - name: proof-pack-emission
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -226,7 +226,7 @@ spec:
           containers:
             - name: cross-integration-sync
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -276,7 +276,7 @@ spec:
           containers:
             - name: portal-health-check
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -325,7 +325,7 @@ spec:
           containers:
             - name: dashboard-sync
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -374,7 +374,7 @@ spec:
           containers:
             - name: portal-correlation
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -423,7 +423,7 @@ spec:
           containers:
             - name: module-integration
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -472,7 +472,7 @@ spec:
           containers:
             - name: unified-status
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -525,7 +525,7 @@ spec:
           containers:
             - name: priority-health
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -577,7 +577,7 @@ spec:
           containers:
             - name: priority-integrate
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -629,7 +629,7 @@ spec:
           containers:
             - name: priority-sync
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -681,7 +681,7 @@ spec:
           containers:
             - name: priority-status
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -733,7 +733,7 @@ spec:
           containers:
             - name: genesis-phase4
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -795,7 +795,7 @@ spec:
           containers:
             - name: military-health
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -852,7 +852,7 @@ spec:
           containers:
             - name: blockchain-bridges
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -913,7 +913,7 @@ spec:
           containers:
             - name: compliance-orchestration
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -970,7 +970,7 @@ spec:
           containers:
             - name: military-commands
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c
@@ -1028,7 +1028,7 @@ spec:
           containers:
             - name: genesis-phase5
               image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
-              imagePullPolicy: {{ .Values.cronJobImage.pullPolicy | default "IfNotPresent" }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
                 - -c

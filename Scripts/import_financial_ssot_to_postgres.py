@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Import all financial records into crm.financial_ssot in KoreNetProd (Azure SQL).
+Import all financial records into PostgreSQL financial_ssot.
 
-Requires Azure SQL (no JSON fallbacks). Resolves DSN from env or korenet-secrets via kubectl.
+Requires PostgreSQL (no JSON fallbacks). Resolves DSN from env or korenet-secrets via kubectl.
 
 Usage:
   python Scripts/import_financial_ssot_to_postgres.py
@@ -26,7 +26,6 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "Tools"))
 
 from financial_ssot import (
-    count_by_type,
     ensure_schema,
     record_from_isin_registry,
     records_from_corporate_ncds,
@@ -34,15 +33,14 @@ from financial_ssot import (
     records_from_vault_por,
     require_postgres,
     upsert_many,
+    count_by_type,
 )
 
 ISIN_REGISTRY = REPO_ROOT / "registries" / "isin_registry.json"
 CORPORATE_MANIFEST = REPO_ROOT / "corporate_ncds" / "manifest.json"
 CORPORATE_DIR = REPO_ROOT / "corporate_ncds"
 PORTAL_SNAPSHOT = REPO_ROOT / "_full_ncd_registry.json"
-VAULT_POR = (
-    REPO_ROOT / "frontend" / "public" / "comprehensive_vault_proof_of_reserves.json"
-)
+VAULT_POR = REPO_ROOT / "frontend" / "public" / "comprehensive_vault_proof_of_reserves.json"
 
 
 def collect_all_records() -> list[dict]:
@@ -51,9 +49,7 @@ def collect_all_records() -> list[dict]:
     if ISIN_REGISTRY.exists():
         data = json.loads(ISIN_REGISTRY.read_text(encoding="utf-8"))
         for isin, rec in (data.get("isins") or {}).items():
-            records.append(
-                record_from_isin_registry(isin, rec, source_path=str(ISIN_REGISTRY))
-            )
+            records.append(record_from_isin_registry(isin, rec, source_path=str(ISIN_REGISTRY)))
 
     if CORPORATE_MANIFEST.exists():
         records.extend(records_from_corporate_ncds(CORPORATE_MANIFEST, CORPORATE_DIR))
@@ -86,14 +82,14 @@ def main() -> int:
         return 0
 
     dsn = require_postgres()
-    print(f"\nAzure SQL DSN resolved (database=KoreNetProd).")
+    print(f"\nPostgreSQL DSN resolved (database=korenet_crm).")
 
     ensure_schema()
     n = upsert_many(records, dry_run=False)
     print(f"Upserted {n} records into financial_ssot.")
 
     counts = count_by_type()
-    print("\ncrm.financial_ssot counts:")
+    print("\nPostgreSQL financial_ssot counts:")
     for t, c in sorted(counts.items()):
         print(f"  {t:<20} {c}")
 

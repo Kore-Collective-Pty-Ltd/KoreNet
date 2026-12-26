@@ -6,19 +6,13 @@
 Alinma Bank — Middle East Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
-
 from __future__ import annotations
-
-import datetime
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
-from dataclasses import dataclass, field
+import datetime
 from datetime import timezone
-from typing import Any, Dict, List
-
-from korenet_infrastructure.services.scaffold_persistence import (
-    ScaffoldPersistedDict,
-    ScaffoldPersistedRecords,
-)
+from dataclasses import dataclass, field
+from typing import List, Dict, Any
 
 
 @dataclass
@@ -49,9 +43,8 @@ class AlinmaMiddleEastService:
     def get_config(self) -> AlinmaMiddleEastConfig:
         return self._config
 
-    def process_payment(
-        self, *, amount: float, to_bic: str, currency: str = "SAR"
-    ) -> Dict[str, Any]:
+    def process_payment(self, *, amount: float, to_bic: str,
+                        currency: str = "SAR") -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "INMASARI",

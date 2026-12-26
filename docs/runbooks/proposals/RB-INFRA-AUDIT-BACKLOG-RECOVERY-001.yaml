@@ -23,7 +23,7 @@ contract:
 fixedTarget:
   subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
   resourceGroup: korenetprod
-  namespace: korenet-servicebus-premium
+  namespace: korenet-servicebus
   topic: korenet-infrastructure-errors
   eligibleSubscription: error-archiver
   subQueue: active

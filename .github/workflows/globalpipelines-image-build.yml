@@ -145,13 +145,8 @@ jobs:
             "${GLOBALPIPELINES_CONTEXT}/config/releases" \
             "${GLOBALPIPELINES_CONTEXT}/config/treasury" \
             "${GLOBALPIPELINES_CONTEXT}/services/shared" \
-            "${GLOBALPIPELINES_CONTEXT}/config/usettl/pairing-manifests" \
-            "${GLOBALPIPELINES_CONTEXT}/docs/omega-master-directive/fleet" \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05"
           cp requirements.txt "${GLOBALPIPELINES_CONTEXT}/requirements.txt"
-          cp config/usettl/member-bank-roots.json "${GLOBALPIPELINES_CONTEXT}/config/usettl/member-bank-roots.json"
-          cp config/usettl/pairing-manifests/*.json "${GLOBALPIPELINES_CONTEXT}/config/usettl/pairing-manifests/"
-          cp docs/omega-master-directive/fleet/node-desk-inventory.json "${GLOBALPIPELINES_CONTEXT}/docs/omega-master-directive/fleet/node-desk-inventory.json"
           cp -R korenet_infrastructure "${GLOBALPIPELINES_CONTEXT}/korenet_infrastructure"
           cp config/pipeline-project-domain-map.yaml \
             "${GLOBALPIPELINES_CONTEXT}/config/pipeline-project-domain-map.yaml"

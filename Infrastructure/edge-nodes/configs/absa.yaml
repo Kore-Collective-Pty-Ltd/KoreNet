@@ -3,7 +3,7 @@ auth:
 bank:
   code: ABSA
   name: ABSA Bank
-  sarbLicense: ""
+  sarbLicense: SARB/PA/BL/2026/043394F77434
   slug: absa
   swiftBic: ABSAZAJJ
   tier: premium
@@ -24,9 +24,9 @@ bankServer:
   workloadIdentityClientId: 968a0f0b-6b28-444a-a157-b810f8efb4d7
   apiTokenSecretKey: api-token
 database:
-  host: ""
+  host: sql-sa-bank-observers-prod.database.windows.net
   name: edge_ledger_absa
-  username: ""
+  username: edge-absa-observer
 edgeNode:
   centralCluster:
     endpoint: https://api.korenet.cloud

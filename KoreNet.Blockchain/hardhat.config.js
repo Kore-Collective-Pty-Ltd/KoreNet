@@ -171,9 +171,6 @@ module.exports = {
       }
     }
   },
-  sourcify: {
-    enabled: true
-  },
   etherscan: {
     apiKey: {
       mainnet:       process.env.ETHERSCAN_API_KEY || "",

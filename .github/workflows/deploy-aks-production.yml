@@ -131,26 +131,26 @@ jobs:
       matrix:
         service:
           - name: korenet-api
-            dockerfile: KoreNet.API/Dockerfile
+            dockerfile: src/KoreNet.API/Dockerfile
             context: .
           - name: treasury
-            dockerfile: Treasury.Module/Dockerfile
+            dockerfile: src/Treasury/Dockerfile
             context: .
           - name: governance
-            dockerfile: KoreNet.GovernanceDashboard/Dockerfile
+            dockerfile: src/Governance/Dockerfile
             context: .
           - name: compliance
-            dockerfile: KoreCompliance.Module/Dockerfile
+            dockerfile: src/Compliance/Dockerfile
             context: .
           - name: bitcoin-service
-            dockerfile: BitcoinService.Module/Dockerfile
+            dockerfile: src/BitcoinService/Dockerfile
             context: .
           - name: cryptohost-service
             dockerfile: CryptoHostService.Module/Dockerfile
             context: .
           - name: controlcenter
-            dockerfile: frontend/Dockerfile
-            context: frontend
+            dockerfile: frontend/controlcenter/Dockerfile
+            context: frontend/controlcenter
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -394,6 +394,7 @@ jobs:
           kubectl create secret generic korenet-secrets \
             --namespace korenet \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
+            --from-literal=postgres-connection-string="${{ secrets.POSTGRES_CONNECTION_STRING }}" \
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
             --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \

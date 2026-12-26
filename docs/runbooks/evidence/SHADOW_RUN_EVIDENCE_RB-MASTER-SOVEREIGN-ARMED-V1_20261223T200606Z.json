@@ -1,0 +1,642 @@
+{
+  "armPerformed": false,
+  "armed": false,
+  "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD",
+  "eventBus": {
+    "korenet-ops-events": [
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "approvalRef": "APR-SHADOW-30BDEAD671",
+          "approvedBy": "shadow-rehearsal"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-ARMED-V1",
+        "stage": "approval.recorded",
+        "status": "APPROVAL_ON_FILE",
+        "timestampUtc": "2026-12-23T20:06:05.768492Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "messageType": "MT103",
+          "rail": "SWIFT",
+          "reference": "REF-8BFDB64D8054",
+          "status": "SHADOW_DISPATCHED"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "adapter.swift.send",
+        "status": "SHADOW_DISPATCHED",
+        "timestampUtc": "2026-12-23T20:06:05.769179Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "rail": "SWIFT",
+          "response": {
+            "messageType": "MT103",
+            "rail": "SWIFT",
+            "reference": "REF-8BFDB64D8054",
+            "status": "SHADOW_DISPATCHED"
+          }
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "banking.failover",
+        "status": "RAIL_SELECTED",
+        "timestampUtc": "2026-12-23T20:06:05.769200Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "fencingEpoch": 1,
+          "reference": "REF-8BFDB64D8054",
+          "shadowMode": true
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "settlement.precheck",
+        "status": "PASSED",
+        "timestampUtc": "2026-12-23T20:06:05.805217Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "amount": "125000.00",
+          "authenticated": false,
+          "channel": "internal_ledger",
+          "currency": "GBP",
+          "evidence_class": "destination_posting",
+          "evidence_ref": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+          "fact_id": "KID-FACT-PAY-20261223-bea37a47c5f2aade",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+          "source": "core.settlement.engine",
+          "ts": "2026-12-23T20:06:05.811954+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.fact.recorded",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.812251Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "details": {
+            "entry_id": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+            "reference": "REF-8BFDB64D8054",
+            "truth_class": "internal_ledger_posting"
+          },
+          "evidence_ref": "",
+          "leg_id": "KID-LEG-PAY-20261223-ab1a6db5ac386cca",
+          "leg_name": "internal_ledger_posting",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+          "state": "submitted",
+          "ts": "2026-12-23T20:06:05.819277+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.leg.opened",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.826151Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "details": {
+            "entry_id": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+            "outcome": "internal_posting_recorded",
+            "reference": "REF-8BFDB64D8054",
+            "truth_class": "internal_ledger_posting"
+          },
+          "evidence_ref": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+          "leg_id": "KID-LEG-PAY-20261223-ab1a6db5ac386cca",
+          "leg_name": "internal_ledger_posting",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+          "state": "settled",
+          "ts": "2026-12-23T20:06:05.826206+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.leg.transition",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.831909Z"
+      },
+      {
+        "correlationId": "KID-IOD-DECISION-20261223-b6b5cbdf8a441627",
+        "payload": {
+          "decider": "core.settlement.engine",
+          "decision": "accept_for_purpose",
+          "decision_id": "KID-IOD-DECISION-20261223-b6b5cbdf8a441627",
+          "evidence_ref": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+          "next_authorised_action": "await_counterparty_beneficiary_credit_evidence",
+          "rule_id": "KORENET.CORE_SETTLEMENT.INTERNAL_POSTING",
+          "rule_version": "1",
+          "scope": "core-settlement:CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+          "ts": "2026-12-23T20:06:05.831941+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.decision.recorded",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.832059Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "approvalRef": "APR-SHADOW-3E8B43DA52",
+          "approvedBy": "shadow-rehearsal"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-ARMED-V1",
+        "stage": "approval.recorded",
+        "status": "APPROVAL_ON_FILE",
+        "timestampUtc": "2026-12-23T20:06:05.842728Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "messageType": "MT103",
+          "rail": "SWIFT",
+          "reference": "REF-407C582DB6DC",
+          "status": "SHADOW_DISPATCHED"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "adapter.swift.send",
+        "status": "SHADOW_DISPATCHED",
+        "timestampUtc": "2026-12-23T20:06:05.842798Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "rail": "SWIFT",
+          "response": {
+            "messageType": "MT103",
+            "rail": "SWIFT",
+            "reference": "REF-407C582DB6DC",
+            "status": "SHADOW_DISPATCHED"
+          }
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "banking.failover",
+        "status": "RAIL_SELECTED",
+        "timestampUtc": "2026-12-23T20:06:05.842806Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "fencingEpoch": 1,
+          "reference": "REF-407C582DB6DC",
+          "shadowMode": true
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "settlement.precheck",
+        "status": "PASSED",
+        "timestampUtc": "2026-12-23T20:06:05.901274Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "amount": "150000.00",
+          "authenticated": false,
+          "channel": "internal_ledger",
+          "currency": "USD",
+          "evidence_class": "destination_posting",
+          "evidence_ref": "a0448558-b24f-438b-ad05-d0a52028aae5",
+          "fact_id": "KID-FACT-PAY-20261223-795eca641fe13757",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+          "source": "core.settlement.engine",
+          "ts": "2026-12-23T20:06:05.907515+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.fact.recorded",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.907660Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "details": {
+            "entry_id": "a0448558-b24f-438b-ad05-d0a52028aae5",
+            "reference": "REF-407C582DB6DC",
+            "truth_class": "internal_ledger_posting"
+          },
+          "evidence_ref": "",
+          "leg_id": "KID-LEG-PAY-20261223-1a279ee02c15c694",
+          "leg_name": "internal_ledger_posting",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+          "state": "submitted",
+          "ts": "2026-12-23T20:06:05.912152+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.leg.opened",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.918048Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "details": {
+            "entry_id": "a0448558-b24f-438b-ad05-d0a52028aae5",
+            "outcome": "internal_posting_recorded",
+            "reference": "REF-407C582DB6DC",
+            "truth_class": "internal_ledger_posting"
+          },
+          "evidence_ref": "a0448558-b24f-438b-ad05-d0a52028aae5",
+          "leg_id": "KID-LEG-PAY-20261223-1a279ee02c15c694",
+          "leg_name": "internal_ledger_posting",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+          "state": "settled",
+          "ts": "2026-12-23T20:06:05.918099+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.leg.transition",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.923070Z"
+      },
+      {
+        "correlationId": "KID-IOD-DECISION-20261223-3dd8c28ea9598008",
+        "payload": {
+          "decider": "core.settlement.engine",
+          "decision": "accept_for_purpose",
+          "decision_id": "KID-IOD-DECISION-20261223-3dd8c28ea9598008",
+          "evidence_ref": "a0448558-b24f-438b-ad05-d0a52028aae5",
+          "next_authorised_action": "await_counterparty_beneficiary_credit_evidence",
+          "rule_id": "KORENET.CORE_SETTLEMENT.INTERNAL_POSTING",
+          "rule_version": "1",
+          "scope": "core-settlement:CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+          "ts": "2026-12-23T20:06:05.923103+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.decision.recorded",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:05.930095Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "approvalRef": "APR-SHADOW-45E133094D",
+          "approvedBy": "shadow-rehearsal"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-ARMED-V1",
+        "stage": "approval.recorded",
+        "status": "APPROVAL_ON_FILE",
+        "timestampUtc": "2026-12-23T20:06:05.940520Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "messageType": "MT103",
+          "rail": "SWIFT",
+          "reference": "REF-A20EA88F3A72",
+          "status": "SHADOW_DISPATCHED"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "adapter.swift.send",
+        "status": "SHADOW_DISPATCHED",
+        "timestampUtc": "2026-12-23T20:06:05.940576Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "rail": "SWIFT",
+          "response": {
+            "messageType": "MT103",
+            "rail": "SWIFT",
+            "reference": "REF-A20EA88F3A72",
+            "status": "SHADOW_DISPATCHED"
+          }
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "banking.failover",
+        "status": "RAIL_SELECTED",
+        "timestampUtc": "2026-12-23T20:06:05.940584Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "fencingEpoch": 1,
+          "reference": "REF-A20EA88F3A72",
+          "shadowMode": true
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "settlement.precheck",
+        "status": "PASSED",
+        "timestampUtc": "2026-12-23T20:06:05.993646Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "amount": "175000.00",
+          "authenticated": false,
+          "channel": "internal_ledger",
+          "currency": "GBP",
+          "evidence_class": "destination_posting",
+          "evidence_ref": "9cbca192-5259-46a1-9459-602efc9a45cb",
+          "fact_id": "KID-FACT-PAY-20261223-5f8ca70562a3b7f1",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+          "source": "core.settlement.engine",
+          "ts": "2026-12-23T20:06:05.999889+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.fact.recorded",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:06.000050Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "details": {
+            "entry_id": "9cbca192-5259-46a1-9459-602efc9a45cb",
+            "reference": "REF-A20EA88F3A72",
+            "truth_class": "internal_ledger_posting"
+          },
+          "evidence_ref": "",
+          "leg_id": "KID-LEG-PAY-20261223-ded475de8ab89171",
+          "leg_name": "internal_ledger_posting",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+          "state": "submitted",
+          "ts": "2026-12-23T20:06:06.004618+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.leg.opened",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:06.009845Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "details": {
+            "entry_id": "9cbca192-5259-46a1-9459-602efc9a45cb",
+            "outcome": "internal_posting_recorded",
+            "reference": "REF-A20EA88F3A72",
+            "truth_class": "internal_ledger_posting"
+          },
+          "evidence_ref": "9cbca192-5259-46a1-9459-602efc9a45cb",
+          "leg_id": "KID-LEG-PAY-20261223-ded475de8ab89171",
+          "leg_name": "internal_ledger_posting",
+          "payment_id": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+          "state": "settled",
+          "ts": "2026-12-23T20:06:06.009887+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.leg.transition",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:06.014668Z"
+      },
+      {
+        "correlationId": "KID-IOD-DECISION-20261223-7d3319d578e8b393",
+        "payload": {
+          "decider": "core.settlement.engine",
+          "decision": "accept_for_purpose",
+          "decision_id": "KID-IOD-DECISION-20261223-7d3319d578e8b393",
+          "evidence_ref": "9cbca192-5259-46a1-9459-602efc9a45cb",
+          "next_authorised_action": "await_counterparty_beneficiary_credit_evidence",
+          "rule_id": "KORENET.CORE_SETTLEMENT.INTERNAL_POSTING",
+          "rule_version": "1",
+          "scope": "core-settlement:CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+          "ts": "2026-12-23T20:06:06.014693+00:00"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "payment_truth.decision.recorded",
+        "status": "RECORDED",
+        "timestampUtc": "2026-12-23T20:06:06.014865Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "messageType": "MT103",
+          "rail": "SWIFT",
+          "reference": "REF-8BFDB64D8054",
+          "status": "SHADOW_DISPATCHED"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "adapter.swift.send",
+        "status": "SHADOW_DISPATCHED",
+        "timestampUtc": "2026-12-23T20:06:06.024074Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "rail": "SWIFT",
+          "response": {
+            "messageType": "MT103",
+            "rail": "SWIFT",
+            "reference": "REF-8BFDB64D8054",
+            "status": "SHADOW_DISPATCHED"
+          }
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "banking.failover",
+        "status": "RAIL_SELECTED",
+        "timestampUtc": "2026-12-23T20:06:06.024083Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "fencingEpoch": 1,
+          "ledgerEntryId": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+          "originalStatus": "SHADOW_POSTED_INTERNAL",
+          "reference": "REF-8BFDB64D8054"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "settlement.dedupe",
+        "status": "DUPLICATE_SUPPRESSED",
+        "timestampUtc": "2026-12-23T20:06:06.078109Z"
+      }
+    ],
+    "korenet-settlement-events": [
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "payload": {
+          "amount": "125000.00",
+          "beneficiaryCredit": false,
+          "currency": "GBP",
+          "duplicate": false,
+          "endToEnd": false,
+          "entryId": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+          "evidenceClass": "destination_posting",
+          "fencingEpoch": 1,
+          "reference": "REF-8BFDB64D8054",
+          "shadowMode": true,
+          "truthClass": "internal_ledger_posting"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "settlement.post",
+        "status": "SHADOW_POSTED_INTERNAL",
+        "timestampUtc": "2026-12-23T20:06:05.842621Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "payload": {
+          "amount": "150000.00",
+          "beneficiaryCredit": false,
+          "currency": "USD",
+          "duplicate": false,
+          "endToEnd": false,
+          "entryId": "a0448558-b24f-438b-ad05-d0a52028aae5",
+          "evidenceClass": "destination_posting",
+          "fencingEpoch": 1,
+          "reference": "REF-407C582DB6DC",
+          "shadowMode": true,
+          "truthClass": "internal_ledger_posting"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "settlement.post",
+        "status": "SHADOW_POSTED_INTERNAL",
+        "timestampUtc": "2026-12-23T20:06:05.940423Z"
+      },
+      {
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "payload": {
+          "amount": "175000.00",
+          "beneficiaryCredit": false,
+          "currency": "GBP",
+          "duplicate": false,
+          "endToEnd": false,
+          "entryId": "9cbca192-5259-46a1-9459-602efc9a45cb",
+          "evidenceClass": "destination_posting",
+          "fencingEpoch": 1,
+          "reference": "REF-A20EA88F3A72",
+          "shadowMode": true,
+          "truthClass": "internal_ledger_posting"
+        },
+        "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1",
+        "stage": "settlement.post",
+        "status": "SHADOW_POSTED_INTERNAL",
+        "timestampUtc": "2026-12-23T20:06:06.023880Z"
+      }
+    ]
+  },
+  "evidenceHash": "4497e0f1e126e711d8513c7bbc50980fbfadb0280f4f16bb34b7e71ca701a1b7",
+  "executeMode": false,
+  "externalDispatches": 0,
+  "failClosed": true,
+  "harness": {
+    "name": "tests/run_rb_master_sovereign_armed_shadow.py",
+    "python": "3.13.3"
+  },
+  "lickAlgorithm": "HMAC-SHA256",
+  "lickKeyId": "korenet-lick-hmac-primary",
+  "lickSignature": "ff2a1fd97f1083f7d8dd6b5a88fe17c744ea4bacede37c05d7130950e1bd1984",
+  "lickTimestamp": 1798056366,
+  "metrics": {
+    "crmAnchoringPercent": 100,
+    "silentApprovals": 0,
+    "teamsVisibilityPercent": 100,
+    "unapprovedPayments": 0,
+    "unverifiedReleases": 0
+  },
+  "metricsMethod": {
+    "crmAnchoringPercent": "accepted payments with BOTH a durable ledger_commit and outcome record in settlement_log.jsonl",
+    "silentApprovals": "accepted payments whose submitted payload lacked approvalRef",
+    "teamsVisibilityPercent": "required corridor stages observed in the event journals (korenet-ops-events + korenet-settlement-events) / required stages (banking.failover,settlement.post,settlement.precheck,adapter.*.send)",
+    "unapprovedPayments": "accepted payments lacking a prior approval.recorded/APPROVAL_ON_FILE journal event",
+    "unverifiedReleases": "settlement.post events whose status is not a shadow class or which claim beneficiaryCredit/endToEnd"
+  },
+  "mode": "SHADOW_ONLY",
+  "movesMoney": false,
+  "result": {
+    "allStepsPassed": true,
+    "deniedProbe": {
+      "accepted": false,
+      "reasons": [
+        "Amount must be greater than zero"
+      ],
+      "stage": "preclearance"
+    },
+    "payments": [
+      {
+        "accepted": true,
+        "amount": "125000.00",
+        "approvalRef": "APR-SHADOW-30BDEAD671",
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG1",
+        "corridor": "ZA-GB",
+        "currency": "GBP",
+        "entryId": "3f9927a9-54a0-4246-ba99-0f94370f8ce3",
+        "rail": "SWIFT",
+        "settlementStatus": "SHADOW_POSTED_INTERNAL"
+      },
+      {
+        "accepted": true,
+        "amount": "150000.00",
+        "approvalRef": "APR-SHADOW-3E8B43DA52",
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG2",
+        "corridor": "EU-US",
+        "currency": "USD",
+        "entryId": "a0448558-b24f-438b-ad05-d0a52028aae5",
+        "rail": "SWIFT",
+        "settlementStatus": "SHADOW_POSTED_INTERNAL"
+      },
+      {
+        "accepted": true,
+        "amount": "175000.00",
+        "approvalRef": "APR-SHADOW-45E133094D",
+        "correlationId": "CORR-RB-MASTER-SOVEREIGN-ARMED-V1-06EBADBD-LEG3",
+        "corridor": "ZA-EU",
+        "currency": "GBP",
+        "entryId": "9cbca192-5259-46a1-9459-602efc9a45cb",
+        "rail": "SWIFT",
+        "settlementStatus": "SHADOW_POSTED_INTERNAL"
+      }
+    ],
+    "paymentsAccepted": 3
+  },
+  "runUtc": "2026-12-23T20:06:06.078919Z",
+  "runbookId": "RB-MASTER-SOVEREIGN-ARMED-V1",
+  "safety": {
+    "approvedForArmedExecution": "NO",
+    "note": "SHADOW rehearsal only \u2014 no armed writes, no external dispatch, no money movement, no signatures minted."
+  },
+  "schema": "korenet.shadow_run_evidence/v1",
+  "setsCustomerVisible": false,
+  "settlementJournal": {
+    "factRecords": 6,
+    "ledgerCommits": 3,
+    "outcomes": 3,
+    "path": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\korenet-armed-shadow-7q04l6ur\\settlement_log.jsonl"
+  },
+  "shadowMode": true,
+  "steps": [
+    {
+      "detail": "method=yaml armed(all)=[False, False] failClosed=True executeMode(all)=['gated'] quorumRequired=True confirmationPhraseRequired=True pnrPreflightRequired=True",
+      "id": "policy-parse",
+      "status": "PASS"
+    },
+    {
+      "atUtc": "2026-12-23T20:06:06.023955Z",
+      "detail": "legs=3 accepted=3 statuses=['SHADOW_POSTED_INTERNAL', 'SHADOW_POSTED_INTERNAL', 'SHADOW_POSTED_INTERNAL'] rails=['SWIFT', 'SWIFT', 'SWIFT']",
+      "id": "corridor-shadow-run",
+      "status": "PASS"
+    },
+    {
+      "atUtc": "2026-12-23T20:06:06.024032Z",
+      "detail": "probe amount=0 accepted=False stage=preclearance reasons=['Amount must be greater than zero']",
+      "id": "unapproved-payment-denied",
+      "status": "PASS"
+    },
+    {
+      "atUtc": "2026-12-23T20:06:06.078224Z",
+      "detail": "resubmitted leg1 instruction; dedupeEvent=True",
+      "id": "duplicate-delivery-suppressed",
+      "status": "PASS"
+    },
+    {
+      "atUtc": "2026-12-23T20:06:06.078238Z",
+      "detail": "railDispatches shadow=4 real=0",
+      "id": "writes-suppressed",
+      "status": "PASS"
+    },
+    {
+      "atUtc": "2026-12-23T20:06:06.078795Z",
+      "detail": "accepted=3 anchored=3 ledgerCommits=3 outcomes=3 factRecords=6 journal=settlement_log.jsonl",
+      "id": "durable-anchor",
+      "status": "PASS"
+    },
+    {
+      "atUtc": "2026-12-23T20:06:06.078804Z",
+      "detail": "live PNR state not probed by this harness \u2014 evaluated by the armable gate at execution time (fail-closed there)",
+      "id": "pnr-preflight",
+      "status": "SHADOW"
+    },
+    {
+      "atUtc": "2026-12-23T20:06:06.078807Z",
+      "detail": "quorum signatures are a live governance gate \u2014 this rehearsal mints no signatures",
+      "id": "quorum",
+      "status": "SHADOW"
+    }
+  ],
+  "writesSuppressed": true
+}

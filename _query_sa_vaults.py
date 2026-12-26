@@ -36,8 +36,9 @@ bucket and anything still unmatched goes to OTHER_SA.
 import json
 import os
 import re
-import sys
 from decimal import Decimal
+
+import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))

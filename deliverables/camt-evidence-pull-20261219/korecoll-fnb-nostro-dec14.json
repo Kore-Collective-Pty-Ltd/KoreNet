@@ -1,0 +1,17 @@
+{
+ "success": true,
+ "artifacts": [
+  {
+   "artifactId": "ART-KORECOLL-FNB-R20M-NOSTRO-20261217",
+   "artifactType": "ACCOUNT_STATEMENT",
+   "transactionId": "KORECOLL-FNB-R20M-NOSTRO-20261217",
+   "contentType": "application/json",
+   "content": "{\"success\": true, \"transactionId\": \"KORECOLL-FNB-R20M-NOSTRO-20261217\", \"postingState\": \"POSTED\", \"postedAt\": \"2026-12-14T17:51:38.7389054\", \"postedAmount\": 20000000.0, \"currency\": \"ZAR\", \"postingId\": \"POST-20261214175138-27D3565B\", \"vaultId\": \"OMEGA777-NOSTRO-FIRNZAJJ-ZAR\"}",
+   "retrievedAt": "2026-12-19T10:22:42.447386+00:00",
+   "metadata": {
+    "postingId": "POST-20261214175138-27D3565B",
+    "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR"
+   }
+  }
+ ]
+}

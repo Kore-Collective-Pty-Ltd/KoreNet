@@ -6,7 +6,6 @@ Routes every generated document to the correct bank's SharePoint folder:
 
 Integrates with SharePointDocumentService for uploads.
 """
-
 from __future__ import annotations
 
 import json
@@ -29,33 +28,33 @@ _MANIFEST_PATH = Path(__file__).parent / "bank_sp_manifest.json"
 
 # ── Document-type to subfolder mapping ───────────────────────────────────────
 _DOC_SUBFOLDER: dict[str, str] = {
-    "pay_pack": "Pay Packs",
-    "final_pack": "Pay Packs",
-    "swift": "Correspondence",
-    "mt103": "Correspondence",
-    "mt199": "Correspondence",
-    "deposit_slip": "Pay Packs",
-    "settlement": "Settlement",
-    "reconciliation": "Settlement",
-    "sitrep": "Settlement",
-    "exception": "Settlement",
-    "vault": "Vault Documents",
-    "pof": "Vault Documents",
-    "custody": "Vault Documents",
-    "lick": "Vault Documents",
-    "kip": "KIP Reports",
-    "kyc": "KIP Reports",
-    "aml": "KIP Reports",
-    "transaction": "Transactions",
-    "fx": "Transactions",
-    "crypto": "Transactions",
-    "statement": "Statements",
-    "nostro": "Statements",
-    "compliance": "Compliance",
-    "audit": "Compliance",
-    "regulatory": "Compliance",
-    "letter": "Correspondence",
-    "contract": "Correspondence",
+    "pay_pack":        "Pay Packs",
+    "final_pack":      "Pay Packs",
+    "swift":           "Correspondence",
+    "mt103":           "Correspondence",
+    "mt199":           "Correspondence",
+    "deposit_slip":    "Pay Packs",
+    "settlement":      "Settlement",
+    "reconciliation":  "Settlement",
+    "sitrep":          "Settlement",
+    "exception":       "Settlement",
+    "vault":           "Vault Documents",
+    "pof":             "Vault Documents",
+    "custody":         "Vault Documents",
+    "lick":            "Vault Documents",
+    "kip":             "KIP Reports",
+    "kyc":             "KIP Reports",
+    "aml":             "KIP Reports",
+    "transaction":     "Transactions",
+    "fx":              "Transactions",
+    "crypto":          "Transactions",
+    "statement":       "Statements",
+    "nostro":          "Statements",
+    "compliance":      "Compliance",
+    "audit":           "Compliance",
+    "regulatory":      "Compliance",
+    "letter":          "Correspondence",
+    "contract":        "Correspondence",
 }
 
 
@@ -69,9 +68,7 @@ def _load_manifest() -> dict[str, dict]:
     return {b["key"]: b for b in data.get("banks", [])}
 
 
-def _resolve_bank_folder(
-    bank_key: str | None, bank_swift: str | None = None
-) -> str | None:
+def _resolve_bank_folder(bank_key: str | None, bank_swift: str | None = None) -> str | None:
     """Return the SharePoint folder path for a bank, or None if not found."""
     manifest = _load_manifest()
     if bank_key:
@@ -118,44 +115,29 @@ class BankDocumentManagementService:
         Falls back to the generic folder if the bank is not found.
         """
         bank_folder = _resolve_bank_folder(bank_key, bank_swift)
-        subfolder = _DOC_SUBFOLDER.get(doc_type.lower(), "Pay Packs")
-        sp_folder = f"{bank_folder}/{subfolder}" if bank_folder else None
+        subfolder   = _DOC_SUBFOLDER.get(doc_type.lower(), "Pay Packs")
+        sp_folder   = f"{bank_folder}/{subfolder}" if bank_folder else None
 
         if bank_folder:
-            logger.info(
-                "Bank SP folder resolved: %s/%s  (bank=%s swift=%s)",
-                bank_folder,
-                subfolder,
-                bank_key,
-                bank_swift,
-            )
+            logger.info("Bank SP folder resolved: %s/%s  (bank=%s swift=%s)",
+                        bank_folder, subfolder, bank_key, bank_swift)
         else:
-            logger.warning(
-                "Bank not found in manifest (key=%s swift=%s) — using generic folder",
-                bank_key,
-                bank_swift,
-            )
+            logger.warning("Bank not found in manifest (key=%s swift=%s) — using generic folder",
+                           bank_key, bank_swift)
 
         if isinstance(file_path_or_bytes, bytes):
             assert filename, "filename required when uploading bytes"
             return self._sp.upload_bytes(
-                file_path_or_bytes,
-                doc_type,
-                filename,
-                sp_folder=sp_folder,
-                correlation_id=correlation_id,
+                file_path_or_bytes, doc_type, filename,
+                sp_folder=sp_folder, correlation_id=correlation_id,
             )
         return self._sp.upload_file(
-            file_path_or_bytes,
-            doc_type,
-            sp_folder=sp_folder,
-            remote_filename=filename,
+            file_path_or_bytes, doc_type,
+            sp_folder=sp_folder, remote_filename=filename,
             correlation_id=correlation_id,
         )
 
-    def get_bank_sp_url(
-        self, bank_key: str | None, bank_swift: str | None = None
-    ) -> str | None:
+    def get_bank_sp_url(self, bank_key: str | None, bank_swift: str | None = None) -> str | None:
         """Return the SharePoint URL for a bank's document folder."""
         manifest = _load_manifest()
         if bank_key:
@@ -195,10 +177,7 @@ def upload_bank_document(
 ) -> dict[str, Any]:
     """Convenience top-level function for one-line usage in generators."""
     return get_bank_doc_service().upload_for_bank(
-        file_path_or_bytes,
-        doc_type,
-        bank_key=bank_key,
-        bank_swift=bank_swift,
-        filename=filename,
-        correlation_id=correlation_id,
+        file_path_or_bytes, doc_type,
+        bank_key=bank_key, bank_swift=bank_swift,
+        filename=filename, correlation_id=correlation_id,
     )

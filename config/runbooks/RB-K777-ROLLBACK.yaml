@@ -94,6 +94,7 @@ evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <stor
 enablementPending:
 - redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
 - apply_rbac_k777_release_rollout_yaml_via_runbook_executor_bootstrap_rollout
+- 'NCD: approve_stateful_release_strategy_for_ncd (fails closed STRATEGY_UNSUPPORTED)'
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts
   approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts

@@ -3,7 +3,7 @@ name: FAB-AE Fab Ae Edge Agent
 description: Read-only First Abu Dhabi Bank PJSC (NBADAEAA) edge/transport reachability, certificate and egress-pin integrity — KoreNet onboarding wave 2026-12-10.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/fabric_query', 'fabric-proxy-mcp/fabric_health', 'settlement-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'sql-mcp/*', 'settlement-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 ### Governance

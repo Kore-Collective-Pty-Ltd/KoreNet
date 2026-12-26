@@ -138,6 +138,12 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<OmegaInfinityService>();
         services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaInfinityService>());
         services.AddSingleton<IOmegaCapabilityService, OmegaInfinityPrimeService>();
+        services.AddSingleton<OmegaSupremeTotalityService>();
+        services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaSupremeTotalityService>());
+        services.AddSingleton<Omega111Service>();
+        services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<Omega111Service>());
+        services.AddSingleton<Omega111SentinelSupremeService>();
+        services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<Omega111SentinelSupremeService>());
         return services;
     }
 

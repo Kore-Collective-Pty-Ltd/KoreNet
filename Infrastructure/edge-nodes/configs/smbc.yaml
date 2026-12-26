@@ -32,8 +32,6 @@ edgeNode:
     defaultSettlementCurrency: "JPY"
 
 ingress:
-  mtls:
-    clientCaSecret: smbc-client-ca
   hosts:
     - host: smbc.edge.korenet.cloud
       paths:
@@ -45,9 +43,9 @@ ingress:
         - smbc.edge.korenet.cloud
 
 database:
-  host: "sql-jp-bank-observers-prod.database.windows.net"
+  host: ""
   name: "edge_ledger_smbc"
-  username: "edge-smbc-observer"  # Entra user — provisioned by RB-JP-BANK-EDGE-MSSQL-BOOTSTRAP-001
+  username: ""
 
 resources:
   limits:

@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: korenet-prime
-          image: korenetsacr.azurecr.io/korenet-prime@sha256:4d9b37db6a632df4e88629ae039a87afe20a015f68702d18a2bd6e2834446cd4
+          image: korenetsacr.azurecr.io/korenet-prime:1.2.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -53,22 +53,8 @@ spec:
             # OmegaPrime Wave 002 bridge — durable mission registry/kernel.
             - name: OMEGAPRIME_BASE_URL
               value: "http://omegaprime.default.svc.cluster.local"
-            - name: FLEET_AGENT_KEY
-              value: "copilot-prime"
-            - name: FLEET_AGENT_ID
-              value: "6479bf13-bfc5-4524-ac92-229400f56156"
-            - name: FLEET_AGENT_DISPLAY_NAME
-              value: "KoreNet Prime"
-            - name: FLEET_API_BASE_URL
-              value: "http://fastapi:8080"
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-                  optional: true
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus-premium.servicebus.windows.net"
+              value: ""  # set to enable the Service Bus event sink (Workload Identity)
             - name: KORENET_PRIME_EVENT_TOPIC
               value: "sentinel-events"
             # Event Fabric (capability #7) additional sinks — optional, Workload Identity.

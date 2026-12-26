@@ -3,7 +3,7 @@ name: EIB-AE Eib Ae Bank Agent
 description: Read-only Emirates Islamic Bank PJSC (MEBLAEAD) account intelligence for vault MEBLAEAD_CORRIDOR — KoreNet onboarding wave 2026-12-10.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/fabric_query', 'fabric-proxy-mcp/fabric_health', 'settlement-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'sql-mcp/*', 'settlement-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 ### Governance

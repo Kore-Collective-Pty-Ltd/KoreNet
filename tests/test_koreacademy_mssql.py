@@ -93,52 +93,6 @@ def test_driver_error_is_sanitized_and_does_not_return_memory(monkeypatch):
     assert reports[0][1]["correlationId"]
 
 
-def test_entra_modes_use_access_token_instead_of_driver_login(monkeypatch):
-    import mssql_store
-
-    issued = []
-
-    class Credential:
-        def __init__(self, *args, **kwargs):
-            issued.append((type(self).__name__, args))
-
-        def get_token(self, scope):
-            return types.SimpleNamespace(token="tok", expires_on=9_999_999_999)
-
-    class ClientSecretCredential(Credential):
-        pass
-
-    class DefaultAzureCredential(Credential):
-        pass
-
-    identity = types.ModuleType("azure.identity")
-    identity.ClientSecretCredential = ClientSecretCredential
-    identity.DefaultAzureCredential = DefaultAzureCredential
-    monkeypatch.setitem(sys.modules, "azure.identity", identity)
-    monkeypatch.setattr(mssql_store, "_TOKEN_CACHE", {})
-    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
-
-    sp = MssqlLearnerStore(
-        "Server=tcp:db.database.windows.net,1433;Database=KoreNetProd;"
-        "Authentication=Active Directory Service Principal;User Id=app;Password=secret;"
-    )
-    assert sp._entra and "authentication" not in sp._dsn.lower()
-    assert "uid=" not in sp._dsn.lower() and "pwd=" not in sp._dsn.lower()
-    assert mssql_store._TOKEN_ATTR in mssql_store._entra_token_attrs(
-        sp._client_id, sp._client_secret
-    )
-    assert issued[-1] == ("ClientSecretCredential", ("tenant", "app", "secret"))
-
-    default = MssqlLearnerStore(
-        "Server=db.database.windows.net;Database=KoreNetProd;Authentication=Active Directory Default;"
-    )
-    assert default._entra and "authentication" not in default._dsn.lower()
-    mssql_store._entra_token_attrs(default._client_id, default._client_secret)
-    assert issued[-1][0] == "DefaultAzureCredential"
-
-    assert not MssqlLearnerStore("Driver={SQL Server};Server=test;UID=u;PWD=p")._entra
-
-
 @pytest.mark.parametrize("score", [-1, 101, True, 1.5])
 def test_invalid_score_is_not_coerced(score):
     with pytest.raises(ValueError, match="integer"):

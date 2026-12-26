@@ -1,4 +1,3 @@
-using Azure.Messaging.ServiceBus;
 using FluentAssertions;
 using Common.Fabric.RetroOps.Idempotency;
 using Common.Fabric.Security;
@@ -158,44 +157,5 @@ public class ApprovalsConsumerDependencyTests
     {
         public Task PublishAsync(EventEnvelope envelope, string topic, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task PublishErrorAsync(ErrorEvent errorEvent, string topic, CancellationToken cancellationToken = default) => Task.CompletedTask;
-    }
-}
-
-public class ServiceBusApprovalConsumerErrorClassificationTests
-{
-    [Fact]
-    public void Service_bus_timeout_is_transient()
-    {
-        var exception = new ServiceBusException("timeout", ServiceBusFailureReason.ServiceTimeout);
-
-        ServiceBusApprovalConsumer.IsTransientProcessorError(exception).Should().BeTrue();
-    }
-
-    [Fact]
-    public void Service_bus_communication_problem_is_transient()
-    {
-        var exception = new ServiceBusException("communication", ServiceBusFailureReason.ServiceCommunicationProblem);
-
-        ServiceBusApprovalConsumer.IsTransientProcessorError(exception).Should().BeTrue();
-    }
-
-    [Fact]
-    public void Missing_service_bus_entity_is_not_transient()
-    {
-        var exception = new ServiceBusException("missing", ServiceBusFailureReason.MessagingEntityNotFound);
-
-        ServiceBusApprovalConsumer.IsTransientProcessorError(exception).Should().BeFalse();
-    }
-
-    [Fact]
-    public void Unwrapped_timeout_is_transient()
-    {
-        ServiceBusApprovalConsumer.IsTransientProcessorError(new TimeoutException()).Should().BeTrue();
-    }
-
-    [Fact]
-    public void Unexpected_exception_is_not_transient()
-    {
-        ServiceBusApprovalConsumer.IsTransientProcessorError(new InvalidOperationException()).Should().BeFalse();
     }
 }

@@ -37,7 +37,7 @@ def login_net():
     """Acquire .NET API token for /sovereign/... endpoints."""
     r = requests.post(f"{BASE}/api/Auth/login",
                       json={"email": os.getenv("KORENET_NET_AUTH_EMAIL", "bryan@korenet.cloud"),
-                            "password": os.environ["KORENET_NET_AUTH_PASSWORD"]})
+                            "password": os.getenv("KORENET_NET_AUTH_PASSWORD", "KoreOne2024!")})
     r.raise_for_status()
     tok = r.json()["token"]
     print(f"[AUTH] .NET token acquired (len={len(tok)})")

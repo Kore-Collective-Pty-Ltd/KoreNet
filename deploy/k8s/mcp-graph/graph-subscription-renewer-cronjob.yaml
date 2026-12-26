@@ -69,9 +69,6 @@ spec:
                       name: mcp-graph-config
                       key: TEAMS_CHANNEL_IDS
                       optional: true
-                # Ops mailboxes whose Inbox subscription is recreated if it lapses.
-                - name: OPS_MAILBOX_UPNS
-                  value: "acbops@korenet.cloud,acbliquidityops@korenet.cloud"
                 - name: GRAPH_NOTIFICATION_URL
                   valueFrom:
                     configMapKeyRef:

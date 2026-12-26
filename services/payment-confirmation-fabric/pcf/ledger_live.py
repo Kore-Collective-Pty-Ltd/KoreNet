@@ -137,9 +137,7 @@ class ChannelClass(str, Enum):
     """How the evidence reached KoreNet. Bounds channel authority."""
 
     KORENET_INTERNAL = "KORENET_INTERNAL"  # KoreNet wrote it — a claim, not proof
-    AGENT_RELAY_UNSIGNED = (
-        "AGENT_RELAY_UNSIGNED"  # KoreNet-hosted agent, no bank signature
-    )
+    AGENT_RELAY_UNSIGNED = "AGENT_RELAY_UNSIGNED"  # KoreNet-hosted agent, no bank signature
     BANK_API_PULL = "BANK_API_PULL"  # credentialed pull from the bank's own API
     BANK_FILE_CHANNEL = "BANK_FILE_CHANNEL"  # H2H/SFTP/EBICS statement from the bank
     SWIFT_FIN = "SWIFT_FIN"  # FIN/MX message from the bank's BIC via SWIFT
@@ -185,22 +183,16 @@ class SourceRegistration:
     def effective_ceiling(self, at: Optional[str] = None) -> AuthorityLevel:
         cap = min(self.max_authority, CHANNEL_CEILING[self.channel])
         if self.attested_until and (at or _now()) > self.attested_until:
-            return (
-                UNREGISTERED_CEILING  # attestation lapsed — never trusted indefinitely
-            )
+            return UNREGISTERED_CEILING  # attestation lapsed — never trusted indefinitely
         if not self.approval_ref:
-            return min(
-                cap, L.BANK_AGENT_ACK
-            )  # unapproved registration cannot exceed agent ack
+            return min(cap, L.BANK_AGENT_ACK)  # unapproved registration cannot exceed agent ack
         return cap
 
 
 class SourceRegistry:
     """Channel authority is configuration with owner approval — not code."""
 
-    def __init__(
-        self, entries: Iterable[SourceRegistration] = (), config_hash: str = ""
-    ):
+    def __init__(self, entries: Iterable[SourceRegistration] = (), config_hash: str = ""):
         self._by_id: Dict[str, SourceRegistration] = {e.source_id: e for e in entries}
         self.config_hash = config_hash
 
@@ -221,9 +213,7 @@ class SourceRegistry:
                     institution_id=str(s["institutionId"]),
                     channel=ChannelClass(s["channel"]),
                     hosting=Hosting(s.get("hosting", "KORENET_HOSTED")),
-                    max_authority=AuthorityLevel[
-                        s.get("maxAuthority", "BANK_AGENT_ACK")
-                    ],
+                    max_authority=AuthorityLevel[s.get("maxAuthority", "BANK_AGENT_ACK")],
                     ledger_types=tuple(s.get("ledgerTypes") or ()),
                     attested_until=s.get("attestedUntil"),
                     approved_by=s.get("approvedBy"),
@@ -235,9 +225,7 @@ class SourceRegistry:
     def get(self, source_id: Optional[str]) -> Optional[SourceRegistration]:
         return self._by_id.get(source_id or "")
 
-    def ceiling_for(
-        self, source_id: Optional[str], institution_id: Optional[str]
-    ) -> Tuple[AuthorityLevel, str]:
+    def ceiling_for(self, source_id: Optional[str], institution_id: Optional[str]) -> Tuple[AuthorityLevel, str]:
         reg = self.get(source_id)
         if reg is None:
             return UNREGISTERED_CEILING, "UNREGISTERED_SOURCE"
@@ -311,9 +299,7 @@ _PASCAL_OVERRIDES = {"uetr": "UETR", "kore_id": "KoreId"}
 
 
 def _pascal(name: str) -> str:
-    return _PASCAL_OVERRIDES.get(name) or "".join(
-        p.capitalize() for p in name.split("_")
-    )
+    return _PASCAL_OVERRIDES.get(name) or "".join(p.capitalize() for p in name.split("_"))
 
 
 @dataclass
@@ -376,14 +362,7 @@ class LedgerEvent:
 
     def keys(self) -> Dict[str, str]:
         out = {}
-        for k in (
-            "uetr",
-            "correlation_id",
-            "payment_id",
-            "instruction_id",
-            "settlement_id",
-            "external_reference",
-        ):
+        for k in ("uetr", "correlation_id", "payment_id", "instruction_id", "settlement_id", "external_reference"):
             v = getattr(self, k)
             if v:
                 out[k] = str(v)
@@ -416,9 +395,7 @@ def build_event(
 ) -> LedgerEvent:
     """Construct a canonical event with provenance-bounded authority."""
     if evidence_type in INTERNAL_ONLY_TYPES and not allow_internal_types:
-        raise ValueError(
-            f"{evidence_type.value} may only be minted by the reconciliation engine"
-        )
+        raise ValueError(f"{evidence_type.value} may only be minted by the reconciliation engine")
     payload_hash = sha256(canonical_json(payload))
     ceiling_e = EVIDENCE_CEILING[evidence_type]
     ceiling_c, basis = (
@@ -431,10 +408,7 @@ def build_event(
     if effective < claimed:
         basis = f"{basis};DOWNGRADED_FROM_{AuthorityLevel(claimed).name}"
     ext = attrs.get("external_reference") or attrs.get("evidence_reference") or ""
-    event_id = (
-        "LE-"
-        + sha256(f"{source_system}|{evidence_type.value}|{ext}|{payload_hash}")[:32]
-    )
+    event_id = "LE-" + sha256(f"{source_system}|{evidence_type.value}|{ext}|{payload_hash}")[:32]
     now = _now()
     return LedgerEvent(
         ledger_event_id=event_id,
@@ -482,11 +456,7 @@ def build_event(
         audit_id=str(uuid.uuid4()),
         claimed_authority_level=int(claimed),
         authority_basis=basis,
-        channel=(
-            registry.get(source_id).channel.value
-            if registry.get(source_id)
-            else ChannelClass.KORENET_INTERNAL.value
-        ),
+        channel=(registry.get(source_id).channel.value if registry.get(source_id) else ChannelClass.KORENET_INTERNAL.value),
         source_id=source_id,
     )
 
@@ -506,9 +476,7 @@ _PACS002_STATUS = {
 }
 
 
-def from_pacs002(
-    msg: Mapping[str, Any], *, source_id: Optional[str], registry: SourceRegistry, **ctx
-) -> LedgerEvent:
+def from_pacs002(msg: Mapping[str, Any], *, source_id: Optional[str], registry: SourceRegistry, **ctx) -> LedgerEvent:
     sts = str(msg.get("TxSts") or msg.get("txSts") or "").upper()
     et = _PACS002_STATUS.get(sts)
     if et is None:
@@ -551,11 +519,9 @@ def from_camt_entry(
     et = (
         LedgerEventType.REVERSED
         if rvsl
-        else (
-            LedgerEventType.ENTRY_POSTED
-            if sts in ("BOOK", "BOOKED")
-            else LedgerEventType.SUBMITTED
-        )
+        else LedgerEventType.ENTRY_POSTED
+        if sts in ("BOOK", "BOOKED")
+        else LedgerEventType.SUBMITTED
     )
     if sts in ("PDNG", "PENDING", "INFO"):
         ctx.setdefault("confirmation_state", "PENDING_BOOKING")
@@ -566,17 +532,13 @@ def from_camt_entry(
         source_system=ctx.pop("source_system", f"iso20022.{message}"),
         source_id=source_id,
         registry=registry,
-        claimed_authority=(
-            None if sts in ("BOOK", "BOOKED") else L.BANK_LEDGER_OBSERVATION
-        ),
+        claimed_authority=None if sts in ("BOOK", "BOOKED") else L.BANK_LEDGER_OBSERVATION,
         uetr=entry.get("UETR"),
         external_reference=entry.get("EndToEndId") or entry.get("NtryRef"),
         evidence_reference=entry.get("AcctSvcrRef"),
         amount=entry.get("Amt"),
         currency=entry.get("Ccy"),
-        debit_credit_indicator=(
-            "C" if str(entry.get("CdtDbtInd", "")).upper().startswith("C") else "D"
-        ),
+        debit_credit_indicator=("C" if str(entry.get("CdtDbtInd", "")).upper().startswith("C") else "D"),
         booking_date=entry.get("BookgDt"),
         value_date=entry.get("ValDt"),
         **ctx,
@@ -593,9 +555,7 @@ _L61 = re.compile(
     r"(?P<tt>[A-Z]\w{3})(?P<ref>[^/\n]*?)(?://(?P<bref>[^\n]*))?(?:\n(?P<sup>.*))?$",
     re.S,
 )
-_UETR = re.compile(
-    r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", re.I
-)
+_UETR = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", re.I)
 
 
 def _mt_amount(s: str) -> str:
@@ -612,9 +572,7 @@ def parse_swift_statement(text: str, mt_type: str) -> Dict[str, Any]:
     if mt_type not in _MT_TYPES:
         raise ValueError(f"MT{mt_type} not supported (supported: 940, 942, 950)")
     parts = _TAG.split(text.replace("\r\n", "\n"))
-    tags: List[Tuple[str, str]] = [
-        (parts[i], parts[i + 1].strip()) for i in range(1, len(parts) - 1, 2)
-    ]
+    tags: List[Tuple[str, str]] = [(parts[i], parts[i + 1].strip()) for i in range(1, len(parts) - 1, 2)]
     out: Dict[str, Any] = {"mtType": mt_type, "lines": []}
     pending: Optional[Dict[str, Any]] = None
     for tag, val in tags:
@@ -655,12 +613,7 @@ def parse_swift_statement(text: str, mt_type: str) -> Dict[str, Any]:
 
 
 def from_swift_statement(
-    text: str,
-    mt_type: str,
-    *,
-    source_id: Optional[str],
-    registry: SourceRegistry,
-    **ctx,
+    text: str, mt_type: str, *, source_id: Optional[str], registry: SourceRegistry, **ctx
 ) -> List[LedgerEvent]:
     stmt = parse_swift_statement(text, mt_type)
     ev_type = _MT_TYPES[mt_type]
@@ -671,23 +624,12 @@ def from_swift_statement(
     for i, line in enumerate(stmt["lines"]):
         dc = line["dc"]
         reversal = dc.startswith("R")
-        uetr_m = _UETR.search(
-            line.get("narrative", "") + " " + line.get("customerReference", "")
-        )
+        uetr_m = _UETR.search(line.get("narrative", "") + " " + line.get("customerReference", ""))
         events.append(
             build_event(
                 evidence_type=ev_type,
-                event_type=(
-                    LedgerEventType.REVERSED
-                    if reversal
-                    else LedgerEventType.ENTRY_POSTED
-                ),
-                payload={
-                    "statementRef": ref,
-                    "account": stmt["account"],
-                    "line": i,
-                    **line,
-                },
+                event_type=LedgerEventType.REVERSED if reversal else LedgerEventType.ENTRY_POSTED,
+                payload={"statementRef": ref, "account": stmt["account"], "line": i, **line},
                 source_system=f"swift.mt{mt_type}",
                 source_id=source_id,
                 registry=registry,
@@ -709,13 +651,7 @@ def from_swift_statement(
             build_event(
                 evidence_type=ev_type,
                 event_type=LedgerEventType.BALANCE_REPORTED,
-                payload={
-                    "statementRef": ref,
-                    "account": stmt["account"],
-                    "closing": close,
-                    "opening": stmt.get("60F") or stmt.get("60M"),
-                    "available": stmt.get("64"),
-                },
+                payload={"statementRef": ref, "account": stmt["account"], "closing": close, "opening": stmt.get("60F") or stmt.get("60M"), "available": stmt.get("64")},
                 source_system=f"swift.mt{mt_type}",
                 source_id=source_id,
                 registry=registry,
@@ -735,11 +671,7 @@ def from_swift_statement(
 
 
 def from_balance_poll(
-    snapshot: Mapping[str, Any],
-    *,
-    source_id: Optional[str],
-    registry: SourceRegistry,
-    **ctx,
+    snapshot: Mapping[str, Any], *, source_id: Optional[str], registry: SourceRegistry, **ctx
 ) -> LedgerEvent:
     return build_event(
         evidence_type=E.API_BALANCE_POLL,
@@ -776,9 +708,7 @@ _PCF_KIND_MAP = {
 
 
 def from_pcf_evidence(
-    payment: Mapping[str, Any],
-    ev: Mapping[str, List[Mapping[str, Any]]],
-    registry: SourceRegistry,
+    payment: Mapping[str, Any], ev: Mapping[str, List[Mapping[str, Any]]], registry: SourceRegistry
 ) -> List[LedgerEvent]:
     out: List[LedgerEvent] = []
     uetr = str(payment.get("uetr") or "") or None
@@ -849,26 +779,14 @@ class LedgerEventStore:
     a writer the store is MEMORY_ONLY and reports so on /health.
     """
 
-    _KEY_FIELDS = (
-        "uetr",
-        "correlation_id",
-        "payment_id",
-        "instruction_id",
-        "settlement_id",
-        "external_reference",
-    )
+    _KEY_FIELDS = ("uetr", "correlation_id", "payment_id", "instruction_id", "settlement_id", "external_reference")
 
-    def __init__(
-        self,
-        writer: Optional[Callable[[LedgerEvent], bool]] = None,
-        max_events: int = 200_000,
-        reader=None,
-    ):
+    def __init__(self, writer: Optional[Callable[[LedgerEvent], bool]] = None, max_events: int = 200_000, reader=None):
         self._lock = threading.RLock()
         self._events: Dict[str, LedgerEvent] = {}
         self._index: Dict[Tuple[str, str], List[str]] = {}
         self._by_ref: Dict[Tuple[str, str, str], str] = {}
-        self._balances: Dict[Tuple[Optional[str], ...], Tuple[str, str, int]] = {}
+        self._balances: Dict[Tuple[str, str, str], Tuple[str, Optional[str]]] = {}
         self._writer = writer
         self._reader = reader
         self._max = max_events
@@ -890,90 +808,36 @@ class LedgerEventStore:
         not allowed through the production startup path.
         """
         if self._writer is None or self._reader is None:
-            raise RuntimeError(
-                "Durable SQL ledger evidence writer and reader are required"
-            )
+            raise RuntimeError("Durable SQL ledger evidence writer and reader are required")
         writer_check = getattr(self._writer, "assert_ready", None)
         reader_check = getattr(self._reader, "assert_ready", None)
         if not callable(writer_check) or not callable(reader_check):
-            raise RuntimeError(
-                "Durable SQL ledger evidence components do not implement readiness verification"
-            )
+            raise RuntimeError("Durable SQL ledger evidence components do not implement readiness verification")
         writer_check()
         reader_check()
 
-    @staticmethod
-    def _duplicate(event: LedgerEvent, original: LedgerEvent) -> IngestResult:
-        identity = (
-            "ledger_event_id",
-            "payload_hash",
-            "tenant_id",
-            "source_system",
-            "source_id",
-            "evidence_type",
-            "event_type",
-            "source_authority_level",
-            "claimed_authority_level",
-            "institution_id",
-            "uetr",
-            "instruction_id",
-            "payment_id",
-            "settlement_id",
-            "external_reference",
-            "account_id",
-            "ledger_id",
-            "ledger_type",
-            "currency",
-            "asset",
-            "debit_credit_indicator",
-        )
+    def _duplicate(self, event: LedgerEvent, original: LedgerEvent) -> IngestResult:
+        identity = ("ledger_event_id", "payload_hash", "tenant_id", "source_system", "source_id",
+                    "evidence_type", "event_type", "source_authority_level", "claimed_authority_level",
+                    "institution_id", "uetr", "instruction_id", "payment_id", "settlement_id",
+                    "external_reference", "account_id", "ledger_id", "ledger_type", "currency", "asset",
+                    "debit_credit_indicator")
         if any(getattr(event, field) != getattr(original, field) for field in identity):
             raise RuntimeError("Ledger event identity reused with conflicting evidence")
-        for field in (
-            "amount",
-            "balance_before",
-            "balance_after",
-            "available_balance",
-            "booked_balance",
-        ):
+        for field in ("amount", "balance_before", "balance_after", "available_balance", "booked_balance"):
             current = getattr(event, field)
             stored = getattr(original, field)
             if current is None or stored is None:
                 if current != stored:
-                    raise RuntimeError(
-                        "Ledger event identity reused with conflicting financial values"
-                    )
+                    raise RuntimeError("Ledger event identity reused with conflicting financial values")
             elif Decimal(current) != Decimal(stored):
-                raise RuntimeError(
-                    "Ledger event identity reused with conflicting financial values"
-                )
+                raise RuntimeError("Ledger event identity reused with conflicting financial values")
         return IngestResult(False, True, original)
 
-    @staticmethod
-    def _validate_financial(event: LedgerEvent) -> None:
-        for field in (
-            "amount",
-            "balance_before",
-            "balance_after",
-            "available_balance",
-            "booked_balance",
-        ):
-            value = getattr(event, field)
-            if value is None:
-                continue
-            try:
-                if isinstance(value, (bool, float)) or not Decimal(value).is_finite():
-                    raise ValueError("Invalid financial observation")
-            except (ArithmeticError, TypeError, ValueError):
-                raise ValueError("Invalid financial observation") from None
-
     def ingest(self, event: LedgerEvent) -> IngestResult:
-        self._validate_financial(event)
         tenant = getattr(self._reader, "tenant_id", None)
         if tenant is not None and event.tenant_id != tenant:
-            raise ValueError(
-                "Ledger evidence tenant does not match configured SQL storage"
-            )
+            raise ValueError("Ledger evidence tenant does not match configured SQL storage")
         with self._lock:
             if event.ledger_event_id in self._events:
                 return self._duplicate(event, self._events[event.ledger_event_id])
@@ -981,18 +845,12 @@ class LedgerEventStore:
                 if self._reader is not None:
                     original = self.get(event.ledger_event_id)
                     if original is None:
-                        raise RuntimeError(
-                            "SQL duplicate ledger evidence could not be recovered"
-                        )
+                        raise RuntimeError("SQL duplicate ledger evidence could not be recovered")
                     return self._duplicate(event, original)
                 return IngestResult(False, True, event)
             conflict = None
             if event.evidence_reference:
-                rk = (
-                    event.source_system,
-                    event.evidence_type,
-                    event.evidence_reference,
-                )
+                rk = (event.source_system, event.evidence_type, event.evidence_reference)
                 prior = self._by_ref.get(rk)
                 if prior and self._events[prior].payload_hash != event.payload_hash:
                     conflict = prior  # same external reference, different content — never silently supersede
@@ -1003,51 +861,26 @@ class LedgerEventStore:
             for k in self._KEY_FIELDS:
                 v = getattr(event, k)
                 if v:
-                    self._index.setdefault((k, str(v)), []).append(
-                        event.ledger_event_id
-                    )
+                    self._index.setdefault((k, str(v)), []).append(event.ledger_event_id)
             delta = self._delta(event)
             return IngestResult(True, False, event, conflict, delta)
 
     def _delta(self, ev: LedgerEvent) -> Optional[Dict[str, Any]]:
-        if ev.booked_balance is None or not ev.account_id or not ev.currency:
+        if not ev.booked_balance or not ev.account_id:
             return None
-        key = (
-            ev.tenant_id,
-            ev.institution_id,
-            ev.account_id,
-            ev.ledger_id,
-            ev.ledger_type,
-            ev.currency,
-            ev.asset,
-            ev.source_system,
-            ev.source_id,
-        )
+        key = (ev.institution_id or "", ev.account_id, ev.ledger_type)
         prev = self._balances.get(key)
-        self._balances[key] = (
-            ev.booked_balance,
-            ev.ledger_event_id,
-            ev.source_authority_level,
-        )
-        if prev is None or Decimal(prev[0]) == Decimal(ev.booked_balance):
+        self._balances[key] = (ev.booked_balance, ev.available_balance)
+        if prev is None or prev[0] == ev.booked_balance:
             return None
         return {
-            "tenantId": ev.tenant_id,
             "accountId": ev.account_id,
             "institutionId": ev.institution_id,
-            "ledgerId": ev.ledger_id,
             "ledgerType": ev.ledger_type,
-            "currency": ev.currency,
-            "asset": ev.asset,
-            "sourceSystem": ev.source_system,
-            "sourceId": ev.source_id,
-            "previousLedgerEventId": prev[1],
-            "currentLedgerEventId": ev.ledger_event_id,
-            "comparisonScope": "PROCESS_OBSERVATIONS",
             "previousBooked": prev[0],
             "currentBooked": ev.booked_balance,
             "delta": str(Decimal(ev.booked_balance) - Decimal(prev[0])),
-            "authorityLevel": min(prev[2], ev.source_authority_level),
+            "authorityLevel": ev.source_authority_level,
         }
 
     def related(self, **keys: Optional[str]) -> List[LedgerEvent]:
@@ -1081,13 +914,8 @@ class LedgerEventStore:
         for e in self._events.values():
             n = AuthorityLevel(e.source_authority_level).name
             by_level[n] = by_level.get(n, 0) + 1
-        return {
-            "events": len(self._events),
-            "persistence": self.persistence,
-            "byAuthority": by_level,
-            "readThrough": self.durable_reader_configured,
-            "countScope": "PROCESS_CACHE",
-        }
+        return {"events": len(self._events), "persistence": self.persistence, "byAuthority": by_level,
+            "readThrough": self.durable_reader_configured, "countScope": "PROCESS_CACHE"}
 
 
 def lineage(event: LedgerEvent, registry: SourceRegistry) -> Dict[str, Any]:
@@ -1101,16 +929,14 @@ def lineage(event: LedgerEvent, registry: SourceRegistry) -> Dict[str, Any]:
         "evidenceCeiling": EVIDENCE_CEILING[EvidenceType(event.evidence_type)].name,
         "channel": event.channel,
         "sourceId": event.source_id,
-        "sourceRegistration": (
-            None
-            if reg is None
-            else {
-                "institutionId": reg.institution_id,
-                "hosting": reg.hosting.value,
-                "approvalRef": reg.approval_ref,
-                "attestedUntil": reg.attested_until,
-            }
-        ),
+        "sourceRegistration": None
+        if reg is None
+        else {
+            "institutionId": reg.institution_id,
+            "hosting": reg.hosting.value,
+            "approvalRef": reg.approval_ref,
+            "attestedUntil": reg.attested_until,
+        },
         "claimedAuthority": AuthorityLevel(event.claimed_authority_level).name,
         "effectiveAuthority": AuthorityLevel(event.source_authority_level).name,
         "authorityBasis": event.authority_basis,

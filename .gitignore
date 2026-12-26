@@ -485,7 +485,3 @@ docs/runbooks/registration/signer/*.exe
 /_tmp-deploy.json
 /_tmp_deploys.json
 /_tmp_pods.json
-
-# Large scan artifacts - exceed GitHub 100MB blob limit
-config/certification/evidence/trivy-fs-scan.json
-config/certification/evidence/container-scans/

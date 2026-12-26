@@ -13,10 +13,10 @@ namespace Fabric.Data.Services
     public class PayLockXClient
     {
         private readonly string _paylockxEndpoint;
-        private readonly ILogger _logger;
+        private readonly ILogger<PayLockXClient> _logger;
         private readonly IAuditTrail _auditTrail;
 
-        public PayLockXClient(ILogger logger = null, IAuditTrail auditTrail = null)
+        public PayLockXClient(ILogger<PayLockXClient> logger = null, IAuditTrail auditTrail = null)
         {
             _paylockxEndpoint = Environment.GetEnvironmentVariable("PAYLOCKX_GRPC_ENDPOINT") ?? "https://paylockx-grpc.korenet.cloud";
             _logger = logger;
@@ -71,8 +71,7 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Operation failed.");
-                await (_auditTrail?.LogAsync("PayLockXClientGetPairedWalletBalancesFailed", new { vaultId = request?.VaultId, error = ex.Message }) ?? Task.CompletedTask);
+                _logger.LogError(ex, "Operation failed.");
                 throw;
             }
         }

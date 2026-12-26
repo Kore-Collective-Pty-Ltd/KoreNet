@@ -154,12 +154,3 @@ integration:
   complianceLevel: "TIER_1_INSTITUTIONAL"
   multiSigThreshold: 2
   lickVariant: "sovereign"
-
-# Bank-side contact (owner-provided business card, 2026-12-01):
-contacts:
-  - name: "Kimiaki Shinozaki"
-    title: "Head of Balance of Payments Division, International Department"
-    email: "kimiaki.shinozaki@boj.or.jp"
-    phone: "+81 3 3277 2107"
-    address: "2-1-1 Nihonbashi-Hongokucho, Chuo-ku, Tokyo 103-8660, Japan"
-    role: "relationship/technical contact for pairing + credential material"

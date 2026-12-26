@@ -619,7 +619,7 @@ for _entry in _SOVEREIGN_REGISTRY:
 # ─── Internal utilities ───────────────────────────────────────────────────────
 
 def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
+    return datetime.now(timezone.utc).isoformat() + "Z"
 
 
 def _new_correlation_id() -> str:

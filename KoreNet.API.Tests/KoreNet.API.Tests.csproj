@@ -55,7 +55,13 @@
     <Compile Include="..\KoreNet.API\Tests\DelegatedAuthorityApprovalPolicyTests.cs" Link="Tests\DelegatedAuthorityApprovalPolicyTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AzureAdSsoApprovalRolesTests.cs" Link="Tests\AzureAdSsoApprovalRolesTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\RtnEvidenceAuthorityTests.cs" Link="Tests\RtnEvidenceAuthorityTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\PaymentFinalityAuthorizationTests.cs" Link="Tests\PaymentFinalityAuthorizationTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\RtnCorridorSignatureTests.cs" Link="Tests\RtnCorridorSignatureTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\SettlementLedgerPostingTests.cs" Link="Tests\SettlementLedgerPostingTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\GlAccountResolutionServiceTests.cs" Link="Tests\GlAccountResolutionServiceTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\TransferExecutionGlPostingTests.cs" Link="Tests\TransferExecutionGlPostingTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FinalityGatewayControllerTests.cs" Link="Tests\FinalityGatewayControllerTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

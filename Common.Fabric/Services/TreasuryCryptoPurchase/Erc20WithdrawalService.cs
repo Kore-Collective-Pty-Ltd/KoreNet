@@ -55,7 +55,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
             var keyVaultName = configuration["Azure:KeyVault:Name"] ?? "koreconfigsa";
             var keyVaultUri = new Uri($"https://{keyVaultName}.vault.azure.net/");
-            _secretClient = new SecretClient(keyVaultUri, global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _secretClient = new SecretClient(keyVaultUri, new DefaultAzureCredential());
         }
 
         public Erc20AddressValidationResult ValidateErc20Address(string address)
@@ -739,7 +739,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 // OVEX API endpoint for withdrawals
                 var ovexApiBaseUrl = _configuration["OVEX:ApiBaseUrl"] ?? "https://api.ovex.io/v2";
-
+                
                 // Map asset to OVEX currency code
                 var ovexCurrency = request.Asset.ToUpperInvariant() switch
                 {
@@ -920,7 +920,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     {
                         await Task.Delay(5000, ct);
 
-                        var statusRequest = new HttpRequestMessage(HttpMethod.Get,
+                        var statusRequest = new HttpRequestMessage(HttpMethod.Get, 
                             $"{ovexApiBaseUrl}/withdrawals/{ovexWithdrawalId}");
                         statusRequest.Headers.Add("Authorization", $"Bearer {authToken}");
 
@@ -949,7 +949,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                                 break;
                             }
 
-                            if (currentStatus?.ToLowerInvariant() == "failed" ||
+                            if (currentStatus?.ToLowerInvariant() == "failed" || 
                                 currentStatus?.ToLowerInvariant() == "rejected")
                             {
                                 withdrawalStatus = CryptoWithdrawalStatus.FAILED;
@@ -1016,12 +1016,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 // KoreMesh Japan VPN proxy configuration for bypassing Binance geo-restrictions
                 // Routes through infinity-mesh japaneast region endpoint
-                var koreMeshJapanProxy = _configuration["KoreMesh:JapanProxyUrl"]
+                var koreMeshJapanProxy = _configuration["KoreMesh:JapanProxyUrl"] 
                     ?? Environment.GetEnvironmentVariable("KOREMESH_JAPAN_PROXY_URL")
                     ?? "http://infinity-mesh.infinity-mesh.svc.cluster.local:80";
-
+                
                 var useKoreMeshProxy = _configuration.GetValue<bool>("KoreMesh:EnableJapanProxy", true);
-
+                
                 _logger.LogInformation(
                     "ERC20: KoreMesh Japan VPN proxy enabled: {Enabled}, URL: {ProxyUrl}",
                     useKoreMeshProxy, koreMeshJapanProxy);
@@ -1063,14 +1063,14 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     "ERC20: Sending Binance withdrawal request for {CorrelationId}: coin={Coin}, network={Network}, amount={Amount} via KoreMesh Japan VPN",
                     request.CorrelationId, binanceCoin, binanceNetwork, request.Amount);
 
-                var httpRequest = new HttpRequestMessage(HttpMethod.Post,
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, 
                     $"{binanceApiBaseUrl}/sapi/v1/capital/withdraw/apply?{queryString}&signature={signature}");
                 httpRequest.Headers.Add("X-MBX-APIKEY", binanceApiKey);
 
                 // Use KoreMesh Japan VPN proxy to bypass geo-restrictions
                 HttpResponseMessage response;
                 string responseContent;
-
+                
                 if (useKoreMeshProxy)
                 {
                     // Create HTTP client with proxy configuration for KoreMesh Japan VPN
@@ -1079,22 +1079,22 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                         Proxy = new System.Net.WebProxy(koreMeshJapanProxy),
                         UseProxy = true
                     };
-
+                    
                     using var proxyClient = new HttpClient(proxyHandler);
                     proxyClient.Timeout = TimeSpan.FromSeconds(60);
-
+                    
                     // Add KoreMesh routing headers for Japan region
                     httpRequest.Headers.Add("X-KoreMesh-Region", "japaneast");
                     httpRequest.Headers.Add("X-KoreMesh-Route", "binance-api");
                     httpRequest.Headers.Add("X-KoreMesh-Priority", "high");
-
+                    
                     _logger.LogInformation(
                         "ERC20: Routing Binance API call through KoreMesh Japan VPN proxy: {ProxyUrl}",
                         koreMeshJapanProxy);
-
+                    
                     response = await proxyClient.SendAsync(httpRequest, ct);
                     responseContent = await response.Content.ReadAsStringAsync(ct);
-
+                    
                     await _auditTrail.LogAsync("ERC20.KoreMeshJapanVpnUsed", new
                     {
                         request.CorrelationId,
@@ -2207,7 +2207,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -2331,7 +2331,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
-
+    
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

@@ -1355,18 +1355,6 @@ records:
       - services/payment-confirmation-fabric/pcf/convergence.py
     academy: KAC-PAY-230
     omega: PCF internal capability
-  - moduleId: KN-096A
-    canonicalName: PCF Failed Payment Response
-    domain: Payments / Incidents
-    description: PCF component for v1.4 failed, rejected, returned, overdue and conflicting payment response handling, coverage-matrix retention, incident dedupe and Teams error routing.
-    provenance: Repository component
-    declaredTruthStatus: DISCOVERED SOURCE
-    reconciledTruthStatus: IMPLEMENTATION EVIDENCED
-    repositoryStatus: CONFIRMED IN REPOSITORY
-    sourceLocation:
-      - services/payment-confirmation-fabric/pcf/payment_response.py
-    academy: KAC-PAY-230
-    omega: PCF internal incident capability
   - moduleId: KN-097
     canonicalName: PCF Data Estate
     domain: Payments / Data

@@ -25,7 +25,7 @@ function fixture() {
       }
       if (args.includes('patch')) {
         const controller = controllers.find(item => args.includes(item.metadata.name))!;
-        const patch = JSON.parse((args.find(arg => arg.startsWith('--patch=')) ?? '--patch=[]').slice('--patch='.length)) as Array<{ path: string; value: unknown }>;
+        const patch = JSON.parse(input!) as Array<{ path: string; value: unknown }>;
         expect(patch[0]!.value).toBe(controller.metadata.uid);
         expect(patch[1]!.value).toBe(controller.metadata.resourceVersion);
         expect(patch[2]!.value).toEqual(controller.spec);

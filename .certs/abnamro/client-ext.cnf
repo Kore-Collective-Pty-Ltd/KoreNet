@@ -1,0 +1,24 @@
+[req]
+distinguished_name = dn
+prompt = no
+
+[dn]
+C = NL
+ST = Noord-Holland
+L = Amsterdam
+O = ACE Global BV
+OU = KoreNet Superadmin
+1.OU = Omega777 Full Sovereign Stack
+2.OU = Quantum-Sovereign Tier
+CN = api-westeurope.korenet.cloud
+
+[client]
+basicConstraints = CA:false
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = clientAuth
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+subjectAltName = @sans
+
+[sans]
+DNS.1 = api-westeurope.korenet.cloud

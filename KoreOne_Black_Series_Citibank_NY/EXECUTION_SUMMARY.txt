@@ -11,7 +11,7 @@ CARD DETAILS
 ================================================================================
 Card Type: KoreOne Black Series Visa
 Card Number: 4000649684792710
-CVV: ***
+CVV: 854
 Expiry: 11/30
 KoreID: KORE-CARD-25113005-91AF805C
 Vault ID: KORE-VLT-CITI-251130-9F1E2C

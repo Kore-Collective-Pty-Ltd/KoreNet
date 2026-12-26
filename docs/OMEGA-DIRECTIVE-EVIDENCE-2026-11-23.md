@@ -330,24 +330,14 @@ Owner approved `docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md`
 | ~15 anonymous machine surfaces | `MachineOrUser` on GenesisCelestialPortal, 13 Sentinel* controllers, QuantumHandshake, OrchestratorGfo777, GlobalRestrictionsDeploy, ApiCompatibility, Tools, Modules, KoreChainAnchor; `ServiceCaller` on InternalFabric, FleetHeartbeat, FleetGovernance, InstitutionMesh, UllUpstreamFacade. Health probes kept anonymous. | `75a8680e4a` |
 | V1UniversalRoutes topology/sa-topology POSTs skipped `ValidateLickAuth` | `ValidateLickAuth()` gate added to 18 ungated POSTs (transfers, lick/authenticate, uv/visibility, gfo/execute, cross-integration, orchestrator, topology hydrate/sync/mesh/orchestrate). | `75a8680e4a` |
 
-### Remaining owner decisions (wave-6) — status refresh (2026-12-06)
+### Remaining owner decisions (wave-6)
 
-RESOLVED since this list was written:
-- ~~`BondPortalController` money actions anonymous~~ — CLOSED. `BondPortalSessionAuthenticationHandler` + `BondPortalOrUser` policy (Bearer + BondPortal + ServiceAuth + Lick); class `[AllowAnonymous]` removed, 15 mutating actions gated. `0cab3473b6`.
-- ~~Webhook receivers need signature verification~~ — CLOSED. `WebhookSecretResolver` (env→config→Key Vault) + verification across Stripe/Treasury/Linear/KoreBridge/BounceBack (Bearer-presence bypass closed)/PostSettlement ingest/EventGrid/BeneficiaryAck/open-banking stub/ToolsController route-task. `846f60fc42`.
-- ~~`LickAuthenticate` chicken-and-egg risk~~ — VERIFIED NON-BLOCKING. Endpoint calls `ValidateLickAuth()` itself and only generates/rotates the service's *own* keys; it does not issue caller credentials (provisioning is out-of-band Key Vault).
-- `GetTransferStatusAsync` cache-miss fallback fabricated `Completed` — CLOSED. Now returns `Unknown` + reconciliation note; verified no durable store exists and no caller branches on `Completed`. `0bf6928463`.
-- ServiceAuth caller registry stranded on `fix/benjii` — landed via cherry-pick `b8b4c2b3b7`.
-
-ALL CLOSED 2026-12-07 (owner instruction: "populate and provision the secrets, admit the unregistered desks, resolve the bic issues, remediate architecture"):
-- ~~`ToolsController` Logic Apps identity~~ — CLOSED. `WebhookSignatureAuthenticationHandler` (verifies X-Webhook-Signature over raw body via WebhookSecretResolver → `auth_method=webhook-signature`) + `WebhookSignedOrMachine` policy on ToolsController. The signature IS the credential; no Logic Apps change needed. `8bdbf5b4ea8`.
-- ~~`PaymentTruth:StoreDirectory`~~ — CLOSED. Live deployment already carries `KORENET_PAYMENT_TRUTH_STORE_DIR=/app/payment-truth` on PVC `korenet-api-payment-truth`; chart emits it via `paymentTruth.enabled` + `serviceAuth.vaultUri` block. `bb5e460f1ad`.
-- ~~Service keys provisioned~~ — CLOSED. All 20 `SERVICE-KEY-*` machine-caller keys provisioned to Key Vault `koreconfigsa`; `ServiceAuth__VaultUri` wired into umbrella chart + prod-values + live deployment (UAMI `3341be5d-…` DefaultAzureCredential covers reads). `bb5e460f1ad`.
-- ~~Webhook secrets provisioned~~ — CLOSED. All 12 webhook secrets (POST-SETTLEMENT, OPEN-BANKING, EVENTGRID-CALLBACK, STRIPE + sandbox/staging, TREASURY, LINEAR, KOREBRIDGE-RELAYER, BENEFICIARY-ACK, WELLSFARGO, BANK, FNB-CALLBACK, BENJII, TEAMS-NOSTRO, WISE-PEM) provisioned to `koreconfigsa`; WebhookSecretResolver KV tier active via `ServiceAuth__VaultUri`.
-- ~~`BondPortal:AllowedOrigins`~~ — CLOSED. Set to `bonds+green-bonds.korenet.cloud` in chart values/template/prod-values and patched live — CSRF/origin gate on mutating verbs active. `e58e9d342fc`.
-- ~~16 unregistered desks + BIC conflicts~~ — CLOSED. 16 members admitted (registry 75→91, `evidence: owner-admission-2026-12-07`); `sbs-eswatini` (SBSWSZMB) correctly admitted as SBS Bank Eswatini, distinct from standard-bank-eswatini; fnb/rmb FIRNZAJJ resolved by desk-name binding; all 14 DSM `NEEDS-OWNER-DECISION` notes → RESOLVED; BNI BNINIDJA + barclays BARCGB22 already canonical per prior owner decisions. `b9883c397ab`.
-- ~~ZeroTrust money-prefix exclusions~~ — CLOSED. All ~25 prefixes + `IsTransferEndpoint` removed from `Program.cs` `UseWhen`; 5 money-execution paths removed from the middleware's internal whitelist; `isMachinePrincipal` exemption added for continuous-auth (machine creds carry no `auth_time`); bridge middleware pre-authenticates machine schemes. `4d4db4baae9`.
-- ~~Cert-rotation CronJob~~ — CLOSED. `suspend: true` on `cert-rotation-cronjob.yaml` (the `helm upgrade --reuse-values` loop was reverting patched state every 5 min); live `korenet/tls-cert-sync` covers TLS sync. `e58e9d342fc`.
+- `ToolsController` — Logic Apps callers present only `GENESIS_WEBHOOK_SECRET` signature, not ServiceAuth/Lick/JWT → will 401. Either update Logic Apps to send service creds or add a webhook-signature scheme.
+- `LickAuthenticate` endpoint now LICK-gated — verify it is not the bootstrap path for issuing LICK creds (chicken-and-egg).
+- `BondPortalController` money actions still anonymous — needs portal-session auth handler (class H in proposal).
+- Webhook receivers (Stripe/Wise/Treasury/Linear/KoreBridge) still need per-provider signature verification.
+- `PaymentTruth:StoreDirectory`/`KORENET_PAYMENT_TRUTH_STORE_DIR` must be set in production before SettlementTruth guard stores resolve (fail-closed by design).
+- Service keys must be provisioned (`KORENET_SERVICE_KEY_*` env or `SERVICE-KEY-*` Key Vault secrets) before ServiceCaller/MachineOrUser surfaces pass machine traffic.
 
 ## Addendum (2026-11-26) — Node Desk inventory superseded
 

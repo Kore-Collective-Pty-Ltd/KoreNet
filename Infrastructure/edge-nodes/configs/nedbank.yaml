@@ -3,7 +3,7 @@ auth:
 bank:
   code: NED
   name: Nedbank
-  sarbLicense: ""
+  sarbLicense: SARB/PA/BL/2026/043394F77434
   slug: nedbank
   swiftBic: NEDSZAJJ
   tier: premium
@@ -24,9 +24,9 @@ bankServer:
   workloadIdentityClientId: 8a6f2ba1-efe9-4c85-b743-05d9286ceed1
   apiTokenSecretKey: api-token
 database:
-  host: ""
+  host: sql-sa-bank-observers-prod.database.windows.net
   name: edge_ledger_nedbank
-  username: ""
+  username: edge-nedbank-observer
 edgeNode:
   centralCluster:
     endpoint: https://api.korenet.cloud

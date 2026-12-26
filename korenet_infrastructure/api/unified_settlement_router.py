@@ -82,10 +82,6 @@ def _load(engine: UnifiedSettlementEngine, payment_id: str) -> None:
     if store.configured and not store.durable:
         raise HTTPException(503, "configured settlement state store is unavailable")
     store.load(engine, payment_id)
-    if payment_id not in engine.instructions:
-        # Unknown payments must 404, never crash downstream engine methods
-        # with KeyError — instructions live in memory per replica until saved.
-        raise HTTPException(404, "unknown payment")
 
 
 def _save(engine: UnifiedSettlementEngine) -> None:
@@ -266,9 +262,6 @@ def orchestrate(req: OrchestrateRequest,
 def ingest(req: IngestRequest) -> Dict[str, Any]:
     engine = _engine_instance()
     res = engine.ingest(_instruction(req))
-    # Persist immediately — engine state is per-replica memory; without a
-    # durable write every subsequent endpoint on another replica 404s/500s.
-    _save(engine)
     return {
         "payment_id": res.payment_id,
         "state": res.state,

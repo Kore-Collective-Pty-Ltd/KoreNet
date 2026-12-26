@@ -1,0 +1,30 @@
+{
+  "vaultId": "LISAZAJJ-TENANT-ACC-777-SARBZAJP",
+  "accountName": "South African Reserve Bank central-bank nostro at Mercantile",
+  "accountType": "NOSTRO",
+  "bic": "LISAZAJJ",
+  "hostBankNodeId": "mercantile",
+  "currency": "ZAR",
+  "mirrorOf": "NCD-MER2SARB-JEB-PA000925-ZAR10B-20261215",
+  "crossingId": "XNG-MXOTSVZJ-26CD95E2",
+  "postings": [
+    {
+      "postingId": "POST-20261220115749-37CA2F37",
+      "reference": "NCD-MER2SARB-JEB-PA000925-ZAR10B-20261215-NOSTROMIRROR",
+      "side": "CREDIT",
+      "amount": "10000000000",
+      "currency": "ZAR",
+      "postedAt": "2026-12-20T11:57:49Z",
+      "balanceAfter": "10000000000",
+      "auditHash": "b3b910a656e429f1bb91bef35af53f7ace9dcf83e900ddd2fd131267d4f37457",
+      "lickSignature": "3b82a7aee171b2f84538776f9d94842cd1c187034be85fcda19786756b409956",
+      "settlementClass": "CONNECTOR_LEDGER_ONLY",
+      "memberNodeDispatch": "mercantile-agent-node.korenet.cloud — lodged:true, delivered:true"
+    }
+  ],
+  "relatedPostings": {
+    "sarbCredit": "POST-20261220113400-DBFB97FE → SARBZAJP-TENANT-ACC-PA000925 (JEB), balanceAfter 30000000000",
+    "mercantileDebit": "POST-20261220113634-E2340EF0 → LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO, balanceAfter 1040268385493.46"
+  },
+  "provenance": { "source": "AUTHORIZED_DELEGATE", "fabricated": false, "at": "2026-12-20T11:58:02Z" }
+}

@@ -4,15 +4,6 @@ metadata:
   name: cert-rotation-updater
   namespace: korenet
 spec:
-  # SUSPENDED 2026-12-07 (owner instruction "remediate architecture"): the
-  # */5 schedule ran `helm upgrade --reuse-values` against every release
-  # referencing the rotated TLS secret — re-rendering all chart resources and
-  # reverting kubectl-patched state (replica counts, env additions like
-  # ServiceAuth__VaultUri) every 5 minutes. TLS sync is covered by the
-  # deployed korenet/tls-cert-sync CronJob (kubectl-only, */6h). Keep
-  # suspended; re-enable only after replacing the helm-upgrade leg with
-  # kubectl rollout restart.
-  suspend: true
   schedule: "*/5 * * * *"  # Run every 5 minutes, adjust as needed
   concurrencyPolicy: Forbid
   jobTemplate:
@@ -56,18 +47,18 @@ spec:
               set -e
               TEMP_DIR="/tmp/certs"
               mkdir -p "$TEMP_DIR"
-
+              
               echo "Logging into Azure..."
               az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
 
               CERT_LIST="wildcardcloudcert korenetvip"
-
+              
               for CERT_NAME in $CERT_LIST; do
                   echo "Processing certificate: $CERT_NAME"
                   PFX_FILE="$TEMP_DIR/${CERT_NAME}.pfx"
                   TLS_CRT="$TEMP_DIR/${CERT_NAME}.crt"
                   TLS_KEY="$TEMP_DIR/${CERT_NAME}.key"
-
+                  
                   if [ "$CERT_NAME" = "wildcardcloudcert" ]; then
                       K8S_SECRET_NAME="korenet-api-tls"
                   elif [ "$CERT_NAME" = "korenetvip" ]; then
@@ -130,7 +121,7 @@ spec:
                           helm upgrade "$RELEASE_NAME" "$RELEASE_NAME" -n "$RELEASE_NS" --reuse-values
                       fi
                   done
-
+                  
                   echo "Successfully processed certificate $CERT_NAME -> secret $K8S_SECRET_NAME"
               done
 

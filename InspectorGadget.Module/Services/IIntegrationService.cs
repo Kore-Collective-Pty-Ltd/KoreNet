@@ -13,6 +13,5 @@ public interface IIntegrationService
     Task<CaptainBentonResult> ExecuteCaptainBentonAsync(CaptainBentonRequest request);
     Task<KingKongResult> ExecuteKingKongAsync(KingKongRequest request);
     Task<GeneralBenjiiResult> ExecuteGeneralBenjiiAsync(GeneralBenjiiRequest request);
-    Task<BenjiiIntegrationStatusResponse> GetBenjiiIntegrationStatusAsync(string correlationId);
     Task<HachikoResult> ExecuteHachikoAsync(HachikoRequest request);
 }

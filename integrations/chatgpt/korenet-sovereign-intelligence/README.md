@@ -1,18 +1,20 @@
-# Current package migration notice
+# KoreNet Sovereign Intelligence — ChatGPT workspace connector package
 
-The canonical private gateway endpoint for this package is `https://mcp-sovereign.korenet.cloud/mcp`. The restored `.app.json`, `.mcp.json` and `mcp.json` are the current stored private release declarations; the separate Gateway remains the canonical service. The older Entra-edge endpoint and scope references in the historical material below are not current configuration instructions. Host-level independent authentication and tool discovery still require verification; repository packaging does not publish or activate the plugin.
+Status: **NOT CONNECTED.** No OpenAI workspace, ChatGPT app or connector
+registration exists yet (`SN-AI-CHATGPT` is `NOT_FOUND` in
+`config/supernodes/supernode-registry.v1.yaml`). Nothing in this package has
+been installed in ChatGPT or tested from ChatGPT.
 
----
+This is a **workspace-managed connector**: a workspace admin publishes it once
+and grants it to selected roles; each member is then prompted to sign in with
+their Microsoft Entra account the first time they use it (`policy.authentication:
+ON_USE` in `.agents/plugins/marketplace.json`). There is no shared bearer and no
+API key — every call carries the member's own delegated Entra token, verified
+at the edge against issuer, audience, tenant and the `user_impersonation`
+scope.
 
-# KoreNet Sovereign Intelligence — 0.20.5
+## What ChatGPT would connect to
 
-Connection declarations are mapped in capability-status.json and explained in CONNECTION_SETUP.md. Sovereign Gateway OAuth replaces the former edge configuration. The duplicate OAuth MCP entry is removed. Direct service endpoints are configured separately where source evidence exists; module-only aliases remain on the gateway.
-
-The package includes 50 skills, including fleet-collaboration and master-sovereign-intelligence. Read/Write/Execute labels declare workflow modes, not live grants. No user token, client secret or signing key is packaged. Live authentication, direct-service tool discovery, agent reply delivery, skill installation, persistent execution, signing and GO LIVE remain separately testable.
-
-Historical prompt discovery and the implementation gap analysis are recorded in MASTER_SOVEREIGN_INTELLIGENCE_GAP_ANALYSIS.md.
-
-Current shipping and binding evidence: [SHIPPING_STATUS.md](SHIPPING_STATUS.md).
 ```
 ChatGPT ──OAuth (Entra ID)──▶ mcp-sovereign-entra.korenet.cloud/mcp
                               services/mcp-entra-edge

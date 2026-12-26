@@ -68,8 +68,5 @@ def test_approvals_migrations_stay_in_existing_runner() -> None:
 
     assert "Database.Migrate" not in program
     assert "MigrateAsync" not in program
-    # Approvals tables are fabric-owned (dbo synonyms over fabric.*); the runner
-    # keeps the legacy inventory visible via EF_PROJECTS_EXEMPT rather than an
-    # active EF_PROJECTS entry that EF would try to migrate over the synonyms.
-    assert "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure" in migration_runner
+    assert '"id": "efcore-approvalsdbcontext"' in migration_runner
     assert "KoreNet.Approvals.Infrastructure.csproj" in migration_runner

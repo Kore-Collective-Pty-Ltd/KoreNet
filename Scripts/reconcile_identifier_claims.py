@@ -109,15 +109,18 @@ def confirm_known(pairs: Iterable[tuple[str, str]]) -> dict[tuple[str, str], boo
 
 
 def _connect():
-    """Open the Azure SQL connection (PostgreSQL retired).
+    import psycopg
 
-    Resolution is ``Scripts/_sql_env.py``: KORENET_SQL_CONNECTION_STRING (or
-    the documented SQL fallbacks), fail-closed when none is set.
-    """
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from _sql_env import connect
+    sys.path.insert(0, "/app")
+    from pcr.config import Settings
+    from pcr.pg_source import _normalize_conn
 
-    return connect(timeout=30)
+    args = _normalize_conn(Settings().pg_connection_string)
+    return (
+        psycopg.connect(**args, connect_timeout=30)
+        if isinstance(args, dict)
+        else psycopg.connect(args, connect_timeout=30)
+    )
 
 
 def reconcile(apply: bool, confirmation: str | None) -> int:
@@ -130,7 +133,7 @@ def reconcile(apply: bool, confirmation: str | None) -> int:
     with connection:
         for table, columns in CLAIM_COLUMNS.items():
             with connection.cursor() as cur:
-                cur.execute(f"SELECT id, isin, cusip FROM fabric.{table}")
+                cur.execute(f"SELECT id, isin, cusip FROM public.{table}")
                 rows = cur.fetchall()
 
             pairs: list[tuple[str, str]] = []
@@ -170,10 +173,10 @@ def reconcile(apply: bool, confirmation: str | None) -> int:
                 continue
 
             with connection.cursor() as cur:
-                assignments = ", ".join(f"[{c}] = %s" for c in columns)
+                assignments = ", ".join(f'"{c}" = %s' for c in columns)
                 for row_id, values in corrections:
                     cur.execute(
-                        f"UPDATE fabric.{table} SET {assignments} WHERE id = %s",
+                        f"UPDATE public.{table} SET {assignments} WHERE id = %s",
                         [values[c] for c in columns] + [row_id],
                     )
             total_corrected += len(corrections)

@@ -49,7 +49,6 @@ import hmac
 import json
 import logging
 import os
-import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -187,8 +186,7 @@ class BankAckEvidence:
 
 def _lick_key_bytes() -> Optional[bytes]:
     secret = (
-        os.environ.get("KORENET_BANKSIDE_LICK_HMAC_KEY")
-        or os.environ.get("KORE_LICK_HMAC_KEY")
+        os.environ.get("KORE_LICK_HMAC_KEY")
         or os.environ.get("LICK__HmacKey")
         or os.environ.get("LICK_HMAC_KEY")
         or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
@@ -196,11 +194,10 @@ def _lick_key_bytes() -> Optional[bytes]:
     )
     if not secret:
         return None
-    # Mirror the bank-core-gateway verifier: base64-decode only when the
-    # secret is well-formed base64, otherwise use the raw UTF-8 bytes.
-    if len(secret) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", secret):
+    try:
         return base64.b64decode(secret)
-    return secret.encode("utf-8")
+    except Exception:
+        return secret.encode("utf-8")
 
 
 def _canonicalize_lick(payload: str) -> str:
@@ -221,10 +218,10 @@ def sign_lick_payload(payload: str, ts: int, key: Optional[bytes] = None) -> Opt
 
 
 def _python_number(value: float) -> str:
-    """Decimal-normalized fixed-point form — mirrors the bank-core-gateway
-    ``_dec_str`` canonicalization (Decimal(str(v)).normalize(), format 'f')
-    so the LICK signature payload matches what the verifier recomputes."""
-    return format(Decimal(str(float(value))).normalize(), "f")
+    """CPython json.dumps float form — integral floats carry '.0'."""
+    if float(value).is_integer():
+        return f"{value:.1f}"
+    return repr(float(value))
 
 
 def _value_date_o(dt: datetime) -> str:

@@ -1,12 +1,13 @@
-"""Database session management for SQL Server / Azure SQL."""
+"""Database session management for PostgreSQL."""
 
 from __future__ import annotations
 
 from collections.abc import AsyncGenerator
 
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
 from essl_common.config import get_settings
 from essl_common.logging import get_logger
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 logger = get_logger("database")
 
@@ -19,7 +20,7 @@ def get_engine():  # type: ignore[no-untyped-def]
     if _engine is None:
         settings = get_settings()
         _engine = create_async_engine(
-            settings.sql_dsn,
+            settings.postgres_dsn,
             echo=False,
             pool_size=10,
             max_overflow=20,
@@ -54,7 +55,9 @@ async def check_db_health() -> bool:
     try:
         engine = get_engine()
         async with engine.connect() as conn:
-            await conn.execute(__import__("sqlalchemy").text("SELECT 1"))
+            await conn.execute(
+                __import__("sqlalchemy").text("SELECT 1")
+            )
         return True
     except Exception:
         return False

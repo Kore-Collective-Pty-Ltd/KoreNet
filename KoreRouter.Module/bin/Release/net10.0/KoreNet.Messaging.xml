@@ -28,7 +28,7 @@
              KoreOrchestrator UETR search API). Mirrors Common.Fabric.Auth.JwtValidationOptions
              and KORS.GoLive.Module's ServiceJwtDelegatingHandler — kept self-contained here so
              KoreNet.Messaging stays a leaf dependency for standalone modules.
-
+            
              The token is signed with the same shared HMAC-SHA256 secret the receiving modules
              validate against (KORENET_JWT_SECRET / JWT__SecretKey / JwtValidation:SecretKey),
              issuer korenet.cloud, audience api.korenet.cloud.

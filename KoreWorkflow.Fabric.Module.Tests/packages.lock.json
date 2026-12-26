@@ -40,12 +40,6 @@
         "resolved": "3.1.4",
         "contentHash": "5mj99LvCqrq3CNi06xYdyIAXOEh+5b33F2nErCzI5zWiDdLHXiPXEWFSUAF8zlIv0ZWqjZNCwHTQeAPYbF3pCg=="
       },
-      "YamlDotNet": {
-        "type": "Direct",
-        "requested": "[18.1.2, )",
-        "resolved": "18.1.2",
-        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
-      },
       "AspNetCore.Authentication.ApiKey": {
         "type": "Transitive",
         "resolved": "9.0.0",
@@ -1266,6 +1260,11 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "YamlDotNet": {
+        "type": "Transitive",
+        "resolved": "16.3.0",
+        "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
+      },
       "ZstdSharp.Port": {
         "type": "Transitive",
         "resolved": "0.8.6",
@@ -1280,8 +1279,7 @@
           "Elsa": "[3.9.0, )",
           "Elsa.Persistence.EFCore.SqlServer": "[3.9.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.9, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.9, )",
-          "YamlDotNet": "[18.1.2, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.9, )"
         }
       }
     }

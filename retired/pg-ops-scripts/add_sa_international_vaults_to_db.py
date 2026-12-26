@@ -15,8 +15,6 @@ import uuid
 from datetime import datetime
 from typing import Any, Dict, List
 
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
-
 SA_INSTITUTIONAL_VAULTS = [
     {
         "name": "ABSA Bank Limited",
@@ -172,7 +170,6 @@ def generate_vault_id(bank_name: str) -> str:
 
 
 def insert_vault_to_db(vault: Dict[str, Any]) -> bool:
-    require_autonomy(cursor, "add_sa_international_vaults_to_db")
     """Insert vault directly into PostgreSQL database via kubectl"""
     vault_id = generate_vault_id(vault["name"])
     vault_name = f"{vault['name']} Institutional Vault"

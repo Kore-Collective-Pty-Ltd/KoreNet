@@ -25,7 +25,6 @@ import uuid
 from typing import Any, Dict, List
 
 import requests
-
 # W12-FINAL-AUDIT — durable payment idempotency guard
 # Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
 # backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
@@ -75,43 +74,18 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
 
 
 _W12_CLAIMED = {
-    "SETTLED",
-    "SETTLED_T0",
-    "COMPLETED",
-    "POSTED",
-    "SPENDABLE",
-    "CREDITED",
-    "CONFIRMED",
-    "RELEASED",
-    "SUCCESS",
-    "NOSTRO_COMPLETED",
-    "FLASH_SETTLED",
-    "ACCC",
-    "FINAL",
-    "FINAL_AND_IRREVOCABLE",
-    "TRANSFER_COMPLETE",
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
     # W14 additions — asserted outcomes the W12 set missed
-    "IRREVOCABLE",
-    "SETTLED_IRREVOCABLE",
-    "FORCE_SETTLED_IRREVOCABLE",
-    "SETTLEMENT_CONFIRMED",
-    "CREDIT_CONFIRMED",
-    "PAYMENT_CONFIRMED",
-    "TRANSFER_CONFIRMED",
-    "COUNTERPARTY_CONFIRMED",
-    "FNB_CONFIRMED",
-    "BANK_CONFIRMED",
-    "BANK_FINAL",
-    "SETTLED_FUNDS",
-    "FUNDS_AVAILABLE",
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
     "BANK_ISSUED_PROOF_OF_PAYMENT",
-    "ACSC",
-    "ACCEPTEDSETTLEMENTCOMPLETED",
-    "DEBITED",
-    "VERIFIED",
-    "AVAILABLE",
-    "ACKNOWLEDGED",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -144,18 +118,9 @@ def _w12_defabricate(obj, _path=""):
                 vu = v.upper()
                 kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
-                    t in ku
-                    for t in (
-                        "status",
-                        "state",
-                        "outcome",
-                        "result",
-                        "posting",
-                        "apo",
-                        "gpi",
-                        "desk",
-                        "finality",
-                        "settlement",
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -167,49 +132,26 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in (
-                    "SETTLED",
-                    "SETTLED_T0",
-                    "FLASH_SETTLED",
-                    "NOSTRO_COMPLETED",
-                    "ACCC",
-                    "FINAL_AND_IRREVOCABLE",
-                    "IRREVOCABLE",
-                    "SETTLED_IRREVOCABLE",
-                    "FORCE_SETTLED_IRREVOCABLE",
-                    "ACSC",
-                    "ACCEPTEDSETTLEMENTCOMPLETED",
-                    "DEBITED",
-                ):
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in (
-                    "CREDITED",
-                    "CONFIRMED",
-                    "SETTLEMENT_CONFIRMED",
-                    "CREDIT_CONFIRMED",
-                    "PAYMENT_CONFIRMED",
-                    "TRANSFER_CONFIRMED",
-                    "COUNTERPARTY_CONFIRMED",
-                    "FNB_CONFIRMED",
-                    "BANK_CONFIRMED",
-                    "BANK_FINAL",
-                    "BANK_ISSUED_PROOF_OF_PAYMENT",
-                ):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in (
-                    "COMPLETED",
-                    "SUCCESS",
-                    "FINAL",
-                    "TRANSFER_COMPLETE",
-                    "VERIFIED",
-                    "AVAILABLE",
-                    "ACKNOWLEDGED",
-                ):
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
                     # key — local phase COMPLETED/VERIFIED stays honest
@@ -273,8 +215,7 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True,
-        default=str,
+        sort_keys=True, default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -302,9 +243,7 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (
-        _session.post if _session is not None else _w12_requests_post()
-    )
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -322,41 +261,24 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(
-            _g,
-            _pid,
-            _instruction,
-            _w12_idem.STATUS_INDETERMINATE,
-            detail=f"{type(_exc).__name__}: {_exc}",
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(
-            _g,
-            _pid,
-            _instruction,
-            _w12_idem.STATUS_INDETERMINATE,
-            detail=f"HTTP {_code}",
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
     elif 400 <= _code < 500:
-        _w12_finish(
-            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
     else:
-        _w12_finish(
-            _g,
-            _pid,
-            _instruction,
-            _w12_idem.STATUS_ACKNOWLEDGED,
-            detail=f"HTTP {_code}",
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
     return _resp
 
 
 def _w12_requests_post():
     import requests as _w12_requests
-
     return _w12_requests.post
 
 
@@ -374,9 +296,7 @@ def _w12_requests_post():
 # Non-zero returncode / transport exception -> INDETERMINATE (reconcile,
 # never auto-resubmit); duplicate -> fail closed.
 # ---------------------------------------------------------------------------
-_w12_RUN_URL = _w12_re.compile(
-    r"https?://[^\"'\s)\\]+|[a-zA-Z0-9.-]+:\d{2,5}/[A-Za-z0-9_./~%\-]*"
-)
+_w12_RUN_URL = _w12_re.compile(r"https?://[^\"'\s)\\]+|[a-zA-Z0-9.-]+:\d{2,5}/[A-Za-z0-9_./~%\-]*")
 _w12_RUN_PATH_MONEY = _w12_re.compile(
     r"(?i)(transfer|payment|settle|liquidity|vault|forced-credit|execute|"
     r"disburse|payout|remit|nostro|bitcoin|validator|trc20|erc20|release|"
@@ -457,11 +377,8 @@ def _w12_is_money_argv(argv):
         return bool(has_payload)
     # --- bitcoin-cli ---
     if "bitcoin-cli" in low:
-        if _w12_re.search(
-            r"sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|\bsend\b", low
-        ) and not _w12_re.search(
-            r"getbalance|gettransaction|getnewaddress|estimate|getblock|decoderaw|getwalletinfo|listunspent|getaddressinfo|verifymessage",
-            low,
+        if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|\bsend\b", low) and not _w12_re.search(
+            r"getbalance|gettransaction|getnewaddress|estimate|getblock|decoderaw|getwalletinfo|listunspent|getaddressinfo|verifymessage", low
         ):
             return True
         return False
@@ -524,13 +441,7 @@ def _w12_is_money_argv(argv):
                 low,
             )
         )
-        if (
-            _w12_re.search(
-                r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s",
-                low,
-            )
-            and not strong
-        ):
+        if _w12_re.search(r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s", low) and not strong:
             # W16: narrow the psql pass-through — DML writes on money tables
             # are money dispatches even though psql is nominally a client.
             if (
@@ -541,83 +452,43 @@ def _w12_is_money_argv(argv):
                 return True
             return False
         # positive dispatch signatures
-        if _w12_re.search(r"curl\b", low) and _w12_re.search(
-            r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data",
-            low,
-        ):
+        if _w12_re.search(r"curl\b", low) and _w12_re.search(r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data", low):
             return _w12_urls_money(t) or True
-        if _w12_re.search(r"wget\b", low) and _w12_re.search(
-            r"--post|--method=POST|--body-data|--post-file", low
-        ):
+        if _w12_re.search(r"wget\b", low) and _w12_re.search(r"--post|--method=POST|--body-data|--post-file", low):
             return True
         if _w12_re.search(r"dotnet\s+script\b", low):
             return True
-        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(
-            r"transfer|vault\s+(release|dissolve|release-funds|sync|reinstate|initialize)|release-funds|drawdown|execute-nostro|nostro|settle",
-            low,
-        ):
+        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(r"transfer|vault\s+(release|dissolve|release-funds|sync|reinstate|initialize)|release-funds|drawdown|execute-nostro|nostro|settle", low):
             return True
         if _w12_re.search(r"python3?\s+/tmp/[A-Za-z0-9_.-]*", low):
-            return bool(
-                _w12_re.search(
-                    r"transfer|payment|settle|release|dispatch|execute|remit|payout|wire|fund",
-                    low,
-                )
-            ) and not _w12_re.search(
-                r"jwt|token|gen_|sign|cert|report|trace|doc|balance|query|status|health",
-                low,
-            )
-        if _w12_re.search(
-            r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b",
-            low,
-        ):
+            return bool(_w12_re.search(r"transfer|payment|settle|release|dispatch|execute|remit|payout|wire|fund", low)) and not _w12_re.search(r"jwt|token|gen_|sign|cert|report|trace|doc|balance|query|status|health", low)
+        if _w12_re.search(r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b", low):
             return True
         if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment", low):
             return True
         # W16: ``python3 -c`` inline remote scripts carrying a money dispatch
-        if (
-            _w12_re.search(r"python3?\s+-c\b", low)
-            and _w12_kexec_transport
-            and _w12_kexec_money
-        ):
+        if _w12_re.search(r"python3?\s+-c\b", low) and _w12_kexec_transport and _w12_kexec_money:
             return True
         return False
 
     # --- direct curl / wget ---
     if _w12_re.search(r"\bcurl\b", low):
-        if _w12_re.search(
-            r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low
-        ):
+        if _w12_re.search(r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low):
             return _w12_urls_money(t)
         return False
     if _w12_re.search(r"\bwget\b", low):
-        return bool(
-            _w12_re.search(r"--post|--method=POST|--body-data|--post-file", low)
-        ) and _w12_urls_money(t)
+        return bool(_w12_re.search(r"--post|--method=POST|--body-data|--post-file", low)) and _w12_urls_money(t)
     # --- sibling python script dispatch ---
     if _w12_re.search(r"\.py\b", t) and _w12_re.search(r"python", low):
         m = _w12_re.search(r"[A-Za-z0-9_./\\-]+\.py", t)
         if m:
             name = m.group(0).replace("\\", "/").split("/")[-1].lower()
-            if _w12_re.search(
-                r"trace|pdf|doc|report|generate_|signer|jwt|token|notariz|probe|audit|verify|check|status|balance|query|mint|envelope|approval",
-                name,
-            ):
+            if _w12_re.search(r"trace|pdf|doc|report|generate_|signer|jwt|token|notariz|probe|audit|verify|check|status|balance|query|mint|envelope|approval", name):
                 return False
-            return bool(
-                _w12_re.search(
-                    r"payment|transfer|settle|execute|resync|release|dispatch|process|transmit|send_|remit|payout|wire|fund|credit|debit|escrow|vault|kip",
-                    name,
-                )
-            )
+            return bool(_w12_re.search(r"payment|transfer|settle|execute|resync|release|dispatch|process|transmit|send_|remit|payout|wire|fund|credit|debit|escrow|vault|kip", name))
     # --- dotnet local tool ---
     if "dotnet" in low:
-        return bool(
-            _w12_re.search(
-                r"transfer|vault\s+(release|dissolve|sync|reinstate|initialize)|settle|payment|release-funds|drawdown|script\s+/tmp",
-                low,
-            )
-        ) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
+        return bool(_w12_re.search(r"transfer|vault\s+(release|dissolve|sync|reinstate|initialize)|settle|payment|release-funds|drawdown|script\s+/tmp", low)) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
     return False
 
 
@@ -633,16 +504,10 @@ def _w12_run_endpoint(argv):
         m = _w12_RUN_URL.search(t)
         if m:
             return "kubectl-exec:" + m.group(0).split("?")[0][:120]
-        m = _w12_re.search(
-            r"(--\s+|python3?\s+|dotnet\s+|/tmp/|/var/|/app/|sh\s+-c\s+|bash\s+-c\s+)([^\s|;&]+)",
-            t,
-        )
+        m = _w12_re.search(r"(--\s+|python3?\s+|dotnet\s+|/tmp/|/var/|/app/|sh\s+-c\s+|bash\s+-c\s+)([^\s|;&]+)", t)
         return "kubectl-exec:" + (m.group(0)[:120] if m else "remote")
     if "bitcoin-cli" in low:
-        m = _w12_re.search(
-            r"(sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|getbalance|gettransaction|send|listunspent|getnewaddress)",
-            low,
-        )
+        m = _w12_re.search(r"(sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|getbalance|gettransaction|send|listunspent|getnewaddress)", low)
         return "bitcoin-cli:" + (m.group(1) if m else "rpc")
     if _w12_re.search(r"\bcurl\b", low):
         m = _w12_RUN_URL.search(t)
@@ -683,24 +548,18 @@ def _w12_run(argv, **run_kwargs):
     try:
         _res = _w12_sp.run(argv, **run_kwargs)
     except Exception as _exc:
-        _w12_finish(
-            _g,
-            _pid,
-            _instruction,
-            _w12_idem.STATUS_INDETERMINATE,
-            detail=f"{type(_exc).__name__}: {_exc}",
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
         raise
     _rc = getattr(_res, "returncode", None)
     if _rc == 0:
-        _w12_finish(
-            _g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED, detail="rc=0"
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail="rc=0")
     else:
-        _w12_finish(
-            _g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE, detail=f"rc={_rc}"
-        )
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"rc={_rc}")
     return _res
+
 
 
 logging.basicConfig(
@@ -1163,7 +1022,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll ull bro
 
         try:
             headers = {
-                "Authorization": f"Bearer {os.environ['KORENET_PROD_TOKEN']}",
+                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'fallback_token')}",
                 "Content-Type": "application/json",
                 "X-Verification-Type": "BALANCE_CHECK",
                 "X-Settlement-ID": self.settlement_id,

@@ -1,30 +1,5 @@
 #!/usr/bin/env python3
-"""Governed, shadow-only rollout for the four Japan bank observers.
-
-Service-account / federated-identity contract (do not break):
-  The Helm release name is fixed as "korenet-edge", which CONTAINS the
-  chart name, so korenet-edge.fullname renders as exactly "korenet-edge".
-  Consequently the service accounts are:
-      korenet-edge                 (edge observer)
-      korenet-edge-bank-server     (bank server)
-      korenet-edge-bank-agent      (bank agent)
-  Every federated identity credential on the workload identities in
-  binding["workloadIdentityClientId"] / ["bankServerWorkloadIdentityClientId"]
-  MUST carry subjects matching these names:
-      system:serviceaccount:<namespace>:korenet-edge
-      system:serviceaccount:<namespace>:korenet-edge-bank-server
-  If a release is ever installed under a DIFFERENT release name
-  (e.g. manual "helm install edge-boj-japanwest"), the SA names become
-  "<release>-korenet-edge[...]" and the FICs no longer match - pods then
-  crash-loop on WorkloadIdentityCredential token acquisition and the
-  endpoint readiness check times out. Never mix release names.
-
-Service naming contract:
-  Canonical services are edge-<slug>-<region>, bank-<slug>-<region> and
-  agent-<slug>-<region>. The chart derives <region> from bank.region
-  (default "southafricanorth" for backward compatibility with the SA
-  estate); the Japan configs pin bank.region=japanwest explicitly.
-"""
+"""Governed, shadow-only rollout for the four Japan bank observers."""
 
 from __future__ import annotations
 
@@ -34,7 +9,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 from base64 import b64decode
 from datetime import datetime, timezone
 from ipaddress import IPv4Address
@@ -68,8 +42,6 @@ def deployment_names(bank: str) -> tuple[str, str, str, str]:
     """fullname = <release>-korenet-edge; sub-charts append their suffix."""
     base = f"{release_name(bank)}-korenet-edge"
     return base, f"{base}-bank-server", f"{base}-bank-agent", f"{base}-gateway"
-
-
 IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/korenet-edge@sha256:[a-f0-9]{64}$")
 BANK_SERVER_IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/mcp/bank@sha256:[a-f0-9]{64}$"
@@ -258,7 +230,9 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
 
     # Executor environments run under Workload Identity (AZURE_CLIENT_ID set);
     # interactive operator runs fall back to the signed-in Azure CLI session.
-    login_mode = "workloadidentity" if os.environ.get("AZURE_CLIENT_ID") else "azurecli"
+    login_mode = (
+        "workloadidentity" if os.environ.get("AZURE_CLIENT_ID") else "azurecli"
+    )
     conversion = run(
         [
             "kubelogin",
@@ -488,8 +462,8 @@ def validate_parameters(
         service_bus_fqdn
     ):
         raise ValidationError("serviceBusNamespaceFqdn is invalid")
-    # The public surface is post-grant: dnsZoneResourceId is only required -
-    # and DNS is only published - when publishExternal is set, i.e. once the
+    # The public surface is post-grant: dnsZoneResourceId is only required —
+    # and DNS is only published — when publishExternal is set, i.e. once the
     # bank has granted access on its side. Pre-grant the gateway stays
     # ClusterIP and no bank-named DNS exists.
     publish_external = params.get("publishExternal") is True
@@ -541,7 +515,9 @@ def validate_parameters(
                 f"{bank} bankServerWorkloadIdentityClientId is not a GUID"
             )
         if PLACEHOLDER_RE.search(values["licenseReference"]):
-            raise ValidationError(f"{bank} regulator reference is not verified input")
+            raise ValidationError(
+                f"{bank} regulator reference is not verified input"
+            )
         if not values["sqlServerFqdn"].endswith(".database.windows.net"):
             raise ValidationError(f"{bank} sqlServerFqdn is not an Azure SQL FQDN")
         if PLACEHOLDER_RE.search(values["sqlUsername"]):
@@ -731,38 +707,32 @@ def verify_workload(
             f"{namespace}/{deployment_name} image mismatch: {actual_image}"
         )
 
-    addresses = 0
-    deadline = time.monotonic() + 300
-    while True:
-        endpoints_result = run(
-            kubectl_arguments(
-                kubeconfig,
-                "get",
-                "endpointslice",
-                "-n",
-                namespace,
-                "-l",
-                f"kubernetes.io/service-name={service_name}",
-                "-o",
-                "json",
-            )
+    endpoints_result = run(
+        kubectl_arguments(
+            kubeconfig,
+            "get",
+            "endpointslice",
+            "-n",
+            namespace,
+            "-l",
+            f"kubernetes.io/service-name={service_name}",
+            "-o",
+            "json",
         )
-        if endpoints_result.returncode != 0:
-            raise RuntimeError(endpoints_result.stderr[-2000:])
-        endpoint_slices = json.loads(endpoints_result.stdout)
-        addresses = sum(
-            len(endpoint.get("addresses", []))
-            for item in endpoint_slices.get("items", [])
-            for endpoint in item.get("endpoints", [])
-            if endpoint.get("conditions", {}).get("ready") is not False
+    )
+    if endpoints_result.returncode != 0:
+        raise RuntimeError(endpoints_result.stderr[-2000:])
+    endpoint_slices = json.loads(endpoints_result.stdout)
+    addresses = sum(
+        len(endpoint.get("addresses", []))
+        for item in endpoint_slices.get("items", [])
+        for endpoint in item.get("endpoints", [])
+        if endpoint.get("conditions", {}).get("ready") is not False
+    )
+    if addresses < 2:
+        raise RuntimeError(
+            f"{namespace}/{service_name} has only {addresses} ready endpoint addresses"
         )
-        if addresses >= 2:
-            break
-        if time.monotonic() >= deadline:
-            raise RuntimeError(
-                f"{namespace}/{service_name} has only {addresses} ready endpoint addresses"
-            )
-        time.sleep(15)
 
     if readiness_path:
         health_result = run(
@@ -872,7 +842,7 @@ def verify_bank(
         gateway["externalAddress"] = external_address
     else:
         # Pre-grant: the public surface must NOT exist. A LoadBalancer here is
-        # a finding, not a convenience - it means bank-named exposure went up
+        # a finding, not a convenience — it means bank-named exposure went up
         # without a grant.
         if service_type != "ClusterIP":
             raise RuntimeError(

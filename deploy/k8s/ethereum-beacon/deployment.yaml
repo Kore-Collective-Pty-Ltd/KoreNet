@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
         - name: lighthouse
-          image: korenetsacr.azurecr.io/mcp/lighthouse:v8.2.3
+          image: korenetsacr.azurecr.io/mcp/lighthouse:v8.2.3@sha256:03356184ba534c4723d373398906d99452ef957297381bbbaece0e218910fa40
           imagePullPolicy: IfNotPresent
           args:
             - lighthouse

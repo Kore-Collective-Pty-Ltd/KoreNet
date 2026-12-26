@@ -51,7 +51,7 @@ export MAHKOTA_BANK_CONFIG='{
 export MAHKOTA_CARD_CONFIG='{
   "cardNumber": "1234567890123456",
   "expiryDate": "12/28",
-  "cvv": "***",
+  "cvv": "123",
   "cardholderName": "CARD HOLDER",
   "cardType": "visa",
   "vaultLinked": true,

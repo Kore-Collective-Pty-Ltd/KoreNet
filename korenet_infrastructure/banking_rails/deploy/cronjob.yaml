@@ -8,7 +8,7 @@
 #            -f banking_rails/deploy/Dockerfile korenet_infrastructure
 #   2. Auth: Workload Identity via a dedicated UAMI federated to
 #        system:serviceaccount:korenet:bank-ledger-puller, holding
-#        Azure Service Bus Data Sender on the korenet-servicebus-premium namespace
+#        Azure Service Bus Data Sender on the korenet-servicebus namespace
 #        (the puller only PUBLISHES ledger/settlement events).
 #        Set the SA annotation azure.workload.identity/client-id below.
 #   3. Config: BANK_LEDGER_ACCOUNTS — JSON map of connector BIC -> account number
@@ -395,6 +395,10 @@ spec:
         - |
           objectName: SERVICE-BUS-CONNECTION-STRING
           objectAlias: SERVICE_BUS_CONNECTION_STRING
+          objectType: secret
+        - |
+          objectName: pg-connection-string
+          objectAlias: KORENET_PG_CONNECTION_STRING
           objectType: secret
         # Azure SQL connstring for rail_sync_ledger freshness persist.
         # Aliased to the canonical env name resolve_sql_connection_string()

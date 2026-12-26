@@ -3,6 +3,7 @@ LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
+# libgssapi-krb5-2 retained for the legacy Npgsql/Postgres (GSSAPI) provider path;
 # the authoritative path is Azure SQL via Microsoft.Data.SqlClient + Entra.
 USER root
 RUN apt-get update \

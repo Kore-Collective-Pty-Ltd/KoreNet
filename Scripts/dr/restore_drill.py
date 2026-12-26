@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""RETIRED (PostgreSQL): restore drill for the pre-cutover PostgreSQL estate.
-
-The consolidated authority is KoreNetProd (Azure SQL), whose restore posture is
-Azure SQL PITR/LTR and bacpac export — not pg_dump/pg_restore. This script is
-retained for provenance and cannot run: its guards reject every non-PG DSN and
-there is no PostgreSQL source left. A SQL Server restore drill is a separate
-tool (bacpac import into an isolated database + reconciliation).
-
-Restore drill for KoreNet critical PostgreSQL stores — DRY-RUN BY DEFAULT.
+"""Restore drill for KoreNet critical PostgreSQL stores — DRY-RUN BY DEFAULT.
 
 Exercises a restore of a declared critical store into an ISOLATED target database,
 reconciles row counts against the source, and emits machine-readable evidence
@@ -275,11 +267,9 @@ def evaluate_guards(
         Guard(
             "target-database-is-not-a-production-database",
             not is_prod_db,
-            (
-                f"target database '{target.database}' is a known production database"
-                if is_prod_db
-                else f"target database '{target.database}' is not a known production database"
-            ),
+            f"target database '{target.database}' is a known production database"
+            if is_prod_db
+            else f"target database '{target.database}' is not a known production database",
         )
     )
 
@@ -288,12 +278,10 @@ def evaluate_guards(
         Guard(
             "target-database-carries-drill-prefix",
             has_prefix,
-            (
-                f"target database must start with '{REQUIRED_TARGET_DB_PREFIX}'; got "
-                f"'{target.database}'"
-                if not has_prefix
-                else f"target database starts with '{REQUIRED_TARGET_DB_PREFIX}'"
-            ),
+            f"target database must start with '{REQUIRED_TARGET_DB_PREFIX}'; got "
+            f"'{target.database}'"
+            if not has_prefix
+            else f"target database starts with '{REQUIRED_TARGET_DB_PREFIX}'",
         )
     )
 
@@ -306,11 +294,9 @@ def evaluate_guards(
         Guard(
             "target-is-not-the-source",
             not same,
-            (
-                "target resolves to the same host/port/database as the source"
-                if same
-                else "target is a distinct endpoint from the source"
-            ),
+            "target resolves to the same host/port/database as the source"
+            if same
+            else "target is a distinct endpoint from the source",
         )
     )
 
@@ -321,14 +307,12 @@ def evaluate_guards(
         Guard(
             "source-is-a-declared-critical-store",
             source_matches,
-            (
-                f"'{store}' is declared and the source database matches it"
-                if source_matches
-                else (
-                    f"'{store}' is not declared in {DECLARATION_PATH.name}"
-                    if not known
-                    else f"source database '{source.database}' does not match store '{store}'"
-                )
+            f"'{store}' is declared and the source database matches it"
+            if source_matches
+            else (
+                f"'{store}' is not declared in {DECLARATION_PATH.name}"
+                if not known
+                else f"source database '{source.database}' does not match store '{store}'"
             ),
         )
     )
@@ -355,9 +339,7 @@ def _rpo_rto_context(store: str, declaration: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _objective_verdict(
-    context: dict[str, Any], measured_seconds: float | None
-) -> dict[str, Any]:
+def _objective_verdict(context: dict[str, Any], measured_seconds: float | None) -> dict[str, Any]:
     """Never assert MET/BREACHED against an undeclared target."""
     ratified_by = context.get("ratifiedBy")
     if (
@@ -406,42 +388,22 @@ def _objective_verdict(
 
 def _connect(endpoint_dsn: str):
     try:
-        import pathlib as _sqle_plib
-        import sys as _sqle_sys
-
-        for _sqle_d in [
-            *_sqle_plib.Path(__file__).resolve().parents,
-            _sqle_plib.Path.cwd(),
-        ]:
-            if (_sqle_d / "Scripts" / "_sql_env.py").exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
-                break
-        from _sql_env import connect as _sql_connect  # noqa: E402
-        from _sql_env import sql_cmd as _sql_cmd
-        from _sql_env import sql_connection_string as _sql_connstr
-        from _sql_env import sql_errors as _sql_errors
-        from _sql_env import try_sql_connection_string as _sql_connstr_opt
+        import psycopg  # type: ignore
     except ImportError:
         try:
-            from _sql_env import connect as _sql_connect  # noqa: E402
-            from _sql_env import sql_cmd as _sql_cmd
-            from _sql_env import sql_connection_string as _sql_connstr
-            from _sql_env import sql_errors as _sql_errors
-            from _sql_env import try_sql_connection_string as _sql_connstr_opt
+            import psycopg2 as psycopg  # type: ignore
         except ImportError as exc:
             raise RuntimeError(
                 "neither psycopg nor psycopg2 is installed; the drill cannot connect"
             ) from exc
-    return _sql_connect(endpoint_dsn)
+    return psycopg.connect(endpoint_dsn)
 
 
 def _quote_ident(value: str) -> str:
     return '"' + value.replace('"', '""') + '"'
 
 
-def list_table_counts(
-    dsn: str, *, read_only: bool = True
-) -> list[tuple[str, str, int]]:
+def list_table_counts(dsn: str, *, read_only: bool = True) -> list[tuple[str, str, int]]:
     """Enumerate base tables and count rows. Opens the session READ ONLY."""
     counts: list[tuple[str, str, int]] = []
     with _connect(dsn) as conn:
@@ -482,9 +444,7 @@ def reconcile(
     target_map = {(schema, table): rows for schema, table, rows in target_counts}
     source_keys = {(schema, table) for schema, table, _ in source_counts}
     merged: list[TableCount] = [
-        TableCount(
-            schema, table, source_rows=rows, target_rows=target_map.get((schema, table))
-        )
+        TableCount(schema, table, source_rows=rows, target_rows=target_map.get((schema, table)))
         for schema, table, rows in source_counts
     ]
     for schema, table, rows in target_counts:
@@ -526,15 +486,7 @@ def run_drill(
         dump_started = utcnow()
         log("INFO", "starting pg_dump", correlation_id)
         result = exec_runner(
-            [
-                pg_dump,
-                "--format=custom",
-                "--no-owner",
-                "--no-acl",
-                "--file",
-                str(dump_path),
-                source_dsn,
-            ]
+            [pg_dump, "--format=custom", "--no-owner", "--no-acl", "--file", str(dump_path), source_dsn]
         )
         if result.returncode != 0:
             raise RuntimeError(f"pg_dump failed with exit code {result.returncode}")
@@ -582,9 +534,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="restore_drill.py",
         description="KoreNet DR restore drill — dry-run by default, isolated target only.",
     )
-    parser.add_argument(
-        "--store", required=True, help="declared store name, e.g. korenet_fabric"
-    )
+    parser.add_argument("--store", required=True, help="declared store name, e.g. korenet_fabric")
     parser.add_argument(
         "--source-dsn-env",
         default="DR_SOURCE_DSN",
@@ -615,9 +565,7 @@ def main(argv: Sequence[str] | None = None, env: dict[str, str] | None = None) -
     environ = dict(os.environ if env is None else env)
 
     correlation_id = (
-        args.correlation_id
-        or environ.get("KORENET_CORRELATION_ID")
-        or str(uuid.uuid4())
+        args.correlation_id or environ.get("KORENET_CORRELATION_ID") or str(uuid.uuid4())
     )
 
     evidence: dict[str, Any] = {

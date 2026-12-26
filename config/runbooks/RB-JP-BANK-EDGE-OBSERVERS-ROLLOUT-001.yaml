@@ -110,7 +110,7 @@ optionalParameters:
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_jp_bank_edge_observers_rollout_001.py # authored 2026-11-30 (clone of SA executor with JP constants)
-  registrationStatus: DRY_RUN_VERIFIED_2026-12-01
+  registrationStatus: AUTHORED
   helmVersion: v4.2.3
   imagePolicy: immutable-acr-digest-only
   minimumReplicasPerBank: 2
@@ -141,23 +141,16 @@ implementation:
     - publishExternal explicitly set for the execution intent
 
 blockers:
-  - id: JP-MSSQL-INFRA-PROVISIONED-2026-12-01
+  - id: JP-MSSQL-PREREQUISITE
     impact: >-
-      sql-jp-bank-observers-prod (japanwest, TLS1.2, public access disabled,
-      Entra admin uami-mcp-eventbus-korenet-prod, admin secret in KV
-      koreconfigsa/sql-jp-bank-observers-prod-admin-password) with
-      edge-ledger-pool (Standard 50 eDTU) and edge_ledger_{boj,mufg,mizuho,smbc}
-      Online. Private endpoint pep-sql-jp-bank-observers-prod registered in
-      privatelink.database.windows.net; vnet-korenet-edge-mssql-jp peered to
-      aks-vnet-87272251 with DNS link. REMAINING: per-bank Entra SQL users
-      (edge-{bank}-observer) require the MSSQL bootstrap step — connectivity
-      is private-endpoint only so it must run in-cluster.
+      No edge_ledger_{boj,mufg,mizuho,smbc} databases or Entra principals
+      exist; database.* bindings cannot be verified input until a JP MSSQL
+      bootstrap runbook provisions them (sql-sa-bank-observers-prod reuse vs
+      new japanwest SQL server is an open infra decision).
   - id: SCRIPT-AUTHORED-2026-11-30
     impact: >-
       Scripts/rb_jp_bank_edge_observers_rollout_001.py authored (clone of the
-      SA executor with JP constants); DRY_RUN COMPLETED 2026-12-01 for all
-      four banks with real bindings (WI client ids, sql-jp FQDN, edge-ledger
-      usernames).
+      SA executor with JP constants); not yet dry-run executed.
   - id: WI-PROVISIONED-2026-11-30
     impact: >-
       Per-bank workload identities created in rg-korenet-banks-japanwest with

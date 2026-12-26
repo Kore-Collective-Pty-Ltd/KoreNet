@@ -4,15 +4,7 @@ Settlements Dashboard Endpoints — v7.7.7
 Covers:
   - api/settlements-dashboard   SettlementsDashboardController
 """
-
 from __future__ import annotations
-
-from datetime import datetime, timezone
-from typing import Any, Dict
-
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
@@ -20,9 +12,12 @@ from korenet_infrastructure.api.dashboard_live import (
     live_ok,
     live_readiness,
 )
+from datetime import datetime, timezone
+from typing import Any, Dict
+from fastapi import APIRouter
+from pydantic import BaseModel
 
 VERSION = "7.7.7"
-
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -41,135 +36,81 @@ def _live_post(service: str, route: str, body=None, **kwargs):
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
-
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {
-        "success": True,
-        "status": "OK",
-        "version": VERSION,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        **kwargs,
-    }
-
-
-def _backend_required(operation: str):
-    """Fail-closed: this dashboard has no wired backend, so it refuses to
-    fabricate a successful state change. State-change POST operations return 503
-    until a real backend is connected - no fabricated success, no local fallback."""
-    raise HTTPException(
-        status_code=503,
-        detail={
-            "error": "dashboard_backend_not_wired",
-            "operation": operation,
-            "message": (
-                f"{operation} requires a live backend. This endpoint will not "
-                "fabricate success (fail-closed)."
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        },
-    )
-
-
-from sqga_audit import sqga_audit
+    return {"success": True, "status": "OK", "version": VERSION,
+            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
 
 router = APIRouter(prefix="/api/settlements-dashboard", tags=["Settlements Dashboard"])
 
-
 @router.get("/health")
-async def health():
-    return live_health("SettlementsDashboard", "settlements-dashboard")
-
+async def health(): return live_health("SettlementsDashboard", "settlements-dashboard")
 
 @router.get("/readiness")
-async def readiness():
-    return live_readiness("SettlementsDashboard", "settlements-dashboard")
-
+async def readiness(): return live_readiness("SettlementsDashboard", "settlements-dashboard")
 
 @router.get("/status")
 async def status():
     return _live("SettlementsDashboard", "status")
 
-
 @router.get("/overview")
 async def overview():
     return _live("SettlementsDashboard", "overview")
-
 
 @router.get("/metrics")
 async def metrics():
     return _live("SettlementsDashboard", "metrics")
 
-
 @router.get("/queue")
 async def queue():
     return _live("SettlementsDashboard", "queue")
-
 
 @router.get("/completed")
 async def completed():
     return _live("SettlementsDashboard", "completed")
 
-
 @router.get("/exceptions")
 async def exceptions():
     return _live("SettlementsDashboard", "exceptions")
-
 
 @router.get("/corridors/summary")
 async def corridors_summary():
     return _live("SettlementsDashboard", "corridors/summary")
 
-
 @router.get("/sla/status")
 async def sla_status():
     return _live("SettlementsDashboard", "sla/status")
-
 
 @router.get("/banks/status")
 async def banks_status():
     return _live("SettlementsDashboard", "banks/status")
 
-
 @router.get("/nostro/positions")
 async def nostro_positions():
     return _live("SettlementsDashboard", "nostro/positions")
 
-
 @router.post("/exception/{ref}/resolve")
 async def exception_resolve(ref: str, body: SovereignPayload):
-    return _live_post(
-        "SettlementsDashboard", "exception/{ref}/resolve", body=body, ref=ref
-    )
-
+    return _live_post("SettlementsDashboard", "exception/{ref}/resolve", body=body, ref=ref)
 
 @router.post("/exception/{ref}/escalate")
 async def exception_escalate(ref: str, body: SovereignPayload):
-    return _live_post(
-        "SettlementsDashboard", "exception/{ref}/escalate", body=body, ref=ref
-    )
-
+    return _live_post("SettlementsDashboard", "exception/{ref}/escalate", body=body, ref=ref)
 
 @router.post("/settlement/retry/{ref}")
 async def settlement_retry(ref: str, body: SovereignPayload):
-    return _live_post(
-        "SettlementsDashboard", "settlement/retry/{ref}", body=body, ref=ref
-    )
-
+    return _live_post("SettlementsDashboard", "settlement/retry/{ref}", body=body, ref=ref)
 
 @router.get("/reporting/daily")
 async def reporting_daily():
     return _live("SettlementsDashboard", "reporting/daily")
 
-
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("SettlementsDashboard", "lick/authenticate", body=body)
 
-
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("SettlementsDashboard", "gfo/execute", body=body)
-
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

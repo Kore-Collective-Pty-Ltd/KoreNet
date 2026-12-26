@@ -29,12 +29,6 @@ Documentation
 !services/crm-portal/**
 !services/ncd-portal/
 !services/ncd-portal/**
-# NCD portal image copies these exact brand assets (services/ncd-portal/Dockerfile).
-!assets/korenation_crest.png
-!assets/korenation_seal.png
-!assets/branding/korenation_crest.png
-!assets/branding/korenation_seal.png
-!assets/branding/korelation_logo.png
 korenet-cli*
 # Large binary/archive files
 *.zip
@@ -214,16 +208,19 @@ _dossier_*.xml
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
 
-# --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
-# above re-ignore these directories; dockerignore is last-match-wins) ---
+# --- GlobalPipelines card readiness (non-PII issuer attestation only) ---
 !artifacts/
 artifacts/*
-!artifacts/isin_registration_proof_20260424T121636Z.json
 !artifacts/virtual_card_readiness/
 artifacts/virtual_card_readiness/*
 !artifacts/virtual_card_readiness/2026-05/
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+
+# --- KoreNet.Approvals.Host build context (exact non-PII ISIN proof only) ---
+!artifacts/
+artifacts/*
+!artifacts/isin_registration_proof_20260424T121636Z.json
 
 # --- Duplicate/scratch source trees (last-match-wins) ---
 # korenet-fresh/ is a ~10GB stale copy of the entire repo and no Dockerfile
@@ -409,12 +406,6 @@ Sentinel/Mobile/
 !services/crm-portal/**
 !services/ncd-portal/
 !services/ncd-portal/**
-# NCD portal image copies these exact brand assets (services/ncd-portal/Dockerfile).
-!assets/korenation_crest.png
-!assets/korenation_seal.png
-!assets/branding/korenation_crest.png
-!assets/branding/korenation_seal.png
-!assets/branding/korelation_logo.png
 # Sentinel OmniView Dockerfile builds from the repo root and COPYs its src tree.
 !services/sentinel-omniview/
 !services/sentinel-omniview/src/
@@ -425,12 +416,6 @@ Sentinel/Mobile/
 !services/korepipeline/ingress.yaml
 !services/sentinel-omniview/
 !services/sentinel-omniview/**
-# USETTL master control plane Dockerfile COPYs its service tree + onboarding JSON
-!services/usettl-control-plane/
-!services/usettl-control-plane/**
-!config/onboarding/
-!config/onboarding/usettl-five-institution-prepared-pairings.v1.json
-!config/onboarding/usettl-control-plane-bank-terms.v1.json
 !Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 !Scripts/execute_emergency_payroll_dispatch.py
 !Scripts/execute_korenet_go_live_prod_001.py
@@ -528,6 +513,8 @@ live-transaction-dashboard/
 global_sovereign_binder_output
 global_sovereign_binder_output/
 .acr-signoff-ctx
-
-# stray execution worktrees — never build inputs
-kn-*
+.acr
+.tmp-work
+.tmp
+.wt-*
+logs

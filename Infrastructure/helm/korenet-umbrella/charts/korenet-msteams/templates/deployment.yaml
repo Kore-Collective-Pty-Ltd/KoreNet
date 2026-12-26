@@ -22,9 +22,6 @@ spec:
         prometheus.io/path: {{ .Values.metrics.path | quote }}
         {{- end }}
       labels: {{ include "korenet-msteams.selectorLabels" . | nindent 8 }}
-        {{- if (.Values.workloadIdentity | default dict).enabled }}
-        azure.workload.identity/use: "true"
-        {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -147,7 +144,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

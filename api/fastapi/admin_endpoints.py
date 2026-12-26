@@ -4,15 +4,7 @@ Admin Endpoints — v7.7.7
 Covers:
   - api/admin             AdminController  (platform administration)
 """
-
 from __future__ import annotations
-
-from datetime import datetime, timezone
-from typing import Any, Dict
-
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
@@ -21,11 +13,18 @@ from korenet_infrastructure.api.dashboard_live import (
     live_readiness,
 )
 
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
 VERSION = "7.7.7"
 
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
 
 
 _MODULE_DOMAIN = domain_from_module("admin_endpoints")
@@ -41,7 +40,6 @@ def _live_post(service: str, route: str, body=None, **kwargs):
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
-
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
         "success": True,
@@ -50,20 +48,6 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
-
-
-def _backend_required(operation: str) -> Dict[str, Any]:
-    # FAIL-CLOSED (MACHINE LAW): no admin backend/store is wired; refuse to
-    # fabricate a successful admin state-change. literal 503 (defensive).
-    raise HTTPException(
-        status_code=503,
-        detail={
-            "error": "admin_backend_not_wired",
-            "operation": operation,
-            "message": "This admin operation cannot be performed: no backend is connected.",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        },
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -220,7 +204,5 @@ async def admin_orchestrator_execute(body: SovereignPayload):
 # ---------------------------------------------------------------------------
 # Combined router exported for main.py
 # ---------------------------------------------------------------------------
-from sqga_audit import sqga_audit
-
 router = APIRouter()
 router.include_router(admin_router)

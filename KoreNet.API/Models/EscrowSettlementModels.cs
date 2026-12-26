@@ -211,41 +211,6 @@ namespace KoreNet.API.Models
         public string? ProviderReference { get; set; }
     }
 
-    public class OwnerBulkReleaseRequest
-    {
-        public string ConfirmationPhrase { get; set; } = string.Empty;
-        public DateTime? AsOf { get; set; }
-        public string? SignerName { get; set; }
-    }
-
-    public class OwnerBulkReleaseItemResult
-    {
-        public string EscrowId { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string PriorStatus { get; set; } = string.Empty;
-        public string? SignedLeg { get; set; }
-        public string? SignerRole { get; set; }
-        public bool SignOffSkipped { get; set; }
-        public string? SignOffSkipReason { get; set; }
-        public bool Dispatched { get; set; }
-        public bool Success { get; set; }
-        public string? Error { get; set; }
-    }
-
-    public class OwnerBulkReleaseResult
-    {
-        public bool Success { get; set; }
-        public string OwnerSignerId { get; set; } = string.Empty;
-        public string ManifestHash { get; set; } = string.Empty;
-        public int Candidates { get; set; }
-        public int Released { get; set; }
-        public int Failed { get; set; }
-        public List<OwnerBulkReleaseItemResult> Items { get; set; } = new();
-        public string? ErrorMessage { get; set; }
-        public DateTime ExecutedAt { get; set; }
-    }
-
     public class MultisigReleaseRequest
     {
         public string EscrowId { get; set; } = string.Empty;
@@ -301,21 +266,6 @@ namespace KoreNet.API.Models
         public string SignerEmail { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
         public bool AutoApprove { get; set; } = false;
-        /// <summary>Optional signature evidence metadata — how the human signed
-        /// (drawn image / typed text / uploaded image, sha256 of the artifact, never
-        /// the artifact itself) and whether the signature was produced by the signer's
-        /// own pre-authorized auto-approval threshold. Carried into the audit record so
-        /// the evidence honestly distinguishes a manual ceremony from a threshold auto-sign.</summary>
-        public SignOffEvidence? Evidence { get; set; }
-    }
-
-    public class SignOffEvidence
-    {
-        public string? Method { get; set; }
-        public string? ArtifactSha256 { get; set; }
-        public bool AutoThreshold { get; set; }
-        public decimal? ThresholdAmount { get; set; }
-        public string? ThresholdCurrency { get; set; }
     }
 
     public class SignOffResult

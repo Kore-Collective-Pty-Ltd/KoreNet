@@ -97,7 +97,7 @@ test('time-bounded KSSCP export admits members before pairing posture is matched
     encoding: 'utf8',
     env: {
       ...process.env,
-      NODE_DESK_USETTL_DIR: path.join(root, 'dist', 'usettl'),
+      NODE_DESK_USETTL_DIR: path.join(root, 'config', 'usettl'),
       NODE_DESK_REGISTRY_DIR: pairingDir,
       NODE_DESK_USETTL_MEMBER_REGISTRY_PATH: exportPath,
     },

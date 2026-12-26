@@ -16,13 +16,14 @@ Outputs to KORENOW_KOREISO_ONBOARDING_SUMMARY_<ts>/:
 """
 
 import json
-import os
-import subprocess
-import sys
 import uuid
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+import os
+
+import psycopg2
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4, landscape
@@ -30,12 +31,22 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-# Azure SQL (KoreNetProd) — PostgreSQL retired. The connection string comes
-# from KORENET_SQL_CONNECTION_STRING (Key Vault / Workload Identity injected)
-# via Scripts/_sql_env.py, which fails closed when it is absent. No
-# credentials are read or hardcoded here (W26).
-sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
-from _sql_env import connect as sql_connect  # noqa: E402
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+_PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
+if not _PG_PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
+_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not _PG_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+PG = dict(host="korenetprog.postgres.database.azure.com", user=_PG_USER,
+          password=_PG_PASSWORD, sslmode="require", dbname="korenet_fabric",
+          connect_timeout=20)
 
 TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 BASE_DIR = Path(__file__).parent
@@ -43,108 +54,55 @@ OUT = BASE_DIR / f"KORENOW_KOREISO_ONBOARDING_SUMMARY_{TIMESTAMP}"
 OUT.mkdir(parents=True, exist_ok=True)
 
 styles = getSampleStyleSheet()
-TITLE = ParagraphStyle(
-    "t",
-    parent=styles["Heading1"],
-    fontSize=16,
-    alignment=TA_CENTER,
-    textColor=colors.HexColor("#1a3a6b"),
-    spaceAfter=6,
-)
-SUB = ParagraphStyle(
-    "s",
-    parent=styles["Normal"],
-    fontSize=9.5,
-    alignment=TA_CENTER,
-    textColor=colors.HexColor("#333"),
-    spaceAfter=12,
-)
-H2 = ParagraphStyle(
-    "h2",
-    parent=styles["Heading2"],
-    fontSize=11.5,
-    textColor=colors.HexColor("#1a3a6b"),
-    spaceBefore=10,
-    spaceAfter=5,
-)
-BODY = ParagraphStyle(
-    "b", parent=styles["Normal"], fontSize=9, leading=12, spaceAfter=5
-)
-CELL = ParagraphStyle(
-    "c",
-    parent=styles["Normal"],
-    fontSize=8.5,
-    leading=11,
-    textColor=colors.HexColor("#0a0a0a"),
-)
-CELLH = ParagraphStyle(
-    "ch", parent=CELL, textColor=colors.white, fontSize=9, fontName="Helvetica-Bold"
-)
+TITLE = ParagraphStyle("t", parent=styles["Heading1"], fontSize=16, alignment=TA_CENTER,
+                       textColor=colors.HexColor("#1a3a6b"), spaceAfter=6)
+SUB = ParagraphStyle("s", parent=styles["Normal"], fontSize=9.5, alignment=TA_CENTER,
+                     textColor=colors.HexColor("#333"), spaceAfter=12)
+H2 = ParagraphStyle("h2", parent=styles["Heading2"], fontSize=11.5,
+                    textColor=colors.HexColor("#1a3a6b"), spaceBefore=10, spaceAfter=5)
+BODY = ParagraphStyle("b", parent=styles["Normal"], fontSize=9, leading=12, spaceAfter=5)
+CELL = ParagraphStyle("c", parent=styles["Normal"], fontSize=8.5, leading=11,
+                      textColor=colors.HexColor("#0a0a0a"))
+CELLH = ParagraphStyle("ch", parent=CELL, textColor=colors.white, fontSize=9,
+                       fontName="Helvetica-Bold")
 
-BANK_ORDER = [
-    "SBZAZAJJ",
-    "FIRNZAJJ",
-    "CABLZAJJ",
-    "IVESZAJJ",
-    "ABNANL2A",
-    "CHASUS33",
-    "BARCGB22",
-    "BCEYMVMV",
-    "BOFAUS3N",
-    "TRWIUS33",
-    "MBTCPHMM",
-]
+BANK_ORDER = ["SBZAZAJJ", "FIRNZAJJ", "CABLZAJJ", "IVESZAJJ", "ABNANL2A", "CHASUS33",
+              "BARCGB22", "BCEYMVMV", "BOFAUS3N", "TRWIUS33", "MBTCPHMM"]
 
 
 def gather(cur):
     data = {}
-    cur.execute(
-        """select bank_id, vault_id, account_context, currency, node_id
+    cur.execute("""select bank_id, vault_id, account_context, currency, node_id
                    from railsync.bank_vault_binding
-                   where settlement_context like 'KORENOW-KOREISO%' or bank_id='SBZAZAJJ'"""
-    )
+                   where settlement_context like 'KORENOW-KOREISO%' or bank_id='SBZAZAJJ'""")
     bindings = {}
     for bank, vault, ctx, ccy, node in cur.fetchall():
         bindings[bank] = (vault, ctx, ccy, node)
 
-    cur.execute(
-        """select vault_name, lower(convert(nvarchar(36), id)),
-                          lower(convert(nvarchar(36), institution_id))
-                   from genesis_finalization.vault_records
-                   where created_by='korenow-koreiso-correspondent-onboarding'"""
-    )
+    cur.execute("""select vault_name, id, institution_id from genesis_finalization.vault_records
+                   where created_by='korenow-koreiso-correspondent-onboarding'""")
     vaults = {n: (str(i), inst) for n, i, inst in cur.fetchall()}
 
-    cur.execute(
-        """select json_value(detail_json, '$.bank') as b,
-                          json_value(detail_json, '$.vault_name') as v, count(*)
+    cur.execute("""select detail_json->>'bank' as b, detail_json->>'vault_name' as v, count(*)
                    from genesis_finalization.vault_hydration_events
                    where created_by='korenow-koreiso-correspondent-onboarding'
-                   group by json_value(detail_json, '$.bank'),
-                            json_value(detail_json, '$.vault_name')"""
-    )
+                   group by 1,2""")
     hyd = {b: (v, n) for b, v, n in cur.fetchall()}
 
-    cur.execute(
-        """select json_value(payload_json, '$.swiftBic'), case_id, entity_name,
-                          jurisdiction_country, convert(nvarchar(40), activated_at, 121)
-                   from fabric.onboarding_cases
-                   where idempotency_key like 'korenow-koreiso-%'"""
-    )
+    cur.execute("""select payload_json::jsonb->>'swiftBic', case_id, entity_name,
+                          jurisdiction_country, activated_at::text
+                   from public.onboarding_cases
+                   where idempotency_key like 'korenow-koreiso-%'""")
     cases = {b: (cid, name, jur, ts) for b, cid, name, jur, ts in cur.fetchall()}
 
-    cur.execute(
-        """select [SwiftCode],[AccountNumber],[Id],[VaultId] from fabric.[BankAccountPairings]
-                   where [CreatedAt] > cast('2026-10-28' as date)"""
-    )
+    cur.execute('''select "SwiftCode","AccountNumber","Id","VaultId" from "BankAccountPairings"
+                   where "CreatedAt" > '2026-10-28'::date''')
     pairs = {}
     for bic, acct, pid, vid in cur.fetchall():
         pairs.setdefault(bic, []).append((acct, pid, vid))
 
-    cur.execute(
-        """select payee_bic, currency, count(*), sum(expected_gross_amount)
-                   from railsync.canonical_payment group by payee_bic, currency"""
-    )
+    cur.execute("""select payee_bic, currency, count(*), sum(expected_gross_amount)
+                   from railsync.canonical_payment group by 1,2""")
     funds = {}
     for bic, ccy, n, tot in cur.fetchall():
         funds.setdefault(bic, []).append((ccy, n, tot))
@@ -152,10 +110,7 @@ def gather(cur):
     for bic in BANK_ORDER:
         vault, ctx, ccy, node = bindings.get(bic, (None, None, None, None))
         data[bic] = dict(
-            vault_id=vault,
-            account_context=ctx,
-            ccy=ccy,
-            node=node,
+            vault_id=vault, account_context=ctx, ccy=ccy, node=node,
             vault_uuid=vaults.get(vault, ("-", "-"))[0] if vault else "-",
             institution=vaults.get(vault, ("-", "-"))[1] if vault else "-",
             hyd=hyd.get(bic, ("-", 0)),
@@ -168,99 +123,51 @@ def gather(cur):
 
 def summary_pdf(data):
     f = OUT / f"KORENOW_KOREISO_CORRESPONDENT_EVENTS_SUMMARY_{TIMESTAMP}.pdf"
-    doc = SimpleDocTemplate(
-        str(f),
-        pagesize=landscape(A4),
-        leftMargin=10 * mm,
-        rightMargin=10 * mm,
-        topMargin=10 * mm,
-        bottomMargin=10 * mm,
-        title="KoreNow/KoreISO correspondent events summary",
-    )
+    doc = SimpleDocTemplate(str(f), pagesize=landscape(A4), leftMargin=10*mm,
+                            rightMargin=10*mm, topMargin=10*mm, bottomMargin=10*mm,
+                            title="KoreNow/KoreISO correspondent events summary")
     story = [
         Paragraph("KORENOW / KOREISO CORRESPONDENT ONBOARDING — EVENT SUMMARY", TITLE),
-        Paragraph(
-            f"Kore Collective Pty Ltd · KoreNow Correspondent · KoreISO settlement governance · "
-            f"run {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
-            SUB,
-        ),
-        Paragraph(
-            "Account details, vault details and event summaries for every bank onboarded "
-            "under the KoreNow correspondent rail governed by KoreISO. All rows verified in "
-            "korenet_fabric (railsync / genesis_finalization / public).",
-            BODY,
-        ),
+        Paragraph(f"Kore Collective Pty Ltd · KoreNow Correspondent · KoreISO settlement governance · "
+                  f"run {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}", SUB),
+        Paragraph("Account details, vault details and event summaries for every bank onboarded "
+                  "under the KoreNow correspondent rail governed by KoreISO. All rows verified in "
+                  "korenet_fabric (railsync / genesis_finalization / public).", BODY),
     ]
-    hdr = [
-        Paragraph(x, CELLH)
-        for x in [
-            "Bank / BIC",
-            "Onboarding case",
-            "Rail node (PRODUCTION)",
-            "Paired vault (name → genesis uuid)",
-            "Corresponding account(s)",
-            "Hydration events",
-            "Un-acked funds on register",
-        ]
-    ]
+    hdr = [Paragraph(x, CELLH) for x in
+           ["Bank / BIC", "Onboarding case", "Rail node (PRODUCTION)", "Paired vault (name → genesis uuid)",
+            "Corresponding account(s)", "Hydration events", "Un-acked funds on register"]]
     rows = [hdr]
     for bic in BANK_ORDER:
         d = data[bic]
         vault_cell = f"{d['vault_id']}<br/>{d['vault_uuid']}"
-        acct_cell = (d["account_context"] or "-") + "".join(
-            f"<br/>pairing: {p[1]}" for p in d["pairs"]
-        )
-        funds_cell = (
-            "; ".join(f"{c} {float(t):,.2f} ({n} items)" for c, n, t in d["funds"])
-            or "-"
-        )
-        rows.append(
-            [
-                Paragraph(f"{d['case'][1]}<br/><b>{bic}</b> · {d['case'][2]}", CELL),
-                Paragraph(
-                    f"{d['case'][0]}<br/><i>activated {d['case'][3][:16]}</i>", CELL
-                ),
-                Paragraph(
-                    (d["node"] or "-") + "<br/><b>production_enabled=TRUE</b>", CELL
-                ),
-                Paragraph(vault_cell, CELL),
-                Paragraph(acct_cell, CELL),
-                Paragraph(f"{d['hyd'][1]} × steps<br/><i>{d['hyd'][0]}</i>", CELL),
-                Paragraph(funds_cell, CELL),
-            ]
-        )
-    t = Table(
-        rows,
-        colWidths=[42 * mm, 38 * mm, 52 * mm, 62 * mm, 52 * mm, 24 * mm, 45 * mm],
-        repeatRows=1,
-    )
-    t.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a3a6b")),
-                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#999")),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                (
-                    "ROWBACKGROUNDS",
-                    (0, 1),
-                    (-1, -1),
-                    [colors.white, colors.HexColor("#EEF3FA")],
-                ),
-            ]
-        )
-    )
+        acct_cell = (d['account_context'] or '-') + "".join(
+            f"<br/>pairing: {p[1]}" for p in d['pairs'])
+        funds_cell = "; ".join(f"{c} {float(t):,.2f} ({n} items)" for c, n, t in d['funds']) or "-"
+        rows.append([
+            Paragraph(f"{d['case'][1]}<br/><b>{bic}</b> · {d['case'][2]}", CELL),
+            Paragraph(f"{d['case'][0]}<br/><i>activated {d['case'][3][:16]}</i>", CELL),
+            Paragraph((d['node'] or "-") + "<br/><b>production_enabled=TRUE</b>", CELL),
+            Paragraph(vault_cell, CELL),
+            Paragraph(acct_cell, CELL),
+            Paragraph(f"{d['hyd'][1]} × steps<br/><i>{d['hyd'][0]}</i>", CELL),
+            Paragraph(funds_cell, CELL),
+        ])
+    t = Table(rows, colWidths=[42*mm, 38*mm, 52*mm, 62*mm, 52*mm, 24*mm, 45*mm], repeatRows=1)
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a3a6b")),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#999")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#EEF3FA")]),
+    ]))
     story.append(t)
     story.append(Spacer(1, 8))
-    story.append(
-        Paragraph(
-            "Event classes per bank: rail node registration (bank_agent_node) → vault pairing "
-            "(bank_vault_binding) → account pairing (BankAccountPairings) → genesis hydration "
-            "(link_treasury_accounts, create_liquidity_pools, establish_reserve_buffers, "
-            "activate_vault_thresholds, bind_vaults_to_corridors, hydrate_corresponding_accounts) → "
-            "onboarding case activation (onboarding_cases, platforms KoreNow + KoreISO).",
-            BODY,
-        )
-    )
+    story.append(Paragraph(
+        "Event classes per bank: rail node registration (bank_agent_node) → vault pairing "
+        "(bank_vault_binding) → account pairing (BankAccountPairings) → genesis hydration "
+        "(link_treasury_accounts, create_liquidity_pools, establish_reserve_buffers, "
+        "activate_vault_thresholds, bind_vaults_to_corridors, hydrate_corresponding_accounts) → "
+        "onboarding case activation (onboarding_cases, platforms KoreNow + KoreISO).", BODY))
     doc.build(story)
     return f
 
@@ -363,187 +270,53 @@ CITI_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 980" wid
 
 def citibank_pdf():
     f = OUT / f"CITIBANK_POST_GENESIS_TOPOLOGY_{TIMESTAMP}.pdf"
-    doc = SimpleDocTemplate(
-        str(f),
-        pagesize=landscape(A4),
-        leftMargin=12 * mm,
-        rightMargin=12 * mm,
-        topMargin=10 * mm,
-        bottomMargin=10 * mm,
-        title="Citibank post-genesis topology",
-    )
+    doc = SimpleDocTemplate(str(f), pagesize=landscape(A4), leftMargin=12*mm, rightMargin=12*mm,
+                            topMargin=10*mm, bottomMargin=10*mm,
+                            title="Citibank post-genesis topology")
     story = [
         Paragraph("CITIBANK N.A. (CITIUS33) — POST-GENESIS TOPOLOGY", TITLE),
-        Paragraph(
-            "Kore Collective Pty Ltd · KoreNow correspondent · KoreISO governance · "
-            "example reference topology for the onboarded correspondent banks",
-            SUB,
-        ),
+        Paragraph("Kore Collective Pty Ltd · KoreNow correspondent · KoreISO governance · "
+                  "example reference topology for the onboarded correspondent banks", SUB),
+
         Paragraph("Rail nodes (region: southafricanorth)", H2),
-        Table(
-            [
-                [Paragraph(x, CELLH) for x in ["Node ID", "Side", "Enabled", "Role"]],
-                [
-                    Paragraph(
-                        "korenet.bank-rail.citibank.production.southafricanorth", CELL
-                    ),
-                    Paragraph("KORENET", CELL),
-                    Paragraph("true", CELL),
-                    Paragraph(
-                        "control-plane rail node — dispatch, ack read, reconcile", CELL
-                    ),
-                ],
-                [
-                    Paragraph("bankface.citibank.production.southafricanorth", CELL),
-                    Paragraph("BANK_FACING", CELL),
-                    Paragraph("true", CELL),
-                    Paragraph(
-                        "bank-facing interface — protocol korenet.bank-rail v1", CELL
-                    ),
-                ],
-                [
-                    Paragraph("edge.citibank.production.southafricanorth", CELL),
-                    Paragraph("BANK_FACING", CELL),
-                    Paragraph("true", CELL),
-                    Paragraph("edge/transport node", CELL),
-                ],
-            ],
-            colWidths=[115 * mm, 30 * mm, 20 * mm, 105 * mm],
-            style=TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a3a6b")),
-                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#999")),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ]
-            ),
-        ),
+        Table([[Paragraph(x, CELLH) for x in ["Node ID", "Side", "Enabled", "Role"]],
+               [Paragraph("korenet.bank-rail.citibank.production.southafricanorth", CELL), Paragraph("KORENET", CELL), Paragraph("true", CELL), Paragraph("control-plane rail node — dispatch, ack read, reconcile", CELL)],
+               [Paragraph("bankface.citibank.production.southafricanorth", CELL), Paragraph("BANK_FACING", CELL), Paragraph("true", CELL), Paragraph("bank-facing interface — protocol korenet.bank-rail v1", CELL)],
+               [Paragraph("edge.citibank.production.southafricanorth", CELL), Paragraph("BANK_FACING", CELL), Paragraph("true", CELL), Paragraph("edge/transport node", CELL)]],
+              colWidths=[115*mm, 30*mm, 20*mm, 105*mm],
+              style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#1a3a6b")),
+                                ("GRID",(0,0),(-1,-1),0.4,colors.HexColor("#999")),
+                                ("VALIGN",(0,0),(-1,-1),"TOP")])),
+
         Paragraph("Vault topology", H2),
-        Table(
-            [
-                [Paragraph(x, CELLH) for x in ["Vault", "Type", "Ccy", "Notes"]],
-                [
-                    Paragraph("CITIUS33_USD_CORRIDOR", CELL),
-                    Paragraph("corridor hub", CELL),
-                    Paragraph("USD", CELL),
-                    Paragraph(
-                        "hub vault — also referenced by Metrobank pairing rail", CELL
-                    ),
-                ],
-                [
-                    Paragraph("CITIUS33_CORRIDOR", CELL),
-                    Paragraph("corridor", CELL),
-                    Paragraph("USD", CELL),
-                    Paragraph("paired to acct 10958274 (×2)", CELL),
-                ],
-                [
-                    Paragraph("CITIBANK-SOVEREIGN-PERPETUAL-20251203", CELL),
-                    Paragraph("sovereign perpetual", CELL),
-                    Paragraph("USD", CELL),
-                    Paragraph("anchor perpetual", CELL),
-                ],
-                [
-                    Paragraph("CITIBANK-NEM-*  (9 vaults)", CELL),
-                    Paragraph("perpetual series", CELL),
-                    Paragraph("multi", CELL),
-                    Paragraph(
-                        "SOVEREIGN/TREASURY/SETTLEMENT/NOSTRO/VOSTRO/OPERATIONAL/POSTING/SUSPENSE/CORPORATE/PERSONAL",
-                        CELL,
-                    ),
-                ],
-                [
-                    Paragraph("CITIBANK-BWM-*  (9 vaults)", CELL),
-                    Paragraph("perpetual series", CELL),
-                    Paragraph("multi", CELL),
-                    Paragraph("same 9-type pattern, BWM leg", CELL),
-                ],
-            ],
-            colWidths=[85 * mm, 35 * mm, 15 * mm, 135 * mm],
-            style=TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a3a6b")),
-                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#999")),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ]
-            ),
-        ),
+        Table([[Paragraph(x, CELLH) for x in ["Vault", "Type", "Ccy", "Notes"]],
+               [Paragraph("CITIUS33_USD_CORRIDOR", CELL), Paragraph("corridor hub", CELL), Paragraph("USD", CELL), Paragraph("hub vault — also referenced by Metrobank pairing rail", CELL)],
+               [Paragraph("CITIUS33_CORRIDOR", CELL), Paragraph("corridor", CELL), Paragraph("USD", CELL), Paragraph("paired to acct 10958274 (×2)", CELL)],
+               [Paragraph("CITIBANK-SOVEREIGN-PERPETUAL-20251203", CELL), Paragraph("sovereign perpetual", CELL), Paragraph("USD", CELL), Paragraph("anchor perpetual", CELL)],
+               [Paragraph("CITIBANK-NEM-*  (9 vaults)", CELL), Paragraph("perpetual series", CELL), Paragraph("multi", CELL), Paragraph("SOVEREIGN/TREASURY/SETTLEMENT/NOSTRO/VOSTRO/OPERATIONAL/POSTING/SUSPENSE/CORPORATE/PERSONAL", CELL)],
+               [Paragraph("CITIBANK-BWM-*  (9 vaults)", CELL), Paragraph("perpetual series", CELL), Paragraph("multi", CELL), Paragraph("same 9-type pattern, BWM leg", CELL)]],
+              colWidths=[85*mm, 35*mm, 15*mm, 135*mm],
+              style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#1a3a6b")),
+                                ("GRID",(0,0),(-1,-1),0.4,colors.HexColor("#999")),
+                                ("VALIGN",(0,0),(-1,-1),"TOP")])),
+
         Paragraph("Account pairings (BankAccountPairings — 25 rows)", H2),
-        Table(
-            [
-                [Paragraph(x, CELLH) for x in ["Account", "VaultId", "Kind"]],
-                [
-                    Paragraph("10958274", CELL),
-                    Paragraph(
-                        "CITIUS33_CORRIDOR / OMEGA777-NOSTRO-CITIUS33-USD / OMEGA777-NOSTRO-GSLTUS33-USD",
-                        CELL,
-                    ),
-                    Paragraph("corridor + nostro nostro mirrors", CELL),
-                ],
-                [
-                    Paragraph("50023258486", CELL),
-                    Paragraph("OMEGA777-NOSTRO-IVESZAJJ-ZAR", CELL),
-                    Paragraph(
-                        "CITIUS33 nostro held at Investec (PAIR-OMG777-CITI-X-INV)",
-                        CELL,
-                    ),
-                ],
-                [
-                    Paragraph("3601012345", CELL),
-                    Paragraph("OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR", CELL),
-                    Paragraph("own nostro cross-pair", CELL),
-                ],
-                [
-                    Paragraph("0109234567", CELL),
-                    Paragraph(
-                        "CITIBANK-NEM-TREASURY-PERPETUAL / CITIBANK-NEM-SOVEREIGN-PERPETUAL",
-                        CELL,
-                    ),
-                    Paragraph("NEM Sovereign Treasury (Citi SG 7214)", CELL),
-                ],
-                [
-                    Paragraph("0109234574", CELL),
-                    Paragraph("CITIBANK-NEM-CORPORATE-PERPETUAL", CELL),
-                    Paragraph("NEM Corporate", CELL),
-                ],
-                [
-                    Paragraph("0109234581", CELL),
-                    Paragraph("CITIBANK-NEM-OPERATIONAL-PERPETUAL", CELL),
-                    Paragraph("NEM Operations", CELL),
-                ],
-                [
-                    Paragraph("4AB0A10284", CELL),
-                    Paragraph("CITIBANK-BWM-TREASURY-PERPETUAL", CELL),
-                    Paragraph("Bryan W Maiden Sovereign Treasury (Citi NY)", CELL),
-                ],
-                [
-                    Paragraph("0108856773", CELL),
-                    Paragraph("CITIBANK-BWM-PERSONAL-PERPETUAL", CELL),
-                    Paragraph("Bryan W Maiden Personal (Citi SG 7214)", CELL),
-                ],
-                [
-                    Paragraph("0108856742", CELL),
-                    Paragraph("CITIUS33_CORRIDOR", CELL),
-                    Paragraph(
-                        "Kore Collective Sovereign Treasury (Citi SG 7214)", CELL
-                    ),
-                ],
-                [
-                    Paragraph("PENDING-ASSIGNMENT ×13", CELL),
-                    Paragraph(
-                        "CITIBANK-NEM-*/BWM-* remaining slots (nostro/vostro/settlement/posting/suspense etc.)",
-                        CELL,
-                    ),
-                    Paragraph("awaiting bank-issued numbers", CELL),
-                ],
-            ],
-            colWidths=[45 * mm, 145 * mm, 80 * mm],
-            style=TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a3a6b")),
-                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#999")),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ]
-            ),
-        ),
+        Table([[Paragraph(x, CELLH) for x in ["Account", "VaultId", "Kind"]],
+               [Paragraph("10958274", CELL), Paragraph("CITIUS33_CORRIDOR / OMEGA777-NOSTRO-CITIUS33-USD / OMEGA777-NOSTRO-GSLTUS33-USD", CELL), Paragraph("corridor + nostro nostro mirrors", CELL)],
+               [Paragraph("50023258486", CELL), Paragraph("OMEGA777-NOSTRO-IVESZAJJ-ZAR", CELL), Paragraph("CITIUS33 nostro held at Investec (PAIR-OMG777-CITI-X-INV)", CELL)],
+               [Paragraph("3601012345", CELL), Paragraph("OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR", CELL), Paragraph("own nostro cross-pair", CELL)],
+               [Paragraph("0109234567", CELL), Paragraph("CITIBANK-NEM-TREASURY-PERPETUAL / CITIBANK-NEM-SOVEREIGN-PERPETUAL", CELL), Paragraph("NEM Sovereign Treasury (Citi SG 7214)", CELL)],
+               [Paragraph("0109234574", CELL), Paragraph("CITIBANK-NEM-CORPORATE-PERPETUAL", CELL), Paragraph("NEM Corporate", CELL)],
+               [Paragraph("0109234581", CELL), Paragraph("CITIBANK-NEM-OPERATIONAL-PERPETUAL", CELL), Paragraph("NEM Operations", CELL)],
+               [Paragraph("4AB0A10284", CELL), Paragraph("CITIBANK-BWM-TREASURY-PERPETUAL", CELL), Paragraph("Bryan W Maiden Sovereign Treasury (Citi NY)", CELL)],
+               [Paragraph("0108856773", CELL), Paragraph("CITIBANK-BWM-PERSONAL-PERPETUAL", CELL), Paragraph("Bryan W Maiden Personal (Citi SG 7214)", CELL)],
+               [Paragraph("0108856742", CELL), Paragraph("CITIUS33_CORRIDOR", CELL), Paragraph("Kore Collective Sovereign Treasury (Citi SG 7214)", CELL)],
+               [Paragraph("PENDING-ASSIGNMENT ×13", CELL), Paragraph("CITIBANK-NEM-*/BWM-* remaining slots (nostro/vostro/settlement/posting/suspense etc.)", CELL), Paragraph("awaiting bank-issued numbers", CELL)]],
+              colWidths=[45*mm, 145*mm, 80*mm],
+              style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#1a3a6b")),
+                                ("GRID",(0,0),(-1,-1),0.4,colors.HexColor("#999")),
+                                ("VALIGN",(0,0),(-1,-1),"TOP")])),
+
         Paragraph("Post-genesis state", H2),
         Paragraph(
             "Post-genesis, the Citibank topology resolves to: 3 rail nodes (control / bankface / edge), "
@@ -553,13 +326,8 @@ def citibank_pdf():
             "bind_vaults_to_corridors → hydrate_corresponding_accounts — anchoring each account "
             "context to the canonical register (railsync.canonical_payment). Acknowledgement truth "
             "is read only from settlement.bank_ack (bank-issued); the Investec-held CITIUS33 nostro "
-            "(50023258486) is the funding source of the 99 un-acked IVESZAJJ outbound payments.",
-            BODY,
-        ),
-        Paragraph(
-            "Companion graphic: citibank_post_genesis_topology.svg / .png in this folder.",
-            BODY,
-        ),
+            "(50023258486) is the funding source of the 99 un-acked IVESZAJJ outbound payments.", BODY),
+        Paragraph("Companion graphic: citibank_post_genesis_topology.svg / .png in this folder.", BODY),
     ]
     doc.build(story)
     return f
@@ -568,25 +336,16 @@ def citibank_pdf():
 def render_png(svg_path):
     png = svg_path.with_suffix(".png")
     chrome = r"C:/Program Files/Google/Chrome/Application/chrome.exe"
-    subprocess.run(
-        [
-            chrome,
-            "--headless=new",
-            "--disable-gpu",
-            f"--user-data-dir={Path.home()}/AppData/Local/Temp/chromehead2",
-            f"--screenshot={png}",
-            "--window-size=1400,980",
-            "--hide-scrollbars",
-            f"file:///{svg_path.as_posix()}",
-        ],
-        capture_output=True,
-        timeout=60,
-    )
+    subprocess.run([chrome, "--headless=new", "--disable-gpu",
+                    f"--user-data-dir={Path.home()}/AppData/Local/Temp/chromehead2",
+                    f"--screenshot={png}", "--window-size=1400,980",
+                    "--hide-scrollbars", f"file:///{svg_path.as_posix()}"],
+                   capture_output=True, timeout=60)
     return png if png.exists() else None
 
 
 def main():
-    conn = sql_connect(timeout=20)
+    conn = psycopg2.connect(**PG)
     data = gather(conn.cursor())
     conn.close()
 

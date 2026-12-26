@@ -142,7 +142,7 @@
       "limit": 50000000.0,
       "currency": "GBP",
       "card_number": "45323C2DBFFDA5B2",
-      "cvv": "***",
+      "cvv": "123",
       "expiry": "12/2029"
     },
     {
@@ -152,7 +152,7 @@
       "limit": 50000000.0,
       "currency": "GBP",
       "card_number": "45329E68758898E3",
-      "cvv": "***",
+      "cvv": "456",
       "expiry": "12/2029"
     },
     {
@@ -162,7 +162,7 @@
       "limit": 50000000.0,
       "currency": "GBP",
       "card_number": "5425290C880F445B",
-      "cvv": "***",
+      "cvv": "789",
       "expiry": "12/2029"
     },
     {
@@ -172,7 +172,7 @@
       "limit": 50000000.0,
       "currency": "GBP",
       "card_number": "542512D86E27A60C",
-      "cvv": "***",
+      "cvv": "012",
       "expiry": "12/2029"
     }
   ],

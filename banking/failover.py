@@ -2,13 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Protocol
 
-from banking.usettl.base import TerminalRailError
 from core.eventbus.bus import EventBus
-
-# Statuses that mean the rail genuinely accepted the instruction.
-# DISPATCHED/SHADOW_DISPATCHED are the legacy external-rail claims;
-# POSTED_INTERNAL/SETTLED are the USETTL engine's honest truth classes.
-ACCEPTED_STATUSES = {"DISPATCHED", "SHADOW_DISPATCHED", "POSTED_INTERNAL", "SETTLED"}
 
 
 class RailAdapter(Protocol):
@@ -41,7 +35,7 @@ class FailoverOrchestrator:
             try:
                 response = adapter.send(payload, correlation_id=correlation_id, shadow_mode=shadow_mode)
                 status = str(response.get("status", ""))
-                if status in ACCEPTED_STATUSES:
+                if status in {"DISPATCHED", "SHADOW_DISPATCHED"}:
                     self._event_bus.publish(
                         "korenet-ops-events",
                         {
@@ -56,21 +50,6 @@ class FailoverOrchestrator:
                     return {"accepted": True, "rail": rail, "response": response, "errors": errors}
 
                 errors.append({"rail": rail, "error": f"unexpected-status:{status}"})
-            except TerminalRailError as exc:
-                # Fail-closed refusal (verification/validation/posture) — terminal.
-                # Cascading to a weaker tier would let a strict-tier refusal be
-                # evaded by a lenient one; failover exists for availability only.
-                errors.append({"rail": rail, "error": str(exc), "terminal": "true"})
-                self._event_bus.publish_error(
-                    "settlement",
-                    correlation_id=correlation_id,
-                    source="banking.failover",
-                    code="RAIL_TERMINAL_REFUSAL",
-                    message=f"{rail} refused the instruction fail-closed: {exc}",
-                    context={"rail": rail, "attempts": errors},
-                    severity="HIGH",
-                )
-                return {"accepted": False, "errors": errors, "terminal": True}
             except Exception as exc:
                 errors.append({"rail": rail, "error": str(exc)})
 

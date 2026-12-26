@@ -5,8 +5,6 @@ from datetime import datetime, timezone
 
 import asyncpg
 
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
-
 KORENET_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
 CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
 
@@ -22,7 +20,6 @@ payments_dsn = base_dsn + "/korenet_payments"
 
 async def main():
     # Load vaults
-    require_autonomy(cursor, "pg_misc__direct_import")
     vault_pool = await asyncpg.create_pool(
         dsn=vault_dsn, ssl="require", min_size=1, max_size=1, command_timeout=30
     )

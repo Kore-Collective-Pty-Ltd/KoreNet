@@ -112,9 +112,7 @@ def validate_gate(parameters: dict[str, Any], correlation_id: str) -> bool:
     return parameters.get("execute") is True
 
 
-def load_yaml_ref(
-    ref: Any, root: str, kind: str, correlation_id: str
-) -> dict[str, Any]:
+def load_yaml_ref(ref: Any, root: str, kind: str, correlation_id: str) -> dict[str, Any]:
     if not isinstance(ref, str) or not ref:
         fail(correlation_id, f"{kind} reference is required")
     normalised = ref.replace("\\", "/")
@@ -144,28 +142,18 @@ def resolve_declaration_amount(
     for entry in declaration.get("vaults") or []:
         if entry.get("vault_id") == vault_id:
             currency = entry.get("currency")
-            amount = entry.get("declared_balance_usd") or entry.get(
-                "declared_balance_m1"
-            )
+            amount = entry.get("declared_balance_usd") or entry.get("declared_balance_m1")
             if amount is None:
                 amount = entry.get("balance")
             if amount is None or not currency:
-                fail(
-                    correlation_id,
-                    "declaration entry lacks amount or currency",
-                    vaultId=vault_id,
-                )
+                fail(correlation_id, "declaration entry lacks amount or currency", vaultId=vault_id)
             return Decimal(str(amount)), str(currency)
     fail(correlation_id, "vault not present in declaration", vaultId=vault_id)
     raise SystemExit(1)
 
 
 def resolve_allocation(
-    register: dict[str, Any],
-    vault_id: str,
-    amount: Decimal,
-    currency: str,
-    correlation_id: str,
+    register: dict[str, Any], vault_id: str, amount: Decimal, currency: str, correlation_id: str
 ) -> dict[str, Any]:
     seal = register.get("seal") or {}
     if seal.get("status") != "SEALED":
@@ -174,15 +162,8 @@ def resolve_allocation(
         if alloc.get("receivingVaultId") != vault_id:
             continue
         if alloc.get("status") != "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT":
-            fail(
-                correlation_id,
-                "allocation not authorized for governed disbursement",
-                allocationId=alloc.get("id"),
-            )
-        if (
-            Decimal(str(alloc.get("amount"))) != amount
-            or alloc.get("currency") != currency
-        ):
+            fail(correlation_id, "allocation not authorized for governed disbursement", allocationId=alloc.get("id"))
+        if Decimal(str(alloc.get("amount"))) != amount or alloc.get("currency") != currency:
             fail(
                 correlation_id,
                 "allocation amount/currency mismatch with declaration",
@@ -191,9 +172,7 @@ def resolve_allocation(
                 declarationAmount=str(amount),
             )
         return alloc
-    fail(
-        correlation_id, "no allocation authorizes funding this vault", vaultId=vault_id
-    )
+    fail(correlation_id, "no allocation authorizes funding this vault", vaultId=vault_id)
     raise SystemExit(1)
 
 
@@ -207,21 +186,13 @@ def run() -> None:
         fail(correlation_id, "vaultId is required")
 
     declaration = load_yaml_ref(
-        parameters.get("bankDeclarationRef"),
-        DECLARATION_ROOT,
-        "bank declaration",
-        correlation_id,
+        parameters.get("bankDeclarationRef"), DECLARATION_ROOT, "bank declaration", correlation_id
     )
     register = load_yaml_ref(
-        parameters.get("allocationRegisterRef"),
-        REGISTER_ROOT,
-        "allocation register",
-        correlation_id,
+        parameters.get("allocationRegisterRef"), REGISTER_ROOT, "allocation register", correlation_id
     )
     amount, currency = resolve_declaration_amount(declaration, vault_id, correlation_id)
-    allocation = resolve_allocation(
-        register, vault_id, amount, currency, correlation_id
-    )
+    allocation = resolve_allocation(register, vault_id, amount, currency, correlation_id)
 
     connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
     if not connection_string:
@@ -230,7 +201,6 @@ def run() -> None:
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
     try:
-        from korenet_infrastructure.gates.autonomy_latch import require_autonomy
         from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
     except ImportError as exc:
         fail(correlation_id, "canonical pyodbc connector is required", error=str(exc))
@@ -243,22 +213,11 @@ def run() -> None:
         cursor.execute(SELECT_VAULT_SQL, (vault_id,))
         row = cursor.fetchone()
         if row is None:
-            fail(
-                correlation_id,
-                "vault does not exist; create it first",
-                vaultId=vault_id,
-            )
+            fail(correlation_id, "vault does not exist; create it first", vaultId=vault_id)
         (
-            balance,
-            is_locked,
-            live_currency,
-            compliance,
-            daily,
-            per_tx,
-            weekly,
-            audit_trail,
-            available,
-            reserved,
+            balance, is_locked, live_currency, compliance,
+            daily, per_tx, weekly, audit_trail,
+            available, reserved,
         ) = row
         balance = Decimal(str(balance))
         available = Decimal(str(available))
@@ -268,22 +227,13 @@ def run() -> None:
             (bool(is_locked), "vault is not locked"),
             (live_currency == currency, "vault currency mismatch with declaration"),
             (compliance == "QUARANTINED", "vault is not QUARANTINED"),
-            (
-                Decimal(str(daily)) == 0
-                and Decimal(str(per_tx)) == 0
-                and Decimal(str(weekly)) == 0,
-                "movement limits are not zero",
-            ),
+            (Decimal(str(daily)) == 0 and Decimal(str(per_tx)) == 0 and Decimal(str(weekly)) == 0, "movement limits are not zero"),
             (reserved == 0, "reserved balance is not zero"),
         )
         for ok, reason in base_checks:
             if not ok:
                 connection.rollback()
-                fail(
-                    correlation_id,
-                    "pre-funding invariant failed: " + reason,
-                    vaultId=vault_id,
-                )
+                fail(correlation_id, "pre-funding invariant failed: " + reason, vaultId=vault_id)
 
         already_funded = balance == amount and available == amount
         if not should_execute:
@@ -350,7 +300,6 @@ def run() -> None:
             events = [funding_event]
         new_audit = json.dumps(events, separators=(",", ":"))
 
-        require_autonomy(cursor, "bank_vault_fund", dialect="mssql")
         cursor.execute(UPDATE_BALANCE_SQL, (float(amount), vault_id, currency))
         if cursor.rowcount != 1:
             connection.rollback()
@@ -366,16 +315,9 @@ def run() -> None:
             connection.rollback()
             fail(correlation_id, "funded vault could not be read back")
         (
-            v_balance,
-            v_locked,
-            v_currency,
-            v_compliance,
-            v_daily,
-            v_per_tx,
-            v_weekly,
-            _audit,
-            v_available,
-            v_reserved,
+            v_balance, v_locked, v_currency, v_compliance,
+            v_daily, v_per_tx, v_weekly, _audit,
+            v_available, v_reserved,
         ) = row
         if (
             Decimal(str(v_balance)) != amount

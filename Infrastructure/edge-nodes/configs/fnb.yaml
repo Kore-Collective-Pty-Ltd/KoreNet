@@ -3,7 +3,7 @@ auth:
 bank:
   code: FNB
   name: First National Bank
-  sarbLicense: ""
+  sarbLicense: SARB/PA/BL/2026/043394F77434
   slug: fnb
   swiftBic: FIRNZAJJ
   tier: premium
@@ -24,9 +24,9 @@ bankServer:
   workloadIdentityClientId: e23502ae-d2b3-4c2b-9074-90527e2286b8
   apiTokenSecretKey: api-token
 database:
-  host: ""
+  host: sql-sa-bank-observers-prod.database.windows.net
   name: edge_ledger_fnb
-  username: ""
+  username: edge-fnb-observer
 edgeNode:
   centralCluster:
     endpoint: https://api.korenet.cloud

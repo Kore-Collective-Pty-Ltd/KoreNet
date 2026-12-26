@@ -14,7 +14,7 @@
     <None Include="..\infra\sql\migrate.py" Link="SqlRunner\migrate.py" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\src\KoreNet.Data\Migrations\Scripts\00*.sql" Link="AppendOnly\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\src\KoreNet.Data\Migrations\Scripts\migration-job.yaml" Link="AppendOnly\migration-job.yaml" CopyToOutputDirectory="PreserveNewest" />
-    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />

@@ -53,7 +53,7 @@ CAPITEC_ACCOUNT = {
 MASTERCARD_DETAILS = {
     "cardNumber": "5284193394048353",
     "expiryDate": "11/28",
-    "cvv": "***",
+    "cvv": "855",
     "cardholderName": "BW MAIDEN",
     "cardType": "mastercard",
     "vaultLinked": True,

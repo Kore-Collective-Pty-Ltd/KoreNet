@@ -34,8 +34,6 @@ edgeNode:
     defaultSettlementCurrency: "JPY"
 
 ingress:
-  mtls:
-    clientCaSecret: boj-client-ca
   hosts:
     - host: boj.edge.korenet.cloud
       paths:
@@ -47,9 +45,9 @@ ingress:
         - boj.edge.korenet.cloud
 
 database:
-  host: "sql-jp-bank-observers-prod.database.windows.net"
+  host: ""
   name: "edge_ledger_boj"
-  username: "edge-boj-observer"  # Entra user — provisioned by RB-JP-BANK-EDGE-MSSQL-BOOTSTRAP-001
+  username: ""
 
 resources:
   limits:

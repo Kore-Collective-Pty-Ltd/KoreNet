@@ -1,0 +1,142 @@
+[
+ {
+  "label": "raiffeisen-l2-durr",
+  "connector": "raiffeisenbank-oberland",
+  "transactionId": "XNG-MXKGFL33-1AF196C9",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261212133712-C0CD6B83",
+  "vaultId": "GENODEF1MIB-TENANT-ACC-DE76701695980000635022",
+  "success": true
+ },
+ {
+  "label": "lavi-jpm-l2",
+  "connector": "jpmorgan",
+  "transactionId": "XNG-MXKGQILN-ED7F039C",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261212134315-A420505B",
+  "vaultId": "CHASUS33-TENANT-ACC-KORENET-NOSTRO-USD",
+  "success": true
+ },
+ {
+  "label": "mlg-bofa-l2",
+  "connector": "bank-of-america",
+  "transactionId": "XNG-MXKGTSYI-2C4AF272",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261212202907-2058C4B3",
+  "vaultId": "BOFAUS3N-TENANT-ACC-138135116634",
+  "success": true
+ },
+ {
+  "label": "mlg-wf-r-l2",
+  "connector": "wells-fargo",
+  "transactionId": "XNG-MXKVBY9Z-6F3EBCE4",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261212202947-4EC84A12",
+  "vaultId": "WFBIUS6S-TENANT-ACC-2861998850",
+  "success": true
+ },
+ {
+  "label": "mlg-wf-a-l2",
+  "connector": "wells-fargo",
+  "transactionId": "XNG-MXKVOK41-E6B4BD03",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261212203937-3B5A8BD8",
+  "vaultId": "WFBIUS6S-TENANT-ACC-2861998850",
+  "success": true
+ },
+ {
+  "label": "mlg-wf-f-l2",
+  "connector": "wells-fargo",
+  "transactionId": "XNG-MXKVP0QY-11043BA3",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261212203956-0636C7F4",
+  "vaultId": "WFBIUS6S-TENANT-ACC-KORENET-NOSTRO-USD",
+  "success": true
+ },
+ {
+  "label": "korecoll-capitec-l2",
+  "connector": "capitec",
+  "transactionId": "XNG-MXKVPSY6-FB84A1C2",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261212204034-36484B65",
+  "vaultId": "CABLZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+  "success": true
+ },
+ {
+  "label": "korecoll-fnb-credit-dec14",
+  "connector": "fnb",
+  "transactionId": "KORECOLL-FNB-R20M-20261217",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261214173922-65802992",
+  "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
+  "success": true
+ },
+ {
+  "label": "korecoll-fnb-nostro-dec14",
+  "connector": "fnb",
+  "transactionId": "KORECOLL-FNB-R20M-NOSTRO-20261217",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261214175138-27D3565B",
+  "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
+  "success": true
+ },
+ {
+  "label": "inotrah-r50m-l2-dec10",
+  "connector": "standardbank",
+  "transactionId": "XNG-MXHLXOXT-0B5932EA",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261210134607-22CCD067",
+  "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+  "success": true
+ },
+ {
+  "label": "inotrah-r50m-l1-dec10",
+  "connector": "standardbank",
+  "transactionId": "XNG-MXHLPYFP-E840A4F0",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261210134044-95145B2B",
+  "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
+  "success": true
+ },
+ {
+  "label": "inotrah-r500m-common-treasury",
+  "connector": "standardbank",
+  "transactionId": "XNG-MWQXL02V-75E347CC",
+  "artifactCount": 0,
+  "postingState": "FAIL",
+  "postingId": null,
+  "vaultId": null,
+  "success": false
+ },
+ {
+  "label": "inotrah-r2720m-book",
+  "connector": "standardbank",
+  "transactionId": "XNG-MWQX8RTM-B3C572CD",
+  "artifactCount": 0,
+  "postingState": "FAIL",
+  "postingId": null,
+  "vaultId": null,
+  "success": false
+ },
+ {
+  "label": "rds-eur1b-l2-dec12",
+  "connector": "abn-amro",
+  "transactionId": "XNG-MXK5CCQC-B36CBF81",
+  "artifactCount": 1,
+  "postingState": "POSTED",
+  "postingId": "POST-20261214060657-EB313F03",
+  "vaultId": "ABNANL2A-TENANT-ACC-ABN-NOSTRO-EUR",
+  "success": true
+ }
+]

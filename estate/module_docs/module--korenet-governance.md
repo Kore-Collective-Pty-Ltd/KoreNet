@@ -1,17 +1,17 @@
 # KoreNet.Governance
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00795 |
+| Module ID | KORE-MOD-00490 |
 | Kind | module |
 | Category | platform |
 | Family | KoreNet |
 | Path | `KoreNet.Governance` |
-| Files / size | 26 / 129012 B |
+| Files / size | 26 / 128891 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korenet.common, korenet.shared |
 | Academy families | core-platform, compliance-enforcement-sovereignty |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.Governance`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00795` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00490` for the full
 evidence map backing every truth state above.

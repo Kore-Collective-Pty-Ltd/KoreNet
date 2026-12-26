@@ -343,7 +343,8 @@ VALUES
                 {
                     KoreId = koreId,
                     UETR = Guid.TryParse(uetr, out var uetrGuid) ? uetrGuid : (Guid?)null,
-                    Rail = PaymentRails.USETTL,
+                    Rail = !string.IsNullOrWhiteSpace(rail) && PaymentRails.IsValidRail(rail)
+                        ? rail : PaymentRails.SWIFT,
                     Amount = transfer.Amount,
                     Currency = transfer.Currency.Trim().ToUpperInvariant(),
                     SourceVaultId = transfer.FromVaultId,
@@ -356,8 +357,7 @@ VALUES
                     {
                         ["transferId"] = transfer.TransferId,
                         ["instructionId"] = instructionId,
-                        ["deliveryModel"] = "UNIVERSAL_SETTLEMENT_BANK_AGENT",
-                        ["declaredRail"] = rail ?? string.Empty
+                        ["deliveryModel"] = "UNIVERSAL_SETTLEMENT_BANK_AGENT"
                     }
                 }, ct);
 

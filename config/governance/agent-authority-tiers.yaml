@@ -18,23 +18,6 @@ ratifiedBy: "Bryan Maiden - KoreNet Sovereign Governance Owner"
 ratifiedAt: "2026-07-15T17:32:15Z"
 ratificationMethod: "human operator directive (interactive governance session)"
 
-# Governance correction — Bryan Maiden, 2026-11-30 (owner directive):
-# Controlling model is 12 governance gates (G01-G12). No G13-derived
-# READ_ONLY/BLOCK condition may be imposed as a prerequisite for the owner's
-# otherwise-permitted internal writes. Retained unchanged: G01-G12 controls,
-# JWT/approved signing, RBAC + Fabric-governed write path, audit/receipt
-# requirements, and scope-specific external bank/rail/compliance controls.
-governanceCorrections:
-  - id: CORR-2026-11-30-OWNER-INTERNAL-WRITES
-    issuedBy: "Bryan Maiden - KoreNet Sovereign Governance Owner"
-    issuedAt: "2026-11-30"
-    summary: >
-      Remove any G13-derived READ_ONLY/BLOCK condition as a governance
-      prerequisite for the owner's otherwise-permitted internal writes.
-      Controlling model: 12 governance gates (G01-G12). An added Gate 13 is
-      not authority to impose a global read-only state. Tier-2 human gate,
-      audit/receipts and scope-specific external controls are retained.
-
 tiers:
   tier0_read:
     description: Read-only observability, diagnostics, and proposal-building. No gate.
@@ -106,8 +89,8 @@ agents:
     maxTier: tier1_low_risk_reversible
     tier2Posture: propose-only
   bryan-fury:
-    maxTier: tier2_human_gated            # owner directive 2026-11-30: tier-1 cap lifted for owner's internal-write path
-    tier2Posture: execute-via-runbook-executor   # NOT propose-only; every Tier-2 action still requires the human confirmation phrase + PNR preflight + kill-switch
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
   bob-the-builder:
     maxTier: tier1_low_risk_reversible
     tier2Posture: propose-only

@@ -41,7 +41,6 @@ from .base import (
     SlipCapture,
     StatementRetrievalUnavailableError,
 )
-from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.Investec")
 
@@ -102,9 +101,7 @@ class InvestecConnector(BankingRailConnector):
         self._oauth_token: Optional[str] = None
         self._token_expiry: Optional[datetime] = None
         self._client_id = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_ID", ""))
-        self._client_secret = self._unwrap_secret(
-            os.environ.get("INVESTEC_CLIENT_SECRET", "")
-        )
+        self._client_secret = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_SECRET", ""))
         self._api_key = self._unwrap_secret(os.environ.get("INVESTEC_API_KEY", ""))
 
     # ------------------------------------------------------------------
@@ -251,11 +248,7 @@ class InvestecConnector(BankingRailConnector):
         if requests is not None:
             try:
                 resp = requests.post(
-                    url,
-                    json=payload,
-                    headers=headers,
-                    timeout=timeout,
-                    proxies=_proxies,
+                    url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
                 )
                 try:
                     body = resp.json()
@@ -346,10 +339,11 @@ class InvestecConnector(BankingRailConnector):
             },
             timeout=10,
             basic_auth=(self._client_id, self._client_secret),
-            # x-api-key belongs on the /za/* API calls, NOT the token
-            # request — sending it here fails the grant with HTTP 401
-            # whenever the stored key is unentitled (probed 2026-12-15).
-            include_api_key=False,
+            # Investec issues a token for Basic-only requests, but that
+            # token carries no API-key entitlement and 401s on every
+            # /za/* call. x-api-key is required HERE (per Investec docs)
+            # to bind the token to the entitled account set.
+            include_api_key=True,
         )
         if not result["ok"]:
             raise ConnectionError(
@@ -375,9 +369,7 @@ class InvestecConnector(BankingRailConnector):
         if credentials.get("investec_client_id"):
             self._client_id = self._unwrap_secret(credentials["investec_client_id"])
         if credentials.get("investec_client_secret"):
-            self._client_secret = self._unwrap_secret(
-                credentials["investec_client_secret"]
-            )
+            self._client_secret = self._unwrap_secret(credentials["investec_client_secret"])
         if credentials.get("investec_api_key"):
             self._api_key = self._unwrap_secret(credentials["investec_api_key"])
 
@@ -408,15 +400,7 @@ class InvestecConnector(BankingRailConnector):
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """Initiate payment via Investec Open API."""
-        try:
-            self._authenticate()
-        except ConnectionError:
-            # Degraded/sovereign-override mode: still attempt the real API
-            # call so the bank's own response (auth denial, IP allowlist,
-            # etc.) is captured verbatim instead of a local exception.
-            logger.warning(
-                "Investec auth unavailable — dispatching anyway to capture bank response"
-            )
+        self._authenticate()
         rail_payment_id = f"IVS-{uuid.uuid4().hex.upper()[:16]}"
 
         # Investec PB Open API has no /payments/beneficiary endpoint (HTTP 404
@@ -509,26 +493,7 @@ class InvestecConnector(BankingRailConnector):
         self, account: str, branch: str, account_type: str
     ) -> Dict[str, Any]:
         """Validate beneficiary account details on the Investec rail."""
-        try:
-            self._authenticate()
-        except ConnectionError:
-            # Auth unavailable (egress/IP block) — degrade to local format
-            # checks. Investec accounts are numeric; branch 580105 is the
-            # universal Investec branch. The authoritative account check is
-            # bank-side on paymultiple submit.
-            errors = []
-            if not (account and account.isdigit() and 8 <= len(account) <= 13):
-                errors.append("account must be 8-13 digits")
-            if branch and not (branch.isdigit() and len(branch) == 6):
-                errors.append("branch must be 6 digits")
-            return {
-                "valid": not errors,
-                "account": account,
-                "branch": branch,
-                "account_type": account_type,
-                "errors": errors,
-                "message": "local format validation (Investec auth unavailable)",
-            }
+        self._authenticate()
         result = self._http_post_form(
             f"{INVESTEC_API_BASE}/beneficiaries/validate",
             {"account": account, "branch": branch, "account_type": account_type},

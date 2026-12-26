@@ -3,8 +3,6 @@ using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Fabric.Data.Gates;
 using global::Common.Fabric.Audit;
-using global::Common.Fabric.SettlementTruth;
-using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -16,10 +14,6 @@ using System.Text;
 using System.Text.Json;
 namespace KoreNet.API.Services
 {
-    public sealed record TruthGuardConflictSweep(
-        int Scanned, int ReviewCandidates, IReadOnlyList<string> ReviewCandidateIds,
-        int GenuineConflicts, int NoDecision, int Clean);
-
     public class TreasuryTransferService : ITreasuryTransferService
     {
         private readonly FabricDbContext _context;
@@ -84,68 +78,6 @@ namespace KoreNet.API.Services
                 correlationId = result.TransferId, replay = existing != null, movementStatus = result.MovementStatus });
             return result;
         }
-        public async Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
-            IConfiguration configuration, int batchSize = 200, CancellationToken ct = default)
-        {
-            ArgumentNullException.ThrowIfNull(configuration);
-            if (batchSize is < 1 or > 1000)
-                throw new ArgumentOutOfRangeException(nameof(batchSize));
-            var ledger = PaymentTruthStores.ResolveDecisionLedger(configuration: configuration);
-            var transfers = await _context.TreasuryTransfers
-                .Where(t => t.MovementStatus == "DLQ")
-                .OrderBy(t => t.CreatedAt).ThenBy(t => t.TransferId)
-                .Take(batchSize).ToListAsync(ct);
-            var reviewIds = new List<string>();
-            var conflicts = 0;
-            var noDecision = 0;
-            var clean = 0;
-            foreach (var transfer in transfers)
-            {
-                var verdict = await ReleaseDecisionReconciliation.ResolveAsync(
-                    ledger, transfer.TransferId, "SettlementRelease", ct);
-                switch (verdict.State)
-                {
-                    case ReleaseReconciliationState.ReconcilableConflict:
-                        reviewIds.Add(transfer.TransferId);
-                        if (transfer.ErrorMessage?.StartsWith("RELEASE_REVIEW_REQUIRED", StringComparison.Ordinal) == true)
-                            break;
-                        await _auditTrail.LogAsync("TruthGuardReleaseReviewRequired", new
-                        {
-                            transferId = transfer.TransferId,
-                            correlationId = transfer.TransferId,
-                            causationId = verdict.LatestAcceptedDecisionId,
-                            timestampUtc = DateTime.UtcNow,
-                            eventType = "TruthGuardReleaseReviewRequired",
-                            verdict.Detail
-                        });
-                        transfer.ErrorMessage = $"RELEASE_REVIEW_REQUIRED: {verdict.Detail} | {transfer.ErrorMessage}";
-                        await _context.SaveChangesAsync(ct);
-                        break;
-                    case ReleaseReconciliationState.GenuineConflict:
-                        conflicts++;
-                        break;
-                    case ReleaseReconciliationState.NoDecision:
-                        noDecision++;
-                        break;
-                    default:
-                        clean++;
-                        break;
-                }
-            }
-            var result = new TruthGuardConflictSweep(
-                transfers.Count, reviewIds.Count, reviewIds, conflicts, noDecision, clean);
-            await _auditTrail.LogAsync("TruthGuardDlqSweep", new
-            {
-                result.Scanned, result.ReviewCandidates, result.GenuineConflicts,
-                result.NoDecision, result.Clean,
-                correlationId = Guid.NewGuid().ToString(),
-                causationId = nameof(SweepTruthGuardConflictsAsync),
-                timestampUtc = DateTime.UtcNow,
-                eventType = "TruthGuardDlqSweep"
-            });
-            return result;
-        }
-
         public async Task<TreasuryTransfer?> GetTransferAsync(string transferId)
         {
             return await _context.TreasuryTransfers.FindAsync(transferId);
@@ -457,6 +389,78 @@ namespace KoreNet.API.Services
             });
             return transfer;
         }
+        // ── Truth-guard conflict sweep ────────────────────────────────────────
+        /// <summary>
+        /// Consumes <see cref="global::Common.Fabric.SettlementTruth.PaymentTruthDecisionRecord.ReconciliationPermitted"/>:
+        /// a DLQ'd transfer whose release history is an accepted decision followed by
+        /// authority-conflict closures (the volatile-EvidenceRef false-brick) is flagged
+        /// RELEASE_REVIEW_REQUIRED and audited. Never requeued, never released — the
+        /// conflict stays closed until a human review decides.
+        /// </summary>
+        public async Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
+            Microsoft.Extensions.Configuration.IConfiguration configuration,
+            int batchSize = 200, CancellationToken ct = default)
+        {
+            var dlq = await _context.TreasuryTransfers
+                .Where(t => t.MovementStatus == "DLQ")
+                .OrderBy(t => t.FailedAt ?? t.CreatedAt)
+                .Take(batchSize)
+                .ToListAsync(ct);
+
+            var ledger = global::Common.Fabric.SettlementTruth.PaymentTruthStores
+                .ResolveDecisionLedger(configuration: configuration);
+            var sweep = new TruthGuardConflictSweep();
+            foreach (var transfer in dlq)
+            {
+                sweep.Scanned++;
+                var verdict = await global::Common.Fabric.SettlementTruth.ReleaseDecisionReconciliation
+                    .ResolveAsync(ledger, transfer.TransferId,
+                        "SettlementRelease", ct); // TransactionGateTruthGuards.ReleaseScope (internal const)
+                switch (verdict.State)
+                {
+                    case global::Common.Fabric.SettlementTruth.ReleaseReconciliationState.ReconcilableConflict:
+                        sweep.ReviewCandidates++;
+                        sweep.ReviewCandidateIds.Add(transfer.TransferId);
+                        if (transfer.ErrorMessage?.StartsWith("RELEASE_REVIEW_REQUIRED", StringComparison.Ordinal) != true)
+                        {
+                            var marker = $"RELEASE_REVIEW_REQUIRED truth-guard conflict " +
+                                         $"({verdict.AcceptedCount} accepted/{verdict.ConflictedCount} conflicting)";
+                            transfer.ErrorMessage = string.IsNullOrEmpty(transfer.ErrorMessage)
+                                ? marker : $"{marker} — {transfer.ErrorMessage}";
+                            if (transfer.ErrorMessage.Length > 1000)
+                                transfer.ErrorMessage = transfer.ErrorMessage[..1000];
+                        }
+                        await _auditTrail.LogAsync("TruthGuardReleaseReviewRequired", new
+                        {
+                            transferId = transfer.TransferId,
+                            acceptedDecisionId = verdict.LatestAcceptedDecisionId,
+                            detail = verdict.Detail
+                        });
+                        break;
+                    case global::Common.Fabric.SettlementTruth.ReleaseReconciliationState.GenuineConflict:
+                        sweep.GenuineConflicts++;
+                        break;
+                    case global::Common.Fabric.SettlementTruth.ReleaseReconciliationState.Clean:
+                        sweep.Clean++;
+                        break;
+                    default:
+                        sweep.NoDecision++;
+                        break;
+                }
+            }
+            await _context.SaveChangesAsync(ct);
+            await _auditTrail.LogAsync("TruthGuardDlqSweep", new
+            {
+                scanned = sweep.Scanned,
+                reviewCandidates = sweep.ReviewCandidates,
+                genuineConflicts = sweep.GenuineConflicts,
+                clean = sweep.Clean,
+                noDecision = sweep.NoDecision,
+                reviewCandidateIds = sweep.ReviewCandidateIds
+            });
+            return sweep;
+        }
+
         public async Task RecordPostingAcceptanceAsync(
             string transferId, string? koreId, string? uetr,
             string? nodeId, string? acceptanceReference, string? upstreamDigest,

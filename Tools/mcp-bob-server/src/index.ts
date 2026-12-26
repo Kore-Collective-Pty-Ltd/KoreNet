@@ -497,7 +497,7 @@ async function main(): Promise<void> {
       app.use('/mcp', createEntraAuth());
       log('startup', 'LOW', 'Entra bearer auth enabled on /mcp', { tenantId: TENANT_ID });
     } else {
-      log('startup', 'HIGH', 'Entra bearer auth NOT enabled on /mcp — set ENTRA_TENANT_ID + ENTRA_AUDIENCE', { tenantId: TENANT_ID });
+      log('startup', 'HIGH', 'Entra bearer auth NOT enabled on /mcp - set ENTRA_TENANT_ID + ENTRA_AUDIENCE', { tenantId: TENANT_ID });
     }
     app.all('/mcp', async (req, res, next) => {
       try { await handleMcpHttpRequest(sessions, req, res); } catch (error: unknown) { next(error); }

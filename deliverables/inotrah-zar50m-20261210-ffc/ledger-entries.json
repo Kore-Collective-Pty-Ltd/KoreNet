@@ -1,0 +1,50 @@
+[
+ {
+  "at": "2026-12-10T13:38:04.831Z",
+  "bankNodeId": "standardbank",
+  "crossingId": "XNG-MXHLPYFP-E840A4F0",
+  "reference": "NCD-MER2SBZ-INOTRAH-ZAR50M-RESETTLE-FFC-20261210-L1",
+  "side": "CREDIT",
+  "amount": 50000000,
+  "currency": "ZAR",
+  "rail": "internal",
+  "settlementMode": "unified",
+  "settlementRef": "SETTLE-MER2SBZ-INOTRAH-ZAR50M-RESETTLE-FFC-L1"
+ },
+ {
+  "at": "2026-12-10T13:43:50.838Z",
+  "bankNodeId": "standardbank",
+  "crossingId": "XNG-MXHLXOXT-0B5932EA",
+  "reference": "NCD-MER2SBZ-INOTRAH-ZAR50M-RESETTLE-FFC-20261210-L2",
+  "side": "DEBIT",
+  "amount": 50000000,
+  "currency": "ZAR",
+  "rail": "internal",
+  "settlementMode": "unified",
+  "settlementRef": "SETTLE-BOOK-INOTRAH-020739273-ZAR50M-RESETTLE-L2"
+ },
+ {
+  "at": "2026-12-10T13:43:50.849Z",
+  "bankNodeId": "standardbank",
+  "crossingId": "XNG-MXHLXOXT-0B5932EA",
+  "reference": "NCD-MER2SBZ-INOTRAH-ZAR50M-RESETTLE-FFC-20261210-L2",
+  "side": "CREDIT",
+  "amount": 50000000,
+  "currency": "ZAR",
+  "rail": "internal",
+  "settlementMode": "unified",
+  "settlementRef": "SETTLE-BOOK-INOTRAH-020739273-ZAR50M-RESETTLE-L2"
+ },
+ {
+  "at": "2026-12-10T13:38:04.792Z",
+  "bankNodeId": "mercantile",
+  "crossingId": "XNG-MXHLPYFP-E840A4F0",
+  "reference": "NCD-MER2SBZ-INOTRAH-ZAR50M-RESETTLE-FFC-20261210-L1",
+  "side": "DEBIT",
+  "amount": 50000000,
+  "currency": "ZAR",
+  "rail": "internal",
+  "settlementMode": "unified",
+  "settlementRef": "SETTLE-MER2SBZ-INOTRAH-ZAR50M-RESETTLE-FFC-L1"
+ }
+]

@@ -1,7 +1,5 @@
 node_modules
-dist/*
-!dist/usettl/
-!dist/usettl/**
+dist
 coverage
 *.log
 .env

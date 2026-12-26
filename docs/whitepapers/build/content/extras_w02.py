@@ -1858,10 +1858,10 @@ curl -sS -X POST "https://korenet.api/cardtokenvault/tokens" \\
   -H "Content-Type: application/json" \\
   -d @- << 'JSONEOF'
 {
-  "card_number":    "411111XXXXXX1111",
+  "card_number":    "4111111111111111",
   "expiry_month":   "12",
   "expiry_year":    "2029",
-  "cvv":            "***",
+  "cvv":            "123",
   "cardholder_name":"A Sovereign Cardholder",
   "customer_id":    "cus_KORE_7b3c2a1d4e5f6071",
   "metadata": {

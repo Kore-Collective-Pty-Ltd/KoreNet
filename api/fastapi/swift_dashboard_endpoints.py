@@ -4,15 +4,7 @@ Swift Dashboard Endpoints — v7.7.7
 Covers:
   - api/swift-dashboard   SwiftDashboardController
 """
-
 from __future__ import annotations
-
-from datetime import datetime, timezone
-from typing import Any, Dict
-
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
@@ -20,9 +12,12 @@ from korenet_infrastructure.api.dashboard_live import (
     live_ok,
     live_readiness,
 )
+from datetime import datetime, timezone
+from typing import Any, Dict
+from fastapi import APIRouter
+from pydantic import BaseModel
 
 VERSION = "7.7.7"
-
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
@@ -41,133 +36,81 @@ def _live_post(service: str, route: str, body=None, **kwargs):
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
-
 def _ok(**kwargs: Any) -> Dict[str, Any]:
-    return {
-        "success": True,
-        "status": "OK",
-        "version": VERSION,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        **kwargs,
-    }
-
-
-def _backend_required(operation: str):
-    """Fail-closed: this dashboard has no wired backend, so it refuses to
-    fabricate a successful state change. State-change POST operations return 503
-    until a real backend is connected - no fabricated success, no local fallback."""
-    raise HTTPException(
-        status_code=503,
-        detail={
-            "error": "dashboard_backend_not_wired",
-            "operation": operation,
-            "message": (
-                f"{operation} requires a live backend. This endpoint will not "
-                "fabricate success (fail-closed)."
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        },
-    )
-
-
-from sqga_audit import sqga_audit
+    return {"success": True, "status": "OK", "version": VERSION,
+            "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
 
 router = APIRouter(prefix="/api/swift-dashboard", tags=["Swift Dashboard"])
 
-
 @router.get("/health")
-async def health():
-    return live_health("SwiftDashboard", "swift-dashboard")
-
+async def health(): return live_health("SwiftDashboard", "swift-dashboard")
 
 @router.get("/readiness")
-async def readiness():
-    return live_readiness("SwiftDashboard", "swift-dashboard")
-
+async def readiness(): return live_readiness("SwiftDashboard", "swift-dashboard")
 
 @router.get("/status")
 async def status():
     return _live("SwiftDashboard", "status")
 
-
 @router.get("/overview")
 async def overview():
     return _live("SwiftDashboard", "overview")
-
 
 @router.get("/metrics")
 async def metrics():
     return _live("SwiftDashboard", "metrics")
 
-
 @router.get("/messages")
 async def messages():
     return _live("SwiftDashboard", "messages")
-
 
 @router.get("/messages/{msg_ref}")
 async def message_detail(msg_ref: str):
     return _live("SwiftDashboard", "messages/{msg_ref}", msg_ref=msg_ref)
 
-
 @router.get("/gpi/status")
 async def gpi_status():
     return _live("SwiftDashboard", "gpi/status")
-
 
 @router.get("/gpi/payments")
 async def gpi_payments():
     return _live("SwiftDashboard", "gpi/payments")
 
-
 @router.get("/correspondents")
 async def correspondents():
     return _live("SwiftDashboard", "correspondents")
-
 
 @router.get("/queues")
 async def queues():
     return _live("SwiftDashboard", "queues")
 
-
 @router.get("/exceptions")
 async def exceptions():
     return _live("SwiftDashboard", "exceptions")
-
 
 @router.get("/mt/summary")
 async def mt_summary():
     return _live("SwiftDashboard", "mt/summary")
 
-
 @router.post("/message/retry/{msg_ref}")
 async def message_retry(msg_ref: str, body: SovereignPayload):
-    return _live_post(
-        "SwiftDashboard", "message/retry/{msg_ref}", body=body, msg_ref=msg_ref
-    )
-
+    return _live_post("SwiftDashboard", "message/retry/{msg_ref}", body=body, msg_ref=msg_ref)
 
 @router.post("/message/cancel/{msg_ref}")
 async def message_cancel(msg_ref: str, body: SovereignPayload):
-    return _live_post(
-        "SwiftDashboard", "message/cancel/{msg_ref}", body=body, msg_ref=msg_ref
-    )
-
+    return _live_post("SwiftDashboard", "message/cancel/{msg_ref}", body=body, msg_ref=msg_ref)
 
 @router.get("/reporting/daily")
 async def reporting_daily():
     return _live("SwiftDashboard", "reporting/daily")
 
-
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
     return _live_post("SwiftDashboard", "lick/authenticate", body=body)
 
-
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
     return _live_post("SwiftDashboard", "gfo/execute", body=body)
-
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):

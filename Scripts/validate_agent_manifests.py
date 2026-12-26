@@ -15,12 +15,11 @@ import sys
 AGENTS = pathlib.Path(".github/agents")
 GOVERNANCE_MARKER = "korenet:governance:v777"
 # `auto` = gateway selects per request (Fable 5.1 -> Opus 5.5 -> model-router ->
-# gpt-6.1-sol). Concrete names are still allowed as an explicit per-agent pin.
+# gpt-6-astra). Concrete names are still allowed as an explicit per-agent pin.
 ALLOWED_MODELS = {
     "auto",
     "claude-fable-5-1",
     "claude-opus-5-5",
-    "gpt-6.1-sol",
     "gpt-6-astra",
     "model-router",
     "claude-opus-5",

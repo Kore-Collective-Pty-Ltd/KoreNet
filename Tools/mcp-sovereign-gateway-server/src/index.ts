@@ -1,4 +1,3 @@
-import { fleetMcpUrls } from './fleetBindings';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
  *
@@ -39,21 +38,16 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify as cryptoVerify } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
-import { createSecretlessOAuthRouter, parseRedirectUris } from './secretlessOAuth.js';
-import { prepareHubToolPalette } from './hubToolPalette.js';
-import { createSessionfulMcpHandler } from './hubSessions.js';
-import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
-import { callerContext, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
-import { nativeCrossingArgs } from './nativePolicy.js';
 import {
   appendNodeDeskAudit,
   ledgerEntry,
@@ -65,7 +59,6 @@ import {
   requiredString,
   validateFinancialCrossing,
 } from './nodeDeskSettlement.js';
-import { nativeCrossingArgs, nativePolicyStatus } from './nativePolicy.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -178,6 +171,9 @@ async function entraTokenClaims(token: string): Promise<Record<string, unknown> 
 
 // Per-request caller identity — the bearer identifies the INSTALLATION,
 // the Entra token identifies the PERSON. Provenance stamps which it got.
+type CallerIdentity = { authenticatedPrincipal: string; authenticationMethod: 'entra-oauth' | 'shared-bearer' | 'none' };
+const callerContext = new AsyncLocalStorage<CallerIdentity>();
+
 function callerIdentityFromClaims(claims: Record<string, unknown>): CallerIdentity {
   const upn = String(claims['preferred_username'] ?? claims['upn'] ?? claims['email'] ?? '');
   const oid = String(claims['oid'] ?? claims['sub'] ?? '');
@@ -185,7 +181,6 @@ function callerIdentityFromClaims(claims: Record<string, unknown>): CallerIdenti
   return {
     authenticatedPrincipal: `${upn || oid}${oid ? ` (oid:${oid})` : ''}${scp ? ` scp:${scp}` : ''}`,
     authenticationMethod: 'entra-oauth',
-    verifiedClaims: claims,
   };
 }
 
@@ -449,6 +444,16 @@ function questConfigured(): boolean {
 // driven directly at their cluster-local /mcp endpoints — initialize, send
 // notifications/initialized, call, done. One short-lived session per call.
 // ---------------------------------------------------------------------------
+
+function fleetMcpUrls(server: string): string[] {
+  const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
+  const urls = [
+    process.env[envKey],
+    `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`,
+    `http://mcp-${server}.default.svc.cluster.local:8080/mcp`,
+  ];
+  return urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, ''));
+}
 
 function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
@@ -1106,8 +1111,6 @@ async function nodeDeskStatus(corrId: string): Promise<unknown> {
     {
       module: 'node-desk', version: '7.7.7', registryPresent, usettlDir: NODE_DESK_USETTL_DIR, pairingManifestDir: NODE_DESK_REGISTRY_DIR,
       ksscpMemberRegistry: NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH ? 'CONFIGURED' : 'NOT_CONFIGURED',
-      nativeRouting: nativePolicyStatus(),
-      passportEnforcement: passportStatus(),
       members: members.size, memberIds: [...members.keys()],
       memberRuntime: {
         live: [...members.values()].filter(m => m['live'] === true).length,
@@ -1172,11 +1175,8 @@ async function nodeDeskAdmit(corrId: string, bankNodeId: string, confirm?: strin
   // Honest admission semantics: we record the APPROVED request. Membership
   // only becomes real when signed member-registry evidence is present. A
   // pairing manifest is runtime/pairing posture and cannot admit a bank alone.
-  const authority = requireDeskPassport('usettl_admit', nativeCrossingArgs({}), {
-    reference: bankNodeId, fromBank: bankNodeId, toBank: bankNodeId, financial: false,
-  });
   const req = {
-    authority, bankNodeId, status: 'PENDING_MEMBER_REGISTRY_EVIDENCE', approvedAt: new Date().toISOString(),
+    bankNodeId, status: 'PENDING_MEMBER_REGISTRY_EVIDENCE', approvedAt: new Date().toISOString(),
     correlationId: corrId, confirmationPhrase: confirm,
     note: 'Admission approved at the desk. Membership activates only when signed member-registry evidence is present in member-bank-roots, a signed member envelope, or a configured live KSSCP trust-registry export — this record is the approval, not the membership.',
   };
@@ -1216,19 +1216,6 @@ function nodeDeskHash(value: unknown): string {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
-function nodeDeskPassportSubject(crossing: Record<string, unknown>): Record<string, unknown> {
-  const financial = crossing['financial'] === true;
-  return {
-    fromBank: crossing['fromBank'],
-    toBank: crossing['toBank'],
-    reference: crossing['reference'],
-    financial,
-    ...(financial
-      ? { currency: crossing['currency'], minorUnits: crossing['minorUnits'], legs: crossing['legs'] }
-      : {}),
-  };
-}
-
 async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unknown>): Promise<unknown> {
   const from = normalizeBankNodeId(requiredString(args['fromBank'] ?? args['from_bank'], 'fromBank', 128));
   const to = normalizeBankNodeId(requiredString(args['toBank'] ?? args['to_bank'], 'toBank', 128));
@@ -1244,11 +1231,7 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
       { refused: true, nonMembers, hint: 'Admit the bank first (nodedesk.usettl_admit + signed registry evidence).' });
   }
   const financialDetails = validateFinancialCrossing(args, from, to);
-  requireDeskPassport('crossing_create', nativeCrossingArgs(args), nodeDeskPassportSubject({
-    fromBank: from, toBank: to, reference, ...financialDetails,
-  }));
   const crossing = {
-    authority, policyRevision: selected.policyRevision,
     reference, fromBank: from, toBank: to, purpose: args['purpose'] ?? null,
     status: 'OPEN', openedAt: new Date().toISOString(), correlationId: corrId,
     parties: [...new Set([members.get(from)!['pairingId'], members.get(to)!['pairingId']])],
@@ -1260,14 +1243,13 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
     }])),
     ...(financialDetails.financial ? {
       ...financialDetails,
-      network: selected.network, pipeline: selected.pipeline, engine: selected.engine,
       reservationReference: financialDetails.reservationReference ?? null,
       bankPostingStatus: 'NOT_SUBMITTED',
       beneficiaryCreditEvidence: 'NOT_PRESENT',
       externalSettlementEvidence: 'NOT_PRESENT',
     } : { financial: false }),
   };
-  const stored = createOrGetIdempotent(nodeDeskCrossings, crossing, ['policyRevision', 'fromBank', 'toBank', 'purpose', 'amount', 'minorUnits', 'currency', 'sourceAccount', 'treasuryAccount', 'nostroMirrorAccount', 'beneficiaryName', 'beneficiaryAccount', 'beneficiaryBank', 'beneficiaryBic', 'settlementMode', 'legs']);
+  const stored = createOrGetIdempotent(nodeDeskCrossings, crossing, ['fromBank', 'toBank', 'purpose', 'amount', 'minorUnits', 'currency', 'sourceAccount', 'treasuryAccount', 'nostroMirrorAccount', 'beneficiaryName', 'beneficiaryAccount', 'beneficiaryBank', 'beneficiaryBic', 'settlementMode', 'legs']);
   if (stored.created) nodeDeskAudit('nodedesk.crossing_opened', corrId, reference, { crossing });
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_create', stored.created ? 'CROSSING_OPENED' : 'ALREADY_OPEN',
     'local desk crossing persisted; no bank dispatch, acknowledgement, beneficiary credit or external settlement asserted',
@@ -1288,20 +1270,6 @@ async function nodeDeskCrossingsList(corrId: string, limit: number): Promise<unk
   if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new Error('Invalid crossing list limit');
   const recs = nodeDeskCrossings.values().slice(-limit).map(crossing => redactAccountsDeep(crossing));
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossings_list', 'ALLOW_READ', 'recorded desk crossings', { count: recs.length, crossings: recs });
-}
-
-// Re-read membership and the current policy on every new transition.
-// Legacy records remain readable but cannot be silently upgraded into a mandate.
-function authorizeTransition(operation: 'crossing_match' | 'crossing_settle' | 'settlement_register' | 'reservation_create',
-                             crossing: Record<string, unknown>) {
-  if (!crossing.policyRevision) throw new Error('NODEDESK_UNPINNED_CROSSING');
-  const members = loadUsettlMembers();
-  const parties = [String(crossing.fromBank), String(crossing.toBank)];
-  if (!Array.isArray(crossing.parties) || parties.some(id =>
-    !members.has(id) || !(crossing.parties as unknown[]).includes(members.get(id)!['pairingId']))) {
-    throw new Error('NODEDESK_PAIRING_CHANGED');
-  }
-  return requireDeskPassport(operation, nativeCrossingArgs(crossing), crossing);
 }
 
 async function nodeDeskReservationCreate(corrId: string, args: Record<string, unknown>): Promise<unknown> {
@@ -1329,11 +1297,7 @@ async function nodeDeskReservationCreate(corrId: string, args: Record<string, un
   if (String(args['confirm'] ?? '') !== `${GATE_RESERVATION}${reference}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.reservation_create', `${GATE_RESERVATION}${reference}`);
   }
-  requireDeskPassport('reservation_create', nativeCrossingArgs(args), crossing
-    ? nodeDeskPassportSubject(crossing)
-    : { fromBank: bankNodeId, toBank: bankNodeId, reference, financial: true, currency, minorUnits: amount.minorUnits, legs: [] });
   const reservation = {
-    authority, policyRevision: crossing.policyRevision,
     reference,
     crossingReference: crossingReference ?? null,
     bankNodeId,
@@ -1367,7 +1331,6 @@ async function nodeDeskCrossingMatch(corrId: string, args: Record<string, unknow
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_match', 'NOT_FOUND',
       'no crossing recorded under this reference — honest non-claim', { reference, found: false });
   }
-  requireDeskPassport('crossing_match', nativeCrossingArgs(args), nodeDeskPassportSubject(existing));
   const matchHash = nodeDeskHash({
     reference,
     fromBank: existing['fromBank'],
@@ -1386,10 +1349,8 @@ async function nodeDeskCrossingMatch(corrId: string, args: Record<string, unknow
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_match', 'INVALID_STATE',
       'only an OPEN crossing can be matched', { refused: true, reference, status: existing['status'] });
   }
-  const authority = authorizeTransition('crossing_match', existing);
   const updated = nodeDeskCrossings.update(reference, current => ({
     ...current,
-    matchAuthority: authority,
     status: 'MATCHED',
     matchedAt: new Date().toISOString(),
     matchHash,
@@ -1442,7 +1403,6 @@ async function nodeDeskCrossingSettle(corrId: string, args: Record<string, unkno
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'NOT_FOUND',
       'no crossing recorded under this reference — honest non-claim', { reference, found: false });
   }
-  requireDeskPassport('crossing_settle', nativeCrossingArgs(args), nodeDeskPassportSubject(crossing));
   if (crossing['status'] === 'SETTLED_LOCAL') {
     return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_settle', 'ALREADY_SETTLED_LOCAL',
       'crossing was already settled in the local member ledger; no external settlement is asserted', redactAccountsDeep({ crossing, settled: false }));
@@ -1455,15 +1415,8 @@ async function nodeDeskCrossingSettle(corrId: string, args: Record<string, unkno
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'FINANCIAL_LEGS_REQUIRED',
       'non-financial desk metadata cannot be settled through the amount-bearing pipeline', { refused: true, reference });
   }
-  const authority = authorizeTransition('crossing_settle', crossing);
   const reservations = nodeDeskReservations.values().filter(reservation =>
-    reservation.crossingReference === reference && reservation.status === 'RESERVED_LOCAL_ONLY' &&
-    reservation.policyRevision === crossing.policyRevision && reservation.bankNodeId === crossing.fromBank &&
-    reservation.minorUnits === crossing.minorUnits && reservation.currency === crossing.currency &&
-    (!crossing.reservationReference || reservation.reference === crossing.reservationReference) &&
-    (crossing.legs as Record<string, unknown>[]).some(leg =>
-      leg.type === 'DEBIT' && leg.accountId === reservation.accountId && leg.minorUnits === reservation.minorUnits));
-  if (reservations.length > 1) throw new Error('NODEDESK_AMBIGUOUS_RESERVATION');
+    reservation['crossingReference'] === reference && reservation['status'] === 'RESERVED_LOCAL_ONLY');
   if (!reservations.length) {
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'RESERVATION_REQUIRED',
       'an active local USETTL reservation is required before settlement; no ledger mutation was made', { refused: true, reference });
@@ -1472,7 +1425,7 @@ async function nodeDeskCrossingSettle(corrId: string, args: Record<string, unkno
   for (const rawLeg of crossing['legs'] as unknown[]) {
     if (!rawLeg || typeof rawLeg !== 'object' || Array.isArray(rawLeg)) throw new Error('Invalid persisted crossing leg');
     const entry = ledgerPostingForLeg(reference, rawLeg as Record<string, unknown>, corrId, reservations[0]?.['reference']);
-    const stored = createOrGetIdempotent(nodeDeskLedgerEntries, { ...entry, authority }, ['postingId', 'bankNodeId', 'accountId', 'entryType', 'amount', 'minorUnits', 'currency', 'crossingReference']);
+    const stored = createOrGetIdempotent(nodeDeskLedgerEntries, entry, ['postingId', 'bankNodeId', 'accountId', 'entryType', 'amount', 'minorUnits', 'currency', 'crossingReference']);
     entries.push(stored.record);
   }
   const updated = nodeDeskCrossings.update(reference, current => {
@@ -1480,7 +1433,6 @@ async function nodeDeskCrossingSettle(corrId: string, args: Record<string, unkno
     if (current['status'] !== 'MATCHED') throw new Error('Crossing state changed before settlement');
     return {
       ...current,
-      settlementAuthority: authority,
       status: 'SETTLED_LOCAL',
       settledAt: new Date().toISOString(),
       settlementEvidenceClass: 'MEMBER_LEDGER_LOCAL_ONLY',
@@ -1516,15 +1468,6 @@ async function nodeDeskLedgerPost(corrId: string, args: Record<string, unknown>)
   if (String(args['confirm'] ?? '') !== `${GATE_LEDGER_POST}${postingId}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.ledger_post', `${GATE_LEDGER_POST}${postingId}`);
   }
-  // Manual postings require their own exact posting ID and a constrained local scope.
-  // Never let this endpoint stand in for the crossing settlement transition.
-  if (crossingReference || reservationReference) throw new Error('NODEDESK_CROSSING_WORKFLOW_REQUIRED');
-  const selected = nativeCrossingArgs(args);
-  const authority = requireDeskPassport('ledger_post', selected, {
-    reference: postingId, fromBank: bankNodeId, toBank: bankNodeId,
-    financial: true, minorUnits: amount.minorUnits, currency,
-    legs: [{ bankNodeId, type: entryType === 'CREDIT' ? 'CREDIT' : 'DEBIT', currency, accountId, minorUnits: amount.minorUnits }],
-  });
   const entry = ledgerEntry({
     reference: postingId,
     postingId,
@@ -1541,7 +1484,7 @@ async function nodeDeskLedgerPost(corrId: string, args: Record<string, unknown>)
     sourcePostingId: optionalString(args['sourcePostingId'], 'sourcePostingId', 128),
     correlationId: corrId,
   });
-  const stored = createOrGetIdempotent(nodeDeskLedgerEntries, { ...entry, authority }, ['postingId', 'bankNodeId', 'accountId', 'entryType', 'amount', 'minorUnits', 'currency', 'crossingReference', 'reservationReference']);
+  const stored = createOrGetIdempotent(nodeDeskLedgerEntries, entry, ['postingId', 'bankNodeId', 'accountId', 'entryType', 'amount', 'minorUnits', 'currency', 'crossingReference', 'reservationReference']);
   if (stored.created) nodeDeskAudit('nodedesk.ledger_posted', corrId, postingId, { ledgerEntry: entry });
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'ledger_post', stored.created ? 'LEDGER_POSTED_LOCAL_ONLY' : 'ALREADY_POSTED',
     'local member-ledger entry persisted; no bank posting or beneficiary credit asserted',
@@ -1559,15 +1502,12 @@ async function nodeDeskSettlementRegister(corrId: string, args: Record<string, u
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'settlement_register', 'FINANCIAL_CROSSING_REQUIRED',
       'only amount-bearing crossings can be registered with universal settlement', { refused: true, crossingReference });
   }
-  requireDeskPassport('settlement_register', nativeCrossingArgs(args), nodeDeskPassportSubject(crossing));
   const reference = optionalString(args['registrationReference'], 'registrationReference', 256)
     ?? `USR-${nodeDeskHash({ crossingReference, amount: crossing['amount'], currency: crossing['currency'] }).slice(0, 24).toUpperCase()}`;
   if (String(args['confirm'] ?? '') !== `${GATE_SETTLEMENT_REGISTER}${reference}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.settlement_register', `${GATE_SETTLEMENT_REGISTER}${reference}`);
   }
-  const authority = authorizeTransition('settlement_register', crossing);
   const registration = {
-    authority,
     reference,
     crossingReference,
     pipeline: 'universal-settlement',
@@ -2015,22 +1955,8 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
     'Teams app webhook relay', { sent: res.ok, httpStatus: res.status });
 }
 
-// Both the MCP and REST entry points use the same bounded, read-only canonical route.
-async function treasuryFinalityStatus(uetr: unknown, correlationId: string) {
-  const validatedUetr = z.string().uuid().parse(uetr);
-  const endpoint = `/api/payment/uetr/${encodeURIComponent(validatedUetr)}/finality`;
-  const result = await gatewayRequest('GET', endpoint, null, correlationId);
-  return toolResult(
-    correlationId, 'LOCAL_IMPLEMENTATION', 'payment-finality',
-    '/api/payment/uetr/{uetr}/finality', 'ALLOW_READ',
-    'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
-    result
-  );
-}
-
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
-  const palette = prepareHubToolPalette(mcpServer);
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -2063,7 +1989,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.catalogue',
-    'Read the canonical 94 Omega capability requirements; not a live deployment claim.',
+    'Read the canonical 77 Omega capability requirements; not a live deployment claim.',
     { id: z.string().min(1).max(64).optional(), correlationId: z.string().uuid().optional() },
     async (args: { id?: string; correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -2074,7 +2000,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.live_catalogue',
-    'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.',
+    'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.',
     { correlationId: z.string().uuid().optional() },
     async (args: { correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -2599,7 +2525,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'treasury.transaction_status',
+    'treasury.transaction_status', 'treasury.finality_status',
     'Look up a transaction in the Fabric transaction store by UETR (or ROUTE-{routeId}). Read-only; internal state is never presented as bank-side finality.',
     { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
@@ -2615,10 +2541,26 @@ function createMcpServer(): McpServer {
   (mcpServer.tool as any)(
     'treasury.finality_status',
     'Look up canonical PaymentFinality status by UETR. Read-only; reports the KoreNet finality state machine and separately never claims bank-side beneficiary credit.',
-    { uetr: z.string().uuid(), correlationId: z.string().uuid().optional() },
+    { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('treasury.finality_status', corrId, () => treasuryFinalityStatus(uetr, corrId));
+      return tool('treasury.finality_status', corrId, async () => {
+        const result = await gatewayRequest(
+          'GET',
+          `/api/v1/finality/uetr/${encodeURIComponent(uetr.trim())}`,
+          null,
+          corrId
+        );
+        return toolResult(
+          corrId,
+          'INTERNAL_AUTHORITATIVE',
+          'payment-finality',
+          '/api/v1/finality/uetr/{uetr}',
+          'ALLOW_READ',
+          'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
+          result
+        );
+      }, { uetr });
     }
   );
 
@@ -3186,7 +3128,7 @@ function createMcpServer(): McpServer {
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (mcpServer.tool as any)('nodedesk.status', 'Node Desk status, nativeRouting definitions and exact allowedCombinations. Check before requesting a crossing.',
+  (mcpServer.tool as any)('nodedesk.status', 'Node Desk module + link status (USETTL registry, crossings, sovereign/controlplane/Teams links).',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
@@ -3224,8 +3166,6 @@ function createMcpServer(): McpServer {
       amount: z.union([z.string(), z.number()]).optional(), currency: z.string().optional(),
       sourceAccount: z.string().optional(), treasuryAccount: z.string().optional(), nostroMirrorAccount: z.string().optional(), targetAccount: z.string().optional(),
       beneficiaryName: z.string().optional(), beneficiaryAccount: z.string().optional(), beneficiaryBank: z.string().optional(), beneficiaryBic: z.string().optional(),
-      rail: z.string().optional(), network: z.string().optional(), pipeline: z.string().optional(),
-      engine: z.string().optional(), mode: z.string().optional(), policyRevision: z.string().optional(),
       beneficiary: z.record(z.unknown()).optional(), settlementMode: z.string().optional(), reservationReference: z.string().optional(),
       legs: z.array(z.record(z.unknown())).optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional(),
     },
@@ -3346,18 +3286,6 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
-  palette.install({
-    enabled: process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true',
-    discover: async (server, cursor, correlationId) => {
-      if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
-      const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
-      if (rpc.error || !rpc.result) throw new Error('Fleet discovery failed');
-      const page = rpc.result;
-      return page as { tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[]; nextCursor?: string };
-    },
-    call: (server, name, args, correlationId) => fleetMcpCall(server, name, args, correlationId),
-    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
-  });
   return mcpServer;
 }
 
@@ -3377,7 +3305,7 @@ function createMcpServer(): McpServer {
  * never surfaces the M365 sign-in prompt. */
 function oauthChallenge(res: ExpressResponse): void {
   res.set('WWW-Authenticate',
-    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="api://${ENTRA_CLIENT_ID}/KoreNet.Read api://${ENTRA_CLIENT_ID}/KoreNet.Write"`);
+    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write"`);
 }
 
 function unauthorizedJsonRpc(res: ExpressResponse): void {
@@ -3405,18 +3333,7 @@ function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextF
  * replica behind a non-sticky Service/ingress). No tool depends on session
  * state; GET (standalone SSE) and DELETE (session close) are not offered.
  */
-const handleHubSession = createSessionfulMcpHandler({
-  createServer: createMcpServer,
-  principal: () => {
-    const caller = callerContext.getStore();
-    return caller?.authenticationMethod === 'entra-oauth' ? caller.authenticatedPrincipal : undefined;
-  },
-});
 async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
-  if (process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true') {
-    await handleHubSession(req, res);
-    return;
-  }
   if (req.method !== 'POST') {
     res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
     return;
@@ -3590,7 +3507,8 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
         await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
     case 'treasury.finality_status':
-      return treasuryFinalityStatus(args.uetr, corrId);
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'payment-finality', '/api/v1/finality/uetr/{uetr}', 'ALLOW_READ', 'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
+        await gatewayRequest('GET', `/api/v1/finality/uetr/${encodeURIComponent(String(args.uetr ?? '').trim())}`, null, corrId));
     case 'governance.pnr_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway',
         await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId));
@@ -3759,7 +3677,7 @@ const REST_TOOLS = [
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
   'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.reply', 'agents.presence',
   'memory.write', 'memory.shared', 'teams.notify',
-  'treasury.transaction_status', 'treasury.finality_status',
+  'treasury.transaction_status',
   'governance.pnr_status',
   'benjii.identify', 'benjii.status', 'benjii.memory_records', 'benjii.ask',
   'global_benjii.identify', 'global_benjii.status', 'global_benjii.ask', 'global_benjii.command_status', 'global_benjii.command_history',
@@ -3992,8 +3910,8 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'gateways.inventory': { desc: 'Repository gateway and bridge inventory, including Vale contract; not runtime proof.', props: {} },
   'management.dashboard': { desc: 'Bounded parallel operational dashboard; counts/status only, no execution.', props: {} },
   'management.report': { desc: 'Read-only operational report with source receipts and explicit missing data.', props: {} },
-  'omega.catalogue': { desc: 'Read the canonical 94 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
-  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.', props: {} },
+  'omega.catalogue': { desc: 'Read the canonical 77 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
+  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.', props: {} },
   'omega.endstate': { desc: 'Read current reported OmegaOmega end-state and missing capability IDs; not independent certification.', props: {} },
   'omega.lights': { desc: 'Read live reported Omega readiness lights, counts and blockers.', props: {} },
   'omega.probe': { desc: 'Run the existing read-only portal self-verification probe for one canonical capability ID.', props: { id: { type: 'string' } }, required: ['id'] },
@@ -4013,7 +3931,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'memory.shared': { desc: 'Unified knowledge read across the shared memory plane (VectorMesh + Benjii mesh + shared-memory entries), per-source evidence', props: { query: { type: 'string' }, limit: { type: 'integer' }, namespace: { type: 'string' } } },
   'teams.notify': { desc: 'STATE-CHANGING — post a message to the fleet Teams channel via the real webhook relay. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, channel: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
   'treasury.transaction_status': { desc: 'Look up a payment/settlement transaction by UETR in the fabric store', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
-  'treasury.finality_status': { desc: 'Look up canonical KoreNet PaymentFinality state by UETR; external bank evidence is classified separately', props: { uetr: { type: 'string', format: 'uuid', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
+  'treasury.finality_status': { desc: 'Look up canonical KoreNet PaymentFinality state by UETR; external bank evidence is classified separately', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
   'governance.pnr_status': { desc: 'PNR (payments-and-release) go-live readiness/governance status', props: {} },
   'benjii.identify': { desc: 'Canonical identity record for Benjii Prime — the AUTHORIZED_DELEGATE (NOT the original Global General Benjii)', props: {} },
   'benjii.status': { desc: 'Live status of Benjii Prime: health, autonomy policy, mesh stats', props: {} },
@@ -4028,7 +3946,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'nodedesk.usettl_members': { desc: 'List USETTL consortium member banks from signed local member-registry evidence; pairing manifests are runtime posture only', props: {} },
   'nodedesk.usettl_member': { desc: 'Read one bank\'s local USETTL member registry entry and pairing/runtime posture', props: { bankNodeId: { type: 'string' } }, required: ['bankNodeId'] },
   'nodedesk.usettl_admit': { desc: 'STATE-CHANGING — approve USETTL admission for a bankNodeId. Requires exact confirm: "CONFIRM USETTL ADMISSION: <bankNodeId>"', props: { bankNodeId: { type: 'string' }, confirm: { type: 'string' } }, required: ['bankNodeId'] },
-  'nodedesk.crossing_create': { desc: 'STATE-CHANGING — open a members-only amount-bearing desk crossing. Requires exact confirm: "CONFIRM NODE DESK CROSSING: <reference>". Local member-ledger metadata only.', props: { fromBank: { type: 'string' }, toBank: { type: 'string' }, reference: { type: 'string' }, purpose: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, sourceAccount: { type: 'string' }, treasuryAccount: { type: 'string' }, nostroMirrorAccount: { type: 'string' }, targetAccount: { type: 'string' }, beneficiaryName: { type: 'string' }, beneficiaryAccount: { type: 'string' }, beneficiaryBank: { type: 'string' }, beneficiaryBic: { type: 'string' }, rail: { type: 'string' }, network: { type: 'string' }, pipeline: { type: 'string' }, engine: { type: 'string' }, mode: { type: 'string' }, policyRevision: { type: 'string' }, settlementMode: { type: 'string' }, reservationReference: { type: 'string' }, legs: { type: 'array', items: { type: 'object', additionalProperties: true } }, confirm: { type: 'string' } }, required: ['fromBank', 'toBank'] },
+  'nodedesk.crossing_create': { desc: 'STATE-CHANGING — open a members-only amount-bearing desk crossing. Requires exact confirm: "CONFIRM NODE DESK CROSSING: <reference>". Local member-ledger metadata only.', props: { fromBank: { type: 'string' }, toBank: { type: 'string' }, reference: { type: 'string' }, purpose: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, sourceAccount: { type: 'string' }, treasuryAccount: { type: 'string' }, nostroMirrorAccount: { type: 'string' }, targetAccount: { type: 'string' }, beneficiaryName: { type: 'string' }, beneficiaryAccount: { type: 'string' }, beneficiaryBank: { type: 'string' }, beneficiaryBic: { type: 'string' }, settlementMode: { type: 'string' }, reservationReference: { type: 'string' }, legs: { type: 'array', items: { type: 'object', additionalProperties: true } }, confirm: { type: 'string' } }, required: ['fromBank', 'toBank'] },
   'nodedesk.crossing_status': { desc: 'Read a redacted desk crossing by reference', props: { reference: { type: 'string' } }, required: ['reference'] },
   'nodedesk.crossings_list': { desc: 'List redacted recorded desk crossings', props: { limit: { type: 'integer', default: 100 } } },
   'nodedesk.reservation_create': { desc: 'STATE-CHANGING — create a local USETTL reservation. Requires exact confirm: "CONFIRM USETTL RESERVATION: <reference>". No bank hold is asserted.', props: { reference: { type: 'string' }, crossingReference: { type: 'string' }, bankNodeId: { type: 'string' }, accountId: { type: 'string' }, amount: { type: 'string' }, currency: { type: 'string' }, purpose: { type: 'string' }, confirm: { type: 'string' } } },
@@ -4139,19 +4057,19 @@ function openApiDoc() {
         bearerAuth: { type: 'http', scheme: 'bearer' },
         entraOAuth: ENTRA_CLIENT_ID ? {
           type: 'oauth2',
-          description: 'Microsoft Entra delegated sign-in with PKCE and gateway workload federation. Public client registration accepts only preapproved callbacks and returns no secret.',
+          description: 'Microsoft Entra delegated sign-in (M365). Client registration is self-service via the DCR shim discovered through RFC 9728 resource metadata.',
           flows: {
             authorizationCode: {
-              authorizationUrl: `${PUBLIC_BASE_URL}/oauth/authorize`,
-              tokenUrl: `${PUBLIC_BASE_URL}/oauth/token`,
-              refreshUrl: `${PUBLIC_BASE_URL}/oauth/token`,
-              scopes: { [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`api://${ENTRA_CLIENT_ID}/KoreNet.Write`]: 'Execute delegated KoreNet sovereign operations' },
+              authorizationUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize`,
+              tokenUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`,
+              refreshUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`,
+              scopes: { [`${PUBLIC_BASE_URL}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`${PUBLIC_BASE_URL}/KoreNet.Write`]: 'Execute delegated KoreNet sovereign operations' },
             },
           },
         } : { type: 'http', scheme: 'bearer' },
       },
     },
-    security: [{ bearerAuth: [] }, { entraOAuth: [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`] }],
+    security: [{ bearerAuth: [] }, { entraOAuth: [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`] }],
   };
 }
 
@@ -4186,19 +4104,279 @@ app.get('/seal.png', brandFile('korenation-sovereign-authority-seal-512.png'));
 app.get('/tools', restAuthGuard, (_req, res) => res.json({ tools: REST_TOOLS }));
 app.get('/openapi.json', (_req, res) => res.json(openApiDoc()));
 
-// Entra user sign-in remains delegated; only the gateway's confidential-client
-// credential changes to AKS federation. Never export a shared OAuth secret.
-if (ENTRA_CLIENT_ID && ENTRA_TENANT_ID) {
-  app.use(createSecretlessOAuthRouter({
-    tenantId: ENTRA_TENANT_ID,
-    clientId: ENTRA_CLIENT_ID,
-    publicBaseUrl: PUBLIC_BASE_URL,
-    redirectUris: parseRedirectUris(process.env['OAUTH_REDIRECT_URIS']),
-    tokenFile: process.env['AZURE_FEDERATED_TOKEN_FILE'],
-    verifyAccessToken: entraTokenClaims,
-    onFailure: (action, reason) => log(uuidv4(), 'HIGH', 'secretless OAuth failed', { action, reason }),
-  }));
+// OAuth 2.1 protected-resource metadata (RFC 9728). authorization_servers
+// points at OUR shim (below), which in turn fronts Entra's real endpoints —
+// needed because Entra has no RFC 7591 dynamic-client-registration and
+// ChatGPT discovers the AS through the resource metadata.
+app.get('/.well-known/oauth-protected-resource', (_req, res) => {
+  res.json({
+    resource: PUBLIC_BASE_URL,
+    authorization_servers: [PUBLIC_BASE_URL],
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`] : [],
+    bearer_methods_supported: ['header'],
+    resource_name: 'KoreNet Sovereign Intelligence',
+  });
+});
+
+// Authorization-server metadata (RFC 8414) fronting Entra. Everything proxies
+// to the tenant's real v2.0 endpoints except registration_endpoint, which is
+// our DCR shim (below) handing out the pre-provisioned client credentials.
+app.get('/.well-known/oauth-authorization-server', (_req, res) => {
+  const base = `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0`;
+  res.json({
+    issuer: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`,
+    authorization_endpoint: `${base}/authorize`,
+    token_endpoint: `${base}/token`,
+    registration_endpoint: `${PUBLIC_BASE_URL}/oauth/register`,
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`, 'openid', 'profile'] : ['openid'],
+    response_types_supported: ['code'],
+    grant_types_supported: ['authorization_code', 'refresh_token'],
+    code_challenge_methods_supported: ['S256'],
+    token_endpoint_auth_methods_supported: ['client_secret_post', 'client_secret_basic'],
+  });
+});
+
+// DCR shim (RFC 7591 profile): ChatGPT "registers" and receives the
+// pre-provisioned Entra client_id/secret. Each install generates a unique
+// /connector/oauth/<id> callback, so the shim ALSO patches those URIs onto
+// the app registration via Microsoft Graph — self-service for every install.
+let graphToken: { token: string; expiresAt: number } | null = null;
+async function graphAccessToken(): Promise<string> {
+  if (graphToken && Date.now() < graphToken.expiresAt - 60_000) return graphToken.token;
+  const cid = process.env['AZURE_SP_CLIENT_ID'] ?? '';
+  const sec = process.env['AZURE_SP_CLIENT_SECRET'] ?? '';
+  if (!cid || !sec) throw new Error('Graph SP credentials not configured');
+  const res = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `client_id=${encodeURIComponent(cid)}&client_secret=${encodeURIComponent(sec)}&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials`,
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await res.text()) as { access_token?: string; expires_in?: number };
+  if (!body.access_token) throw new Error('Graph token request failed');
+  graphToken = { token: body.access_token, expiresAt: Date.now() + (body.expires_in ?? 3600) * 1000 };
+  return graphToken.token;
 }
+
+async function ensureRedirectUris(uris: string[]): Promise<string[]> {
+  const token = await graphAccessToken();
+  const appUrl = `https://graph.microsoft.com/v1.0/applications(appId='${ENTRA_CLIENT_ID}')`;
+  const getRes = (await fetch(`${appUrl}?$select=web,spa`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) })) as unknown as FetchResponse;
+  const app = JSON.parse(await getRes.text()) as { web?: { redirectUris?: string[] }; spa?: { redirectUris?: string[] } };
+  const webMerged = [...new Set([...(app.web?.redirectUris ?? []), ...uris])];
+  const spaMerged = [...new Set([...(app.spa?.redirectUris ?? []), ...uris])];
+  const patch = (await fetch(appUrl, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ web: { redirectUris: webMerged }, spa: { redirectUris: spaMerged } }),
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  if (!patch.ok && patch.status !== 204) throw new Error(`Graph PATCH failed: ${patch.status}`);
+  return webMerged;
+}
+
+app.post('/oauth/register', express.json(), async (req, res) => {
+  if (req.body && typeof req.body['grant_type'] === 'string') {
+    return oauthTokenProxy(req, res);
+  }
+  const redirects = Array.isArray(req.body?.redirect_uris) && req.body.redirect_uris.length
+    ? req.body.redirect_uris
+    : ['https://chatgpt.com/connector_platform_oauth'];
+  let registered = redirects;
+  let autoRegistered = false;
+  let warning: string | undefined;
+  try {
+    registered = await ensureRedirectUris(redirects);
+    autoRegistered = true;
+  } catch (e) {
+    warning = `Redirect auto-registration failed: ${(e as Error).message}. Add the callback to the app registration manually.`;
+  }
+  res.status(201).json({
+    client_id: ENTRA_CLIENT_ID,
+    client_secret: process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '',
+    client_id_issued_at: Math.floor(Date.now() / 1000),
+    redirect_uris: registered,
+    redirect_auto_registered: autoRegistered,
+    ...(warning ? { warning } : {}),
+    grant_types: ['authorization_code', 'refresh_token'],
+    response_types: ['code'],
+    token_endpoint_auth_method: 'client_secret_post',
+    scope: ENTRA_CLIENT_ID ? `${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write` : '',
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plugin-OAuth shims (legacy ai-plugin + GPT "Connect" button contract).
+// The plugin spec requires the auth URLs to live on the API host, so these
+// bounce to Entra: /oauth/authorize forwards every client param (state,
+// redirect_uri, PKCE challenge) and opportunistically self-registers the
+// caller's redirect_uri on the app registration; /oauth/token proxies the
+// code/refresh exchange, injecting the confidential client secret.
+// /oauth/register also accepts grant_type posts (some clients exchange there).
+// ---------------------------------------------------------------------------
+const OAUTH_SCOPE_DEFAULT = `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`;
+
+app.get('/oauth/authorize', async (req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) return res.status(503).json({ error: 'entra not configured' });
+  const q = req.query as Record<string, string>;
+  const redirectUri = String(q['redirect_uri'] ?? '');
+  if (redirectUri) {
+    try { await ensureRedirectUris([redirectUri]); }
+    catch (e) { log('auth', 'MEDIUM', `plugin redirect auto-registration skipped: ${(e as Error).message}`); }
+  }
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  params.set('response_type', q['response_type'] || 'code');
+  params.set('redirect_uri', redirectUri || AUTH_CALLBACK_URI);
+  params.set('response_mode', q['response_mode'] || 'query');
+  params.set('scope', q['scope'] || OAUTH_SCOPE_DEFAULT);
+  params.set('prompt', q['prompt'] || 'select_account');
+  for (const k of ['state', 'nonce', 'code_challenge', 'code_challenge_method', 'login_hint', 'domain_hint']) {
+    if (q[k]) params.set(k, String(q[k]));
+  }
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+async function oauthTokenProxy(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  const secret = process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '';
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  if (secret) params.set('client_secret', secret);
+  for (const k of ['grant_type', 'code', 'redirect_uri', 'code_verifier', 'refresh_token', 'scope', 'assertion']) {
+    if (b[k]) params.set(k, String(b[k]));
+  }
+  if (!params.get('grant_type')) params.set('grant_type', 'authorization_code');
+  const tokenRes = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString(), signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await tokenRes.text()) as Record<string, unknown>;
+  res.status(tokenRes.status).json(body);
+}
+
+app.post('/oauth/token', express.urlencoded({ extended: true }), express.json(), oauthTokenProxy);
+
+// ---------------------------------------------------------------------------
+// Interactive Entra login surface — real M365 sign-in served by the gateway.
+// /auth/login always passes prompt=select_account, so the Microsoft account
+// picker appears every time and the signed-in identity can be CHANGED at
+// will. /auth/callback exchanges the code server-side and renders the
+// verified identity + connector-usable access token. /auth/logout hits the
+// Entra end_session endpoint. Stateless: HMAC-signed state, no server session.
+// ---------------------------------------------------------------------------
+const AUTH_CALLBACK_URI = `${PUBLIC_BASE_URL}/auth/callback`;
+const AUTH_STATE_TTL_MS = 10 * 60 * 1000;
+let authCallbackEnsured = false;
+
+function authStateKey(): string {
+  return process.env['CHATGPT_ENTRA_CLIENT_SECRET'] || INBOUND_AUTH_TOKEN || 'korenet-auth-state';
+}
+
+function signAuthState(payload: Record<string, unknown>): string {
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = createHmac('sha256', authStateKey()).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifyAuthState(raw: string): Record<string, unknown> | null {
+  const [body, sig] = String(raw ?? '').split('.');
+  if (!body || !sig) return null;
+  const expected = createHmac('sha256', authStateKey()).update(body).digest('base64url');
+  try { if (!timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) return null; } catch { return null; }
+  try {
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as Record<string, unknown>;
+    if (typeof payload['t'] !== 'number' || Date.now() - (payload['t'] as number) > AUTH_STATE_TTL_MS) return null;
+    return payload;
+  } catch { return null; }
+}
+
+const authPage = (title: string, inner: string) => `<!doctype html><html><head><meta charset="utf-8"><title>${title} — KoreNet Sovereign Intelligence</title>
+<style>body{font-family:Segoe UI,system-ui,sans-serif;background:#0b1526;color:#e8eef7;display:flex;justify-content:center;padding:48px 16px}
+.card{max-width:560px;width:100%;background:#12203a;border:1px solid #2a3f63;border-radius:14px;padding:36px}
+h1{font-size:20px;margin:0 0 8px;color:#d4af37}p{color:#9fb2cf;font-size:14px;line-height:1.6}
+a.btn{display:inline-block;margin:12px 8px 0 0;padding:11px 20px;border-radius:8px;background:#d4af37;color:#0b1526;font-weight:600;text-decoration:none}
+a.ghost{background:transparent;border:1px solid #2a3f63;color:#e8eef7}
+code{background:#0b1526;border:1px solid #2a3f63;border-radius:6px;padding:2px 8px;word-break:break-all;display:block;margin:8px 0;color:#8fd6a0;font-size:12px}
+.kv{font-size:14px;margin:4px 0}.kv b{color:#9fb2cf;font-weight:600}</style></head>
+<body><div class="card">${inner}</div></body></html>`;
+
+app.get('/auth', (_req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) {
+    return res.status(503).send(authPage('Sign in', `<h1>Entra sign-in not configured</h1><p>ENTRA_TENANT_ID / ENTRA_CLIENT_ID are unset on this gateway.</p>`));
+  }
+  res.send(authPage('Sign in', `<h1>KoreNet Sovereign Intelligence</h1>
+    <p>Sign in with your Microsoft 365 / Entra account. The account picker is shown on every sign-in, so you can always switch to a different login.</p>
+    <a class="btn" href="/auth/login">Sign in with Microsoft</a>
+    <a class="btn ghost" href="/auth/login?switch=1">Use a different account</a>
+    <p style="margin-top:24px">After sign-in the identity is verified server-side against Entra — nothing is stored.</p>`));
+});
+
+app.get('/auth/login', async (req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) {
+    return res.status(503).send(authPage('Sign in', `<h1>Entra sign-in not configured</h1>`));
+  }
+  if (!authCallbackEnsured) {
+    try { await ensureRedirectUris([AUTH_CALLBACK_URI]); authCallbackEnsured = true; }
+    catch (e) { log('auth', 'MEDIUM', `callback auto-registration skipped: ${(e as Error).message}`); }
+  }
+  const state = signAuthState({ t: Date.now(), n: randomBytes(8).toString('hex') });
+  const loginHint = String(req.query['login_hint'] ?? '');
+  const params = new URLSearchParams({
+    client_id: ENTRA_CLIENT_ID,
+    response_type: 'code',
+    redirect_uri: AUTH_CALLBACK_URI,
+    response_mode: 'query',
+    scope: `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`,
+    prompt: 'select_account',
+    state,
+    ...(loginHint ? { login_hint: loginHint } : {}),
+  });
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+app.get('/auth/callback', async (req, res) => {
+  const errParam = String(req.query['error'] ?? '');
+  if (errParam) {
+    return res.status(400).send(authPage('Sign-in failed', `<h1>Sign-in failed</h1><p><code>${errParam}: ${String(req.query['error_description'] ?? '').slice(0, 300)}</code></p><a class="btn" href="/auth/login">Try again</a><a class="btn ghost" href="/auth">Back</a>`));
+  }
+  const code = String(req.query['code'] ?? '');
+  if (!code || !verifyAuthState(String(req.query['state'] ?? ''))) {
+    return res.status(400).send(authPage('Sign-in failed', `<h1>Invalid or expired state</h1><p>Restart the sign-in.</p><a class="btn" href="/auth/login">Sign in</a>`));
+  }
+  const secret = process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '';
+  const tokenRes = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: ENTRA_CLIENT_ID, client_secret: secret, grant_type: 'authorization_code',
+      code, redirect_uri: AUTH_CALLBACK_URI,
+    }).toString(),
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const tokenBody = JSON.parse(await tokenRes.text()) as { access_token?: string; id_token?: string; expires_in?: number; error?: string; error_description?: string };
+  if (!tokenRes.ok || !tokenBody.access_token) {
+    return res.status(400).send(authPage('Token exchange failed', `<h1>Token exchange failed</h1><p><code>${tokenBody.error ?? tokenRes.status}: ${String(tokenBody.error_description ?? '').slice(0, 300)}</code></p><a class="btn" href="/auth/login">Try again</a>`));
+  }
+  let claims: Record<string, unknown> = {};
+  try { claims = JSON.parse(Buffer.from(String(tokenBody.id_token ?? '').split('.')[1], 'base64url').toString('utf8')) as Record<string, unknown>; } catch { /* claims optional */ }
+  const name = String(claims['name'] ?? claims['preferred_username'] ?? 'signed-in user');
+  const upn = String(claims['preferred_username'] ?? claims['upn'] ?? '');
+  const masked = `${tokenBody.access_token.slice(0, 18)}…${tokenBody.access_token.slice(-8)}`;
+  res.send(authPage('Signed in', `<h1>Signed in as ${name}</h1>
+    <div class="kv"><b>Account:</b> ${upn}</div>
+    <div class="kv"><b>Tenant:</b> ${String(claims['tid'] ?? ENTRA_TENANT_ID)}</div>
+    <div class="kv"><b>Token expires:</b> in ${tokenBody.expires_in ?? '?'}s</div>
+    <div class="kv"><b>Access token (masked):</b><code>${masked}</code></div>
+    <p>This Entra token is accepted by the gateway as a bearer credential — the same identity the OAuth connector path uses.</p>
+    <a class="btn" href="/auth/login?switch=1">Switch account</a>
+    <a class="btn ghost" href="/auth/logout">Sign out</a>
+    <a class="btn ghost" href="/auth">Back</a>`));
+});
+
+app.get('/auth/logout', (_req, res) => {
+  const post = encodeURIComponent(`${PUBLIC_BASE_URL}/auth`);
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/logout?post_logout_redirect_uri=${post}`);
+});
 
 // Channel 3 — legacy ChatGPT plugin manifest (ai-plugin.json discovery).
 app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
@@ -4210,7 +4388,7 @@ app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   auth: {
     type: 'oauth',
     client_url: 'https://mcp-sovereign.korenet.cloud/oauth/register',
-    scope: 'openid profile email offline_access api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write',
+    scope: 'openid profile email offline_access https://mcp-sovereign.korenet.cloud/KoreNet.Read https://mcp-sovereign.korenet.cloud/KoreNet.Write',
     authorization_url: 'https://mcp-sovereign.korenet.cloud/oauth/authorize',
     authorization_content_type: 'application/json',
   },

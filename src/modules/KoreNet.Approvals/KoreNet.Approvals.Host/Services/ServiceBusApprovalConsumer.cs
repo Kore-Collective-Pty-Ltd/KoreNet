@@ -51,15 +51,6 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
         _logger = logger;
     }
 
-    /// <summary>
-    /// Returns true for transient Service Bus processor faults that the client continues
-    /// to retry. These point-in-time receive failures must not permanently latch consumer
-    /// readiness when no messages arrive to prove recovery.
-    /// </summary>
-    public static bool IsTransientProcessorError(Exception exception) =>
-        exception is TimeoutException
-        || exception is ServiceBusException { IsTransient: true };
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (string.IsNullOrWhiteSpace(_options.ConnectionString))
@@ -272,35 +263,15 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
 
     private async Task OnProcessorErrorAsync(ProcessErrorEventArgs args)
     {
-        var isTransient = IsTransientProcessorError(args.Exception);
-        if (!isTransient)
-        {
-            // Non-transient failures (for example authorization or entity configuration)
-            // recur indefinitely; keep those visible through readiness.
-            _healthState.MarkFailed(args.Exception.GetType().Name);
-        }
-
-        if (isTransient)
-        {
-            // ServiceBusProcessor continues its receive/retry loop after transient faults.
-            // A point-in-time network or service blip therefore must not become a permanent
-            // readiness failure merely because the subscription has no messages to process.
-            _logger.LogWarning(args.Exception,
-                "Transient ApprovalsConsumer processor error; processor retry loop remains active. source={ErrorSource}, entity={EntityPath}.",
-                args.ErrorSource, args.EntityPath);
-        }
-        else
-        {
-            _logger.LogError(args.Exception,
-                "ApprovalsConsumer processor error: source={ErrorSource}, entity={EntityPath}.",
-                args.ErrorSource, args.EntityPath);
-        }
-
+        _healthState.MarkFailed(args.Exception.GetType().Name);
+        _logger.LogError(args.Exception,
+            "ApprovalsConsumer processor error: source={ErrorSource}, entity={EntityPath}.",
+            args.ErrorSource, args.EntityPath);
         await PublishErrorAsync(
             ErrorCodes.UnhandledException,
             args.Exception.Message,
             $"processor-{Guid.NewGuid():N}",
-            isTransient ? ErrorSeverity.Warning : ErrorSeverity.Error,
+            ErrorSeverity.Error,
             CancellationToken.None);
     }
 

@@ -1,9 +1,14 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+# Alpine 3.22 ships OpenSSL 3.5 — required for .NET ML-KEM/ML-DSA (FIPS 203/204)
+# post-quantum primitives; the default noble base carries OpenSSL 3.0 and throws
+# PlatformNotSupportedException.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.22 AS base
 LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
 
+# Build on glibc (noble): grpc.tools' protoc is a glibc binary and cannot run
+# on musl. Publish is framework-dependent, so the output runs on musl runtime.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["QuantumHandshake.Module/QuantumHandshake.Module.csproj", "QuantumHandshake.Module/"]

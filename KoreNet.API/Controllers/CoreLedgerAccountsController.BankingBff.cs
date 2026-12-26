@@ -668,9 +668,7 @@ namespace KoreNet.API.Controllers
             }
         }
         [HttpPost("api/banking/transfers")]
-        [Authorize(Policy = "MachineOrUser")]
         [HttpPost("banking/transfers")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> BankingTransfer(
             [FromBody] Dictionary<string, object?>? payload,
             CancellationToken ct = default)

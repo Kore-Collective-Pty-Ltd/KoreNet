@@ -17,15 +17,15 @@ EMPLOYMENT
   Recovery Email: nathaniel.kofi.kwei.smith@korenet.cloud
 
 KOREONE BLACK - PHYSICAL CARD (FULL PAN)
-  Card Number:    491688XXXXXX8669
-  CVV:            ***
+  Card Number:    4916 8834 3546 8669
+  CVV:            907
   Expiry:         05/33 (MM/YY)
   Scheme:         KOREONE-BLACK
   Credit Line:    $5,000,000.00 USD
 
 KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
-  Card Number:    491770XXXXXX0597
-  CVV:            ***
+  Card Number:    4917 7026 6625 0597
+  CVV:            764
   Expiry:         05/33 (MM/YY)
   Scheme:         KOREONE-BLACK-VIRTUAL
   Credit Line:    $5,000,000.00 USD

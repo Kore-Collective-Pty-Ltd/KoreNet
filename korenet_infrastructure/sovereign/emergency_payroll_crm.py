@@ -10,7 +10,6 @@ import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional
 
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
@@ -57,39 +56,6 @@ def _stable_leg_id(prefix: str, *parts: Any) -> str:
     """Stable economic leg identity — hashed canonical content only."""
     canon = json.dumps(list(parts), sort_keys=True, default=str)
     return f"{prefix}:{hashlib.sha256(canon.encode('utf-8')).hexdigest()[:24]}"
-
-
-def _exact_amount(value: Any, *, field_name: str = "amount") -> Decimal:
-    """Exact Decimal for a roster / CRM money value — no float arithmetic.
-
-    Booleans, non-numeric and non-finite values raise ValueError (fail
-    closed; ``float()`` used to pass ``nan``/``inf`` straight through)."""
-    if isinstance(value, bool):
-        raise ValueError(f"{field_name} {value!r} is a boolean, not a monetary value")
-    try:
-        d = value if isinstance(value, Decimal) else Decimal(str(value).strip())
-    except (InvalidOperation, ValueError) as exc:
-        raise ValueError(f"{field_name} {value!r} is not a decimal number") from exc
-    if not d.is_finite():
-        raise ValueError(f"{field_name} {value!r} is not finite")
-    return d
-
-
-def _wire_amount(value: Decimal, *, field_name: str = "amount") -> float:
-    """JSON-number wire form of an exact amount (CRM API / roster contract).
-
-    The CRM payroll API, the dispersal pack and the rails consumers read
-    ``amount`` as a JSON number, so the wire type is unchanged. It is emitted
-    only when lossless — the float's shortest repr must equal the exact
-    decimal — otherwise ValueError: an amount is never silently altered on
-    the way out."""
-    f = float(value)
-    if Decimal(repr(f)) != value:
-        raise ValueError(
-            f"{field_name} {value} cannot be carried as a JSON number without "
-            "loss of precision (fail closed)"
-        )
-    return f
 
 
 def resolve_crm_service_key(env: Optional[Dict[str, str]] = None) -> str:
@@ -203,7 +169,7 @@ def roster_employees_for_crm(roster: Dict[str, Any]) -> List[Dict[str, Any]]:
         rail = resolve_payroll_rail(emp)
         line = {
             "beneficiaryId": str(emp.get("beneficiaryId", "")),
-            "amount": _wire_amount(_exact_amount(emp.get("amount", 0))),
+            "amount": float(emp.get("amount", 0)),
             "currency": str(emp.get("currency", "ZAR")).upper(),
             "country": str(emp.get("country", "ZA")).upper(),
             "rail": rail,
@@ -241,8 +207,7 @@ def crm_payroll_row_to_roster_line(
     else:
         ssi_ref = f"KORE-EMP-{emp_id}"
 
-    amount_exact = _exact_amount(row.get("salary_usd") or 0, field_name="salary_usd")
-    amount = _wire_amount(amount_exact, field_name="salary_usd")
+    amount = float(row.get("salary_usd") or 0)
     iban_raw = str(row.get("iban") or "").replace(" ", "").upper()
     acct = str(row.get("account_number") or "").replace(" ", "").upper()
     iban = ""
@@ -277,7 +242,7 @@ def crm_payroll_row_to_roster_line(
         "email": row.get("email"),
         "rail": rail_hint,
         "deliveryChannel": "IBAN_AMD" if iban else "",
-        "payable": has_bank and amount_exact > 0,
+        "payable": has_bank and amount > 0,
         "crmEmployeeId": emp_id,
         "department": row.get("department"),
         "position": row.get("position"),

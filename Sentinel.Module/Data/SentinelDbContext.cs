@@ -21,6 +21,7 @@ public class SentinelDbContext : FabricDbContext
     public DbSet<SentinelTransaction> Transactions => Set<SentinelTransaction>();
     public new DbSet<TransactionStateTransition> StateTransitions => Set<TransactionStateTransition>();
     public DbSet<ExternalObservation> ExternalObservations => Set<ExternalObservation>();
+    public new DbSet<SentinelEvent> SentinelEvents => Set<SentinelEvent>();
     public DbSet<ExpectedEvidence> ExpectedEvidences => Set<ExpectedEvidence>();
     public DbSet<EscalationTask> EscalationTasks => Set<EscalationTask>();
     public DbSet<IncidentPack> IncidentPacks => Set<IncidentPack>();

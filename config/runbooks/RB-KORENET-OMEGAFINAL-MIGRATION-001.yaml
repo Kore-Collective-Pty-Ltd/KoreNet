@@ -1,14 +1,14 @@
 runbookId: RB-KORENET-OMEGAFINAL-MIGRATION-001
 title: OmegaFinal Ledger Structure Migration
 version: "1.0.0"
-status: BLOCKED
+status: IMPLEMENTED
 risk: HIGH
 registration:
   registered: true
   executable: true
   disabledForExecution: false
   directExecutionSupported: true
-  implementationStatus: BLOCKED_RETIRED_POSTGRES
+  implementationStatus: READY_IN_SOURCE
   preparationApproved: true
   executionApproved: false
   blockedReason: >-
@@ -22,7 +22,7 @@ implementation:
   dispatcher: Tools/runbook-executor/src/index.ts
   dispatcherChangesApplied: true
   runtimePrerequisites:
-    - KORENET_SQL_CONNECTION_STRING mounted (read-only credential)
+    - KORENET_PG_CONNECTION_STRING mounted (read-only credential)
     - KORENET_EVIDENCE_DIR on the mounted evidence volume
     - config/blockchain/omegafinal-ledger-target.v1.json present in image
     - preserveEvidenceFile + preserveEvidenceSha256 from RB-KORENET-DATA-PRESERVE-001

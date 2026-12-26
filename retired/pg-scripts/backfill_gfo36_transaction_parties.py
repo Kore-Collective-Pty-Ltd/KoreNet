@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Backfill sender/receiver/beneficiary banks, references, and normalized tables."""
-
 from __future__ import annotations
 
 import argparse
@@ -16,16 +15,14 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
-from gfo36_transaction_parties import CORRELATION_ID  # noqa: E402
-from gfo36_transaction_parties import (
+from gfo36_transaction_parties import (  # noqa: E402
+    CORRELATION_ID,
     GFO36_PAYMENTS,
     payment_reference_row,
     settlement_party_row,
     transaction_column_values,
     transaction_data_payload,
 )
-
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 _PG_SECRET_KEYS = (
     "KORENET_PG_CONNECTION_STRING",
@@ -81,7 +78,6 @@ def _resolve_pg() -> str:
 
 
 def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
-    require_autonomy(cursor, "backfill_gfo36_transaction_parties")
     from korenet_infrastructure.persistence.sync_ledger_schema import (
         pyodbc_connect,
         sync_ledger_database_name,

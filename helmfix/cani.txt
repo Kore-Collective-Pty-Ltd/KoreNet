@@ -1,0 +1,7 @@
+"${verb}
+"${verb}" "${target}
+list "${resource}
+"${verb}
+get "${resource}/kors-golive
+get "${resource}/rtgs-connector
+list "${payroll_resource}

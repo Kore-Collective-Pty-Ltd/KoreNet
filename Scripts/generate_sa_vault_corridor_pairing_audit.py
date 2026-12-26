@@ -12,12 +12,7 @@ REPO = Path(__file__).resolve().parent.parent
 CORR_ID = "SA-VAULT-CORRIDOR-PAIRING-COMPLETE"
 
 SA_BANKS = [
-    (
-        "STANDARD_BANK",
-        "Standard Bank of South Africa",
-        "SBZAZAJJ",
-        "STANDBANK_ZAR_CORRIDOR",
-    ),
+    ("STANDARD_BANK", "Standard Bank of South Africa", "SBZAZAJJ", "STANDBANK_ZAR_CORRIDOR"),
     ("FNB", "First National Bank", "FIRNZAJJ", "FIRNZAJJ_CORRIDOR"),
     ("NEDBANK", "Nedbank Limited", "NEDSZAJJ", "NEDSZAJJ_CORRIDOR"),
     ("ABSA", "Absa Bank Limited", "ABSAZAJJ", "ABSAZAJJ_CORRIDOR"),
@@ -32,12 +27,7 @@ SA_BANKS = [
     ("MERCANTILE_BANK", "Mercantile Bank Limited", "LISAZAJJ", "LISAZAJJ_CORRIDOR"),
     ("UBANK", "uBank Limited", "UBANZAJJ", "UBANZAJJ_CORRIDOR"),
     ("EML_MUTUAL_BANK", "EML Mutual Bank", "EMLMZAJJ", "EMLMZAJJ_CORRIDOR"),
-    (
-        "ITHALA",
-        "Ithala Development Finance Corporation",
-        "ITHLZAJJ",
-        "ITHLZAJJ_CORRIDOR",
-    ),
+    ("ITHALA", "Ithala Development Finance Corporation", "ITHLZAJJ", "ITHLZAJJ_CORRIDOR"),
     ("STANLIB", "STANLIB", "SLIBZAJJ", "SLIBZAJJ_CORRIDOR"),
     ("RMB", "Rand Merchant Bank", "FIRNZAJJ", "FIRNZAJJ_CORRIDOR"),
 ]
@@ -45,14 +35,14 @@ SA_BANKS = [
 
 def main() -> None:
     sac = yaml.safe_load(
-        (
-            REPO / "config/vaults/sovereign-activated-corridor-vault-pairing.yaml"
-        ).read_text(encoding="utf-8")
+        (REPO / "config/vaults/sovereign-activated-corridor-vault-pairing.yaml").read_text(
+            encoding="utf-8"
+        )
     )
     epr = yaml.safe_load(
-        (
-            REPO / "config/vaults/emergency-payroll-sovereign-vault-pairing.yaml"
-        ).read_text(encoding="utf-8")
+        (REPO / "config/vaults/emergency-payroll-sovereign-vault-pairing.yaml").read_text(
+            encoding="utf-8"
+        )
     )
 
     zar: dict[str, dict] = {}
@@ -127,11 +117,9 @@ def main() -> None:
                 "swift": "ABNGZAJJ",
                 "vaultId": "ABNGZAJJ_CORRIDOR",
                 "corridor": "ABNGZAJJ_ZAR",
-                "pairingStatus": (
-                    "COMPLETE"
-                    if "ABNGZAJJ_CORRIDOR" in hub_sac and "ABNGZAJJ_CORRIDOR" in hub_epr
-                    else "INCOMPLETE"
-                ),
+                "pairingStatus": "COMPLETE"
+                if "ABNGZAJJ_CORRIDOR" in hub_sac and "ABNGZAJJ_CORRIDOR" in hub_epr
+                else "INCOMPLETE",
                 "hubPairingSovereign": "ABNGZAJJ_CORRIDOR" in hub_sac,
                 "hubPairingEmergencyPayroll": "ABNGZAJJ_CORRIDOR" in hub_epr,
                 "emergencyPayrollVaultDef": "ABNGZAJJ_CORRIDOR" in epr_vaults,
@@ -148,9 +136,7 @@ def main() -> None:
         REPO
         / "Infrastructure/helm/KoreNet-umbrella/charts/korenet-api/files/sovereign-activated-corridor-vault-pairing.yaml"
     )
-    helm_ok = cfg_path.read_text(encoding="utf-8") == helm_path.read_text(
-        encoding="utf-8"
-    )
+    helm_ok = cfg_path.read_text(encoding="utf-8") == helm_path.read_text(encoding="utf-8")
 
     audit = {
         "correlationId": CORR_ID,
@@ -179,12 +165,10 @@ def main() -> None:
             "helm upgrade korenet-api Infrastructure/helm/KoreNet-umbrella/charts/korenet-api -n korenet",
             "kubectl rollout restart deployment/korenet-api -n korenet",
             'curl -sS -X POST https://api.korenet.cloud/api/v1/kip/vault-pairing-verify -H "Content-Type: application/json" -d "{\\"correlationId\\":\\"SA-VAULT-CORRIDOR-PAIRING-COMPLETE\\"}"',
-            "sqlcmd -S $SQL_SERVER -d $SQL_DATABASE -i ops_commands/seed_shadow_ledger_corridors.sql",
+            "psql $DATABASE_URL -f ops_commands/seed_shadow_ledger_corridors.sql",
         ],
         "pendingOnboardingBics": [
-            r["swift"]
-            for r in rows
-            if r.get("onboardingStatus") == "PENDING_ONBOARDING"
+            r["swift"] for r in rows if r.get("onboardingStatus") == "PENDING_ONBOARDING"
         ],
         "sources": [
             "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",

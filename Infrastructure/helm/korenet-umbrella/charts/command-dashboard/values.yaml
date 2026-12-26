@@ -274,6 +274,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: MicrosoftGraph__ClientSecret
   - name: AUTH_REQUIRE_M365_DOMAIN
     value: korenet.cloud
   - name: AUTH_SESSION_SECRET

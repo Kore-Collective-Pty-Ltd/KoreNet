@@ -11,7 +11,7 @@
   "python": {
     "runtime": "3.11",
     "dockerfile": "korenet_infrastructure/api/Dockerfile",
-    "runtimeImage": "python:3.11-slim-bookworm"
+    "runtimeImage": "python:3.11-slim"
   },
   "apiManagement": {
     "template": "Infrastructure/apim/korenet-api-gateway/main.bicep",

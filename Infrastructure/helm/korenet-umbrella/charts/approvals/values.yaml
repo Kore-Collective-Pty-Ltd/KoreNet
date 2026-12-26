@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  tag: "20261201-282d5a977e"
   pullPolicy: Always
 serviceAccount:
   create: false
@@ -241,7 +241,7 @@ secretProvider:
       - |
         objectName: FabricDb-ConnectionString
         objectType: secret
-        objectAlias: KORENET_SQL_CONNECTION_STRING
+        objectAlias: POSTGRES_CONNECTION_STRING
       - |
         objectName: ServiceBus-ConnectionString
         objectType: secret

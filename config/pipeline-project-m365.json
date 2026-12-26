@@ -171,26 +171,12 @@
     "ncdVerification": false,
     "payrollVerification": false,
     "complianceVerification": false,
-    "siteVerification": true,
+    "siteVerification": false,
     "equipmentVerification": false,
     "fleetVerification": false,
     "topologyVerification": false,
     "blueprintVerification": false,
     "goLiveValidation": false
-  },
-  "verificationEvidence": {
-    "siteVerification": {
-      "domains": [
-        "CRM",
-        "SWIFT",
-        "Trading"
-      ],
-      "scope": "site liveness, sign-in enforcement and health endpoint (not data or financial verification)",
-      "receiptRef": "config/pipeline-project-signal-sweep-20261201.json",
-      "correlationId": "5300b687-1c20-4909-a86c-f035c4f36207",
-      "approvedBy": "bryan@korenet.cloud",
-      "approvedAtUtc": "2026-12-01T15:15:27Z"
-    }
   },
   "evidenceBoundary": {
     "verified": [

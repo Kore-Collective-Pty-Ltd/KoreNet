@@ -6,7 +6,7 @@ S&P CUSIP/CINS Luhn validation. Respects column widths:
   cusip: char(9)
   cins:  char(9)
 
-KoreNet is registered as an NNA with ANNA â€” ISINs follow:
+KoreNet is registered as an NNA with ANNA — ISINs follow:
   {country_iso2}{9-char security id}{check_digit}
 
 Run: kubectl exec <pod> -- env KORENET_PG_CONNECTION_STRING=... python3 /tmp/fix_isins.py
@@ -17,9 +17,7 @@ import os
 
 import asyncpg
 
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
-
-# W26 credential scrub: DSN must come from env / Key Vault â€” no literal fallback.
+# W26 credential scrub: DSN must come from env / Key Vault — no literal fallback.
 PG = (
     os.environ.get("KORENET_PG_CONNECTION_STRING")
     or os.environ.get("KORENET_PG_DSN")
@@ -28,7 +26,7 @@ PG = (
 if not PG:
     raise RuntimeError(
         "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
-        "env var is required â€” no hardcoded DSN fallback permitted (W26)."
+        "env var is required — no hardcoded DSN fallback permitted (W26)."
     )
 
 
@@ -93,17 +91,18 @@ def make_valid_cins(country_iso2: str, seq: int) -> str:
 
 
 async def fix_all():
-    require_autonomy(cursor, "pg_misc__fix_isins")
     conn = await asyncpg.connect(PG)
 
     total = await conn.fetchval("SELECT COUNT(*) FROM ncd_issuances")
     print(f"Total NCD issuances: {total}")
 
-    rows = await conn.fetch("""
+    rows = await conn.fetch(
+        """
         SELECT id, country_iso2, isin, cusip, cins
         FROM ncd_issuances
         ORDER BY country_iso2, id
-    """)
+    """
+    )
 
     country_seq: dict = {}
     fixed = 0

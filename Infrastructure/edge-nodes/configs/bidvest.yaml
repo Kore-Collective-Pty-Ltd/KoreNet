@@ -3,7 +3,7 @@ auth:
 bank:
   code: BIDVEST
   name: Bidvest Bank Limited
-  sarbLicense: ""
+  sarbLicense: SARB/PA/BL/2026/043394F77434
   slug: bidvest
   swiftBic: BIDBZAJJ
   tier: standard
@@ -24,9 +24,9 @@ bankServer:
   workloadIdentityClientId: 8c67938b-f91e-4583-ba95-0f110cc86277
   apiTokenSecretKey: api-token
 database:
-  host: ""
+  host: sql-sa-bank-observers-prod.database.windows.net
   name: edge_ledger_bidvest
-  username: ""
+  username: edge-bidvest-observer
 edgeNode:
   centralCluster:
     endpoint: https://api.korenet.cloud

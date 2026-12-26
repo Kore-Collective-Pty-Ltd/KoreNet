@@ -7,8 +7,7 @@ replicaCount: 1
 # on the digest the serving pod runs until that is resolved deliberately.
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261201-282d5a977e"
-  digest: "sha256:4121943f4e5febf6fe9d04fc22c32db6e242404a93638f81afa8204d9453bee7"
+  tag: "77.7.7"
   pullPolicy: Always
 
 service:
@@ -110,6 +109,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: MicrosoftGraph__ClientSecret
   - name: MicrosoftGraph__TenantId
     valueFrom:
       secretKeyRef:
@@ -142,8 +146,13 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
         name: korenet-secrets
-        key: database-connection-string
+        key: postgres-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -158,6 +167,11 @@ env:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -218,7 +232,7 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
-  timeoutSeconds: 10
+  timeoutSeconds: 5
   failureThreshold: 3
 startupProbe:
   httpGet:
@@ -229,6 +243,6 @@ startupProbe:
   failureThreshold: 24
 autoscaling:
   enabled: false
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80

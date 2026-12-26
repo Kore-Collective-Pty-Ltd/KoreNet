@@ -60,7 +60,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
         new BlockchainBridgeDefinition("bsc", "Binance Smart Chain", "https://bsc.korenet.cloud", ChainType.EVM, "BNB", 56),
         new BlockchainBridgeDefinition("avalanche", "Avalanche", "https://avalanche.korenet.cloud", ChainType.EVM, "AVAX", 43114),
         new BlockchainBridgeDefinition("arbitrum", "Arbitrum", "https://arbitrum.korenet.cloud", ChainType.EVM, "ETH", 42161),
-
+        
         // Cross-Chain Bridges
         new BlockchainBridgeDefinition("ethereum-bitcoin", "Ethereum-Bitcoin Bridge", "https://eth-btc-bridge.korenet.cloud", ChainType.Bridge, "WBTC", 0),
         new BlockchainBridgeDefinition("tron-ethereum", "Tron-Ethereum Bridge", "https://tron-eth-bridge.korenet.cloud", ChainType.Bridge, "USDT", 0),
@@ -174,7 +174,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
 
 
         await _auditTrail.LogAsync($"[{koreId}] Military-Sovereign health aggregation completed: {healthyBridges}/{BlockchainBridges.Count} bridges, {healthyCompliance}/{ComplianceFrameworks.Count} compliance frameworks healthy in {duration.TotalMilliseconds:F0}ms", new { koreId, healthyBridges, totalBridges = BlockchainBridges.Count, healthyCompliance, totalCompliance = ComplianceFrameworks.Count, duration = duration.TotalMilliseconds });
-        _logger.LogInformation("[{KoreId}] Military-Sovereign health aggregation completed: {HealthyBridges}/{TotalBridges} bridges, {HealthyCompliance}/{TotalCompliance} compliance frameworks healthy",
+        _logger.LogInformation("[{KoreId}] Military-Sovereign health aggregation completed: {HealthyBridges}/{TotalBridges} bridges, {HealthyCompliance}/{TotalCompliance} compliance frameworks healthy", 
             koreId, healthyBridges, BlockchainBridges.Count, healthyCompliance, ComplianceFrameworks.Count);
 
         return result;
@@ -281,7 +281,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
 
         // Execute command steps based on command type
         var steps = GetCommandSteps(command.CommandType);
-
+        
         await Parallel.ForEachAsync(
             steps,
             new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = ct },
@@ -464,7 +464,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
         };
 
         await _auditTrail.LogAsync($"[{koreId}] Genesis Phase 5 execution completed: {successfulSteps}/{phaseResults.Count} steps successful, state: {result.GenesisState} in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulSteps, totalSteps = phaseResults.Count, genesisState = result.GenesisState, duration = duration.TotalMilliseconds });
-        _logger.LogInformation("[{KoreId}] Genesis Phase 5 execution completed: {SuccessfulSteps}/{TotalSteps} steps successful, state: {GenesisState}",
+        _logger.LogInformation("[{KoreId}] Genesis Phase 5 execution completed: {SuccessfulSteps}/{TotalSteps} steps successful, state: {GenesisState}", 
             koreId, successfulSteps, phaseResults.Count, result.GenesisState);
 
         return result;
@@ -479,7 +479,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(10);
             var response = await client.GetAsync($"{bridge.Endpoint}/health", ct);
-
+            
             return new BlockchainBridgeHealthStatus
             {
                 BridgeId = bridge.BridgeId,
@@ -515,7 +515,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(10);
             var response = await client.GetAsync($"{framework.Endpoint}/health", ct);
-
+            
             return new ComplianceFrameworkHealthStatus
             {
                 FrameworkId = framework.FrameworkId,
@@ -551,7 +551,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(30);
             var response = await client.PostAsync($"{bridge.Endpoint}/orchestrate", null, ct);
-
+            
             return new BlockchainBridgeOperationResult
             {
                 BridgeId = bridge.BridgeId,
@@ -576,7 +576,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(30);
             var response = await client.PostAsync($"{framework.Endpoint}/validate", null, ct);
-
+            
             return new ComplianceFrameworkOperationResult
             {
                 FrameworkId = framework.FrameworkId,
@@ -668,16 +668,16 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(30);
-
+            
             // Execute step via military command service API
             var requestUrl = $"https://api.korenet.cloud/api/military/command/step";
             var payload = new { step_id = step.StepId, step_name = step.StepName, kore_id = koreId, timestamp = DateTime.UtcNow.ToString("O") };
             var content = new System.Net.Http.StringContent(JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
-
+            
             var response = await client.PostAsync(requestUrl, content, ct);
-
+            
             _logger.LogDebug("[{KoreId}] Executed command step: {StepId} - {StepName} - Status: {StatusCode}", koreId, step.StepId, step.StepName, response.StatusCode);
-
+            
             return new MilitaryCommandStepResult
             {
                 StepId = step.StepId,
@@ -835,7 +835,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

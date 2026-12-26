@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
@@ -226,7 +225,7 @@ public class SniffSniffService : ISniffSniffService
         if (!_store.IsConfigured) return new CreateAlertResult(false, alertId, "REJECTED", now, NotConfigured);
         try
         {
-            var receipt = await _store.CreateAlertAsync(new AlertRecord(alertId, request.AlertName, request.Severity, request.Message, "ACTIVE", now, request.Context), ct);
+            var receipt = await _store.CreateAlertAsync(new AlertRecord(alertId, request.AlertName, request.Severity, request.Message, "ACTIVE", now), ct);
             await _auditTrail.LogAsync("SniffSniff.CreateAlert", new { alertId, request.AlertName, request.Severity, receipt.Sequence, receipt.RecordHash, timestamp = now });
             return new CreateAlertResult(true, alertId, "ACTIVE", now, null);
         }
@@ -244,107 +243,13 @@ public class SniffSniffService : ISniffSniffService
         {
             var alerts = await _store.GetActiveAlertsAsync(request.Severity, ct);
             return new GetActiveAlertsResult(true, alerts.Count,
-                alerts.Select(a => new AlertSummary(a.AlertId, a.AlertName, a.Severity, a.Message, a.Status, a.CreatedAt, a.Context)).ToList(), null);
+                alerts.Select(a => new AlertSummary(a.AlertId, a.AlertName, a.Severity, a.Message, a.Status, a.CreatedAt)).ToList(), null);
         }
         catch (Exception ex)
         {
             await ReportFailureAsync("GetActiveAlerts", null, ex);
             return new GetActiveAlertsResult(false, 0, new List<AlertSummary>(), Unavailable);
         }
-    }
-
-    public async Task<ScanTelemetryResult> ScanTelemetryAsync(double windowMinutes, double threshold, CancellationToken ct = default)
-    {
-        if (!_store.IsConfigured)
-            return new ScanTelemetryResult(false, 0, new List<ScanTelemetryAnomaly>(), NotConfigured);
-
-        try
-        {
-            var boundedWindowMinutes = Math.Clamp(windowMinutes, 1.0, 60.0);
-            var boundedThreshold = Math.Clamp(threshold, 0.0, 1.0);
-            var now = DateTime.UtcNow;
-            var since = now.AddMinutes(-boundedWindowMinutes);
-            var traces = await _store.QueryTracesSinceAsync(since, 1000, ct);
-            var anomalies = new List<ScanTelemetryAnomaly>();
-
-            foreach (var trace in traces)
-            {
-                var status = trace.Status ?? string.Empty;
-                var failed = status.Equals("FAILED", StringComparison.OrdinalIgnoreCase)
-                    || status.Equals("ERROR", StringComparison.OrdinalIgnoreCase)
-                    || status.Equals("REJECTED", StringComparison.OrdinalIgnoreCase)
-                    || status.Equals("TIMEOUT", StringComparison.OrdinalIgnoreCase);
-                if (failed)
-                {
-                    AddTraceAnomaly(anomalies, trace, "TRACE_FAILURE", 0.95,
-                        $"Trace {trace.TraceId} for {trace.ServiceName}/{trace.OperationName} ended with status {trace.Status}",
-                        now, boundedThreshold);
-                    continue;
-                }
-
-                if (trace.EndTime is null)
-                {
-                    var age = now - trace.StartTime;
-                    if (age >= TimeSpan.FromMinutes(2))
-                    {
-                        AddTraceAnomaly(anomalies, trace, "TRACE_STUCK_ACTIVE", 0.85,
-                            $"Trace {trace.TraceId} for {trace.ServiceName}/{trace.OperationName} has remained active for {age.TotalSeconds:F0} seconds without completion",
-                            now, boundedThreshold);
-                    }
-                    continue;
-                }
-
-                var duration = trace.EndTime.Value - trace.StartTime;
-                if (duration >= TimeSpan.FromSeconds(30))
-                {
-                    AddTraceAnomaly(anomalies, trace, "TRACE_SLOW", 0.75,
-                        $"Trace {trace.TraceId} for {trace.ServiceName}/{trace.OperationName} took {duration.TotalMilliseconds:F0}ms",
-                        now, boundedThreshold);
-                }
-            }
-
-            return new ScanTelemetryResult(true, traces.Count, anomalies, null);
-        }
-        catch (Exception ex)
-        {
-            await ReportFailureAsync("ScanTelemetry", null, ex);
-            return new ScanTelemetryResult(false, 0, new List<ScanTelemetryAnomaly>(), Unavailable);
-        }
-    }
-
-    private static void AddTraceAnomaly(
-        List<ScanTelemetryAnomaly> anomalies,
-        TraceRecord trace,
-        string type,
-        double severity,
-        string description,
-        DateTime detectedAt,
-        double threshold)
-    {
-        if (severity < threshold)
-            return;
-
-        anomalies.Add(new ScanTelemetryAnomaly(
-            DeterministicGuid($"{trace.TraceId}:{type}"),
-            type,
-            description,
-            severity,
-            detectedAt,
-            new Dictionary<string, object>
-            {
-                ["traceId"] = trace.TraceId,
-                ["serviceName"] = trace.ServiceName,
-                ["operationName"] = trace.OperationName,
-                ["traceStatus"] = trace.Status,
-                ["startTime"] = trace.StartTime,
-                ["endTime"] = trace.EndTime,
-            }));
-    }
-
-    private static Guid DeterministicGuid(string seed)
-    {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(seed)).Take(16).ToArray();
-        return new Guid(bytes);
     }
 
     private async Task ReportFailureAsync(string operation, string? correlationId, Exception ex)

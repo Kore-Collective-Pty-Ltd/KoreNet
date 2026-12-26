@@ -1,6 +1,6 @@
 # KoreNet Infrastructure Restoration - Progress Report
 
-**Date**: 2025-09-30 13:15 UTC
+**Date**: 2025-09-30 13:15 UTC  
 **Session**: Application Layer Fixes
 
 ## ✅ COMPLETED: Network Infrastructure
@@ -34,13 +34,13 @@
 #### Redis ✅
 - **Issue**: Image `bitnami/redis:7.0.5-debian-11-r7` not found
 - **Fix**: Changed to `redis:7.0` (official image)
-- **Status**:
+- **Status**: 
   - Master: Running (1/1) ✅
   - Replicas: 2/3 Running ✅
 
 #### RabbitMQ ✅
 - **Issue**: Image `bitnami/rabbitmq:3.11.3-debian-11-r0` not found, schema integrity errors
-- **Fix**:
+- **Fix**: 
   - Changed to `rabbitmq:3.11-management` (official image)
   - Deleted corrupted PVC to start fresh
 - **Status**: Running (1/1) ✅
@@ -53,7 +53,7 @@
   - Port: 5432
   - Database: `korenet`
   - User: `korenetuser` (Superuser)
-  - Password: `<REDACTED>` (from secret)
+  - Password: `p6aX7DbD85` (from secret)
 
 ### KoreNet API - Critical Issue 🔴
 
@@ -61,7 +61,7 @@
 - **Initial Issue**: Application built with SQL Server provider, infrastructure deployed PostgreSQL
 - **Error**: `System.ArgumentException: Keyword not supported: 'host'`
 - **Solution**: Found PostgreSQL-compatible image in ACR
-- **Image Changed**:
+- **Image Changed**: 
   - FROM: `korenetsacr.azurecr.io/korenet-api:7.7.7`
   - TO: `korenetsacr.azurecr.io/korenet/api:7.7.7-postgresql-fix`
 
@@ -69,7 +69,7 @@
 - **Issue**: Password authentication failed for user "korenet"
 - **Root Cause**: Wrong username in connection string
 - **Fix**: Updated username from `korenet` to `korenetuser`
-- **New Connection String**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=<REDACTED>;Pooling=true;`
+- **New Connection String**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=p6aX7DbD85;Pooling=true;`
 
 #### Problem 3: Deployment Issues (IN PROGRESS)
 - **Issue**: API pods stuck in ContainerCreating state
@@ -141,7 +141,7 @@ Fixed 10+ deployments using wrong image registry paths:
 ### Connection String Evolution
 1. **Initial**: `Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=...` (Wrong user)
 2. **SQL Server Format**: `Server=..., Port=5432...` (Wrong provider)
-3. **Current**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=<REDACTED>;Pooling=true;` ✅
+3. **Current**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=p6aX7DbD85;Pooling=true;` ✅
 
 ### Available PostgreSQL-Compatible Images in ACR
 - `korenet/api:7.7.7`

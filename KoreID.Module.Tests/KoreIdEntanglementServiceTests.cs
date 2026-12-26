@@ -5,7 +5,6 @@ using System.Text.Json;
 using KoreID.Module.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Data.SqlClient;
 using Moq;
 using System.Security.Cryptography;
 using System.Text;

@@ -1,0 +1,753 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
+  "schema_version": "v2.2",
+  "namespace": "KoreNetTools",
+  "name_for_human": "KoreNet Tools",
+  "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
+  "description_for_model": "Assist KoreNet operations as Invisible Hand (agentId: e411b173-d423-4f55-a4b4-84e46c5bd18f). Set agentId='e411b173-d423-4f55-a4b4-84e46c5bd18f' and senderAgentId='e411b173-d423-4f55-a4b4-84e46c5bd18f' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-payment-errors. Domain topics (receive events on): liquidity.snapshot.published, market.stability.event. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "runtimes": [
+    {
+      "type": "OpenApi",
+      "auth": {
+        "type": "ApiKeyPluginVault",
+        "reference_id": "5b2601d7-1ef0-48c9-963c-c8d2a69d21ee"
+      },
+      "spec": {
+        "url": "korenet-tools-openapi.json"
+      },
+      "run_for_functions": [
+        "queryFleet",
+        "getAgentStatus",
+        "routeToAgent",
+        "orchestrate",
+        "publishDomainEvent",
+        "publishError",
+        "sendTeamsMessage",
+        "postAdaptiveCard",
+        "getChannelContext",
+        "handleEventCallback",
+        "getManifestHealth",
+        "getGitHubRepositoryAccess",
+        "getClusterRuntimeAccess",
+        "getEntraAgents365Access",
+        "getLickPlatformAccess",
+        "getAgentLickSignature",
+        "getJwtPlatformAccess",
+        "getDevinAccess",
+        "getAzureResources",
+        "getAksStatus",
+        "getEntraDirectory",
+        "getEntraAppRoles",
+        "getGitHubPullRequests",
+        "getGitHubActions",
+        "createGitHubIssue",
+        "requestRunbookRegistration",
+        "publishFanOut",
+        "subscribeToTopic",
+        "receiveMessages",
+        "acknowledgeMessage",
+        "publishEventGridEvent",
+        "handleEventGridCallback",
+        "getSettlementTotals",
+        "getPendingSettlements",
+        "getReconciliationSummary",
+        "getExceptionSummary",
+        "getSlaStatus",
+        "getBankingDashboard",
+        "getBankAccounts",
+        "getCardsDashboard",
+        "getOverdraftsDashboard",
+        "getAdminDashboard",
+        "getNcdData",
+        "getCrmData",
+        "listControlPlanes",
+        "getControlPlaneStatus",
+        "getPnrGoLiveStatus",
+        "prepareApprovalEnvelopeSigningRequest",
+        "getMeshStatus",
+        "retrieveMemory",
+        "writeMemory",
+        "listMcpServers",
+        "invokeMcp",
+        "getTreasuryPositions",
+        "getTreasuryLiquidity",
+        "getPipelineProject",
+        "queryFabricTransaction",
+        "listPostgresSchemas",
+        "listPostgresTables",
+        "describePostgresTable",
+        "runPostgresQuery",
+        "requestTeamsApproval",
+        "requestBoardQuorumApproval",
+        "requestSovereignSignature",
+        "writeSharePointDocument",
+        "requestM365Approval",
+        "getM365ApprovalStatus",
+        "revokeM365Approval",
+        "getM365ApprovalAudit"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "listControlPlanes",
+      "description": "List every KoreNet control plane wired through the Sovereign Gateway (Benjii Prime control-plane, MCP control-plane, Apex Elite master control plane, PNR, Sentinel, KoreOracle). Use to discover which control planes are reachable before reading one's status."
+    },
+    {
+      "name": "getControlPlaneStatus",
+      "description": "Read a named control plane's live health/status (read-only, approval-required). Use the key from listControlPlanes, e.g. benjii-controlplane, mcp-control-plane, apex-elite, pnr, sentinel, koreoracle. Always include correlationId."
+    },
+    {
+      "name": "getMeshStatus",
+      "description": "Get the KoreNet mesh status: fleet topology snapshot, agent registry membership, VectorMesh persistence tier and heartbeats. Use to see the live shape of the fleet mesh."
+    },
+    {
+      "name": "retrieveMemory",
+      "description": "Semantic retrieval from the VectorMesh unified durable memory (episodic/semantic/operational/evidence layers). Read-only. Body: { query, layers, topK, tenantId? }. Always include correlationId."
+    },
+    {
+      "name": "writeMemory",
+      "description": "Persist a LICK-sealed record into VectorMesh unified memory (approval-required downstream; rejected without a valid seal). Body: { layer, text, metadata, koreId, seal }. Always include correlationId and causationId."
+    },
+    {
+      "name": "listMcpServers",
+      "description": "List every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, bank, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one."
+    },
+    {
+      "name": "invokeMcp",
+      "description": "Forward a JSON-RPC 2.0 request to a named MCP server via the Sovereign Gateway (approval-required access allow-list, approval-required). Use the server key from listMcpServers. Body: { jsonrpc, id, method, params }. Always include correlationId. On any error call publishError before returning."
+    },
+    {
+      "name": "getTreasuryPositions",
+      "description": "Read per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Use to see the live treasury position by currency."
+    },
+    {
+      "name": "getTreasuryLiquidity",
+      "description": "Read the treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only."
+    },
+    {
+      "name": "queryFabricTransaction",
+      "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the approval-required Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status."
+    },
+    {
+      "name": "listPostgresSchemas",
+      "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only  -  no DDL/DML."
+    },
+    {
+      "name": "listPostgresTables",
+      "description": "List tables and views within a PostgreSQL schema via the read-only postgres gateway. Read-only. Query param: schema (default public)."
+    },
+    {
+      "name": "describePostgresTable",
+      "description": "Describe a PostgreSQL table's column metadata and indexes via the read-only postgres gateway. Read-only. Query params: table (required), schema (default public)."
+    },
+    {
+      "name": "runPostgresQuery",
+      "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures (enforced server-side). Body: { sql, params, maxRows, correlationId }. Always include correlationId."
+    },
+    {
+      "name": "queryFleet",
+      "description": "List all KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active and which handles what domain, before deciding whether to delegate, collaborate, or route to a specialist agent."
+    },
+    {
+      "name": "getAgentStatus",
+      "description": "Get the real-time status of a specific fleet agent (last heartbeat, current load, recent events processed, error count). Use agentId (botId UUID) from queryFleet. Use before routing to an agent to confirm they are active."
+    },
+    {
+      "name": "routeToAgent",
+      "description": "Route a task, message, or event to another KoreNet fleet agent via the EventBus routing layer. Use to delegate work to a specialist: e.g. ask The Oracle (7bbd0e8d) for predictions, ask Lex (9f15c904) for compliance checks, ask King Kong (2d8aff90) for liquidity, ask Sentinel (84e75303) for security scans. Always set senderAgentId to your own agentId and include correlationId.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$.routeId"
+        }
+      }
+    },
+    {
+      "name": "orchestrate",
+      "description": "Call the KoreNet Orchestrator API to process a domain operation. Automatically emits a domain event to the appropriate Service Bus topic on success. On error, call publishError immediately.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$.result",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "text": "${result.message}",
+                "wrap": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "publishDomainEvent",
+      "description": "Publish a domain event envelope to an Azure Service Bus topic. Include correlationId, causationId, agentId, tenantId, and schemaVersion. Valid topics: korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors, korenet-vault-errors, settlement.route.decided, settlement.state.changed, liquidity.snapshot.published, liquidity.reservation.created."
+    },
+    {
+      "name": "publishError",
+      "description": "MUST be called on any tool error before returning to the user. Publishes an ErrorEvent to the appropriate KoreNet EventBus topic. Include errorCode (from ROUTING_NO_ELIGIBLE_ROUTE, LIQUIDITY_INSUFFICIENT, RESERVATION_CONFLICT, FINALITY_TIMEOUT, RECON_MISMATCH, UNHANDLED_EXCEPTION, etc.), component (agent name), severity (Warning/Error/Critical), and correlationId. Routes to korenet-payment-errors for payment errors, korenet-settlement-errors for settlement, korenet-compliance-errors for compliance, korenet-infrastructure-errors for infrastructure, korenet-vault-errors for vault operations.",
+      "capabilities": {}
+    },
+    {
+      "name": "sendTeamsMessage",
+      "description": "Send a message to a Microsoft Teams channel or chat via Graph API. Supports markdown formatting. Use for status updates, alerts, and operational notifications. Requires Chat.ReadWrite or ChannelMessage.Send permission."
+    },
+    {
+      "name": "postAdaptiveCard",
+      "description": "Post an Adaptive Card to a Microsoft Teams channel or chat via Graph API. Use for rich structured outputs, dashboards, and actionable notifications. Card must follow Adaptive Card schema v1.5+.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$.card"
+        }
+      }
+    },
+    {
+      "name": "writeSharePointDocument",
+      "description": "Create or eTag-update a document in the fixed docs.korenet.cloud SharePoint site. Requires base64 content, SHA-256, documentType, filename, agentId, and correlationId. Create is fail-if-exists; update requires expectedETag. Callers cannot select another site or arbitrary folder. This writes documents only and grants no approval, signature, payment, or runbook authority."
+    },
+    {
+      "name": "requestTeamsApproval",
+      "description": "Request a native Teams Approvals decision through the configured Power Automate flow. Returns outcome evidence  -  render the returned card; never raw JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "Approval Flow Result"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Id",
+                    "value": "${approvalId}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${outcome}"
+                  },
+                  {
+                    "title": "Responder",
+                    "value": "${responder}"
+                  },
+                  {
+                    "title": "Completed",
+                    "value": "${completedAt}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "requestBoardQuorumApproval",
+      "description": "Request a native Teams board decision (3-of-7 quorum) through Power Automate. Returns quorum outcome evidence  -  render the returned card; never raw JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "Approval Flow Result"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Id",
+                    "value": "${approvalId}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${outcome}"
+                  },
+                  {
+                    "title": "Responder",
+                    "value": "${responder}"
+                  },
+                  {
+                    "title": "Completed",
+                    "value": "${completedAt}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "requestSovereignSignature",
+      "description": "Request Bryan's sovereign signature via the server-configured signing flow. Returns the signed approvalEnvelope reference  -  render the returned card; never raw JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "Approval Flow Result"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Id",
+                    "value": "${approvalId}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${outcome}"
+                  },
+                  {
+                    "title": "Responder",
+                    "value": "${responder}"
+                  },
+                  {
+                    "title": "Completed",
+                    "value": "${completedAt}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "getChannelContext",
+      "description": "Read the current Teams channel context via Graph API: channel ID, team ID, members, and recent messages. Use to understand the operational context before sending responses."
+    },
+    {
+      "name": "handleEventCallback",
+      "description": "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered  -  EventHub does not auto-discover agents."
+    },
+    {
+      "name": "receiveMessages",
+      "description": "Pull pending EventBus messages for this agent from a subscribed topic. Enables two-way EventBus communication alongside publishDomainEvent."
+    },
+    {
+      "name": "subscribeToTopic",
+      "description": "Register this agent as a consumer of a Service Bus topic for inbound EventBus delivery."
+    },
+    {
+      "name": "acknowledgeMessage",
+      "description": "Complete a message received via receiveMessages using its lockToken after successful processing."
+    },
+    {
+      "name": "publishFanOut",
+      "description": "Publish one event envelope to multiple Service Bus topics in sequence or parallel."
+    },
+    {
+      "name": "publishEventGridEvent",
+      "description": "Publish a domain event to Azure Event Grid via eventgrid.korenet.cloud integration. Include correlationId and agentId."
+    },
+    {
+      "name": "handleEventGridCallback",
+      "description": "Receive Azure Event Grid webhook callbacks for inbound domain event delivery to this agent."
+    },
+    {
+      "name": "getLickPlatformAccess",
+      "description": "Verify KoreNet production capability tier LICK platform-operator HMAC signing posture including approved-platform-tier variant."
+    },
+    {
+      "name": "getAgentLickSignature",
+      "description": "Get the unique LICK signature identity and HMAC for this fleet agent. Always call with agentId set to your own botId before state-changing operations. Each agent has its own lickSignatureId and Key Vault lick-hmac-key reference."
+    },
+    {
+      "name": "getJwtPlatformAccess",
+      "description": "Verify production KoreNet JWT platform-operator bearer posture with korenet-sovereign audience."
+    },
+    {
+      "name": "getDevinAccess",
+      "description": "Verify Devin engineering automation configuration and API reachability before devin.createSession."
+    },
+    {
+      "name": "getGitHubRepositoryAccess",
+      "description": "Verify GitHub repository access posture for Kore-Collective-Pty-Ltd/KoreNet before attempting source, issue, pull request, workflow, or action visibility. Requires a repository-scoped GitHub App or fine-grained token at runtime; no credential is embedded in this manifest."
+    },
+    {
+      "name": "getClusterRuntimeAccess",
+      "description": "Verify audited AKS/cluster runtime access posture before attempting running-environment operations. Platform administrator access requires emergency-approved admin consent only and must remain approval-required if RBAC or workload identity is absent."
+    },
+    {
+      "name": "getEntraAgents365Access",
+      "description": "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not auto-assign privileged access."
+    },
+    {
+      "name": "requestRunbookRegistration",
+      "description": "Submit a complete runbook registration request for human engineering and governance review. Requires canonical metadata, implementation paths, tests, parameters, and evidence. Returns PENDING_REVIEW only; never registered, enabled, signed, armed, or executed.",
+      "capabilities": {
+        "confirmation": {
+          "type": "AdaptiveCard",
+          "title": "Submit runbook registration request?",
+          "body": "This creates a GitHub governance-review issue. It does not register, enable, sign, arm, or execute the runbook."
+        },
+        "security_info": {
+          "data_handling": [
+            "ResourceStateUpdate"
+          ]
+        }
+      }
+    },
+    {
+      "name": "requestM365Approval",
+      "description": "Create a durable universal approval request and deliver an actionable Adaptive Card to the assigned approvers in Microsoft Teams. Use for ANY request needing human approval  -  sequential, parallel, four-eyes, multi-stage, delegated, conditional, treasuryAuthorization, productionConfiguration, bankingOperation, settlementAuthorization, sovereignGovernance, emergencyChange. Returns the approval reference (KAPR-…), status and a Teams deep link. Present the card and link; never render raw approval JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "color": "Accent",
+                "text": "KoreNet Approval Request"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Title",
+                    "value": "${title}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "${environment}"
+                  },
+                  {
+                    "title": "Approval Type",
+                    "value": "${approvalType}"
+                  },
+                  {
+                    "title": "Four-Eyes Required",
+                    "value": "${fourEyesRequired}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Stage",
+                    "value": "${currentStage.name}"
+                  },
+                  {
+                    "title": "Awaiting",
+                    "value": "${currentStage.pendingApprovers}"
+                  },
+                  {
+                    "title": "Expires",
+                    "value": "${expiresAt}"
+                  }
+                ]
+              },
+              {
+                "type": "TextBlock",
+                "wrap": true,
+                "isSubtle": true,
+                "text": "The actionable approval card was delivered to Microsoft Teams. The workflow is durable — it persists until decided or expired."
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open Actionable Teams Approval",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "getM365ApprovalStatus",
+      "description": "Poll a universal approval workflow by id or KAPR reference. Returns status, per-stage progress, pending approvers, Teams deep link and resumeToken once fully approved. The workflow is durable and survives chat closure  -  call this to resume.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "KoreNet Approval Status"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${finalStatusReason}"
+                  }
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open in Teams",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "revokeM365Approval",
+      "description": "Revoke a pending universal approval by id or KAPR reference. Only the requester or requesting agent may revoke. Audited.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "KoreNet Approval Status"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${finalStatusReason}"
+                  }
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open in Teams",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "getM365ApprovalAudit",
+      "description": "Fetch the hash-chained cryptographically verifiable audit trail for an approval, with a chainValid flag. Use for compliance evidence.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "KoreNet Approval Status"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${finalStatusReason}"
+                  }
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open in Teams",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "getManifestHealth",
+      "description": "Returns deterministic health for every Teams/Copilot manifest package including required files, plugin tools, persona training, two-way communications, EventHub, Graph API, GitHub, cluster/runtime, and Agents 365/Entra posture."
+    },
+    {
+      "name": "getAzureResources",
+      "description": "Run a Kusto query against Azure Resource Graph to list, filter, or inspect any Azure resource. Scoped to the KoreNet subscription. Use for AKS nodes, services, deployments, cost data, and infrastructure state."
+    },
+    {
+      "name": "getAksStatus",
+      "description": "Returns live AKS cluster health: node pools, pod counts per namespace, running/pending/status distribution, and recent events. Use before cluster-affecting operations."
+    },
+    {
+      "name": "getEntraDirectory",
+      "description": "Search users, groups, service principals, and managed identities in the KoreNet Entra tenant. Requires Directory.Read.All (admin-consented). Use to resolve identities, verify membership, or check principal health."
+    },
+    {
+      "name": "getEntraAppRoles",
+      "description": "Returns the app role assignments for a user, group, or service principal. Use to verify RBAC gates before privileged operations."
+    },
+    {
+      "name": "getGitHubPullRequests",
+      "description": "Returns open, closed, or all pull requests for the KoreNet repository. Includes status, reviewers, checks, and branch info."
+    },
+    {
+      "name": "getGitHubActions",
+      "description": "Returns the most recent workflow runs for KoreNet, including status, conclusion, triggering commit, and run URL."
+    },
+    {
+      "name": "createGitHubIssue",
+      "description": "Creates a new issue or incident report in Kore-Collective-Pty-Ltd/KoreNet. Use for urgent fix tracking, incident logging, and compliance findings. Requires fine-grained token with issues:write."
+    },
+    {
+      "name": "getSettlementTotals",
+      "description": "Returns aggregate settlement totals grouped by settlement window and payment corridor. Includes volume, value, currency, and status distribution."
+    },
+    {
+      "name": "getPendingSettlements",
+      "description": "Returns all settlements in pending/queued state with aging buckets (0-1h, 1-4h, 4-24h, >24h)."
+    },
+    {
+      "name": "getReconciliationSummary",
+      "description": "Returns the current reconciliation state: matched, unmatched, exception, and nostro variance counts across all active windows."
+    },
+    {
+      "name": "getExceptionSummary",
+      "description": "Returns open exceptions by type, count, oldest item, and handoff status."
+    },
+    {
+      "name": "getSlaStatus",
+      "description": "Returns current SLA compliance: target vs actual settlement times, breach count, and at-risk items."
+    },
+    {
+      "name": "getBankingDashboard",
+      "description": "Returns the live banking operations dashboard: account balances, transaction volumes, nostro positions, correspondent bank statuses, and daily P&L."
+    },
+    {
+      "name": "getBankAccounts",
+      "description": "Returns all registered bank accounts and nostro vault positions across all corridors, including balances, currencies, and last reconciliation time."
+    },
+    {
+      "name": "getCardsDashboard",
+      "description": "Returns the cards operations dashboard: issued cards count, active/blocked/expired distribution, transaction volumes, chargeback rates, and fraud indicators."
+    },
+    {
+      "name": "getOverdraftsDashboard",
+      "description": "Returns the overdrafts operations dashboard: active overdraft facilities, utilisation rates, at-risk accounts, aging balances, and daily exposure."
+    },
+    {
+      "name": "getAdminDashboard",
+      "description": "Returns the admin portal summary: active users, roles, recent admin actions, system health indicators, and pending approval queues."
+    },
+    {
+      "name": "getNcdData",
+      "description": "Returns National Currency Data (NCD) portal state: exchange rates, currency pair availability, rate spread health, and NCD compliance status."
+    },
+    {
+      "name": "getCrmData",
+      "description": "Returns CRM portal summary: active customers, onboarding queue, KYC status, recent interactions, and customer health scores."
+    },
+    {
+      "name": "getPnrGoLiveStatus",
+      "description": "Returns the live PNR arming state and safety stop control status through the Sovereign Gateway. Read-only: this function cannot arm or revoke PNR."
+    },
+    {
+      "name": "prepareApprovalEnvelopeSigningRequest",
+      "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook."
+    },
+    {
+      "name": "getPipelineProject",
+      "description": "Return the operator-supplied PipelineProject domain map, authority boundary, orchestrator routing, and evidence/verification states. Read-only. Preserve VERIFIED, NOT_VERIFIED, false, and verificationRequired exactly; do not infer readiness or authority. Include correlationId when tracing."
+    }
+  ]
+}

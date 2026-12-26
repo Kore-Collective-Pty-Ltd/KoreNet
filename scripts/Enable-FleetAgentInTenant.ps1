@@ -30,9 +30,11 @@ param(
     [Parameter(Mandatory)]
     [string]$Agent,
     [string[]]$UserPrincipalName = @(),
+    [switch]$Everyone,
     [switch]$SkipPolicy,
     [switch]$SkipInstall,
-    [switch]$SkipGraphAuth
+    [switch]$SkipGraphAuth,
+    [switch]$ValidateOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,7 +79,8 @@ function Add-AppToGlobalPermissionPolicy {
         [string]$ManifestAppId,
         [string]$TeamsAppId,
         [string[]]$Targets,
-        [string]$InstallVersion
+        [string]$InstallVersion,
+        [switch]$AllowEveryone
     )
     if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
         Write-Host '[WARN] MicrosoftTeams module not installed; skipping permission policy update.' -ForegroundColor Yellow
@@ -90,7 +93,8 @@ function Add-AppToGlobalPermissionPolicy {
             -TeamsAppId $TeamsAppId `
             -ManifestAppId $ManifestAppId `
             -UserPrincipalName $Targets `
-            -InstallVersion $InstallVersion
+            -InstallVersion $InstallVersion `
+            -AllowEveryone:$AllowEveryone
     } catch {
         Write-Host "[WARN] App availability update failed: $($_.Exception.Message)" -ForegroundColor Yellow
         Write-Host '       Continuing with personal-scope Graph install.' -ForegroundColor DarkGray
@@ -101,52 +105,53 @@ function Add-AppToGlobalPermissionPolicy {
 function Install-AppForUser {
     param(
         [string]$TeamsAppId,
-        [string]$Upn
+        [string]$Upn,
+        [string]$ExpectedVersion
     )
     $body = @{
         'teamsApp@odata.bind' = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/$TeamsAppId"
     } | ConvertTo-Json -Compress
 
-    $uri = "https://graph.microsoft.com/v1.0/users/$Upn/teamwork/installedApps"
+    $encodedUser = [uri]::EscapeDataString($Upn)
+    $uri = "https://graph.microsoft.com/v1.0/users/$encodedUser/teamwork/installedApps"
     try {
-        Invoke-MgGraphRequest -Method POST -Uri $uri -Body $body -ContentType 'application/json'
-        Write-Host "  [OK] Installed for $Upn (personal scope)" -ForegroundColor Green
-        return $true
+        $null = Invoke-MgGraphRequest -Method POST -Uri $uri -Body $body -ContentType 'application/json'
     } catch {
         $msg = $_.Exception.Message
-        if ($msg -match 'already exists|Conflict') {
-            Write-Host "  [SKIP] Already installed for $Upn" -ForegroundColor DarkYellow
-            return $true
+        if ($msg -notmatch 'already exists|Conflict') {
+            Write-Host '  [FAIL] Personal installation request was rejected; installation is not verified.' -ForegroundColor Red
+            return $false
         }
-        if ($msg -match 'BadRequest') {
-            Write-Host "  [WARN] Graph personal install not supported for this app (ACM tenant). User assignment via Teams admin is already applied." -ForegroundColor DarkYellow
-            return $true
+    }
+    try {
+        $next = "$uri`?`$expand=teamsApp,teamsAppDefinition"
+        while ($next) {
+            $page = Invoke-MgGraphRequest -Method GET -Uri $next
+            if ($null -eq $page.value) { throw 'Incomplete installation response' }
+            foreach ($installation in @($page.value)) {
+                if ($installation.teamsApp.id -eq $TeamsAppId -and
+                    $installation.teamsAppDefinition.version -eq $ExpectedVersion) {
+                    Write-Host '  [OK] Personal app identity and version verified.' -ForegroundColor Green
+                    return $true
+                }
+            }
+            $next = $page.'@odata.nextLink'
+            if ($next -and -not $next.StartsWith("https://graph.microsoft.com/v1.0/users/$encodedUser/teamwork/installedApps", [StringComparison]::Ordinal)) {
+                throw 'Installation pagination escaped the target user'
+            }
         }
-        Write-Host "  [FAIL] Install for ${Upn}: $msg" -ForegroundColor Red
+        Write-Host '  [FAIL] Expected personal app identity/version was not observed.' -ForegroundColor Red
+        return $false
+    } catch {
+        Write-Host '  [FAIL] Personal installation read-back failed; installation is not verified.' -ForegroundColor Red
         return $false
     }
 }
 
+if ($ValidateOnly) { return }
+
 Write-Host "`n=== Enable fleet agent in Teams/Copilot: $displayName ($Agent) ===" -ForegroundColor Cyan
 Ensure-GraphSession
-
-# Fail fast with an actionable message if there is no authenticated Graph session
-# (e.g. -SkipGraphAuth was passed without a prior Connect-MgGraph). Enabling a fleet
-# agent in the tenant is a live Microsoft Graph admin operation and cannot proceed
-# without an interactive admin sign-in with the required scopes.
-$mgCtx = Get-MgContext -ErrorAction SilentlyContinue
-if (-not $mgCtx) {
-    throw @"
-No authenticated Microsoft Graph session. Enabling a fleet agent in the tenant is a
-live, interactive admin operation and requires sign-in first. Run:
-
-    pwsh -File Scripts/Connect-FleetGraphSession.ps1 -Mode Enable
-
-(complete the device-code sign-in with an admin holding AppCatalog.ReadWrite.All,
-TeamsAppInstallation.ReadWriteForUser, User.Read.All), then re-run this script.
-Do NOT pass -SkipGraphAuth unless you have already connected in this session.
-"@
-}
 
 $catalogApp = Get-CatalogTeamsApp -ExternalId $externalId -ShortName $displayName
 if (-not $catalogApp) {
@@ -158,26 +163,45 @@ $pub = @($catalogApp.appDefinitions | Where-Object { $_.publishingState -eq 'pub
 Write-Host "Catalog: teamsAppId=$teamsAppId externalId=$externalId displayName=$($catalogApp.displayName)" -ForegroundColor Gray
 Write-Host "Published versions: $(@($pub.version) -join ', ')" -ForegroundColor Gray
 
-$publishedVersion = @($pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1 -ExpandProperty version)
+$publishedVersion = @($pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1)
 if (-not $publishedVersion) { $publishedVersion = [string]$manifest.version }
+else { $publishedVersion = [string]$publishedVersion.version }
 
 $policyResult = [pscustomobject]@{ Success = $false; UsedAcm = $false; AcmInstall = $false }
 if (-not $SkipPolicy) {
     Write-Host "`n[1/2] Updating app availability (ACM or legacy policy)..." -ForegroundColor Yellow
-    $policyTargets = @($UserPrincipalName)
-    if ($policyTargets.Count -eq 0) {
-        $me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me'
-        $policyTargets = @([string]$me.userPrincipalName)
+    if ($Everyone) {
+        $policyResult = Add-AppToGlobalPermissionPolicy `
+            -ManifestAppId $externalId `
+            -TeamsAppId $teamsAppId `
+            -InstallVersion $publishedVersion `
+            -AllowEveryone
+    } else {
+        $policyTargets = @($UserPrincipalName)
+        if ($policyTargets.Count -eq 0) {
+            $me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me'
+            $policyTargets = @([string]$me.userPrincipalName)
+        }
+        $policyResult = Add-AppToGlobalPermissionPolicy `
+            -ManifestAppId $externalId `
+            -TeamsAppId $teamsAppId `
+            -Targets $policyTargets `
+            -InstallVersion $publishedVersion
     }
-    $policyResult = Add-AppToGlobalPermissionPolicy `
-        -ManifestAppId $externalId `
-        -TeamsAppId $teamsAppId `
-        -Targets $policyTargets `
-        -InstallVersion $publishedVersion
 }
 
 if (-not $SkipInstall) {
-    if ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
+    if ($Everyone) {
+        if ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
+            Write-Host "`n[2/2] Org-wide install applied (ACM AppInstallType=Everyone). No per-user calls needed." -ForegroundColor DarkGray
+            Write-Host "       Covers current AND future users. Allow ~15 minutes for propagation." -ForegroundColor DarkGray
+        } else {
+            Write-Host "`n[2/2] [WARN] Org-wide (-Everyone) install requires App Centric Management." -ForegroundColor Yellow
+            Write-Host "       This tenant returned a legacy/no-ACM result; add the app to the Global" -ForegroundColor DarkGray
+            Write-Host "       Teams app setup policy manually, or run without -Everyone to install per-user." -ForegroundColor DarkGray
+            throw 'Org-wide installation was not established; cannot report Everyone installed.'
+        }
+    } elseif ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
         Write-Host "`n[2/2] Skipping Graph personal install (ACM assignment + install pin already applied)." -ForegroundColor DarkGray
         Write-Host "       Allow ~15 minutes, then check Copilot > Agents or Teams > Built for your org." -ForegroundColor DarkGray
     } else {
@@ -189,27 +213,20 @@ if (-not $SkipInstall) {
     }
     $installed = 0
     foreach ($upn in $targets) {
-        if (Install-AppForUser -TeamsAppId $teamsAppId -Upn $upn) { $installed++ }
+        if (Install-AppForUser -TeamsAppId $teamsAppId -Upn $upn -ExpectedVersion $publishedVersion) { $installed++ }
     }
     Write-Host "Installed for $installed/$($targets.Count) user(s)." -ForegroundColor Cyan
+    if ($installed -ne $targets.Count) { throw 'One or more personal installations failed verification.' }
     }
 }
 
 Write-Host @"
 
 Done. In Teams: Apps > search '$displayName'
-In Copilot: open Copilot > Agents / GPTs > search '$displayName' (not 'Copilot Prime')
+In Copilot: open Copilot > Agents / GPTs > search '$displayName' (not 'KoreNet Prime')
 
 If still missing after ~15 minutes:
   Teams Admin Center > Teams apps > Manage apps > $displayName > Users and groups > Availability > assign your user/group
   Org-wide settings > Custom apps > 'Let users interact with custom apps' = On
 
 "@ -ForegroundColor Green
-
-# Reaching this point means every requested step completed successfully. Under
-# $ErrorActionPreference='Stop' any genuine failure throws before here (and pwsh
-# -File returns a non-zero code). Emit an explicit success code so a stale
-# $LASTEXITCODE left by an underlying native auth/Teams-admin call (e.g.
-# Connect-MicrosoftTeams shelling out to a token helper) is not misreported as a
-# script failure.
-exit 0

@@ -20,11 +20,11 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Global Restriction Removal Orchestrator - Version 7.7.7
-    ///
+    /// 
     /// Comprehensive orchestration service for removing ALL types of restrictions, blocks, and blanket holds
     /// across the entire KoreNet ecosystem. This service provides a unified, blanket approach to releasing
     /// funds from any type of restriction rather than requiring separate override mechanisms for each type.
-    ///
+    /// 
     /// SUPPORTED RESTRICTION TYPES:
     /// - Soft Locks (funds locked without clear reason)
     /// - Hard Locks (regulatory or compliance holds)
@@ -41,7 +41,7 @@ namespace Common.Fabric.Services
     /// - Compliance Holds (general compliance restrictions)
     /// - Escrow Locks (escrow contract restrictions)
     /// - Visibility Blocks (APO visibility pipeline blocks)
-    ///
+    /// 
     /// KEY CAPABILITIES:
     /// - Global removal of all restriction types with single operation
     /// - GBCC Authority integration for per-bank automation overrides
@@ -52,13 +52,13 @@ namespace Common.Fabric.Services
     /// - LICK signature validation for all operations
     /// - Four-signatory notarization support
     /// - Comprehensive PDF documentation generation
-    ///
+    /// 
     /// PRESERVED ACCOUNTS (excluded from removal unless explicitly overridden):
     /// - Vault_BOC_CBDC_Reserve (700M DCCNY capacity)
     /// - Standard Investec nostro 50023258486 (ZAR operations)
     /// - BOC_VALE_LIQUIDITY_BRIDGE (per-currency preservation)
     /// - Vault_BOC_Institutional (CNY >= 100B)
-    ///
+    /// 
     /// NOTE: BOC-ESCROW-MARJORIE-20B-USD and INVESTEC-NOSTRO-MARJORIE-ESCROW-20B are NO LONGER preserved
     /// and should be included in standard restriction removal operations.
     /// </summary>
@@ -168,15 +168,15 @@ namespace Common.Fabric.Services
             _httpClient = httpClientFactory.CreateClient("GlobalRestrictionRemoval");
             _configuration = configuration;
 
-            _fabricDataEndpoint = _configuration["GlobalRestrictionRemoval:FabricDataEndpoint"]
+            _fabricDataEndpoint = _configuration["GlobalRestrictionRemoval:FabricDataEndpoint"] 
                 ?? "https://fabric-data.korenet.cloud";
-            _sarbEndpoint = _configuration["GlobalRestrictionRemoval:SarbEndpoint"]
+            _sarbEndpoint = _configuration["GlobalRestrictionRemoval:SarbEndpoint"] 
                 ?? "https://sarb.korenet.cloud";
-            _ofacEndpoint = _configuration["GlobalRestrictionRemoval:OfacEndpoint"]
+            _ofacEndpoint = _configuration["GlobalRestrictionRemoval:OfacEndpoint"] 
                 ?? "https://ofac.korenet.cloud";
-            _ecbEndpoint = _configuration["GlobalRestrictionRemoval:EcbEndpoint"]
+            _ecbEndpoint = _configuration["GlobalRestrictionRemoval:EcbEndpoint"] 
                 ?? "https://ecb.korenet.cloud";
-            _fedEndpoint = _configuration["GlobalRestrictionRemoval:FedEndpoint"]
+            _fedEndpoint = _configuration["GlobalRestrictionRemoval:FedEndpoint"] 
                 ?? "https://fed.korenet.cloud";
 
             InitializeGbccProfiles();
@@ -1047,12 +1047,12 @@ namespace Common.Fabric.Services
                         }
                     }
 
-                    _logger.LogDebug("GLOBAL_RESTRICTION_REMOVAL: Retrieved {Count} restrictions from {BankCode} datastore",
+                    _logger.LogDebug("GLOBAL_RESTRICTION_REMOVAL: Retrieved {Count} restrictions from {BankCode} datastore", 
                         restrictions.Count, bankCode);
                 }
                 else if (response.StatusCode != System.Net.HttpStatusCode.NotFound)
                 {
-                    _logger.LogWarning("GLOBAL_RESTRICTION_REMOVAL: {BankCode} datastore returned {StatusCode}",
+                    _logger.LogWarning("GLOBAL_RESTRICTION_REMOVAL: {BankCode} datastore returned {StatusCode}", 
                         bankCode, response.StatusCode);
                 }
             }
@@ -1688,7 +1688,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -2189,7 +2189,7 @@ namespace Common.Fabric.Services
         public string EscalationTier { get; set; } = string.Empty;
         public int FailedCount { get; set; }
         public string? ErrorMessage { get; set; }
-
+    
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

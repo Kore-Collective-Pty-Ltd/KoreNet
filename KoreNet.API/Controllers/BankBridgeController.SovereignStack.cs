@@ -223,7 +223,6 @@ namespace KoreNet.API.Controllers
         /// Bilateral core bank documents with SWIFT-correct message roles per side.
         /// </summary>
         [HttpPost("core-bank-documents/bilateral-retrieve")]
-        [Authorize(Policy = "MachineOrUser")]
         public IActionResult CoreBankDocumentsBilateralRetrieve([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
@@ -274,7 +273,6 @@ namespace KoreNet.API.Controllers
         /// pain.001 Customer Credit Transfer Initiation (ordering bank / sender only).
         /// </summary>
         [HttpPost("pain001/retrieve")]
-        [Authorize(Policy = "MachineOrUser")]
         public IActionResult RetrievePain001([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pain.001 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -367,7 +365,6 @@ namespace KoreNet.API.Controllers
         /// pacs.008 FI Customer Credit Transfer (ordering bank / sender only).
         /// </summary>
         [HttpPost("pacs008/retrieve")]
-        [Authorize(Policy = "MachineOrUser")]
         public IActionResult RetrievePacs008([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
@@ -460,7 +457,6 @@ namespace KoreNet.API.Controllers
         /// pain.002 Customer Payment Status Report (ordering bank / sender only).
         /// </summary>
         [HttpPost("pain002/retrieve")]
-        [Authorize(Policy = "MachineOrUser")]
         public IActionResult RetrievePain002([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pain.002 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -536,7 +532,6 @@ namespace KoreNet.API.Controllers
         /// pacs.002 FI Payment Status Report (beneficiary bank / receiver only).
         /// </summary>
         [HttpPost("pacs002/retrieve")]
-        [Authorize(Policy = "MachineOrUser")]
         public IActionResult RetrievePacs002([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pacs.002 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -636,7 +631,6 @@ namespace KoreNet.API.Controllers
         /// Full sovereign stack: LICK, UV, cross-integration, orchestrator, role-correct bilateral bank pack.
         /// </summary>
         [HttpPost("sovereign-stack/full-retrieve")]
-        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> SovereignStackFullRetrieve(
             [FromBody] BankBridgeDocumentRequest? request,
             CancellationToken ct = default)

@@ -10,7 +10,7 @@ quantumV13Router:
   replicaCount: 2
   secretName: korenet-secrets
   image:
-    repository: korenetsacr.azurecr.io/korenet/quantum-v13-router
+    repository: korenet/quantum-v13-router
     tag: "13.0.1"
     pullPolicy: IfNotPresent
 
@@ -36,7 +36,7 @@ dashboard:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/quantum-v13-dashboard
+    repository: korenet/quantum-v13-dashboard
     tag: "13.0.3"
     pullPolicy: IfNotPresent
   resources:
@@ -51,7 +51,7 @@ mcpServer:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/mcp-quantum-v13-server
+    repository: korenet/mcp-quantum-v13-server
     tag: "1.0.0"
     pullPolicy: IfNotPresent
   resources:
