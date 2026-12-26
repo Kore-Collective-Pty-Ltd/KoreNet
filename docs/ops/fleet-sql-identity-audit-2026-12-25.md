@@ -286,3 +286,36 @@ without proper WI can still borrow the kubelet identity for other resources.
 Closing it properly needs network policy / IMDS restriction, a separate
 workstream. The auth deployment also carries a Service Bus shared-access key
 in cleartext env (RootManageSharedAccessKey) — rotate to MI-based SB auth.
+
+## Service Bus shared-key rotation (2026-12-25, owner-instructed)
+
+The fleet-wide `korenet-servicebus-secret` (4 namespace copies: default,
+kore-continuity, kore-gateway, kore-settlement — 51 keys each, 8 embedding the
+key) carried the PRIMARY key of RootManageSharedAccessKey — full control of
+the Service Bus namespace — in cleartext across 54 consumer deployments. The
+key also leaked into agent transcripts during diagnostics.
+
+Zero-downtime rotation executed:
+1. All 4 secret copies rewritten to the SECONDARY key (originals backed up
+   during the operation, backups securely deleted after — no key material
+   left on disk).
+2. All 56 consumer deployments (incl. 2 non-secret-ref strays) rolling-restarted
+   in a single coordinated pass; verified `updatedReplicas == spec` fleet-wide
+   before proceeding — every pod running post-restart, therefore on secondary.
+3. PRIMARY key regenerated at Azure — the exposed key is dead everywhere.
+
+Verification: consumers healthy post-rotation, universal-settlement's
+ServiceBusClientFactory logging normal connection-string operation, zero
+SB auth failures across spot-checked services. grandmaster converged after a
+normal readiness lag.
+
+Residual/hardening notes:
+- The secondary key remains full-control and is still stamped fleet-wide in
+  the same secret — the architectural exposure is unchanged; only the leak is
+  dead. The durable fix is the MI migration workstream: several services
+  (universal-settlement confirmed) already support managed-endpoint auth with
+  connection-string fallback, so the migration path is config-only for them.
+- `akskoreneet-agentpool` MI remains outside the data plane (verified earlier).
+- IMDS closure cluster-wide is blocked on `networkPolicy: none` — enabling
+  `az aks update --network-policy azure` is a control-plane change for a
+  maintenance window, owner decision pending.
