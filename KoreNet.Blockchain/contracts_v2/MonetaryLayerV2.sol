@@ -83,8 +83,9 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
     uint256 public reserveRatioBps;
 
     /// @notice Fraction of each burn credited back to M0 reserves, in basis
-    ///         points. 5 000 = 0.5 : 1 — only half of a burned amount may be
-    ///         re-minted; the remainder is permanently retired.  This is the
+    ///         points. 10 000 = 1 : 1 — every burned amount is fully credited
+    ///         back to reserves, keeping issuance supply-neutral.  Lowering it
+    ///         below 10 000 makes burns net-deflationary.  This is the
     ///         contract-enforced burn-mint policy, set at genesis.
     uint256 public burnCreditBps;
 
@@ -194,7 +195,7 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
 
         m1Token        = IKoreStableV2(m1TokenAddress);
         reserveRatioBps = 10_000;   // 1 : 1 fully-backed at genesis
-        burnCreditBps   =  5_000;   // 0.5 : 1 mint-against-burn at genesis
+        burnCreditBps   = 10_000;   // 1 : 1 supply-neutral mint-against-burn at genesis
 
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(POLICY_ADMIN_ROLE,  admin);
@@ -292,7 +293,8 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
     /**
      * @notice Execute a burn cycle: retire `amount` of M1 from `from` and
      *         credit `amount * burnCreditBps / 10_000` back to M0 sovereign
-     *         reserves (0.5 : 1 mint-against-burn policy; remainder retired).
+     *         reserves (1 : 1 supply-neutral policy at genesis; any uncredited
+     *         remainder is permanently retired if the ratio is lowered).
      *
      *         M1 must already be approved or the caller must be the token
      *         controller — since this contract holds CONTROLLER_ROLE on
@@ -319,8 +321,8 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
 
         uint256 prevM0 = m0SovereignReserves;
 
-        // 0.5 : 1 policy — only burnCreditBps of the burn is credited to M0
-        // reserves; the remainder is permanently retired from the money base.
+        // burnCreditBps of the burn is credited to M0 reserves; at the 1 : 1
+        // genesis policy the full amount is recredited (supply-neutral).
         uint256 credit = (amount * burnCreditBps) / 10_000;
 
         m1TotalBurned       += amount;

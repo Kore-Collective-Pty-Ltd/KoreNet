@@ -15,6 +15,14 @@ public interface ILiveMetricsFeed
     Task<double?> MeasureAsync(string metricName, CancellationToken ct = default);
 }
 
+/// <summary>Feed used when no metrics endpoint is configured: every metric
+/// reports Unmeasured — the absence of a source is surfaced, not guessed.</summary>
+public sealed class NullLiveMetricsFeed : ILiveMetricsFeed
+{
+    public Task<double?> MeasureAsync(string metricName, CancellationToken ct = default) =>
+        Task.FromResult<double?>(null);
+}
+
 /// <summary>HTTP metrics endpoint feed: GET {endpoint}/{metric} returns a
 /// JSON {"value": n} or a bare number. Any failure → null (unmeasured).</summary>
 public sealed class HttpMetricsFeed : ILiveMetricsFeed
@@ -129,5 +137,75 @@ public sealed class WorkloadScheduler
             completed
                 ? $"{results.Count} waves completed"
                 : $"halted: {results.Count(r => r.Status == WaveStatus.Failed)} failed wave(s), {skipped} wave(s) skipped on dependency failure");
+    }
+}
+
+/// <summary>
+/// Chaos-test evidence feed for Ω03 resilience verification: reads recorded
+/// chaos experiment results into ResilienceEvents. A feed that finds no
+/// experiments yields an empty set — VerifyResilience then honestly reports
+/// absent evidence, never a fabricated resilience score.
+/// </summary>
+public interface IChaosEvidenceFeed
+{
+    Task<IReadOnlyList<OmegaUltraService.ResilienceEvent>> LoadAsync(CancellationToken ct = default);
+}
+
+/// <summary>File-backed chaos evidence: a JSON array of
+/// {eventId, recovered, recoverySeconds} under
+/// {basePath}/chaos-experiments.json (or one file per experiment). Missing or
+/// malformed files yield empty evidence — fail closed.</summary>
+public sealed class FileChaosEvidenceFeed : IChaosEvidenceFeed
+{
+    private readonly string _basePath;
+
+    public FileChaosEvidenceFeed(string basePath) => _basePath = basePath;
+
+    public async Task<IReadOnlyList<OmegaUltraService.ResilienceEvent>> LoadAsync(CancellationToken ct = default)
+    {
+        var events = new List<OmegaUltraService.ResilienceEvent>();
+        if (!Directory.Exists(_basePath)) return events;
+
+        foreach (var file in Directory.EnumerateFiles(_basePath, "*.json"))
+        {
+            try
+            {
+                await using var s = File.OpenRead(file);
+                var doc = await System.Text.Json.JsonDocument.ParseAsync(s, cancellationToken: ct);
+                var root = doc.RootElement;
+                var items = root.ValueKind == System.Text.Json.JsonValueKind.Array
+                    ? root.EnumerateArray().ToList()
+                    : new List<System.Text.Json.JsonElement> { root };
+                foreach (var item in items)
+                {
+                    if (!item.TryGetProperty("eventId", out var idEl) || idEl.GetString() is not { Length: > 0 } id)
+                        continue;
+                    var recovered = item.TryGetProperty("recovered", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.True;
+                    var seconds = item.TryGetProperty("recoverySeconds", out var sec) && sec.TryGetDouble(out var d) ? d : 0;
+                    events.Add(new OmegaUltraService.ResilienceEvent(id, recovered, TimeSpan.FromSeconds(seconds)));
+                }
+            }
+            catch (System.Text.Json.JsonException) { /* malformed file — skipped, never fabricated */ }
+            catch (IOException) { }
+            catch (OperationCanceledException) { throw; }
+        }
+        return events;
+    }
+}
+
+/// <summary>Feeds chaos evidence into Ω03's resilience verification.</summary>
+public sealed class ChaosResilienceAssessor
+{
+    private readonly IChaosEvidenceFeed _feed;
+
+    public ChaosResilienceAssessor(IChaosEvidenceFeed feed) => _feed = feed;
+
+    /// <param name="maxRecoveryTime">Recovery-time bound an event must meet
+    /// to count as controlled recovery.</param>
+    public async Task<(decimal Score, IReadOnlyList<string> Violations)> AssessAsync(
+        TimeSpan maxRecoveryTime, CancellationToken ct = default)
+    {
+        var events = await _feed.LoadAsync(ct);
+        return new OmegaUltraService().VerifyResilience(events, maxRecoveryTime);
     }
 }

@@ -9,6 +9,8 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from test_durable_outbox import Client as OutboxTestClient
+from test_durable_outbox import setup as outbox_setup
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -43,7 +45,7 @@ class Connection:
         if "sys.check_constraints" in sql:
             self.rows = [
                 (
-                    "([Domain] IN ('TRANSACTION_TWIN','CASE_STATE','PAYMENT_COVERAGE','FAILED_RESPONSE_INCIDENT'))",
+                    "([Domain] IN ('TRANSACTION_TWIN','CASE_STATE','PAYMENT_COVERAGE','FAILED_RESPONSE_INCIDENT','LEDGER_OUTBOX','LEDGER_INBOX','LEDGER_BALANCE_OBSERVATION'))",
                 )
             ]
         if self.fail and "INSERT pcf.StateHistory" in sql:
@@ -89,6 +91,126 @@ def test_state_exact_value_and_atomic_history():
         "TRANSACTION_TWIN",
         "original-id",
     )
+
+
+def test_operation_history_lookup_preserves_original_version_and_tenant_scope():
+    payload = {"comparison": {"delta": "-20"}}
+    body = encode(payload)
+    connection = Connection(
+        prior=("synthetic-cursor", 2, body, hashlib.sha256(body.encode()).hexdigest())
+    )
+    store = MssqlStateStore(lambda: connection, "synthetic-tenant", lambda *args: None)
+    assert store.load_operation(
+        "LEDGER_BALANCE_OBSERVATION", "synthetic-event", "synthetic-cursor"
+    ) == (2, payload)
+    sql, parameters = connection.statements[0]
+    assert "TenantId=? AND Domain=? AND OperationId=?" in sql
+    assert parameters == (
+        "synthetic-tenant",
+        "LEDGER_BALANCE_OBSERVATION",
+        "synthetic-event",
+    )
+    assert connection.commits == 0
+
+
+def test_operation_history_lookup_missing_is_not_an_outcome():
+    store = MssqlStateStore(
+        lambda: Connection(), "synthetic-tenant", lambda *args: None
+    )
+    assert (
+        store.load_operation(
+            "LEDGER_BALANCE_OBSERVATION", "synthetic-event", "synthetic-cursor"
+        )
+        is None
+    )
+
+
+def test_operation_history_lookup_rejects_wrong_cursor_and_corrupt_payload():
+    body = encode({"comparison": None})
+    connection = Connection(
+        prior=("wrong-cursor", 1, body, hashlib.sha256(body.encode()).hexdigest())
+    )
+    store = MssqlStateStore(lambda: connection, "synthetic-tenant", lambda *args: None)
+    with pytest.raises(StateConflict, match="another state record"):
+        store.load_operation(
+            "LEDGER_BALANCE_OBSERVATION", "synthetic-event", "synthetic-cursor"
+        )
+    connection.prior = ("synthetic-cursor", 1, body, "incorrect-hash")
+    with pytest.raises(RuntimeError, match="payload integrity"):
+        store.load_operation(
+            "LEDGER_BALANCE_OBSERVATION", "synthetic-event", "synthetic-cursor"
+        )
+
+
+def test_balance_state_uses_existing_atomic_record_history_transaction():
+    connection = Connection()
+    store = MssqlStateStore(lambda: connection, "synthetic-tenant", lambda *args: None)
+    assert (
+        store.save(
+            "LEDGER_BALANCE_OBSERVATION",
+            "synthetic-cursor",
+            {"comparison": None},
+            expected_version=0,
+            operation_id="synthetic-event",
+            correlation_id="synthetic-correlation",
+        )
+        == 1
+    )
+    assert connection.commits == 1
+    assert "INSERT pcf.StateHistory" in connection.statements[-1][0]
+
+
+def test_outbox_state_uses_atomic_versioned_history_and_tenant_scope():
+    connection = Connection()
+    store = MssqlStateStore(lambda: connection, "synthetic-tenant", lambda *args: None)
+    assert (
+        store.save(
+            "LEDGER_OUTBOX",
+            "synthetic-message",
+            {"status": "PENDING", "attempts": 0},
+            expected_version=0,
+            operation_id="synthetic-enqueue",
+            correlation_id="synthetic-correlation",
+        )
+        == 1
+    )
+    assert connection.commits == 1
+    assert connection.statements[-1][1][:3] == (
+        "synthetic-tenant",
+        "LEDGER_OUTBOX",
+        "synthetic-message",
+    )
+    assert "INSERT pcf.StateHistory" in connection.statements[-1][0]
+
+
+def test_schema_probe_accepts_migration_table_constraint_only_when_enforced():
+    connection = Connection(current=("synthetic-database",))
+    store = MssqlStateStore(
+        lambda: connection,
+        "synthetic-tenant",
+        lambda *args: None,
+        expected_database="synthetic-database",
+    )
+    store.assert_ready()
+    query = next(
+        sql for sql, _ in connection.statements if "sys.check_constraints" in sql
+    )
+    assert "cc.parent_column_id = 0" in query
+    assert "CK_pcf_StateRecords_Domain" in query
+    assert "cc.is_disabled = 0" in query and "cc.is_not_trusted = 0" in query
+
+
+def test_outbox_reads_are_bounded_due_filtered_and_tenant_scoped():
+    connection = Connection()
+    store = MssqlStateStore(lambda: connection, "synthetic-tenant", lambda *args: None)
+    assert store.outbox_items(limit=7, now=1000) == []
+    statement, parameters = connection.statements[-1]
+    assert "TOP (?)" in statement
+    assert "records.TenantId=? AND records.Domain=?" in statement
+    assert "$.leaseUntil" in statement and "$.nextAttemptAt" in statement
+    assert parameters == (7, "synthetic-tenant", "LEDGER_OUTBOX", 1000, 1000)
+    assert store.outbox_counts() == {}
+    assert connection.statements[-1][1] == ("synthetic-tenant", "LEDGER_OUTBOX")
 
 
 def test_state_stale_writer_rolls_back():
@@ -558,7 +680,7 @@ def test_operational_sql_readiness_rejects_state_schema_without_v14_domains():
         lambda *args: None,
         expected_database="state-test",
     )
-    with pytest.raises(RuntimeError, match="v1.4 state domains"):
+    with pytest.raises(RuntimeError, match="required operational/outbox state domains"):
         store.assert_ready()
 
 
@@ -765,13 +887,16 @@ def isolated_sql_dsn():
         patch = MonkeyPatch()
         try:
             with azure_sql.disposable_database("PcfStateTest", patch) as db:
-                migration = (
-                    Path(__file__).parents[1]
-                    / "pcf"
-                    / "migrations"
-                    / "20261012_operational_state_v1.sql"
-                )
-                db.execute_file(migration)
+                for name in (
+                    "20261012_operational_state_v1.sql",
+                    "20261223_failed_response_state_domains.sql",
+                    "20261224_ledger_outbox_state_domain.sql",
+                    "20261224_ledger_pipeline_inbox.sql",
+                    "20261224_ledger_state_observations.sql",
+                ):
+                    db.execute_file(
+                        Path(__file__).parents[1] / "pcf" / "migrations" / name
+                    )
                 _sql_test_database(db.dsn)
                 yield db.dsn
         finally:
@@ -794,14 +919,16 @@ def isolated_sql_dsn():
                 )
             admin.cursor().execute(f"CREATE DATABASE [{database}]")
             created = True
-            migration = (
-                Path(__file__).parents[1]
-                / "pcf"
-                / "migrations"
-                / "20261012_operational_state_v1.sql"
-            )
             with closing(pyodbc.connect(dsn, autocommit=True, timeout=3)) as connection:
-                connection.cursor().execute(migration.read_text(encoding="utf-8"))
+                for name in (
+                    "20261012_operational_state_v1.sql",
+                    "20261223_failed_response_state_domains.sql",
+                    "20261224_ledger_outbox_state_domain.sql",
+                    "20261224_ledger_pipeline_inbox.sql",
+                    "20261224_ledger_state_observations.sql",
+                ):
+                    migration = Path(__file__).parents[1] / "pcf" / "migrations" / name
+                    connection.cursor().execute(migration.read_text(encoding="utf-8"))
             yield dsn
         finally:
             if created:
@@ -821,6 +948,41 @@ def real_state_store(dsn, tenant, errors):
         lambda *error: errors.append(error),
         expected_database=_sql_test_database(dsn),
     )
+
+
+def test_sql_balance_observation_restart_recovers_original_comparison(isolated_sql_dsn):
+    from pcf import ledger_live as ll
+    from pcf.durable_outbox import DurableBalanceObservations
+    from test_ledger_live import ev
+
+    tenant = str(uuid4())
+    store = real_state_store(isolated_sql_dsn, tenant, [])
+    store.assert_ready()
+    events = [
+        ev(
+            ll.EvidenceType.CAMT053_STATEMENT,
+            ll.LedgerEventType.ENTRY_POSTED,
+            source="wi-sbza",
+            inst="SBZAZAJJ",
+            tenant_id=tenant,
+            account_id="synthetic-sql-account",
+            booked_balance=value,
+            currency="USD",
+        )
+        for value in ("100", "80", "90")
+    ]
+    first = DurableBalanceObservations(lambda: store)
+    assert first.observe(events[0]) is None
+    original = first.observe(events[1])
+    assert original["delta"] == "-20.0000"
+    second = DurableBalanceObservations(
+        lambda: real_state_store(isolated_sql_dsn, tenant, [])
+    )
+    assert second.observe(events[2])["delta"] == "10.0000"
+    assert second.observe(events[1]) == original
+    rows = store.record_items(DurableBalanceObservations.DOMAIN)
+    assert len(rows) == 1 and rows[0][1] == 3
+    assert rows[0][2]["event"]["ledger_event_id"] == events[2].ledger_event_id
 
 
 def test_sql_case_restart_recovers_payload_and_atomic_history(isolated_sql_dsn):
@@ -1067,6 +1229,64 @@ def test_sql_history_failure_rolls_back_update_and_insert(isolated_sql_dsn):
         finally:
             connection.cursor().execute("DROP TRIGGER pcf.RejectTestHistory")
     assert errors == [("PCF_STATE_WRITE_FAILED", options["correlation_id"])] * 2
+
+
+def test_sql_outbox_recreation_preserves_delivery_dedup_and_tenant_scope(
+    isolated_sql_dsn, outbox_setup
+):
+    _, _, _, create = outbox_setup
+    tenant = str(uuid4())
+    outbox = create(real_state_store(isolated_sql_dsn, tenant, []))
+    outbox.assert_durable_ready()
+    identity = outbox.enqueue(
+        "ledger.entry.detected",
+        {"synthetic": True},
+        idempotency_key="synthetic-entry",
+        correlation_id="synthetic-correlation",
+    )
+    restored = create(real_state_store(isolated_sql_dsn, tenant, []))
+    assert restored.pending()[0]["messageId"] == identity
+    assert create(real_state_store(isolated_sql_dsn, str(uuid4()), [])).pending() == []
+    restored._client = OutboxTestClient()
+    assert restored.flush()["delivered"] == 1
+    restarted = create(real_state_store(isolated_sql_dsn, tenant, []))
+    assert restarted.stats()["byStatus"] == {"DELIVERED": 1}
+    assert (
+        restarted.enqueue(
+            "ledger.entry.detected",
+            {"synthetic": True},
+            idempotency_key="synthetic-entry",
+            correlation_id="synthetic-correlation",
+        )
+        is None
+    )
+
+
+def test_sql_outbox_claim_version_and_expired_lease_recovery(
+    isolated_sql_dsn, outbox_setup
+):
+    _, now, _, create = outbox_setup
+    tenant = str(uuid4())
+    store = real_state_store(isolated_sql_dsn, tenant, [])
+    outbox = create(store)
+    identity = outbox.enqueue(
+        "ledger.entry.detected",
+        {"synthetic": True},
+        idempotency_key="synthetic-lease",
+        correlation_id="synthetic-correlation",
+    )
+    version, original = store.load("LEDGER_OUTBOX", identity)
+    claimed = deepcopy(original)
+    claimed.update(status="IN_FLIGHT", attempts=1, leaseUntil=now[0] + 60)
+    outbox._save(claimed, version)
+    stale = create(real_state_store(isolated_sql_dsn, tenant, []))
+    with pytest.raises(StateConflict):
+        stale._save(original, version)
+    stale._client = OutboxTestClient()
+    assert stale.flush()["delivered"] == 0
+    now[0] += 61
+    assert stale.flush()["delivered"] == 1
+    assert stale._client.messages[0][1].metadata["message_id"] == identity
 
 
 def test_sql_history_integrity_and_tenant_case_boundaries(isolated_sql_dsn):

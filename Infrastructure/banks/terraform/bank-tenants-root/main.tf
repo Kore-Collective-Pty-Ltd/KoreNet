@@ -6,7 +6,7 @@ locals {
 }
 
 # ---------------------------------------------------------------------------
-# Read the regional platform's outputs (PG endpoint, KV id) from its state.
+# Read the regional platform's outputs (SQL endpoint, KV id) from its state.
 # ---------------------------------------------------------------------------
 
 data "terraform_remote_state" "region_platform" {

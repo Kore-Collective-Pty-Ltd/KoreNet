@@ -30,7 +30,6 @@ spec:
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           {{- if .Values.image.digest }}
-          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
           {{- else }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           {{- end }}
@@ -126,7 +125,7 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
+                  name: korenet-sql-connection
                   key: ConnectionStrings__FabricDb
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
@@ -153,7 +152,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

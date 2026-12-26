@@ -49,5 +49,11 @@
     "settlementServices": "universal-settlement pods rolled and Running in main + regional clusters",
     "divergenceEstateWide": "0 divergent jwt-mirror keys in any reachable cluster"
   },
-  "status": "COMPLETE"
+  "status": "COMPLETE",
+  "postscript": [
+    {
+      "at": "2026-12-26T05:37:26.003148+00:00",
+      "event": "mcp-runbook-executor exception CLOSED via governed deploy path Scripts/deploy/deploy_runbook_executor.py \u2014 lease acquired (previous holder expired), atomic patch, rollout complete, lease released. Verified env LICK_HMAC_KEY sha c756ddbf03 (canonical). No bypass of deployguard was used; the governed path is the designed writer."
+    }
+  ]
 }

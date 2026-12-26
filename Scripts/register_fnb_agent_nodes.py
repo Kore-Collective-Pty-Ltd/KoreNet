@@ -11,10 +11,7 @@ the gated runbook executor.
 from __future__ import annotations
 
 import argparse
-import base64
-import binascii
 import json
-import subprocess
 import sys
 import uuid
 from pathlib import Path
@@ -132,40 +129,7 @@ WHEN NOT MATCHED THEN INSERT (
 
 
 def connection_string() -> str:
-    try:
-        raw = _sql_env.sql_connection_string()
-    except RuntimeError:
-        try:
-            encoded = subprocess.run(
-                [
-                    "kubectl",
-                    "--context",
-                    "akskoreneet",
-                    "-n",
-                    "default",
-                    "get",
-                    "secret",
-                    "korenet-secrets",
-                    "-o",
-                    "jsonpath={.data.sql-connection-string}",
-                ],
-                capture_output=True,
-                text=True,
-                check=True,
-            ).stdout.strip()
-            if not encoded:
-                raise RuntimeError("empty SQL connection-string secret")
-            raw = base64.b64decode(encoded, validate=True).decode("utf-8")
-        except (
-            subprocess.CalledProcessError,
-            binascii.Error,
-            UnicodeDecodeError,
-            RuntimeError,
-        ) as exc:
-            raise RuntimeError(
-                "FAIL-CLOSED: no SQL Server connection string resolvable from the environment or approved secret"
-            ) from exc
-    return _sql_env.to_pyodbc(raw)
+    return _sql_env.to_pyodbc(_sql_env.sql_connection_string())
 
 
 def _node_parameters(node: dict) -> tuple:

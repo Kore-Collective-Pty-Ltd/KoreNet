@@ -1,0 +1,136 @@
+{
+  "mode": "Wave",
+  "executedAtUtc": "2026-11-30T15:29:29.6023353Z",
+  "results": [
+    {
+      "key": "akskoreneet/default/Deployment/bridge-tron-eth",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bridge-tron-eth=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/certifications",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "certifications=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/carbon-credits",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "carbon-credits=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/regulatory",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "regulatory=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/default/Deployment/revolut",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "revolut=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-apikoremesh",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "apikoremesh=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korevault-credit-reconciliation",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korevault-credit-reconciliation=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-okx",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "okx=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-data",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "korenet-data=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    },
+    {
+      "key": "akskoreneet/korenet/Deployment/korenet-akskoreneet-korecrm",
+      "repos": [
+        "korenet-api"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "ROLLED_BACK_PRIMARY",
+      "detail": "error: timed out waiting for the condition",
+      "logs": "FailedMount: MountVolume.SetUp failed for volume \"kcfg-sentinel\" : object \"korenet\"/\"sentinel-escalation-files\" not registered || FailedMount: MountVolume.SetUp failed for volume \"kcfg-krpt\" : object \"korenet\"/\"krpt-config-files\" not registered || FailedMount: MountVolume.SetUp failed for volume \"kube-api-access-jqmhg\" : object \"korenet\"/\"kube-root-ca.crt\" not registered || TaintManagerEviction: Marking for deletion Pod korenet/korenet-akskoreneet-korecrm-56dcff7f88-4vckn",
+      "previous": "korecrm=korenetsacr.azurecr.io/korenet-api:main-56302caf32"
+    }
+  ]
+}

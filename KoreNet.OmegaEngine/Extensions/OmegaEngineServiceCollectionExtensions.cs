@@ -42,9 +42,9 @@ public static class OmegaEngineServiceCollectionExtensions
     }
 
     /// <summary>
-    /// All seventy-seven certifiable Omega capability services — the Ω01–Ω20
+    /// All ninety-four certifiable Omega capability services — the Ω01–Ω20
     /// canonical register, the Tier-20 functional requirements, Tiers Ω21–Ω50
-    /// and the Advanced register ΩA01–ΩA17.
+    /// and the Advanced register ΩA01–ΩA34.
     /// Each probes itself deterministically; capabilities wired to the live
     /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
     /// from the registered set.
@@ -119,7 +119,7 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaAuditService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSynchronyService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaEvolutionService>();
-        // Advanced register (ΩA01–ΩA17).
+        // Advanced register (ΩA01–ΩA17; ΩA18–ΩA34 continue after the Infinity services).
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedCelestialService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAdvancedTranscendentalService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAbsoluteService>();
@@ -138,7 +138,7 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<OmegaInfinityService>();
         services.AddSingleton<IOmegaCapabilityService>(sp => sp.GetRequiredService<OmegaInfinityService>());
         services.AddSingleton<IOmegaCapabilityService, OmegaInfinityPrimeService>();
-        // Advanced register (ΩA18–ΩA34).
+        // Advanced register continuation (ΩA18–ΩA34).
         services.AddSingleton<IOmegaCapabilityService, OmegaFederationService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaMemoryService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaCommandService>();
@@ -178,11 +178,21 @@ public static class OmegaEngineServiceCollectionExtensions
         // services AddCommonFabric registers (FinancialTruthCascadeHandler).
         services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
         services.AddSingleton<Cascades.DomainCascadeHandler>();
-        // FinancialTruthCascadeHandler owns the stages that assert posted /
-        // settled / reconciled / available money and answers them through the
-        // scoped FTE services; every other stage falls through to
-        // DomainCascadeHandler, which fails closed on unimplemented stages.
-        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>();
+        // Stage chain: FinancialTruthCascadeHandler owns money-claiming stages
+        // (validated by the scoped FTE services); FamilyCascadeHandlers owns the
+        // remaining families' stages with real logic over the resolved payload
+        // (MeshCustody/JubileeWorkflow/policy checks); DomainCascadeHandler is
+        // the final fallback and fails closed on unimplemented stages.
+        services.AddSingleton<Cascades.ICascadePayloadResolver>(sp =>
+            new Cascades.FilePayloadResolver(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Cascades:PayloadDirectory"] ?? "config/cascade-payloads"));
+        services.AddSingleton<Cascades.FamilyCascadeHandlers>(sp =>
+            new Cascades.FamilyCascadeHandlers(
+                sp.GetRequiredService<Cascades.ICascadePayloadResolver>(),
+                sp.GetRequiredService<Cascades.DomainCascadeHandler>()));
+        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>(sp =>
+            new Cascades.FinancialTruthCascadeHandler(sp, sp.GetRequiredService<Cascades.FamilyCascadeHandlers>()));
         services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
 
         // The engine resolves ICascadeStore at activation — fail closed if the
@@ -218,6 +228,30 @@ public static class OmegaEngineServiceCollectionExtensions
         // sources and signers — never with inferred defaults.
         services.AddSingleton<Omega777.IRouteFindingStore, Omega777.InMemoryRouteFindingStore>();
         services.AddSingleton<Omega777.IInstructionJournal, Omega777.InMemoryInstructionJournal>();
+
+        // OMEGA-03 live runtime — metrics feed, dependency-aware scheduler and
+        // chaos-evidence assessor. The metrics feed binds to
+        // Omega:Ultra:MetricsEndpoint only when configured; otherwise
+        // NullLiveMetricsFeed reports every metric Unmeasured (honest absence,
+        // never a fabricated number). Chaos evidence comes from
+        // Omega:Chaos:EvidenceDirectory (default config/chaos-experiments) —
+        // recorded experiment results only.
+        services.AddSingleton<Engines.ILiveMetricsFeed>(sp =>
+        {
+            var ep = sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                ?["Omega:Ultra:MetricsEndpoint"];
+            return string.IsNullOrWhiteSpace(ep)
+                ? new Engines.NullLiveMetricsFeed()
+                : new Engines.HttpMetricsFeed(
+                    sp.GetRequiredService<IHttpClientFactory>().CreateClient(), ep);
+        });
+        services.AddSingleton<Engines.LiveMetricsAssessor>();
+        services.AddSingleton<Engines.WorkloadScheduler>();
+        services.AddSingleton<Engines.IChaosEvidenceFeed>(sp =>
+            new Engines.FileChaosEvidenceFeed(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Chaos:EvidenceDirectory"] ?? "config/chaos-experiments"));
+        services.AddSingleton<Engines.ChaosResilienceAssessor>();
 
         return services;
     }

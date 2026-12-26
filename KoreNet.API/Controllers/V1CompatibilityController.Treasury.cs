@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/beneficiaries/register
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("beneficiaries/register")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult RegisterBeneficiary([FromBody] JsonElement request)
             => ProductionEndpointUnavailable("beneficiaries/register");
 
@@ -20,6 +21,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/coreledger/init
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("coreledger/init")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult InitCoreLedger([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-CORELEDGER] Init request received");
@@ -37,6 +39,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/escrow/create
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("escrow/create")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult CreateEscrowV1([FromBody] JsonElement request)
             => ProductionEndpointUnavailable("escrow/create");
 
@@ -102,6 +105,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/verify
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/verify")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult VerifyBankAccount([FromBody] JsonElement request)
             => ProductionEndpointUnavailable("bank/verify");
 
@@ -109,6 +113,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/beneficiaries/verify
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("beneficiaries/verify")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult VerifyBeneficiary([FromBody] JsonElement request)
             => ProductionEndpointUnavailable("beneficiaries/verify");
 
@@ -116,6 +121,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/coreledger/sync
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("coreledger/sync")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult SyncCoreLedger([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-CORELEDGER] Sync request received");
@@ -147,6 +153,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/balance
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/balance")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult GetBankBalance([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-BANK] Balance request received");
@@ -177,6 +184,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/webhook
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/webhook")]
+        [Authorize(Policy = "MachineOrUser")]
         // TODO(owner): unsigned bank webhook receiver — requires signature/HMAC
         // verification decision before JWT auth can be applied. Shared-secret
         // HMAC (X-Webhook-Signature / X-Webhook-Timestamp over the raw body) is
@@ -236,6 +244,7 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/open-banking/connect
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/open-banking/connect")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult ConnectOpenBanking([FromBody] JsonElement request)
         {
             _logger.LogInformation("[V1-BANK] Open Banking connect request received");
