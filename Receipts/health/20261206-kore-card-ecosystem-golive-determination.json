@@ -281,6 +281,75 @@
         "method": "sql-mcp read-only sys.check_constraints",
         "result": "both present, is_disabled=false, is_not_trusted=false, created 2026-12-13T12:46:14Z"
       }
-    }
+    },
+    "codeRemediation": {
+      "status": "PARTIAL_PENDING_MERGE",
+      "recordedAt": "2026-12-26T12:45:00+02:00",
+      "correlationId": "7c1e2a40-6b1d-4c8e-9f3a-2d6e1a0b5c11",
+      "pullRequests": [
+        {
+          "number": 9016,
+          "title": "fix(crm): stop CVV retention and store only truncated PANs (PCI-DSS)",
+          "state": "MERGED",
+          "mergedAt": "2026-12-07T13:35:07Z",
+          "mergeCommit": "2cd8c914aa66746526b155a4b03baaeacf29487e",
+          "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9016"
+        },
+        {
+          "number": 9189,
+          "title": "fix(runbooks): gated runner passes reason + fresh correlationId; card association evidence requests",
+          "state": "MERGED",
+          "mergedAt": "2026-12-21T14:31:58Z",
+          "mergeCommit": "626c5c28bea07409a78212a09d832450fee4bf37",
+          "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9189"
+        },
+        {
+          "number": 9197,
+          "title": "fix(pci): mask stored CVVs and full card numbers in tracked files (PUB-03)",
+          "state": "MERGED",
+          "mergedAt": "2026-12-21T15:29:34Z",
+          "mergeCommit": "23377c6ecf509fea9249df391dad7ed6663f6677",
+          "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9197"
+        },
+        {
+          "number": 9743,
+          "title": "fix(pci): stop generating, logging and persisting card security codes",
+          "state": "MERGED",
+          "mergedAt": "2026-12-26T08:37:05Z",
+          "mergeCommit": "1cac4b8438e29a3fc5746b809488535171c0296f",
+          "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9743"
+        },
+        {
+          "number": 9764,
+          "title": "fix(pci): stop generating and rendering card security codes in issuance scripts",
+          "state": "OPEN",
+          "mergedAt": null,
+          "mergeCommit": null,
+          "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9764"
+        }
+      ],
+      "regressions": [
+        {
+          "commit": "593d2ef65ba3",
+          "date": "2026-12-24",
+          "filesChanged": 68289,
+          "finding": "Bulk re-import restored 5 literal CVVs masked by #9197; re-masked in #9743. Merge commit of #9197 (23377c6e) is no longer an ancestor of main; masked content is present on main via later history."
+        }
+      ],
+      "verificationOnMain": {
+        "verifiedAt": "2026-12-26",
+        "nonTestLiteralCvvLines": 0,
+        "apiCvvGeneration": "REMOVED",
+        "auditTrailPanCvv": "REMOVED",
+        "method": "git grep over origin/main excluding test fixtures"
+      },
+      "outstanding": [
+        "Merge #9764 (issuance/welcome-pack scripts still fabricate and render CVVs on main until merged).",
+        "Git history still contains historical CVVs/PANs; purge requires history rewrite + force-push (owner decision).",
+        "Reissue cards whose CVV/PAN were exposed in history (owner decision).",
+        "Compliance audit event not published: eventbus-mcp now requires mTLS client cert; direct Service Bus Send not granted to operator identity (RBAC change is governance-gated)."
+      ]
+    },
+    "finalStateUnchanged": "NO_GO - PUB-03 code remediation does not supply association, authorization, clearing or settlement evidence."
   }
 }
