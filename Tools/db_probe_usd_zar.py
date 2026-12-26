@@ -1,7 +1,13 @@
 import json
 import os
 import sys
+from decimal import Decimal
+from pathlib import Path
 from typing import Any, Dict, List, Tuple
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "Scripts"
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 CANDIDATE_TABLES = [
     "vaults",
@@ -14,31 +20,48 @@ CANDIDATE_TABLES = [
     "ledger",
 ]
 
-Q_STD = "SELECT id, bank, currency, available_balance, account_number FROM {table} WHERE UPPER(currency) IN ('USD','ZAR') ORDER BY available_balance DESC LIMIT 1000"
-Q_ALT = "SELECT id, bank, curr as currency, balance as available_balance, account as account_number FROM {table} WHERE UPPER(curr) IN ('USD','ZAR') ORDER BY balance DESC LIMIT 1000"
+# Azure SQL (T-SQL). Read-only probe; table names resolve through the caller's
+# default schema exactly as the legacy unqualified names did.
+Q_STD = "SELECT TOP (1000) id, bank, currency, available_balance, account_number FROM {table} WHERE UPPER(currency) IN ('USD','ZAR') ORDER BY available_balance DESC"
+Q_ALT = "SELECT TOP (1000) id, bank, curr as currency, balance as available_balance, account as account_number FROM {table} WHERE UPPER(curr) IN ('USD','ZAR') ORDER BY balance DESC"
+Q_EXISTS = "SELECT OBJECT_ID(?, 'U')"
+
+USD_49M_LOW = Decimal("48000000")
+USD_49M_HIGH = Decimal("52000000")
+ZAR_90M_LOW = Decimal("85000000")
+ZAR_90M_HIGH = Decimal("95000000")
 
 
-def connect_via_dsn(dsn: str):
-    import psycopg2
+def connect(connstr: str = ""):
+    """Open an Azure SQL connection via Scripts/_sql_env (fail-closed).
 
-    return psycopg2.connect(dsn)
+    ``connstr`` may be an ADO/ODBC connection string; when empty the shared
+    resolver reads KORENET_SQL_CONNECTION_STRING (and its documented fallbacks).
+    """
+    from _sql_env import connect as sql_connect
 
-
-def connect(host: str, port: int, db: str, user: str, password: str):
-    import psycopg2
-
-    return psycopg2.connect(
-        host=host,
-        port=port,
-        dbname=db,
-        user=user,
-        password=password,
-    )
+    return sql_connect(connstr or None)
 
 
 def run_query(cur, sql: str) -> List[Tuple]:
     cur.execute(sql)
     return cur.fetchall()
+
+
+def table_exists(cur, table: str) -> bool:
+    cur.execute(Q_EXISTS, (table,))
+    row = cur.fetchone()
+    return row is not None and row[0] is not None
+
+
+def _to_decimal(value: Any) -> Decimal:
+    """Exact decimal conversion — never via binary float, never rounded."""
+    if isinstance(value, Decimal):
+        return value
+    # DECIMAL/NUMERIC/MONEY columns already arrive as Decimal from pyodbc; any
+    # other type goes through its text form (shortest round-trip repr), never
+    # through float arithmetic.
+    return Decimal(str(value))
 
 
 def normalize_row(r: Tuple, keys: List[str]) -> Dict[str, Any]:
@@ -54,13 +77,15 @@ def normalize_row(r: Tuple, keys: List[str]) -> Dict[str, Any]:
     }
     bal = d.get("available_balance")
     if bal is not None:
-        out["available_balance"] = float(bal)
+        out["available_balance"] = _to_decimal(bal)
     return out
 
 
 def probe_tables(cur) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
     for t in CANDIDATE_TABLES:
+        if not table_exists(cur, t):
+            continue
         rows = run_query(cur, Q_STD.format(table=t))
         if rows:
             for r in rows:
@@ -100,16 +125,16 @@ def pick_candidates(items: List[Dict[str, Any]]) -> Dict[str, Any]:
         x
         for x in items
         if x.get("currency") == "USD"
-        and isinstance(x.get("available_balance"), (int, float))
+        and isinstance(x.get("available_balance"), Decimal)
     ]
     zar = [
         x
         for x in items
         if x.get("currency") == "ZAR"
-        and isinstance(x.get("available_balance"), (int, float))
+        and isinstance(x.get("available_balance"), Decimal)
     ]
-    usd_49 = [x for x in usd if 4.8e7 <= x["available_balance"] <= 5.2e7]
-    zar_90 = [x for x in zar if 8.5e7 <= x["available_balance"] <= 9.5e7]
+    usd_49 = [x for x in usd if USD_49M_LOW <= x["available_balance"] <= USD_49M_HIGH]
+    zar_90 = [x for x in zar if ZAR_90M_LOW <= x["available_balance"] <= ZAR_90M_HIGH]
     usd_top = sorted(usd, key=lambda x: x["available_balance"], reverse=True)[:10]
     zar_top = sorted(zar, key=lambda x: x["available_balance"], reverse=True)[:10]
     return {
@@ -121,36 +146,33 @@ def pick_candidates(items: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def main():
-    import psycopg2  # noqa: F401
+def _json_default(value: Any) -> str:
+    # Decimals (and any other non-JSON type) are emitted as exact strings.
+    return str(value)
 
+
+def main():
     args = sys.argv[1:]
-    conn = None
-    if len(args) == 1 and args[0].startswith("postgres"):
-        conn = connect_via_dsn(args[0])
-    elif len(args) >= 5:
-        host = args[0]
-        port = int(args[1])
-        db = args[2]
-        user = args[3]
-        password = args[4]
-        conn = connect(host, port, db, user, password)
+    connstr = ""
+    if len(args) == 1:
+        connstr = args[0]
+    elif len(args) > 1:
+        print(
+            "usage: db_probe_usd_zar.py [<Azure SQL connection string>] "
+            "(default: KORENET_SQL_CONNECTION_STRING)",
+            file=sys.stderr,
+        )
+        sys.exit(2)
     else:
-        dsn = os.environ.get("PG_DSN")
-        if not dsn:
-            host = os.environ.get("PGHOST", "127.0.0.1")
-            port = int(os.environ.get("PGPORT", "15432"))
-            db = os.environ.get("PGDATABASE", "korenet_fabric")
-            user = os.environ.get("PGUSER", "korenet")
-            password = os.environ["PGPASSWORD"]
-            conn = connect(host, port, db, user, password)
-        else:
-            conn = connect_via_dsn(dsn)
-    cur = conn.cursor()
-    items = probe_tables(cur)
-    out = pick_candidates(items)
-    print(json.dumps(out, indent=2))
-    conn.close()
+        connstr = os.environ.get("KORENET_SQL_CONNECTION_STRING", "")
+    conn = connect(connstr)
+    try:
+        cur = conn.cursor()
+        items = probe_tables(cur)
+        out = pick_candidates(items)
+        print(json.dumps(out, indent=2, default=_json_default))
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

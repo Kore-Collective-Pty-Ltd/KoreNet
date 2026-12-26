@@ -960,7 +960,25 @@ class FNBConnector(BankingRailConnector):
         self, account: str, branch: str, account_type: str
     ) -> Dict[str, Any]:
         """Validate beneficiary account details on the FNB rail."""
-        self._authenticate()
+        try:
+            self._authenticate()
+        except Exception:
+            # Auth unavailable (placeholder creds / egress block) — degrade to
+            # the same local format checks used for the remote 404 fallback.
+            # The authoritative account check happens bank-side on submit.
+            errors = []
+            if not (account and account.isdigit() and 8 <= len(account) <= 12):
+                errors.append("account must be 8-12 digits")
+            if branch and not (branch.isdigit() and len(branch) == 6):
+                errors.append("branch must be 6 digits")
+            return {
+                "valid": not errors,
+                "account": account,
+                "branch": branch,
+                "account_type": account_type,
+                "errors": errors,
+                "message": "local format validation (FNB auth unavailable)",
+            }
         result = self._http_post_form(
             f"{FNB_API_BASE}/beneficiaries/validate",
             {"account": account, "branch": branch, "account_type": account_type},

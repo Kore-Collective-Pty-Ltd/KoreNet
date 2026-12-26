@@ -186,6 +186,28 @@ BUILTIN_ACCOUNTS: tuple[LedgerAccount, ...] = (
         credential_secret="bank-rbc-api",
         rail="PAYMENTS_API",
     ),
+    # --- Kore Collective Sovereign Treasury — Standard Bank ZA ---
+    LedgerAccount(
+        label="kore-collective-standardbank-treasury",
+        holder="Kore Collective (Pty) Ltd",
+        bank="Standard Bank of South Africa",
+        bic="SBZAZAJJ",
+        country="ZA",
+        currency="ZAR",
+        credential_secret="bank-standardbank-api",
+        rail="OPEN_BANKING_SA",
+    ),
+    # --- BW Maiden Signature — Standard Bank ZA (beneficiary pull) ---
+    LedgerAccount(
+        label="maiden-standardbank-signature",
+        holder="Bryan Wayne Maiden",
+        bank="Standard Bank of South Africa",
+        bic="SBZAZAJJ",
+        country="ZA",
+        currency="ZAR",
+        credential_secret="bank-standardbank-api",
+        rail="OPEN_BANKING_SA",
+    ),
 )
 
 

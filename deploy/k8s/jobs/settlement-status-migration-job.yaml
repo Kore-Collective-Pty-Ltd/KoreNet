@@ -3,10 +3,14 @@ kind: Job
 metadata:
   name: settlement-status-migration
   namespace: korenetprod
+  annotations:
+    korenet.cloud/retired: "ungated-financial-write"
+    korenet.cloud/retired-reason: "ALTERs transaction_legs and backfills settlement_status/ledger_truth with no runbook gate; rebuild as a gated runbook (DDL via db/azure-sql)."
   labels:
     app: db-migration
     migration: settlement-status-ledger-truth
 spec:
+  suspend: true
   ttlSecondsAfterFinished: 300
   backoffLimit: 2
   template:

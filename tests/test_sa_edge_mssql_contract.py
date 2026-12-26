@@ -4,7 +4,6 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).parents[1]
 BANKS = (
     "absa",
@@ -59,19 +58,38 @@ def test_helm_contract_is_azuresql_only_and_fail_closed():
     }
     assert values["bankServer"]["enabled"] is True
     assert values["bankServer"]["replicas"] == 2
-    assert values["bankServer"]["image"]["repository"] == "korenetsacr.azurecr.io/mcp/bank"
+    assert (
+        values["bankServer"]["image"]["repository"] == "korenetsacr.azurecr.io/mcp/bank"
+    )
     assert values["bankServer"]["image"]["digest"] == ""
     assert schema["properties"]["database"]["properties"]["port"]["const"] == 1433
-    assert "database\\.windows\\.net" in schema["properties"]["database"]["properties"]["host"]["pattern"]
-    assert "postgres" not in schema["properties"]["database"]["properties"]["host"]["pattern"]
+    assert (
+        "database\\.windows\\.net"
+        in schema["properties"]["database"]["properties"]["host"]["pattern"]
+    )
+    assert (
+        "postgres"
+        not in schema["properties"]["database"]["properties"]["host"]["pattern"]
+    )
     assert "DB_USERNAME" in deployment
     assert "port: 1433" in network_policy
     assert "5432" not in network_policy
     assert "BANK_CODE_SCOPE" in bank_deployment
     assert "bankServer.apiTokenSecret" in bank_deployment
     assert "bankServer.image.repository" in bank_deployment
-    assert 'name: {{ printf "bank-%s-southafricanorth"' in bank_service
-    assert 'name: {{ printf "edge-%s-southafricanorth"' in edge_service
+    # Per-region service naming (#9513): the printf carries the bankRegion
+    # helper so JP/other regions can override, while the helper defaults to
+    # southafricanorth — SA renders still produce bank-/edge-<slug>-southafricanorth.
+    assert (
+        'name: {{ printf "bank-%s-%s" .Values.bank.slug (include "korenet-edge.bankRegion" .)'
+        in bank_service
+    )
+    assert (
+        'name: {{ printf "edge-%s-%s" .Values.bank.slug (include "korenet-edge.bankRegion" .)'
+        in edge_service
+    )
+    helpers = (chart / "templates/_helpers.tpl").read_text()
+    assert '.Values.bank.region | default "southafricanorth"' in helpers
 
 
 def test_terraform_is_shared_private_passwordless_azuresql_for_seven_banks():
@@ -161,23 +179,23 @@ def test_executor_docker_context_includes_bank_server_and_gateway_sources():
 
 
 def test_mssql_bootstrap_and_service_use_append_only_observation_storage():
-    bootstrap = (
-        ROOT / "Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py"
-    ).read_text()
-    store = (
-        ROOT / "EdgeNode.Service/Services/SqlObservationStore.cs"
-    ).read_text()
+    bootstrap = (ROOT / "Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py").read_text()
+    store = (ROOT / "EdgeNode.Service/Services/SqlObservationStore.cs").read_text()
 
     assert "observer.observation_events" in bootstrap
     assert "DENY UPDATE, DELETE" in bootstrap
     assert "GRANT SELECT, INSERT" in bootstrap
     assert "CREATE USER" in bootstrap and "WITH SID" in bootstrap
     assert "GRANT USAGE, CREATE" not in bootstrap
-    assert "IF NOT EXISTS (SELECT 1 FROM observer.observation_events WHERE event_id" in store
+    assert (
+        "IF NOT EXISTS (SELECT 1 FROM observer.observation_events WHERE event_id"
+        in store
+    )
     assert "uetrSha256" in store
-    assert "AUDIT_PERSISTENCE_FAILED" in (
-        ROOT / "EdgeNode.Service/Services/TransactionRelayService.cs"
-    ).read_text()
+    assert (
+        "AUDIT_PERSISTENCE_FAILED"
+        in (ROOT / "EdgeNode.Service/Services/TransactionRelayService.cs").read_text()
+    )
 
 
 def test_no_active_runbook_provisions_postgres():

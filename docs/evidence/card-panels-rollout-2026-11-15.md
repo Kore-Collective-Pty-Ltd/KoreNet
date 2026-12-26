@@ -91,3 +91,39 @@ Superseded KCM1 builds: `a4a2ad68…`, `f445c360…` (kept as rollback chain).
 2. `korenet/korenet-akskoreneet-cardportal` (fleet internal instance, legacy `/api/kcm2/*` proxies) remains on older `cardportal@72bd299c` — no registered runbook covers it; new oversight routes bypass it by design.
 3. BIN registry → issuer → program → attestation chain: contract only, registry implementation outstanding.
 4. Authenticated end-to-end card reads, EventBus receipt, masked lifecycle receipt, BIN/program reconciliation and zero-variance settlement evidence require operator/test credentials — not part of this image rollout.
+
+---
+
+## Phase 2 — Hardening rollout (2026-12-02)
+
+### Scope
+KoreCard `[AllowAnonymous]` → `[Authorize]` enforcement, BIN registry evidence endpoint, fleet-wide rollout of hardened builds.
+
+### Builds (ACR korenetsacr)
+| Image | Digest | Commit |
+|---|---|---|
+| korecard (hardened) | `sha256:5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691` | `d32eec36a0db547e1f1e82312e568f5757190414` |
+| korenet/kcm2-portal (oversight+bin-program) | `sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511` | `8e34e53fde368170d8825e0d71f1b6f013c66288` |
+| mcp/runbook-executor (attestations) | `sha256:4f9f6e21bd7f9bfcd66e74e4bc6eb43f60d7f500c3699458b68e23358c9cba07` | `3755f6bb466` |
+
+### Governed executions — all COMPLETED (exitCode=0, RS256 envelopes, authority bryan-maiden/sovereign-signer)
+| Runbook | Target | CorrelationId | Mode |
+|---|---|---|---|
+| RB-KORECARD-ROLLOUT-001 | korenet/korenet-akskoreneet-korecard | `7eeb9477-6823-471c-b9c7-99940d60468e` | APPLIED |
+| RB-KORECARD-DEFAULT-ROLLOUT-001 | default/korecard | `de24df2c-d220-48a3-88da-e1d1351a825b` | APPLIED |
+| RB-KCM2-CARDPORTAL-ROLLOUT-001 | default/cardportal | `e4efc719-d9cf-483b-8607-da843b1931cf` | APPLIED, verified attempt 4 |
+| RB-KORENET-CARDPORTAL-ROLLOUT-001 | korenet/korenet-akskoreneet-cardportal | `1649cce1-8b51-4ad1-978e-2301f13ca6d2` | APPLIED, verified |
+
+Rollback images preserved: korecard `eb8bce80…`, cardportal treasury digest `99af1a75…` / fleet `72bd299c…`. First KCM2 attempt failed fast on verificationUrls validation (no mutation); second failed at verification during cold image pull and auto-rolled-back cleanly; third succeeded with node-cached layers.
+
+### Live verification evidence
+- `GET https://kcm2.korenet.cloud/api/bff/cards/oversight/summary` unauthenticated → **401**
+- `GET …/oversight/bin-program` unauthenticated → **401** (endpoint live, serves bin registry evidence chain)
+- `GET https://kcm2.korenet.cloud/cards-oversight` → **200**
+- In-cluster `GET http://korecard.default.svc.cluster.local/v1/cards` no token → **401** (was `[AllowAnonymous]` before)
+- Same request with valid HS256 token (iss=korenet.cloud, aud=api.korenet.cloud, minted in-cluster from `korenet-secrets/jwt-secret`) → **400** (passes authentication, fails request validation) — authenticated path verified end-to-end
+- Contract tests: 15/15 pass (`tests/test_card_panels_contract.py`); executor tests 74/74 pass
+
+### Notes
+- Executor `APPROVAL_REPLAYED` responses on some calls were duplicate MCP deliveries; first delivery executed (ground truth in executor pod logs + live state).
+- BIN registry `config/fleet/bin-registry.v1.json` seed: evidence states render PENDING/VERIFIED per attestation chain.

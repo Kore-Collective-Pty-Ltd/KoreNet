@@ -26,8 +26,21 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $project = Join-Path $repoRoot 'KoreNetMobileApp\KoreNetMobileApp.csproj'
+
+# Tool-private SDKs on PATH (e.g. the Azure Logic Apps extension's) lack the MAUI
+# workloads, so pick the first dotnet host that actually has the Android workload.
+$dotnetCandidates = @(
+    (Join-Path $env:ProgramFiles 'dotnet\dotnet.exe')
+    (Get-Command dotnet -All -ErrorAction SilentlyContinue | ForEach-Object Source)
+) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique
+$dotnet = $dotnetCandidates | Where-Object { (& $_ workload list 2>$null) -match '^\s*android\s' } | Select-Object -First 1
+if (-not $dotnet) {
+    throw "No dotnet host with the 'android' workload found (checked: $($dotnetCandidates -join '; ')). Run 'dotnet workload restore KoreNetMobileApp\KoreNetMobileApp.csproj' with your main SDK."
+}
+
 $work = Join-Path ([IO.Path]::GetTempPath()) ("korenet-sign-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
+$savedDotnetRoot = $env:DOTNET_ROOT
 
 function Get-VaultSecret([string] $name) {
     $value = az keyvault secret show --vault-name $KeyVaultName --name $name --query value -o tsv 2>$null
@@ -77,8 +90,9 @@ try {
     )
     if ($AppVariant) { $publishArgs += "-p:AppVariant=$AppVariant" }
 
-    Write-Host '[3/4] Building and signing APK (dotnet publish, ~4-5 min)...'
-    & dotnet @publishArgs
+    Write-Host "[3/4] Building and signing APK with $dotnet (~4-5 min)..."
+    $env:DOTNET_ROOT = Split-Path $dotnet
+    & $dotnet @publishArgs
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)." }
 
     $apk = Get-ChildItem $OutputDirectory -Filter '*-Signed.apk' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -96,6 +110,7 @@ try {
     [pscustomobject]@{ Apk = $apk.FullName; Sha256 = $hash; Environment = $AppEnvironment; Variant = ($AppVariant ? $AppVariant : 'Standard') }
 }
 finally {
+    $env:DOTNET_ROOT = $savedDotnetRoot
     Remove-Item Env:KORENET_ANDROID_STORE_PASS, Env:KORENET_ANDROID_KEY_PASS -ErrorAction SilentlyContinue
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

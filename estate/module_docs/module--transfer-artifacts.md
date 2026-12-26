@@ -1,17 +1,17 @@
 # transfer_artifacts
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00800 |
+| Module ID | KORE-MOD-01106 |
 | Kind | module |
 | Category | payment |
 | Family | unclassified |
 | Path | `transfer_artifacts` |
-| Files / size | 3 / 60824 B |
+| Files / size | 3 / 60967 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `transfer_artifacts`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00800` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-01106` for the full
 evidence map backing every truth state above.

@@ -1,12 +1,12 @@
 # eur_48m_revolut_leadbank_gii_20261026
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-01012 |
+| Module ID | KORE-MOD-01044 |
 | Kind | module |
 | Category | banking |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `eur_48m_revolut_leadbank_gii_20261026`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-01012` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-01044` for the full
 evidence map backing every truth state above.
