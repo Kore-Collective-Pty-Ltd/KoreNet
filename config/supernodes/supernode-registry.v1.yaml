@@ -529,6 +529,8 @@ nodes:
     agent: .github/agents/koremesh.agent.md
     status: CONNECTOR_PARTIAL
     capabilities: { topologyRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    blockers:
+      - { owner: KoreNet platform engineering, requirement: "KoreMesh connector evidence is repo-only; needs a live-verified readiness signal before full connector status" }
   - id: SN-CORE-OMEGA-ENDSTATE
     displayName: OmegaOmega end-state evaluator (Omega capability host)
     category: GLOBAL_SOVEREIGN

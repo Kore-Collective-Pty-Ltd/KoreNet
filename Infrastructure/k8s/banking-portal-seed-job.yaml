@@ -3,7 +3,11 @@ kind: Job
 metadata:
   name: banking-portal-seed
   namespace: default
+  annotations:
+    korenet.cloud/retired: "ungated-financial-write"
+    korenet.cloud/retired-reason: "seeds banking-portal rows with no runbook gate; rebuild as a gated runbook"
 spec:
+  suspend: true
   ttlSecondsAfterFinished: 300
   template:
     spec:
