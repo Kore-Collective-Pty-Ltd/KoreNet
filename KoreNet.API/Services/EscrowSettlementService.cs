@@ -68,6 +68,7 @@ namespace KoreNet.API.Services
         private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly IKoreChainEscrowContractClient _koreChainEscrow;
         private readonly IStandardBankIso20022OrchestrationService _h2hOrchestration;
+        private readonly KoreNet.API.Messaging.IEventPublisher _eventPublisher;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
@@ -87,6 +88,7 @@ namespace KoreNet.API.Services
             IAtomicSettlementService atomicSettlementService,
             IKoreChainEscrowContractClient koreChainEscrow,
             IStandardBankIso20022OrchestrationService h2hOrchestration,
+            KoreNet.API.Messaging.IEventPublisher eventPublisher,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             KoreNetDbContext dbContext,
@@ -106,6 +108,7 @@ namespace KoreNet.API.Services
             _atomicSettlementService = atomicSettlementService;
             _koreChainEscrow = koreChainEscrow;
             _h2hOrchestration = h2hOrchestration;
+            _eventPublisher = eventPublisher;
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
@@ -1660,32 +1663,88 @@ namespace KoreNet.API.Services
         private async Task<KoreNet.API.Models.StandardBankIso20022InitiationResult?> DispatchAtomicH2HAsync(
             EscrowSettlementEntity settlement, string transactionId, CancellationToken ct)
         {
+            // Bank-side payment leg: the PAYMENT_INSTRUCTION envelope is published
+            // to `rail-events` with bankId as a broker-visible application property —
+            // the exact contract UniversalSettlementRailProvider uses and the one the
+            // member supernode's <bank>-ledger-sync subscription consumes with
+            // sovereign identity (Service Bus = the H2H channel; no OAuth/CF hop).
+            // Ack comes back through the same rail: supernode -> ICI webhook ->
+            // settlement.inward_confirmations -> bankConfirmed.
+            var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
+            var uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? Guid.NewGuid().ToString() : settlement.Uetr!;
+            var bankId = _configuration[$"Escrow:BankLeg:H2H:BankId:{slug}"]
+                ?? _configuration["Escrow:BankLeg:H2H:BankId"] ?? "STANDARD_BANK";
+            var bic = _configuration[$"Escrow:BankLeg:H2H:BeneficiaryBic:{slug}"]
+                ?? _configuration["Escrow:BankLeg:H2H:BeneficiaryBic"] ?? "SBZAZAJJ";
+            var topic = _configuration["Escrow:BankLeg:H2H:Topic"] ?? "rail-events";
+            var instructionId = transactionId;
+            var envelope = new
+            {
+                messageType = "PAYMENT_INSTRUCTION",
+                eventType = "INSTRUCTION_DISPATCHED",
+                sourceSystem = "UNIVERSAL_SETTLEMENT",
+                bankId,
+                bankSlug = slug,
+                bankBic = bic,
+                nodeId = $"agent-{slug}",
+                instructionId,
+                endToEndId = instructionId,
+                transferId = transactionId,
+                uetr,
+                koreId = string.IsNullOrWhiteSpace(settlement.BankInstructionReference)
+                    ? settlement.EscrowId : settlement.BankInstructionReference,
+                escrowId = settlement.EscrowId,
+                amount = settlement.Amount,
+                currency = settlement.Currency ?? "ZAR",
+                valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                account = settlement.BeneficiaryAccountNumber,
+                direction = "CREDIT",
+                isoMessageType = "pain.001",
+                debtor = new
+                {
+                    account = _configuration["Escrow:BankLeg:H2H:OrderingAccountId"] ?? "051001645723",
+                    vault = _configuration["Escrow:BankLeg:H2H:SourceVaultId"] ?? "KV-MASTER-ZAR-500B"
+                },
+                creditor = new
+                {
+                    name = settlement.BeneficiaryAccountName,
+                    account = settlement.BeneficiaryAccountNumber,
+                    bic,
+                    branch = string.IsNullOrWhiteSpace(settlement.BeneficiaryRoutingNumber)
+                        ? "051001" : settlement.BeneficiaryRoutingNumber
+                },
+                correlationId = transactionId,
+                causationId = $"usetle-dispatch:{settlement.EscrowId}",
+                dispatchedAt = DateTime.UtcNow
+            };
             try
             {
-                return await _h2hOrchestration.SubmitPain001Async(new KoreNet.API.Models.StandardBankIso20022InitiationRequest
+                await _eventPublisher.PublishAsync(
+                    topic,
+                    envelope,
+                    new Dictionary<string, object> { ["bankId"] = bankId.Trim().ToUpperInvariant() },
+                    ct);
+                await _auditTrail.LogAsync("EscrowAtomicH2HRailDispatched", new
                 {
-                    Uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? Guid.NewGuid().ToString() : settlement.Uetr!,
-                    KoreId = settlement.EscrowId,
-                    TransactionId = transactionId,
-                    CorrelationId = $"ESCROW-ATOMIC-H2H-{settlement.EscrowId}",
-                    IdempotencyKey = $"ESCROW-H2H-{settlement.EscrowId}",
-                    SourceVaultId = _configuration["Escrow:BankLeg:H2H:SourceVaultId"] ?? "KV-MASTER-ZAR-500B",
-                    OrderingAccountId = _configuration["Escrow:BankLeg:H2H:OrderingAccountId"] ?? "051001645723",
-                    SenderAccount = _configuration["Escrow:BankLeg:H2H:SenderAccount"]
-                        ?? _configuration["Escrow:BankLeg:H2H:OrderingAccountId"] ?? "051001645723",
-                    BeneficiaryBic = _configuration[$"Escrow:BankLeg:H2H:BeneficiaryBic:{NormalizeBankSlug(settlement.BeneficiaryBankName)}"]
-                        ?? _configuration["Escrow:BankLeg:H2H:BeneficiaryBic"] ?? "SBZAZAJJ",
-                    BeneficiaryAccount = settlement.BeneficiaryAccountNumber,
-                    BeneficiaryName = settlement.BeneficiaryAccountName,
-                    Amount = settlement.Amount,
-                    Currency = settlement.Currency ?? "ZAR",
-                    Channel = "HOST_TO_HOST",
-                    PaymentType = "INTRA"
-                }, ct);
+                    escrowId = settlement.EscrowId,
+                    uetr,
+                    bankId,
+                    topic,
+                    instructionId,
+                    dispatchedAt = DateTime.UtcNow
+                });
+                return new KoreNet.API.Models.StandardBankIso20022InitiationResult
+                {
+                    Success = true,
+                    Transmitted = true,
+                    Channel = $"RAIL_EVENTS:{bankId}",
+                    StandardBankPaymentId = instructionId,
+                    Uetr = uetr
+                };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Atomic H2H dispatch failed for escrow {EscrowId}", settlement.EscrowId);
+                _logger.LogError(ex, "Atomic H2H rail dispatch failed for escrow {EscrowId}", settlement.EscrowId);
                 return new KoreNet.API.Models.StandardBankIso20022InitiationResult { Success = false, Transmitted = false, Error = ex.Message };
             }
         }
