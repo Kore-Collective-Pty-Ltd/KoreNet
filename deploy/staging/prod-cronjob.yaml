@@ -54,7 +54,7 @@ items:
               - name: BRIDGE_MODE
                 value: production
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: blockchain-bridges
               resources:
                 limits:
@@ -127,7 +127,7 @@ items:
               - name: GENESIS_PHASE
                 value: '5'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: compliance-orchestration
               resources:
                 limits:
@@ -194,7 +194,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: cross-integration-sync
               resources:
                 limits:
@@ -263,7 +263,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: dashboard-sync
               resources:
                 limits:
@@ -332,7 +332,7 @@ items:
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: genesis-monitor
               resources:
                 limits:
@@ -405,7 +405,7 @@ items:
               - name: GENESIS_PHASE
                 value: '4'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: genesis-phase4
               resources:
                 limits:
@@ -482,7 +482,7 @@ items:
               - name: BRIDGE_MODE
                 value: production
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: genesis-phase5
               resources:
                 limits:
@@ -549,7 +549,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: health-aggregation
               resources:
                 limits:
@@ -618,7 +618,7 @@ items:
               - name: KRPT_RETENTION_YEARS
                 value: '7'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: krpt-retention
               resources:
                 limits:
@@ -691,7 +691,7 @@ items:
               - name: GENESIS_PHASE
                 value: '5'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: military-commands
               resources:
                 limits:
@@ -764,7 +764,7 @@ items:
               - name: GENESIS_PHASE
                 value: '5'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: military-health
               resources:
                 limits:
@@ -831,7 +831,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: module-integration
               resources:
                 limits:
@@ -898,7 +898,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: portal-correlation
               resources:
                 limits:
@@ -965,7 +965,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: portal-health-check
               resources:
                 limits:
@@ -1036,7 +1036,7 @@ items:
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: priority-health
               resources:
                 limits:
@@ -1107,7 +1107,7 @@ items:
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: priority-integrate
               resources:
                 limits:
@@ -1178,7 +1178,7 @@ items:
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: priority-status
               resources:
                 limits:
@@ -1251,7 +1251,7 @@ items:
               - name: ORCHESTRATION_LEVEL
                 value: Military
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: priority-sync
               resources:
                 limits:
@@ -1318,7 +1318,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: proof-pack-emission
               resources:
                 limits:
@@ -1385,7 +1385,7 @@ items:
               - name: PARALLEL_CONCURRENCY
                 value: '20'
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: unified-status
               resources:
                 limits:
@@ -1681,7 +1681,7 @@ items:
                     key: storage-connection-string
                     name: korenet-secrets
               image: curlimages/curl:8.11.0
-              imagePullPolicy: Always
+              imagePullPolicy: IfNotPresent
               name: credit-reconciler
               resources:
                 limits:

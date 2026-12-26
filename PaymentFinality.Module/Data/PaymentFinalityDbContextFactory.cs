@@ -15,14 +15,10 @@ namespace PaymentFinality.Module.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<PaymentFinalityDbContext>();
 
-            // Use PostgreSQL for design-time migrations
-            // Connection string is for design-time only; production uses Azure Key Vault
-            var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION")
-                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
-
-            optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
+            // Resolve the centrally governed SQL Server target; no legacy fallback.
+            optionsBuilder.UseKoreDb(null, sqlserver: sqlserverOptions =>
             {
-                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
+                sqlserverOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
             });
 
             return new PaymentFinalityDbContext(optionsBuilder.Options);

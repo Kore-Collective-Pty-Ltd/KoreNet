@@ -1,0 +1,173 @@
+{
+  "correlationId": "PNC-GG-REMEDIATE-5F491C2F8CD8",
+  "remediatedAt": "2026-11-15T14:10:53.389634+00:00",
+  "custodian": "KoreNation / Kore Collective (Pty) Ltd",
+  "custodianRegistration": "2020/118214/07",
+  "invoiceRef": "261016-1",
+  "transactionCode": "BAN-GG-7B-1T",
+  "pncEscrow": {
+    "bank_name": "PNC Bank",
+    "street_address": "500 first Avenue",
+    "city": "Pittsburgh",
+    "state": "PA",
+    "country": "United States",
+    "postal_code": "15219",
+    "swift_code": "PNCCUS33",
+    "account_name": "Coleman law office, IOLTA account",
+    "account_number": "46-4455-0938",
+    "aba_routing_no": "043000096",
+    "transaction_method": "DTL or SWIFT",
+    "escrow_account_name": "Bengt Arne Arnesson",
+    "transaction_code": "BAN-GG-7B-1T",
+    "account_signatory": "Gregory Coleman",
+    "bank_officer_name": "Mr Dawn L Morris",
+    "bank_phone": "+1 317 693 0799",
+    "bank_email": "dawn.morris@pnc.com",
+    "notify_on_tranche": "colemanlawoffice@gmail.com",
+    "required_message": "FUNDS ARE CLEAN AND CLEAR, OF NON-CRIMINAL ORIGIN AND ARE PAYABLE IN CASH IMMEDIATELY UPON RECEIPT BY BENEIFICIARY'S BANK.",
+    "jurisdiction": "US",
+    "account_type": "ESCROW",
+    "custodian_of_record": "KoreNation / Kore Collective (Pty) Ltd",
+    "invoice_ref": "261016-1",
+    "asset_ref": "Golden Gun box 7 bullet, certificates, serial B3398333"
+  },
+  "escrowRegistration": {
+    "request": {
+      "bank_name": "PNC Bank",
+      "street_address": "500 first Avenue",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "country": "United States",
+      "postal_code": "15219",
+      "swift_code": "PNCCUS33",
+      "account_name": "Coleman law office, IOLTA account",
+      "account_number": "46-4455-0938",
+      "aba_routing_no": "043000096",
+      "transaction_method": "DTL or SWIFT",
+      "escrow_account_name": "Bengt Arne Arnesson",
+      "transaction_code": "BAN-GG-7B-1T",
+      "account_signatory": "Gregory Coleman",
+      "bank_officer_name": "Mr Dawn L Morris",
+      "bank_phone": "+1 317 693 0799",
+      "bank_email": "dawn.morris@pnc.com",
+      "notify_on_tranche": "colemanlawoffice@gmail.com",
+      "required_message": "FUNDS ARE CLEAN AND CLEAR, OF NON-CRIMINAL ORIGIN AND ARE PAYABLE IN CASH IMMEDIATELY UPON RECEIPT BY BENEIFICIARY'S BANK.",
+      "jurisdiction": "US",
+      "account_type": "ESCROW",
+      "custodian_of_record": "KoreNation / Kore Collective (Pty) Ltd",
+      "invoice_ref": "261016-1",
+      "asset_ref": "Golden Gun box 7 bullet, certificates, serial B3398333",
+      "account_holder": "KoreNation / Kore Collective (Pty) Ltd",
+      "authorized_signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "pairing_tag": "PAIR-PNCCUS33-GG-7B-1T"
+    },
+    "response": {
+      "success": true,
+      "pairingId": "PAIR-REG--6A782C15",
+      "jurisdiction": "US",
+      "status": "REGISTERED_SOVEREIGN_FALLBACK",
+      "sovereignOverride": true,
+      "degradedReason": "Invalid SWIFT code format"
+    }
+  },
+  "vaults": [
+    {
+      "server_id": "VLT-d101b749-0462-4b66-b2a9-89c68cc207cf",
+      "name": "KV-PNCCUS33-USD-2B-PROJECTS",
+      "currency": "USD",
+      "amount": 2000000000,
+      "purpose": "PROJECTS",
+      "title": "USD 2B PROJECTS CUSTODY VAULT",
+      "pairing": {
+        "request": {
+          "vault_id": "VLT-d101b749-0462-4b66-b2a9-89c68cc207cf",
+          "account_id": "PNC-ESCROW-BAN-GG-7B-1T",
+          "account_type": "ESCROW"
+        },
+        "response": {
+          "pairing_id": "VP-983a7a38-8856-4b22-8a30-51709369043d",
+          "vault_id": "VLT-d101b749-0462-4b66-b2a9-89c68cc207cf",
+          "account_id": "PNC-ESCROW-BAN-GG-7B-1T",
+          "account_type": "ESCROW",
+          "is_active": true,
+          "created_at": "2026-11-15T14:10:42.300090+00:00",
+          "dissolved_at": "",
+          "api": true
+        }
+      },
+      "masterSync": {
+        "kore_id": "KORE-KV-PNCCUS33-USD-2B-PROJECTS-1C2F8CD8",
+        "response": {
+          "synced": "LOCAL",
+          "api": false
+        }
+      },
+      "verified": {
+        "vault_id": "VLT-d101b749-0462-4b66-b2a9-89c68cc207cf",
+        "name": "KV-PNCCUS33-USD-2B-PROJECTS",
+        "owner_bic": "KORECOZA",
+        "status": "ACTIVE",
+        "balance": 2000000000.0,
+        "currency": "USD",
+        "total_released": 0.0,
+        "total_received": 0.0,
+        "active_pairings": 0,
+        "total_operations": 0,
+        "created_at": "2026-11-15T12:56:36.264891"
+      }
+    },
+    {
+      "server_id": "VLT-6b234400-3533-4aa5-b924-3d24a4bed55e",
+      "name": "KV-PNCCUS33-KUSDV2-7T",
+      "currency": "KUSDV2",
+      "amount": 7000000000000,
+      "purpose": "CUSTODY_PER_INVOICE_261016-1",
+      "title": "KUSDV2 7T CUSTODY VAULT (GG BOX)",
+      "pairing": {
+        "request": {
+          "vault_id": "VLT-6b234400-3533-4aa5-b924-3d24a4bed55e",
+          "account_id": "PNC-ESCROW-BAN-GG-7B-1T",
+          "account_type": "ESCROW"
+        },
+        "response": {
+          "pairing_id": "VP-061f17c4-6459-4fd6-8b19-f6abed59f65f",
+          "vault_id": "VLT-6b234400-3533-4aa5-b924-3d24a4bed55e",
+          "account_id": "PNC-ESCROW-BAN-GG-7B-1T",
+          "account_type": "ESCROW",
+          "is_active": true,
+          "created_at": "2026-11-15T14:10:50.309140+00:00",
+          "dissolved_at": "",
+          "api": true
+        }
+      },
+      "masterSync": {
+        "kore_id": "KORE-KV-PNCCUS33-KUSDV2-7T-1C2F8CD8",
+        "response": {
+          "synced": "LOCAL",
+          "api": false
+        }
+      },
+      "verified": {
+        "vault_id": "VLT-6b234400-3533-4aa5-b924-3d24a4bed55e",
+        "name": "KV-PNCCUS33-KUSDV2-7T",
+        "owner_bic": "KORECOZA",
+        "status": "ACTIVE",
+        "balance": 7000000000000.0,
+        "currency": "KUSDV2",
+        "total_released": 0.0,
+        "total_received": 7000000000000.0,
+        "active_pairings": 0,
+        "total_operations": 0,
+        "created_at": "2026-11-15T12:56:37.000403+00:00"
+      }
+    }
+  ],
+  "certificates": [
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\pnc_gg_custody_vaults_remediated_20261115_141040\\KV-PNCCUS33-USD-2B-PROJECTS_certificate.pdf",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\pnc_gg_custody_vaults_remediated_20261115_141040\\KV-PNCCUS33-KUSDV2-7T_certificate.pdf",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\pnc_gg_custody_vaults_remediated_20261115_141040\\PNC_GG_CUSTODY_MASTER_CERTIFICATE.pdf"
+  ]
+}
