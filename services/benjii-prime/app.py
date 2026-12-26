@@ -1847,7 +1847,7 @@ _AUTONOMY_POLICY = {
 
 
 def _classify_step(action: str, declared_kind: Optional[str]) -> str:
-    """Classify a step: read|shadow (autonomous) vs commit|arm (gated).
+    """Classify a step: read|shadow|dispatch (autonomous) vs commit|arm (gated).
 
     Whole-word tokenization so domain nouns never trip a verb keyword
     (e.g. "settlement" must NOT match the commit verb "settle"). Precedence is
@@ -1865,6 +1865,10 @@ def _classify_step(action: str, declared_kind: Optional[str]) -> str:
         k = declared_kind.strip().lower()
         if k in {"read", "shadow", "commit", "arm"}:
             return k
+    # A dispatch is a message-routing plan, not execution of its payload.
+    # Keep explicit shadow and all commit/arm gates above intact.
+    if a.strip() == "dispatch":
+        return "dispatch"
     if toks & _READ_VERBS:
         return "read"
     return "shadow"
