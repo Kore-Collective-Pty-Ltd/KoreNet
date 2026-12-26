@@ -1,17 +1,17 @@
 # the-oracle
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:52:13.560158+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00581 |
+| Module ID | KORE-MOD-00586 |
 | Kind | fleet-agent |
 | Category | analytics-ai-ml |
 | Family | unclassified |
 | Path | `.github/agents/the-oracle.agent.md` |
-| Files / size | 1 / 9107 B |
+| Files / size | 1 / 9110 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/the-oracle.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00581` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00586` for the full
 evidence map backing every truth state above.
