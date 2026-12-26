@@ -26,7 +26,7 @@ EXPECTED_ACTION = "DEPLOY_KORENET_APIM_PHASE1"
 # Rebind whenever generated/ is regenerated, in the same commit.
 # Helper: python Scripts/rebind_apim_artifact_pin.py
 EXPECTED_ARTIFACT_SHA256 = (
-    "5dfb08b6b5a5dbe44e0bcd7ec70628f9d8a5a6151010ea5b3f43b2c7dbc7510c"
+    "12d65e0791ad3e8fd04076eaca397d36e4338022da6e634b087a0b04a8b5610e"
 )
 
 SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"

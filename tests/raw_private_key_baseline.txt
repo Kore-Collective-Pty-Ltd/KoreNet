@@ -2,12 +2,7 @@
 # Each is a live credential until rotated and sourced from Key Vault.
 # This file is a ratchet: new entries fail CI, and it may only shrink.
 KoreNet.Blockchain/scripts/deploy-dual-master-wallets-tron-api.js:8
-_check_roles.py:11
-_check_roles.py:12
 _fund_deployer.py:8
-_grant_operator_role.py:22
-_grant_operator_role.py:29
-_grant_operator_role.py:32
 _withdraw_eth.py:7
 execute_2b_escrow_lick_REAL.py:45
 execute_2b_real_grpc_production.py:429

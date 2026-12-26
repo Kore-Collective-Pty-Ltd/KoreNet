@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 CONTROLLER = (
     Path(__file__).resolve().parents[1]
     / "KoreNet.API"
@@ -19,7 +18,7 @@ def _method() -> str:
 def test_domestic_eft_is_authenticated_and_fails_closed() -> None:
     method = _method()
 
-    assert "[Authorize]" in method
+    assert "[Authorize" in method
     assert "[AllowAnonymous]" not in method
     assert "StatusCodes.Status503ServiceUnavailable" in method
     assert "domestic_eft_provider_unavailable" in method

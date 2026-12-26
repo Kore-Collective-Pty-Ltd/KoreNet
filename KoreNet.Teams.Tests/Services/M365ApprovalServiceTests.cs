@@ -1,5 +1,6 @@
 using Fabric.Data.Data;
 using Fabric.Data.Entities.Teams;
+using KoreNet.Common.Persistence;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
@@ -29,10 +30,13 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
 
     public M365ApprovalServiceTests()
     {
-        _db = new FabricDbContext(new DbContextOptionsBuilder<FabricDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning))
-            .Options);
+        var sqlProvider = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["KoreDb:Provider"] = "sqlserver",
+            ["ConnectionStrings:FabricSqlDb"] = Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")
+        }).Build();
+        _db = new TeamsApprovalDbContext(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
+            .UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), sqlProvider).Options);
         _teams.Setup(t => t.PostAdaptiveCardAsync(It.IsAny<string>(), It.IsAny<string>(),
                 It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TeamsMessagePostResponse { Success = true, MessageId = "m1", WebUrl = "https://teams/x" });

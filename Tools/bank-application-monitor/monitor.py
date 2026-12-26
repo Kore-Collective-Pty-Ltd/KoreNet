@@ -268,7 +268,7 @@ def main() -> int:
             cur.execute("SELECT OBJECT_ID(?, 'U')", (f"{SQL_SCHEMA}.{table}",))
             if cur.fetchone()[0] is None:
                 continue
-            schema = row[0]
+            schema = SQL_SCHEMA
             # Resolve actual column names (casing differs between tables).
             cur.execute(
                 "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
