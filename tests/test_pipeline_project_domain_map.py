@@ -66,7 +66,14 @@ def test_pipeline_project_m365_payload_is_packaged_and_callable() -> None:
         "aiFinancialAuthority": False,
         "aiLegalAuthority": False,
     }
-    assert not any(payload["verification"].values())
+    claimed = {key for key, value in payload["verification"].items() if value}
+    assert claimed == {"siteVerification"}
+    assert set(payload["verificationEvidence"]) == claimed
+    assert payload["verificationEvidence"]["siteVerification"]["domains"] == [
+        "CRM",
+        "SWIFT",
+        "Trading",
+    ]
     assert payload["equipmentFleetFabric"]["architectureReference"] == "VERIFIED"
     assert payload["equipmentFleetFabric"]["inventoryPayload"] == "NOT_VERIFIED"
 

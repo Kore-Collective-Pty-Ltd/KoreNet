@@ -39,7 +39,7 @@
         "role": "bank-agent-node",
         "baselineSource": "live-inventory-2026-11-11; BDO Unibank (BNORPHMM)",
         "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
-        "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically (BDO Unibank, BNORPHMM)"
+        "note": "RESOLVED 2026-12-07 (owner admission): member bdo (BNORPHMM, PH, ADMITTED, pairingId BAP-BNORPHMM-KORE-PH-001) registered - BDO Unibank"
       }
     },
     {

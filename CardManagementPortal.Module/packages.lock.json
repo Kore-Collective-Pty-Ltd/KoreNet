@@ -709,6 +709,12 @@
           "FluentValidation": "[11.9.2, )"
         }
       },
+      "korenet.sentinel.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[11.9.2, )"
+        }
+      },
       "railsync.contracts": {
         "type": "Project",
         "dependencies": {

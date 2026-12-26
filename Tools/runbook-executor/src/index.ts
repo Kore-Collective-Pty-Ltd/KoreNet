@@ -340,6 +340,9 @@ import {
   CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
   dispatchPortalDeploymentRolloutRunbookAsync,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
+  KORECARD_FLEET_ROLLOUT_RUNBOOK_ID,
+  KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID,
+  KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
   OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID,
   OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID,
@@ -1266,6 +1269,36 @@ function dispatchOneKoreBlueprintValidateRunbook(
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_one_kore_blueprint_validate_001.py');
 
   assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchOneKoreBlueprintValidateRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_one_kore_blueprint_validate_001.py');
+
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -6162,6 +6195,96 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/cardportal container cardportal, accepts only commit-addressed CardPortal images, verifies health plus the KCM2 control-center marker, performs an anti-reversion image check, and restores the exact reviewed image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
+    runbookId: KORECARD_FLEET_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreCard Fleet Deployment Rollout (korenet ns)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORECARD_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-deployment-rollout',
+    requiredParams: [
+      'namespace',
+      'deployment',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-korecard-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to korenet/korenet-akskoreneet-korecard container korecard, accepts only reviewed immutable korecard digests paired to source commits, verifies cluster-internal KoreCard health, performs an anti-reversion image check, and restores the exact reviewed rollback image after any post-mutation failure. Carries the [Authorize] hardening of the shared Cards API. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreCard Default-Namespace Deployment Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORECARD_DEFAULT_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-deployment-rollout',
+    requiredParams: [
+      'namespace',
+      'deployment',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-korecard-default-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/korecard container korecard, accepts only reviewed immutable korecard digests paired to source commits, verifies cluster-internal KoreCard health, performs an anti-reversion image check, and restores the exact reviewed rollback image after any post-mutation failure. Carries the [Authorize] hardening of the shared Cards API. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
+    title: 'Korenet Fleet CardPortal Deployment Rollout (korenet ns)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORENET_CARDPORTAL_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-deployment-rollout',
+    requiredParams: [
+      'namespace',
+      'deployment',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-korenet-cardportal-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to korenet/korenet-akskoreneet-cardportal container cardportal, converging the legacy fleet instance onto the shared-authority kcm2-portal build so a single Cards API/control plane serves every surface. Accepts only reviewed immutable digests paired to source commits, verifies cluster-internal CardManagementPortal health, performs an anti-reversion image check, and restores the exact reviewed rollback image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
     runbookId: KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
     title: 'KoreTradeX Platform Deployment Rollout',
     registered: true,
@@ -10845,6 +10968,17 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Promoted per owner directive 2026-11-30. Verifies every approvalChain gate at runtime and appends a SPINE_VERIFIED evidence record; it approves and signs nothing — approval stays human-operated.',
+  },
+  {
+    // READ + PUBLISH-only ONE KORE blueprint integrity + no-stub validator.
+    // eligibleOnlyAfterArming is false because it must run BEFORE go-live to
+    // emit the GO / NO_GO verdict. Deploys nothing, moves no money, arms nothing.
+    runbookId: ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID,
+    title: 'ONE KORE Blueprint Integrity + No-Stub Validator (READ + PUBLISH only)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONE_KORE_BLUEPRINT_VALIDATE_001', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
   },
 ];
 // Specifications authored deliberately INERT or registration-only. The three
@@ -16611,6 +16745,9 @@ function createMcpServer(): McpServer {
     } else if (
       runbookId === CRM_PORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORECARD_FLEET_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID
       || runbookId === OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID
       || runbookId === OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID

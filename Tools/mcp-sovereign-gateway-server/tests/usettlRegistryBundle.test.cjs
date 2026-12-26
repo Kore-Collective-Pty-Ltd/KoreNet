@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '../../..');
 const sourceDir = path.join(repoRoot, 'config', 'usettl');
-const bundleDir = path.resolve(__dirname, '../config/usettl');
+const bundleDir = path.resolve(__dirname, '../dist/usettl');
 
 function files(root) {
   const out = [];
