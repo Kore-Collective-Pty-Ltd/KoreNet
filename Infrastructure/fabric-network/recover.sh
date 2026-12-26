@@ -6,7 +6,7 @@
 set -x
 cd /shared || exit 1
 
-pkill kvserver 2>/dev/null; pkill docanchor 2>/dev/null; sleep 1
+pkill kvserver 2>/dev/null; pkill docanchor 2>/dev/null; pkill fabgw 2>/dev/null; sleep 1
 
 if [ -f /shared/pkgid.txt ] && [ -x /shared/cc/kvserver ]; then
   CHAINCODE_CCID="$(cat /shared/pkgid.txt)" CHAINCODE_SERVER_ADDRESS=0.0.0.0:9999 \
