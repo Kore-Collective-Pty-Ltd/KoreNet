@@ -4069,7 +4069,6 @@ Tools/runbook-executor/public/thorium/style.css|public/thorium/style.css
 Tools/runbook-executor/runtime/dc10-writer-interlock.mssql.sql|runtime/dc10-writer-interlock.mssql.sql
 Tools/runbook-executor/runtime/executor-persistence.mssql.sql|runtime/executor-persistence.mssql.sql
 Tools/runbook-executor/runtime/executor-persistence.sqlserver.sql|runtime/executor-persistence.sqlserver.sql
-Tools/runbook-executor/runtime/executor-persistence.sql|runtime/executor-persistence.sql
 Tools/runbook-executor/runtime/python-package/gates-init.py|korenet_infrastructure/gates/__init__.py
 Tools/runbook-executor/runtime/python-package/middleware-init.py|korenet_infrastructure/middleware/__init__.py
 Tools/runbook-executor/runtime/python-package/services-init.py|korenet_infrastructure/services/__init__.py
