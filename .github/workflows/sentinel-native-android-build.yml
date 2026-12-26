@@ -92,6 +92,7 @@ jobs:
     - name: Build Release APK
       run: |
         cd Sentinel/Mobile
+        echo "sdk.dir=$ANDROID_HOME" > local.properties
         chmod +x gradlew
         ./gradlew assembleRelease --stacktrace
 
