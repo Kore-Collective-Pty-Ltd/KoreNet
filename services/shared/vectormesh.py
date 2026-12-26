@@ -457,8 +457,19 @@ class VectorMesh:
         return [r for r in self._records if r.verified and r.record_id not in self._evicted_rids]
 
     def quarantined(self) -> List[MeshRecord]:
-        """Records blocked from training/trusted retrieval and why."""
-        return [r for r in self._records if not r.verified and r.record_id not in self._evicted_rids]
+        """Records blocked from training/trusted retrieval and why.
+
+        A blocked record whose KoreID now has a verified counterpart in the
+        index (e.g. after promote()) is resolved, not pending — it remains in
+        all_records() for audit but no longer counts as quarantined.
+        """
+        return [
+            r
+            for r in self._records
+            if not r.verified
+            and r.record_id not in self._evicted_rids
+            and r.kore_id not in self._index
+        ]
 
     def tombstones(self) -> List[MeshTombstone]:
         """Immutable eviction audit trail (EVICT_WITH_AUDIT)."""
@@ -559,7 +570,7 @@ class VectorMesh:
             ns_counts[ns]["total"] += 1
             if r.verified:
                 ns_counts[ns]["verified"] += 1
-            else:
+            elif r.kore_id not in self._index:
                 ns_counts[ns]["quarantined"] += 1
         return {
             "total": len(self.all_records()),

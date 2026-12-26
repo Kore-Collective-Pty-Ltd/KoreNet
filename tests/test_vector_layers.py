@@ -323,6 +323,23 @@ def test_mesh_promote_quarantined():
     assert "promoted-by:admin@korenet.cloud" in promoted.attestation_tag
 
 
+def test_mesh_promote_supersedes_quarantine_count():
+    mesh = vm.VectorMesh(clock=lambda: FIXED)
+    kid = _kid()
+    mesh._verifier = lambda k, p: False
+    mesh.store(kid, {"x": 1})
+    mesh._verifier = None
+    mesh.promote(kid, reviewer="admin@korenet.cloud")
+    # The promoted record resolves the KoreID: the blocked original stays in
+    # all_records() for audit but no longer counts as quarantined.
+    assert len(mesh.quarantined()) == 0
+    assert len(mesh.all_records()) == 2
+    assert len(mesh.training_set()) == 1
+    s = mesh.stats()
+    assert s["quarantined"] == 0
+    assert s["namespaces"]["default"]["quarantined"] == 0
+
+
 def test_mesh_promote_nonexistent_raises():
     mesh = vm.VectorMesh(clock=lambda: FIXED)
     with pytest.raises(KeyError):
