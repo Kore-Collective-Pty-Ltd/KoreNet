@@ -26,7 +26,7 @@ def auth_headers(api_client: httpx.Client) -> dict[str, str]:
         json={
             "username": "testuser",
             "email": "test@essl.dev",
-            "password": "testpass123",
+            "password": "<redacted:rotate>",
             "tenant_name": "test-tenant",
         },
     )
@@ -35,7 +35,7 @@ def auth_headers(api_client: httpx.Client) -> dict[str, str]:
             "/auth/login",
             json={
                 "username": "testuser",
-                "password": "testpass123",
+                "password": "<redacted:rotate>",
             },
         )
     token = r.json()["access_token"]
@@ -62,7 +62,7 @@ class TestAuth:
             "/auth/login",
             json={
                 "username": "testuser",
-                "password": "testpass123",
+                "password": "<redacted:rotate>",
             },
         )
         assert r.status_code == 200

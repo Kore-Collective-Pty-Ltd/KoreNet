@@ -1,8 +1,8 @@
 # KoreGateway PASSPORT - DevOps and CI/CD Implementation Guide
 
-**Document Version**: 1.0  
-**Date**: September 23, 2025  
-**Classification**: DevOps Implementation Guide  
+**Document Version**: 1.0
+**Date**: September 23, 2025
+**Classification**: DevOps Implementation Guide
 
 ---
 
@@ -53,7 +53,7 @@ jobs:
   test:
     name: Run Tests
     runs-on: ubuntu-latest
-    
+
     services:
       postgres:
         image: postgres:15
@@ -65,7 +65,7 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      
+
       redis:
         image: redis:7
         options: >-
@@ -96,13 +96,13 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/koregateway_test
+          DATABASE_URL: postgresql://postgres:<redacted:rotate>@localhost:5432/koregateway_test
           REDIS_URL: redis://localhost:6379
 
       - name: Run integration tests
         run: npm run test:integration
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/koregateway_test
+          DATABASE_URL: postgresql://postgres:<redacted:rotate>@localhost:5432/koregateway_test
           REDIS_URL: redis://localhost:6379
 
       - name: Generate test coverage
@@ -629,7 +629,7 @@ affinity:
 postgresql:
   enabled: true
   auth:
-    postgresPassword: "secure-postgres-password"
+    postgresPassword: "<redacted:rotate>"
     database: "koregateway"
   primary:
     persistence:
@@ -642,7 +642,7 @@ redis:
   enabled: true
   auth:
     enabled: true
-    password: "secure-redis-password"
+    password: "<redacted:rotate>"
   master:
     persistence:
       enabled: true
@@ -1049,12 +1049,12 @@ export class IntegrationTestSetup {
   async beforeAll(): Promise<void> {
     // Start test containers
     this.container = await createTestContainer();
-    
+
     // Setup test database
     this.database = new TestDatabase();
     await this.database.migrate();
     await this.database.seed();
-    
+
     // Set environment variables
     process.env.DATABASE_URL = this.database.getConnectionString();
     process.env.REDIS_URL = this.container.redis.getConnectionString();
@@ -1087,7 +1087,7 @@ export const e2eConfig = {
   baseUrl: process.env.E2E_BASE_URL || 'http://localhost:8080',
   timeout: 30000,
   retries: 3,
-  
+
   scenarios: {
     basicTransaction: {
       name: 'Basic UFG Transaction',
@@ -1098,7 +1098,7 @@ export const e2eConfig = {
         'verifyCompletion'
       ]
     },
-    
+
     crossBorderPayment: {
       name: 'Cross-Border Payment',
       steps: [
@@ -1109,7 +1109,7 @@ export const e2eConfig = {
         'completeSettlement'
       ]
     },
-    
+
     emergencyResponse: {
       name: 'FRONTLINERS Emergency Response',
       steps: [
@@ -1153,9 +1153,9 @@ export function setup() {
   // Authenticate and get token
   let authResponse = http.post(`${BASE_URL}/auth/login`, {
     username: 'test-user',
-    password: 'test-password'
+    password: '<redacted:rotate>'
   });
-  
+
   return {
     token: authResponse.json('token')
   };
@@ -1288,7 +1288,7 @@ export class SecretManager {
       const secret = await this.secretsManager
         .getSecretValue({ SecretId: secretName })
         .promise();
-      
+
       return secret.SecretString || '';
     } catch (error) {
       console.error(`Failed to retrieve secret ${secretName}:`, error);

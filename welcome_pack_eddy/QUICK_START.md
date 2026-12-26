@@ -9,8 +9,8 @@
 
 ```bash
 export EDDY_EMAIL="eddy@korenet.vip"
-export EDDY_PASSWORD="Hors1es!@#"
-export EDDY_CERT_PASSWORD="Hors1es!@#"
+export EDDY_PASSWORD="<redacted:rotate>"
+export EDDY_CERT_PASSWORD="<redacted:rotate>"
 export EDDY_JWT_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3OTQwMjQ2MTYsImlhdCI6MTc2MjQ4ODYxNiwic3ViIjoiZWRkeUBrb3JlbmV0LnZpcCIsIm5hbWUiOiJFZGR5IERldmVsb3BlciIsInVzZXJuYW1lIjoiZWRkeUBrb3JlbmV0LnZpcCIsImVtYWlsIjoiZWRkeUBrb3JlbmV0LnZpcCIsInJvbGUiOiJkZXZlbG9wZXIiLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQucmVhZCxrb3JldmF1bHQud3JpdGUscGRmLnZpZXcsZGV2ZWxvcGVyLmFjY2VzcyxyYWlscy5hY2Nlc3MiLCJwZXJtaXNzaW9ucyI6InZhdWx0OnJlYWQsdmF1bHQ6dXBkYXRlLHRyYW5zZmVyOmV4ZWN1dGUsdHJhbnNmZXI6cmVhZCxibG9ja2NoYWluOmFjY2VzcyxkZXZlbG9wZXI6YWNjZXNzLHJhaWxzOmZ1bGxfYWNjZXNzLGFwaTpyZWFkLGFwaTp3cml0ZSIsInZhdWx0X2FjY2VzcyI6WyJyZWFkIiwid3JpdGUiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsInBhc3N3b3JkX2hhc2giOiIzMGU4ZjUzZTk2MzU1ZDMyOTI3NDZjODQ4ZTc0NTExNGJmOTgyZDQzNzA4Yjk4NTFhODBhODg4OGI1YjFmYjkyIiwiYXV0aF9tZXRob2QiOiJjbGllbnRfY2VydF9vcl9qd3QiLCJjbGllbnRfY2VydF9jbiI6ImVkZHlAa29yZW5ldC52aXAifQ.KVqiqOcRY3cluLUyncVWnzaaoBgVpiJdt3PNLzk_LXo"
 ```
 
@@ -161,23 +161,23 @@ def korenet_request(endpoint, method: :get, body: nil, use_cert: false)
   uri = URI("#{BASE_URL}#{endpoint}")
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = true
-  
+
   if use_cert
     http.cert = OpenSSL::X509::Certificate.new(File.read('certificates/eddy-korenet-client.crt'))
     http.key = OpenSSL::PKey::RSA.new(File.read('certificates/eddy-korenet-client.key'))
   end
-  
+
   request = case method
   when :get
     Net::HTTP::Get.new(uri.request_uri)
   when :post
     Net::HTTP::Post.new(uri.request_uri)
   end
-  
+
   request['Authorization'] = "Bearer #{EDDY_JWT_TOKEN}"
   request['Content-Type'] = 'application/json'
   request.body = body.to_json if body
-  
+
   response = http.request(request)
   JSON.parse(response.body)
 end
@@ -247,7 +247,7 @@ curl -I https://api.korenet.cloud
 
 ```bash
 cd tools
-export EDDY_PASSWORD="Hors1es!@#"
+export EDDY_PASSWORD="<redacted:rotate>"
 python3 generate_jwt_token_eddy.py
 ```
 

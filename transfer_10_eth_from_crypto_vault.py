@@ -8,20 +8,21 @@ Includes dual signature approval from Bryan Maiden and General Benjii
 ======================================================================
 """
 
-import requests
-import json
-import time
 import hashlib
 import hmac
-from datetime import datetime
+import json
 import sys
+import time
+from datetime import datetime
+
+import requests
 
 
 class EthereumTransferSystem:
     def __init__(self):
         """Initialize Ethereum transfer system with Infura RPC endpoint"""
         # Infura RPC endpoint as specified
-        self.rpc_url = "https://mainnet.infura.io/v3/207a63ba328247f28dc1183d2ee8f927"
+        self.rpc_url = "https://mainnet.infura.io/v3/<redacted:rotate>"
 
         # Transfer parameters
         self.from_vault = "crypto-vault"
@@ -253,7 +254,7 @@ class EthereumTransferSystem:
 
         # Step 3: Get nonce (using a placeholder vault address for demonstration)
         # Resolve vault's Ethereum address from vault configuration
-        vault_address = "0x0000000000000000000000000000000000000000"  
+        vault_address = "0x0000000000000000000000000000000000000000"
         nonce = self.get_transaction_count(vault_address)
         if not nonce:
             print("❌ Failed to get nonce. Cannot proceed.")

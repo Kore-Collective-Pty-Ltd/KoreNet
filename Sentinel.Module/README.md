@@ -1,8 +1,8 @@
 # Sentinel Module
 
-**Version:** 7.7.7  
-**Framework:** .NET 9.0  
-**Author:** Kore Collective (Pty) Ltd  
+**Version:** 7.7.7
+**Framework:** .NET 9.0
+**Author:** Kore Collective (Pty) Ltd
 **Registration:** 2020/118214/07
 
 ## Overview
@@ -54,7 +54,7 @@ CREATED → SUBMITTED → BANK_ACCEPTED → IN_CLEARING → CREDITED → FINAL
 
 ### 1. Evidence Ingestion Pipeline
 
-**REST Endpoint:** `POST /api/sentinel/observations`  
+**REST Endpoint:** `POST /api/sentinel/observations`
 **gRPC Service:** `IngestObservation`
 
 Features:
@@ -170,7 +170,7 @@ service SentinelService {
 ```json
 {
   "ConnectionStrings": {
-    "SentinelDb": "Host=localhost;Database=sentinel;Username=postgres;Password=postgres"
+    "SentinelDb": "Host=localhost;Database=sentinel;Username=postgres;Password=<redacted:rotate>"
   },
   "Auth": {
     "Authority": "https://auth.korenet.cloud",
@@ -207,7 +207,7 @@ The module uses PostgreSQL with two schemas:
 
 ```bash
 # Start PostgreSQL
-docker run -d --name sentinel-db -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16
+docker run -d --name sentinel-db -e POSTGRES_PASSWORD=<redacted:rotate> -p 5432:5432 postgres:16
 
 # Run migrations
 cd Sentinel.Module
