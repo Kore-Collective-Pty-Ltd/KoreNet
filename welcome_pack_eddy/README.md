@@ -3,8 +3,8 @@
 
 ---
 
-**Kore Collective (Pty) Ltd**  
-Registration Number: 2020/118214/07  
+**Kore Collective (Pty) Ltd**
+Registration Number: 2020/118214/07
 Date: November 7, 2025
 
 ---
@@ -27,9 +27,9 @@ This welcome pack contains everything you need to get started with the KoreNet U
 
 ## 🔐 Account Credentials
 
-**Username:** `eddy@korenet.vip`  
-**Password:** `Hors1es!@#`  
-**Role:** Developer  
+**Username:** `eddy@korenet.vip`
+**Password:** `Hors1es!@#`
+**Role:** Developer
 **Permissions:** transfers.read, transfers.write, korevault.read, korevault.write, pdf.view, developer.access, rails.access
 
 **Password Hash (SHA256):**
@@ -199,8 +199,8 @@ cp tools/rails_config_eddy.rb config/initializers/korenet_auth.rb
 
 ```bash
 export EDDY_EMAIL="eddy@korenet.vip"
-export EDDY_PASSWORD="Hors1es!@#"
-export EDDY_CERT_PASSWORD="Hors1es!@#"
+export EDDY_PASSWORD="<redacted:rotate>"
+export EDDY_CERT_PASSWORD="<redacted:rotate>"
 export JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 ```
 
@@ -302,8 +302,8 @@ KoreNet is compliant with:
 
 ---
 
-**Generated:** November 7, 2025  
-**Kore Collective (Pty) Ltd**  
+**Generated:** November 7, 2025
+**Kore Collective (Pty) Ltd**
 **Registration Number:** 2020/118214/07
 
 ---

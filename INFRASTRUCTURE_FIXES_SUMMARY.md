@@ -1,7 +1,7 @@
 # KoreNet Infrastructure Fixes Summary
 
-**Date:** 2025-11-25  
-**Session:** https://app.devin.ai/sessions/c8a31e242977441f86dd0552770686e5  
+**Date:** 2025-11-25
+**Session:** https://app.devin.ai/sessions/c8a31e242977441f86dd0552770686e5
 **PR:** https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/1444
 
 ## Executive Summary
@@ -70,7 +70,7 @@ info: KoreNet.API.Services.TransactionEventListenerService[0]
 
 **Connection String:**
 ```
-Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password;Ssl Mode=Prefer;Trust Server Certificate=true;
+Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>;Ssl Mode=Prefer;Trust Server Certificate=true;
 ```
 
 **Verification:**

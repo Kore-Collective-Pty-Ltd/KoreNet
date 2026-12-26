@@ -1,6 +1,6 @@
 # Synthesised transaction hashes: values that look like a chain receipt but
 # were computed locally. Ratchet - this list may shrink, never grow.
-# 24 entries.
+# 23 entries.
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1437  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1472  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1480  digest
@@ -11,7 +11,6 @@ demonstrate-comprehensive-bunker-system.py::128  local-generator
 execute-direct-validator-transfers.py::42  local-generator
 execute-direct-validator-transfers.py::96  local-generator
 execute_50btc_ovex_via_korenet_api.py::134  literal-fallback
-execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py::1436  digest
 generate_ethereum_pacs008_alchemy.py::139  digest
 korenet_v13_service_integration.py::71  random
 layer-4-core-services/enhanced/enhanced_digital_notarization_service.py::897  digest

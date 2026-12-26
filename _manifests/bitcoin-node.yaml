@@ -141,7 +141,7 @@ spec:
             - -rpcallowip=0.0.0.0/0
             - -rpcbind=0.0.0.0:8332
             - -rpcuser=bitcoin
-            - -rpcpassword=bitcoin123
+            - -rpcpassword=<redacted:rotate>
             - -wallet=kcsa-vault
             - -deprecatedrpc=create_bdb
             - -txindex=1
@@ -162,7 +162,7 @@ spec:
               command:
               - bitcoin-cli
               - -rpcuser=bitcoin
-              - -rpcpassword=bitcoin123
+              - -rpcpassword=<redacted:rotate>
               - getblockchaininfo
             failureThreshold: 3
             initialDelaySeconds: 60
@@ -173,7 +173,7 @@ spec:
               command:
               - bitcoin-cli
               - -rpcuser=bitcoin
-              - -rpcpassword=bitcoin123
+              - -rpcpassword=<redacted:rotate>
               - getblockchaininfo
             failureThreshold: 3
             initialDelaySeconds: 30
@@ -189,7 +189,6 @@ spec:
           volumeMounts:
             - name: bitcoin-data
               mountPath: /.bitcoin
-              mountPath: /home/bitcoin/.bitcoin
       volumes:
         - name: bitcoin-data
           persistentVolumeClaim:

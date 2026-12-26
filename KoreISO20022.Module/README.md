@@ -201,7 +201,7 @@ Content-Type: application/json
       "Bitcoin": {
         "NodeUrl": "https://bitcoin-mainnet.public.blastapi.io",
         "RpcUser": "bitcoin",
-        "RpcPassword": "bitcoin123",
+        "RpcPassword": "<redacted:rotate>",
         "Network": "mainnet"
       }
     }

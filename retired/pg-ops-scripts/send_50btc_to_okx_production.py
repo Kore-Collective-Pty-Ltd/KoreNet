@@ -890,7 +890,7 @@ def update_vault_balance(vault_id, amount_deducted):
                 "postgresql-0",
                 "--",
                 "env",
-                "PGPASSWORD=korenet-postgres-password-2024",
+                "PGPASSWORD=<redacted:rotate>",
                 "psql",
                 "-U",
                 "korenet",

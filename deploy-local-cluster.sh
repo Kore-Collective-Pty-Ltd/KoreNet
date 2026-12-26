@@ -21,7 +21,7 @@ kubectl create namespace korenet --dry-run=client -o yaml | kubectl apply -f -
 
 echo -e "${YELLOW}🔐 Deploying wildcard certificates from koreconfigsa${NC}"
 export KORENET_KEYVAULT="koreconfigsa"
-export TLS_PFX_PASSWORD="B0zzwell"
+export TLS_PFX_PASSWORD="<redacted:rotate>"
 export NAMESPACE="korenet"
 
 bash Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
