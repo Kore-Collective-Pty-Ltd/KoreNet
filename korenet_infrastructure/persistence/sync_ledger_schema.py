@@ -846,6 +846,20 @@ def pyodbc_connect(
             raw,
         ).rstrip(";")
     connstr = format_pyodbc_connstr(raw, database=database)
+    # Egress middleboxes kill TLS started inside TDS prelogin (Encrypt=yes/
+    # mandatory) on some nodes — login timeout HYT00, intermittent per pod
+    # placement. Encrypt=Strict (TDS 8.0, TLS-first) passes cleanly and is the
+    # verified production workaround. Opt out with KORENET_SQL_ENCRYPT_LEGACY.
+    if os.environ.get("KORENET_SQL_ENCRYPT_LEGACY", "").strip().lower() not in (
+        "1",
+        "true",
+        "yes",
+    ):
+        connstr = re.sub(
+            r"(?i)\bEncrypt\s*=\s*(yes|mandatory|true)",
+            "Encrypt=Strict",
+            connstr,
+        )
     try:
         connect_timeout = max(
             1,

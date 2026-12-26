@@ -23,7 +23,7 @@ ledgerApi:
 serviceAccount:
   create: true
   annotations:
-    azure.workload.identity/client-id: f0970959-e173-4e07-b8df-b48e2bf21460
+    azure.workload.identity/client-id: 6e421e10-a0d3-4dc0-9cf1-77a3f56bef55
     azure.workload.identity/use: "true"
   name: ''
 podAnnotations: {}

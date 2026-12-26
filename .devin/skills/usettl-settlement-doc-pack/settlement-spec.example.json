@@ -1,0 +1,67 @@
+{
+  "reference": "KRN-MC-20261221-R45M-001",
+  "crossingId": "XNG-MY0S7PAM-F1B6313A",
+  "settlementRef": "USETTL-SETTLE-KRN-MC-20261221-R45M-001",
+  "amount": 45000000.00,
+  "amountWords": "Forty-Five Million Rand only",
+  "currency": "ZAR",
+  "valueDate": "2026-12-21",
+  "settledAt": "2026-12-23T23:54:54Z",
+  "rail": "internal",
+  "settlementMode": "unified",
+  "purposeCode": "Sovereign Treasury Internal Movement",
+  "remittanceInfo": "Treasury book transfer: Kore Collective Sovereign Treasury (acct 05100727463) to Bryan Wayne Maiden Signature Account (10277185279), Standard Bank branch 051001. Orchestrated by Emperor Satoshi via Node Desk.",
+  "debitAccount": {
+    "accountId": "TREASURY-STB-ZAR-001",
+    "accountNumber": "05100727463",
+    "accountName": "Kore Collective Sovereign Treasury Account",
+    "bankName": "Standard Bank of South Africa Limited",
+    "bic": "SBZAZAJJ",
+    "branch": "051001"
+  },
+  "creditAccount": {
+    "accountId": "10277185279",
+    "accountNumber": "10277185279",
+    "accountName": "Bryan Wayne Maiden - Signature Account",
+    "bankName": "Standard Bank of South Africa Limited",
+    "bic": "SBZAZAJJ",
+    "branch": "051001"
+  },
+  "trn": "23122602/01140001-3489-7a11-6385-aac81d99bca7",
+  "uetr": "ce575631-3439-4c9f-8999-c5cc255423e1",
+  "escrowOnChainId": "0x396992512f439f0f5d1c8103152fdcaa8496e94b",
+  "escrowAddress": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
+  "escrowContractHash": "korechain-fb78e27fc01611b5",
+  "atomicSettlementTransactionId": "ASTL-202612232355006673-e03f727e",
+  "treasuryHoldId": "HOLD-23122602/01140001-3480-5473-62e7-61eb6a042097-20261223235502",
+  "bankInstructionReference": "ESC-SETTLE-0x396992512f439f0f5d1c8103152fdcaa8496e94b",
+  "clientPortalRef": "PORTAL-23122602/01140001-3480-5473-62e7-61eb6a042097",
+  "orchestrationId": "ORCH-202612232354545780",
+  "consolidatedHash": "4c4230c634eadb8362f600d6a69ea3aee0d5085f39a291136bef25f783c81d68",
+  "signers": {
+    "treasury": {"name": "Millicent Bozeman", "role": "Treasury_Signer"},
+    "legal": {"name": "Bryan Maiden", "role": "Legal_Signer", "signature": "BYhjHqNgu5FN6VodShtsNHY/fDsRKn8u2yVl79+aeCw=", "signedAt": "2026-12-24T00:04:21Z"}
+  },
+  "postingReceipts": [
+    {"postingId": "POST-20261223235432-1E882843", "leg": "FLOAT_HYDRATE", "accountId": "TREASURY-STB-ZAR-001", "vaultId": "SBZAZAJJ-TENANT-ACC-TREASURY-STB-ZAR-001", "amount": 45000000.00, "auditHash": "e5284d849827c813f7e027e21e383484222dd16a19e3da2f83e6a32bc70586ac", "postedAt": "2026-12-23T23:54:32Z", "reference": "HYDRATE-AUTO-XNG-MY0S7PAM-F1B6313A"},
+    {"postingId": "POST-20261223235507-580797F3", "leg": "DEBIT", "accountId": "TREASURY-STB-ZAR-001", "vaultId": "SBZAZAJJ-TENANT-ACC-TREASURY-STB-ZAR-001", "amount": 45000000.00, "postedAt": "2026-12-23T23:55:07Z", "reference": "KRN-MC-20261221-R45M-001"},
+    {"postingId": "POST-20261223235721-ADBA9FDE", "leg": "CREDIT", "accountId": "10277185279", "vaultId": "SBZAZAJJ-TENANT-ACC-10277185279", "amount": 45000000.00, "auditHash": "4fc7ed2227960bd004cc6258c2a075ff11da049d369399223660d4e0028f18aa", "postedAt": "2026-12-23T23:57:21Z", "reference": "KRN-MC-20261221-R45M-001"},
+    {"postingId": "POST-20261223235749-B30BF9DB", "leg": "REVERSAL", "accountId": "TREASURY-STB-ZAR-001", "vaultId": "SBZAZAJJ-TENANT-ACC-TREASURY-STB-ZAR-001", "amount": 45000000.00, "auditHash": "b7740a16ef1e8763db461ebf30402b92f1cc392e77c346e499d0df7727d43ab4", "postedAt": "2026-12-23T23:57:49Z", "reference": "REV-KRN-MC-20261221-R45M-001-ERRCREDIT"}
+  ],
+  "trns": [
+    {"type": "TRN", "id": "23122602/01140001-3489-7a11-6385-aac81d99bca7", "description": "Core-ledger treasury transaction reference (reconciled)", "issuedAt": "2026-12-23T23:54:54Z"},
+    {"type": "BANK_INSTRUCTION", "id": "23122603/01140001-348b-ade0-a754-7be2e5432096", "description": "Bank instruction reference generated at settle", "issuedAt": "2026-12-23T23:55:00Z"},
+    {"type": "TREASURY_HOLD", "id": "HOLD-23122602/01140001-3480-5473-62e7-61eb6a042097-20261223235502", "description": "Treasury hold consumed by escrow release", "issuedAt": "2026-12-23T23:55:02Z"},
+    {"type": "ATOMIC_SETTLEMENT", "id": "ASTL-202612232355006673-e03f727e", "description": "Atomic settlement transaction id", "issuedAt": "2026-12-23T23:55:00Z"},
+    {"type": "ESCROW_RELEASE", "id": "ESC-SETTLE-0x396992512f439f0f5d1c8103152fdcaa8496e94b", "description": "Universal settlement ULL credit transaction hash", "issuedAt": "2026-12-24T00:05:00Z"}
+  ],
+  "rtns": [
+    {"rtnClass": "MEMBER_NODE_INSTRUCTION", "instructionId": "KRN-MC-20261221-R45M-001", "nodeId": "standardbank", "bankCode": "SBZAZAJJ", "providerReference": "XNG-MY0S7PAM-F1B6313A", "observedAt": "2026-12-23T23:55:07Z", "status": "HTTP 200 delivered"},
+    {"rtnClass": "MEMBER_NODE_EVIDENCE", "instructionId": "KRN-MC-20261221-R45M-001", "nodeId": "standardbank", "bankCode": "SBZAZAJJ", "providerReference": "ce575631-3439-4c9f-8999-c5cc255423e1", "observedAt": "2026-12-23T23:55:07Z", "status": "HTTP 200 delivered"},
+    {"rtnClass": "CREDIT_EVIDENCE", "instructionId": "KRN-MC-20261221-R45M-001", "nodeId": "standardbank", "bankCode": "SBZAZAJJ", "providerReference": "", "observedAt": "", "status": "PENDING — upgrades escrow finalStatus to SETTLED when beneficiary-credit evidence arrives"}
+  ],
+  "memberNodeDispatch": {"nodeUrl": "https://standardbank-agent-node.korenet.cloud", "instructionHttp": 200, "evidenceHttp": 200},
+  "escrowFinalStatus": "SETTLED_INTERNAL",
+  "emperorSatoshiDispatch": {"correlationId": "COR-20261223T234633510128Z", "planId": "BENJII-PLAN-20261223T234633", "replyChannel": "agents.inbox"},
+  "provenanceNote": "Settled on USETTL universal settlement rails (ULL credit + ESCROW_RELEASED broadcast). Connector posting entries are CONNECTOR_LEDGER_ONLY vault mirrors; no external bank rail was used or required. Beneficiary-credit RTN evidence may upgrade finalStatus to SETTLED."
+}

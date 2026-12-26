@@ -1,0 +1,30 @@
+{
+  "artifact": "dc-kusdv2-pool-activation-seed",
+  "date": "2026-12-12",
+  "chain": "ethereum-mainnet (chainId 1)",
+  "ownerApproval": "proceed — 1M DC + 1M KUSDv2, full-range 0.3% pool",
+  "pool": {
+    "address": "0x54b8A84459FCae7F2BD1500a939F4813b5b6559a",
+    "dex": "UniswapV3",
+    "feeTier": 3000,
+    "token0": "KUSDv2 0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+    "token1": "DC 0xeD8c0E8818A795177c49FF5591e841fE97ac37d8",
+    "activeLiquidity": "1000000000000",
+    "sqrtPriceX96": "79228162514264337593543950336",
+    "referencePrice": "exactly 1:1 (2^96)"
+  },
+  "transactions": {
+    "grantControllerRole": "0xfd2f20125a0527af9983f319408b1a46735738dd24c1ead369a1af7f1233a7e0",
+    "mintDC": "0x7f89d54deb2d1dcdb9c41f67a541021c87be68c9d032ab22a2c5a36e8195ed80",
+    "mintKUSDv2_viaMonetaryLayer": "0x35a3a18bf82cf56e79028fc723298aecc9d6db54e5934f07e87f42a0afc0de28",
+    "poolInit": "0x6e7ca6f7196060118904a47f174364d12c0f9b34d124ef1cbdd499e5c25e345d",
+    "positionMint": "0xe7b5282b030d09c82786b31bb35a2d3f55cda54f25ad4f8f0e79f05b9579c5a5"
+  },
+  "monetaryAccounting": {
+    "dcMinted": "1000000 (supply now 1M, cap utilization 0.00000101% of 99Q)",
+    "kusdv2MintedViaML2": "1000000 — m1Circulating grew 60.75M -> 61.75M; reserve-ratio invariant enforced inside MonetaryLayerV2.mintM1 (m0 30T, headroom trivially satisfied)",
+    "reason": "DC-KUSDv2 pool activation seed 2026-12-12",
+    "positionCustody": "NFT position held by deployer 0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"
+  },
+  "block": 26612187
+}

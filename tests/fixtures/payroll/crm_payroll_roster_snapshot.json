@@ -1,0 +1,1656 @@
+{
+  "meta": {
+    "source": "crm.korenet.cloud /api/payroll",
+    "statusFilter": "ACTIVE",
+    "capturedAt": "2026-12-25T08:51:18.515914+00:00",
+    "rowCount": 329,
+    "note": "Curated test snapshot of the live CRM payroll roster. Rows are stripped to beneficiaryId/amount/currency only - names, emails, bank account numbers and other PII are deliberately excluded. Regenerate against the live CRM roster when the fleet roster materially changes and recompute the statutory totals pinned in tests/test_payroll_statutory_remittance_crm_fleet.py."
+  },
+  "employees": [
+    {
+      "beneficiaryId": "EMP-001",
+      "amount": 9530500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-002",
+      "amount": 5350770.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-003",
+      "amount": 215500.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-004",
+      "amount": 154400.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-005",
+      "amount": 215501.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-006",
+      "amount": 3573200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-007",
+      "amount": 3566734.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-008",
+      "amount": 278787.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-009",
+      "amount": 1209300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-010",
+      "amount": 68955.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-011",
+      "amount": 145676.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-012",
+      "amount": 158787.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-013",
+      "amount": 76087.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-014",
+      "amount": 75556.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-015",
+      "amount": 75543.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-104385",
+      "amount": 800100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-106523",
+      "amount": 789050.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-110028",
+      "amount": 756500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-110339",
+      "amount": 806000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-110513",
+      "amount": 1650000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-113281",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-114467",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-117433",
+      "amount": 785599.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-118522",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-120067",
+      "amount": 48800.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-120321",
+      "amount": 1200000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-120789",
+      "amount": 49599.99,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-128298",
+      "amount": 789000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-128622",
+      "amount": 823500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-130308",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-130602",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-135845",
+      "amount": 320120.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-140260",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-143105",
+      "amount": 252600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-145062",
+      "amount": 800100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-159104",
+      "amount": 800765.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-159347",
+      "amount": 15556.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-159585",
+      "amount": 812235.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-161767",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-163536",
+      "amount": 50000.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-163941",
+      "amount": 25120.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-165531",
+      "amount": 25000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-167492",
+      "amount": 786000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-167835",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-170543",
+      "amount": 800590.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-178437",
+      "amount": 177000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-179450",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-180054",
+      "amount": 802155.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-181911",
+      "amount": 34275.72,
+      "currency": "CAD"
+    },
+    {
+      "beneficiaryId": "EMP-185581",
+      "amount": 765900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-190564",
+      "amount": 825820.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-191538",
+      "amount": 198899.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-192861",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-196515",
+      "amount": 49850.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-199635",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-199932",
+      "amount": 832098.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-201436",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-201495",
+      "amount": 830450.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-204929",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-206049",
+      "amount": 833250.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-206771",
+      "amount": 799899.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-209706",
+      "amount": 49999.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-217511",
+      "amount": 821025.12,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-224919",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-225297",
+      "amount": 799898.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-231181",
+      "amount": 866454.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-236355",
+      "amount": 795454.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-237221",
+      "amount": 40075.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-237380",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-238490",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-243160",
+      "amount": 48997.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-244653",
+      "amount": 15000.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-255248",
+      "amount": 809000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-258069",
+      "amount": 788650.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-261152",
+      "amount": 420000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-264795",
+      "amount": 864300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-266203",
+      "amount": 802000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-267344",
+      "amount": 818437.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-268769",
+      "amount": 790409.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-270740",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-272299",
+      "amount": 15000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-274248",
+      "amount": 501000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-276770",
+      "amount": 79300.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-279075",
+      "amount": 76800.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-282783",
+      "amount": 822200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-284096",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-288560",
+      "amount": 11500.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-290085",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-291442",
+      "amount": 721150.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-295054",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-297096",
+      "amount": 49999.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-297745",
+      "amount": 797500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-299451",
+      "amount": 803450.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-308736",
+      "amount": 152350.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-308924",
+      "amount": 72103.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-310525",
+      "amount": 49998.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-310620",
+      "amount": 799800.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-311256",
+      "amount": 105220.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-311660",
+      "amount": 766400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-314663",
+      "amount": 825000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-315487",
+      "amount": 802020.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-321908",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-322473",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-325172",
+      "amount": 325600.5,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-326414",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-328366",
+      "amount": 822350.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-332930",
+      "amount": 52350.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-333718",
+      "amount": 805670.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-333910",
+      "amount": 803400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-334202",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-335703",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-339481",
+      "amount": 802000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-340196",
+      "amount": 801000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-342414",
+      "amount": 425000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-346154",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-355287",
+      "amount": 165510.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-361176",
+      "amount": 800099.99,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-366637",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-366705",
+      "amount": 49850.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-367461",
+      "amount": 45000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-380731",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-381933",
+      "amount": 55980.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-382517",
+      "amount": 824400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-386428",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-387406",
+      "amount": 839500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-387890",
+      "amount": 803350.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-388448",
+      "amount": 799800.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-388952",
+      "amount": 52700.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-392622",
+      "amount": 25000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-396062",
+      "amount": 79871.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-396371",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-396879",
+      "amount": 801899.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-398832",
+      "amount": 829900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-399980",
+      "amount": 886159.92,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-406077",
+      "amount": 68536.0,
+      "currency": "CAD"
+    },
+    {
+      "beneficiaryId": "EMP-408189",
+      "amount": 795000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-412967",
+      "amount": 49989.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-420258",
+      "amount": 26455.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-422417",
+      "amount": 801200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-435922",
+      "amount": 798500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-436908",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-444615",
+      "amount": 1665590.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-445421",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-445563",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-447049",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-451950",
+      "amount": 823240.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-455192",
+      "amount": 745300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-457020",
+      "amount": 46556.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-457485",
+      "amount": 765300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-457552",
+      "amount": 803500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-459452",
+      "amount": 148000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-466482",
+      "amount": 822100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-480554",
+      "amount": 158000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-483642",
+      "amount": 722670.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-484172",
+      "amount": 25120.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-484554",
+      "amount": 802350.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-488431",
+      "amount": 825820.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-489952",
+      "amount": 1200000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-494692",
+      "amount": 52300.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-496363",
+      "amount": 320000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-499416",
+      "amount": 320458.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-500204",
+      "amount": 810090.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-509203",
+      "amount": 275000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-515044",
+      "amount": 812200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-516825",
+      "amount": 832400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-518112",
+      "amount": 724540.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-518155",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-518510",
+      "amount": 25447.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-523141",
+      "amount": 822120.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-523696",
+      "amount": 723570.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-524811",
+      "amount": 800100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-532273",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-536072",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-546403",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-547289",
+      "amount": 801120.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-547711",
+      "amount": 755345.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-551423",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-554665",
+      "amount": 49800.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-555654",
+      "amount": 801000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-557748",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-563527",
+      "amount": 49999.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-565211",
+      "amount": 97500.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-569101",
+      "amount": 834434.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-572547",
+      "amount": 802240.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-577877",
+      "amount": 784251.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-580720",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-583352",
+      "amount": 802100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-589181",
+      "amount": 98775.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-589457",
+      "amount": 68535.35,
+      "currency": "CAD"
+    },
+    {
+      "beneficiaryId": "EMP-599164",
+      "amount": 35000.0,
+      "currency": "CAD"
+    },
+    {
+      "beneficiaryId": "EMP-600634",
+      "amount": 45116.0,
+      "currency": "CAD"
+    },
+    {
+      "beneficiaryId": "EMP-600813",
+      "amount": 784250.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-605099",
+      "amount": 49999.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-608561",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-608725",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-612512",
+      "amount": 825825.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-618936",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-622274",
+      "amount": 789000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-623764",
+      "amount": 1077000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-623879",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-630002",
+      "amount": 799899.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-631061",
+      "amount": 49850.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-638081",
+      "amount": 837533.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-639403",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-640177",
+      "amount": 806921.48,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-642619",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-642968",
+      "amount": 800560.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-644622",
+      "amount": 49950.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-645880",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-648425",
+      "amount": 49850.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-649117",
+      "amount": 821438.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-651474",
+      "amount": 818675.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-651744",
+      "amount": 835720.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-653293",
+      "amount": 53450.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-656468",
+      "amount": 806921.48,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-659993",
+      "amount": 823400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-660000",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-660774",
+      "amount": 49899.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-660782",
+      "amount": 829899.99,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-660964",
+      "amount": 806921.48,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-663215",
+      "amount": 875650.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-667955",
+      "amount": 800670.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-668960",
+      "amount": 57000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-669320",
+      "amount": 75500.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-669744",
+      "amount": 49998.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-670742",
+      "amount": 52350.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-670858",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-671624",
+      "amount": 822200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-674149",
+      "amount": 806700.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-676416",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-682523",
+      "amount": 51600.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-685119",
+      "amount": 801100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-690582",
+      "amount": 797000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-692163",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-696144",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-696386",
+      "amount": 799790.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-696850",
+      "amount": 801330.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-704462",
+      "amount": 49950.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-715100",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-715488",
+      "amount": 148000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-717931",
+      "amount": 444300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-720997",
+      "amount": 49998.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-725504",
+      "amount": 818437.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-725665",
+      "amount": 49800.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-726869",
+      "amount": 821395.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-735074",
+      "amount": 803276.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-748726",
+      "amount": 46989.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-752453",
+      "amount": 852100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-753139",
+      "amount": 65500.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-759150",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-761748",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-761967",
+      "amount": 744098.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-762056",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-775859",
+      "amount": 798000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-778718",
+      "amount": 51250.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-780478",
+      "amount": 765000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-783484",
+      "amount": 65500.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-786312",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-790746",
+      "amount": 165861.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-790816",
+      "amount": 416890.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-797228",
+      "amount": 821395.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-805272",
+      "amount": 41350.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-809316",
+      "amount": 732335.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-810285",
+      "amount": 49670.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-810945",
+      "amount": 40540.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-811549",
+      "amount": 776900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-816729",
+      "amount": 796890.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-817167",
+      "amount": 818437.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-826071",
+      "amount": 801240.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-829087",
+      "amount": 49987.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-839218",
+      "amount": 798056.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-842947",
+      "amount": 771900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-844121",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-844692",
+      "amount": 734344.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-852293",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-852730",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-854309",
+      "amount": 819880.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-854424",
+      "amount": 798000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-855182",
+      "amount": 1560900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-856569",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-863032",
+      "amount": 49800.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-866958",
+      "amount": 856400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-867624",
+      "amount": 799787.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-868882",
+      "amount": 1240900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-875424",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-882899",
+      "amount": 756659.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-882972",
+      "amount": 47520.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-883679",
+      "amount": 149999.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-885239",
+      "amount": 1550000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-885824",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-885943",
+      "amount": 812500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-889662",
+      "amount": 1560080.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-892579",
+      "amount": 49869.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-893038",
+      "amount": 481198.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-893130",
+      "amount": 843560.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-896610",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-898345",
+      "amount": 806400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-902618",
+      "amount": 51210.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-908049",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-910412",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-919906",
+      "amount": 815560.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-921042",
+      "amount": 799000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-921970",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-922930",
+      "amount": 800100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-923811",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-925835",
+      "amount": 821395.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-929401",
+      "amount": 49899.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-930764",
+      "amount": 800100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-937760",
+      "amount": 876090.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-940133",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-945150",
+      "amount": 853430.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-951788",
+      "amount": 800090.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-953742",
+      "amount": 886160.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-954948",
+      "amount": 798800.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-958810",
+      "amount": 49998.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-964152",
+      "amount": 194626.44,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-967716",
+      "amount": 798700.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-972025",
+      "amount": 802230.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-972306",
+      "amount": 799989.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-982501",
+      "amount": 723554.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-987497",
+      "amount": 821174.36,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-988624",
+      "amount": 50998.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-993518",
+      "amount": 600000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-996444",
+      "amount": 21200.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-996445",
+      "amount": 789000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-996447",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-996448",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-996449",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-996450",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    }
+  ]
+}

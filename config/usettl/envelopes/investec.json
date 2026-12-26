@@ -80,6 +80,11 @@
       "kind": "ksscp-pairing-manifest"
     },
     {
+      "ref": "config/usettl/pairing-manifests/investec.json",
+      "sha256": "9d5a38e7ed90bde4f9d81e15696a8be12ef0b908cb812abed4dcbb30291505da",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
       "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
       "kind": "desired-state-bank-desk",

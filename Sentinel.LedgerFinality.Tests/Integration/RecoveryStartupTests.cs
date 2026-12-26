@@ -123,11 +123,25 @@ public class RecoveryStartupTests
     [Theory]
     [InlineData(null)]
     [InlineData("false")]
-    public void NormalStartupStillAttemptsDatabaseInitialization(string? mode)
+    public void NormalStartupSkipsDatabaseInitializationByDefault(string? mode)
     {
         using var factory = new RecoveryFactory { Mode = mode, RejectDatabaseAccess = true };
-        var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
-        Assert.Contains("TEST_DATABASE_ACCESS_BLOCKED", error.ToString());
+        using var client = factory.CreateClient();
+
+        Assert.Equal(0, factory.DatabaseAccesses);
+    }
+
+    [Fact]
+    public void ControlledStartupMigrationAttemptsDatabaseInitializationWithoutBlockingStartup()
+    {
+        using var factory = new RecoveryFactory
+        {
+            Mode = "false",
+            RejectDatabaseAccess = true,
+            StartupMigrations = true
+        };
+        using var client = factory.CreateClient();
+
         Assert.Equal(1, factory.DatabaseAccesses);
     }
 
@@ -135,6 +149,7 @@ public class RecoveryStartupTests
     {
         public string? Mode { get; init; } = "true";
         public bool RejectDatabaseAccess { get; init; }
+        public bool StartupMigrations { get; init; }
         public bool Connected { get; init; } = true;
         public bool StallConnection { get; init; }
         public bool ConnectionCancelled;
@@ -147,6 +162,7 @@ public class RecoveryStartupTests
             {
                 ["LedgerFinality:AutoExecutionEnabled"] = "true",
                 ["LedgerFinality:NoApprovalRequired"] = "true",
+                ["KORENET_STARTUP_MIGRATIONS"] = StartupMigrations ? "true" : "false",
                 ["ConnectionStrings:LedgerFinalityDb"] = "Host=127.0.0.1;Port=1;Database=recovery_test;Username=test"
             };
             if (Mode is not null)

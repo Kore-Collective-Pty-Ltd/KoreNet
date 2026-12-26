@@ -19,7 +19,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: Tools/mcp-sovereign-gateway-server
+          sparse-checkout: |
+            Tools/mcp-sovereign-gateway-server
+            config/usettl
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
