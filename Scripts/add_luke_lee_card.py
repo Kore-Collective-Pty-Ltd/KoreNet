@@ -55,13 +55,13 @@ def generate_lick_signature(payload_dict, lick_key):
 
 card_number = generate_virtual_card_number()
 card_id = f"VCARD-BIZ-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-0026"
-cvv = f"{random.randint(100, 999)}"
+cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
 expiry_date = (datetime.now(timezone.utc) + timedelta(days=1825)).strftime("%m/%y")
 cardholder_name = "Luke Lee"
 
 print(f"Adding business card for: {cardholder_name}")
 print(f"Card ID: {card_id}")
-print(f"Card Number: {card_number}")
+print(f"Card Number: {card_number[:6]}******{card_number[-4:]}")
 
 activation_payload = {
     "vaultId": VAULT_ID,
