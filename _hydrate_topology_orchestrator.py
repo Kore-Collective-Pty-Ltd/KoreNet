@@ -17,10 +17,14 @@ sys.path.insert(0, os.path.dirname(__file__))
 # Env setup
 os.environ.setdefault("GODMODE_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
 if not os.environ.get("GODMODE_JWT_SECRET"):
-    raise RuntimeError("JWT_SECRET (or GODMODE_JWT_SECRET) env var is required (W26 — no hardcoded fallback)")
+    raise RuntimeError(
+        "JWT_SECRET (or GODMODE_JWT_SECRET) env var is required (W26 — no hardcoded fallback)"
+    )
 os.environ.setdefault("LICK_HMAC_KEY", os.environ.get("KORE_LICK_HMAC_KEY", ""))
 if not os.environ.get("LICK_HMAC_KEY"):
-    raise RuntimeError("KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded fallback)")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded fallback)"
+    )
 os.environ.setdefault("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 logging.basicConfig(
@@ -38,6 +42,7 @@ print("=" * 70)
 
 import importlib.util as _ilu
 
+
 def _load(path):
     name = "_direct_" + os.path.splitext(os.path.basename(path))[0]
     spec = _ilu.spec_from_file_location(name, path)
@@ -46,7 +51,15 @@ def _load(path):
     spec.loader.exec_module(mod)
     return mod
 
-_topo_mod = _load(os.path.join(os.path.dirname(__file__), "korenet_infrastructure", "sovereign", "topology_orchestrator.py"))
+
+_topo_mod = _load(
+    os.path.join(
+        os.path.dirname(__file__),
+        "korenet_infrastructure",
+        "sovereign",
+        "topology_orchestrator.py",
+    )
+)
 TopologyOrchestrator = _topo_mod.TopologyOrchestrator
 REGIONS = _topo_mod.REGIONS
 
@@ -74,8 +87,10 @@ print(f"    Status:               {hyd['status']}")
 print(f"\n  Per-region hydration:")
 for region_key, rdata in sorted(hyd["regions"].items()):
     config = REGIONS.get(region_key, {})
-    print(f"    {region_key:22} | banks={rdata['banks_hydrated']:3} | "
-          f"liquidity=${rdata['total_liquidity']:>18,.0f} {rdata['currency']} | {rdata['status']}")
+    print(
+        f"    {region_key:22} | banks={rdata['banks_hydrated']:3} | "
+        f"liquidity=${rdata['total_liquidity']:>18,.0f} {rdata['currency']} | {rdata['status']}"
+    )
 
 print(f"\n  Sync:")
 print(f"    Nodes synced:         {sync['total_nodes_synced']}")
@@ -103,7 +118,14 @@ print("=" * 70)
 print(f"    API: {os.environ['KORENET_API_URL']}")
 print()
 
-_global_mod = _load(os.path.join(os.path.dirname(__file__), "korenet_infrastructure", "services", "topology_global_orchestrator.py"))
+_global_mod = _load(
+    os.path.join(
+        os.path.dirname(__file__),
+        "korenet_infrastructure",
+        "services",
+        "topology_global_orchestrator.py",
+    )
+)
 TopologyGlobalOrchestrator = _global_mod.TopologyGlobalOrchestrator
 
 global_orch = TopologyGlobalOrchestrator()
@@ -132,7 +154,9 @@ if global_result["errors"]:
     for e in global_result["errors"]:
         print(f"    ! {e}")
 
-print(f"\n  API phases:   {ok_count} OK, {warn_count} non-200 (non-200 = warnings, not failures)")
+print(
+    f"\n  API phases:   {ok_count} OK, {warn_count} non-200 (non-200 = warnings, not failures)"
+)
 
 # ── Summary ──────────────────────────────────────────────────────────────────
 
