@@ -58,10 +58,22 @@ class AgentFederationRegistryTests(unittest.TestCase):
                 self.assertEqual(peer["authority"][domain], "NONE")
 
     def test_candidates_are_blocked_on_identity(self):
+        # Connector evidence never provisions a candidate identity. Pin the
+        # three known partial bindings and require independent SuperNode data.
+        partial = {"csob-sk-bank": "SN-BANK-SK-CSOB", "efg-lu-bank": "SN-BANK-LU-EFG",
+                   "sgbd-bh-bank": "SN-BANK-BH-SGBD"}
+        nodes = {n["id"]: n for n in self.sources["supernodes"]["nodes"]}
         for a in self.registry["agents"]:
             if a["lifecycle"] == "CANDIDATE":
                 self.assertIn("NO_LIVE_IDENTITY", a["gaps"], a["slug"])
-                self.assertEqual(a["integrationStatus"], "REPO_ONLY", a["slug"])
+                self.assertFalse(a["identity"]["observedInTenant"], a["slug"])
+                node = partial.get(a["slug"])
+                if node:
+                    self.assertEqual(a["supernodes"], [node])
+                    self.assertEqual(nodes[node]["status"], "CONNECTOR_PARTIAL")
+                    self.assertEqual(fed._slug_of(nodes[node]["agent"]), a["slug"])
+                expected = "CONNECTOR_PARTIAL" if node else "REPO_ONLY"
+                self.assertEqual(a["integrationStatus"], expected, a["slug"])
 
     def test_live_status_only_from_supernode_evidence(self):
         for a in self.registry["agents"]:
