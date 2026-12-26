@@ -1839,10 +1839,16 @@ async function agentsReply(corrId: string, to: string, message: string, inReplyT
 async function agentsInbox(corrId: string, filterCorrId: string | undefined, limit: number | undefined, verifiedOnly: boolean | undefined): Promise<unknown> {
   if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 100)) throw new Error('Invalid inbox limit');
   if (filterCorrId !== undefined && !z.string().uuid().safeParse(filterCorrId).success) throw new Error('Invalid inbox correlation');
-  const changes = await benjiiDelegateGet(`/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, corrId);
+  const endpoint = '/api/v1/agent-mail/inbox';
+  if (!questConfigured()) {
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'RECIPIENT_CONTRACT_REQUIRED',
+      'Signed mailbox identity is not configured',
+      { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
+  }
+  const changes = await benjiiDelegateGet(endpoint + (filterCorrId ? '?correlation_id=' + encodeURIComponent(filterCorrId) : ''), corrId);
   const payload = (changes.payload ?? {}) as Record<string, unknown>;
-  if (!Array.isArray(payload['changes'])) {
-    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, 'RECIPIENT_CONTRACT_REQUIRED',
+  if (payload['recipientBound'] !== true || !Array.isArray(payload['changes'])) {
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'RECIPIENT_CONTRACT_REQUIRED',
       'Upstream mailbox response lacks a valid changes array; delivery cannot be verified',
       { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
   }
@@ -1858,12 +1864,14 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
   }
   const cap = limit ?? 20;
   const page = messages.slice(-cap);
-  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, 'ALLOW_READ',
-    'recipient-bound agent-mail read via the shared-memory change feed',
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', endpoint, 'ALLOW_READ',
+    'recipient-bound mailbox read; sender and completeness remain unverified',
     {
       status: 'OK',
       messages: page,
       count: page.length,
+      completeness: 'UNKNOWN',
+      senderVerification: payload['senderVerification'] ?? 'UNVERIFIED',
       totalMatching: messages.length,
       cursor: payload['cursor'] ?? null,
       connectorAddresses: [...connectorAddrs()],
