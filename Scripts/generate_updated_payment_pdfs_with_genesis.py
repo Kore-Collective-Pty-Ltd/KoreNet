@@ -215,7 +215,7 @@ PAYMENTS = [
         "amount": 2_000_000.00,
         "currency": "USD",
         "trn": "ABN2MUSD01260001",
-        "uetr": "f5a6b7c8-d9e0-1234-fgab-567890123def",
+        "uetr": "f5a6b7c8-d9e0-1234-4fab-567890123def",
         "payment_rail": "SWIFT_GPI",
         "source_bank": "KoreNet Treasury",
         "source_swift": "KORENETVXXX",
