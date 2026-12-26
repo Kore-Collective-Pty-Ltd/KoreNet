@@ -76,6 +76,7 @@ namespace KoreNet.API.Services.Fleet
             if (!string.IsNullOrWhiteSpace(configured))
                 yield return configured;
 
+            yield return Path.Combine(AppContext.BaseDirectory, "fleet-liveness-registry.json");
             yield return Path.Combine(AppContext.BaseDirectory, "fleet-registry.json");
             yield return Path.Combine(AppContext.BaseDirectory, "..", "MSTeamsNotification.Module", "fleet-registry.json");
             yield return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "MSTeamsNotification.Module", "fleet-registry.json"));
