@@ -97,8 +97,8 @@ try:
     print("\nChecking current schema...")
     cursor.execute(
         """
-        SELECT column_name 
-        FROM information_schema.columns 
+        SELECT column_name
+        FROM information_schema.columns
         WHERE table_name = 'Vaults' AND column_name = 'Custodian'
     """
     )
@@ -112,7 +112,7 @@ try:
         # Add the Custodian column
         cursor.execute(
             """
-            ALTER TABLE "Vaults" 
+            ALTER TABLE "Vaults"
             ADD COLUMN IF NOT EXISTS "Custodian" TEXT
         """
         )
@@ -147,8 +147,8 @@ try:
     print("\nVerifying schema after migration...")
     cursor.execute(
         """
-        SELECT column_name 
-        FROM information_schema.columns 
+        SELECT column_name
+        FROM information_schema.columns
         WHERE table_name = 'Vaults'
         ORDER BY ordinal_position
     """

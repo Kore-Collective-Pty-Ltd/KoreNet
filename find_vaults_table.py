@@ -118,8 +118,8 @@ try:
             # Check for Vaults table
             cursor.execute(
                 """
-                SELECT table_name 
-                FROM information_schema.tables 
+                SELECT table_name
+                FROM information_schema.tables
                 WHERE table_name ILIKE '%vault%'
             """
             )
@@ -130,8 +130,8 @@ try:
                 # Check columns in Vaults table
                 cursor.execute(
                     """
-                    SELECT column_name 
-                    FROM information_schema.columns 
+                    SELECT column_name
+                    FROM information_schema.columns
                     WHERE table_name = 'Vaults'
                     ORDER BY ordinal_position
                 """
@@ -152,7 +152,7 @@ try:
                         print("\n  Applying migration...")
                         cursor.execute(
                             """
-                            ALTER TABLE "Vaults" 
+                            ALTER TABLE "Vaults"
                             ADD COLUMN IF NOT EXISTS "Custodian" TEXT
                         """
                         )
@@ -185,8 +185,8 @@ try:
                         # Verify
                         cursor.execute(
                             """
-                            SELECT column_name 
-                            FROM information_schema.columns 
+                            SELECT column_name
+                            FROM information_schema.columns
                             WHERE table_name = 'Vaults'
                             ORDER BY ordinal_position
                         """

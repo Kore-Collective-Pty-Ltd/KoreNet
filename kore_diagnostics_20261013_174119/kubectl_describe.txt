@@ -42,11 +42,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6cbc8 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-6cbc8:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -103,11 +103,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dhml2 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-dhml2:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -171,11 +171,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xr26l (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-xr26l:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -239,11 +239,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-m6sgn (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-m6sgn:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -300,11 +300,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5s9n8 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-5s9n8:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -361,11 +361,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-2zqg9 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-2zqg9:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -421,11 +421,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xj8p2 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-xj8p2:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -481,11 +481,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-8cn4n (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-8cn4n:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -552,11 +552,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-tp4lw (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-tp4lw:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -623,11 +623,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-7d5nm (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-7d5nm:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -694,11 +694,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5wkmj (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-5wkmj:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -765,11 +765,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-zxw25 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-zxw25:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -836,11 +836,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-pz56n (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-pz56n:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -907,11 +907,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rhnl4 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-rhnl4:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -978,11 +978,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-m8zlk (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-m8zlk:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1049,11 +1049,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-q7vx7 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-q7vx7:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1120,11 +1120,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-7r52p (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-7r52p:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1191,11 +1191,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-s52hf (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-s52hf:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1252,11 +1252,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qc6x9 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-qc6x9:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1313,11 +1313,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dqr9d (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-dqr9d:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1373,11 +1373,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-p2qv2 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-p2qv2:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1433,11 +1433,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-t9qzj (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-t9qzj:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1501,11 +1501,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qnwmt (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-qnwmt:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1569,11 +1569,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xg26q (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-xg26q:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1630,11 +1630,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-m6nrv (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-m6nrv:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1691,11 +1691,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gjppd (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-gjppd:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1759,11 +1759,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-f4m98 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-f4m98:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1827,11 +1827,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-2dpfd (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-2dpfd:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1888,11 +1888,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6xt68 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-6xt68:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -1949,11 +1949,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5j857 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   kube-api-access-5j857:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2005,11 +2005,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-pvcjq (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-pvcjq:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2061,7 +2061,7 @@ Init Containers:
       printf 'miner-coinbase="%s"\n' "$(cat /nodekeys/address${ORDINAL})" > /work/besu-config.toml
       mkdir -p /data/korechain777 && chmod 777 /data/korechain777
       echo "validator ${ORDINAL} nodekey selected, coinbase $(cat /nodekeys/address${ORDINAL})"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -2112,11 +2112,11 @@ Containers:
       /work from work (rw)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -2136,7 +2136,7 @@ Volumes:
     Optional:    false
   work:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-dll9z:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2188,7 +2188,7 @@ Init Containers:
       printf 'miner-coinbase="%s"\n' "$(cat /nodekeys/address${ORDINAL})" > /work/besu-config.toml
       mkdir -p /data/korechain777 && chmod 777 /data/korechain777
       echo "validator ${ORDINAL} nodekey selected, coinbase $(cat /nodekeys/address${ORDINAL})"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -2239,11 +2239,11 @@ Containers:
       /work from work (rw)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -2263,7 +2263,7 @@ Volumes:
     Optional:    false
   work:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-9nkrg:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2315,7 +2315,7 @@ Init Containers:
       printf 'miner-coinbase="%s"\n' "$(cat /nodekeys/address${ORDINAL})" > /work/besu-config.toml
       mkdir -p /data/korechain777 && chmod 777 /data/korechain777
       echo "validator ${ORDINAL} nodekey selected, coinbase $(cat /nodekeys/address${ORDINAL})"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -2366,11 +2366,11 @@ Containers:
       /work from work (rw)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -2390,7 +2390,7 @@ Volumes:
     Optional:    false
   work:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-gpjn7:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2447,11 +2447,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5rfh4 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   bitcoin-data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -2525,11 +2525,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nrmv9 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -2611,11 +2611,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xj8gj (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -2627,7 +2627,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-xj8gj:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2691,11 +2691,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-g88ft (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -2707,7 +2707,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-g88ft:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2771,11 +2771,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4cjxb (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -2787,7 +2787,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-4cjxb:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -2876,11 +2876,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-cht56 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -2956,11 +2956,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4j9bz (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   bitcoin-data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -3039,11 +3039,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-zc8pg (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -3119,11 +3119,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-mj4bz (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -3135,7 +3135,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-mj4bz:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -3199,11 +3199,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jm5q2 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -3215,7 +3215,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-jm5q2:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -3304,11 +3304,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-r787v (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -3418,11 +3418,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rbggh (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   geth-data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -3514,11 +3514,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-k8pxh (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   lh-data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -3628,11 +3628,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nfh5h (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   geth-data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -3724,11 +3724,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-fv44f (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   lh-data:
     Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
@@ -3811,11 +3811,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-hpdr7 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -3898,11 +3898,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-lvsbb (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -3985,11 +3985,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-mlqpn (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4072,11 +4072,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-glz4f (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4160,11 +4160,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-22sf9 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4248,11 +4248,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-h6ckm (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4335,11 +4335,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-z8wms (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4422,11 +4422,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xl5cm (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4509,11 +4509,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-v5lnr (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4596,11 +4596,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-27lj9 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4683,11 +4683,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rbgb4 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4770,11 +4770,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-wwh6z (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4857,11 +4857,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-zgfvc (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -4944,11 +4944,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4vcg4 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5031,11 +5031,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-hf4nm (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5118,11 +5118,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xft7w (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5205,11 +5205,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-56g6r (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5292,11 +5292,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jdtkg (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5379,11 +5379,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-hjbq6 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5466,11 +5466,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-w62rz (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5553,11 +5553,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6g4xk (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5644,11 +5644,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-ns8nk (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5744,7 +5744,7 @@ Containers:
       POSTGRES_USER:                               bryanadmin
       Sentinel__ConfigBasePath:                    /config
       AzureServiceBus__ConnectionString:           Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
-      OTEL_EXPORTER_OTLP_ENDPOINT:                 
+      OTEL_EXPORTER_OTLP_ENDPOINT:
       KoreNet__EventHub__Enabled:                  true
       KoreNet__EventHub__FullyQualifiedNamespace:  korenet-eventhub-ns.servicebus.windows.net
       KoreNet__EventHub__SwallowPublishFailures:   true
@@ -5773,15 +5773,15 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-ljz5p (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -5880,7 +5880,7 @@ Containers:
       POSTGRES_USER:                               bryanadmin
       Sentinel__ConfigBasePath:                    /config
       AzureServiceBus__ConnectionString:           Endpoint=sb://korenet-sbus-alias.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
-      OTEL_EXPORTER_OTLP_ENDPOINT:                 
+      OTEL_EXPORTER_OTLP_ENDPOINT:
       KoreNet__EventHub__Enabled:                  true
       KoreNet__EventHub__FullyQualifiedNamespace:  korenet-eventhub-ns.servicebus.windows.net
       KoreNet__EventHub__SwallowPublishFailures:   true
@@ -5909,15 +5909,15 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-sdgvp (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6009,11 +6009,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4glrc (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6025,7 +6025,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-4glrc:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -6102,11 +6102,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-r4v4l (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6118,7 +6118,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-r4v4l:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -6212,11 +6212,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-lx4k6 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6228,7 +6228,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-lx4k6:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -6305,11 +6305,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rggxp (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6321,7 +6321,7 @@ Volumes:
     Optional:  true
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-rggxp:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -6396,11 +6396,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-grjrh (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6483,11 +6483,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-p69r4 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6570,11 +6570,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dmvbh (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6657,11 +6657,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-ltww9 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6744,11 +6744,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-wz8v4 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6831,11 +6831,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-cdm7n (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   True 
-  Initialized                 True 
-  Ready                       True 
-  ContainersReady             True 
-  PodScheduled                True 
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
 Volumes:
   sentinel-config:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6901,11 +6901,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-lsfkl (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-lsfkl:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -6971,11 +6971,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gm9dm (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   script:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -6983,7 +6983,7 @@ Volumes:
     Optional:  false
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-gm9dm:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7056,11 +7056,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gs2vn (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   script:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -7068,7 +7068,7 @@ Volumes:
     Optional:  false
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-gs2vn:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7141,11 +7141,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6r5f5 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   script:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -7153,7 +7153,7 @@ Volumes:
     Optional:  false
   tmp:
     Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
-    Medium:     
+    Medium:
     SizeLimit:  <unset>
   kube-api-access-6r5f5:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7208,11 +7208,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-bgs7q (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-bgs7q:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7278,7 +7278,7 @@ Containers:
             "$API/api/v1/namespaces/default/endpoints/korenet-broker-bridge")
       echo "sync http=$CODE ips=[$ADDR] count=$N"
       [ "$CODE" = "200" ] || [ "$CODE" = "201" ]
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7297,11 +7297,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dspxm (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-dspxm:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7355,7 +7355,7 @@ Containers:
       curl -X POST http://cqo:8080/api/military/bridges/orchestrate \
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-BLOCKCHAIN-BRIDGES-$(date +%Y%m%d%H%M%S)"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7379,11 +7379,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-566h7 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-566h7:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7437,7 +7437,7 @@ Containers:
       curl -X POST http://cqo:8080/api/military/compliance/orchestrate \
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-COMPLIANCE-ORCHESTRATION-$(date +%Y%m%d%H%M%S)"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7459,11 +7459,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qg7gf (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-qg7gf:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7517,7 +7517,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-CROSS-SYNC-$(date +%Y%m%d%H%M%S)" \
         -d '{"parallelConcurrency": 20, "syncAllModules": true}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7537,11 +7537,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-pjnt5 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-pjnt5:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7592,7 +7592,7 @@ Containers:
       /bin/sh
       -c
       curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/portal/dashboard/sync -H "Content-Type: application/json" -H "X-KoreID: CRON-DASHBOARD-SYNC-$(date +%Y%m%d%H%M%S)" -d '{"parallelConcurrency": 20, "syncAllDashboards": true}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7612,11 +7612,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-7xpz2 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-7xpz2:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7670,7 +7670,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-GENESIS-MONITOR-$(date +%Y%m%d%H%M%S)" \
         -d '{"action": "monitor", "parallelConcurrency": 20}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7691,11 +7691,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-fzszk (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-fzszk:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7749,7 +7749,7 @@ Containers:
       curl -X POST http://cqo:8080/api/priority/genesis/phase4/execute \
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-GENESIS-PHASE4-$(date +%Y%m%d%H%M%S)"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7771,11 +7771,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9sftp (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-9sftp:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7823,7 +7823,7 @@ Containers:
       curl -X POST http://cqo:8080/api/military/genesis/phase5/execute \
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-GENESIS-PHASE5-$(date +%Y%m%d%H%M%S)"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7847,11 +7847,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-ngx2q (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-ngx2q:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7899,7 +7899,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-HEALTH-AGG-$(date +%Y%m%d%H%M%S)" \
         -d '{"parallelConcurrency": 20, "includeCriticalServices": true}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7919,11 +7919,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-kds5k (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-kds5k:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -7977,7 +7977,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-KRPT-RET-$(date +%Y%m%d%H%M%S)" \
         -d '{"retentionYears": 7, "parallelConcurrency": 20}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -7998,11 +7998,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gf9m5 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-gf9m5:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8051,7 +8051,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-MILITARY-COMMANDS-$(date +%Y%m%d%H%M%S)" \
         -d '{"commandType": "compliance-sweep", "priority": "High"}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8073,11 +8073,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6c52j (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-6c52j:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8127,7 +8127,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-MODULE-INT-$(date +%Y%m%d%H%M%S)" \
         -d '{"parallelConcurrency": 20, "integrateAllModules": true}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8147,11 +8147,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-msz5r (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-msz5r:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8207,7 +8207,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-PORTAL-HEALTH-$(date +%Y%m%d%H%M%S)" \
         -d '{"parallelConcurrency": 20}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8227,11 +8227,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-w7dqx (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-w7dqx:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8287,7 +8287,7 @@ Containers:
       curl -X POST http://cqo:8080/api/priority/integrate \
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-PRIORITY-INTEGRATE-$(date +%Y%m%d%H%M%S)"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8308,11 +8308,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-zjnd9 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-zjnd9:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8370,7 +8370,7 @@ Containers:
         -H "Content-Type: application/json" \
         -H "X-KoreID: CRON-PROOF-EMIT-$(date +%Y%m%d%H%M%S)" \
         -d '{"parallelConcurrency": 20, "anchorToKoreChain": true}'
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8390,11 +8390,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6qmxg (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-6qmxg:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8440,7 +8440,7 @@ Containers:
       /bin/sh
       -c
       curl -sf -X POST -H "X-KoreNet-Service-Key: $SVC_KEY" -H "X-Correlation-ID: crm-crypto-reconcile-$(date +%s)" http://crm-portal.default.svc.cluster.local:8080/api/crypto/transactions/reconcile -o /dev/null -w "reconcile HTTP %{http_code}\n"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8460,11 +8460,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nkwxd (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-nkwxd:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8514,7 +8514,7 @@ Containers:
       /bin/sh
       -c
       curl -sf -X POST -H "X-KoreNet-Service-Key: $SVC_KEY" -H "X-Correlation-ID: crm-crypto-reconcile-$(date +%s)" http://crm-portal.default.svc.cluster.local:8080/api/crypto/transactions/reconcile -o /dev/null -w "reconcile HTTP %{http_code}\n"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8534,11 +8534,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qsxqg (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-qsxqg:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8588,7 +8588,7 @@ Containers:
       /bin/sh
       -c
       curl -sf -X POST -H "X-KoreNet-Service-Key: $SVC_KEY" -H "X-Correlation-ID: crm-crypto-reconcile-$(date +%s)" http://crm-portal.default.svc.cluster.local:8080/api/crypto/transactions/reconcile -o /dev/null -w "reconcile HTTP %{http_code}\n"
-      
+
     State:          Terminated
       Reason:       Completed
       Exit Code:    0
@@ -8608,11 +8608,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-csjb7 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-csjb7:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8689,11 +8689,11 @@ Containers:
       /work from script (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   script:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -8756,11 +8756,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-l4x4q (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-l4x4q:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -8933,11 +8933,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-fwrl6 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-fwrl6:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -9131,11 +9131,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-n6g96 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-n6g96:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -9198,11 +9198,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4rfgz (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   q:
     Type:      ConfigMap (a volume populated by a ConfigMap)
@@ -9255,11 +9255,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jbgng (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-jbgng:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -9310,11 +9310,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-kcd75 (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-kcd75:
     Type:                    Projected (a volume that contains injected data from multiple sources)
@@ -9369,11 +9369,11 @@ Containers:
       /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-z7f8x (ro)
 Conditions:
   Type                        Status
-  PodReadyToStartContainers   False 
-  Initialized                 True 
-  Ready                       False 
-  ContainersReady             False 
-  PodScheduled                True 
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
 Volumes:
   kube-api-access-z7f8x:
     Type:                    Projected (a volume that contains injected data from multiple sources)
