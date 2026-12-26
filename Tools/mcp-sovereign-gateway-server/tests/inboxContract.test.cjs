@@ -10,14 +10,14 @@ const fn = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text 
 assert.ok(fn);
 const js = ts.transpileModule(fn.getText(ast), {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
 function invoke(payload, filter) {
-  const context = {AGENT_MAIL_NAMESPACE:'agent-mail', benjiiDelegateGet:async()=>({payload}),
+  const context = {AGENT_MAIL_NAMESPACE:'agent-mail', questConfigured:()=>true, benjiiDelegateGet:async()=>({payload}),
     toolResult:(...args)=>({decision:args[4],...args[6]}),
     connectorAddrs:()=>new Set(['connector']),
     agentMailRecipient:c=>c?.value?.to==='connector'?'connector':null,
     z:require('zod').z};
   return vm.runInNewContext(js+'\n agentsInbox("request", filter, 20, false)', {...context,filter});
 }
-for (const payload of [null, {}, {changes:null}, {changes:{}}, {changes:'invalid'}]) {
+for (const payload of [null, {}, {changes:[]}, {recipientBound:true,changes:null}, {recipientBound:true,changes:{}}, {recipientBound:true,changes:'invalid'}]) {
   test('malformed mailbox fails closed: '+JSON.stringify(payload), async()=>{
     const r=await invoke(payload);
     assert.equal(r.status,'INBOX_NOT_VERIFIED');
@@ -26,11 +26,11 @@ for (const payload of [null, {}, {changes:null}, {changes:{}}, {changes:'invalid
   });
 }
 test('valid empty mailbox is distinct from malformed response',async()=>{
-  const r=await invoke({changes:[]});
+  const r=await invoke({recipientBound:true,changes:[]});
   assert.equal(r.status,'OK'); assert.equal(r.count,0);
 });
 test('valid mailbox filters other recipients and unrelated correlations',async()=>{
   const id='af623259-027a-4760-9b26-8e0a03a90811';
-  const r=await invoke({changes:[{value:{to:'other',inReplyTo:id}},{value:{to:'connector',inReplyTo:'other'}},{value:{to:'connector',inReplyTo:id}}]},id);
+  const r=await invoke({recipientBound:true,changes:[{value:{to:'other',inReplyTo:id}},{value:{to:'connector',inReplyTo:'other'}},{value:{to:'connector',inReplyTo:id}}]},id);
   assert.equal(r.count,1); assert.equal(r.messages[0].value.inReplyTo,id);
 });
