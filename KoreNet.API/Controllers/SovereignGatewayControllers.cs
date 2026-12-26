@@ -90,20 +90,58 @@ namespace KoreNet.API.Controllers
     [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public sealed class MeshGatewayController : ControllerBase
     {
-        private readonly ISovereignGatewayService _gateway;
+        private readonly KoreNet.API.Services.Fleet.IFleetRegistry _fleetRegistry;
+        private readonly KoreNet.API.Services.Fleet.IFleetHeartbeatStore _heartbeatStore;
         private readonly ILogger<MeshGatewayController> _logger;
 
-        public MeshGatewayController(ISovereignGatewayService gateway, ILogger<MeshGatewayController> logger)
-        { _gateway = gateway; _logger = logger; }
+        public MeshGatewayController(
+            KoreNet.API.Services.Fleet.IFleetRegistry fleetRegistry,
+            KoreNet.API.Services.Fleet.IFleetHeartbeatStore heartbeatStore,
+            ILogger<MeshGatewayController> logger)
+        {
+            _fleetRegistry = fleetRegistry;
+            _heartbeatStore = heartbeatStore;
+            _logger = logger;
+        }
 
-        /// <summary>Mesh status = fleet topology snapshot (agent registry + membership).</summary>
+        /// <summary>
+        /// Mesh status = fleet topology snapshot (agent registry + membership).
+        /// Served from the local fleet registry and heartbeat store: the previous
+        /// implementation proxied to the "fleet-topology" gateway surface whose
+        /// base URL defaulted to http://127.0.0.1 (no port) and whose downstream
+        /// requires ServiceCaller auth the gateway never sends — every call
+        /// fail-closed to HTTP 502. The same data is already hosted by this API
+        /// at /api/v1/fleet/agents, so the snapshot is produced in-process with
+        /// the identical projection and no unauthenticated hop.
+        /// </summary>
         [HttpGet("status")]
-        public async Task<IActionResult> Status(CancellationToken ct)
+        public IActionResult Status()
         {
             var correlationId = GatewayHttp.CorrelationId(Request);
             _logger.LogInformation("{CorrelationId} mesh.status", correlationId);
-            var result = await _gateway.GetStatusAsync("fleet-topology", correlationId, ct);
-            return result.ToResponse(correlationId);
+
+            var agents = _fleetRegistry.Agents
+                .Where(a => a.Status == "active")
+                .Select(a => new
+                {
+                    agentId = a.AgentId,
+                    shortName = a.ShortName,
+                    displayName = a.DisplayName,
+                    status = a.Status,
+                    errorTopics = a.ErrorTopics,
+                    domainTopics = a.DomainTopics,
+                    lastHeartbeat = _heartbeatStore.TryGet(a.AgentId, out var hb) ? hb.LastHeartbeat : (DateTime?)null
+                })
+                .ToList();
+
+            return Ok(new
+            {
+                correlationId,
+                agents,
+                totalCount = _fleetRegistry.Agents.Count,
+                activeCount = _fleetRegistry.Agents.Count(a => a.Status == "active"),
+                timestamp = DateTime.UtcNow
+            });
         }
     }
 
