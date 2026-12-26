@@ -26,7 +26,7 @@
     "pem": "aiman-mtls.pem",
     "pfx": "aiman-mtls.pfx"
   },
-  "pfxPassword": "stored-in-azure-keyvault:korenet-kv/aiman-mtls-pfx-password",
+  "pfxPassword": "<redacted:rotate>",
   "azureKeyVault": {
     "vaultName": "korenet-kv",
     "secretName": "aiman-mtls-pfx"

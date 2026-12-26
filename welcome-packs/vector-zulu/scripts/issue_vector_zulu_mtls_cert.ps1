@@ -34,7 +34,7 @@
 param(
     [Parameter(Mandatory=$false)]
     [Diagnostics.CodeAnalysis.SuppressMessage('PSAvoidUsingPlainTextForPassword','PfxPassword')]
-    [string]$PfxPassword = "B0zzwell"
+    [string]$PfxPassword = "<redacted:rotate>"
 )
 
 Set-StrictMode -Version Latest

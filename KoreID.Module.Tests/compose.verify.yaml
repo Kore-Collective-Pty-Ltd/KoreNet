@@ -3,7 +3,7 @@ services:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "Kore1d-T3st!Passw0rd"
+      MSSQL_SA_PASSWORD: "<redacted:rotate>"
       MSSQL_PID: Developer
     ports:
       - "127.0.0.1::1433"

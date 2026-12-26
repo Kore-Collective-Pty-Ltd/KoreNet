@@ -99,7 +99,7 @@ if (-not $NoCert) {
     Write-Host "[kv] -NoCert specified — skipping mTLS cert load." -ForegroundColor Yellow
 }
 
-$superAdminPassword = "H@ppy123"
+$superAdminPassword = "<redacted:rotate>"
 try {
     $kvPassword = az keyvault secret show --vault-name koreconfigsa --name Bryan-KoreNet-Password --query value -o tsv 2>$null
     if ($kvPassword -and $kvPassword.Length -gt 4) {

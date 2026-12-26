@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 env:
-  SQL_TEST_PASSWORD: 'CI-Test-Passw0rd!2026'
+  SQL_TEST_PASSWORD: '<redacted:rotate>'
 
 jobs:
   persistence:

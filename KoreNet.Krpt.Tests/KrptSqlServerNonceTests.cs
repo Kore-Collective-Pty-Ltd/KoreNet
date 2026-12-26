@@ -37,7 +37,7 @@ public sealed class KrptSqlServerNonceTests(KrptSqlServerFixture fixture)
     {
         var nonce = Guid.NewGuid().ToString();
         using (var unavailable = KoreNet.Common.Persistence.KoreDb.CreateDataSource(
-                   "Server=127.0.0.1,1;Database=krpt_isolated;User Id=isolated;Password=isolated1!;Connect Timeout=1;Encrypt=False"))
+                   "Server=127.0.0.1,1;Database=krpt_isolated;User Id=isolated;Password=<redacted:rotate>;Connect Timeout=1;Encrypt=False"))
             Assert.Throws<SqlException>(() => new SqlServerKrptNonceStore(unavailable).TryConsume(nonce));
         await using var source = fixture.CreateDataSource();
         Assert.True(new SqlServerKrptNonceStore(source).TryConsume(nonce));
