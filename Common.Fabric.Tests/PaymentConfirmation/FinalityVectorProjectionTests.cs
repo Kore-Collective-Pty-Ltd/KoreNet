@@ -56,13 +56,14 @@ public sealed class FinalityVectorProjectionTests
 
         Assert.Equal(PaymentFinalityPolicy.SchemaVersion, v.SchemaVersion);
         Assert.Equal("FINAL", v.FinalityState);
-        Assert.Equal("CONVERGED", v.ConvergenceState);
+        Assert.Equal("DELIVERY_FINAL", v.ConvergenceState);
         Assert.Equal("E2E-1", v.PaymentId);
         Assert.Equal(10, v.Dimensions.Count);
         foreach (var name in FinalityVectorProjection.DimensionNames)
             Assert.True(v.Dimensions.ContainsKey(name), $"missing {name}");
 
         Assert.All(v.Dimensions.Values, d => Assert.Equal("VERIFIED", d.Status));
+        Assert.All(v.Dimensions.Values, d => Assert.Equal("PASS", d.VerificationOutcome));
         Assert.True(v.Final);
         Assert.True(PaymentFinalityPolicy.IsFinal(v));
         Assert.True(PaymentFinalityPolicy.IsLiquiditySpendable(v));
@@ -76,11 +77,16 @@ public sealed class FinalityVectorProjectionTests
 
         var v = FinalityVectorProjection.Project(record, Now);
 
-        Assert.Equal("FINAL", v.FinalityState);
+        // Legs converged but compliance authorization is still open, so the
+        // vector is DELIVERY_FINAL yet NOT_FINAL — spendable stays false.
+        Assert.Equal("NOT_FINAL", v.FinalityState);
+        Assert.Equal("DELIVERY_FINAL", v.ConvergenceState);
         Assert.Equal("PENDING_EVIDENCE", v.Dimensions["complianceAuthorization"].Status);
         Assert.False(v.Final);
         Assert.False(PaymentFinalityPolicy.IsFinal(v));
-        Assert.True(PaymentFinalityPolicy.IsLiquiditySpendable(v));
+        // Spendability requires compliance authorization — pending compliance
+        // evidence keeps the payment unspendable even at the top engine state.
+        Assert.False(PaymentFinalityPolicy.IsLiquiditySpendable(v));
         Assert.Contains(v.Escalations, e => e.Contains("compliance", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -108,7 +114,7 @@ public sealed class FinalityVectorProjectionTests
         var v = FinalityVectorProjection.Project(null, Now);
 
         Assert.Equal("NOT_FINAL", v.FinalityState);
-        Assert.Equal("PENDING", v.ConvergenceState);
+        Assert.Equal("NOT_CONVERGED", v.ConvergenceState);
         Assert.False(v.Final);
         Assert.All(v.Dimensions.Values, d => Assert.NotEqual("VERIFIED", d.Status));
         Assert.False(PaymentFinalityPolicy.IsLiquiditySpendable(v));
@@ -163,7 +169,7 @@ public sealed class FinalityVectorProjectionTests
         var v = FinalityVectorProjection.Project(res.Confirmation, Now);
 
         Assert.Equal("REFUTED", v.FinalityState);
-        Assert.Equal("DIVERGED", v.ConvergenceState);
+        Assert.Equal("CONVERGENCE_EXCEPTION", v.ConvergenceState);
         Assert.Equal("DISPUTED", v.Dimensions["interbankSettlement"].Status);
         Assert.Equal("DISPUTED", v.Dimensions["beneficiaryCredit"].Status);
         Assert.False(PaymentFinalityPolicy.IsLiquiditySpendable(v));

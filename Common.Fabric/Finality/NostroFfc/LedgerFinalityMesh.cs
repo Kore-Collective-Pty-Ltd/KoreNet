@@ -21,7 +21,7 @@ public sealed class PcfInstructionStatusQuery(IPaymentFinalityVectorClient pcf) 
         var lookup = await pcf.GetAsync(trace.Uetr ?? trace.PaymentId, ct);
         if (lookup.Vector is null)
             return new(InstructionQueryOutcome.Unavailable, "pcf", lookup.Unavailable);
-        return lookup.Vector is { FinalityState: "REFUTED", ConvergenceState: "DIVERGED" }
+        return lookup.Vector is { FinalityState: "REFUTED" }
             ? new(InstructionQueryOutcome.RejectedOrReturned, "pcf", lookup.Vector.VectorId)
             : new(InstructionQueryOutcome.InFlight, "pcf", lookup.Vector.FinalityState);
     }
