@@ -89,14 +89,29 @@ func main() {
 			http.Error(w, "bad request", 400)
 			return
 		}
-		res, err := contract.SubmitTransaction("anchor", in.DocID, in.SHA256, in.Emitter)
+		res, commit, err := contract.SubmitAsync("anchor", client.WithArguments(in.DocID, in.SHA256, in.Emitter))
 		if err != nil {
 			w.WriteHeader(409)
 			fmt.Fprintf(w, `{"error":%q}`, err.Error())
 			return
 		}
+		status, err := commit.Status()
+		if err != nil || !status.Successful {
+			w.WriteHeader(502)
+			fmt.Fprintf(w, `{"error":"commit not successful"}`)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(res)
+		// merge chaincode record with commit status for a complete receipt
+		var rec map[string]interface{}
+		json.Unmarshal(res, &rec)
+		if rec == nil {
+			rec = map[string]interface{}{}
+		}
+		rec["blockNumber"] = status.BlockNumber
+		// txId already present in the chaincode record
+		out, _ := json.Marshal(rec)
+		w.Write(out)
 	})
 
 	http.HandleFunc("/verify/", func(w http.ResponseWriter, r *http.Request) {
