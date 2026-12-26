@@ -83,7 +83,7 @@ spec:
 
       - name: qpm
 
-        image: korenetsacr.azurecr.io/korenet/api:7.7.7
+        image: korenetsacr.azurecr.io/korenet-api:7.7.7
 
         imagePullPolicy: IfNotPresent
 

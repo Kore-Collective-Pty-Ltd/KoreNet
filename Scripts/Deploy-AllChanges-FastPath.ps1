@@ -52,15 +52,15 @@ foreach ($r in $rollouts) {
     kubectl rollout status "deployment/$($r.Dep)" -n $Ns --timeout=600s
 }
 
-Write-Host "`n=== ACR build korenet-api + korenet/api:$Tag ===" -ForegroundColor Cyan
+Write-Host "`n=== ACR build korenet-api + korenetsacr.azurecr.io/korenet-api:$Tag ===" -ForegroundColor Cyan
 az acr build --registry $Reg --image "korenet-api:$Tag" --file KoreNet.API/Dockerfile .
 if ($LASTEXITCODE -ne 0) { throw 'korenet-api build failed' }
-az acr build --registry $Reg --image "korenet/api:$Tag" --file KoreNet.API/Dockerfile .
-if ($LASTEXITCODE -ne 0) { throw 'korenet/api build failed' }
+az acr build --registry $Reg --image "korenetsacr.azurecr.io/korenet-api:$Tag" --file KoreNet.API/Dockerfile .
+if ($LASTEXITCODE -ne 0) { throw 'korenetsacr.azurecr.io/korenet-api build failed' }
 
 $apiRollouts = @(
     @{ Dep = 'korenet-api'; Container = 'korenet-api'; Image = "korenetsacr.azurecr.io/korenet-api:$Tag" },
-    @{ Dep = 'settlement-module-settlement'; Container = 'settlement-module'; Image = "korenetsacr.azurecr.io/korenet/api:$Tag" }
+    @{ Dep = 'settlement-module-settlement'; Container = 'settlement-module'; Image = "korenetsacr.azurecr.io/korenet-api:$Tag" }
 )
 foreach ($r in $apiRollouts) {
     kubectl set image "deployment/$($r.Dep)" "$($r.Container)=$($r.Image)" -n $Ns

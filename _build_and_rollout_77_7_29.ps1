@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # _build_and_rollout_77_7_29.ps1
-# Builds korenet/api:77.7.29 via ACR, then rolls it out to all affected deployments.
+# Builds korenetsacr.azurecr.io/korenet-api:77.7.29 via ACR, then rolls it out to all affected deployments.
 #
 # Changes included in 77.7.29:
 #   1. EncryptionService: AddScoped → AddSingleton (fixes PCEL key-churn on every Service Bus cycle)
@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 
 $tag      = "77.7.29"
 $registry = "korenetsacr"
-$image    = "korenet/api"
+$image    = "korenetsacr.azurecr.io/korenet-api"
 $ns       = "default"
 
 Write-Host "=== Building $registry.azurecr.io/$image`:$tag ===" -ForegroundColor Cyan

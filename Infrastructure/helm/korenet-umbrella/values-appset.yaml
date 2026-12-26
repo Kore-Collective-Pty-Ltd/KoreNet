@@ -3304,7 +3304,7 @@ universal-settlement:
   - *id003
   image:
     digest: ''
-    tag: "20261206-8de021277d"
+    tag: "20261224-main-lickfix1"
     repository: korenetsacr.azurecr.io/korenet-api
 usa:
   env:
