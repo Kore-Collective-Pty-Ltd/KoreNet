@@ -546,7 +546,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -670,7 +670,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

@@ -178,6 +178,9 @@ public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
                 ["teamId"] = teamId,
                 ["channelId"] = channelId,
                 ["messageId"] = result.MessageId,
+                ["deliveryProvider"] = result.DeliveryProvider,
+                ["deliveryReceiptStatus"] = result.DeliveryReceiptStatus,
+                ["deliveryRequestId"] = result.DeliveryRequestId,
                 ["summary"] = summary,
             };
             await _sentinelAudit
@@ -233,7 +236,13 @@ public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
                     _logger.LogInformation(
                         "KoreOps Comms card posted through Bot Connector (status={Status}, messageId={MessageId}, corr={CorrelationId})",
                         statusCode, messageId, correlationId);
-                    return KoreOpsCommsSendResult.Success(statusCode, messageId);
+                    return KoreOpsCommsSendResult.Success(statusCode, messageId) with
+                    {
+                        DeliveryProvider = "BotConnector",
+                        DeliveryReceiptId = messageId,
+                        DeliveryReceiptStatus = "BOT_CONNECTOR_ACCEPTED",
+                        DeliveryRequestId = correlationId,
+                    };
                 }
 
                 var throttled = response.StatusCode is HttpStatusCode.TooManyRequests

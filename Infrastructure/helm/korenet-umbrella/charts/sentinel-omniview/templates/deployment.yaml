@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: {{ include "sentinel-omniview.fullname" . }}
   labels: {{ include "sentinel-omniview.labels" . | nindent 4 }}
-  annotations:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}

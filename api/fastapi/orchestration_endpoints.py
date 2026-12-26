@@ -131,7 +131,7 @@ async def get_orchestration_status(kore_id: str):
         "kore_orchestrator_status": "EXECUTING",
         "workflow_stage": "SETTLEMENT_PENDING",
         "payment_rail": "SWIFT",
-        "estimated_completion": datetime.now(timezone.utc).isoformat() + "Z",
+        "estimated_completion": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
     }
 
 
@@ -147,19 +147,19 @@ async def get_orchestration_events(kore_id: str):
             {
                 "event_id": str(uuid4()),
                 "event_type": "ORCHESTRATION_INITIATED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                 "details": "Payment orchestration initiated",
             },
             {
                 "event_id": str(uuid4()),
                 "event_type": "ROUTING_COMPLETE",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                 "details": "KoreRouter determined optimal payment rail",
             },
             {
                 "event_id": str(uuid4()),
                 "event_type": "WORKFLOW_EXECUTING",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
                 "details": "KoreOrchestrator executing payment workflow",
             },
         ],

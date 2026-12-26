@@ -1,0 +1,1060 @@
+CONS ORT I
+
+KORENET USETTL CONSORTIUM
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-NEDBANK-ACCTS-2026121E0 ·TFREUSSH E T T L
+ISSUE -- supersedes prior statements · accts 19 · vaults 5 · credit 8 · instr 6 Nedbank Limited · node desks nedbank · BIC NEDSZAJJ · issued 2026-12-10T03:45Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+NK
+
+Sovereign vault -- NEDBANK-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vaulUtS·Tb-NanEkD-BeAdgNeKv-AaCuCltTS-20261210
+
+summary
+
+UM · N E D B A
+
+Balance: ZAR 1,352,000,000.00
+
+Corporate account 19870727451 · credit line ZAR 20,000,000,000.00 (Sovereign Treasury Credit Facility) · pairing BAP-NEDSZAJJ-KORE-ZA-001
+
+Corporate account 19870727462 · credit line ZAR 250,000,000.00 (Corporate Overdraft) · pairing BAP-NEDSZAJJ-KORE-ZA-001
+
+Source: bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\vaults\NEDBANK_Vault_Summary_NEDBANK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 19870727451
+
+Type
+
+CCY
+
+SOVEREIGN_TREA ZAR SURY / sovereign_treasury / TREASURY
+
+1987072745101 1987072745102 1987072745103 19870727462
+19870838294
+19870945103
+
+settlement / SETTLEMENT
+
+NOT EVIDENCED
+
+posting / OPERATING
+
+NOT EVIDENCED
+
+queue / OPERATING NOT EVIDENCED
+
+Corporate Current Account / OPERATIONAL
+
+ZAR
+
+Business Current Account / OPERATIONAL
+
+ZAR
+
+Savings Account / OPERATIONAL
+
+ZAR
+
+NEDBANK-ESCROW-ZAR
+
+LIABILITY / ESCROW
+
+NEDBANK-FEE-ZAR
+
+REVENUE / FEE
+
+NEDBANK-SETTLEMENT-ZAR ASSET / SETTLEMENT
+
+NEDBANK-SUSPENSE-ZAR
+
+SUSPENSE
+
+NEDBANK-TREASURY-ZAR
+
+ASSET / TREASURY
+
+ZAR
+ZAR ZAR
+ZAR ZAR
+
+Balance
+
+Basis
+
+balance ZAR 1,000,000,000.00 · available ZAR 21,000,000,000.00 · credit line ZAR 20,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+NEDBANK-SOVEREIGN-PER PETUAL-20251203 · config vault/corridor topology · E012+E 012+E012+E012+E012+E013+E 014+E014+E001+E006
+
+NOT EVIDENCED
+
+NEDSZAJJ_CORRIDOR · config account topology · E012
+
+NOT EVIDENCED
+
+NEDSZAJJ_CORRIDOR · config account topology · E012
+
+NOT EVIDENCED
+
+NEDSZAJJ_CORRIDOR · config account topology · E012
+
+balance ZAR 250,000,000.00 · available ZAR 500,000,000.00 · credit line ZAR 250,000,000.00 (Corporate Overdraft)
+
+NEDBANK-SOVEREIGN-PER PETUAL-20251203 · E002+E007
+
+balance ZAR 100,000,000.00 · available ZAR 200,000,000.00 · credit line ZAR 100,000,000.00 (Business Overdraft)
+
+NEDBANK-SOVEREIGN-PER PETUAL-20251203 · E003+E008
+
+balance ZAR 2,000,000.00 · available ZAR 7,000,000.00 · credit line ZAR 5,000,000.00 (Personal Overdraft)
+
+NEDBANK-SOVEREIGN-PER PETUAL-20251203 · E004+E009
+
+NOT EVIDENCED
+
+config account topology · E015
+
+NOT EVIDENCED NOT EVIDENCED
+
+config account topology · E015 config account topology · E015
+
+NOT EVIDENCED NOT EVIDENCED
+
+config account topology · E015 config account topology · E015
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+NEDBANK-NOSTRO-E NOT EVIDENCED UR
+
+NEDBANK-NOSTRO-G NOT EVIDENCED BP
+
+NEDBANK-NOSTRO-U NOT EVIDENCED SD
+
+CCY EUR GBP USD
+
+Facility / Balance config account topology · E015 config account topology · E015 config account topology · E015
+
+Nostro
+
+Rail / Correspondent
+
+NEDBANK-NOSTRO-Z NOT EVIDENCED AR
+
+NEDBANK-VOSTRO-Z NOT EVIDENCED AR
+
+NOSTRO-NED-ZAR-001 NOT EVIDENCED
+
+NOSTRO-ZAR-G11
+
+Nedbank Limited · BAP-ZAR-G11
+
+CCY ZAR
+
+Facility / Balance config account topology · E015
+
+ZAR
+
+config account topology · E015
+
+ZAR
+NOT EVIDENCED
+
+config vault/corridor topology · E016 config vault/corridor topology · E017
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+NEDBANK-SOVEREIGN-PERP Perpetual Sovereign / bank-edge NOT
+
+ETUAL-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+NEDSZAJJ_CORRIDOR
+
+liquidity pool / corridor vault
+
+ZAR
+
+Balance ZAR 1,352,000,000.00
+NOT EVIDENCED
+
+OMEGA777-NOSTRO-NEDSZA nostro_vault JJ-ZAR
+
+SOV-ZAR-GLOBAL-EST
+
+NOT EVIDENCED
+
+ZAR ZAR
+
+VAULT-NEDBANK-B20C6AF3 NCD custody / settlement vault
+
+ZAR
+
+POOL-NEDSZAJJ
+
+liquidity pool / config account topology
+
+ZAR
+
+POOL-NEDSZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-NEDSZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+POOL-NEDSZAJJ
+
+liquidity pool / config vault/corridor ZAR topology
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NEDBANK-ZAR-POOL (ZAR liquidity pool / bank-edge
+
+10,000,000,000.00)
+
+statement/confirmation
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+masterBalance: ZAR 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E011
+ACTIVE · E013+E014+E014 REGISTERED · E018+E016 E017
+E019 ACTIVE · E012 ACTIVE · E013 E014 E014 E001 E002 E003 E004 E006 E007 E008 E009
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account 19870727451
+
+Ledger account
+
+Host / branch / routing
+
+SOV-NEDSZAJJ-198707274 branch Nedbank Corporate Banking
+
+51
+
+Centre
+
+Officer / pairing
+officer Lindiwe Khumalo · manager Willem Pretorius
+
+1987072745101
+
+SOV-NEDSZAJJ-SETTLEM NOT EVIDENCED ENT-ZAR
+
+NOT EVIDENCED
+
+Evidence
+E012+E012+E 012+E012+E0 12+E013+E01 4+E014+E001 +E006
+E012
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+1987072745102
+
+SOV-NEDSZAJJ-POSTING- NOT EVIDENCED ZAR
+
+1987072745103
+
+SOV-NEDSZAJJ-QUEUE-Z NOT EVIDENCED AR
+
+19870727462
+
+NOT EVIDENCED
+
+branch Nedbank Corporate Banking Centre
+
+19870838294
+
+NOT EVIDENCED
+
+branch Nedbank Corporate Banking Centre
+
+19870945103
+
+NOT EVIDENCED
+
+branch Nedbank Corporate Banking Centre
+
+NEDBANK-ESCROW- NEDBANK-ESCROW-ZAR NOT EVIDENCED ZAR
+
+NEDBANK-FEE-ZAR NEDBANK-FEE-ZAR
+
+NOT EVIDENCED
+
+NEDBANK-NOSTRO- NEDBANK-NOSTRO-EUR NOT EVIDENCED EUR
+
+NEDBANK-NOSTRO- NEDBANK-NOSTRO-GBP NOT EVIDENCED GBP
+
+NEDBANK-NOSTRO- NEDBANK-NOSTRO-USD NOT EVIDENCED USD
+
+NEDBANK-NOSTRO- NEDBANK-NOSTRO-ZAR NOT EVIDENCED ZAR
+
+NEDBANK-SETTLEM NEDBANK-SETTLEMENT- NOT EVIDENCED
+
+ENT-ZAR
+
+ZAR
+
+NEDBANK-SUSPENS NEDBANK-SUSPENSE-ZA NOT EVIDENCED
+
+E-ZAR
+
+R
+
+NEDBANK-TREASUR NEDBANK-TREASURY-ZA NOT EVIDENCED
+
+Y-ZAR
+
+R
+
+NEDBANK-VOSTRO- NEDBANK-VOSTRO-ZAR NOT EVIDENCED ZAR
+
+NOSTRO-NED-ZAR-0 NOT EVIDENCED 01
+
+NOT EVIDENCED
+
+NOSTRO-ZAR-G11 NOT EVIDENCED
+
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+NOT EVIDENCED
+officer Lindiwe Khumalo · manager Willem Pretorius officer Lindiwe Khumalo · manager Willem Pretorius officer Lindiwe Khumalo · manager Willem Pretorius
+NOT EVIDENCED
+NOT EVIDENCED NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Evidence E012 E012 E002+E007 E003+E008 E004+E009 E015 E015 E015 E015 E015 E015 E015 E015 E015 E015 E016 E017
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+
+CCY
+
+NEDBANK-TREASURY-ZA ZAR R
+
+NOT EVIDENCED
+
+NEDBANK-NOSTRO-ZAR ZAR
+
+19870727451
+NOT EVIDENCED
+
+SOV-NEDSZAJJ-198707274 ZAR 51
+
+NEDBANK-PROFILE
+
+ZAR
+
+Credit line
+
+Vault / pairing Status
+
+ZAR 75,000,000.00 ·
+
+BAP-NEDSZAJJ-
+
+overdraft ZAR 75,000,000.00 KORE-ZA-001
+
+CONFIG ACCOUNT LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E015
+
+ZAR 75,000,000.00 ·
+
+BAP-NEDSZAJJ-
+
+overdraft ZAR 75,000,000.00 KORE-ZA-001
+
+CONFIG ACCOUNT LIMIT ONLY BANK CONFIRMATION NOT EVIDENCED · E015
+
+ZAR 500,000,000.00 ·
+
+NEDSZAJJ_CORR ACTIVE · E012
+
+overdraft ZAR 50,000,000.00 IDOR ·
+
+PAIR-NEDSZAJJ
+
+ZAR 75,000,000.00 ·
+
+BAP-NEDSZAJJ-
+
+overdraft ZAR 75,000,000.00 KORE-ZA-001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E020
+
+Account 19870727451
+
+Ledger account 19870727451
+
+19870727462
+
+19870727462
+
+19870838294
+
+19870838294
+
+19870945103
+
+19870945103
+
+CCY ZAR
+ZAR
+ZAR
+ZAR
+
+Credit line ZAR 20,000,000,000.00 (Sovereign Treasury Credit Facility)
+ZAR 250,000,000.00 (Corporate Overdraft)
+ZAR 100,000,000.00 (Business Overdraft)
+ZAR 5,000,000.00 (Personal Overdraft)
+
+Vault / pairing Status
+
+NEDBANK-SOVE REIGN-PERPETU AL-20251203 · BA P-NEDSZAJJ-KO RE-ZA-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+NEDBANK-SOVE REIGN-PERPETU AL-20251203 · BA P-NEDSZAJJ-KO RE-ZA-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+NEDBANK-SOVE REIGN-PERPETU AL-20251203 · BA P-NEDSZAJJ-KO RE-ZA-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+NEDBANK-SOVE REIGN-PERPETU AL-20251203 · BA P-NEDSZAJJ-KO RE-ZA-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E004
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+KEY INSTRUMENT IDENTIFIERS NCD-NEDBANK-20251228-A66D8B · ZAB0FD3F46A4 · CLBK20251228AA3BCA ISIN-REG-C421D2BFE58C · CLEARSTREAM-NCD-NEDBANK-20251228 · 28122501/CFD98D03-E365-47EB-9F7A-42F0 abdcc737-ceec-4d41-b231-3425689c88f4 · VAULT-NEDBANK-B20C6AF3 · ce6635624a659418121e81e868e0482f6dcffd4ad73a7b3534def3ae039ed372 EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 · TREASURY-ZAR-001 · SETTLEMENT-ZAR-001 SBZAZAJJ-421058796 · ABSAZAJJ-4110296083 · SETTLEMENT-USD-001 TREASURY-USD-001 · CITIUS33-USD-TREASURY · CITIUS33-USD-SETTLEMENT CITIUS33-10958274 · CITIUS33-USD-VOSTRO · FIRNZAJJ-62792142095 IVESZAJJ-50023258486 · MSNYUS33-9401238847 · SETTLEMENT-GBP-001
+
+Context / item
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank: Nedbank | beneficiaryBank: Nedbank | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: NEDSZAJJ | bic: NEDSZAJJ | currency: ZAR | vault_id: VAULT-NEDBANK-B20C6AF3 | account_ref: CLEARSTREAM-NCD-NEDBANK-20251228 | state: REGISTERED | issuer: Nedbank | holder: Kore Collective Pty Ltd | principal: ZAR 260,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-28T00:00:21.252890+00:00 / 2030-12-27T00:00:21.252890+00:00 | annual interest / maturity value: ZAR 13,000,000,000.00 / ZAR 325,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251228-f940db84 / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-NEDBANK-2025122 8-A66D8B, ZAB0FD3F46A4, CLBK20251228AA3BCA, I SIN-REG-C421D2BFE58C, CLEARSTREAM-NCD-NE DBANK-20251228, 281225 01/CFD98D03-E365-47EB9F7A-42F0, abdcc737-ceec4d41-b231-3425689c88f4, VAULT-NEDBANK-B20C 6AF3, ce6635624a6594181 21e81e868e0482f6dcffd4ad 73a7b3534def3ae039ed372
+
+E019+E02 1
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Emergency Payroll - Hub-and-Corridor Sovereign Vault Pairing | # EMERGENCY-PAYROLL- E013
+
+Pairing rule: PRIMARY -> CORRIDOR -> EMPLOYEE (no
+
+SOVEREIGN-VAULT-001,
+
+vault-to-vault loops) | # Activated corridors registry:
+
+TREASURY-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | pairingId: 62792142095,
+
+EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 |
+
+27738555959,
+
+activatedCorridorRegistry:
+
+SETTLEMENT-ZAR-001,
+
+config/vaults/sovereign-activated-corridor-vault-pairing.yaml | vaults: | 421058796,
+
+vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | Included SBZAZAJJ-421058796,
+
+regardless of beneficiary/custodian/name where the artifact references 50000000, 20260520,
+
+this institution.
+
+4110296083,
+
+ABSAZAJJ-4110296083,
+
+SETTLEMENT-USD-001,
+
+TREASURY-USD-001,
+
+10958274, CITIUS33-USD-
+
+TREASURY, CITIUS33-U
+
+SD-SETTLEMENT,
+
+CITIUS33-10958274,
+
+CITIUS33-USD-VOSTRO,
+
+100000000,
+
+FIRNZAJJ-62792142095,
+
+50023258486,
+
+IVESZAJJ-50023258486,
+
+9401238847,
+
+MSNYUS33-9401238847,
+
+SETTLEMENT-GBP-001,
+
+19870727451,
+
+NEDSZAJJ-19870727451,
+
+1560706447,
+
+CABLZAJJ-1560706447, T
+
+YMEBANK-SETTLEMEN
+
+T-ZAR-001, 6789101001,
+
+CBZAZAJJ-6789101001, D
+
+ISCOVERY-SETTLEMEN
+
+T-ZAR-001, GRINDROD-S
+
+ETTLEMENT-ZAR-001,
+
+GRINDROD-ZAR-001, ME
+
+RCANTILE-SETTLEMEN
+
+T-ZAR-001,
+
+MERCANTILE-ZAR-001,
+
+4105060001,
+
+ABNGZAJJ-4105060001
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# OMEGA777 nostro vaults -- SA bank conversion wave 2 | # Owner instruction 2026-09-28: convert the remaining South African nostros to | # OMEGA777 vault class and pair each to its own-bank nostro reference. | # FAIL-CLOSED: no account_ref, balance, or settlement path is asserted for | # these vaults -- the nostro registry carries no account numbers for these | # entries, so every vault stays UNVERIFIED_AT_BANK / observe-only: there is | vaults: | vault_id: OMEGA777-NOSTRO-ABSAZAJJ-ZAR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, OMEGA777-S A-NOSTRO-PAIRING-WA VE2-001, OMEGA777-NO STRO-ABSAZAJJ-ZAR, O MEGA777-NOSTRO-NED SZAJJ-ZAR, OMEGA777NOSTRO-CABLZAJJ-ZAR , OMEGA777-NOSTRO-C BZAZAJJ-ZAR, OMEGA7 77-NOSTRO-SBZAZAJJ-Z AR-INF, OMEGA777-NOS TRO-IVESZAJJ-ZAR-NO MFC
+
+E016
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+SOVEREIGN-ACTIVATE E014 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# Vault Ecosystem Registry - Royal Dragon, Corporate, Crypto + KoreChain bridge | tag: VAULT_ECOSYSTEM_SOVEREIGN_STACK | vault: korenet-vault-errors | escrowVault: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85" | configRef: config/vaults/royal-dragon-vault-cluster.yaml | vaultCount: 13 | cryptoMandates: [ROYAL-DRAGON-VAULT-VII, ROYAL-DRAGON-VAULT-VIII, ROYAL-DRAGON-VAULT-IX] | ROYAL-DRAGON-VAULT-IV | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+CORPORATE-002, CITIB E022 ANK-KORE-CORPORATE -VAULT, CORPORATE-V AULT-10B
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "WFBIUS6S", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228, 2020118214, TREASURYKORE-COLLECTIVE, GBCC0C746CF0, 1300000000000, 640000000000, 650000000000, BARCLAY S-PLC-20251228-888555, E MIRATES-ISLAMI-202512 28-E73D54, PHILIPPINENATI-20251228-0D2EE5, 260000000000, 52447661, METROBANK-PHILI-202 51228-054C90, PHILIPPIN E-BANK-20251228-88BCF B, 130000000000, STAND ARD-BANK-20251228-649 8DD, INVESTEC-2025122 8-D20819, ZAFD7B0E9D52, SINGAP ORE-20251228-B52D86, SI NGAPORE-20251228-370 A8D, KASIKORN-BANK20251228-A35646, CANTO NAL-20251228-A145B6, 11728243, 52000000000, GBCA7CF385E5, CHFE697052A6, CACB93F3E730, FIDELIT Y-USA-20251228-2F979E, USBD84AFCE61
+
+E023
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+Nedbank Limited / NEDBANK / NEDSZAJJ
+
+NOSTRO_VOSTRO / ZAR NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E015
+
+Nedbank Limited / NEDBANK / NEDSZAJJ
+
+NOSTRO_VOSTRO / ZAR NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E012
+
+Nedbank Limited / NEDBANK / NEDSZAJJ
+
+NOSTRO_VOSTRO / ZAR REAL_TIME, EFT, RTGS, SWIFT / recon REAL_TIME
+
+overdraft True limit ZAR 75,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E020
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:09:25.393Z post=True read=True sync=True https://api.korenet.cloud · core-banking-posting -·0 SWIFT, RTGS E024+E025+E026+E027
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId
+
+Value BAP-NEDSZAJJ-KORE-ZA-001 nedbank agent-nedbank
+
+Field bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value NEDSZAJJ-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-NEDSZAJJ-KORE-ZA-001 MANDATE-BAP-NEDSZAJJ-KORE-ZA-001 DEL-BAP-NEDSZAJJ-KORE-ZA-001 KSSCP-CERT-BAP-NEDSZAJJ-KORE-ZA-001 ZA 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-NEDSZAJJ-KORE-ZA-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least ZAR 7,700,000.00 through the paired channel by the member deadline release of at least ZAR 7,700,000.00 through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+digital notarization / Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 authorised signature Cooperative
+
+Evidence
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+
+Kind
+
+Name / counterparty
+
+digital notarization / General Benjii authorised signature
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden relationship manager Willem Pretorius
+
+bank officer
+
+Lindiwe Khumalo
+
+bank-edge seal / authentication
+
+Nedbank Limited
+
+bank-edge seal / authentication
+
+Nedbank Limited
+
+bank-edge seal / authentication
+
+Nedbank Limited
+
+bank-edge seal / authentication
+
+Nedbank Limited
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii BW Maiden / General Benjii Nedbank Limited (Reg. 1951/000009/06)
+
+USETTL bank authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role General & Security Officer / Security Authority
+Certified Notary Public / Digital Notary Public
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations NOT EVIDENCED / bank evidenced contact
+NOT EVIDENCED / bank evidenced contact
+account-confirmation
+account-confirmation
+account-confirmation
+account-confirmation
+statement statement statement statement vault-confirmation
+pairing-manifest signature block
+
+Signature / seal / certificate evidence signatureId: SIG-GBJ-001
+signatureId: SIG-NP-001
+NOT EVIDENCED
+
+Evidence
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+E001+E00 2+E003+E 004+E006 +E007+E0 08+E009+ E010
+E005
+
+NOT EVIDENCED
+
+E012+E01 2+E012+E 012+E012 +E013+E0 14+E014+ E001+E00 6
+
+NOT EVIDENCED
+
+E012+E01 2+E012+E 012+E012 +E013+E0 14+E014+ E001+E00 6
+
+seal: SOV-AUTH-080141D4D0FD | mTLS cert: MTLS-SA-689E9AF06D28 | multi-sig: True (2-of-2)
+
+E001
+
+seal: SOV-AUTH-2AB703C2DF6C | E002 mTLS cert: MTLS-SA-E2BEC9DADDE1 | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-DD71F00F9624 | mTLS cert: MTLS-SA-2925339A3D90 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-264C0CE8288C | mTLS cert: MTLS-SA-B94564AD8533 | multi-sig: True (2-of-2)
+
+E004
+
+seal: SOV-AUTH-F6F9C0E853A2 | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-EEC172D052F6 | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-B53D2E916374 | E008 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-867715130C93 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E009
+
+seal: SOV-AUTH-D178FF7662BC | mTLS cert: MTLS-SA-B984C50DC755 | multi-sig: NOT EVIDENCED
+
+E010
+
+NOT EVIDENCED unless
+
+E024+E02
+
+separately signed artifact is supplied 5+E026+E
+
+027
+
+Kind
+USETTL Kore authorized officer
+
+Name / counterparty
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+Title / role pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+E024+E02
+
+separately signed artifact is supplied 5+E026+E
+
+027
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+account-confirmation / 19870727451
+
+NEDBANK-CONF-STAMP-202 AD7DE41B1AB0B464 61030-4EFEC631
+
+a659ea073ae6e2a99aee2 6c94dfeef15c37f96dc3eb ce9f0b4541ddb83f80cb4 / 200 OK - BANK VERIFIED
+
+E001
+
+account-confirmation / 19870727462
+
+NEDBANK-CONF-STAMP-202 20E5529FCD004A8A 61030-4BFE9652
+
+cbdffe0cc66e05530a0d4d E002 77d196bc7aba0c13b6e50 998d7ee006b52e540476c / 200 OK - BANK VERIFIED
+
+account-confirmation / 19870838294
+
+NEDBANK-CONF-STAMP-202 162319E76A01F073 61030-847F162F
+
+b8fd4be2359f797103109 E003 db7872aa0e5531b036649 175ead144163b7cab01de 7 / 200 OK - BANK VERIFIED
+
+account-confirmation / 19870945103
+
+NEDBANK-CONF-STAMP-202 D903C5D1E3B7062A 61030-BBF5E836
+
+f085a93bfe65de6c7ccd66 E004 213124f3fb60b2d5dd3b6 d32973006983a3182f1df / 200 OK - BANK VERIFIED
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E005
+
+statement / 19870727451
+
+NEDBANK-STMT-STAMP-202 72422D30B36B2663 61030-4632ACAE
+
+958856c8d6ce34f023f57f E006 5811fe26dd901ee59d88c f02dbd3d7ebec7395b4b9 / NOT EVIDENCED
+
+statement / 19870727462
+
+NEDBANK-STMT-STAMP-202 F29E836BB6D8F60D 61030-A6020F96
+
+74483e064601270b7483 7447a5f6fbdc74770798b 179954ae89c2ffebb71e7 94 / NOT EVIDENCED
+
+E007
+
+statement / 19870838294
+
+NEDBANK-STMT-STAMP-202 B1311E9D71E98204 61030-603D14BB
+
+8d3d44ce1f848bdccab0c E008 823fc60a10e6fb993bbfaf f4eb6c0bbe2fb589acb4a / NOT EVIDENCED
+
+statement / 19870945103
+
+NEDBANK-STMT-STAMP-202 C7AD40726AF3A44C 61030-2439A7FE
+
+02ca95b87ab4c4a4619d6 346f76ddf065ecb44bd26 6a33b6396fa1da6828620 9 / NOT EVIDENCED
+
+E009
+
+vault-confirmation / NOT EVIDENCED
+
+NEDBANK-VCONF-STAMP-20 DFCF5C849FB9710B 261030-896270FE
+
+a88df70d6884280f2f895 c5fd7edbdb033c7ffbe329 3abce01c3732441c62c05 / NOT EVIDENCED
+
+E010
+
+vault-summary / NEDBANK-SOVERE NEDBANK-VAULT-STAMP-20 E89DEA8E924EA7AE
+
+IGN-PERPETUAL-20251203
+
+261030-7ECB4C1E
+
+8dfaf7bfd1553abb9d16c0 E011 e827565c0b9d53b61166c 40d24ea08e54f6cb6505b / NOT EVIDENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256
+
+Value USETTL-STMT-NEDBANK-20261210_034556 2026-12-10 03:45:56 UTC e07594eefcd222b91e450ade8de3a0ad88a58b06d9d9b745e85b5958664d7099
+
+Field BIC evidence audit Evidence posture
+
+Value
+NEDSZAJJ: ISO 9362 correspondent directory match: NEDBANK LIMITED
+Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001
+E002
+E003
+E004
+E005
+E006
+E007
+E008
+E009
+E010
+E011
+E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027 E028
+
+Source artifact bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\confirmations\NEDBANK_AccountConfirmation_19870727451_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\confirmations\NEDBANK_AccountConfirmation_1987 0727462_Kore_Collective_Pty_Ltd_-_Operational_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\confirmations\NEDBANK_AccountConfirmation_19870838294_Nelmaimela_Holdings_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\confirmations\NEDBANK_AccountConfirmation_19870945103_Khutjo_Moloto_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\letters\NEDBANK_Bank_Side_Enablement_Request_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\statements\NEDBANK_Statement_19870727451_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\statements\NEDBANK_Statement_19870727462_Kore_Collective_Pty_Ltd_-_Operational_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\statements\NEDBANK_Statement_19870838294_Nelmaimela_Holdings_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\statements\NEDBANK_Statement_19870945103_Khutjo_Moloto_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\vaults\NEDBANK_VaultConfirmation_NEDBANK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\Nedbank Limited (NEDBANK)\vaults\NEDBANK_Vault_Summary_NEDBANK-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\accounts\_bank_accounts_nedbank.yaml config\vaults\emergency-payroll-sovereign-vault-pairing.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\accounts\nedbank.yaml config\vaults\omega777-sa-nostro-pairing-wave2.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\omega777-sa-nostro-estate.v1.yaml docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json config\banks\nedbank.yaml docs\multi_bank_treasury_ncd\Nedbank_NCD_5Y_5PCT_20251228_000021.pdf config\vaults\vault-ecosystem-registry.yaml docs\multi_bank_treasury_ncd\all_escrows_20251228_000021.json config/usettl/member-bank-roots.json site\usettl\banks\nedbank\USETTL_PAIRING_MANIFEST_NEDBANK.docx site\usettl\banks\nedbank\01_PAIRING_MANIFEST.pdf site\usettl\banks\nedbank\USETTL_MANIFEST_NEDBANK.pdf config/accounts/correspondents/africa_south.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:45:56 UTC. Payload SHA-256
+
+e07594eefcd222b91e450ade8de3a0ad88a58b06d9d9b745e85b5958664d7099.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:45:56 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+SEALED · USETTL
+
+Bank-side countersignature
+________________________________ Nedbank Limited node desk

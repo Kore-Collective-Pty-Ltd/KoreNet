@@ -32,8 +32,13 @@ import urllib.request
 from datetime import datetime, timezone
 
 DEFAULT_REGISTRY = os.path.join(
-    os.path.dirname(__file__), "..", "..", "..",
-    "KoreNet.API", "Fleet", "fleet-sovereign-control-planes.json",
+    os.path.dirname(__file__),
+    "..",
+    "..",
+    "..",
+    "KoreNet.API",
+    "Fleet",
+    "fleet-sovereign-control-planes.json",
 )
 
 # Hard invariant: this module issues GET only. There is intentionally no POST,
@@ -55,16 +60,19 @@ def http_get(url: str, timeout: float, headers: dict | None = None) -> dict:
     """Read-only GET probe. Returns a result dict; never raises to caller."""
     started = time.monotonic()
     ctx = ssl.create_default_context()
-    req = urllib.request.Request(url, method=_ALLOWED_METHOD,
-                                 headers=headers or {})
+    req = urllib.request.Request(url, method=_ALLOWED_METHOD, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             body = resp.read(4096).decode("utf-8", errors="replace")
             latency = round((time.monotonic() - started) * 1000)
             return {
-                "url": url, "ok": 200 <= resp.status < 400,
-                "status": resp.status, "latencyMs": latency,
-                "body": body[:1024], "error": None,
+                "url": url,
+                "ok": 200 <= resp.status < 400,
+                "status": resp.status,
+                "latencyMs": latency,
+                "body": body[:1024],
+                "error": None,
+                "mtlsEnforced": False,
             }
     except urllib.error.HTTPError as e:
         latency = round((time.monotonic() - started) * 1000)
@@ -75,12 +83,25 @@ def http_get(url: str, timeout: float, headers: dict | None = None) -> dict:
             err_body = e.read(4096).decode("utf-8", errors="replace")
         except Exception:  # noqa: BLE001
             err_body = None
-        return {"url": url, "ok": False, "status": e.code,
-                "latencyMs": latency, "body": err_body, "error": f"HTTP {e.code}"}
+        return {
+            "url": url,
+            "ok": False,
+            "status": e.code,
+            "latencyMs": latency,
+            "body": err_body,
+            "error": f"HTTP {e.code}",
+        }
     except Exception as e:  # noqa: BLE001 — report, never crash the readiness run
         latency = round((time.monotonic() - started) * 1000)
-        return {"url": url, "ok": False, "status": None,
-                "latencyMs": latency, "body": None, "error": str(e)}
+        return {
+            "url": url,
+            "ok": False,
+            "status": None,
+            "latencyMs": latency,
+            "body": None,
+            "error": str(e),
+            "mtlsEnforced": False,
+        }
 
 
 def _classify_plane(cp: dict, r: dict) -> None:
@@ -104,13 +125,17 @@ def _classify_plane(cp: dict, r: dict) -> None:
     if cp.get("authRequired") and status in (401, 403):
         r["ok"] = False
         r["classification"] = "UNVERIFIED_AUTH"
-        r["error"] = f"HTTP {status}: endpoint requires credentials the probe does not hold"
+        r["error"] = (
+            f"HTTP {status}: endpoint requires credentials the probe does not hold"
+        )
         return
     expect = cp.get("expectBody")
     if expect and r["ok"] and expect not in body:
         r["ok"] = False
         r["classification"] = "WRONG_BACKEND"
-        r["error"] = f"reachable but body lacks expected marker {expect!r} (wildcard/wrong backend?)"
+        r["error"] = (
+            f"reachable but body lacks expected marker {expect!r} (wildcard/wrong backend?)"
+        )
         return
     r["classification"] = "OK" if r["ok"] else "DOWN"
 
@@ -132,8 +157,11 @@ def probe_pnr(timeout: float) -> dict:
     """Read-only PNR preflight. Reports state + killSwitchArmed. Does NOT arm."""
     base = os.environ.get("PNR_PREFLIGHT_URL")
     if not base:
-        return {"configured": False, "ok": False,
-                "reason": "PNR_PREFLIGHT_URL not set (fail-closed)"}
+        return {
+            "configured": False,
+            "ok": False,
+            "reason": "PNR_PREFLIGHT_URL not set (fail-closed)",
+        }
     url = base.rstrip("/") + "/api/v1/pnr/go-live/status"
     # Same env-var names the runbook-executor uses; PNR 401s without the bearer.
     token = os.environ.get("PNR_PREFLIGHT_TOKEN")
@@ -151,9 +179,14 @@ def probe_pnr(timeout: float) -> dict:
     # PNR serves the enum numerically (1 == Armed); accept both forms.
     armed = state in ("Armed", "armed", 1, "1")
     green = bool(r["ok"] and armed and killswitch is False)
-    return {"configured": True, "ok": green, "url": url,
-            "state": state, "killSwitchArmed": killswitch,
-            "httpError": r.get("error")}
+    return {
+        "configured": True,
+        "ok": green,
+        "url": url,
+        "state": state,
+        "killSwitchArmed": killswitch,
+        "httpError": r.get("error"),
+    }
 
 
 def ingress_defined_hosts(timeout: float) -> set[str] | None:
@@ -166,7 +199,9 @@ def ingress_defined_hosts(timeout: float) -> set[str] | None:
     try:
         out = subprocess.run(
             ["kubectl", "get", "ingress", "-A", "-o", "json"],
-            capture_output=True, text=True, timeout=timeout * 12,
+            capture_output=True,
+            text=True,
+            timeout=timeout * 12,
         )
         if out.returncode != 0:
             return None
@@ -184,6 +219,7 @@ def ingress_defined_hosts(timeout: float) -> set[str] | None:
 
 def _url_host(url: str) -> str | None:
     from urllib.parse import urlparse
+
     return urlparse(url).hostname
 
 
@@ -191,10 +227,19 @@ def kubectl_sample(timeout: float) -> list[dict]:
     """Optional read-only in-cluster deployment readiness sample."""
     try:
         out = subprocess.run(
-            ["kubectl", "get", "deploy", "-n", "default",
-             "-o", "jsonpath={range .items[*]}{.metadata.name}{\"=\"}"
-             "{.status.readyReplicas}{\"/\"}{.spec.replicas}{\"\\n\"}{end}"],
-            capture_output=True, text=True, timeout=timeout * 6,
+            [
+                "kubectl",
+                "get",
+                "deploy",
+                "-n",
+                "default",
+                "-o",
+                'jsonpath={range .items[*]}{.metadata.name}{"="}'
+                '{.status.readyReplicas}{"/"}{.spec.replicas}{"\\n"}{end}',
+            ],
+            capture_output=True,
+            text=True,
+            timeout=timeout * 6,
         )
     except Exception as e:  # noqa: BLE001
         return [{"error": str(e)}]
@@ -210,12 +255,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="GO-LIVE readiness check (read-only)")
     ap.add_argument("--registry", default=DEFAULT_REGISTRY)
     ap.add_argument("--timeout", type=float, default=5.0)
-    ap.add_argument("--no-planes", action="store_true",
-                    help="skip control-plane HTTP probes")
-    ap.add_argument("--kubectl", action="store_true",
-                    help="include read-only in-cluster deployment sample")
-    ap.add_argument("--verify-ingress", action="store_true",
-                    help="refuse to score hosts no Ingress rule defines (G-P1-006)")
+    ap.add_argument(
+        "--no-planes", action="store_true", help="skip control-plane HTTP probes"
+    )
+    ap.add_argument(
+        "--kubectl",
+        action="store_true",
+        help="include read-only in-cluster deployment sample",
+    )
+    ap.add_argument(
+        "--verify-ingress",
+        action="store_true",
+        help="refuse to score hosts no Ingress rule defines (G-P1-006)",
+    )
     ap.add_argument("--json", dest="json_out", default=None)
     args = ap.parse_args()
 
@@ -236,9 +288,16 @@ def main() -> int:
             for p in planes:
                 p["ok"] = False
                 p["classification"] = "INGRESS_UNVERIFIED"
-                p["error"] = "kubectl ingress inventory unavailable; ownership cannot be verified"
+                p["error"] = (
+                    "kubectl ingress inventory unavailable; ownership cannot be verified"
+                )
         else:
-            for p, cp in zip(planes, json.load(open(args.registry, encoding="utf-8")).get("controlPlanes", [])):
+            for p, cp in zip(
+                planes,
+                json.load(open(args.registry, encoding="utf-8")).get(
+                    "controlPlanes", []
+                ),
+            ):
                 host = _url_host(cp.get("url", ""))
                 if host and host not in owned_hosts:
                     p["ok"] = False
@@ -253,16 +312,25 @@ def main() -> int:
     planes_total = len(planes)
     planes_green = sum(1 for p in planes if p["ok"])
     planes_unverified = sum(
-        1 for p in planes
-        if p.get("classification") in ("UNVERIFIED_MTLS", "UNVERIFIED_AUTH", "INGRESS_UNVERIFIED")
+        1
+        for p in planes
+        if p.get("classification")
+        in ("UNVERIFIED_MTLS", "UNVERIFIED_AUTH", "INGRESS_UNVERIFIED")
     )
 
     # Checklist mapping (Section 1). Only #2 (planes) and #3 (PNR) are
     # machine-verifiable here; the rest are MANUAL and never auto-passed.
     checks = {
         "1_shadow_run_complete": "MANUAL",
-        "2_control_planes_healthy": ("GREEN" if planes_total and planes_green == planes_total
-                                     else ("AMBER" if planes_green else "RED")) if not args.no_planes else "SKIPPED",
+        "2_control_planes_healthy": (
+            (
+                "GREEN"
+                if planes_total and planes_green == planes_total
+                else ("AMBER" if planes_green else "RED")
+            )
+            if not args.no_planes
+            else "SKIPPED"
+        ),
         "3_pnr_armed_killswitch_clear": "GREEN" if pnr["ok"] else "RED",
         "4_no_error_bus_flood": "MANUAL",
         "5_keyvault_secrets_present": "MANUAL",
@@ -287,8 +355,14 @@ def main() -> int:
     print("RB-MASTER-SOVEREIGN-FULL-STACK-V1  ·  " + report["capturedAt"])
     print("=" * 64)
     if not args.no_planes:
-        print(f"Control planes: {planes_green}/{planes_total} healthy"
-              + (f", {planes_unverified} unverifiable from here" if planes_unverified else ""))
+        print(
+            f"Control planes: {planes_green}/{planes_total} healthy"
+            + (
+                f", {planes_unverified} unverifiable from here"
+                if planes_unverified
+                else ""
+            )
+        )
         for p in planes:
             cls = p.get("classification")
             if p["ok"]:
@@ -307,9 +381,11 @@ def main() -> int:
                 mark = "RED"
             extra = p["error"] or f"HTTP {p['status']}"
             print(f"  [{mark}] {p['id']:<26} {p['plane']:<12} {extra}")
-    print(f"PNR preflight: {'GREEN' if pnr['ok'] else 'RED'} "
-          f"(state={pnr.get('state')}, killSwitchArmed={pnr.get('killSwitchArmed')}, "
-          f"configured={pnr.get('configured')})")
+    print(
+        f"PNR preflight: {'GREEN' if pnr['ok'] else 'RED'} "
+        f"(state={pnr.get('state')}, killSwitchArmed={pnr.get('killSwitchArmed')}, "
+        f"configured={pnr.get('configured')})"
+    )
     print("-" * 64)
     print("Checklist (Section 1):")
     for k, v in checks.items():

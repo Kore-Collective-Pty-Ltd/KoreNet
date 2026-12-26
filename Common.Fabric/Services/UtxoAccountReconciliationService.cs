@@ -233,8 +233,8 @@ namespace Common.Fabric.Services
                 }
 
                 var creditSuccess = await CreditAccountAsync(
-                    request.TargetAccountId, 
-                    request.Amount, 
+                    request.TargetAccountId,
+                    request.Amount,
                     $"Bitcoin UTXO {request.BitcoinTxId}:{request.OutputIndex}");
 
                 if (!creditSuccess)
@@ -728,7 +728,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

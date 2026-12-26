@@ -37,6 +37,9 @@ env:
 
 jobs:
   rollout:
+    # Retained for audit history only. Its direct patches predate the live
+    # DeployGuard Lease contract and must not run in production.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -288,8 +291,6 @@ jobs:
           trap 'rm -f "${DEPLOY_JSON}"' EXIT
 
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
-            '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"'"${DEPLOY_HOLDER}"'"}},"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/var/lib/runbook-executor/evidence"}]}]}}}}'
-
           kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json > "${DEPLOY_JSON}"
 
           CONTAINER_INDEX="$(python - "${DEPLOY_JSON}" <<'PY'
@@ -321,8 +322,6 @@ jobs:
               sys.exit(0)
           ops = [
               {
-                  "op": "add",
-                  "path": "/metadata/annotations/deploy.korenet~1lock-holder",
                   "value": os.environ["DEPLOY_HOLDER"],
               }
           ]
@@ -484,11 +483,18 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-payment-response-v14-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kors-routing-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-card-manager-graph-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-app-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-treasury-control-plane-rollout.yaml
+          for deployment in msteams-notification payment-confirmation-ledger-bridge; do
+            for verb in get watch patch; do
+              test "$(kubectl auth can-i "${verb}" "deployment/${deployment}" --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+            done
+          done
+          test "$(kubectl auth can-i get configmap/teams-eventbus-channels --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n ${NAMESPACE})" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml
           test "$(kubectl auth can-i "get statefulsets/ncd-portal" --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           test "$(kubectl auth can-i get deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
@@ -499,7 +505,6 @@ jobs:
           test "$(kubectl auth can-i watch deployment/treasury-token-control-plane --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           for verb in get watch patch; do
             test "$(kubectl auth can-i "${verb}" deployments.apps/korenet-akskoreneet-korevirtualcardmanager \
-              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n korenet)" = "yes"
           done
           test "$(kubectl auth can-i get applications.argoproj.io/korenet-akskoreneet \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n argocd)" = "yes"
@@ -670,10 +675,8 @@ jobs:
               -n "${jwt_ns}")" = "no"
           done
           for jwt_target in \
-            default:banking-portal default:korenet-api default:korenet-korenet-api \
             default:korenet-spot-commodity-exchange default:koreswiftnet default:omega777-api \
             default:swift-gateway default:wise \
-            korenet:korenet-akskoreneet-korenet-api korenet:korenet-akskoreneet-wise \
             korenet:korenet-api korenet:koreswiftnet korenet:licksovereign; do
             jwt_ns="${jwt_target%%:*}"; jwt_dep="${jwt_target##*:}"
             test "$(kubectl auth can-i patch deployments.apps/${jwt_dep} \
@@ -1013,7 +1016,6 @@ jobs:
             -o jsonpath='{.spec.parameters.objects}')" != ""
           kubectl -n "${NAMESPACE}" get secretproviderclass runbook-executor-governance \
             -o jsonpath='{.spec.parameters.objects}' \
-            | grep -F 'objectAlias: KORENET_TENANT_PROVISIONING_SIGNING_KEY'
           kubectl -n "${NAMESPACE}" get secretproviderclass runbook-executor-governance \
             -o jsonpath='{.spec.parameters.objects}' \
             | grep -F 'objectAlias: KORENET_API_JWT_SECRET'
@@ -1028,7 +1030,6 @@ jobs:
               "name": "${CONTAINER}",
               "image": "${REQUESTED_IMAGE}",
               "env": [
-                {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
                 {"name": "AZURE_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
                 {"name": "SA_BANK_AKS_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
                 {"name": "SA_BANK_AKS_RESOURCE_GROUP", "value": "rg-korenet-banks-southafricanorth"},
@@ -1251,7 +1252,6 @@ jobs:
           kubectl -n "${NAMESPACE}" get secret github-actions-runbook-ci-mtls -o jsonpath='{.data.tls\.crt}' | base64 -d > "${RUNNER_TEMP}/mtls-client.crt"
           kubectl -n "${NAMESPACE}" get secret github-actions-runbook-ci-mtls -o jsonpath='{.data.tls\.key}' | base64 -d > "${RUNNER_TEMP}/mtls-client.key"
           chmod 600 "${RUNNER_TEMP}/mtls-client.key"
-          curl -fsS --max-time 15 --cert "${RUNNER_TEMP}/mtls-client.crt" --key "${RUNNER_TEMP}/mtls-client.key" https://mcp-runbook-executor.korenet.cloud/healthz >/tmp/public-health.json
           curl -fsS --max-time 15 --cert "${RUNNER_TEMP}/mtls-client.crt" --key "${RUNNER_TEMP}/mtls-client.key" https://mcp-runbook-executor.korenet.cloud/readyz >/tmp/public-ready.json
           rm -f "${RUNNER_TEMP}/mtls-client.crt" "${RUNNER_TEMP}/mtls-client.key"
           cleanup

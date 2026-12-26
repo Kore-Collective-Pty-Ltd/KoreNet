@@ -52,7 +52,7 @@ function harness(selected: keyof typeof SENTINEL_RECOVERY_TARGETS = target) {
         if (args.includes('--dry-run=server')) return failure.dryRun ? failed : ok();
         patches += 1;
         if (failure.rollback && patches > 1) return failed;
-        const operations = JSON.parse(stdin as string) as Array<{ op: string; path: string; value: unknown }>;
+        const operations = JSON.parse((args.find(arg => arg.startsWith('--patch=')) ?? '--patch=[]').slice('--patch='.length)) as Array<{ op: string; path: string; value: unknown }>;
         expect(operations.slice(0, 3)).toEqual([
           { op: 'test', path: '/metadata/uid', value: uid },
           { op: 'test', path: '/metadata/resourceVersion', value: document.metadata.resourceVersion },
@@ -96,7 +96,7 @@ describe('Sentinel exact-target recovery', () => {
     const result = await fixture.run();
     expect(result.status).toBe('COMPLETED');
     const patch = fixture.calls.find(call => call.args.includes('patch'))!;
-    const template = JSON.parse(patch.stdin!)[3].value;
+    const template = JSON.parse((patch.args.find(arg => arg.startsWith('--patch=')) ?? '--patch=[]').slice('--patch='.length))[3].value;
     const environment = template.spec.containers[0].env;
     for (const name of settings) {
       expect(environment.filter((item: { name: string }) => item.name === name)).toHaveLength(1);

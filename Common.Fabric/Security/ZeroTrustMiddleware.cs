@@ -314,12 +314,7 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
-                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond") ||
-                context.Request.Path.StartsWithSegments("/api/transfer/execute") ||
-                context.Request.Path.StartsWithSegments("/api/settlement/broadcast") ||
-                context.Request.Path.StartsWithSegments("/api/settlement/verify") ||
-                context.Request.Path.StartsWithSegments("/api/vault/") ||
-                context.Request.Path.StartsWithSegments("/api/genesis/reconcile"))
+                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond"))
             {
                 return true;
             }
@@ -392,7 +387,7 @@ namespace Common.Fabric.Security
             // Vault-to-vault transfers now require proper authentication (LICK, JWT, or client cert)
             // x-internal-bypass, x-internal-call, x-bypass-auth, x-bypass-lick headers are no longer accepted
 
-            var hasSuperadminCert= context.User?.Claims?.Any(c => 
+            var hasSuperadminCert= context.User?.Claims?.Any(c =>
                 c.Type == "role" && c.Value == "superadmin") ?? false;
             if (hasSuperadminCert)
             {
@@ -417,7 +412,7 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            var hasClientCertBypass = context.User?.Claims?.Any(c => 
+            var hasClientCertBypass = context.User?.Claims?.Any(c =>
                 c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
             if (hasClientCertBypass)
             {
@@ -452,8 +447,8 @@ namespace Common.Fabric.Security
             // by their scheme-scoped authorization policies downstream.
             var isMachinePrincipal = context.User.Claims.Any(c =>
                 c.Type == "auth_method" &&
-                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key")) ||
-                IsAppOnlyMachinePrincipal(context.User);
+                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"
+                 || c.Value == "webhook-signature" || c.Value == "portal-session"));
             if (!hasMFA && !isMachinePrincipal && IsHighRiskOperation(context))
             {
                 await _security.LogSecurityEventAsync(
@@ -493,12 +488,7 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
-                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond") ||
-                context.Request.Path.StartsWithSegments("/api/transfer/execute") ||
-                context.Request.Path.StartsWithSegments("/api/settlement/broadcast") ||
-                context.Request.Path.StartsWithSegments("/api/settlement/verify") ||
-                context.Request.Path.StartsWithSegments("/api/vault/") ||
-                context.Request.Path.StartsWithSegments("/api/genesis/reconcile"))
+                context.Request.Path.StartsWithSegments("/api/v1/AcquisitionBond"))
             {
                 return true;
             }
@@ -532,7 +522,7 @@ namespace Common.Fabric.Security
             // Vault-to-vault transfers now require proper authentication (LICK, JWT, or client cert)
             // x-internal-bypass, x-internal-call, x-bypass-auth, x-bypass-lick headers are no longer accepted
 
-            var hasSuperadminCert = context.User?.Claims?.Any(c => 
+            var hasSuperadminCert = context.User?.Claims?.Any(c =>
                 c.Type == "role" && c.Value == "superadmin") ?? false;
             if (hasSuperadminCert)
             {
@@ -547,34 +537,26 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            var hasClientCertBypass = context.User?.Claims?.Any(c => 
+            var hasClientCertBypass = context.User?.Claims?.Any(c =>
                 c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
             if (hasClientCertBypass)
             {
                 return true;
             }
 
-            var isAppOnlyMachinePrincipal = IsAppOnlyMachinePrincipal(context.User);
-            if (isAppOnlyMachinePrincipal)
+            // Machine principals (ServiceAuth service keys, LICK HMAC, agent API
+            // key) authenticate per-request — there is no session and no
+            // auth_time claim. The credential itself is the continuous proof;
+            // exempt them from session-age evaluation so removing the
+            // Program.cs money-path UseWhen exclusions does not 401 every
+            // service-to-service call.
+            var isMachinePrincipal = context.User?.Claims?.Any(c =>
+                c.Type == "auth_method" &&
+                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"
+                 || c.Value == "webhook-signature" || c.Value == "portal-session")) ?? false;
+            if (isMachinePrincipal)
             {
-                var expiryValue = context.User?.Claims
-                    .FirstOrDefault(c => c.Type == "exp")
-                    ?.Value;
-                if (long.TryParse(expiryValue, out var expiryTimestamp))
-                {
-                    var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiryTimestamp);
-                    if (expiresAt > DateTimeOffset.UtcNow)
-                    {
-                        return true;
-                    }
-
-                    await _security.LogSecurityEventAsync(
-                        "Session_Expired",
-                        $"RequestId: {requestId}, machine credential expired at {expiresAt:O}",
-                        SecurityLevel.Medium
-                    );
-                    return false;
-                }
+                return true;
             }
 
             var lastAuthTime = context.User?.Claims

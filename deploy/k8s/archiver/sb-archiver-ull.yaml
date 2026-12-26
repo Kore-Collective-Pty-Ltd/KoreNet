@@ -1,0 +1,43 @@
+# ULL broadcast evidence archiver — consumes korenet.ull.broadcast.* topics into
+# railsync.sb_event_archive. This is the first real consumer for those topics:
+# messages previously sat unconsumed (BROKER_PUBLISH_ACCEPTED only). Archives
+# provide CONSUMER_ACK + durable evidence, honestly labelled.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sb-archiver-ull
+  namespace: korenet
+  labels:
+    app: sb-archiver-ull
+    component: evidence-archiver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sb-archiver-ull
+  template:
+    metadata:
+      labels:
+        app: sb-archiver-ull
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      containers:
+        - name: archiver
+          image: korenetsacr.azurecr.io/sb-event-archiver:diagnostics-only-20261023
+          envFrom:
+            - secretRef:
+                name: korenet-sql-connection
+                optional: true
+          env:
+            - name: SERVICE_NAME
+              value: sb-archiver-ull
+            - name: ARCHIVE_TARGETS
+              value: "korenet.ull.broadcast.ull_smart_contract:sb-archiver;korenet.ull.broadcast.ull_smart_contract:mcp-eventbus;korenet.ull.broadcast.ull_smart_contract:mcp-korenet;korenet.ull.broadcast.ull_smart_contract:teams-dispatcher;korenet.ull.broadcast.ull_smart_contract:two-way-hub;korenet.ull.broadcast.blockchain_anchor:sb-archiver;korenet.ull.broadcast.blockchain_anchor:mcp-eventbus;korenet.ull.broadcast.blockchain_anchor:mcp-korenet;korenet.ull.broadcast.blockchain_anchor:teams-dispatcher;korenet.ull.broadcast.blockchain_anchor:two-way-hub"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

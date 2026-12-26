@@ -64,11 +64,12 @@ jobs:
           python -m pip install -r services/qsm-relay/requirements.txt pytest==8.3.4
 
       - name: Run QSM relay tests
-        run: >-
-          python -m pytest -c /dev/null --noconftest
-          services/qsm-relay/tests
-          tests/test_qsm_relay_handoff_matrix.py
-          -q
+        run: |
+          # test_qsm_relay_matrix.py installs a minimal fastapi shim in
+          # sys.modules to exercise the relay in isolation; it must run in
+          # its own process so the shim cannot poison the real-fastapi tests.
+          python -m pytest -c /dev/null --noconftest             services/qsm-relay/tests/test_qsm_relay_matrix.py -q
+          python -m pytest -c /dev/null --noconftest             services/qsm-relay/tests/test_qsm_relay_smoke.py             tests/test_qsm_relay_handoff_matrix.py -q
 
   image-build:
     name: Build qsm-relay image

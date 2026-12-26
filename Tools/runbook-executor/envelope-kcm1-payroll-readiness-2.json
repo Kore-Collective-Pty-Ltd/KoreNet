@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "devin-omega777-authority",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-KCM1-PAYROLL-READINESS-001",
+  "correlationId": "c445bce9-e6da-4368-8d5b-5d0609be62f1",
+  "parametersSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "nonce": "Fu18WW3cEQwtjBGh87bwZ-z5nuReqNEe",
+  "issuedAt": "2026-12-20T06:54:17.702Z",
+  "expiresAt": "2026-12-20T06:58:17.702Z",
+  "signature": "L2xA4D6Pgs0qyb3iGyKxuS7qvJuDXXQt/RMwP9+/jhe5/qiEXH0vDxvB8z2/QxLhub/1KMAqEz1OlUgJ4nuZOWiefe+B4mh1YnRQlAm46aRc0JgtkaO7I9czVKEtOlputSQFcJhsU+iEqrUWglGVtnG3+WxtVLVPAb4vTiEe2G4IPaqY84fgXj92NGGB1G8Q42Qtx9xSFrcF2hOU7l9PDW9ArdD8NhcLD9D4eJnPfZttUnrVgam31NoDW65Gy6NBDQ7eWTQMUAbZn/6bPOqk/rAngFs8dlV3abvZtwUscpn37N0/4OrOzMK3M7WypqGC1Cc/0Z6U8VVXyI1+N41IzcqWor9iyyBfz+9UW143y69yzGBoX/qTE314xHjKuSRM+9y6vblQX9ut8hQGcRvp+fnN+A+pBn2Uop543EgN7wyt1JeFiVOARLVGBVzxmPUTW1sHGIZfzQCHlXECn0SbeG6LUuHRT7uFOjFkx7NUterBR6VtW5AqN0o/twMoKCTStBs6inIXB0bX9LltAVgI12C411Xt8xzp4+UZcNZNWCrVs37NnP6pBdEk7WbUQnfahOIlOE7Bw+p8LLW57Tj+CVw7aDU2nyB2Py/i1S1GBz/anqBNa6KYvJhHejnuQtplYlNcG8bvBJug4h/9Kh+3xZnYC+9+aozVti/ck3Cup1M="
+}

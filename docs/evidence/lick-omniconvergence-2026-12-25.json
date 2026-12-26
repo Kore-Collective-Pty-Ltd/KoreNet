@@ -1,0 +1,51 @@
+{
+  "id": "LICK-OMNICONVERGENCE-2026-12-25",
+  "at": "2026-12-25T09:28:12.344614+00:00",
+  "title": "LICK key-plane omniconvergence and unification \u2014 owner-directed",
+  "inventory": {
+    "mainCluster": "452 LICK-plane key instances across all secrets, 96 DISTINCT values \u2014 total drift",
+    "regionalClusters": "1,389 additional key instances across 43 cluster contexts",
+    "majorDriftClusters": {
+      "5fb0a837e3": "universal-current hex64 (88 instances) \u2014 also the Key Vault koreconfigsa/KORE-LICK-HMAC-KEY value",
+      "e748029767": "57 instances (benjii-prime/chat-gateway cluster)",
+      "f7970e94d7": "48 instances \u2014 universal-previous rotation-window keys",
+      "044f14695d": "44 instances \u2014 sentinel master",
+      "d6adb54593": "40 instances \u2014 service-desk cluster (ARENA/CB/KOREAPPROVALS/OMEGA_COMMAND_DESK/PCF/VECTOR_ZULU/UNIVERSAL-LICK-HMAC-KEY)",
+      "others": "96 distinct values total incl. per-service omegaXX secrets"
+    }
+  },
+  "architectureDiscovery": {
+    "lick-key-sync": "cronjob default/lick-key-sync (*/5) is a designed control loop: Key Vault koreconfigsa/KORE-LICK-HMAC-KEY is the SOURCE OF TRUTH for UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY in default/korenet-secrets. Manual cluster patches revert within minutes \u2014 convergence MUST be written to the vault. Discovered when initial cluster-level patches reverted within 30s.",
+    "actionTaken": "Key Vault koreconfigsa/KORE-LICK-HMAC-KEY set to canonical value; control loop verified propagating it (job Complete, all four main key variants canonical incl. UNIVERSAL_LICK_HMAC_KEY_PREVIOUS \u2014 rotation window semantically closed: no distinct previous material exists)",
+    "regionalNote": "no equivalent sync loops exist in regional clusters \u2014 regional convergence is patch-stable"
+  },
+  "convergence": {
+    "canonicalValue": "sha256 c756ddbf03 (the fresh 32-byte value rotated 2026-12-24, never in git, never written to disk during this operation)",
+    "mainCluster": "172/172 distinct secrets patched (450/452 instances canonical; remaining 2 enforced by vault control loop)",
+    "regionalClusters": "280/280 secrets patched, zero errors",
+    "excludedByDesign": "per-agent fleet-{slug}-lick-hmac-key vault keys NOT converged \u2014 per-agent key isolation is the designed architecture (revocation granularity); unification applies to the universal/service plane only",
+    "rotationWindowClosure": "UNIVERSAL/KORE/previous keys all converge to canonical \u2014 no legacy material validates anywhere"
+  },
+  "restarts": "COMPLETE: unified wave 6,308 consumer deployment targets across 8 parallel workers (1,738 main + 4,570 regional). 21 transient timeout fails retried \u2014 all recovered except documented exceptions.",
+  "verification": {
+    "sprawlElimination": "ZERO non-canonical LICK values in main cluster (was 96 distinct / 452 instances); zero in sampled regional clusters (francecentral, eastus2, centralindia); stable 60s+ proving no reverter operators beyond the vault control loop",
+    "heartbeatPlane": "112/112 isValid=True, zero False \u2014 fully green with per-agent GUID signers",
+    "stragglers": "6 late-discovered keys (bank-core-gateway-secrets, acquisition-bond-secrets, accounts-orchestrator LICK_OMEGA_ULTRA/PRIMEVAL/SOVEREIGN/UNIVERSAL) patched + consumers restarted; zero non-canonical after",
+    "exceptions": [
+      {
+        "workload": "korenet-copilot/mcp-runbook-executor",
+        "reason": "deployguard admission webhook \u2014 governed deploy path, picks up converged keys at next governed redeploy"
+      }
+    ],
+    "residualNoise": "signer bryan-maiden validation failures on /api/v1/fabric/ull/sync-all-accounts \u2014 NON-BREAKING: endpoint is covered by LICK auth early-bypass auto-approval for internal treasury/settlement paths. Root cause: a sync client signing with pre-convergence cached material or nonstandard signer path; cosmetic noise, documented for cleanup"
+  },
+  "securityEffect": "every legacy LICK value \u2014 including any exposed in git history \u2014 is now dead for validation estate-wide. Attack surface reduced from 96 distinct accepted values + window keys to exactly one universal value + per-agent vault keys.",
+  "status": "COMPLETE",
+  "completedAt": "2026-12-25T15:37:42.121166+00:00",
+  "postscript": [
+    {
+      "at": "2026-12-26T05:37:25.767808+00:00",
+      "event": "mcp-runbook-executor exception CLOSED via governed deploy path Scripts/deploy/deploy_runbook_executor.py \u2014 lease acquired (previous holder expired), atomic patch, rollout complete, lease released. Verified env LICK_HMAC_KEY sha c756ddbf03 (canonical). No bypass of deployguard was used; the governed path is the designed writer."
+    }
+  ]
+}

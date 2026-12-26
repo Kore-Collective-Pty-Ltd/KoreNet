@@ -27,12 +27,13 @@ from fastapi.responses import JSONResponse
 from . import dataestate, engine, ledger_api, nostro, source_factory, watch
 from .convergence import evaluate_convergence
 from .finality_vector import build_finality_vector
+from .payment_response import COVERAGE_DOMAIN, INCIDENT_DOMAIN, analyze_payment_response
 from .profiles import profile_for_payment
 from .state_mssql import STATE as OPERATIONAL_STATE
 
 logger = logging.getLogger("pcf.app")
 
-app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.3.0")
+app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.4.0")
 app.include_router(ledger_api.router)
 
 
@@ -173,9 +174,7 @@ def _start_watch():
         raise RuntimeError(
             "PCF requires a reachable SQL evidence store with the expected schema before startup"
         ) from None
-    message = (
-        "PCF evidence store SQL connected: read schema, ledger writer and ledger reader verified"
-    )
+    message = "PCF evidence store SQL connected: read schema, ledger writer and ledger reader verified"
     logger.info(message)
     # uvicorn does not attach handlers to application-specific loggers in the
     # distroless production image; stdout is the operational startup record.
@@ -192,7 +191,43 @@ def _start_watch():
         raise RuntimeError(
             "PCF requires reachable operational SQL storage with the expected schema before startup"
         ) from None
-    watch.start()
+    try:
+        ledger_api.OUTBOX.assert_durable_ready()
+        ledger_api.OUTBOX.start()
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_OUTBOX_STORAGE_UNAVAILABLE", str(uuid4())
+        )
+        raise RuntimeError(
+            "PCF requires a verified durable outbox before startup"
+        ) from None
+    try:
+        ledger_api.INBOX.assert_durable_ready()
+        ledger_api.INBOX.start()
+    except Exception:
+        ledger_api.INBOX.stop()
+        ledger_api.OUTBOX.stop()
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_INBOX_STORAGE_UNAVAILABLE", str(uuid4())
+        )
+        raise RuntimeError(
+            "PCF requires a verified durable inbox before startup"
+        ) from None
+    try:
+        watch.start()
+    except Exception:
+        ledger_api.INBOX.stop()
+        ledger_api.OUTBOX.stop()
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_WATCH_START_FAILED", str(uuid4())
+        )
+        raise RuntimeError("PCF watch failed to start") from None
+
+
+@app.on_event("shutdown")
+def _stop_outbox():
+    ledger_api.INBOX.stop()
+    ledger_api.OUTBOX.stop()
 
 
 def _report(payment_id: str):
@@ -313,9 +348,7 @@ def readiness():
     # ledger bridge permanently unavailable even when every dependency it
     # serves from was configured, reachable and schema-verified.
     ready = all(
-        value
-        for name, value in checks.items()
-        if name != "storageDeclarationsAligned"
+        value for name, value in checks.items() if name != "storageDeclarationsAligned"
     )
     return JSONResponse(
         status_code=200 if ready else 503,
@@ -389,6 +422,145 @@ def twin(payment_id: str):
 @app.get("/watch/status")
 def watch_status():
     return watch.status()
+
+
+def _operational_store_or_503():
+    correlation_id = str(uuid4())
+    try:
+        return OPERATIONAL_STATE.store()
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_STATE_STORAGE_UNAVAILABLE", correlation_id
+        )
+        raise HTTPException(
+            503,
+            {
+                "error": "PCF_STATE_STORAGE_UNAVAILABLE",
+                "correlationId": correlation_id,
+            },
+        ) from None
+
+
+def _find_state_record(domain: str, payment_key: str):
+    """Load by deterministic key, then by payment aliases.
+
+    Coverage entries key on UETR when present; callers may use KoreNet payment
+    id. The fallback scan only reads existing matrix/incident metadata and
+    returns the first exact alias match — never a fuzzy payment lookup.
+    """
+    store = _operational_store_or_503()
+    direct = store.load(domain, payment_key)
+    if direct:
+        return payment_key, direct[0], direct[1]
+    try:
+        for record_id, version, payload in store.record_items(domain):
+            aliases = {
+                str(payload.get("paymentKey") or ""),
+                str(payload.get("paymentId") or ""),
+                str(payload.get("uetr") or ""),
+                str(payload.get("koreId") or ""),
+            }
+            incident = payload.get("incident") or {}
+            aliases.update(
+                {
+                    str(incident.get("paymentKey") or ""),
+                    str(incident.get("paymentId") or ""),
+                    str(incident.get("uetr") or ""),
+                }
+            )
+            if payment_key in aliases:
+                return record_id, version, payload
+    except Exception:
+        correlation_id = str(uuid4())
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_STATE_READ_FAILED", correlation_id
+        )
+        raise HTTPException(
+            503,
+            {"error": "PCF_STATE_READ_FAILED", "correlationId": correlation_id},
+        ) from None
+    return None
+
+
+@app.get("/coverage-matrix")
+def coverage_matrix():
+    """v1.4 per-payment coverage matrix entries.
+
+    Entries are retained after release; ``coverageRequired`` is the release
+    predicate (authenticated provider outcome or assigned exception), never
+    deletion of the payment from the matrix.
+    """
+    store = _operational_store_or_503()
+    try:
+        rows = store.record_items(COVERAGE_DOMAIN)
+    except Exception:
+        correlation_id = str(uuid4())
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_STATE_READ_FAILED", correlation_id
+        )
+        raise HTTPException(
+            503,
+            {"error": "PCF_STATE_READ_FAILED", "correlationId": correlation_id},
+        ) from None
+    return {
+        "schemaVersion": "usetl-failed-response-v1.4",
+        "count": len(rows),
+        "entries": [
+            dict(payload, stateVersion=version, recordId=record_id)
+            for record_id, version, payload in rows
+        ],
+    }
+
+
+@app.get("/payments/{payment_id}/coverage-matrix")
+def payment_coverage_matrix(payment_id: str):
+    found = _find_state_record(COVERAGE_DOMAIN, payment_id)
+    if not found:
+        raise HTTPException(404, "coverage matrix entry not found")
+    record_id, version, payload = found
+    return dict(payload, stateVersion=version, recordId=record_id)
+
+
+@app.get("/payments/{payment_id}/response-incidents")
+def payment_response_incidents(payment_id: str):
+    store = _operational_store_or_503()
+    try:
+        rows = store.record_items(INCIDENT_DOMAIN)
+    except Exception:
+        correlation_id = str(uuid4())
+        ledger_api.OUTBOX.report_infrastructure_error(
+            "PCF_STATE_READ_FAILED", correlation_id
+        )
+        raise HTTPException(
+            503,
+            {"error": "PCF_STATE_READ_FAILED", "correlationId": correlation_id},
+        ) from None
+    matches = []
+    for record_id, version, payload in rows:
+        incident = payload.get("incident") or {}
+        aliases = {
+            str(payload.get("paymentKey") or ""),
+            str(incident.get("paymentKey") or ""),
+            str(incident.get("paymentId") or ""),
+            str(incident.get("uetr") or ""),
+        }
+        if payment_id in aliases:
+            matches.append(dict(payload, stateVersion=version, recordId=record_id))
+    return {"count": len(matches), "incidents": matches}
+
+
+@app.get("/payments/{payment_id}/response-analysis")
+def payment_response_analysis(payment_id: str):
+    """On-demand v1.4 classification against currently collected evidence."""
+    try:
+        payment, ev = source_factory.collect(payment_id)
+    except Exception as exc:
+        raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
+    if not payment:
+        raise HTTPException(404, "payment not found")
+    return analyze_payment_response(
+        payment, ev, profile=profile_for_payment(payment)
+    ).as_dict()
 
 
 @app.get("/payments/{payment_id}/confirmation")

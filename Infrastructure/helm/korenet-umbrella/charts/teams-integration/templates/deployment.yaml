@@ -117,6 +117,12 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret
+            - name: Teams__ApprovalBridge__ApexServiceKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
+                  optional: true
             {{- if ((.Values.botAgents.fleetSaib | default dict).enabled) }}
             - name: FleetAgentIdentity__Root
               value: {{ .Values.botAgents.fleetSaib.mountPath | quote }}
@@ -149,7 +155,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -244,3 +250,4 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+{{- end }}

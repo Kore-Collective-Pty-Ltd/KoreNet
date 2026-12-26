@@ -460,7 +460,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Provider", "Status");
 
-                    b.ToTable("BankConsents", "korenet");
+                    b.ToTable("BankConsents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.BankDeploymentEntity", b =>
@@ -700,7 +700,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("SwiftBic");
 
-                    b.ToTable("bank_deployments", "korenet");
+                    b.ToTable("bank_deployments", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.BicDirectoryEntity", b =>
@@ -1452,7 +1452,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Country", "Region");
 
-                    b.ToTable("bic_directory", "korenet");
+                    b.ToTable("bic_directory", "postgres");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.BlackscreenAttestationRecord", b =>
@@ -4825,7 +4825,7 @@ namespace Fabric.Data.Migrations
                     b.HasIndex("DeploymentId")
                         .IsUnique();
 
-                    b.ToTable("global_deployment_runs", "korenet");
+                    b.ToTable("global_deployment_runs", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.GsscReportSubscriptionRecord", b =>
@@ -5548,7 +5548,7 @@ namespace Fabric.Data.Migrations
                     b.HasIndex("ProviderAccountId", "Provider")
                         .IsUnique();
 
-                    b.ToTable("LinkedBankAccounts", "korenet");
+                    b.ToTable("LinkedBankAccounts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.OpenBankingPayment", b =>
@@ -5591,7 +5591,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("OpenBankingPayments", "korenet");
+                    b.ToTable("OpenBankingPayments", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.PaymentFinalityEntity", b =>
@@ -14870,7 +14870,7 @@ namespace Fabric.Data.Migrations
                     b.HasIndex("SovereignId")
                         .IsUnique();
 
-                    b.ToTable("Participants", "fabric");
+                    b.ToTable("Participants", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.SovereignProductEntitlement", b =>
@@ -15001,7 +15001,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("ParticipantASovereignId", "ParticipantBSovereignId", "Status");
 
-                    b.ToTable("Treaties", "fabric");
+                    b.ToTable("Treaties", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.SystemicDecision", b =>
@@ -15598,7 +15598,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Context", "EntityId");
 
-                    b.ToTable("TransactionErrorLogs", "korenet");
+                    b.ToTable("TransactionErrorLogs", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.TransitEnvelope", b =>
@@ -15991,7 +15991,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("TreatyId");
 
-                    b.ToTable("TreatySignatures", "fabric");
+                    b.ToTable("TreatySignatures", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.UccFilingRecord", b =>
@@ -18636,7 +18636,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Status", "CreatedAtUtc");
 
-                    b.ToTable("AtomicSwapRecords", "fabric");
+                    b.ToTable("AtomicSwapRecords", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AuditEventEntity", b =>
@@ -37555,7 +37555,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("LockId");
 
-                    b.ToTable("PayLockXApprovals", "fabric");
+                    b.ToTable("PayLockXApprovals", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PayLockXAuditEventEntity", b =>
@@ -37601,7 +37601,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("TimestampUtc");
 
-                    b.ToTable("PayLockXAuditEvents", "fabric");
+                    b.ToTable("PayLockXAuditEvents", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PayLockXDisputeEntity", b =>
@@ -37658,7 +37658,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("LockId", "Status");
 
-                    b.ToTable("PayLockXDisputes", "fabric");
+                    b.ToTable("PayLockXDisputes", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PayLockXLockEntity", b =>
@@ -37749,7 +37749,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Status", "ExpiresAtUtc");
 
-                    b.ToTable("PayLockXLocks", "fabric");
+                    b.ToTable("PayLockXLocks", "dbo");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PostSettlement.BankAckEntity", b =>
@@ -54931,7 +54931,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("IsViolation", "EscalationLevel");
 
-                    b.ToTable("sentinel_inbound_incidents", "sentinel");
+                    b.ToTable("sentinel_inbound_incidents", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelInboundNarrativeEntity", b =>
@@ -55030,7 +55030,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("IncidentId", "CapturedAtUtc");
 
-                    b.ToTable("sentinel_inbound_narratives", "sentinel");
+                    b.ToTable("sentinel_inbound_narratives", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelInboundSignalEntity", b =>
@@ -55136,7 +55136,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Processed", "ReceivedAtUtc");
 
-                    b.ToTable("sentinel_inbound_signals", "sentinel");
+                    b.ToTable("sentinel_inbound_signals", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelInboundTransitionEntity", b =>
@@ -55196,7 +55196,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("IncidentId", "TransitionedAtUtc");
 
-                    b.ToTable("sentinel_inbound_transitions", "sentinel");
+                    b.ToTable("sentinel_inbound_transitions", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelLiveFireActionEntity", b =>
@@ -55269,7 +55269,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("WasEnforced", "Mode");
 
-                    b.ToTable("sentinel_live_fire_actions", "sentinel");
+                    b.ToTable("sentinel_live_fire_actions", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelLiveFireStateEntity", b =>
@@ -55294,7 +55294,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("UpdatedAtUtc");
 
-                    b.ToTable("sentinel_live_fire_states", "sentinel");
+                    b.ToTable("sentinel_live_fire_states", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelNarrativeChangeEntity", b =>
@@ -55375,7 +55375,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("ChangeType", "ConfidenceScore");
 
-                    b.ToTable("sentinel_narrative_changes", "sentinel");
+                    b.ToTable("sentinel_narrative_changes", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelRegulatorBriefingEntity", b =>
@@ -55480,7 +55480,7 @@ namespace Fabric.Data.Migrations
                     b.HasIndex("IncidentId", "BankBrand")
                         .IsUnique();
 
-                    b.ToTable("sentinel_regulator_briefings", "sentinel");
+                    b.ToTable("sentinel_regulator_briefings", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelShadowModeDetectionEntity", b =>
@@ -55543,7 +55543,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("CriterionType", "DetectedAtUtc");
 
-                    b.ToTable("sentinel_shadow_mode_detections", "sentinel");
+                    b.ToTable("sentinel_shadow_mode_detections", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelShadowModeStateEntity", b =>
@@ -55568,7 +55568,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("UpdatedAtUtc");
 
-                    b.ToTable("sentinel_shadow_mode_states", "sentinel");
+                    b.ToTable("sentinel_shadow_mode_states", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.Inbound.Module.Data.Entities.SentinelSubmissionEntity", b =>
@@ -55726,7 +55726,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("Status", "Mode");
 
-                    b.ToTable("sentinel_submissions", "sentinel");
+                    b.ToTable("sentinel_submissions", "dbo");
                 });
 
             modelBuilder.Entity("Sentinel.LedgerFinality.Entities.HardSlaClockEntry", b =>
@@ -56047,7 +56047,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("TransactionId", "TransitionedAt");
 
-                    b.ToTable("state_transitions", "sentinel");
+                    b.ToTable("state_transitions", "ledger_finality");
                 });
 
             modelBuilder.Entity("Sentinel.LedgerFinality.Entities.LedgerViolationEvent", b =>

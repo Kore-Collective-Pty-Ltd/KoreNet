@@ -1,0 +1,96 @@
+{
+  "canonical_sha256": "831fae5715a6f13f30d2750b0a6abb6ad43ddcbfcfab0c99f6ca1d1aea57ae02",
+  "evidence": {
+    "allGreen": true,
+    "armedForCutover": true,
+    "blockingFindings": [],
+    "correlationId": "omega777-gates-1797926907",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "GREEN",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20261222-1A0D519B",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "fleet_agents_active": 56,
+          "fleet_agents_total": 56,
+          "fleet_roster_swept_count": 0,
+          "fleet_self_report_ratio": 1.0,
+          "fleet_self_report_threshold": 0.8,
+          "fleet_self_reported_count": 56,
+          "fleet_unverified_count": 0,
+          "governance_detail": "{\"correlationId\":\"omega777-gates-1797926907\",\"causationId\":\"omega777-gates-1797926907\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus-premium\",\"health\":{\"correlationId\":\"omega777-gates-1797926907\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8080/health ? 200\"},{\"name\":\"ko",
+          "governance_fail_closed": false,
+          "governance_http_code": 200,
+          "governance_lick_signed": true,
+          "governance_overall_status": "HEALTHY",
+          "governance_success": true,
+          "heartbeat_detail": "{\"correlationId\":\"omega777-gates-1797926907\",\"agents\":[{\"agentId\":\"ff90c742-8d2b-42bf-930a-c07b18136ffd\",\"shortName\":\"admiral-togo\",\"displayName\":\"Admiral Togo\",\"lastHeartbeat\":\"2026-12-22T08:07:35.4753609Z\",\"ageSeconds\":63.7123182,\"isStale\":false,\"eventsProcessed\":4669,\"errorCount\":0,\"currentLoad\":",
+          "heartbeat_http_code": 200,
+          "korechain_anchor_present": false,
+          "life_bridge_http_code": 200,
+          "life_bridge_module": "LifeBridge",
+          "life_bridge_status": "ok",
+          "life_finality_green": true,
+          "mtls_configured": false,
+          "plane_agents_status": "GREEN",
+          "plane_communication_status": "GREEN",
+          "plane_registry_status": "GREEN",
+          "recent_settled_count": 1,
+          "visibility_settled_count": 1
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 57,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present",
+          "manifest_root": "C:\\Users\\BryanMaiden\\KoreNet-main\\MSTeamsNotification.Module\\TeamsAgentManifests"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-12-22T08:08:39Z"
+  },
+  "lick_signature_hex": "f3d53f666b2ee5eb22f5782ec65859d4f5e2d4b2f26d51e9c6f2f33e6c2424bc"
+}

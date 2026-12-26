@@ -172,19 +172,29 @@ class SettlementAgent(Agent):
 
     def _run(self, action_name, params, correlation_id):
         window = params.get("window", "current")
+        # FAIL-CLOSED (MACHINE LAW): no settlement-state / reconciliation / close
+        # backend is wired here. Do NOT fabricate verified / triggered / closed
+        # success - a hardcoded True would let callers mistake this for a real
+        # settlement confirmation. Report the outcome as unconfirmed.
         if action_name == "settlement_verify":
-            return f"settlement verified for window {window}", {
-                "window": window,
-                "verified": True,
-            }
+            return (
+                f"settlement NOT verified for window {window} (no settlement backend wired)",
+                {
+                    "window": window,
+                    "verified": False,
+                },
+            )
         if action_name == "reconciliation_trigger":
-            return f"reconciliation triggered for window {window}", {
-                "window": window,
-                "triggered": True,
-            }
-        return f"financial close executed for window {window}", {
+            return (
+                f"reconciliation NOT triggered for window {window} (no backend wired)",
+                {
+                    "window": window,
+                    "triggered": False,
+                },
+            )
+        return f"financial close NOT executed for window {window} (no backend wired)", {
             "window": window,
-            "closed": True,
+            "closed": False,
         }
 
 
@@ -366,9 +376,7 @@ class NotificationAgent(Agent):
             self._sender(level, category, channel, title, message, correlation_id)
         )
         if not delivered:
-            raise RuntimeError(
-                f"{level} notification to {channel} was not delivered"
-            )
+            raise RuntimeError(f"{level} notification to {channel} was not delivered")
         return f"{level} notification -> {channel}", {
             "level": level,
             "category": category,
