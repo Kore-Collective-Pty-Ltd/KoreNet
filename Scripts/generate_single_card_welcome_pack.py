@@ -416,7 +416,7 @@ def issue_virtual_card_with_welcome_pack(
     print(f"[INFO] Cardholder: {cardholder_name.upper()}")
     print(f"[INFO] Card Number: {card_number[:6]}******{card_number[-4:]}")
     print(f"[INFO] Expiry: {expiry_date}")
-    print(f"[INFO] CVV: {cvv}")
+    print("[INFO] CVV: *** (delivered inside sealed welcome pack only — never logged)")
     print(f"[INFO] Daily Limit: GBP {daily_limit:,.2f}")
     print(f"[INFO] Monthly Limit: GBP {monthly_limit:,.2f}")
     print(f"[INFO] Welcome Pack: {zip_path}")

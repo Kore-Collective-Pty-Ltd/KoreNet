@@ -128,7 +128,7 @@ def generate_card_set(cardholder_name, card_type, output_dir):
     print(f"  ✓ Front: {front_path}")
     print(f"  ✓ Back:  {back_path}")
     print(f"    Card Number: {card_number}")
-    print(f"    Expiry: {expiry} | CVV: {cvv}")
+    print(f"    Expiry: {expiry} | CVV: ***")
     
     return front_path, back_path
 

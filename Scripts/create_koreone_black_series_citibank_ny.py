@@ -170,7 +170,7 @@ def create_koreone_black_series_card() -> Dict[str, Any]:
     }
 
     print(f"Card Number: {card_number}")
-    print(f"CVV: {cvv}")
+    print("CVV: *** (sealed in pack artifacts only — never logged)")
     print(f"Expiry: {expiry_date}")
     print(f"KoreID: {kore_id}")
     print(f"Vault ID: {vault_id}")

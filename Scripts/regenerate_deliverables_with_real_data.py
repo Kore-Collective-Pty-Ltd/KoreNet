@@ -322,7 +322,7 @@ def generate_card_images(registration_data: dict, output_dir: str):
     print(f"  ✓ Front: {front_path}")
     print(f"  ✓ Back:  {back_path}")
     print(f"    Card Number: {card_number[:4]} **** **** {card_last4}")
-    print(f"    Expiry: {expiry} | CVV: {cvv}")
+    print(f"    Expiry: {expiry} | CVV: ***")
     
     return [front_path, back_path]
 
