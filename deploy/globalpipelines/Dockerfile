@@ -47,6 +47,9 @@ COPY config/fleet/omegafinal-observed-software-inventory.v1.json /app/config/fle
 COPY services/shared/omegafinal_product_fabric.v1.json /app/services/shared/omegafinal_product_fabric.v1.json
 COPY config/treasury/pipeline-project-treasury.proposal.yaml /app/config/treasury/pipeline-project-treasury.proposal.yaml
 COPY config/treasury/treasury-accounts-global.yaml /app/config/treasury/treasury-accounts-global.yaml
+COPY config/usettl/member-bank-roots.json /app/config/usettl/member-bank-roots.json
+COPY config/usettl/pairing-manifests/ /app/config/usettl/pairing-manifests/
+COPY docs/omega-master-directive/fleet/node-desk-inventory.json /app/docs/omega-master-directive/fleet/node-desk-inventory.json
 COPY artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json /app/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
 
 RUN groupadd --gid 1000 korenet \
