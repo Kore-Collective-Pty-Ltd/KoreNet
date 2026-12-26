@@ -503,4 +503,59 @@ public sealed class ApprovalPersistenceTests
 
         Assert.NotNull(sink);
     }
+
+    private static bool OutboxWorkerRegistered(params (string Key, string? Value)[] settings)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(settings.Select(s => new KeyValuePair<string, string?>(s.Key, s.Value))).Build();
+        var services = new ServiceCollection();
+        services.AddTeamsIntegration(configuration);
+        return services.Any(descriptor =>
+            descriptor.ServiceType == typeof(Microsoft.Extensions.Hosting.IHostedService)
+            && descriptor.ImplementationType == typeof(TeamsApprovalOutboxWorker));
+    }
+
+    [Theory]
+    [InlineData("Teams:ApprovalNotifications:ConnectionString")]
+    [InlineData("MessageBus:ServiceBusConnectionString")]
+    [InlineData("SERVICEBUS_CONNECTION_STRING")]
+    [InlineData("Teams:ApprovalNotifications:ServiceBusNamespace")]
+    [InlineData("SERVICE_BUS_NAMESPACE_FQDN")]
+    [InlineData("MessageBus:Namespace")]
+    public void OutboxWorkerRecognizesEverySupportedTransportKey(string key)
+    {
+        var value = key.Contains("ConnectionString") || key == "SERVICEBUS_CONNECTION_STRING"
+            ? "Endpoint=sb://unit-test.servicebus.windows.net/;SharedAccessKeyName=unit-test;SharedAccessKey=" + Convert.ToBase64String(new byte[32])
+            : "unit-test.servicebus.windows.net";
+        Assert.True(OutboxWorkerRegistered((key, value)));
+    }
+
+    [Theory]
+    [InlineData("#{UNRESOLVED}#")]
+    [InlineData("${UNRESOLVED}")]
+    [InlineData("  ")]
+    public void OutboxWorkerSkipsUnresolvedHigherPriorityConfiguration(string placeholder)
+    {
+        Assert.True(OutboxWorkerRegistered(
+            ("Teams:ApprovalNotifications:ServiceBusNamespace", placeholder),
+            ("SERVICE_BUS_NAMESPACE_FQDN", placeholder),
+            ("MessageBus:Namespace", "unit-test.servicebus.windows.net")));
+        Assert.True(OutboxWorkerRegistered(
+            ("Teams:ApprovalNotifications:ConnectionString", placeholder),
+            ("MessageBus:ServiceBusConnectionString", placeholder),
+            ("SERVICEBUS_CONNECTION_STRING", "Endpoint=sb://unit-test.servicebus.windows.net/;SharedAccessKeyName=unit-test;SharedAccessKey=" + Convert.ToBase64String(new byte[32]))));
+    }
+
+    [Fact]
+    public void OutboxWorkerStaysUnregisteredWithoutResolvedTransport()
+    {
+        Assert.False(OutboxWorkerRegistered());
+        Assert.False(OutboxWorkerRegistered(
+            ("Teams:ApprovalNotifications:ConnectionString", "#{UNRESOLVED}#"),
+            ("MessageBus:ServiceBusConnectionString", "${UNRESOLVED}"),
+            ("SERVICEBUS_CONNECTION_STRING", " "),
+            ("Teams:ApprovalNotifications:ServiceBusNamespace", "#{UNRESOLVED}#"),
+            ("SERVICE_BUS_NAMESPACE_FQDN", "${UNRESOLVED}"),
+            ("MessageBus:Namespace", "")));
+    }
 }
