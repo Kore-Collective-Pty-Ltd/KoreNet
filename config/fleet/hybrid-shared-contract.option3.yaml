@@ -19,6 +19,23 @@ references:
   omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
 
 sharedCore:
+  settlementHandoff:
+    audience: all-agents-and-service-apps
+    registry: KoreNet.API/fleet-liveness-registry.json
+    policy: config/native-settlement/native-routing.json
+    client: services/shared/treasury_ops_sdk.py
+    method: TreasuryOpsClient.settlement_handoff
+    scope: MEMBER_LEDGER_ONLY
+    defaultMode: unified
+    explicitMode: slt
+    tracking: existing-STL-reference
+    lookup: nodedesk.crossing_status
+    transport:
+      mutualTlsRequired: true
+      minimumTlsVersion: v1_3
+      verifyHostname: true
+      redirectsAllowed: false
+    grantsExecution: false
   observability:
     correlationIdRequired: true
     structuredJsonLogsRequired: true

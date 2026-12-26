@@ -32,6 +32,12 @@
       "pipeline": "UNIVERSAL_SETTLEMENT",
       "engine": "UNIFIED_SETTLEMENT",
       "mode": "unified"
+    },
+    {
+      "network": "USETTL",
+      "pipeline": "UNIVERSAL_SETTLEMENT",
+      "engine": "UNIFIED_SETTLEMENT",
+      "mode": "slt"
     }
   ]
 }

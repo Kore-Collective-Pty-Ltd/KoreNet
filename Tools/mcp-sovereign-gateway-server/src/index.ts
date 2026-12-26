@@ -52,8 +52,7 @@ import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
-import { callerContext, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
-import { nativeCrossingArgs } from './nativePolicy.js';
+import { callerContext, passportStatus, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
 import {
   appendNodeDeskAudit,
   ledgerEntry,
@@ -65,7 +64,7 @@ import {
   requiredString,
   validateFinancialCrossing,
 } from './nodeDeskSettlement.js';
-import { nativeCrossingArgs, nativePolicyStatus } from './nativePolicy.js';
+import { nativeCrossingArgs, nativePolicyStatus, pinnedTransition, stlTracking } from './nativePolicy.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -1243,12 +1242,14 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
       'crossings are members-only — one or both banks are absent from the local USETTL member registry',
       { refused: true, nonMembers, hint: 'Admit the bank first (nodedesk.usettl_admit + signed registry evidence).' });
   }
-  const financialDetails = validateFinancialCrossing(args, from, to);
-  requireDeskPassport('crossing_create', nativeCrossingArgs(args), nodeDeskPassportSubject({
+  const selected = nativeCrossingArgs(args);
+  const tracking = stlTracking(reference);
+  const financialDetails = validateFinancialCrossing(selected, from, to);
+  const authority = requireDeskPassport('crossing_create', selected, nodeDeskPassportSubject({
     fromBank: from, toBank: to, reference, ...financialDetails,
   }));
   const crossing = {
-    authority, policyRevision: selected.policyRevision,
+    authority, policyRevision: selected.policyRevision, ...tracking,
     reference, fromBank: from, toBank: to, purpose: args['purpose'] ?? null,
     status: 'OPEN', openedAt: new Date().toISOString(), correlationId: corrId,
     parties: [...new Set([members.get(from)!['pairingId'], members.get(to)!['pairingId']])],
@@ -1265,7 +1266,7 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
       bankPostingStatus: 'NOT_SUBMITTED',
       beneficiaryCreditEvidence: 'NOT_PRESENT',
       externalSettlementEvidence: 'NOT_PRESENT',
-    } : { financial: false }),
+    } : { financial: false, settlementMode: selected.settlementMode }),
   };
   const stored = createOrGetIdempotent(nodeDeskCrossings, crossing, ['policyRevision', 'fromBank', 'toBank', 'purpose', 'amount', 'minorUnits', 'currency', 'sourceAccount', 'treasuryAccount', 'nostroMirrorAccount', 'beneficiaryName', 'beneficiaryAccount', 'beneficiaryBank', 'beneficiaryBic', 'settlementMode', 'legs']);
   if (stored.created) nodeDeskAudit('nodedesk.crossing_opened', corrId, reference, { crossing });
@@ -1329,11 +1330,15 @@ async function nodeDeskReservationCreate(corrId: string, args: Record<string, un
   if (String(args['confirm'] ?? '') !== `${GATE_RESERVATION}${reference}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.reservation_create', `${GATE_RESERVATION}${reference}`);
   }
-  requireDeskPassport('reservation_create', nativeCrossingArgs(args), crossing
-    ? nodeDeskPassportSubject(crossing)
-    : { fromBank: bankNodeId, toBank: bankNodeId, reference, financial: true, currency, minorUnits: amount.minorUnits, legs: [] });
+  const selected = crossing ? pinnedTransition(args, crossing) : nativeCrossingArgs(args);
+  const authority = crossing
+    ? authorizeTransition('reservation_create', crossing)
+    : requireDeskPassport('reservation_create', selected, {
+      fromBank: bankNodeId, toBank: bankNodeId, reference, financial: true, currency,
+      minorUnits: amount.minorUnits, legs: [],
+    });
   const reservation = {
-    authority, policyRevision: crossing.policyRevision,
+    authority, policyRevision: selected.policyRevision, ...(crossingReference ? stlTracking(crossingReference) : {}),
     reference,
     crossingReference: crossingReference ?? null,
     bankNodeId,
@@ -1367,7 +1372,7 @@ async function nodeDeskCrossingMatch(corrId: string, args: Record<string, unknow
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_match', 'NOT_FOUND',
       'no crossing recorded under this reference — honest non-claim', { reference, found: false });
   }
-  requireDeskPassport('crossing_match', nativeCrossingArgs(args), nodeDeskPassportSubject(existing));
+  requireDeskPassport('crossing_match', pinnedTransition(args, existing), nodeDeskPassportSubject(existing));
   const matchHash = nodeDeskHash({
     reference,
     fromBank: existing['fromBank'],
@@ -1442,7 +1447,7 @@ async function nodeDeskCrossingSettle(corrId: string, args: Record<string, unkno
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_settle', 'NOT_FOUND',
       'no crossing recorded under this reference — honest non-claim', { reference, found: false });
   }
-  requireDeskPassport('crossing_settle', nativeCrossingArgs(args), nodeDeskPassportSubject(crossing));
+  requireDeskPassport('crossing_settle', pinnedTransition(args, crossing), nodeDeskPassportSubject(crossing));
   if (crossing['status'] === 'SETTLED_LOCAL') {
     return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_settle', 'ALREADY_SETTLED_LOCAL',
       'crossing was already settled in the local member ledger; no external settlement is asserted', redactAccountsDeep({ crossing, settled: false }));
@@ -1559,7 +1564,7 @@ async function nodeDeskSettlementRegister(corrId: string, args: Record<string, u
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'settlement_register', 'FINANCIAL_CROSSING_REQUIRED',
       'only amount-bearing crossings can be registered with universal settlement', { refused: true, crossingReference });
   }
-  requireDeskPassport('settlement_register', nativeCrossingArgs(args), nodeDeskPassportSubject(crossing));
+  requireDeskPassport('settlement_register', pinnedTransition(args, crossing), nodeDeskPassportSubject(crossing));
   const reference = optionalString(args['registrationReference'], 'registrationReference', 256)
     ?? `USR-${nodeDeskHash({ crossingReference, amount: crossing['amount'], currency: crossing['currency'] }).slice(0, 24).toUpperCase()}`;
   if (String(args['confirm'] ?? '') !== `${GATE_SETTLEMENT_REGISTER}${reference}`) {
@@ -1569,7 +1574,7 @@ async function nodeDeskSettlementRegister(corrId: string, args: Record<string, u
   const registration = {
     authority,
     reference,
-    crossingReference,
+    crossingReference, ...stlTracking(crossingReference),
     pipeline: 'universal-settlement',
     settlementMode: crossing['settlementMode'] ?? 'unified',
     amount: crossing['amount'],

@@ -78,3 +78,14 @@ test('Node Desk MCP wrappers use a single generated correlation ID', () => {
     assert.match(handler, /return tool\('nodedesk\.[^']+', corrId, async \(\) => nodeDesk\w+\(corrId/);
   }
 });
+
+test('retain SLT mode and STL reference on a durable update', t => {
+  const dir = fixture(t);
+  const store = new NodeDeskCrossingStore(dir);
+  const reference = 'STL-local-1';
+  store.create(reference, { ...record(reference), settlementMode: 'slt', settlementReference: reference });
+  store.update(reference, current => ({ ...current, status: 'MATCHED' }));
+  const saved = new NodeDeskCrossingStore(dir).get(reference);
+  assert.equal(saved.settlementMode, 'slt');
+  assert.equal(saved.settlementReference, reference);
+});
