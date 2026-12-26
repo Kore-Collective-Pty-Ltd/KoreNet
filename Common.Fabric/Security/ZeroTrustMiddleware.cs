@@ -448,7 +448,8 @@ namespace Common.Fabric.Security
             var isMachinePrincipal = context.User.Claims.Any(c =>
                 c.Type == "auth_method" &&
                 (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"
-                 || c.Value == "webhook-signature" || c.Value == "portal-session"));
+                 || c.Value == "webhook-signature" || c.Value == "portal-session")) ||
+                IsAppOnlyMachinePrincipal(context.User);
             if (!hasMFA && !isMachinePrincipal && IsHighRiskOperation(context))
             {
                 await _security.LogSecurityEventAsync(
@@ -557,6 +558,29 @@ namespace Common.Fabric.Security
             if (isMachinePrincipal)
             {
                 return true;
+            }
+
+            var isAppOnlyMachinePrincipal = IsAppOnlyMachinePrincipal(context.User);
+            if (isAppOnlyMachinePrincipal)
+            {
+                var expiryValue = context.User?.Claims
+                    .FirstOrDefault(c => c.Type == "exp")
+                    ?.Value;
+                if (long.TryParse(expiryValue, out var expiryTimestamp))
+                {
+                    var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiryTimestamp);
+                    if (expiresAt > DateTimeOffset.UtcNow)
+                    {
+                        return true;
+                    }
+
+                    await _security.LogSecurityEventAsync(
+                        "Session_Expired",
+                        $"RequestId: {requestId}, machine credential expired at {expiresAt:O}",
+                        SecurityLevel.Medium
+                    );
+                    return false;
+                }
             }
 
             var lastAuthTime = context.User?.Claims
