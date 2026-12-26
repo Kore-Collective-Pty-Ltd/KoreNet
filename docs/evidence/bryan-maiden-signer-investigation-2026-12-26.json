@@ -12,6 +12,9 @@
     "cluster secret plane \u2014 all LICK values converge to canonical; caller's key is NOT any envFrom/secretKeyRef-sourced value"
   ],
   "conclusion": "The signer's key material lives OUTSIDE the cluster secret plane: owner-side tooling, a hosted MCP/App Service outside AKS secrets, or a script embedding a pre-convergence universal value. It signs with a key the validator no longer accepts \u2014 by design of omniconvergence.",
-  "ownerAction": "Identify which owner-side tool signs with signer id 'bryan-maiden' and update its embedded LICK key to the canonical value (sha256 c756ddbf03, held in Key Vault koreconfigsa/KORE-LICK-HMAC-KEY). Alternatively, if the tool is legitimately part of the universal plane, provision it a per-agent fleet-bryan-maiden-lick-hmac-key vault secret and it will validate via the per-agent path.",
-  "forensicNextStep": "source-IP correlation via app-routing-system nginx ingress logs / Front Door if the caller must be pinpointed remotely"
+  "ownerAction": "none required \u2014 in-cluster stale pod, remediated by restart",
+  "forensicNextStep": "source-IP correlation via app-routing-system nginx ingress logs / Front Door if the caller must be pinpointed remotely",
+  "resolution": "RESOLVED \u2014 failure stream stopped. Caller identified as sovereign signing path routed via the korenet/lick deployment (sovereign-side signer persona bryan-maiden). Root cause: korenet/lick + korenet-akskoreneet-lick pods were stale (pre-convergence env, not covered by restart wave annotation check). Restarted in stale-pod sweep; stream ended.",
+  "verification": "15-minute post-fix window on default/korenet-api: 451 isValid=True, zero False, zero bryan-maiden entries (previously ~12 per 2 minutes).",
+  "resolvedAt": "2026-12-26T06:42:59.886450+00:00"
 }
