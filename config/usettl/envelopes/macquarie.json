@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "macquarie-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/macquarie.json",
+      "pairingId": "BAP-MACQAU2S-KORE-AU-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -66,6 +72,11 @@
       "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/46"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/macquarie.json",
+      "sha256": "47f7005137a37631d51115e88804c4d157f7300a88acb7c2a53930e668010cf1",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-australiasoutheast.banks.json",
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "8611866d-7edf-518c-a902-8cbdc4ddb07f",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "a374230595f43a364710ac5a1be37206d9f34d8b866e3a1c4beb85a9cd3a5c69"
+  "eventId": "2032a03c-14f4-56ab-9bd6-69fc957737ae",
+  "eventTimeUtc": "2026-12-26T18:36:00Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "4c2ead9e1159c0fb60340015488af4ef236d60c4f7d5708e7198c380a3846bbe"
 }

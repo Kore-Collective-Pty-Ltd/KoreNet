@@ -199,8 +199,8 @@ cp tools/rails_config_eddy.rb config/initializers/korenet_auth.rb
 
 ```bash
 export EDDY_EMAIL="eddy@korenet.vip"
-export EDDY_PASSWORD="Hors1es!@#"
-export EDDY_CERT_PASSWORD="Hors1es!@#"
+export EDDY_PASSWORD="<redacted:rotate>"
+export EDDY_CERT_PASSWORD="<redacted:rotate>"
 export JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 ```
 

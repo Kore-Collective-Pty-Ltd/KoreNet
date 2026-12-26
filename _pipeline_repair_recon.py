@@ -27,7 +27,7 @@ NOW   = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 # ── Auth ─────────────────────────────────────────────────────────────────────
 def login():
     r = requests.post(f"{BASE}/api/v1/auth/login",
-                      json={"username":"admin","password":"korenet-admin"})
+                      json={"username":"admin","password":"<redacted:rotate>"})
     r.raise_for_status()
     tok = r.json()["access_token"]
     print(f"[AUTH] FastAPI token acquired (len={len(tok)})")

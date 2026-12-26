@@ -23,7 +23,7 @@ def main() -> None:
         f"{API_URL}/auth/login",
         json={
             "username": "admin",
-            "password": "admin123",
+            "password": "<redacted:rotate>",
         },
     )
     if r.status_code != 200:

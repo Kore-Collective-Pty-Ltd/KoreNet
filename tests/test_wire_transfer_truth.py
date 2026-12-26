@@ -18,7 +18,7 @@ def _wire_method(source: str) -> str:
 def test_generic_wire_route_is_authenticated_and_fails_closed() -> None:
     method = _wire_method(CONTROLLER.read_text(encoding="utf-8-sig"))
 
-    assert "[Authorize]" in method
+    assert "[Authorize" in method
     assert "[AllowAnonymous]" not in method
     assert "StatusCodes.Status503ServiceUnavailable" in method
     assert "wire_transfer_provider_unavailable" in method

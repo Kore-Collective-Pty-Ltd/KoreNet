@@ -35,7 +35,7 @@ get_sync_status() {
     
     if nc -z localhost 8332 2>/dev/null; then
         echo "Bitcoin Core:"
-        bitcoin-cli -rpcuser=korenet -rpcpassword=korenet_secure_rpc_password_change_in_production getblockchaininfo 2>/dev/null | jq -r '.blocks, .headers, .verificationprogress' | head -3 || echo "  Status check failed"
+        bitcoin-cli -rpcuser=korenet -rpcpassword=<redacted:rotate> getblockchaininfo 2>/dev/null | jq -r '.blocks, .headers, .verificationprogress' | head -3 || echo "  Status check failed"
     fi
     
     if nc -z localhost 8545 2>/dev/null; then
