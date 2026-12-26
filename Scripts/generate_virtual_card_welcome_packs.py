@@ -217,7 +217,7 @@ def generate_welcome_letter(
             f"{card_number[:4]} {card_number[4:8]} {card_number[8:12]} {card_number[12:]}",
         ],
         ["Expiry Date:", expiry_date],
-        ["CVV:", cvv],
+        ["CVV:", "Available via secure channel only"],
         ["Card Type:", "Virtual Debit Card"],
         ["Status:", "ACTIVE"],
     ]
@@ -344,7 +344,7 @@ def issue_virtual_card_with_welcome_pack(
     timestamp = datetime.now(timezone.utc).isoformat()
 
     card_number = generate_virtual_card_number("454638")
-    cvv = "".join([str(random.randint(0, 9)) for _ in range(3)])
+    cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
     expiry_date = (datetime.now(timezone.utc) + timedelta(days=1095)).strftime("%m/%y")
     card_id = f"VCARD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{random.randint(1000, 9999)}"
 

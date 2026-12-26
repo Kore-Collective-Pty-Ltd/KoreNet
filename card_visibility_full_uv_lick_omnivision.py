@@ -353,12 +353,6 @@ def validate_luhn(card_number: str) -> bool:
             total += d
     return total % 10 == 0
 
-def generate_cvv(card_number: str, bank_code: str) -> str:
-    """Generate CVV for card"""
-    seed = f"{card_number}:{bank_code}:CVV"
-    hash_val = hashlib.sha256(seed.encode()).hexdigest()
-    return str(int(hash_val[:3], 16) % 1000).zfill(3)
-
 def generate_expiry() -> tuple:
     """Generate expiry date (5 years from now)"""
     now = datetime.now(timezone.utc)
@@ -425,7 +419,7 @@ class CardVisibilityClient:
         
         # Generate card number
         card_number = generate_card_number(bank_code, card_type, card_index)
-        cvv = generate_cvv(card_number, bank_code)
+        cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
         expiry_month, expiry_year = generate_expiry()
         
         # Get linked account
@@ -562,9 +556,9 @@ def generate_pdf_report(report: CardVisibilityReport) -> str:
             y_position -= 0.2*inch
             
             c.setFont("Helvetica", 9)
-            c.drawString(1.4*inch, y_position, f"Card Number: {card.card_number}")
+            c.drawString(1.4*inch, y_position, f"Card Number: {card.card_number_masked}")
             y_position -= 0.15*inch
-            c.drawString(1.4*inch, y_position, f"CVV: {card.cvv} | Expiry: {card.expiry_month}/{card.expiry_year}")
+            c.drawString(1.4*inch, y_position, f"Expiry: {card.expiry_month}/{card.expiry_year}")
             y_position -= 0.15*inch
             c.drawString(1.4*inch, y_position, f"Cardholder: {card.cardholder_name}")
             y_position -= 0.15*inch
@@ -669,8 +663,7 @@ def main():
         
         logger.info(f"\n  {card.card_type.replace('_', ' ').title()} Card:")
         logger.info(f"    Card ID: {card.card_id}")
-        logger.info(f"    Card Number: {card.card_number}")
-        logger.info(f"    CVV: {card.cvv}")
+        logger.info(f"    Card Number: {card.card_number_masked}")
         logger.info(f"    Expiry: {card.expiry_month}/{card.expiry_year}")
         logger.info(f"    Cardholder: {card.cardholder_name}")
         logger.info(f"    Linked Account: {card.linked_account_number} ({card.linked_account_type})")

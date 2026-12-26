@@ -103,10 +103,6 @@ class KoreOneGlobalBlackCardIssuer:
         
         return partial_number + str(check_digit)
     
-    def generate_cvv(self):
-        """Generate a random CVV"""
-        return ''.join([str(random.randint(0, 9)) for _ in range(3)])
-    
     def generate_expiry_date(self):
         """Generate expiry date (5 years from now)"""
         expiry = datetime.now(timezone.utc) + timedelta(days=5*365)
@@ -320,7 +316,7 @@ WHERE id = '{card_id}';
         print(f"{'='*80}")
         
         card_number = self.generate_card_number()
-        cvv = self.generate_cvv()
+        cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
         expiry_date = self.generate_expiry_date()
         
         card_image = self.create_card_design(cardholder['name'], card_number, expiry_date, cvv)
