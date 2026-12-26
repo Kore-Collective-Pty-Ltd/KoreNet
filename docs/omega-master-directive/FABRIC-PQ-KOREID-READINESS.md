@@ -16,10 +16,14 @@ bindings remain open as marked.
 
 ### Scope honesty for the test network
 
-This is a single-pod reference/test network, not a production Fabric deployment:
-state lives on `emptyDir` (full re-bootstrap after any pod recreation —
-`Infrastructure/fabric-network/bootstrap.sh` automates it), one orderer, one
-peer, one org. Production claims would require PVCs, multi-org, and HA ordering.
+This is a single-pod reference/test network, not a production Fabric deployment.
+State is PVC-backed (Azure Disk) and verified restart-proof — crypto, both
+ledgers, etcdraft WAL and chaincode survive pod deletion, raft re-elects and
+writes commit post-restart (2026-12-26) — but it remains one orderer, one peer,
+one org. Production claims would require multi-org, HA ordering, and dedicated
+node placement. A `docanchor` chaincode (KoreNet document anchoring, KoreChain
+`DocumentSetAnchored` semantics) is deployed and exercised: immutable records,
+idempotency enforced, events emitted.
 
 ### What exists that is commonly mistaken for Fabric
 
@@ -31,13 +35,14 @@ peer, one org. Production claims would require PVCs, multi-org, and HA ordering.
 
 1. ~~Provision a Fabric test network~~ **DONE** — see table above and
    `Infrastructure/fabric-network/`.
-2. ~~Deploy chaincode~~ **DONE** — KV reference chaincode committed and
-   exercised. A KoreNet-domain chaincode shim is the next increment.
+2. ~~Deploy chaincode~~ **DONE** — KV reference chaincode plus the KoreNet
+   `docanchor` chaincode (document anchoring) committed and exercised.
 3. ~~Exercise an endorsement-policy evaluation~~ **DONE** — enforced and
    evidenced during bring-up.
 4. Wire Entra ID → Fabric CA enrollment for delegated authority; record the
    enrollment artifact. **OPEN** — owner action.
-5. Harden toward production: PVC-backed ledgers, multi-org, HA ordering. **OPEN**.
+5. Harden toward production: ~~PVC-backed ledgers~~ **DONE** (restart-verified);
+   multi-org and HA ordering **OPEN**.
 
 ## 2. Post-quantum cryptography readiness
 
