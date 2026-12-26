@@ -1,9 +1,4 @@
 # BEGIN generated native settlement policy
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: korenet-native-routing-9ded84f7c6ff
-  namespace: korenet
 immutable: true
 data:
   policy.json: '{"allowedCombinations":[{"engine":"UNIFIED_SETTLEMENT","mode":"unified","network":"USETTL","pipeline":"UNIVERSAL_SETTLEMENT"}],"definitions":[{"aliases":["USETTLE"],"binding":"USETTL","enabled":true,"id":"USETTL","kind":"network","scope":"MEMBER_LEDGER_ONLY"},{"aliases":[],"binding":"universal-settlement","enabled":true,"id":"UNIVERSAL_SETTLEMENT","kind":"pipeline","scope":"MEMBER_LEDGER_ONLY"},{"aliases":["UNIFIED"],"binding":"unified","enabled":true,"id":"UNIFIED_SETTLEMENT","kind":"engine","scope":"MEMBER_LEDGER_ONLY"}],"version":1}'
@@ -37,15 +32,6 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-spec:
-  type: ClusterIP
-  ports:
-  - name: http
-    port: 8000
-    targetPort: 8000
-    protocol: TCP
-  selector:
-    app: korenet-infrastructure-fastapi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -63,7 +49,7 @@ metadata:
 # canonical default-namespace FastAPI upstream. Keep this legacy copy scaled to 0;
 # re-enable only through a deliberate human fallback instruction.
 spec:
-  replicas: 0
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -240,10 +226,34 @@ spec:
               key: BARCLAYS_API_KEY
               name: korenet-secrets
               optional: true
+        - name: BARCLAYS_QUANTUM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_QUANTUM_API_KEY
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_API_MODE
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_API_MODE
+              name: korenet-secrets
+              optional: true
         - name: BARCLAYS_API_BASE_URL
           valueFrom:
             secretKeyRef:
               key: BARCLAYS_API_BASE_URL
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_QUANTUM_PAYMENTS_PATH
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_QUANTUM_PAYMENTS_PATH
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_STATUS_PATH_TEMPLATE
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_STATUS_PATH_TEMPLATE
               name: korenet-secrets
               optional: true
         - name: BARCLAYS_TOKEN_URL

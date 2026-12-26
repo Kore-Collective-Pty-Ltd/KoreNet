@@ -1,0 +1,89 @@
+{
+  "receipt": "phase8-payroll-hydrate",
+  "runAt": "2026-12-21T02:42:42Z",
+  "correlationId": "phase8-funding-3e5fa4f5-629c-4a37-9e31-18739128730e",
+  "purpose": "Hydrate bank-side nostro positions to cover verified payroll funding requirement (net payroll + all employer obligations, USD-normalized split)",
+  "target": "FNB ZAR nostro 62890547123 (OMEGA777-NOSTRO-FIRNZAJJ-ZAR) and Deutsche Bank KORENET-NOSTRO-EUR (OMEGA777-NOSTRO-DEUTDEFF-EUR)",
+  "settledLegs": [
+    {
+      "crossingId": "XNG-MXWO42CO-6110117A",
+      "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221-A",
+      "from": "investec:SOV-IVESZAJJ-M-TREASURY",
+      "to": "fnb:62890547123",
+      "amount": 4980000000,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "settledAt": "2026-12-21T02:40:47.651Z",
+      "trn": "21122602/01140001-348e-5b22-aef1-6b42b1de6615",
+      "coreLedger": {"written": true, "httpStatus": 200, "consolidatedHash": "2977044c67f15b58608014479f641089e80b662de74cd72f7738db196efe4c33"},
+      "bankPosting": [{"bankNodeId": "investec", "httpStatus": 200, "posted": true}, {"bankNodeId": "fnb", "httpStatus": 200, "posted": true}],
+      "memberNodeDispatch": "instruction lodged + evidence delivered on both legs",
+      "escrowAtomicBridge": "FAILED HTTP 500 - korechain-api connection refused (non-blocking; USETTL+ledger settlement complete)"
+    },
+    {
+      "crossingId": "XNG-MXWO5W8G-609C9048",
+      "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221-D",
+      "from": "mercantile:77777777 (LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO, KoreNet-held SOURCE_LIQUIDITY)",
+      "to": "fnb:62890547123",
+      "amount": 1173406405.16,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "settledAt": "2026-12-21T02:42:13.300Z",
+      "trn": "21122602/01140001-348c-c9ab-7f43-7eb3e57c331b",
+      "coreLedger": {"written": true, "httpStatus": 200, "consolidatedHash": "ee6908f3e237b68843dedd11c9cc6fcb6334fa346c0cdf817430e5a82ef6aa0a"},
+      "bankPosting": [{"bankNodeId": "mercantile", "httpStatus": 200, "posted": true}, {"bankNodeId": "fnb", "httpStatus": 200, "posted": true}],
+      "memberNodeDispatch": "instruction lodged + evidence delivered on both legs",
+      "escrowAtomicBridge": "FAILED HTTP 500 - korechain-api connection refused (non-blocking)"
+    },
+    {
+      "crossingId": "XNG-MXWO09Z1-5354CDBC",
+      "reference": "PHASE8-HYDRATE-EUR-PAYROLL-20261221",
+      "from": "deutsche-bank:SOV-DEUTDEFF-1002050012345678",
+      "to": "deutsche-bank:KORENET-NOSTRO-EUR",
+      "amount": 632783.87,
+      "currency": "EUR",
+      "status": "SETTLED",
+      "settledAt": "2026-12-21T02:37:54.648Z",
+      "trn": "21122602/01140001-3487-3b5b-748e-012acf517b7d",
+      "coreLedger": {"written": true, "httpStatus": 200, "consolidatedHash": "6edbc5f1cd33a01cb29e1a40c16565fd5e3cd2a350c36fbe67e007ca72cf472a"},
+      "bankPosting": [{"bankNodeId": "deutsche-bank", "httpStatus": 200, "posted": true}, {"bankNodeId": "deutsche-bank", "httpStatus": 200, "posted": true}],
+      "memberNodeDispatch": "instruction lodged + evidence delivered on both legs",
+      "escrowAtomicBridge": "FAILED HTTP 500 - korechain-api connection refused (non-blocking)"
+    }
+    {
+      "crossingId": "XNG-MXWONG9K-2163DB68",
+      "reference": "PHASE8-HYDRATE-CAD-PAYROLL-20261221-B",
+      "from": "rbc:SOV-ROYCCAT2-M-TREASURY",
+      "to": "rbc:KORENET-NOSTRO-CAD",
+      "amount": 568685.28,
+      "currency": "CAD",
+      "status": "SETTLED",
+      "settledAt": "2026-12-21T02:55:51.537Z",
+      "trn": "21122602/01140001-348d-6c86-489c-cc0f7771ba26",
+      "coreLedger": {"written": true, "httpStatus": 200, "consolidatedHash": "70ec0653399a26278ba4e3c3180eea676918591e7b55323f2864e5180c0f1242"},
+      "bankPosting": [{"bankNodeId": "rbc", "httpStatus": 200, "posted": true}, {"bankNodeId": "rbc", "httpStatus": 200, "posted": true}],
+      "memberNodeDispatch": "instruction lodged + evidence delivered on both legs",
+      "escrowAtomicBridge": "FAILED HTTP 500 - korechain-api connection refused (non-blocking)"
+    }
+  ],
+  "rejectedLegs": [
+    {"crossingId": "XNG-MXWO0823-36219158", "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221", "reason": "INSUFFICIENT_FLOAT investec 4.98B < 6.15B"},
+    {"crossingId": "XNG-MXWO42DJ-DE7DF8D1", "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221-B", "reason": "INSUFFICIENT_FLOAT standardbank TREASURY-STB-ZAR-001 15.56M < 1.17B"},
+    {"crossingId": "XNG-MXWO5QW3-BC881A71", "reference": "PHASE8-HYDRATE-ZAR-PAYROLL-20261221-C", "reason": "INSUFFICIENT_FLOAT mercantile KORE-FUNDING-ZAR 0 < 1.17B"},
+    {"crossingId": "XNG-MXWON07Y-5591CBBE", "reference": "PHASE8-HYDRATE-CAD-PAYROLL-20261221", "reason": "INSUFFICIENT_FLOAT rbc KORE-FUNDING-CAD 100,000 < 568,685.28; rerouted to SOV-ROYCCAT2-M-TREASURY"}
+  ],
+  "coverage": {
+    "ZAR": {"required": 6153406405.16, "settled": 6153406405.16, "target": "fnb:62890547123", "status": "COVERED"},
+    "EUR": {"required": 632783.87, "settled": 632783.87, "target": "deutsche-bank:KORENET-NOSTRO-EUR", "status": "COVERED"},
+    "USD": {"required": 8703667, "settled": 0, "note": "already covered by prior 5B USD hydrate at citibank nostro", "status": "PRE-COVERED"},
+    "GBP": {"required": 1405011, "settled": 0, "note": "already covered by prior 5B GBP hydrate at lloyds-uk nostro", "status": "PRE-COVERED"},
+    "CAD": {"required": 568685.28, "settled": 568685.28, "target": "rbc:KORENET-NOSTRO-CAD", "status": "COVERED"}
+  },
+  "employeeRecordsDeleted": [
+    {"employee_id": "EMP-146495", "full_name": "Gary Coit", "email": "gary.coit@korenet.cloud", "reason": "duplicate unprovisioned M365 record blocking KCM1 mailer-readiness", "deletedFrom": "KoreNetProd.crm.crm_payroll_employees"},
+    {"employee_id": "EMP-241680", "full_name": "Gary Coit", "email": "gary.coit@korenet.cloud", "reason": "duplicate unprovisioned M365 record blocking KCM1 mailer-readiness", "deletedFrom": "KoreNetProd.crm.crm_payroll_employees"}
+  ],
+  "kcm1Readiness": {"verdict": "PASS", "receipt": "Receipts/health/20261221-kcm1-payroll-readiness-unknown.json", "note": "all dependencies READY; mailer-readiness 302 provisioned / 0 pending"},
+  "provenance": "LOCAL_IMPLEMENTATION",
+  "fabricated": false
+}

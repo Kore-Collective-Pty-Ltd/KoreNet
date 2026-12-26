@@ -10,6 +10,8 @@ export const MCP_BOB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-BOB-ROLLOUT-001';
 export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-SETTLEMENT-ROLLOUT-001';
+export const MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001';
 export const WATCHDOG_ROLLOUT_RUNBOOK_ID =
   'RB-WATCHDOG-ROLLOUT-001';
 export const POSTING_ROLLOUT_RUNBOOK_ID =
@@ -166,6 +168,22 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       return payload['status'] === 'ready' && payload['service'] === 'mcp-settlement-server'
         ? null
         : 'mcp-settlement readiness must report status=ready and service=mcp-settlement-server';
+    },
+  },
+  [MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_SOVEREIGN_GATEWAY',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-sovereign-gateway',
+    container: 'mcp-sovereign-gateway',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/sovereign-gateway@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-sovereign-gateway-server'
+        ? null
+        : 'mcp-sovereign-gateway readiness must report status=ready and service=mcp-sovereign-gateway-server';
     },
   },
   [WATCHDOG_ROLLOUT_RUNBOOK_ID]: {

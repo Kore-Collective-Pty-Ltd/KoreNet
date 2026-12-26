@@ -1,0 +1,2 @@
+export declare function withFnbWorkerLocalConnection<T>(env: NodeJS.ProcessEnv, work: (connectionEnv: NodeJS.ProcessEnv) => Promise<T>): Promise<T>;
+//# sourceMappingURL=fnbWorkerLocalConnection.d.ts.map

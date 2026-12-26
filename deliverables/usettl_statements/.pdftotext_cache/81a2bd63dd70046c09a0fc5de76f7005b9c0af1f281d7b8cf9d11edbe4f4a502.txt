@@ -1,0 +1,751 @@
+L CONSOR
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER -- SOVEREIGN-VAULT BASED · ISSUE -- supersedes prior statements · accts 5
+
+DOC-REF UST-ABSA-ACCTS-20261210 · FERTESHU
+
+· vaults 2 · credit 5 · instr 0
+
+N
+
+S
+
+E
+
+T
+
+T
+
+Absa Bank Uganda Limited · node desks absa-uganda · BIC BARCUGKX · issued 2026-12-10T03:46Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+Vault base evidence -- ABSA-UGANDA-NCD-VAULT · type bank-edge paired vault · bank-edge statement/confirmation UST-ABSA-ACCTS-20261210
+
+SA
+
+I UM T
+
+AB
+
+Vault base evidence -- BARCUGKX_CORRIDOR · type Corridor Settlement · bank-edge paired vault · bank-edge vault summary
+
+·
+
+Balance: UGX 0.00
+
+Corporate account 6009525287 · credit line USD 0.00 (Beneficiary Linked) · pairing BAP-BARCUGKX-KORE-TREASURY-UG-001
+
+Corporate account BARCUGKX-NOSTRO-UGX · credit line UGX 0.00 (Facility) · pairing BAP-BARCUGKX-KORE-TREASURY-UG-001
+
+Source: bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\confirmations\ABSA_UGANDA_AccountConfirmation_6009525287_Joel_Cox_Advocate_20261030_100423.pdf · bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\vaults\BARCUGKX_Vault_Summary_BARCUGKX_CORRIDOR_20261030_173355.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+
+Type
+
+CCY
+
+6009525287
+
+USD Account (linked USD beneficiary) / OPERATIONAL
+
+BARCUGKX-SETTLEMENT-UG Settlement Account
+
+X
+
+(UGX) /
+
+OPERATIONAL
+
+UGX
+
+BARCUGKX-TREASURY-UGX
+
+Treasury Account (UGX) / TREASURY
+
+UGX
+
+KC-ABSA-UG-TREASURY-USD- Treasury Account USD
+
+001
+
+(USD) / TREASURY
+
+Balance
+
+Basis
+
+balance USD 0.00 · available ABSA-UGANDA-NCD-VAUL USD 0.00 · credit line USD 0.00 T · E001+E005 (Beneficiary Linked)
+
+balance UGX 0.00 · available BARCUGKX_CORRIDOR · UGX 0.00 · credit line UGX 0.00 E010+E014 (Facility)
+
+balance UGX 0.00 · available BARCUGKX_CORRIDOR · UGX 0.00 · credit line UGX 0.00 E011+E015 (Facility)
+
+balance USD 90,250,000.00 · available USD 26,090,250,000.00 · credit line USD 26,000,000,000.00 (5-Year 5% Coupon NCD Facility (EUR equivalent))
+
+ABSA-UGANDA-NCD-VAUL T · E002+E006
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+BARCUGKX-NOSTRO- Absa Bank Uganda Limited · BARCUGKX UGX
+
+CCY UGX
+
+Facility / Balance
+balance UGX 0.00 · credit line UGX 0.00 (Facility)
+
+4 · VAULT INVENTORY
+
+Vault Id
+
+Type / custody
+
+Currency
+
+ABSA-UGANDA-NCD-VAULT bank-edge paired vault
+
+NOT EVIDENCED
+
+BARCUGKX_CORRIDOR
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+ABSA-UG-USD-POOL (USD 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+ABSA-UG-USD-POOL (USD 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+ABSA-UG-USD-POOL (USD 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+ABSA-UG-USD-POOL (USD 30,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+N/A (UGX 0.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+N/A (UGX 0.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED
+UGX 0.00
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E001 E017
+E001 E002 E005 E006 E009 E010
+
+Vault Id N/A (UGX 0.00) N/A (UGX 0.00) N/A (UGX 0.00) N/A (UGX 0.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E011 E013 E014 E015
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+6009525287
+
+NOT EVIDENCED
+
+BARCUGKX-NOSTRO NOT EVIDENCED -UGX
+
+BARCUGKX-SETTLE NOT EVIDENCED MENT-UGX
+
+BARCUGKX-TREASU NOT EVIDENCED RY-UGX
+
+KC-ABSA-UG-TREAS NOT EVIDENCED URY-USD-001
+
+Host / branch / routing
+
+Officer / pairing
+
+branch Absa Bank Uganda Head Office officer N/A · manager N/A
+
+branch Head Office
+
+officer N/A · manager N/A
+
+branch Head Office
+
+officer N/A · manager N/A
+
+branch Head Office
+
+officer N/A · manager N/A
+
+branch Absa Bank Uganda Head Office officer N/A · manager N/A
+
+Evidence E001+E005 E009+E013
+E010+E014
+E011+E015
+E002+E006
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 6009525287
+
+Ledger account 6009525287
+
+CCY USD
+
+Credit line
+USD 0.00 (Beneficiary Linked)
+
+KC-ABSA-UG-TREAS KC-ABSA-UG-TREASURY- USD
+
+URY-USD-001
+
+USD-001
+
+BARCUGKX-NOSTRO BARCUGKX-NOSTRO-UG UGX
+
+-UGX
+
+X
+
+USD 26,000,000,000.00 (5-Year 5% Coupon NCD Facility (EUR equivalent))
+UGX 0.00 (Facility)
+
+BARCUGKX-SETTLE BARCUGKX-SETTLEMEN UGX
+
+MENT-UGX
+
+T-UGX
+
+UGX 0.00 (Facility)
+
+BARCUGKX-TREASU BARCUGKX-TREASURY-U UGX
+
+RY-UGX
+
+GX
+
+UGX 0.00 (Facility)
+
+Vault / pairing Status
+
+ABSA-UGANDANCD-VAULT · B AP-BARCUGKXKORE-TREASUR Y-UG-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+ABSA-UGANDANCD-VAULT · B AP-BARCUGKXKORE-TREASUR Y-UG-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+BARCUGKX_CO RRIDOR · BAP-B ARCUGKX-KORE -TREASURY-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E009
+
+BARCUGKX_CO RRIDOR · BAP-B ARCUGKX-KORE -TREASURY-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E010
+
+BARCUGKX_CO RRIDOR · BAP-B ARCUGKX-KORE -TREASURY-UG001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E011
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+NO BANK-LINKED BOND/K BOND/NOMFC/4ONE7 INSTRUMENT ARTIFACT FOUND IN INDEXED SOURCES
+
+NOT EVIDENCED
+
+Identifiers
+NOT EVIDENCED
+
+Evidence
+NOT EVIDE NCED
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-24T14:14:55.648Z post=True read=True sync=True -·0 SWIFT, RTGS E018+E019+E020+E021
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-BARCUGKX-KORE-TREASURY-UG-001 absa-uganda agent-absa-uganda BARCUGKX-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-BARCUGKX-KORE-TREASURY-UG-001 MANDATE-BAP-BARCUGKX-KORE-TREASURY-UG-001 DEL-BAP-BARCUGKX-KORE-TREASURY-UG-001 KSSCP-CERT-BAP-BARCUGKX-KORE-TREASURY-UG-001 UG 2026-11-24T00:00:00Z 2027-11-24T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-BARCUGKX-KORE-TREASURY-UG-001 2026-11-24T00:00:00Z / 2027-11-24T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind digital notarization / authorised signature
+digital notarization / authorised signature
+digital notarization / authorised signature
+digital notarization / authorised signature
+letter author / officer relationship manager bank officer bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication bank-edge seal / authentication bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Bryan Wayne Maiden
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E005+E 006+E007 +E009+E0 10+E011+ E013+E01 4+E015+E 016
+
+Kore Society Sovereign DAO Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001 Cooperative
+
+E001+E00 2+E005+E 006+E007 +E009+E0 10+E011+ E013+E01 4+E015+E 016
+
+General Benjii
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E005+E 006+E007 +E009+E0 10+E011+ E013+E01 4+E015+E 016
+
+Notary Public
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E005+E 006+E007 +E009+E0 10+E011+ E013+E01 4+E015+E 016
+
+Bryan Maiden
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E003+E00 4+E012
+
+N/A
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED
+
+E001+E00
+
+contact
+
+5
+
+N/A
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED
+
+E001+E00
+
+contact
+
+5
+
+Absa Bank Uganda Limited
+
+account-confirmation
+
+seal: SOV-AUTH-68C5F39680C3 | mTLS cert: MTLS-SA-93BB9F69C55A | multi-sig: True (2-of-2)
+
+E001
+
+Absa Bank Uganda Limited
+
+account-confirmation
+
+seal: SOV-AUTH-749C50AA7F8F | mTLS cert: MTLS-SA-38EF2B13737C | multi-sig: True (2-of-2)
+
+E002
+
+BW Maiden / General Benjii statement
+
+seal: SOV-AUTH-DECD46F0EE29 | E005 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+BW Maiden / General Benjii statement
+
+seal: SOV-AUTH-790ACF9B1F5C | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+Absa Bank Uganda Limited
+
+vault-confirmation
+
+(Reg. BOU-LIC-ABSA_BANK
+
+_UGANDA)
+
+seal: SOV-AUTH-B565A5A51BDB | mTLS cert: MTLS-SA-A380D70B8742 | multi-sig: NOT EVIDENCED
+
+E007
+
+Absa Bank Uganda Limited
+
+account-confirmation
+
+seal: SOV-AUTH-39ABD92ED8C4 | mTLS cert: MTLS-SA-21553608EB08 | multi-sig: True (2-of-2)
+
+E009
+
+Absa Bank Uganda Limited
+
+account-confirmation
+
+seal: SOV-AUTH-2D055C3791BA | mTLS cert: MTLS-SA-338CEBEDBF4D | multi-sig: True (2-of-2)
+
+E010
+
+Kind
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+Absa Bank Uganda Limited
+
+account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Absa Bank Uganda Limited (Reg. N/A)
+
+vault-confirmation
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-44A03BC41FAA | mTLS cert: MTLS-SA-6687BD8D110C | multi-sig: True (2-of-2)
+
+E011
+
+seal: SOV-AUTH-12469A8A62B2 | E013 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-9859FDFFDB3F | E014 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-7CF20AC7DD86 E015 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-77C9D6416C08 | mTLS cert: MTLS-SA-9E87D457B0A5 | multi-sig: NOT EVIDENCED
+
+E016
+
+NOT EVIDENCED unless
+
+E018+E01
+
+separately signed artifact is supplied 9+E020+E
+
+021
+
+NOT EVIDENCED unless
+
+E018+E01
+
+separately signed artifact is supplied 9+E020+E
+
+021
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account account-confirmation / 6009525287
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+ABSA_UGANDA-CONF-STAM 91DBA1F306B41B66 P-20261030-CA5F6352
+
+account-confirmation /
+
+ABSA_UGANDA-CONF-STAM 0A8F6B56A109E858
+
+KC-ABSA-UG-TREASURY-USD-001 P-20261030-3ADC7519
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / 6009525287
+
+ABSA_UGANDA-STMT-STAM 2D1AE7C5D389AFA5 P-20261030-984C68C6
+
+statement /
+
+ABSA_UGANDA-STMT-STAM 94DB09945E540F3E
+
+KC-ABSA-UG-TREASURY-USD-001 P-20261030-80EA802F
+
+vault-confirmation / NOT EVIDENCED
+
+ABSA_UGANDA-VCONF-STA CCD6647302874EC7 MP-20261030-4BF4B489
+
+vault-summary / NOT EVIDENCED
+
+ABSA_UGANDA-VAULT-STA CBAEB33E9F3B0093 MP-20261030-1CCAE673
+
+account-confirmation / BARCUGKX-NOSTRO-UGX
+
+BARCUGKX-CONF-STAMP-20 931FEAC7AE972A74 261030-518A93A0
+
+Document hash / response
+
+Evidenc e
+
+1475288e9ebc2f0263087 04b6d6c1382e2b06e9ea1 6787a741347da74f15554 9 / 200 OK - BANK VERIFIED
+
+E001
+
+610a287f15233f54d3f87 c5bc035df0f7dd9b2a39ef 35a02d3180686cffba598 / 200 OK - BANK VERIFIED
+
+E002
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E003
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+06540b5c1cee0f6c03a44 db3d307a80a1243c4cace c8332cec5244aba27d23e 9 / NOT EVIDENCED
+
+E005
+
+57a8baace27ae271b87dc 29fb7ce7365dbf5812c62 12364f6c7fc4a0205aaec5 / NOT EVIDENCED
+
+E006
+
+a923cf9ee6b31f0398edd 5a483c6169ea872f16a21 fbb8c1b3811e68849a4a3 5 / NOT EVIDENCED
+
+E007
+
+afd4176ac240b74ec31d8 5b9b9b0123d9c6b885ffb 795eff2d0884e3910db64 4 / NOT EVIDENCED
+
+E008
+
+604bc6f55189a4e3f763b E009 a853ef5bf8883667989ebf 389bf9bce7a958dc3fb2a / 200 OK - BANK VERIFIED
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+account-confirmation / BARCUGKX-SETTLEMENT-UGX
+
+BARCUGKX-CONF-STAMP-20 A2E4889879FF3C97 261030-51A1EF1A
+
+aa37e37bfda65a66fdf2af d5db992ee3e7a95651c9d fb5c4d80e5d64d5769659 / 200 OK - BANK VERIFIED
+
+E010
+
+account-confirmation / BARCUGKX-TREASURY-UGX
+
+BARCUGKX-CONF-STAMP-20 1AECE9CA861F1DEF 261030-F74F99A9
+
+79a4522f5b36eaa157b8d E011 a0add639c25173d17db48 820342319741f8dd0c8ce d / 200 OK - BANK VERIFIED
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E012
+
+statement / BARCUGKX-NOSTRO-UGX
+
+BARCUGKX-STMT-STAMP-20 8B7BE1C86A3B04EC 261030-C01420F3
+
+7bd9b5f3a07dfb5114628 4c7b08d57d455b081846 2dc4d5c3bde43ee2c56e2 cb / NOT EVIDENCED
+
+E013
+
+statement / BARCUGKX-SETTLEMENT-UGX
+
+BARCUGKX-STMT-STAMP-20 598DC6503DBE3A31 261030-F94F3A4D
+
+04e81fe4191246f7defcc0 8869bcb9bbbf58bdd2609 82de69164c3c714ed1456 / NOT EVIDENCED
+
+E014
+
+statement / BARCUGKX-TREASURY-UGX
+
+BARCUGKX-STMT-STAMP-20 82ED079A5397B86F 261030-EBEA57F9
+
+7e524120969f19290d759 c5fa6d2839340fe795c1a 8c2ad2f60832da368a15e a / NOT EVIDENCED
+
+E015
+
+vault-confirmation / NOT EVIDENCED
+
+BARCUGKX-VCONF-STAMP-2 70ECC879FBDAD9F4 0261030-FBD76083
+
+b58e9a864b2bdb04bc4c7 8a62465cc5448af22a0b0 0e0bc530ae5c898ae0796 8 / NOT EVIDENCED
+
+E016
+
+vault-summary / BARCUGKX_CORRIDOR
+
+BARCUGKX-VAULT-STAMP-2 60B343FCC143FA67 0261030-334EB0B4
+
+c7ef79c45776e5a612877 a4ae2544528a47542362a ead49c8aa465c1f683189 c / NOT EVIDENCED
+
+E017
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-ABSA-UGANDA-20261210_034621 2026-12-10 03:46:21 UTC 58a3285522a58987714fbf72d8e83f6748026a0d666661968f49aaf66eda9e45 BARCUGKX: ISO 9362 correspondent directory match: ABSA BANK UGANDA LIMITED Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002
+E003 E004 E005 E006
+
+Source artifact
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\confirmations\ABSA_UGANDA_AccountConfirmation_6009525287_Joel_Cox_Advocate_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\confirmations\ABSA_UGANDA_Account Confirmation_KC-ABSA-UG-TREASURY-USD-001_Kore_Collective_-_ABSA_Uganda_Treasury_Account_(USD)_20261030_100423 .pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\letters\ABSA_UGANDA_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\letters\ABSA_UGANDA_Bank_Side_Enablement_Request_20261030_102621.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\statements\ABSA_UGANDA_Statement_6009525287_Joel_Cox_Advocate_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\statements\ABSA_UGANDA_Statement_K C-ABSA-UG-TREASURY-USD-001_Kore_Collective_-_ABSA_Uganda_Treasury_Account_(USD)_20261030_100423.pdf
+
+Ref E007 E008 E009 E010 E011 E012 E013 E014 E015 E016 E017 E018 E019 E020 E021 E022
+
+Source artifact
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\vaults\ABSA_UGANDA_VaultConfirmation_ABSA-UGANDA-NCD-VAULT_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (ABSA_UGANDA)\vaults\ABSA_UGANDA_Vault_Summary_ABSA-UGANDA-NCD-VAULT_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\confirmations\BARCUGKX_AccountConfirmati on_BARCUGKX-NOSTRO-UGX_Kore_Collective_Pty_Ltd_-_Absa_Bank_Uganda_Limited_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\confirmations\BARCUGKX_AccountConfirmati on_BARCUGKX-SETTLEMENT-UGX_Kore_Collective_Pty_Ltd_-_Absa_Bank_Uganda_Limited_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\confirmations\BARCUGKX_AccountConfirmati on_BARCUGKX-TREASURY-UGX_Kore_Collective_Pty_Ltd_-_Absa_Bank_Uganda_Limited_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\letters\BARCUGKX_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\statements\BARCUGKX_Statement_BARCUG KX-NOSTRO-UGX_Kore_Collective_Pty_Ltd_-_Absa_Bank_Uganda_Limited_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\statements\BARCUGKX_Statement_BARCUG KX-SETTLEMENT-UGX_Kore_Collective_Pty_Ltd_-_Absa_Bank_Uganda_Limited_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\statements\BARCUGKX_Statement_BARCUG KX-TREASURY-UGX_Kore_Collective_Pty_Ltd_-_Absa_Bank_Uganda_Limited_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\vaults\BARCUGKX_VaultConfirmation_BARCUGKX_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Absa Bank Uganda Limited (BARCUGKX)\vaults\BARCUGKX_Vault_Summary_BARCUGKX_CORRIDOR_20261030_173355.pdf
+config/usettl/member-bank-roots.json
+site\usettl\banks\absa-uganda\USETTL_PAIRING_MANIFEST_ABSA_UGANDA.docx
+site\usettl\banks\absa-uganda\01_PAIRING_MANIFEST.pdf
+site\usettl\banks\absa-uganda\USETTL_MANIFEST_ABSA_UGANDA.pdf
+config/accounts/correspondents/africa_east.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:21 UTC. Payload SHA-256 58a3285522a58987714fbf72d8e83f6748026a0d666661968f49aaf66eda9e45.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:21 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Absa Bank Uganda Limited node desk
+
+SEALED · USETTL

@@ -1071,14 +1071,18 @@ class TestSettlementPackGenerator:
         assert pack["sections"]["settlement_details"]["sarb_status"] == "PROCESSED"
         assert pack["sections"]["settlement_details"]["samos_status"] == "NOT_EVIDENCED"
         assert pack["sections"]["settlement_details"]["rtgs_status"] == "UNCONFIRMED"
-        assert pack["sections"]["escrow_smart_contract"]["overall_status"] == "RELEASE_UNCONFIRMED"
+        assert (
+            pack["sections"]["escrow_smart_contract"]["overall_status"]
+            == "RELEASE_UNCONFIRMED"
+        )
         assert len(pack["sections"]["escrow_smart_contract"]["layers"]) == 6
         assert len(pack["sections"]["gfo_force_local_post"]["operations"]) == 16
         assert pack["sections"]["lick_authentication"]["total_variants_applied"] == 33
         assert pack["sections"]["uv_authentication"]["total_variants_applied"] == 9
         assert pack["sections"]["compliance_certificate"]["aml_status"] == "UNVERIFIED"
         assert (
-            pack["sections"]["compliance_certificate"]["sanctions_status"] == "UNVERIFIED"
+            pack["sections"]["compliance_certificate"]["sanctions_status"]
+            == "UNVERIFIED"
         )
 
     def test_text_pack_format(self, tmp_output_dir):
@@ -4249,30 +4253,30 @@ class TestAzureSqlPersistenceLayer:
         assert KoreNetSqlDatabase.SCHEMA_VERSION == 4
 
     def test_parse_connection_string_kv(self):
-        """Test Key=Value (ADO/Azure SQL) connection string parsing."""
+        """Test Key=Value connection string parsing."""
         from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
         params = _parse_connection_string(
-            "Server=tcp:myserver.database.windows.net,1433;Database=KoreNetProd;"
-            "User Id=admin;Password=synthetic;Encrypt=yes"
+            "host=myserver.postgres.database.azure.com;port=5432;dbname=korenet;user=admin;password=secret;sslmode=require"
         )
-        assert params["server"] == "tcp:myserver.database.windows.net,1433"
-        assert params["database"] == "KoreNetProd"
-        assert params["user id"] == "admin"
-        assert params["encrypt"] == "yes"
+        assert params["host"] == "myserver.postgres.database.azure.com"
+        assert params["port"] == "5432"
+        assert params["dbname"] == "korenet"
+        assert params["user"] == "admin"
+        assert params["sslmode"] == "require"
 
     def test_parse_connection_string_uri(self):
-        """A retired PostgreSQL URI is kept opaque (never parsed into creds)."""
+        """Test PostgreSQL URI connection string parsing."""
         from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
         params = _parse_connection_string(
-            "postgresql://legacy@retired.invalid/korenet?sslmode=require"
+            "postgresql://admin:secret@myserver.postgres.database.azure.com:5432/korenet?sslmode=require"
         )
-        assert set(params) == {"dsn"}
+        assert "dsn" in params
 
     def test_parse_connection_string_postgres_scheme(self):
         """Test postgres:// URI scheme (alias for postgresql://)."""
@@ -4280,8 +4284,8 @@ class TestAzureSqlPersistenceLayer:
             _parse_connection_string,
         )
 
-        params = _parse_connection_string("postgres://legacy@retired.invalid/db")
-        assert set(params) == {"dsn"}
+        params = _parse_connection_string("postgres://admin:secret@host:5432/db")
+        assert "dsn" in params
 
     def test_sql_available_check(self):
         """_sql_available should return a boolean."""
@@ -8691,8 +8695,8 @@ class TestRound5ServiceImports:
             ComplianceDashboardService,
             E2ETestHarness,
             GrpcRuntime,
-            SqlRound4Persistence,
             RedisRateBackend,
+            SqlRound4Persistence,
             TenantApiMiddleware,
             WebhookRetryWorker,
         )

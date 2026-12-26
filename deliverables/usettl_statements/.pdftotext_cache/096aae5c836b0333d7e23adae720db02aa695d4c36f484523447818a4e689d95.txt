@@ -1,0 +1,56 @@
+                                              CITIBANK, N.A.
+
+                                            Corporate and Investment Banking Division
+
+                                                        388 Greenwich Street, New York, NY 10013, United States
+                                                                    SWIFT: CITIUS33 | Tel: +1 212 559 1000
+
+                                     VAULT SUMMARY REPORT
+
+                            Issued via Citibank, N.A. Connector | Bank API | OpenBanking API
+
+                            All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS               CITIBANK-KORE-SOVEREIGN-PERPETUAL
+                            Perpetual Sovereign
+      Vault ID:             kcsa-sovereign-custodian@korenet.vip
+      Vault Type:           Notarised Sovereign
+      Custodian:            Sovereign Surety
+      Bond Type:            Bryan Wayne Maiden, General Benjii, Kore Society Sovereign DAO Cooperative
+      Insurance:            2
+      Authorized Signers:   10
+      Multi-Sig Threshold:  USD 295,000,000,000.00
+      Linked Accounts:
+      Total Balance:
+
+LINKED ACCOUNTS
+
+Account Number              Account Holder                                   Balance
+233832985000                Kore Collective Pty Ltd                          USD 100,000,000,000.00
+589682125140                Kore Collective Pty Ltd -- Corresponding         USD 25,000,000,000.00
+386823417238                Kore Collective Pty Ltd -- Settlement            USD 25,000,000,000.00
+633180463858                Kore Collective Pty Ltd -- Nostro (USD)          USD 50,000,000,000.00
+270675932555                Kore Collective Pty Ltd -- Nostro (EUR)          EUR 10,000,000,000.00
+425344419714                Kore Collective Pty Ltd -- Vostro (USD)          USD 25,000,000,000.00
+418767302989                Kore Collective Pty Ltd -- Operational           USD 10,000,000,000.00
+328697178697                Kore Collective Pty Ltd -- Posting               USD 5,000,000,000.00
+626293906819                Kore Collective Pty Ltd -- Suspense              USD 0.00
+262749517074                Kore Collective Pty Ltd -- Sovereign Escrow      USD 45,000,000,000.00
+
+                                                 CITIBANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+
+This vault summary has been officially stamped and verified by Citibank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference:            CITIBANK_NY-VAULT-STAMP-20261030-43503D85
+Verification Code:          EE70467ED20CBCC1
+Bank:                       Citibank, N.A. (Reg. OCC-Charter-1461)
+FSP:                        N/A
+Regulated By:               Office of the Comptroller of the Currency (OCC)
+Date:                       30 October 2026
+Time:                      10:04:23 UTC
+                       BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+       Citibank, N.A. | Reg. No. OCC-Charter-1461 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC)
+                                              388 Greenwich Street, New York, NY 10013, United States
+
+                      Document Hash: 7ecb07c7f2b692e741f0503457813473c3f99040b987f8834410da4cecde2db5

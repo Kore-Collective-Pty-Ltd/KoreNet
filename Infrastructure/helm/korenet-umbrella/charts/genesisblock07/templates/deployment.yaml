@@ -6,7 +6,6 @@ metadata:
   labels: {{ include "genesisblock07.labels" . | nindent 4 }}
   annotations:
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not (.Values.autoscaling | default dict).enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}

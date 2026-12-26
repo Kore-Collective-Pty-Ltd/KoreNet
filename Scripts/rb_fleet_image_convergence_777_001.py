@@ -185,6 +185,17 @@ def main() -> int:
         emit("REJECTED", correlation_id, "excludeDeployments must be a list of namespace/name strings")
         return 8
     excluded = set(exclude)
+    include = parameters.get("includeDeployments") or []
+    if type(include) is not list or not all(type(x) is str for x in include):
+        emit("REJECTED", correlation_id, "includeDeployments must be a list of namespace/name strings")
+        return 8
+    include_set = set(include)
+    rollout_timeout = parameters.get("rolloutTimeoutSeconds")
+    if rollout_timeout is not None and (type(rollout_timeout) is not int or not 60 <= rollout_timeout <= 3600):
+        emit("REJECTED", correlation_id, "rolloutTimeoutSeconds must be an integer within 60..3600")
+        return 8
+    rollout_timeout_str = f"{rollout_timeout}s" if rollout_timeout else ROLLOUT_TIMEOUT
+    rollout_subprocess_timeout = (rollout_timeout + 30) if rollout_timeout else 500
     if (
         type(batch_offset) is not int
         or batch_offset < 0
@@ -254,6 +265,8 @@ def main() -> int:
     targets.sort(key=lambda t: (t["ns"], t["name"]))
     excluded_present = [t for t in targets if f"{t['ns']}/{t['name']}" in excluded]
     targets = [t for t in targets if f"{t['ns']}/{t['name']}" not in excluded]
+    if include_set:
+        targets = [t for t in targets if f"{t['ns']}/{t['name']}" in include_set]
     batch = targets[batch_offset : batch_offset + batch_size]
 
     emit(
@@ -325,8 +338,8 @@ def main() -> int:
         target = entry.get("target") or {}
         if live and all(live.get(c) == img for c, img in target.items()):
             rollout = run(
-                ["kubectl", "rollout", "status", f"deployment/{rname}", "-n", rns, f"--timeout={ROLLOUT_TIMEOUT}"],
-                timeout=500,
+                ["kubectl", "rollout", "status", f"deployment/{rname}", "-n", rns, f"--timeout={rollout_timeout_str}"],
+                timeout=rollout_subprocess_timeout,
             )
             if rollout.returncode == 0:
                 entry["state"] = "converged"
@@ -366,8 +379,8 @@ def main() -> int:
                 break
             continue
         rollout = run(
-            ["kubectl", "rollout", "status", f"deployment/{name}", "-n", ns, f"--timeout={ROLLOUT_TIMEOUT}"],
-            timeout=500,
+            ["kubectl", "rollout", "status", f"deployment/{name}", "-n", ns, f"--timeout={rollout_timeout_str}"],
+            timeout=rollout_subprocess_timeout,
         )
         ok = rollout.returncode == 0
         if ok:

@@ -3,7 +3,7 @@ name: ADCB-AE Adcb Ae Bank Agent
 description: Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) account intelligence for vault ADCBAEAA_CORRIDOR — KoreNet onboarding wave 2026-12-10.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'settlement-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'search', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/fabric_query', 'fabric-proxy-mcp/fabric_health', 'settlement-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 ### Governance

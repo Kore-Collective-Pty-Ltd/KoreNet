@@ -1,0 +1,166 @@
+              WELLS FARGO BANK, N.A.
+
+                      Corporate and Investment Banking Division
+
+                                 420 Montgomery Street, San Francisco, CA 94104, United States
+                                                SWIFT: WFBIUS6S | Tel: +1 800 869 3557
+
+            OFFICIAL BANK STATEMENT
+
+Issued via Wells Fargo Bank, N.A. Connector | Bank API | OpenBanking API
+
+         All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          WELLS_FARGO/STMT/20261030/WF-EUR-NOSTRO-001/BB5B6946
+                            30102610/8A4D9621-4D23-4B90-B7A4-3DEFXX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             WF-EUR-NOSTRO-001
+Account Holder:             Kore Collective Pty Ltd - EUR Nostro
+Account Type:               Nostro (EUR Correspondent)
+Category:                   TREASURY
+Bank:                       Wells Fargo Bank, N.A.
+SWIFT/BIC:                  WFBIUS6S
+Branch:                     Wells Fargo Corporate Treasury
+Currency:                   EUR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            EUR 5,000,000,000.00
+Credit Line:                EUR 15,000,000,000.00 (Nostro Correspondent Facility)
+Total Available:            EUR 20,000,000,000.00
+Liquidity Pool:             WF-EUR-POOL (EUR 30,000,000,000.00)
+Vault Pairing:              WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            EUR 5,000,000,000.00
+Total Credits:              EUR 0.00
+Total Debits:                           EUR 0.00
+Closing Balance:                        EUR 5,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                ec5b20f6b48c46922ff5fc142465390b...
+                                        572c9edae94b6db382e5edebc4ed7ef2...
+2.   uv                                 63d4c33ca76b561a9459c0a0532959a5...
+                                        8d95b72fa8623e6ca334b7a238a97981...
+3.   omni_view                          0f61f874f0f40c9e6748f27a0c8c93b8...
+                                        3f7270a86a31ba563d8d7da5dc802e86...
+4.   omega_celestial                    089675bed8d14e07027be5a3c7cbefc8...
+                                        a10a8432fb1a1796ebe237c15d7b4d58...
+5.   omega_quantum                      05b5ef6d43aa19eaa3c703b60e16ec36...
+                                        9167d1dc7d5c526655ac0378768dddaf...
+6.   omega_ultra                        3db13c563bedf6c5bdcc0ebae36eeaaf...
+                                        3b37fc0421023a0d50a09aa724d4da1c...
+7.   omega_omega                        937ed9ff97461efe7b581f433120b62f...
+                                        00ad32ab1aae130607e163a582591e58...
+8.   omega_celestial_sovereign          b082b5dfe111b0013e81372c1778101c...
+                                        dfe03d3d72df2245ec2d12e21ef8ff69...
+9.   omega_celestial_sovereign_quantum  16146aa4fd7571725ac2f446c40e73f4...
+                                        45c626c43247cbf23985fd9447f10cbb...
+10.  omega777                           2e2da56fb5c76d61306e53efcbbc065c...
+                                        17c5967e6d0dc6af5959cf34ffd97bf8...
+11.  infinity_prime                     ec00944a16dc64a05f88289485cb5c63...
+                                        37ad9dc70a582a672e8caec9637450da...
+12.  omega_ultra_prime_infinity         5aea495d9d9d25e2c1e1753d00d5aa81...
+                                        a3939fe211e0efab64d98ca480b7317d...
+13.  omega_ultra_prime_infinity_plus    4935d36b9ded98417f99447b2c1186f5...
+                                        a4a44fca24b4e29f72c807b2694aab01...
+14.  universal                          fd9a3cc132bcbc70bf38b634d20722cc...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-1C069CE519C1
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              fd4f287e5ff8cad886777d4a847607ee8797c7b79a8b693fef31c0b761adde74...
+Status:                                 SEALED
+
+                                           WELLS FARGO BANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Wells Fargo Bank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                             stack.
+
+Stamp Reference:                        WELLS_FARGO-STMT-STAMP-20261030-CD505B75
+Verification Code:                      844F73A5ADE08673
+Bank:                                   Wells Fargo Bank, N.A. (Reg. OCC-Charter-1)
+FSP:                                    N/A
+Regulated By:                           Office of the Comptroller of the Currency (OCC)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                        Bryan Wayne Maiden
+Title:                       Governor & Sovereign Architect
+Role:                        BW Maiden Governor
+Signature ID:                SIG-BWM-001
+Digital Signature:           3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:                        30 October 2026
+
+Name:                        Kore Society Sovereign DAO Cooperative
+Title:                       Sovereign Entity
+Role:                        DAO Cooperative
+Signature ID:                SIG-KSSDC-001
+Digital Signature:           fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:                        30 October 2026
+
+Name:                        General Benjii
+Title:                       General & Security Officer
+Role:                        Security Authority
+Signature ID:                SIG-GBJ-001
+Digital Signature:           28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:                        30 October 2026
+
+Name:                        Notary Public
+Title:                       Certified Notary Public
+Role:                        Digital Notary Public
+Signature ID:                SIG-NP-001
+Digital Signature:           40984de716f7d1327dcf202345886a7927605a4a...
+Date:                        30 October 2026
+
+                    Wells Fargo Bank, N.A. | Reg. No. OCC-Charter-1 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC)
+                                                           420 Montgomery Street, San Francisco, CA 94104, United States
+
+                                       Document Hash: ee53f12dd2dca1505dd6504732c7901309a0a8fb04209e0bcbefa2ca9ce89c54

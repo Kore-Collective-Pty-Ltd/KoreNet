@@ -1,0 +1,1939 @@
+CONS ORT I U
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT
+
+&
+
+VAULT
+
+REGISTER ISSUE --
+
+-- SOVEREIGN-VAULT BASED · supersedes prior statements · accts
+
+DOC-REF 14 · vaults
+
+1U1S3T·-JcPreMdOitR7G· AinNst-rA9CCTS-2026121E0T·
+
+FRUESSHE
+
+T
+
+T
+
+L
+
+JPMorgan Chase Bank, N.A. · node desks jpmorgan · BIC CHASUS33 · issued 2026-12-10T03:44Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+GAN
+
+Sovereign vault -- JPMORGAN-SOVEREIGN-PERPETUAL-20251203 · type Perpetual Sovereign · bank-edge paired vaUuSltT·-JbPaMnOkR-eGdAgNe-vAaCuClTt S-20261210
+
+summary
+
+· J PMOR M
+
+Balance: USD 125,000,000,000.00
+
+Sovereign vault -- KORENATION-SOVEREIGN-VAULT-001 · type SOVEREIGN_PLATFORM_TREASURY · config vault/corridor topology
+
+Corporate account ESC-JPM-001-20260418 · credit line USD 50,000,000,000.00 (Escrow Facility) · pairing BAP-CHASUS33-KORE-INTERMEDIARY-001
+
+Corporate account JPM-EUR-NOSTRO-001 · credit line EUR 30,000,000,000.00 (EUR Reserve Credit Facility) · pairing BAP-CHASUS33-KORE-INTERMEDIARY-001
+
+Source: bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\vaults\JPMORGAN_Vault_Summary_JPMORGAN-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf · config\vaults\korenation-sovereign-vault-pairing.yaml
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 2919550605
+
+Type
+NOT EVIDENCED
+
+CCY USD
+
+4523395
+
+NOT EVIDENCED
+
+USD
+
+595097828
+
+sovereign_treasury / USD TREASURY
+
+59509782801 59509782802 ESC-JPM-001-20260418
+
+settlement / SETTLEMENT
+posting / OPERATING
+Escrow Facility / OPERATIONAL
+
+NOT EVIDENCED
+NOT EVIDENCED
+USD
+
+JPM-IOLTA-USD-001 JPM-SPV-50B-USD-001
+
+IOLTA Trust Account / OPERATIONAL
+
+USD
+
+Sovereign Treasury Account / TREASURY
+
+USD
+
+SOV-CHASUS33-595097828
+
+TREASURY
+
+USD
+
+Balance
+
+Basis
+
+NOT EVIDENCED
+
+beneficiary receiving-account evidence · E014
+
+NOT EVIDENCED
+
+beneficiary receiving-account evidence · E015
+
+NOT EVIDENCED
+
+CHASUS33_CORRIDOR · config vault/corridor topology · E016+E017+E018+E019+E019
+
+NOT EVIDENCED
+
+CHASUS33_CORRIDOR · config account topology · E016
+
+NOT EVIDENCED
+
+CHASUS33_CORRIDOR · config account topology · E016
+
+balance USD 50,000,000,000.00 · available USD 100,000,000,000.00 · credit line USD 50,000,000,000.00 (Escrow Facility)
+
+JPMORGAN-SOVEREIGN-PE RPETUAL-20251203 · E001+E007
+
+balance USD 10,000,000,000.00 · available USD 20,000,000,000.00 · credit line USD 10,000,000,000.00 (IOLTA Facility)
+
+JPMORGAN-SOVEREIGN-PE RPETUAL-20251203 · E004+E010
+
+balance USD 50,000,000,000.00 · available USD 200,000,000,000.00 · credit line USD 150,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+JPMORGAN-SOVEREIGN-PE RPETUAL-20251203 · E005+E011
+
+NOT EVIDENCED
+
+CHASUS33_CORRIDOR · config account topology · E020
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+JPM-EUR-NOSTRO-001 JPMorgan Chase Bank, N.A. · CHASUS33
+
+JPM-GBP-NOSTRO-001 JPMorgan Chase Bank, N.A. · CHASUS33
+
+KORENATION-JPMOR J.P. Morgan Chase · CHASUS33 GAN-NOSTRO-001
+
+CCY EUR
+GBP
+USD
+
+Facility / Balance
+balance EUR 10,000,000,000.00 · credit line EUR 30,000,000,000.00 (EUR Reserve Credit Facility)
+balance GBP 5,000,000,000.00 · credit line GBP 15,000,000,000.00 (Nostro Correspondent Facility)
+config vault/corridor topology · E021
+
+Nostro
+
+Rail / Correspondent
+
+NOSTRO-JPM-USD-001 JPMorgan Chase
+
+NOSTRO-USD-G13
+
+JPMorgan Chase · BAP-USD-G13
+
+4 · VAULT INVENTORY
+
+Vault Id CHASUS33_CORRIDOR
+
+Type / custody account corridor vault
+
+CHASUS33_USD_CORRIDOR master_correspondent
+
+CSRB-USD-ALLOC-006
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R1
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R10 NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R2
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R3
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R4
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R5
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R6
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R7
+
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E022
+config vault/corridor topology · E023
+
+Currency USD NOT EVIDENCED USD
+USD
+USD
+USD
+USD
+USD
+USD
+USD
+USD
+USD
+
+Balance
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state
+ACTIVE · E017+E018+E019+E019
+E022
+
+amount: USD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: 50000000000 each = 500000000000 total (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+Vault Id CSRB-USD-ALLOC-016-R8
+
+Type / custody
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-016-R9
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-019
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-020
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-021
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-022
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-023
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-024
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-025
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-026
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-028
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-040
+
+NOT EVIDENCED
+
+Currency USD
+USD
+USD declared, paid MVR as koregrants USD
+USD
+USD
+USD
+USD
+USD
+USD
+USD
+USD declared, paid PHP as koregrants
+
+Balance
+
+Pairing state
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid MVR as koregrants 10,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 10,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 10,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 5,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 5,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 5,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 5,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 10,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid PHP as koregrants 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+Vault Id CSRB-USD-ALLOC-041
+
+Type / custody
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-042
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-063
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-064
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-066
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-068
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-073
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-074
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-075
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-076
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-077
+
+NOT EVIDENCED
+
+Currency
+
+Balance
+
+Pairing state
+
+USD declared, paid EUR as koregrants
+
+amount: USD declared, paid EUR as koregrants 12,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD declared, paid CHF as koregrants
+
+amount: USD declared, paid CHF as koregrants 200,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD/EUR/ZAR 40/40/20
+
+amount: USD/EUR/ZAR 40/40/20 10,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD/EUR/ZAR 40/40/20
+
+amount: USD/EUR/ZAR 40/40/20 50,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD
+
+amount: USD 60,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD
+
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD declared, paid ZAR as koregrants
+
+amount: USD declared, paid ZAR as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD declared, paid MZN as koregrants
+
+amount: USD declared, paid MZN as koregrants 150,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD declared, paid BWP as koregrants
+
+amount: USD declared, paid BWP as koregrants 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD declared, paid NAD as koregrants
+
+amount: USD declared, paid NAD as koregrants 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+USD declared, paid MUR as koregrants
+
+amount: USD declared, paid MUR as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+Vault Id CSRB-USD-ALLOC-078
+
+Type / custody
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-079
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-080
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-082
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-083
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-085
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-086
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-088
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-089
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-090
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-091
+
+NOT EVIDENCED
+
+Currency USD declared, paid AOA as koregrants
+USD declared, paid ZWG as koregrants
+USD declared, paid ZMW as koregrants
+USD declared, paid GHS as koregrants
+USD
+USD declared, paid CDF as koregrants
+USD declared, paid UGX as koregrants
+USD declared, paid KES as koregrants
+USD declared, paid LKR as koregrants
+USD declared, paid SSP as koregrants
+USD declared, paid EGP as koregrants
+
+Balance
+
+Pairing state
+
+amount: USD declared, paid AOA as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid ZWG as koregrants 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid ZMW as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid GHS as koregrants 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid CDF as koregrants 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid UGX as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid KES as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid LKR as koregrants 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid SSP as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD declared, paid EGP as koregrants 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+Vault Id CSRB-USD-ALLOC-092
+
+Type / custody
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-093
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-094
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-095
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-095-MW NOT EVIDENCED
+
+CSRB-USD-ALLOC-095-MW-V NOT EVIDENCED AULT
+
+CSRB-USD-ALLOC-095-RD
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-095-RD-V NOT EVIDENCED AULT
+
+CSRB-USD-ALLOC-096
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-097
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-097-GV
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-097-GV-V NOT EVIDENCED AULT
+CSRB-USD-ALLOC-097-MB NOT EVIDENCED
+
+Currency USD USD USD USD USD USD USD USD USD USD USD USD USD
+
+Balance
+amount: USD 200,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+REVOKED-SPLIT-OWN ER-DIRECTIVE-2026101 0 · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+REVOKED-SPLIT-OWN ER-DIRECTIVE-2026101 0 · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+
+Vault Id
+
+Type / custody
+
+CSRB-USD-ALLOC-097-MB-V NOT EVIDENCED AULT
+
+CSRB-USD-ALLOC-098
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-099
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-103
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-104
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-105
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-106
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-108-USD NOT EVIDENCED
+
+CSRB-USD-ALLOC-109
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R1
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R10 NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R15 NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R16 NOT EVIDENCED
+
+Currency USD USD USD USD USD USD USD USD USD USD USD USD USD
+
+Balance
+
+Pairing state
+
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 10,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 150,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 250,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 5,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 54,655,541.00 PAIRED-FUNDED · (registry-declared/seeded E024 amount; not bank-confirmed)
+
+amount: 50000000000 each (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 500,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+PAIRED-FUNDED · E024
+
+Vault Id CSRB-USD-ALLOC-109-R18
+
+Type / custody
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R19 NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R2
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R21 NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R22 NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R24 NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R25 NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R6
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R7
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R8
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-109-R9
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-125
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-126
+
+NOT EVIDENCED
+
+Currency USD USD USD USD USD USD USD USD USD USD USD USD USD
+
+Balance
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 200,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 50,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 10,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+
+Vault Id CSRB-USD-ALLOC-159
+
+Type / custody
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-160
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-163
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-164
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-165
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-166
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-169
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-178
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-179
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-180
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-185
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-186
+
+NOT EVIDENCED
+
+CSRB-USD-ALLOC-189
+
+NOT EVIDENCED
+
+Currency USD USD USD USD USD USD USD USD USD USD USD USD USD
+
+Balance
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 777,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 2,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 1,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+
+Vault Id CSRB-USD-ALLOC-190
+
+Type / custody
+NOT EVIDENCED
+
+Currency USD
+
+CSRB-USD-ALLOC-194
+
+NOT EVIDENCED
+
+USD
+
+CSRB-USD-ALLOC-195
+
+NOT EVIDENCED
+
+USD
+
+CSRB-USD-ALLOC-196
+
+NOT EVIDENCED
+
+USD
+
+CSRB-USD-ALLOC-197
+
+NOT EVIDENCED
+
+USD
+
+CSRB-USD-ALLOC-198
+
+NOT EVIDENCED
+
+USD
+
+CSRB-USD-ALLOC-199
+
+NOT EVIDENCED
+
+USD
+
+JPMC-INSTITUTIONAL-9A4B6 INSTITUTIONAL / JPMorgan
+
+C8D
+
+Chase Institutional Vault
+
+USD
+
+JPMORGAN-SOVEREIGN-PER Perpetual Sovereign / bank-edge NOT
+
+PETUAL-20251203
+
+paired vault / custodian kcsa-soverei EVIDENCED
+
+gn-custodian@korenet.vip
+
+JPM_USD_CORRIDOR
+
+settlement_corridor
+
+USD
+
+KORE-VLT-E778FC14-3FDA NOT EVIDENCED
+
+NOT EVIDENCED
+
+KORE-VLT-E96D9296-7FB2 NOT EVIDENCED
+
+NOT EVIDENCED
+
+KORENATION-SOVEREIGN-V SOVEREIGN_PLATFORM_TRE NOT
+
+AULT-001
+
+ASURY / custodian Kore Collective EVIDENCED
+
+(Pty) Ltd
+
+SOV-USD-GLOBAL-EST
+
+NOT EVIDENCED
+
+USD
+
+VAULT-JP-MORGAN-CHASE- NCD custody / settlement vault F7310396
+
+POOL-CHASUS33
+
+liquidity pool / config account topology
+
+USD USD
+
+Balance
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 100,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 777,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 500,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+amount: USD 20,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+USD 125,000,000,000.00
+
+Pairing state PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+PAIRED-FUNDED · E024
+LOCAL VAULT CREATION REPORTED - BANK CONFIRMATION NOT EVIDENCED · E025 E013
+
+NOT EVIDENCED
+
+ACTIVE · E026
+
+balanceUsd: 990,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+E022
+
+balanceUsd: 111,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+E022
+
+NOT EVIDENCED
+
+ACTIVE · E021
+
+masterBalance: USD 2,000,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+
+E023 E027
+
+NOT EVIDENCED
+
+ACTIVE · E016
+
+Vault Id POOL-CHASUS33
+POOL-CHASUS33
+POOL-CHASUS33
+POOL-CHASUS33
+JPM-USD-POOL (USD 200,000,000,000.00) JPM-EUR-POOL (EUR 50,000,000,000.00) JPM-GBP-POOL (GBP 30,000,000,000.00) JPM-USD-POOL (USD 200,000,000,000.00) JPM-USD-POOL (USD 200,000,000,000.00) JPM-USD-POOL (USD 200,000,000,000.00) JPM-EUR-POOL (EUR 50,000,000,000.00) JPM-GBP-POOL (GBP 30,000,000,000.00) JPM-USD-POOL (USD 200,000,000,000.00) JPM-USD-POOL (USD 200,000,000,000.00)
+
+Type / custody
+
+Currency
+
+liquidity pool / config vault/corridor USD topology
+
+liquidity pool / config vault/corridor USD topology
+
+liquidity pool / config vault/corridor USD topology
+
+liquidity pool / config vault/corridor USD topology
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state ACTIVE · E017 ACTIVE · E018 ACTIVE · E019 E019 E001 E002 E003 E004 E005 E007 E008 E009 E010 E011
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account 2919550605 4523395 595097828
+
+Ledger account
+
+Host / branch / routing
+
+jpmorgan-chase
+
+routing 267084131
+
+rbc-canada
+
+NOT EVIDENCED
+
+SOV-CHASUS33-595097828 NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+59509782801
+
+SOV-CHASUS33-SETTLEM NOT EVIDENCED ENT-USD
+
+59509782802
+
+SOV-CHASUS33-POSTING- NOT EVIDENCED USD
+
+ESC-JPM-001-2026041 NOT EVIDENCED 8
+
+branch JPMorgan Chase Corporate Treasury
+
+JPM-EUR-NOSTRO-00 NOT EVIDENCED 1
+
+branch JPMorgan Chase Corporate Treasury
+
+JPM-GBP-NOSTRO-00 NOT EVIDENCED 1
+
+branch JPMorgan Chase Corporate Treasury
+
+JPM-IOLTA-USD-001 NOT EVIDENCED
+
+branch JPMorgan Chase Corporate Treasury
+
+JPM-SPV-50B-USD-00 NOT EVIDENCED 1
+
+branch JPMorgan Chase Corporate Treasury
+
+KORENATION-JPMO NOT EVIDENCED RGAN-NOSTRO-001
+
+NOT EVIDENCED
+
+NOSTRO-JPM-USD-00 NOT EVIDENCED 1
+
+NOT EVIDENCED
+
+NOSTRO-USD-G13 NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+NOT EVIDENCED
+officer Catherine Walsh · manager Dean Fuentes officer Catherine Walsh · manager Dean Fuentes officer Catherine Walsh · manager Dean Fuentes officer Catherine Walsh · manager Dean Fuentes officer Catherine Walsh · manager Dean Fuentes
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Evidence E014 E015 E016+E017+E 018+E019+E0 19 E016
+E016
+E001+E007
+E002+E008
+E003+E009
+E004+E010
+E005+E011
+E021
+E022
+E023
+
+Account
+
+Ledger account
+
+Host / branch / routing
+
+SOV-CHASUS33-5950 SOV-CHASUS33-595097828 NOT EVIDENCED 97828
+
+Officer / pairing
+NOT EVIDENCED
+
+Evidence E020
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 595097828
+NOT EVIDENCED
+
+Ledger account
+
+CCY
+
+SOV-CHASUS33-595097828 USD
+
+JPM-PROFILE
+
+USD
+
+ESC-JPM-001-2026041 ESC-JPM-001-20260418 8
+
+USD
+
+JPM-EUR-NOSTRO-00 JPM-EUR-NOSTRO-001 1
+
+EUR
+
+JPM-GBP-NOSTRO-00 JPM-GBP-NOSTRO-001
+
+GBP
+
+1
+
+JPM-IOLTA-USD-001 JPM-IOLTA-USD-001
+
+USD
+
+JPM-SPV-50B-USD-00 JPM-SPV-50B-USD-001 1
+
+USD
+
+Credit line
+
+Vault / pairing Status
+
+USD 25,000,000,000.00 · overdraft USD 25,000,000,000.00
+
+CHASUS33_COR RIDOR · PAIR-CHASUS33
+
+ACTIVE · E016
+
+USD 1,000,000,000.00 · overdraft USD 1,000,000,000.00
+
+BAP-CHASUS33KORE-INTERME DIARY-001
+
+CONFIG PROFILE ONLY BANK CONFIRMATION NOT EVIDENCED · E028
+
+USD 50,000,000,000.00 (Escrow Facility)
+
+JPMORGAN-SOV EREIGN-PERPET UAL-20251203 · B AP-CHASUS33-K ORE-INTERMEDI ARY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+EUR 30,000,000,000.00 (EUR Reserve Credit Facility)
+
+JPMORGAN-SOV EREIGN-PERPET UAL-20251203 · B AP-CHASUS33-K ORE-INTERMEDI ARY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+GBP 15,000,000,000.00 (Nostro Correspondent Facility)
+
+JPMORGAN-SOV EREIGN-PERPET UAL-20251203 · B AP-CHASUS33-K ORE-INTERMEDI ARY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+USD 10,000,000,000.00 (IOLTA Facility)
+
+JPMORGAN-SOV EREIGN-PERPET UAL-20251203 · B AP-CHASUS33-K ORE-INTERMEDI ARY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E004
+
+USD 150,000,000,000.00 (Sovereign Treasury Credit Facility)
+
+JPMORGAN-SOV EREIGN-PERPET UAL-20251203 · B AP-CHASUS33-K ORE-INTERMEDI ARY-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E005
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS NCD-JP-MORGAN-CHASE-20251229-35E0CC · USBAF5F23C90 · CLBK20251229697681 ISIN-REG-B4D0A8603C60 · CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229 · 29122501/B8816AB0-F56B-44E4-B139-A7D5 38667509-0c1f-4f7e-b1c9-8e2a14aaefc2 · VAULT-JP-MORGAN-CHASE-F7310396 · 10c8d35be71bb178d483a625e66ad4314f0724cde30ef137341da3789d7ce392 CURRENCY-VAULT-PAIRING-001 · DISBURSEMENT-001 · DISBURSEMENT KORESAFE-KC-USDT-VAULT-001 · 1024426245830751 · 3000000000000 1000000000000 · 100000000000 · 1500000000000 660000000000 · 500000000000 · 10000000000000 215000000000 · 200000000000 · 400000000000
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: JP Morgan Chase | beneficiaryBank: JP Morgan Chase | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: CHASUS33 | bic: CHASUS33 | currency: USD | vault_id: VAULT-JP-MORGAN-CHASE-F7310396 | account_ref: CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229 | state: REGISTERED | issuer: JP Morgan Chase | holder: Kore Collective Pty Ltd | principal: USD 2,600,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-29T02:35:21.523556+00:00 / 2030-12-28T02:35:21.523556+00:00 | annual interest / maturity value: USD 130,000,000,000.00 / USD 3,250,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251229-d6883599 / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-JP-MORGAN-CHAS E-20251229-35E0CC, USBAF5F23C90, CLBK20251229697681, ISI N-REG-B4D0A8603C60, C LEARSTREAM-NCD-JPMORGAN-CHASE-202512 29, 29122501/B8816AB0-F 56B-44E4-B139-A7D5, 386 67509-0c1f-4f7e-b1c9-8e2a 14aaefc2, VAULT-JP-MOR GAN-CHASE-F7310396, 1 0c8d35be71bb178d483a625 e66ad4314f0724cde30ef137 341da3789d7ce392
+
+E027+E02 9
+
+NOMFC / The 4one7 Movement global foundation allocation
+
+bank: J.P. Morgan Chase Bank N.A. | swift: CHASUS33 | currency: USD | corridor_vault_id: JPM_USD_CORRIDOR
+
+NOT EVIDENCED
+
+E030
+
+4ONE7 multi-currency sovereign vault cluster / corridor item
+
+bank_name: JPMorgan Chase | bic: CHASUS33 | currency: USD | vault_id: JPM_USD_CORRIDOR | ssi_ref: KORE-JPM-USD-CORRIDOR-001 | role: settlement_corridor | state: ACTIVE
+
+NOT EVIDENCED
+
+E026
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: CSRB-CURRENCY-VAULT-PAIRING-001 | binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony. | bic: IVESZAJJ | pairingRef: config/vaults/investec-vault-pairing.yaml | vaultPrefix: INV-ZAR | bic: CHASUS33 | pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml | vaultPrefix: JPM-USD | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, CURRENCY-V AULT-PAIRING-001, DISBURSEMENT-001, DISBURSEMENT, 20260926, KORESAFE-KC -USDT-VAULT-001, 1024426245830751, 3000000000000, 1000000000000, 100000000000, 50000000000, 15000000000, 10000000000, 5000000000, 1000000000, 1500000000000, 660000000000, 500000000000, 10000000000000, 215000000000, 200000000000, 400000000000, 12000000000000, 20000000000, 5000000000000, 50000000000000, 2000000000, 60000000000000, 100000000, 150000000, 150000000000, 150000000000000, 500000000, DIRECTIVE-20261010, 250000000000, 400000000, 4586932206, INSTITUTIONS, 4150000000000, DIRECTIVE-20260929
+
+E024
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# JPMorgan Chase Bank, N.A. (CHASUS33) treasury vault pairing - hub CITIUS33_USD_CORRIDOR sovereign origin | parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | swiftBic: CHASUS33 | vaults: | vault_id: CITIUS33_USD_CORRIDOR | swift_bic: CITIUS33 | account_ref: "10958274" | vault_id: CHASUS33_CORRIDOR | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+Instruments, instrument, SO VEREIGN-ACTIVATED-C ORRIDOR-VAULT-001, 10958274, 595097828, CHASUS33-595097828, 25000000000, 20260424
+
+E018
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001 | emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001 | hubVault: | vault_id: FNB_ZAR_NOMFC_PRIMARY | bic: FIRNZAJJ | account_ref: '62792142095' | emergencyPayroll: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml | fourBank: config/vaults/sovereign-four-bank-vault-pairing.yaml | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+Identifiers
+
+Evidence
+
+SOVEREIGN-ACTIVATE E019 D-CORRIDOR-VAULT-00 1, EMERGENCY-PAYRO LL-SOVEREIGN-VAULT001, TREASURY-ZAR-001, 62792142095, 700012345678, ZKBKCHZ Z-700012345678, 2300123456701, UBSWCH ZH-2300123456701, 1002050012345678, DEUT DEFF-1002050012345678, 876543210987, INGBNL2A -876543210987, 315286624, RABONL2U-315286624, 487256901234, ABNANL2 A-487256901234, 309634689012, LOYDGB2 L-309634689012, 403516823456, HBUKGB4 B-403516823456, 4942680135, WFBIUS6S-4942680135, 8900123456, IRVTUS3N-8900123456, 8800123456, TRUSUS33-8800123456, 4881349780280985, BOFA US3N-4881349780280985, 421058796, SBZAZAJJ-421058796, SETTLEMENT-ZAR-001, FIRNZAJJ-62792142095, 4089632001, ABSAZAJJ-4110296083, 19870727451, NEDSZAJJ-19870727451, 10958274, CITIUS33-USDTREASURY, CITIUS33-U SD-SETTLEMENT, CITIUS33-10958274
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"runbookId": "RB-VAULT-RECON-BACKFILL-001", | "target": "KoreNetProd fabric.Vaults (insert-only; existing rows authoritative)", | "balancePolicy": "Balance=0; sourceBalanceClaim is an unverified claim, never credited by this runbook", | "vaultTypeMapping": { | "sovereign_vaults": 3, | "genesis vault_records": { | "ReserveVault": 4, | "EscrowVault": 7, | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+BACKFILL-001,
+
+E031
+
+000000000000000000,
+
+1560706447, 1004997000, I
+
+NSTITUTIONAL-3C6D8E
+
+0F, INSTITUTIONAL-VA
+
+ULT-001, SOVEREIGN-E
+
+UR-VAULT, SOVEREIGN
+
+-PERPETUAL-20251113,
+
+SOVEREIGN-VAULT, SO
+
+VEREIGN-VAULT-10B,
+
+90830951, INSTITUTIONA
+
+L-7C2D4E6F,
+
+SOVEREIGN-M3N4O5P6,
+
+SOVEREIGN-E5F6G7H8,
+
+SOVEREIGN-I9J0K1L2, C
+
+OMPLIANCE-SYSTEM-C
+
+9D0E1F2, 2000000000, INS
+
+TITUTIONAL-5E8F9A1B,
+
+SOVEREIGN-Q7R8S9T0, I
+
+NSTITUTIONAL-2256A10
+
+9, 100000000000, INSTITU
+
+TIONAL-9A4B6C8D, INS
+
+TITUTIONAL-5D7E9F1A,
+
+INSTITUTIONAL-7E9F0A
+
+2B, OMEGA777-NOSTRO-
+
+AFRCZAJJ-ZAR,
+
+1000000000, OMEGA777-
+
+NOSTRO-BIDBZAJJ-ZAR,
+
+OMEGA777-NOSTRO-CA
+
+BLZAJJ-BIZ-ZAR, OMEG
+
+A777-NOSTRO-ITHLZAJJ
+
+-ZAR, OMEGA777-NOST
+
+RO-IVESZAJJ-OWN-ZAR,
+
+175000000, OMEGA777-N
+
+OSTRO-RMBSZAJJ-ZAR,
+
+OMEGA777-NOSTRO-SA
+
+RBZAJP-ZAR, OMEGA77
+
+7-NOSTRO-CBZAZAJJ-Z
+
+AR, OMEGA777-NOSTRO
+
+-TYMEZAJJ-ZAR, OMEG
+
+A777-NOSTRO-ZERMZAJ
+
+J-ZAR,
+
+SOVEREIGN-A1B2C3D4,
+
+INSTITUTIONAL-3A7B2C
+
+4D, SETTLEMENT-SYST
+
+EM-U1V2W3X4, TREASU
+
+RY-SYSTEM-Y5Z6A7B8
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "NABCKKENA", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "BOMLAEAD", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251229, 2020118214, TREASURYKORE-COLLECTIVE, AEDF3DF55D70, 260000000000, USBAF5F23C90, 2600000000000, CITIBAN K-20251229-A42821
+
+E032
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+# NOMFC Investec Primary Node Accounts | Sovereign (Infinity Account) | Role: Sovereign (Infinity) account for all clusters | SWIFT/BIC: IVESZAJJ | Sovereign Account Number: 77762534AM-519 | Ownership: Julius Divinigracia & NOMFC [registered: The 4one7 Movement NPO] | Multi-sig: 3-of-? (confirm signers/threshold) | CustodianId/OwnerId: julius-divinigracia-4one7-movement@korenet.vip (registered identifier retained unless instructed otherwise) | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+4one7-movement, instructed, 1560706447, 4001262282
+
+E033
+
+7A · BANK PROFILE & RAIL READINESS
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+JPMorgan Chase Bank, N.A. / JPMORGAN / CHASUS33
+
+NOSTRO_VOSTRO / USD NOT EVIDENCED
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+Eviden ce
+E020
+
+Bank / code / BIC
+
+Ledger / currency Rails evidenced
+
+Overdraft / prefunding
+
+Readiness / required bank inputs
+
+Eviden ce
+
+JPMorgan Chase Bank, N.A. / JPMORGAN / CHASUS33
+
+NOSTRO_VOSTRO / USD NOT EVIDENCED
+
+overdraft NOT EVIDENCED limit NOT EVIDENCED / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E016
+
+JPMorgan Chase Bank, N.A. / JPM / CHASUS33
+
+NOSTRO_VOSTRO / USD ACH, WIRE, SWIFT / recon REAL_TIME
+
+overdraft True limit USD 1,000,000,000.00 / prefund NOT EVIDENCED
+
+NOT EVIDENCED
+
+E028
+
+Config bank profiles are readiness/configuration evidence only. Pending bank inputs are not treated as evidenced account numbers, credentials, balances, or bank confirmation.
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value FOUNDING · signed-manifest · post=True read=True sync=True https://api.korenet.cloud · core-banking-posting 595097828 · 4 SWIFT, RTGS E034+E035+E036+E037
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-CHASUS33-KORE-INTERMEDIARY-001 jpmorgan agent-jpmorgan CHASUS33-TENANT KORE-COLLECTIVE-PTY-LTD TA-CHASUS33-KORE-INTERMEDIARY-001 MANDATE-BAP-CHASUS33-KORE-INTERMEDIARY-001 DEL-BAP-CHASUS33-KORE-INTERMEDIARY-001 KSSCP-CERT-BAP-CHASUS33-KORE-INTERMEDIARY-001 US 2026-10-31T00:00:00Z 2027-10-31T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-CHASUS33-KORE-INTERMEDIARY-001 2026-10-31T00:00:00Z / 2027-10-31T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi, fedwire treasury, ops
+
+Item Countersigned manifest
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file
+
+Item Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+digital notarization / Kore Society Sovereign DAO authorised signature Cooperative
+
+digital notarization / General Benjii authorised signature
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+relationship manager Dean Fuentes
+
+bank officer
+
+Catherine Walsh
+
+bank-edge seal / authentication
+
+JPMorgan Chase Bank, N.A.
+
+bank-edge seal / authentication
+
+JPMorgan Chase Bank, N.A.
+
+bank-edge seal / authentication
+
+JPMorgan Chase Bank, N.A.
+
+bank-edge seal / authentication
+
+JPMorgan Chase Bank, N.A.
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+
+Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001
+
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 004+E005 +E007+E0 08+E009+ E010+E01 1+E012
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E006
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 7
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 7
+
+account-confirmation
+
+seal: SOV-AUTH-CABF4144874A | mTLS cert: MTLS-SA-96975D83ED04 | multi-sig: True (2-of-2)
+
+E001
+
+account-confirmation
+
+seal: SOV-AUTH-7FBEF08D6F1A | mTLS cert: MTLS-SA-192812C3FB45 | multi-sig: True (2-of-2)
+
+E002
+
+account-confirmation
+
+seal: SOV-AUTH-1A43EFF6EB8B | mTLS cert: MTLS-SA-B059A957179F | multi-sig: True (2-of-2)
+
+E003
+
+account-confirmation
+
+seal: SOV-AUTH-5ED2CDD65C63 | mTLS cert: MTLS-SA-69F32A4F8A9F | multi-sig: True (2-of-2)
+
+E004
+
+Kind
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+JPMorgan Chase Bank, N.A. account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+JPMorgan Chase Bank, N.A. (Reg. OCC-Charter-8)
+
+vault-confirmation
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-D7B7B159A061 | mTLS cert: MTLS-SA-56D3939E0171 | multi-sig: True (2-of-2)
+
+E005
+
+seal: SOV-AUTH-060B9291AC20 | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-ABB2BFF8C597 | E008 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-7FD13B6651ED | E009 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-5D5A9A49F6F8 | E010 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-37EB053A0566 | E011 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-6F87478021A6 | mTLS cert: MTLS-SA-17B6734BC3D5 | multi-sig: NOT EVIDENCED
+
+E012
+
+NOT EVIDENCED unless
+
+E034+E03
+
+separately signed artifact is supplied 5+E036+E
+
+037
+
+NOT EVIDENCED unless
+
+E034+E03
+
+separately signed artifact is supplied 5+E036+E
+
+037
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+account-confirmation / ESC-JPM-001-20260418
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+JPMORGAN-CONF-STAMP-20 23A3EBF99B5A8BE3 261030-5142FBBA
+
+account-confirmation / JPM-EUR-NOSTRO-001
+
+JPMORGAN-CONF-STAMP-20 94C1FF16AB0AC9CF 261030-CD37D24F
+
+account-confirmation / JPM-GBP-NOSTRO-001
+
+JPMORGAN-CONF-STAMP-20 B460117609B8325D 261030-36E27BAF
+
+account-confirmation / JPM-IOLTA-USD-001
+
+JPMORGAN-CONF-STAMP-20 4EFE1D2EDFD068B1 261030-3677E1A9
+
+account-confirmation / JPM-SPV-50B-USD-001
+
+JPMORGAN-CONF-STAMP-20 0EF95BE007591BC9 261030-97F989C6
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+Document hash / response
+
+Evidenc e
+
+95ea59318fb018d8499ef 22b920838a4e732ccc151 5497c73a98346aa88ade5 5 / 200 OK - BANK VERIFIED
+
+E001
+
+870a7bd2e7b625b2670d 75cd54694da0c6888c148 14611661f6ac9c32c6c20 12 / 200 OK - BANK VERIFIED
+
+E002
+
+e8e28e1e101e9aa4ded19 7d73ef5daacd4568e47fd 11b8080f733364a6cc186 1 / 200 OK - BANK VERIFIED
+
+E003
+
+33003060bd5fb4e8f7a64 E004 b9f30c958ebec48fc2a276 2e1f72d978144432763df / 200 OK - BANK VERIFIED
+
+9f6eef6090fcce955e959c 40415ed672719769277f0 0e5aa811556f377961395 / 200 OK - BANK VERIFIED
+
+E005
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E006
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+statement / ESC-JPM-001-20260418
+
+JPMORGAN-STMT-STAMP-20 C77F2CB200D96C0C 261030-AD789369
+
+42ae76bef86c3c05c167a E007 9b4dc976167ae02930795 ec250c8561977e31e23d4 9 / NOT EVIDENCED
+
+statement / JPM-EUR-NOSTRO-001
+
+JPMORGAN-STMT-STAMP-20 160F7D76CE87BA56 261030-0ADB9D85
+
+6829b3827f4038b5b5156 E008 cfd2b3b0b52f1b4dcfaa1f 7df13db304f654ff61d0e / NOT EVIDENCED
+
+statement / JPM-GBP-NOSTRO-001
+
+JPMORGAN-STMT-STAMP-20 D7E595DCAA1BDF84 261030-B12D0E4A
+
+7f09a369b43c64f7401bd 8887c5b678b5c54a6cc51 30608175f716ce75424e5 5 / NOT EVIDENCED
+
+E009
+
+statement / JPM-IOLTA-USD-001
+
+JPMORGAN-STMT-STAMP-20 7C05479FF423D337 261030-F3F11CDE
+
+62fc74207d4954b8492fa E010 08e4c15e6875619578939 b7ab825189c4d847e289b 2 / NOT EVIDENCED
+
+statement / JPM-SPV-50B-USD-001
+
+JPMORGAN-STMT-STAMP-20 8EC1C6A290BD0CFA 261030-A9B182C4
+
+d68c9e20bccb84a6b3aa6 E011 cbcee435d238e3bf25b36 cf5aa2284e3f68a1db803e / NOT EVIDENCED
+
+vault-confirmation / NOT EVIDENCED
+
+JPMORGAN-VCONF-STAMP-2 8EFD1F1D93E7562E 0261030-BF9BB5A3
+
+e8e63be8aaea85e92b856 5590fa9be440bbd920d31 26ab08b4b7e757ad19afd a / NOT EVIDENCED
+
+E012
+
+vault-summary / JPMORGAN-SOVER JPMORGAN-VAULT-STAMP-2 0F6AC2A6E58DD804
+
+EIGN-PERPETUAL-20251203
+
+0261030-1D59F015
+
+308dd95c052b2ce886318 E013 d81e68f3f96ad10d5acd4 8011386102ac2079c9b63 5 / NOT EVIDENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-JPMORGAN-20261210_034440 2026-12-10 03:44:40 UTC 7e0cac36e928c914993dc858a8877b0b3b467f151c79aef8cc3ac26d954939c0 CHASUS33: ISO 9362 correspondent directory match: JPMORGAN CHASE BANK, N.A. Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008
+
+Source artifact
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\confirmations\JPMORGAN_AccountC onfirmation_ESC-JPM-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\confirmations\JPMORGAN_AccountC onfirmation_JPM-EUR-NOSTRO-001_Kore_Collective_Pty_Ltd_-_EUR_Reserve_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\confirmations\JPMORGAN_AccountC onfirmation_JPM-GBP-NOSTRO-001_Kore_Collective_Pty_Ltd_-_GBP_Nostro_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\confirmations\JPMORGAN_AccountC onfirmation_JPM-IOLTA-USD-001_Kore_Collective_Pty_Ltd_-_IOLTA_Trust_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\confirmations\JPMORGAN_AccountC onfirmation_JPM-SPV-50B-USD-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\letters\JPMORGAN_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\statements\JPMORGAN_Statement_E SC-JPM-001-20260418_Kore_Collective_Pty_Ltd_-_Sovereign_Escrow_20261030_100423.pdf
+bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\statements\JPMORGAN_Statement_JP M-EUR-NOSTRO-001_Kore_Collective_Pty_Ltd_-_EUR_Reserve_20261030_100423.pdf
+
+Ref E009
+E010
+E011
+E012
+E013
+E014 E015 E016 E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027 E028 E029 E030 E031 E032 E033 E034 E035 E036 E037 E038
+
+Source artifact bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\statements\JPMORGAN_Statement_JP M-GBP-NOSTRO-001_Kore_Collective_Pty_Ltd_-_GBP_Nostro_20261030_100423.pdf bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\statements\JPMORGAN_Statement_JP M-IOLTA-USD-001_Kore_Collective_Pty_Ltd_-_IOLTA_Trust_20261030_100423.pdf bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\statements\JPMORGAN_Statement_JPM-SPV-50B-USD-001_Kore_Collective_Pty_Ltd_20261030_100423.pdf bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\vaults\JPMORGAN_VaultConfirmation_JPMORGAN-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf bank_edge_docs_all\AMERICAS\United States (US)\JPMorgan Chase Bank, N.A. (JPMORGAN)\vaults\JPMORGAN_Vault_Summary_JPMORGAN-SOVEREIGN-PERPETUAL-20251203_20261030_100423.pdf config\beneficiaries\william-bozeman-jpm.yaml config\beneficiaries\guy-vandal-wise.yaml config\accounts\_bank_accounts_jpmorgan.yaml config\vaults\jpmorgan-multi-currency-corridors.yaml config\vaults\jpmorgan-treasury-vault-pairing.yaml config\vaults\sovereign-activated-corridor-vault-pairing.yaml config\accounts\jpmorgan.yaml config\vaults\korenation-sovereign-vault-pairing.yaml config\vaults\omega777-us-nostro-estate.v1.yaml config\vaults\omega777-global-nostro-estates.v1.yaml config\vaults\csrb-currency-vault-pairing.v1.yaml artifacts\direct_db_vault_creation_report.json config\vaults\4one7-multi-currency-sovereign-vault-cluster.yaml docs\multi_bank_treasury_ncd\all_ncds_20251229_023521.json config\banks\jpmorgan.yaml docs\multi_bank_treasury_ncd\JP_Morgan_Chase_NCD_5Y_5PCT_20251229_023521.pdf config\pnr\4one7-infinity-foundation-accounts.yaml config\vaults\vault-recon-backfill.v1.json docs\multi_bank_treasury_ncd\all_escrows_20251229_023521.json docs\NOMFC_Investec_Primary_Node.md config/usettl/member-bank-roots.json site\usettl\banks\jpmorgan\USETTL_PAIRING_MANIFEST_JPMORGAN.docx site\usettl\banks\jpmorgan\01_PAIRING_MANIFEST.pdf site\usettl\banks\jpmorgan\USETTL_MANIFEST_JPMORGAN.pdf config/accounts/correspondents/americas_north-2.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:44:40 UTC. Payload SHA-256 7e0cac36e928c914993dc858a8877b0b3b467f151c79aef8cc3ac26d954939c0.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:44:40 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ JPMorgan Chase Bank, N.A. node desk
+
+SEALED · USETTL

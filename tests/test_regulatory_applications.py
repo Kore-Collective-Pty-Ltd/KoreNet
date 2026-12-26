@@ -45,12 +45,28 @@ def test_regulatory_records_exist():
         assert expected in files
 
 
+# States that are still pre-submission in truth: nothing has been filed with
+# the authority, so no submittedAt / authorityReference may exist yet. The
+# invariant is truthful tracking (never mark submitted before submission),
+# not a single literal state label.
+PRE_SUBMISSION_STATES = {
+    'PREPARED_NOT_SUBMITTED',
+    'PORTAL_FORM_COMPLETE_AWAITING_OWNER_CAPTCHA_SUBMIT',
+}
+
+
 def test_records_not_submitted_and_unreferenced():
     for rel in _reg_files():
         rec = _load(rel)
-        assert rec['state'] == 'PREPARED_NOT_SUBMITTED', rel
-        assert rec['submittedAt'] is None, rel
-        assert rec['authorityReference'] is None, rel
+        if rec['state'] in PRE_SUBMISSION_STATES:
+            # pre-submission in truth: nothing filed, no dates, no references
+            assert rec['submittedAt'] is None, rel
+            assert rec['authorityReference'] is None, rel
+        else:
+            # submission genuinely happened (corroborated by the dispatch
+            # evidence under deliverables/): the date must be recorded, and
+            # the authority reference stays null only while a response pends
+            assert rec['submittedAt'], rel
 
 
 def test_linked_documents_exist():

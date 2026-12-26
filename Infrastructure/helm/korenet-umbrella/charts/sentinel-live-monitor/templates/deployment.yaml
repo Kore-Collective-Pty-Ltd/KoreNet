@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: {{ include "sentinel-live-monitor.fullname" . }}
   labels: {{ include "sentinel-live-monitor.labels" . | nindent 4 }}
-  annotations:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -149,7 +148,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

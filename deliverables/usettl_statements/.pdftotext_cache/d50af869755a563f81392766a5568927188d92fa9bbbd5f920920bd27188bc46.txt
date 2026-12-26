@@ -1,0 +1,166 @@
+                                 CAPITEC BANK LIMITED
+
+                                       Corporate and Investment Banking Division
+
+                                                 5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa
+                                                                 SWIFT: CABLZAJJ | Tel: +27 21 809 0935
+
+                             OFFICIAL BANK STATEMENT
+
+                  Issued via Capitec Bank Limited Connector | Bank API | OpenBanking API
+
+                         All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          CAPITEC/STMT/20261030/1470010382561/165110B8
+                            30102610/196411E1-A429-4919-BFA0-0AC9XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             1470010382561
+Account Holder:             Kore Collective Pty Ltd - Operational
+Account Type:               Business Current Account
+Category:                   OPERATIONAL
+Bank:                       Capitec Bank Limited
+SWIFT/BIC:                  CABLZAJJ
+Branch:                     Capitec Bank Corporate Centre
+Currency:                   ZAR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            ZAR 100,000,000.00
+Credit Line:                ZAR 100,000,000.00 (Business Overdraft)
+Total Available:            ZAR 200,000,000.00
+Liquidity Pool:             CAPITEC-ZAR-POOL (ZAR 10,000,000,000.00)
+Vault Pairing:              CAPITEC-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            ZAR 100,000,000.00
+Total Credits:              ZAR 0.00
+Total Debits:                           ZAR 0.00
+Closing Balance:                        ZAR 100,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                7d4788ef32a7c7d3abc7a6dccbcfe207...
+                                        ec168764ceecd0df6b3ae715a68ef1f0...
+2.   uv                                 43ae01c495c08857cf80239e2ce5bc00...
+                                        ebb26e7420db8ead01c806c17fbc1545...
+3.   omni_view                          5895c374fc141264327f58c3c93e3129...
+                                        0e53ad674122c2bdb0c689ded3cf840c...
+4.   omega_celestial                    8e8bc3b0d1036c62b24cd61502181689...
+                                        a499d12e0bb895d1f1b5903fd7da735d...
+5.   omega_quantum                      a946b7dab32bea7083e7b40ce55675f9...
+                                        93d7ac6b45729abab8f43421776df89d...
+6.   omega_ultra                        5f51c1b8f925aa92df66af5d4b9ccb6c...
+                                        0c72f3bdbfd3eb09da975fd282bceb61...
+7.   omega_omega                        1dc5ce5e943a3fe3178fb98f0cfbf57e...
+                                        abbde5c3cb0e095ba60fd1b376137442...
+8.   omega_celestial_sovereign          90b9ff7b5ce9edb122e98cf876852a37...
+                                        a6c673ec344b1e2fb9843c6d69cb4a24...
+9.   omega_celestial_sovereign_quantum  86a5041e4ac008065d1c6b825f1a9b32...
+                                        17bff4c210e57db11083f8505eca172d...
+10.  omega777                           dfcf0c70effe2833d34b9e2579442f94...
+                                        58297e6f0d5fc5f882406ef452a38175...
+11.  infinity_prime                     3b91cbe14f146519b8d184f73497bf14...
+                                        16c99bf617d2899b5871c943c1b7b37b...
+12.  omega_ultra_prime_infinity         ee8bb93cb20fa1876adc822ae01cec0f...
+                                        248ef56de1aaad1e6ad1bd426b64a2f6...
+13.  omega_ultra_prime_infinity_plus    9d6855e9cf0cf4f2c0b416f9a3d57b98...
+                                        8ed2f0f702503f02129c2af9b1e7ad05...
+14.  universal                          57c61c4310719d36436a731ac4f3df31...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-77B170598F40
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              b1ac28ae058a8370d336175b52f4a0c1f5bfb500a0e3058eda414ccfa1a07792...
+Status:                                 SEALED
+
+                                            CAPITEC BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Capitec Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                           stack.
+
+Stamp Reference:                        CAPITEC-STMT-STAMP-20261030-E5032E0B
+Verification Code:                      97C2E1C45484A690
+Bank:                                   Capitec Bank Limited (Reg. 1980/003695/06)
+FSP:                                    46669
+Regulated By:                           South African Reserve Bank (SARB)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                  Bryan Wayne Maiden
+Title:                 Governor & Sovereign Architect
+Role:                  BW Maiden Governor
+Signature ID:          SIG-BWM-001
+Digital Signature:     3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:                  30 October 2026
+
+Name:                  Kore Society Sovereign DAO Cooperative
+Title:                 Sovereign Entity
+Role:                  DAO Cooperative
+Signature ID:          SIG-KSSDC-001
+Digital Signature:     fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:                  30 October 2026
+
+Name:                  General Benjii
+Title:                 General & Security Officer
+Role:                  Security Authority
+Signature ID:          SIG-GBJ-001
+Digital Signature:     28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:                  30 October 2026
+
+Name:                  Notary Public
+Title:                 Certified Notary Public
+Role:                  Digital Notary Public
+Signature ID:          SIG-NP-001
+Digital Signature:     40984de716f7d1327dcf202345886a7927605a4a...
+Date:                  30 October 2026
+
+                    Capitec Bank Limited | Reg. No. 1980/003695/06 | FSP 46669 | Regulated by South African Reserve Bank (SARB)
+                                                    5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa
+
+                                  Document Hash: 7a619d01d6ddff508ccb3c553f01de4fa6f1c2e06e0c84c0daf6377202db9329
