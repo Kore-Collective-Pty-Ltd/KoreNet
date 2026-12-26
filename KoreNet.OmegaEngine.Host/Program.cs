@@ -190,8 +190,21 @@ var korechainRpc = builder.Configuration["Omega:KoreChainRpc"];
 var anchorContract = builder.Configuration["Omega:AnchorContract"];
 var anchorSignerKey = builder.Configuration["Omega:AnchorSignerKey"];
 var anchorChainId = long.TryParse(builder.Configuration["Omega:AnchorChainId"], out var cid) ? cid : 7777L;
+// Anchor rail selection: Omega:AnchorRail = fabric | korechain | auto.
+// "fabric" requires Omega:FabricGatewayUrl (the fabgw REST shim). "auto"
+// preserves the historical precedence: KoreChain EVM config first, then the
+// Fabric gateway when present, then the generic HTTP endpoint, then null.
+var anchorRail = builder.Configuration["Omega:AnchorRail"] ?? "auto";
+var fabricGatewayUrl = builder.Configuration["Omega:FabricGatewayUrl"];
+var useFabric = anchorRail.Equals("fabric", StringComparison.OrdinalIgnoreCase)
+    || (anchorRail.Equals("auto", StringComparison.OrdinalIgnoreCase)
+        && !string.IsNullOrWhiteSpace(fabricGatewayUrl)
+        && (string.IsNullOrWhiteSpace(korechainRpc) || string.IsNullOrWhiteSpace(anchorContract) || string.IsNullOrWhiteSpace(anchorSignerKey)));
 builder.Services.AddSingleton<Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter>(sp =>
-    !string.IsNullOrWhiteSpace(korechainRpc) && !string.IsNullOrWhiteSpace(anchorContract) && !string.IsNullOrWhiteSpace(anchorSignerKey)
+    useFabric && !string.IsNullOrWhiteSpace(fabricGatewayUrl)
+        ? new KoreNet.OmegaEngine.Orchestration.FabricAnchorSubmitter(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(), fabricGatewayUrl)
+        : !string.IsNullOrWhiteSpace(korechainRpc) && !string.IsNullOrWhiteSpace(anchorContract) && !string.IsNullOrWhiteSpace(anchorSignerKey)
         ? new KoreNet.OmegaEngine.Orchestration.KoreChainRpcAnchorSubmitter(
             korechainRpc, anchorSignerKey, anchorContract, anchorChainId, "korechain-7777")
         : string.IsNullOrWhiteSpace(anchorEndpoint)
@@ -232,11 +245,30 @@ else
 builder.Services.AddSingleton<KoreNet.OmegaEngine.Twins.ITwinSnapshotStore>(
     new KoreNet.OmegaEngine.Twins.FileTwinSnapshotStore(twinDirectory));
 
+builder.Services.AddSingleton<SelfMetrics>();
+
 var app = builder.Build();
+
+// Request-observation middleware: feeds real latency/rate samples into
+// SelfMetrics so the Ω03 live feed reports measured values, not baselines.
+app.Use(async (ctx, next) =>
+{
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    try { await next(); }
+    finally { ctx.RequestServices.GetService<SelfMetrics>()?.RecordRequest(sw.Elapsed); }
+});
 
 app.UseSwagger();
 app.UseSwaggerUI();
 app.MapHealthChecks("/health");
+
+// Ω03 self-feed: GET /omega/ultra/feed/{metric} → {"value": n} or 404 when the
+// metric has no real sample — consumed by HttpMetricsFeed via
+// Omega:Ultra:MetricsEndpoint and by any other assessor.
+app.MapGet("/omega/ultra/feed/{metric}", (string metric, SelfMetrics metrics) =>
+    metrics.Measure(metric) is { } v
+        ? Results.Ok(new { value = v })
+        : Results.NotFound(new { error = $"no live measurement for {metric}" }));
 
 // ---- Capability probes ----------------------------------------------------
 app.MapGet("/omega/capabilities", (IEnumerable<IOmegaCapabilityService> caps) =>
@@ -338,11 +370,12 @@ app.MapGet("/omega/ultra/metrics", async (
 {
     IReadOnlyList<OmegaUltraService.Metric> declared =
     [
-        new("latency_ms", 100, null, LowerIsBetter: true),
-        new("throughput", 1000, null, LowerIsBetter: false),
-        new("db_p99", 50, null, LowerIsBetter: true),
+        new("req_latency_p95_ms", 50, null, LowerIsBetter: true),
+        new("request_rate", 1, null, LowerIsBetter: false),
+        new("gc_heap_mb", 500, null, LowerIsBetter: true),
         new("pod_cpu_pct", 70, null, LowerIsBetter: true),
         new("pod_mem_pct", 80, null, LowerIsBetter: true),
+        new("db_p99", 50, null, LowerIsBetter: true),   // no DB sampler — stays Unmeasured
     ];
     var assessment = await assessor.AssessAsync(declared, ct);
     return Results.Ok(assessment);

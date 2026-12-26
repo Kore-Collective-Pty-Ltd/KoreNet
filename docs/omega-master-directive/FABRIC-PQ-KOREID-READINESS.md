@@ -23,7 +23,15 @@ writes commit post-restart (2026-12-26) — but it remains one orderer, one peer
 one org. Production claims would require multi-org, HA ordering, and dedicated
 node placement. A `docanchor` chaincode (KoreNet document anchoring, KoreChain
 `DocumentSetAnchored` semantics) is deployed and exercised: immutable records,
-idempotency enforced, events emitted.
+idempotency enforced, events emitted. A REST gateway (`fabgw`, peer gateway
+API) exposes `POST /anchor` / `GET /verify/{docId}` returning real commit
+receipts (txId + blockNumber) — verified at block 10. Omega-side
+`FabricAnchorSubmitter` implements `IChainAnchorSubmitter` against this rail
+(fail-closed null on any transport/endorsement failure); activation requires
+`Omega:AnchorRail=fabric` + `Omega:FabricGatewayUrl` AND a sovereign-mesh
+treaty between `korenet-omegaengine` and `fabric-gateway` — the mesh correctly
+rejected pre-treaty traffic with `NO_ACTIVE_TREATY` during verification.
+Treaty registration is an owner-gated security authorization.
 
 ### What exists that is commonly mistaken for Fabric
 
