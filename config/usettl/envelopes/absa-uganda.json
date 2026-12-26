@@ -80,7 +80,7 @@
     },
     {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
-      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "sha256": "6f22262be7ac5f2aa16076bc932924d969acc92241eaa5ab1be86bdd6ec3be09",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=absa-uganda-agent-node]"
     }
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "70c478fe-7718-54ed-89e7-082bd1016b38",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "4cc66fa719e0518650719792c383fcedbad96b752e2595cd691d88c37946fc5b"
+  "eventId": "ada721ac-ad02-5296-8c23-65398923432e",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "278c35fa09804adddafca6621f89603e3a52636a68f525232075a4198b4b474a"
 }

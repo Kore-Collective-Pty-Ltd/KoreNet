@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "discovery-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/discovery.json",
+      "pairingId": "BAP-DISCZAJJ-KORE-ZA-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -68,8 +74,13 @@
       "pointer": "/members/27"
     },
     {
+      "ref": "config/usettl/pairing-manifests/discovery.json",
+      "sha256": "cd9656843e7329bbc9b20f1cfc48ec0c86690182ec0abdba1861f64b5f71c67a",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
-      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "sha256": "6f22262be7ac5f2aa16076bc932924d969acc92241eaa5ab1be86bdd6ec3be09",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=discovery-agent-node]"
     }
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "22108f5b-d7bb-5eb6-9ce1-b96678a1781a",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "837cdfaffcd42516c5b661a1592aa7dc2fcdaccd759feaea36ef66c0190c5dcc"
+  "eventId": "c10897e7-e710-5ace-89d6-19797855521d",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "ee8dd93384835fac6409a4923a0e4649047a0f10e6bf311136515db92b244e9c"
 }
