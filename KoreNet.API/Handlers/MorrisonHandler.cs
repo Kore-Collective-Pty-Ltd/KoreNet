@@ -105,16 +105,14 @@ namespace KoreNet.API.Handlers
             var cardId = generatedId;
             var cardNumber = GenerateTestCardNumber(cardType);
             var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
-            var cvv = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100, 999).ToString();
 
+            // PCI DSS 3.2/3.3: the audit trail must never carry the full PAN or a security code.
             var ultraRequest = new
             {
                 CardType = cardType,
                 CardholderName = cardholderName,
                 VaultId = vaultId.ToString(),
-                CardNumber = cardNumber,
                 ExpiryDate = expiryDate,
-                CVV = cvv,
                 Provider = "Ultra Virtual Cards",
                 TestMode = false
             };
@@ -123,7 +121,7 @@ namespace KoreNet.API.Handlers
             {
                 cardId,
                 request = ultraRequest,
-                maskedCardNumber = cardNumber[..4] + "****",
+                maskedCardNumber = "****" + cardNumber[^4..],
                 processedAt = DateTime.UtcNow
             });
 
@@ -421,8 +419,8 @@ namespace KoreNet.API.Handlers
             try
             {
                 var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
-                var encryptedCvv = await _encryption.EncryptAsync(cvv);
-                
+
+                // PCI DSS 3.2: a security code must not be retained, even encrypted.
                 var cardInfo = new
                 {
                     CardId = cardId,
@@ -430,7 +428,6 @@ namespace KoreNet.API.Handlers
                     CardholderName = cardholderName,
                     EncryptedCardNumber = encryptedCardNumber,
                     ExpiryDate = expiryDate,
-                    EncryptedCVV = encryptedCvv,
                     Status = "Paired",
                     PairedAt = DateTime.UtcNow,
                     Provider = "Capitec",
