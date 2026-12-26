@@ -92,6 +92,79 @@ namespace PaymentFinality.Module.Workers
             catch (OperationCanceledException) { }
         }
 
+        private static string Correlation(RtnFinalityProjectionInput input)
+            => Array.Find(new[] { input.CorrelationId, input.KoreId, input.InstructionId, input.Uetr },
+                value => !string.IsNullOrWhiteSpace(value)) ?? Guid.NewGuid().ToString("D");
+
+        private static async Task RecordProjectionOutcomeAsync(IAuditTrail audit,
+            RtnFinalityProjectionInput input, RtnFinalityProjectionResult result)
+        {
+            if (!result.EntityFound)
+                throw new InvalidOperationException("Correlated finality record is not available; retry the observation.");
+            if (string.IsNullOrWhiteSpace(result.BlockReason)) return;
+            var correlationId = Correlation(input);
+            await audit.LogAsync("RtnProjectionObservedWithoutPromotion", new
+                {
+                    eventType = "RtnProjectionObservedWithoutPromotion",
+                    correlationId,
+                    causationId = Array.Find(new[] { input.InstructionId, input.KoreId }, value => !string.IsNullOrWhiteSpace(value)) ?? correlationId,
+                    timestampUtc = DateTime.UtcNow,
+                    koreId = result.KoreId ?? input.KoreId,
+                    input.InstructionId,
+                    input.UpstreamDigest,
+                    input.ProviderReference,
+                    input.RtnClass,
+                    input.ObservedAt,
+                    result.FinalState,
+                    promoted = false,
+                    reasonCode = "PROJECTION_NOT_ADVANCED"
+                });
+        }
+
+        private async Task ReportProjectionFailureAsync(IAuditTrail audit, string eventType,
+            RtnFinalityProjectionInput input, Exception error)
+        {
+            var correlationId = Correlation(input);
+            var failure = new
+            {
+                eventType,
+                correlationId,
+                causationId = Array.Find(new[] { input.InstructionId, input.KoreId }, value => !string.IsNullOrWhiteSpace(value)) ?? correlationId,
+                timestampUtc = DateTime.UtcNow,
+                category = "settlement",
+                source = nameof(RtnAckProjectionConsumer),
+                input.KoreId,
+                input.InstructionId,
+                input.Uetr,
+                input.RtnClass,
+                errorType = error.GetType().Name,
+                outcome = "PROCESSING_FAILED_RETRY_REQUIRED"
+            };
+            _logger.LogError("RTN projection failure {EventType}; correlationId={CorrelationId}; errorType={ErrorType}",
+                eventType, correlationId, failure.errorType);
+            try
+            {
+                await audit.LogAsync(eventType, failure);
+            }
+            catch (Exception auditError)
+            {
+                _logger.LogError("RTN projection failure audit unavailable; correlationId={CorrelationId}; errorType={ErrorType}",
+                    correlationId, auditError.GetType().Name);
+            }
+            try
+            {
+                var messageId = "rtn-projection-failed:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                    System.Text.Encoding.UTF8.GetBytes($"{eventType}|{correlationId}|{input.KoreId}|{input.InstructionId}|{input.Uetr}|{input.RtnClass}|{input.ProviderReference}|{input.UpstreamDigest}")));
+                if (!await _bus.TryPublishAsync("korenet-settlement-errors", failure, messageId))
+                    _logger.LogError("RTN projection error notification skipped; correlationId={CorrelationId}", correlationId);
+            }
+            catch (Exception deliveryError)
+            {
+                _logger.LogError("RTN projection error notification unavailable; correlationId={CorrelationId}; errorType={ErrorType}",
+                    correlationId, deliveryError.GetType().Name);
+            }
+        }
+
         private async Task OnAckAsync(RtnAckEvent evt, bool isRejection)
         {
             using var scope = _scopeFactory.CreateScope();
@@ -113,26 +186,22 @@ namespace PaymentFinality.Module.Workers
 
             try
             {
+                RtnFinalityProjectionResult result;
                 if (isRejection)
                 {
                     // Rejections anchor tracking + audit — never promoted.
-                    await projection.EnsureTrackedAsync(input);
+                    result = await projection.EnsureTrackedAsync(input);
                 }
                 else
                 {
-                    await projection.ProjectPostingAcceptanceAsync(input);
+                    result = await projection.ProjectPostingAcceptanceAsync(input);
                 }
+                await RecordProjectionOutcomeAsync(audit, input, result);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "RTN ack projection failed for {Ref} uetr {Uetr}", evt.WatchedRef, evt.Uetr);
-                await audit.LogAsync("RtnAckProjectionFailed", new
-                {
-                    evt.WatchedRef,
-                    evt.Uetr,
-                    isRejection,
-                    error = ex.Message
-                });
+                await ReportProjectionFailureAsync(audit, "RtnAckProjectionFailed", input, ex);
+                throw new InvalidOperationException("RTN projection failed; broker redelivery is required.", ex);
             }
         }
 
@@ -159,12 +228,13 @@ namespace PaymentFinality.Module.Workers
 
             try
             {
-                await projection.EnsureTrackedAsync(input);
+                var result = await projection.EnsureTrackedAsync(input);
+                await RecordProjectionOutcomeAsync(audit, input, result);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "RTN overdue projection failed for {Ref} uetr {Uetr}", evt.WatchedRef, evt.Uetr);
-                await audit.LogAsync("RtnOverdueProjectionFailed", new { evt.WatchedRef, evt.Uetr, error = ex.Message });
+                await ReportProjectionFailureAsync(audit, "RtnOverdueProjectionFailed", input, ex);
+                throw new InvalidOperationException("RTN projection failed; broker redelivery is required.", ex);
             }
         }
 
@@ -178,7 +248,7 @@ namespace PaymentFinality.Module.Workers
             {
                 KoreId = evt.KoreId,
                 RtnClass = isCandidate ? "QGM_BANKTRUTH_CANDIDATE" : "QGM_BANKTRUTH_CONTRADICTED",
-                CorrelationId = evt.Source,
+                CorrelationId = string.IsNullOrWhiteSpace(evt.CorrelationId) ? evt.KoreId : evt.CorrelationId,
                 ObservedAt = DateTime.UtcNow
             };
 
@@ -189,7 +259,8 @@ namespace PaymentFinality.Module.Workers
                 // would be internal self-confirmation, not independent
                 // evidence, and the verdict carries no amount, issuer or
                 // digest. Both outcomes anchor tracking + audit only.
-                await projection.EnsureTrackedAsync(input);
+                var result = await projection.EnsureTrackedAsync(input);
+                await RecordProjectionOutcomeAsync(audit, input, result);
                 await audit.LogAsync(isCandidate ? "QgmTruthCandidateObserved" : "QgmTruthContradicted", new
                 {
                     evt.KoreId,
@@ -201,8 +272,8 @@ namespace PaymentFinality.Module.Workers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "QGM truth projection failed for {KoreId}", evt.KoreId);
-                await audit.LogAsync("QgmTruthProjectionFailed", new { evt.KoreId, error = ex.Message });
+                await ReportProjectionFailureAsync(audit, "QgmTruthProjectionFailed", input, ex);
+                throw new InvalidOperationException("RTN projection failed; broker redelivery is required.", ex);
             }
         }
 
@@ -229,6 +300,7 @@ namespace PaymentFinality.Module.Workers
 
         private sealed class QgmTruthVerdictEvent
         {
+            [JsonPropertyName("correlationId")] public string? CorrelationId { get; set; }
             [JsonPropertyName("koreId")] public string? KoreId { get; set; }
             [JsonPropertyName("isCandidate")] public bool IsCandidate { get; set; }
             [JsonPropertyName("missing")] public string[]? Missing { get; set; }

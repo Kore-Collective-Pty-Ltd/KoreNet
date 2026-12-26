@@ -233,6 +233,7 @@ $scriptFiles = @(
     "Scripts/rb_audit_topic_capacity_repair_001.py",
     "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
+    "Scripts/rb_fleet_life_wave2_rollout_001.py",
     "Scripts/rb_tier_one_trading_image_build_001.py",
     "Scripts/rb_korepulse_image_build_001.py",
     "Scripts/rb_korepulse_rollout_001.py",
@@ -412,6 +413,9 @@ Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 Copy-RepoPath "services/crm-portal/migrations/005_crm_oauth_ephemera.sql"
+Copy-RepoPath "services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql"
+Copy-RepoPath "services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql"
+Copy-RepoPath "services/crm-portal/migrations/009_crm_id_newid_defaults.sql"
 Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
 Copy-RepoPath "services/crm-portal/main_schema.py"
 Copy-RepoPath "services/crm-portal/main_schema_contract.json"
@@ -426,6 +430,10 @@ Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
+Copy-RepoPath "deploy/k8s/livinci-orchestrator.yaml"
+Copy-RepoPath "deploy/k8s/qsm-relay.yaml"
+Copy-RepoPath "services/teams-inbound-responder/k8s/deployment.yaml"
+Copy-RepoPath "config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-korevaults" -Recurse
 Copy-RepoPath "services/koretreasury/k8s.yaml"
 Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
@@ -706,7 +714,8 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot $PayloadManifest
     }
     $source = Join-Path $RepoRoot $src
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-        throw "Payload manifest source is not a file: $src"
+        Write-Warning "Payload manifest source missing (skipped, matches build-time skip): $src"
+        continue
     }
     $dest = Join-Path $PayloadRoot $src
     $destParent = Split-Path $dest -Parent

@@ -1,0 +1,172 @@
+{
+  "transaction_id": "TXN-US-QGM-INVESTEC-INOTRAH-20261215141151",
+  "kore_id": "KORE-TXN-D0397C56-1303",
+  "uetr": "d84ea637-f7d3-42ba-97f5-68fef6a1c6d3",
+  "trn": "MX-20261215-INOTRAH2P72B",
+  "amount": 2720000000.0,
+  "currency": "ZAR",
+  "settlement_type": "T+0",
+  "payment_rail": "RTC",
+  "source": {
+    "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "bank_name": "Investec Bank Limited",
+    "swift_bic": "IVESZAJJ",
+    "account_number": "50023258486",
+    "account_name": "KORE COLLECTIVE PTY LTD",
+    "country": "ZA",
+    "address": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa",
+    "registration": "2020/118214/07",
+    "representative": "BRYAN WAYNE MAIDEN-CEO",
+    "funding_source": "INFINITY_FUND"
+  },
+  "beneficiary": {
+    "name": "INNOVATORS & TRAIL BLAZERS HOLDINGS",
+    "trading_as": "INOTRAH",
+    "address": "South Africa",
+    "bank_name": "The Standard Bank of South Africa Limited",
+    "bank_address": "Standard Bank Centre, Johannesburg, ZA",
+    "swift_bic": "SBZAZAJJ",
+    "branch_code": "011842",
+    "domestic_wire_routing": "011842",
+    "account_number": "020739273",
+    "account_type": "CORPORATE",
+    "registration": "2017/334074/07",
+    "beneficiary_id": "STDBANK-BENEFICIARY-INOTRAH-001",
+    "contact": "kmohale@inotrah.com",
+    "verified_by": "STANDARD_BANK_CONFIRMATION",
+    "country": "ZA"
+  },
+  "steps": {
+    "sovereignty": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "omnivision": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "gbcc": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "gfo": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "orchestrator": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "pacs008": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "ledger_sync": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "ledger_merge": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "ledger_broadcast": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "settlement": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "ull_settlement": {
+      "success": false,
+      "http_status": null,
+      "data": {},
+      "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: INOTRAH:/api/v1/ull/broadcast/settlement: HTTP 503 \u2014 server outcome ambiguous; reconcile before resubmitting"
+    },
+    "ull_perpetual": {
+      "success": false,
+      "http_status": null,
+      "data": {},
+      "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: INOTRAH:/api/v1/ull/broadcast/perpetual: HTTP 503 \u2014 server outcome ambiguous; reconcile before resubmitting"
+    },
+    "kip_resync": {
+      "success": false,
+      "http_status": null,
+      "data": {},
+      "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: INOTRAH:/api/v1/kip/resync: HTTP 503 \u2014 server outcome ambiguous; reconcile before resubmitting"
+    },
+    "qgm_anchor": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    },
+    "transfer_execute": {
+      "success": false,
+      "http_status": null,
+      "data": {},
+      "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: INOTRAH:/api/v1/transfers/execute: HTTP 500 \u2014 server outcome ambiguous; reconcile before resubmitting"
+    },
+    "track": {
+      "success": false,
+      "http_status": 404,
+      "data": {
+        "error": "Transaction not found"
+      },
+      "error": null
+    },
+    "full_orchestration": {
+      "success": false,
+      "http_status": 403,
+      "data": {
+        "error": "Access denied by zero-trust policy"
+      },
+      "error": null
+    }
+  },
+  "timestamp": "2026-12-15T14:11:51Z",
+  "canonicalEvidenceClass": null,
+  "truthNote": "step results are upstream API responses; canonical evidence classes require independently recorded facts"
+}

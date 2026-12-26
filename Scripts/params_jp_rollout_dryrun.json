@@ -1,0 +1,54 @@
+{
+  "image": "korenetsacr.azurecr.io/korenet-edge@sha256:36dd54ac634da7818b00c04fd897cb834452c8fb8e617c31a64afe1572d7d2b1",
+  "bankServerImage": "korenetsacr.azurecr.io/mcp/bank@sha256:15e9eb9f8c003d7212849fbfe4bdb9a74b2573f3e52eeb28f0776eb588ab2058",
+  "bankAgentImage": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+  "gatewayImage": "korenetsacr.azurecr.io/korenet-edge-gateway@sha256:019186e1f75e1a486c6e9b825fe2063fa00d0c876afcee8da1ca2ee054c0e1af",
+  "serviceBusNamespaceFqdn": "korenet-servicebus.servicebus.windows.net",
+  "execute": false,
+  "bindings": {
+    "boj": {
+      "workloadIdentityClientId": "1436e85c-a61d-4cac-852f-90c6e4550d86",
+      "bankServerWorkloadIdentityClientId": "db93df7e-74ad-41a1-bd40-c4cf74d3dbad",
+      "licenseReference": "BOJ-CHARTER",
+      "sqlServerFqdn": "sql-jp-bank-observers-prod.database.windows.net",
+      "sqlUsername": "edge-boj-observer",
+      "mtlsClientCaSecret": "boj-client-ca",
+      "tlsSecret": "boj-edge-tls",
+      "bankApiTokenSecret": "boj-bank-api-token",
+      "bankAgentIngestorSecret": "edge-gateway-secrets"
+    },
+    "mufg": {
+      "workloadIdentityClientId": "8f17380c-268e-43af-afd2-13289e857be2",
+      "bankServerWorkloadIdentityClientId": "1421b101-254d-474b-ba24-ad6cadcc9848",
+      "licenseReference": "FSA-JP-REGISTERED",
+      "sqlServerFqdn": "sql-jp-bank-observers-prod.database.windows.net",
+      "sqlUsername": "edge-mufg-observer",
+      "mtlsClientCaSecret": "mufg-client-ca",
+      "tlsSecret": "mufg-edge-tls",
+      "bankApiTokenSecret": "mufg-bank-api-token",
+      "bankAgentIngestorSecret": "edge-gateway-secrets"
+    },
+    "mizuho": {
+      "workloadIdentityClientId": "f17914e4-d569-472c-9549-258e169d6970",
+      "bankServerWorkloadIdentityClientId": "448f36af-c193-452e-89f9-891a3aced277",
+      "licenseReference": "FSA-JP-REGISTERED",
+      "sqlServerFqdn": "sql-jp-bank-observers-prod.database.windows.net",
+      "sqlUsername": "edge-mizuho-observer",
+      "mtlsClientCaSecret": "mizuho-client-ca",
+      "tlsSecret": "mizuho-edge-tls",
+      "bankApiTokenSecret": "mizuho-bank-api-token",
+      "bankAgentIngestorSecret": "edge-gateway-secrets"
+    },
+    "smbc": {
+      "workloadIdentityClientId": "43f57795-2e07-4d60-a696-c558cd2bce49",
+      "bankServerWorkloadIdentityClientId": "ae7bc1dc-fbe3-4e40-ac6b-268073eb7563",
+      "licenseReference": "FSA-JP-REGISTERED",
+      "sqlServerFqdn": "sql-jp-bank-observers-prod.database.windows.net",
+      "sqlUsername": "edge-smbc-observer",
+      "mtlsClientCaSecret": "smbc-client-ca",
+      "tlsSecret": "smbc-edge-tls",
+      "bankApiTokenSecret": "smbc-bank-api-token",
+      "bankAgentIngestorSecret": "edge-gateway-secrets"
+    }
+  }
+}

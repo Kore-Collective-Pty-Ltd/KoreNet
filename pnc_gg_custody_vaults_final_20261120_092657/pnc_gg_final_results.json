@@ -1,0 +1,162 @@
+{
+  "correlationId": "PNC-GG-REMEDIATE-7A569565CE54",
+  "verifiedAt": "2026-11-20T09:27:05.569922+00:00",
+  "custodian": "KoreNation / Kore Collective (Pty) Ltd",
+  "custodianRegistration": "2020/118214/07",
+  "invoiceRef": "261016-1",
+  "transactionCode": "BAN-GG-7B-1T",
+  "pncEscrow": {
+    "bank_name": "PNC Bank",
+    "street_address": "500 first Avenue",
+    "city": "Pittsburgh",
+    "state": "PA",
+    "country": "United States",
+    "postal_code": "15219",
+    "swift_code": "PNCCUS33",
+    "account_name": "Coleman law office, IOLTA account",
+    "account_number": "46-4455-0938",
+    "aba_routing_no": "043000096",
+    "transaction_method": "DTL or SWIFT",
+    "escrow_account_name": "Bengt Arne Arnesson",
+    "transaction_code": "BAN-GG-7B-1T",
+    "account_signatory": "Gregory Coleman",
+    "bank_officer_name": "Mr Dawn L Morris",
+    "bank_phone": "+1 317 693 0799",
+    "bank_email": "dawn.morris@pnc.com",
+    "notify_on_tranche": "colemanlawoffice@gmail.com",
+    "required_message": "FUNDS ARE CLEAN AND CLEAR, OF NON-CRIMINAL ORIGIN AND ARE PAYABLE IN CASH IMMEDIATELY UPON RECEIPT BY BENEIFICIARY'S BANK.",
+    "jurisdiction": "US",
+    "account_type": "ESCROW",
+    "custodian_of_record": "KoreNation / Kore Collective (Pty) Ltd",
+    "invoice_ref": "261016-1",
+    "asset_ref": "Golden Gun box 7 bullet, certificates, serial B3398333"
+  },
+  "escrowRegistrationId": "PAIR-REG--492E06DE",
+  "globalSync": {
+    "success": true,
+    "data": {
+      "syncId": "VAULT-202611200926576402",
+      "status": "VAULT_SYNCED",
+      "global": true,
+      "godmode": false,
+      "syncedAt": "2026-11-20T09:26:57.6402284Z"
+    },
+    "service": "VaultSync",
+    "timestamp": "2026-11-20T09:26:57.6402284Z",
+    "api": true
+  },
+  "vaults": [
+    {
+      "server_id": "VLT-d101b749-0462-4b66-b2a9-89c68cc207cf",
+      "name": "KV-PNCCUS33-USD-2B-PROJECTS",
+      "currency": "USD",
+      "amount": 2000000000,
+      "purpose": "PROJECTS",
+      "title": "USD 2B PROJECTS CUSTODY VAULT",
+      "pairing_id": "VP-983a7a38-8856-4b22-8a30-51709369043d",
+      "verified": {
+        "vault_id": "VLT-d101b749-0462-4b66-b2a9-89c68cc207cf",
+        "name": "KV-PNCCUS33-USD-2B-PROJECTS",
+        "owner_bic": "KORECOZA",
+        "status": "ACTIVE",
+        "balance": 2000000000.0,
+        "currency": "USD",
+        "total_released": 0.0,
+        "total_received": 0.0,
+        "active_pairings": 0,
+        "total_operations": 0,
+        "created_at": "2026-11-15T12:56:36.264891"
+      },
+      "masterSyncProbe": {
+        "kore_id": "KORE-KV-PNCCUS33-USD-2B-PROJECTS-9565CE54",
+        "response": {
+          "api": false,
+          "statusCode": 500,
+          "detail": "Internal Server Error"
+        }
+      }
+    },
+    {
+      "server_id": "VLT-9fdc372a-489b-4696-b128-f983651701a4",
+      "name": "KV-PNCCUS33-USD-7T",
+      "currency": "USD",
+      "amount": 7000000000000,
+      "purpose": "CUSTODY_PER_INVOICE_261016-1",
+      "title": "USD 7T FIAT CUSTODY VAULT (GG BOX)",
+      "pairing_id": "VP-b8764c08-bd2c-46d1-8d15-5245fa240707",
+      "verified": {
+        "vault_id": "VLT-9fdc372a-489b-4696-b128-f983651701a4",
+        "name": "KV-PNCCUS33-USD-7T",
+        "owner_bic": "KORECOZA",
+        "status": "ACTIVE",
+        "balance": 7000000000000.0,
+        "currency": "USD",
+        "total_released": 0.0,
+        "total_received": 0.0,
+        "active_pairings": 0,
+        "total_operations": 0,
+        "created_at": "2026-11-20T09:07:49.283423"
+      },
+      "masterSyncProbe": {
+        "kore_id": "KORE-KV-PNCCUS33-USD-7T-9565CE54",
+        "response": {
+          "api": false,
+          "statusCode": 500,
+          "detail": "Internal Server Error"
+        }
+      }
+    },
+    {
+      "server_id": "VLT-36538459-1917-47b8-ba5e-f5b82f21a2e6",
+      "name": "KV-NOSTRO-KUSDV2-7T-SETTLEMENT",
+      "currency": "KUSDV2",
+      "amount": 7000000000000,
+      "purpose": "SETTLEMENT_READY \u2014 held in nostro ready for settlement",
+      "title": "KUSDV2 7T NOSTRO SETTLEMENT VAULT",
+      "pairing_id": "VP-ba2437bd-cdcf-4e9c-8418-c060c012f9be",
+      "pairing_account_type": "NOSTRO",
+      "provenance": "Released from KV-PNCCUS33-KUSDV2-7T via FUND_RELEASE KORE-MOVE-BBF3FCA7, UETR fe0471d3-c26e-43f2-9fb8-89dae5494906, release_id REL-KUSDV2-TO-USD-74B10A6E, anchor 4b9cba4c42d9ae8f",
+      "verified": {
+        "vault_id": "VLT-36538459-1917-47b8-ba5e-f5b82f21a2e6",
+        "name": "KV-NOSTRO-KUSDV2-7T-SETTLEMENT",
+        "owner_bic": "KORECOZA",
+        "status": "ACTIVE",
+        "balance": 7000000000000.0,
+        "currency": "KUSDV2",
+        "total_released": 0.0,
+        "total_received": 0.0,
+        "active_pairings": 0,
+        "total_operations": 0,
+        "created_at": "2026-11-20T09:26:16.757071"
+      },
+      "masterSyncProbe": {
+        "kore_id": "KORE-KV-NOSTRO-KUSDV2-7T-SETTLEMENT-9565CE54",
+        "response": {
+          "api": false,
+          "statusCode": 500,
+          "detail": "Internal Server Error"
+        }
+      }
+    }
+  ],
+  "supersededVault": {
+    "server_id": "VLT-6b234400-3533-4aa5-b924-3d24a4bed55e",
+    "name": "KV-PNCCUS33-KUSDV2-7T",
+    "release": {
+      "operation": "FUND_RELEASE",
+      "kore_id": "KORE-MOVE-BBF3FCA7",
+      "uetr": "fe0471d3-c26e-43f2-9fb8-89dae5494906",
+      "amount": 7000000000000,
+      "currency": "KUSDV2",
+      "release_id": "REL-KUSDV2-TO-USD-74B10A6E",
+      "status": "RELEASED",
+      "blockchain_anchor": "4b9cba4c42d9ae8f"
+    }
+  },
+  "certificates": [
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\pnc_gg_custody_vaults_final_20261120_092657\\KV-PNCCUS33-USD-2B-PROJECTS_certificate.pdf",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\pnc_gg_custody_vaults_final_20261120_092657\\KV-PNCCUS33-USD-7T_certificate.pdf",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\pnc_gg_custody_vaults_final_20261120_092657\\KV-NOSTRO-KUSDV2-7T-SETTLEMENT_certificate.pdf",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\pnc_gg_custody_vaults_final_20261120_092657\\PNC_GG_CUSTODY_MASTER_CERTIFICATE.pdf"
+  ]
+}

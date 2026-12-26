@@ -18,7 +18,7 @@ spec:
     metadata:
       labels:
         {{- include "korebtc-node.selectorLabels" . | nindent 8 }}
-        {{- if (.Values.workloadIdentity | default dict).enabled }}
+        {{- if ($.Values.workloadIdentity | default dict).enabled }}
         azure.workload.identity/use: "true"
         {{- end }}
     spec:

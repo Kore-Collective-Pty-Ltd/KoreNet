@@ -1,0 +1,16 @@
+{
+  "executedAtUtc": "2026-11-30T15:38:52.5637617Z",
+  "decision": "owner option 2: all on current image; workloads that cannot run latest are killed (replicas=0 on latest, korenet.cloud/standby-restore-* annotations)",
+  "killed": [
+    "akskoreneet/default/koreacademy (8)",
+    "akskoreneet/default/koreone-chip (12)",
+    "akskoreneet/default/tier-one-trading (2)",
+    "akskoreneet/korenet/schwab-inward-ingestor (1)",
+    "akskoreneet/korenet-copilot/globalpipelines (2)",
+    "akskoreneet/default/ksscp-functions (1, was not ready)"
+  ],
+  "fixedInsteadOfKilled": [
+    "akskoreneet/korenet/korenet-akskoreneet-teams-integration (canonical API probes)",
+    "akskoreneet/korenet/korenet-akskoreneet-korecrm (canonical API probes)"
+  ]
+}

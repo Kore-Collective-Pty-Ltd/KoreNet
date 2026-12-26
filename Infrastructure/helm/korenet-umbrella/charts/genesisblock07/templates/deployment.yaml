@@ -6,7 +6,6 @@ metadata:
   labels: {{ include "genesisblock07.labels" . | nindent 4 }}
   annotations:
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not (.Values.autoscaling | default dict).enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -15,7 +14,7 @@ spec:
   template:
     metadata:
       labels: {{ include "genesisblock07.selectorLabels" . | nindent 8 }}
-      {{- if (.Values.workloadIdentity | default dict).enabled }}
+      {{- if ($.Values.workloadIdentity | default dict).enabled }}
         azure.workload.identity/use: "true"
       {{- end }}
       {{- with .Values.podAnnotations }}
@@ -90,7 +89,7 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          {{- if (.Values.workloadIdentity | default dict).enabled }}
+          {{- if ($.Values.workloadIdentity | default dict).enabled }}
           {{- else }}
           {{- end }}
           - name: ConnectionStrings__ServiceBus

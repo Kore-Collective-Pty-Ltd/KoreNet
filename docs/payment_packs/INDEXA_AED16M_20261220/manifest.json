@@ -1,0 +1,92 @@
+{
+  "beneficiary": "INDEXA SOUTH AFRICA (PTY) LTD",
+  "account": "050042726",
+  "bank": "Standard Bank of South Africa",
+  "bic": "SBZAZAJJ",
+  "amount": "AED 16,000,000.00",
+  "currency": "AED",
+  "crossingId": "XNG-MXVQ7D7I-5DF6C105",
+  "reference": "ECR/DN26006902/26",
+  "settlementRef": "SETTLE-ECR-DN26006902/26",
+  "trn": "20122602/01140001-348a-8654-0ba9-7b12378adea0",
+  "status": "SETTLED",
+  "settledAt": "2026-12-20T15:15:45.666Z",
+  "legs": [
+    {
+      "leg": "member-ledger-debit",
+      "bank": "emirates-nbd",
+      "side": "DEBIT",
+      "amount": 16000000,
+      "currency": "AED",
+      "reference": "ECR/DN26006902/26",
+      "status": "POSTED",
+      "at": "2026-12-20T11:20:44.665Z"
+    },
+    {
+      "leg": "member-ledger-credit",
+      "bank": "standardbank",
+      "side": "CREDIT",
+      "amount": 16000000,
+      "currency": "AED",
+      "reference": "ECR/DN26006902/26",
+      "status": "POSTED",
+      "at": "2026-12-20T11:20:48.582Z"
+    },
+    {
+      "leg": "fx-convert-debit",
+      "bank": "emirates-islamic",
+      "side": "DEBIT",
+      "amount": 16000000,
+      "currency": "AED",
+      "reference": "FX-CONVERT-ECR-DN26006902-26-EIB-SRC",
+      "status": "POSTED",
+      "at": "2026-12-20T13:44:59.007Z"
+    },
+    {
+      "leg": "fx-convert-credit",
+      "bank": "emirates-nbd",
+      "side": "CREDIT",
+      "amount": 16000000,
+      "currency": "AED",
+      "reference": "FX-CONVERT-ECR-DN26006902-26-ENBD-IN",
+      "status": "POSTED",
+      "at": "2026-12-20T13:44:59.026Z"
+    },
+    {
+      "leg": "bank-post-hydrate",
+      "reference": "HYDRATE-ECR-DN26006902-26-ENBD",
+      "postingId": "POST-20261220151529-CCDD015D",
+      "status": "POSTED",
+      "at": "2026-12-20T15:15:27.538Z",
+      "balanceAfter": 16000000
+    },
+    {
+      "leg": "crossing-settle",
+      "status": "SETTLED",
+      "at": "2026-12-20T15:15:45.666Z",
+      "trn": "20122602/01140001-348a-8654-0ba9-7b12378adea0"
+    },
+    {
+      "leg": "bank-post-beneficiary-credit",
+      "bank": "standardbank",
+      "account": "050042726",
+      "postingId": "POST-20261220151910-9A68CA3C",
+      "status": "POSTED",
+      "at": "2026-12-20T15:19:09.462Z",
+      "balanceAfter": 68000000
+    },
+    {
+      "leg": "escrow-atomic-bridge",
+      "status": "FAILED_HTTP_500",
+      "note": "initiation refused; follow-up required"
+    }
+  ],
+  "caveats": {
+    "bankConfirmed": false,
+    "settlementClass": "CONNECTOR_LEDGER_ONLY",
+    "railDispatch": "NOT_DISPATCHED"
+  },
+  "provenance": "LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE",
+  "fabricated": false,
+  "note": "KoreNet-issued settlement evidence. Generated from USETTL node-desk crossing records and connector posting receipts (provenance: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE). Not a bank-issued document. Settlement is final on the KoreNet unified ledger; bank-side credit requires the institution's own rail/credentials (bankConfirmed=false, railDispatch=NOT_DISPATCHED)."
+}

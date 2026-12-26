@@ -1,0 +1,20 @@
+{
+  "EFT PCH (credit)": {
+    "sent": true,
+    "to": "pasa@pasa.org.za",
+    "subject": "Application for participation - EFT PCH (credit) - Kore Collective Pty Ltd (reg 2020/118214/07)",
+    "attachments": 5
+  },
+  "RTC PCH": {
+    "sent": true,
+    "to": "pasa@pasa.org.za",
+    "subject": "Application for participation - RTC PCH - Kore Collective Pty Ltd (reg 2020/118214/07)",
+    "attachments": 5
+  },
+  "PayShap / Rapid Payments PCH": {
+    "sent": true,
+    "to": "pasa@pasa.org.za",
+    "subject": "Application for participation - PayShap / Rapid Payments PCH - Kore Collective Pty Ltd (reg 2020/118214/07)",
+    "attachments": 5
+  }
+}

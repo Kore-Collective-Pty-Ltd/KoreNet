@@ -80,9 +80,24 @@ def bootstrap_life_ladder_env(env: Dict[str, str]) -> None:
         str(Path(repo_root) / "deployments" / "sovereign_evidence"),
     )
     env.setdefault("KORENET_API_BASE", "https://api.korenet.cloud")
+
+    # Windows repair (2026-12-22): os.environ normalises keys to uppercase on
+    # Windows, so dict(os.environ) contains "FLEET__GOVERNANCEPROBEKEY" and a
+    # case-sensitive .get("Fleet__GovernanceProbeKey") misses — the probe key
+    # silently collapsed to the non-matching default and the governance
+    # dry-run read HTTP 403 even when the caller had exported the correct key.
+    def _ci_get(key: str) -> str:
+        if key in env:
+            return env[key]
+        upper = key.upper()
+        for k, v in env.items():
+            if k.upper() == upper:
+                return v
+        return ""
+
     probe_key = (
-        env.get("Fleet__GovernanceProbeKey")
-        or env.get("GOVERNANCE_PROBE_KEY")
+        _ci_get("Fleet__GovernanceProbeKey")
+        or _ci_get("GOVERNANCE_PROBE_KEY")
         or "sovereign-fleet-readiness"
     )
     env.setdefault("Fleet__GovernanceProbeKey", probe_key)
@@ -491,6 +506,12 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     probe_key = env.get("Fleet__GovernanceProbeKey") or env.get(
         "GOVERNANCE_PROBE_KEY", "sovereign-fleet-readiness"
     )
+    if probe_key == "sovereign-fleet-readiness":
+        # Windows case-normalisation guard: re-resolve case-insensitively.
+        for k, v in env.items():
+            if k.upper() in ("FLEET__GOVERNANCEPROBEKEY", "GOVERNANCE_PROBE_KEY") and v:
+                probe_key = v
+                break
     corr = env.get("LIFE_PROBE_CORRELATION_ID", "life-ladder-probe")
 
     in_cluster = env.get(

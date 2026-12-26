@@ -27,15 +27,17 @@ completed by an authorised signatory before dispatch.
 
 ## 2. Participation model declaration
 
-`[REQUIRED — OWNER: select and complete per PCH]`
+**Owner decision, 2026-12-18: DIRECT PCH membership — applies to all three
+PCH groups (EFT credit, RTC, PayShap/Rapid Payments).**
 
-- **Direct participant** — Kore Collective Pty Ltd applies for direct PCH
-  membership; requires PASA membership, NPS Act eligibility, settlement
-  arrangements and sponsorship support per PASA participation criteria.
-- **Sponsored/indirect participant** — participation through member bank
-  **Standard Bank**; the bank confirms sponsorship in writing
-  and KoreNet subscribes to the relevant PCH operating rules through it.
-  Direct participation is sought instead where the entity is eligible.
+- **Direct participant — SELECTED** — Kore Collective Pty Ltd applies for
+  direct PCH membership; requires PASA membership, NPS Act eligibility,
+  settlement arrangements and sponsorship support per PASA participation
+  criteria. SARB eligibility evidence per `sarb-samos-participation-application-za.md`
+  attaches in place of a sponsoring-bank support letter.
+- **Sponsored/indirect participant — not selected** — participation through
+  member bank Standard Bank remains the fallback operating basis only until
+  direct participation is confirmed.
 
 ## 3. Application letter (per PCH — reuse with the PCH name substituted)
 
@@ -46,7 +48,7 @@ completed by an authorised signatory before dispatch.
 >
 > Kore Collective Pty Ltd applies for participation in the [PCH NAME] for the
 > submission and clearing of ZAR payment instructions originated through the
-> KoreNet settlement platform, under the [direct / sponsored] participation
+> KoreNet settlement platform, under the **direct** participation
 > model described in the attached declaration.
 >
 > We undertake to:
@@ -62,10 +64,10 @@ completed by an authorised signatory before dispatch.
 >    sufficient for zero-unexplained-variance reconciliation;
 > 5. settle all PCH fees and obligations as they fall due.
 >
-> Sponsoring member bank (if applicable): Standard Bank
-> Settlement arrangements: SAMOS via Standard Bank sponsorship — or direct SAMOS participation where eligible (see sarb-samos-participation-application-za.md)
+> Sponsoring member bank: not applicable — direct participation sought (Standard Bank remains the interim operating basis only)
+> Settlement arrangements: direct SAMOS participation where eligible — see sarb-samos-participation-application-za.md; interim settlement via Standard Bank until direct arrangements are confirmed
 > Primary contact: Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> Technical contact: `[REQUIRED — OWNER]`
+> Technical contact: Bryan Wayne Maiden — bryan@korenet.cloud, +27738555959
 >
 > Signed, Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
 > Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
@@ -95,12 +97,19 @@ no blind retry on unknown outcome.
 
 ## Annexure C — Documents to attach (owner action)
 
-- `[REQUIRED — OWNER]` Company registration documents and director resolution
-- `[REQUIRED — OWNER]` Sponsoring bank support letter (sponsored model) or
-  SARB eligibility evidence (direct model)
+- Company registration documents and director resolution — available: CIPC
+  CoR14.1/14.1a/14.3/15.1a + disclosure in `config/certification/regulatory/fic-registration-evidence/`;
+  sole-director company, no multi-director resolution required (CIPC COR14.3)
+- SARB eligibility evidence (direct model) — per `sarb-samos-participation-application-za.md`;
+  attaches when the SARB application is submitted, interim statement of
+  eligibility basis included in the cover letter
 - `[REQUIRED — OWNER]` Technical certification/test evidence per PCH (feeds
-  the adapter certification packs)
-- `[REQUIRED — OWNER]` Fee/schedule acceptance
+  the adapter certification packs) — assembled after PASA confirms test-cycle
+  entry; note in cover letter that certification evidence follows the PCH
+  test-cycle schedule
+- `[REQUIRED — OWNER]` Fee/schedule acceptance — owner signature on the
+  application letter constitutes acceptance; fee schedule itself issues from
+  PASA on receipt
 
 ## 4. Submission record
 

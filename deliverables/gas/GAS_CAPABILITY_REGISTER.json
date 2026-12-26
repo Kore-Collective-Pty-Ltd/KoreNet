@@ -1,0 +1,141 @@
+{
+  "artifact": "GAS_CAPABILITY_REGISTER",
+  "branch": "fix/fastapi-redis",
+  "capabilities": [
+    {
+      "capability": "canonical-definition",
+      "evidence": {
+        "document": "docs/architecture/golden-age-kore-sphere-transaction-blueprint.md",
+        "expansion": "Golden Age System",
+        "ownerDirective": "2026-10-14 unified production implementation directive"
+      },
+      "state": "VERIFIED"
+    },
+    {
+      "capability": "evidence-chain-verification",
+      "evidence": {
+        "canonicalSha256": "c7d18f15c56bd4db3b1bb6b7c489521c7d535c3d29049bdab02b632df0522fef",
+        "engine": "goldenage.blueprint"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "receipt-persistence",
+      "evidence": {
+        "backend": "mssql",
+        "durable": true,
+        "note": "volatile store is dev-only; production requires GAS_SQL_CONNECTION_STRING",
+        "probe": "ok"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "event-fanout",
+      "evidence": {
+        "dispatcherRunning": true,
+        "outboxPattern": true,
+        "pendingOutbox": 0
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "receipt-signing-verification",
+      "evidence": {
+        "algorithm": "HMAC-SHA256",
+        "keySource": "GAS_RECEIPT_LICK_KEY / LICK_HMAC_KEY"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "audit-trail",
+      "evidence": {
+        "backend": "mssql",
+        "sink": "gas.audit_event"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "genesis-lifecycle",
+      "evidence": {
+        "entryExitCriteria": "evidence-gated per transition",
+        "states": 13
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "certification-gates",
+      "evidence": {
+        "gates": 10,
+        "signing": "LICK HMAC-SHA256 or PENDING_AUTHORIZED_SIGNATURE"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "desired-state-reconciliation",
+      "evidence": {
+        "drift": "observed-vs-desired diff",
+        "manifest": "GAS_DESIRED_STATE_MANIFEST"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "mssql-relational-standard",
+      "evidence": {
+        "platform": "Microsoft SQL Server / Azure SQL",
+        "postgres": "rejected by adapter"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "fleet-authentication",
+      "evidence": {
+        "authEnforced": true,
+        "jwtKeyProvisioned": true
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "korechain-anchor-verification",
+      "evidence": {
+        "rpcProbe": "eth_getBlockByNumber(anchor_block)"
+      },
+      "state": "IMPLEMENTED"
+    },
+    {
+      "capability": "production-deployment",
+      "evidence": {
+        "environment": "production",
+        "helm": "registered",
+        "inCluster": true,
+        "manifests": "deploy/golden-age-system/k8s.yaml"
+      },
+      "state": "PRODUCTION_ACTIVE"
+    },
+    {
+      "capability": "external-settlement-evidence",
+      "evidence": {
+        "note": "bank-origin evidence is corroboration only, never a requirement \u2014 bank systems authority revoked via MT199 dissolution notices 2025-12-24; sovereign ledger is the record. Statement pulls remain useful for drift detection when bank API entitlements allow."
+      },
+      "state": "DEPRECATED"
+    }
+  ],
+  "commit": "0f132cc648de7fdaba7655a608b2eb9ebe2cbd27",
+  "generatedAtUtc": "2026-10-14T08:13:41.326704+00:00",
+  "stateModel": [
+    "NOT_DISCOVERED",
+    "DISCOVERED",
+    "SPECIFIED",
+    "IMPLEMENTING",
+    "IMPLEMENTED",
+    "TESTED",
+    "DEPLOYED",
+    "OPERATIONAL",
+    "VERIFIED",
+    "AUDITED",
+    "CERTIFIED",
+    "BLOCKED",
+    "FAILED",
+    "DEPRECATED",
+    "CERTIFICATION_REVOKED"
+  ]
+}

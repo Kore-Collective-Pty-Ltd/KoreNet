@@ -33,6 +33,36 @@ const cases = [
       'korenetsacr.azurecr.io/crm-portal@sha256:2b67cea6e9fd22910e7fb5f5b4f08c432ce64c9d630164bc295c91aeefae8311',
     spec: 'rb-crm-portal-rollout-001.yaml',
   },
+  {
+    id: 'RB-KORECARD-ROLLOUT-001',
+    constant: 'KORECARD_FLEET_ROLLOUT_RUNBOOK_ID',
+    disable: 'RUNBOOK_DISABLE_KORECARD_ROLLOUT_001',
+    deployment: 'korenet-akskoreneet-korecard',
+    container: 'korecard',
+    imagePrefix: 'korenetsacr.azurecr.io/korecard@sha256:',
+    rollback: 'korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf',
+    spec: 'rb-korecard-rollout-001.yaml',
+  },
+  {
+    id: 'RB-KORECARD-DEFAULT-ROLLOUT-001',
+    constant: 'KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID',
+    disable: 'RUNBOOK_DISABLE_KORECARD_DEFAULT_ROLLOUT_001',
+    deployment: 'korecard',
+    container: 'korecard',
+    imagePrefix: 'korenetsacr.azurecr.io/korecard@sha256:',
+    rollback: 'korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf',
+    spec: 'rb-korecard-default-rollout-001.yaml',
+  },
+  {
+    id: 'RB-KORENET-CARDPORTAL-ROLLOUT-001',
+    constant: 'KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID',
+    disable: 'RUNBOOK_DISABLE_KORENET_CARDPORTAL_ROLLOUT_001',
+    deployment: 'korenet-akskoreneet-cardportal',
+    container: 'cardportal',
+    imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
+    rollback: 'korenetsacr.azurecr.io/cardportal@sha256:72bd299cd48f3338f85095187715b17146f9d8f23382557c3cabcf7349bb18c0',
+    spec: 'rb-korenet-cardportal-rollout-001.yaml',
+  },
 ];
 
 const source = readFileSync(join(__dirname, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
@@ -93,6 +123,9 @@ test('binds all portal runbooks to the common dispatcher and infrastructure erro
   expect(source).toContain(
     'runbookId === CRM_PORTAL_ROLLOUT_RUNBOOK_ID\n' +
       '      || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID\n' +
+      '      || runbookId === KORECARD_FLEET_ROLLOUT_RUNBOOK_ID\n' +
+      '      || runbookId === KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID\n' +
+      '      || runbookId === KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID\n' +
       '      || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID',
   );
   expect(source).toContain(

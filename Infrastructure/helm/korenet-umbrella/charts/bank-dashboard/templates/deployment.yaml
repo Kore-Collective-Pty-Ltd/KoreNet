@@ -70,7 +70,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
-            {{- if (.Values.workloadIdentity | default dict).enabled }}
+            {{- if ($.Values.workloadIdentity | default dict).enabled }}
             # Workload identity: DefaultAzureCredential must not see a client secret.
             {{- else }}
             - name: AZURE_CLIENT_SECRET
@@ -117,7 +117,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: ConnectionStrings__LedgerFinalityDb
               valueFrom:
                 secretKeyRef:

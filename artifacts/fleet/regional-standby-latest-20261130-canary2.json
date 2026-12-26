@@ -1,0 +1,19 @@
+{
+  "apiImage": "korenetsacr.azurecr.io/korenet-api:20261130-c7278f90fd",
+  "umbrellaTag": "7.7.7",
+  "executedAtUtc": "2026-11-30T06:37:12.3423360Z",
+  "skipped": [],
+  "results": [
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "planned": "STANDBY",
+      "previous": "korenet-api=korenetsacr.azurecr.io/korenet-api:20261130-c7278f90fd",
+      "previousReplicas": 2,
+      "image": "korenetsacr.azurecr.io/korenet-api:20261130-c7278f90fd",
+      "status": "STANDBY",
+      "detail": "cm:krpt-config"
+    }
+  ]
+}
