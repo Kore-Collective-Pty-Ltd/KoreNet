@@ -2366,6 +2366,48 @@ def memory_search(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str,
     return {"results": results, "namespace": namespace, "query": query}
 
 
+@app.get("/api/v1/agent-mail/inbox")
+def authenticated_agent_inbox(request: Request, correlation_id: Optional[str] = None) -> Dict[str, Any]:
+    """Read durable mailbox records only for an explicitly bound QUEST principal."""
+    ctx = getattr(request.state, "quest", None)
+    if not isinstance(ctx, dict):
+        raise HTTPException(status_code=401, detail="Validated QUEST identity required")
+    claims = ctx.get("claims") or {}
+    subject = claims.get("sub")
+    agent = ctx.get("agent_id")
+    if not isinstance(subject, str) or not subject or not isinstance(agent, str) or not agent:
+        raise HTTPException(status_code=403, detail="Missing principal binding")
+    try:
+        bindings = json.loads(os.getenv("AGENT_MAIL_RECIPIENT_BINDINGS", "{}"))
+    except ValueError:
+        raise HTTPException(status_code=503, detail="Invalid mailbox binding configuration")
+    binding = bindings.get(subject) if isinstance(bindings, dict) else None
+    if not isinstance(binding, dict) or binding.get("agent_id") != agent:
+        raise HTTPException(status_code=403, detail="Mailbox principal not provisioned")
+    recipients = binding.get("recipients")
+    if not isinstance(recipients, list) or not recipients or any(
+        not isinstance(x, str) or not x or x in ("*", "fleet") for x in recipients
+    ):
+        raise HTTPException(status_code=403, detail="Invalid mailbox recipient binding")
+    if _check_persistence() is not None:
+        raise HTTPException(status_code=503, detail="Durable mailbox unavailable")
+    changes = []
+    for record in sorted(_memory_records("agent-mail"), key=lambda r: r.stored_at):
+        payload = record.payload
+        value = payload.get("value")
+        if not isinstance(value, dict) or value.get("kind") != "agent-message":
+            continue
+        if value.get("to") not in recipients:
+            continue
+        if correlation_id and correlation_id not in (value.get("correlationId"), value.get("inReplyTo")):
+            continue
+        # Historical envelopes contain self-asserted sender metadata, not authenticated sender proof.
+        changes.append({"key": payload.get("key"), "value": {**value, "verified": False},
+                        "updatedAt": payload.get("updatedAt") or record.stored_at.isoformat()})
+    return {"changes": changes, "recipientBound": True, "senderVerification": "UNVERIFIED",
+            "completeness": "UNKNOWN"}
+
+
 @app.get("/api/v1/memory/{namespace}/changes")
 def memory_changes(namespace: str, since: Optional[str] = None) -> Dict[str, Any]:
     """Shared-memory change feed since a cursor — the desktop's real-time sync tick."""
