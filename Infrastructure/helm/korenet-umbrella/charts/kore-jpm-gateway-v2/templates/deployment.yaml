@@ -38,9 +38,10 @@ spec:
             - name: grpc
               containerPort: {{ .Values.service.targetGrpcPort }}
               protocol: TCP
-          {{- with .Values.env }}
           env:
+            {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -120,7 +121,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -138,8 +139,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-          {{- end }}
+                  key: sql-connection-string
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

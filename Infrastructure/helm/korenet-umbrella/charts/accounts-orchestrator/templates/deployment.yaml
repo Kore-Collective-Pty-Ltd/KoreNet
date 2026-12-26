@@ -58,7 +58,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
+                key: sql-connection-string
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:

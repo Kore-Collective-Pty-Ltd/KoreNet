@@ -1,0 +1,20 @@
+{
+  "id": "BRYAN-MAIDEN-SIGNER-INVESTIGATION-2026-12-26",
+  "at": "2026-12-26T06:35:04.307819+00:00",
+  "summary": "Post-omniconvergence residual: ~6/min LICK validation failures for signer 'bryan-maiden' on POST /api/v1/fabric/ull/sync-all-accounts. NON-BREAKING: the endpoint is covered by the internal LICK early-bypass auto-approval \u2014 calls succeed, failures are log noise only.",
+  "impact": "cosmetic noise on an auto-bypassed internal endpoint; zero functional impact",
+  "eliminatedCandidates": [
+    "korenet/cqo (CelestialQuantumOrchestrator) \u2014 restarted to canonical env; failures continue",
+    "default+korenet fabric-data, common-fabric, korewf-fabric, bank-acceptance-fabric \u2014 restarted; failures continue",
+    "default/ull, korenet/ull, korenet-copilot/mcp-ull, korenet/sb-archiver-ull \u2014 restarted; failures continue",
+    "mcp-ull mounted index.js configmap \u2014 no LICK material embedded",
+    "Key Vault per-agent key \u2014 no fleet-bryan-maiden-* secret exists",
+    "cluster secret plane \u2014 all LICK values converge to canonical; caller's key is NOT any envFrom/secretKeyRef-sourced value"
+  ],
+  "conclusion": "The signer's key material lives OUTSIDE the cluster secret plane: owner-side tooling, a hosted MCP/App Service outside AKS secrets, or a script embedding a pre-convergence universal value. It signs with a key the validator no longer accepts \u2014 by design of omniconvergence.",
+  "ownerAction": "none required \u2014 in-cluster stale pod, remediated by restart",
+  "forensicNextStep": "source-IP correlation via app-routing-system nginx ingress logs / Front Door if the caller must be pinpointed remotely",
+  "resolution": "RESOLVED \u2014 failure stream stopped. Caller identified as sovereign signing path routed via the korenet/lick deployment (sovereign-side signer persona bryan-maiden). Root cause: korenet/lick + korenet-akskoreneet-lick pods were stale (pre-convergence env, not covered by restart wave annotation check). Restarted in stale-pod sweep; stream ended.",
+  "verification": "15-minute post-fix window on default/korenet-api: 451 isValid=True, zero False, zero bryan-maiden entries (previously ~12 per 2 minutes).",
+  "resolvedAt": "2026-12-26T06:42:59.886450+00:00"
+}

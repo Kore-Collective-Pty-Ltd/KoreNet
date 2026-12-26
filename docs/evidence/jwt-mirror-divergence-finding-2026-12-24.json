@@ -1,0 +1,56 @@
+{
+  "finding": "JWT secret mirror divergence + empty keys in korenet-secrets",
+  "discoveredAt": "2026-12-24T01:32:51Z",
+  "severity": "HIGH \u2014 cross-service auth inconsistency, doctrinal mirror violation",
+  "facts": {
+    "doctrine": "RB-KRN-JWT-SECRET-ROTATION-001/002: jwt-secret must mirror jwt-secret-key \u2014 never diverges; rotation-002 receipt asserts 'mirror re-asserted estate-wide' (2026-11-26)",
+    "currentState": {
+      "distinctValueGroups": [
+        {
+          "sha256_12": "3034a859c939",
+          "keys": [
+            "JWT_SECRET",
+            "JWT_SECRET_KEY",
+            "JWT__SecretKey",
+            "KOREAPPROVALS_JWT_SECRET",
+            "KORENET_JWT_SECRET",
+            "korenet-jwt-secret"
+          ]
+        },
+        {
+          "sha256_12": "ed2977c22819",
+          "keys": [
+            "jwt-secret"
+          ]
+        },
+        {
+          "sha256_12": "47eeaef3949b",
+          "keys": [
+            "jwt-secret-key"
+          ]
+        },
+        {
+          "sha256_12": "EMPTY-e3b0c44298fc",
+          "keys": [
+            "JWT-API-KEY",
+            "jwt-key"
+          ],
+          "note": "both keys exist but are EMPTY STRINGS"
+        }
+      ],
+      "consumerSplit": "64 consumer-references read jwt-secret (value group B) as JWT__SecretKey/JWT_SECRET \u2014 vs ~50 read JWT__SecretKey (group A) \u2014 vs 13 read jwt-secret-key (group C). Cross-group token verification must fail.",
+      "issuerEvidence": "korenet-korenet-api maps JWT__SECRETKEY and KORENET_JWT_SECRET both from secret key JWT__SecretKey (group A) \u2014 .NET config resolution is case-insensitive, so group A is the likely issuer value; groups B/C consumers cannot verify those tokens"
+    },
+    "committedSecretScan": {
+      "liveExposures": "none \u2014 committed JWT secrets (new_jwt_secret.txt, spectrocoin execute scripts) do NOT match any live fleet key; rotation-001/002 effective",
+      "deadCredentialProbes": "admin/korenet-admin and admin/NotMyCircu$ both 401-rejected at production auth \u2014 dead",
+      "thirdParty": "Spectrocoin/OVEX client secret committed in execute_110btc_ovex_transfer.py et al \u2014 provider-side rotation is owner action; validity unverifiable without using it"
+    },
+    "lickRotation20261224": "lowercase lick-hmac-key rotated estate-wide this session \u2014 see lick-hmac-key-lowercase-rotation-2026-12-24.json"
+  },
+  "remediationRequired": {
+    "decision": "owner must designate the canonical JWT signing value (evidence suggests group A), then converge jwt-secret + jwt-secret-key onto it per doctrine and restart mismatched consumers \u2014 CRITICAL-risk operation, needs a maintenance window",
+    "emptyKeys": "JWT-API-KEY and jwt-key are empty strings \u2014 either populate or delete; empty-key consumption is a silent auth bypass risk depending on consumer validation logic",
+    "treeHygiene": "new_jwt_secret.txt and dead-but-shaped secrets remain in the repo tree/history \u2014 the owner-action history scrub covers this"
+  }
+}

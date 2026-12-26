@@ -873,7 +873,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1170,7 +1170,7 @@ namespace Common.Fabric.Services
         public int TotalAIMLModels { get; set; }
         public int TotalPaymentProviders { get; set; }
         public DateTime CheckedAt { get; set; }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

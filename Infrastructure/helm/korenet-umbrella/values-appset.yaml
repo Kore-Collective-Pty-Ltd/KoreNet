@@ -394,7 +394,7 @@ clearing-sa:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
     repository: korenetsacr.azurecr.io/korenet-api
 compliance-dashboard:
   env:
@@ -1804,7 +1804,7 @@ koreone-card-issuance:
         name: korenet-sql-connection
         optional: true
   image:
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
     repository: korenetsacr.azurecr.io/korenet-api
   replicaCount: 1
   env:
@@ -2378,7 +2378,7 @@ sentinel-persona:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
     repository: korenetsacr.azurecr.io/korenet-api
 settlement-authority:
   env:
@@ -2911,6 +2911,63 @@ universal-settlement:
     enabled: true
     claimName: universal-settlement-state-rwx
   env:
+  # Ecosystem/fleet health probes must target in-cluster services: the public
+  # *.korenet.cloud ingress endpoints return 400/404/504 and were counted as
+  # unreachable modules (ecosystem DEGRADED, fleet fail-closed).
+  - name: EcosystemServices__KoreID__Url
+    value: "http://korenet-akskoreneet-koreid.korenet.svc:8080"
+  - name: EcosystemServices__KoreRouter__Url
+    value: "http://korerouter.korenet.svc:80"
+  - name: EcosystemServices__KoreOracle__Url
+    value: "http://koreoracle.korenet.svc:8080"
+  - name: EcosystemServices__KorePulse__Url
+    value: "http://korepulse.korenet.svc:80"
+  - name: EcosystemServices__KoreNow__Url
+    value: "http://korenow.korenet.svc:80"
+  - name: Fleet__ControlPlanes__sentinel-enforce__Url
+    value: "http://korenet-sentinel-enforce.default.svc:80/health"
+  - name: Fleet__ControlPlanes__kors-pnr__Url
+    value: "http://koreops-pnr.korenet.svc:8080/health"
+  - name: Fleet__ControlPlanes__service-bus__Url
+    value: "http://mcp-eventbus.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__event-hub__Url
+    value: "http://mcp-eventbus.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__microsoft-graph__Url
+    value: "http://mcp-graph.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__msteams-gateway__Url
+    value: "http://korenet-korenet-msteams.default.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-korenet__Url
+    value: "http://mcp-korenet.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-control-plane__Url
+    value: "http://mcp-control-plane.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-fabric__Url
+    value: "http://mcp-fabric-proxy.korenet-copilot.svc:8080/healthz"
+  - name: Fleet__ControlPlanes__mcp-settlement__Url
+    value: "http://mcp-settlement.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-payments__Url
+    value: "http://mcp-payments.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-runbook__Url
+    value: "http://mcp-runbook-executor.korenet-copilot.svc:8080/health"
+  - name: Events__ServiceBus__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: AZURE_SERVICEBUS_BOND_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-bond-connection-string
+  - name: PnrControlPlane__ErrorConsumer__ServiceBusConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   # Ecosystem/fleet health probes must target in-cluster services: the public
@@ -3473,7 +3530,7 @@ kores2siban:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
   image:
-    repository: korenet/kores2siban
+    repository: korenetsacr.azurecr.io/korenet/kores2siban
     tag: "7.7.7"
 ledger-truth:
   env:
@@ -3954,7 +4011,7 @@ configmap-governance:
 credit-reconciler:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-2ac799d07e"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -4235,7 +4292,7 @@ credit-reconciler:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
+        name: korenet-sql-connection
         key: ConnectionStrings__FabricDb
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
@@ -4593,7 +4650,7 @@ apikoremesh:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 approvals:
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -4623,7 +4680,7 @@ approvals:
         key: ConnectionStrings__SentinelDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 azureeventgrid-integration:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4660,7 +4717,7 @@ azureeventgrid-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 balkc-ledger:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4697,7 +4754,7 @@ balkc-ledger:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 bankserv-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4734,7 +4791,7 @@ bankserv-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 blockchainswiftbridge:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4771,7 +4828,7 @@ blockchainswiftbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 cases:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4808,7 +4865,7 @@ cases:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 channel-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4845,7 +4902,7 @@ channel-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 compliance-policy:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4882,11 +4939,11 @@ compliance-policy:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 compliance-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -5126,7 +5183,7 @@ compliance-sa:
 corridor-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
     value: korenet-sbus-alias.servicebus.windows.net
@@ -5223,7 +5280,7 @@ devinai-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 fiatbridge:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5260,7 +5317,7 @@ fiatbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 fx:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5297,7 +5354,7 @@ fx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 glcontrol-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5334,7 +5391,7 @@ glcontrol-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 globalmesh:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5373,7 +5430,7 @@ globalmesh:
     enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 governance-audit:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5410,7 +5467,7 @@ governance-audit:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 hummingbird:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5447,7 +5504,7 @@ hummingbird:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 keymanagement:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5484,11 +5541,11 @@ keymanagement:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 kore-orch:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -5784,7 +5841,7 @@ kore-reconcile:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 koredoctor:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5821,7 +5878,7 @@ koredoctor:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 koreguard:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5858,11 +5915,11 @@ koreguard:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 koreops:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -6148,7 +6205,7 @@ korepay:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 korepayx:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6185,11 +6242,11 @@ korepayx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 korerouter:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -6483,7 +6540,7 @@ koresshdelivery:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 korevalues:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6520,7 +6577,7 @@ korevalues:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 korevault-ledger:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6557,7 +6614,7 @@ korevault-ledger:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 korevault-master:
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -6592,7 +6649,7 @@ korevault-master:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-2ac799d07e"
 korevaultdao:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6629,7 +6686,7 @@ korevaultdao:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 ledger-core:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6666,7 +6723,7 @@ ledger-core:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 ledger-layers:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6708,11 +6765,11 @@ ledger-layers:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 node-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -6857,7 +6914,7 @@ omnifinal-mx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 payment-diagnostics:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6887,43 +6944,6 @@ payment-diagnostics:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-paymentreconciliation:
-  env:
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
-  - name: ConnectionStrings__KoreNetDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
-  - name: ConnectionStrings__SqlServerConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: sql-connection-string
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: Azure__Storage__ConnectionString
-  - name: Events__Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
@@ -6963,7 +6983,7 @@ payments:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 playbook-service:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7000,7 +7020,7 @@ playbook-service:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 quest:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7037,11 +7057,11 @@ quest:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 rails:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -7136,7 +7156,7 @@ reconciliation-cron:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 risk-engine:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7173,7 +7193,7 @@ risk-engine:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 satellite-feed:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7210,11 +7230,11 @@ satellite-feed:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 security:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -7474,11 +7494,12 @@ security-enforcement:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 sentinel:
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
-    tag: "sql-latest"
+    digest: sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370
+    tag: "77.7.7"
   env:
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -7811,7 +7832,7 @@ shadow-balancing:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 signalr-integration:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7848,11 +7869,11 @@ signalr-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 smartcontract:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -8114,7 +8135,7 @@ sniffsniff:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 sovereignbridge:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8151,7 +8172,7 @@ sovereignbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 teams-integration:
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -8228,7 +8249,7 @@ unify:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 validation-gate:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8265,7 +8286,7 @@ validation-gate:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 visibility-engine-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8302,7 +8323,7 @@ visibility-engine-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 workflow-job:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8344,7 +8365,7 @@ workflow-job:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
 korenet-data:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -10412,7 +10433,7 @@ sentinel-inbound-worker:
 treasury-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -10679,7 +10700,7 @@ microsoftfabric-integration:
 banks:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -10741,7 +10762,7 @@ banks:
 koreid:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11004,7 +11025,7 @@ koreid:
 koretunnel:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11235,7 +11256,7 @@ koretunnel:
 nostro-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -11297,7 +11318,7 @@ nostro-management:
 quantum-handshake:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11525,7 +11546,7 @@ quantum-handshake:
 sa-payment-visibility:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11762,7 +11783,7 @@ sa-payment-visibility:
 settlement-clearing:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -11824,7 +11845,7 @@ settlement-clearing:
 threat-defense:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12051,7 +12072,7 @@ threat-defense:
 unified-account-view:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
@@ -12113,7 +12134,7 @@ unified-account-view:
 uv:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12342,7 +12363,7 @@ vip-portal:
     enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -12565,7 +12586,7 @@ vip-portal:
 global-restriction-revocation:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261121-6da4594dbf"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd

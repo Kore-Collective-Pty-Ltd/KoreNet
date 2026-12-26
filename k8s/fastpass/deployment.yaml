@@ -31,7 +31,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: fastpass
-          image: korenetsacr.azurecr.io/fastpass:77.7.40
+          image: korenetsacr.azurecr.io/fastpass:20261225-products-f7f504e31a8
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

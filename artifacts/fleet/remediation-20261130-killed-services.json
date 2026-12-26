@@ -1,0 +1,79 @@
+{
+  "generatedUtc": "2026-11-30T17:45:00Z",
+  "directive": "owner: remediate (follow-up to option 2 kill list, 2026-11-30)",
+  "rootCause": {
+    "summary": "ODBC Driver 18 ActiveDirectory* login modes intermittently hang to HYT00 against korenet-sql-san-prod/KoreNetProd",
+    "evidence": [
+      "driver SP login from koreone-chip pod spec: 2/11 logins stalled 31s; with 90s timeout 2/14 stalled 106s",
+      "same pod spec, azure-identity token via SQL_COPT_SS_ACCESS_TOKEN (workload identity): 12/12 OK, worst 1.8s",
+      "TCP 1433 and Entra endpoints healthy from pod (0.1-0.3s); IPv6 fails fast (ENETUNREACH) so not a factor",
+      "KoreNetProd BC_Gen5 80 vCore: sessions <=31%, cpu <=3%, connection_failed=0 (stalled logins never reach the server)",
+      "Azure SQL connection policy: Proxy"
+    ],
+    "secondary": [
+      "envFrom korenet-sql-connection injects an SP AZURE_CLIENT_SECRET that collides with workload-identity AZURE_CLIENT_ID (AADSTS7000232 / ValueError) and broke DefaultAzureCredential for Service Bus and HSM in koreone-chip",
+      "tier-one-trading _odbc_dsn skipped User Id/Password aliasing when DRIVER= was present, so the SP token path was never taken",
+      "tier-one-trading image omitted canonical apex_elite_control_plane module (ModuleNotFoundError on boot)",
+      "koreacademy rejected 'Active Directory Default' (ODBC 18) and lacked azure-servicebus",
+      "globalpipelines relied on a legacy pydeps init container borrowing ODBC libs from korenet-prime; image already ships msodbcsql18; defusedxml undeclared",
+      "default/ksscp-functions lacked KSSCP_REGISTRY_STORE / KSSCP_SQL_WRITER_CONNECTION_STRING / KSSCP_SQL_TENANT_ID present on the healthy korenet copy",
+      "korenet/schwab-inward-ingestor lacked ICI_TENANT_ID / ICI_SQL_CONNECTION_STRING present on the live default copy"
+    ]
+  },
+  "commits": {
+    "b48fa70e00": "Entra access-token SQL login for koreone-chip, koreacademy, tier-one-trading",
+    "4298814e2a": "tier-one-trading ships apex_elite_control_plane module",
+    "a3d8a53c8a": "koreacademy azure-servicebus dependency",
+    "71fa8ca5a8": "globalpipelines declares defusedxml",
+    "a233ebc44e": "inward-confirmation-ingestor Entra access-token SQL login"
+  },
+  "services": [
+    {
+      "workload": "akskoreneet/default/koreone-chip",
+      "image": "koreone-chip:sql-b48fa70e00",
+      "config": "credential-free DSN + workload identity; envFrom korenet-sql-connection and blank AZURE_CLIENT_SECRET removed",
+      "result": "HPA-managed (min 3); 0 SQL_STORE_FAILED, 0 ERROR_ROUTING_FAILED"
+    },
+    {
+      "workload": "akskoreneet/default/tier-one-trading",
+      "image": "korenet/tier-one-trading:4298814e2aa70223c0e6ff682b914d398b608a4f",
+      "config": "KORENET_SQL_CONNECTION_STRING <- korenet-secrets/korenet-sql-odbc (previous key ConnectionStrings__FabricSqlDb-Odbc did not exist)",
+      "result": "2/2 ready; one boot-time gunicorn worker timeout, no recurrence"
+    },
+    {
+      "workload": "akskoreneet/default/koreacademy",
+      "image": "koreacademy:sql-a3d8a53c8a",
+      "config": "KOREACADEMY_SQL_CONNECTION_STRING <- korenet-secrets/korenet-sql-odbc (SP token path; same tenant as M365 app)",
+      "result": "/health/ready store backend=mssql status=ok tables=11; restored to 8"
+    },
+    {
+      "workload": "akskoreneet/korenet-copilot/globalpipelines",
+      "image": "korenet/globalpipelines:71fa8ca5a82b61b2a1b7b59df78d2d9e6a71dd25",
+      "config": "pydeps initContainer, pydeps volume and LD_LIBRARY_PATH/ODBCSYSINI/PYTHONPATH overrides removed",
+      "result": "running, no tracebacks; node_desk check ERROR (registry files not in image) - see pending patch"
+    },
+    {
+      "workload": "akskoreneet/default/ksscp-functions",
+      "image": "ksscp-functions:sql-latest",
+      "config": "KSSCP_* aligned with korenet/ksscp-functions; new secret default/ksscp-sql-writer copied from korenet/korenet-secrets:sql-connection-string",
+      "result": "KsscpHealth succeeded; no TaskCanceled"
+    },
+    {
+      "workload": "akskoreneet/korenet/schwab-inward-ingestor",
+      "image": "inward-confirmation-ingestor:77.7.56-sql-token-a233ebc44e",
+      "config": "ICI_TENANT_ID = platform ICI tenant (same as live default ingestors); ICI_SQL_CONNECTION_STRING <- new korenet/ici-sql-conn copied from default",
+      "result": "1/1 ready, no errors"
+    },
+    {
+      "workload": "akskoreneet/default/schwab-inward-ingestor + default/inward-confirmation-ingestor",
+      "image": "inward-confirmation-ingestor:77.7.56-sql-token-a233ebc44e",
+      "config": "image only (live; health-gated with rollback)",
+      "result": "1/1 and 2/2 ready; pre-validated 8/8 + 10/10 SELECT 1 logins via token path"
+    }
+  ],
+  "pendingOwner": [
+    "Push needs GitHub 'workflow' scope: tier-one-trading CI test step must copy apex_elite_control_plane.py (patch saved in session files)",
+    "globalpipelines node_desk registry: Dockerfile COPY + workflow staging for config/usettl/member-bank-roots.json, pairing-manifests, node-desk-inventory.json (needs workflow scope)",
+    "Copied secrets default/ksscp-sql-writer and korenet/ici-sql-conn must be re-copied (or moved to CSI) when the SQL SP secret rotates"
+  ]
+}

@@ -60,7 +60,9 @@ namespace KoreNet.API.Services
 
         public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
         {
-            var uetr = Guid.NewGuid().ToString("D");
+            var uetr = string.IsNullOrWhiteSpace(request.Uetr)
+                ? Guid.NewGuid().ToString("D")
+                : request.Uetr.Trim();
             _logger.LogInformation("Executing comprehensive settlement: {SettlementId}", request.SettlementId);
 
             var result = new ComprehensiveSettlementResultModel
@@ -158,7 +160,12 @@ namespace KoreNet.API.Services
                         Amount = request.TotalAmount,
                         Currency = request.Currency,
                         Uetr = uetr,
-                        ExternalReference = uetr
+                        ExternalReference = uetr,
+                        BeneficiaryAccount = request.BeneficiaryAccount,
+                        CounterpartyName = request.BeneficiaryName,
+                        DebtorAgentBic = request.DebtorAgentBic,
+                        CreditorAgentBic = request.CreditorAgentBic,
+                        CoreBankingConnectorId = request.CoreBankingConnectorId
                     };
 
                     orchestration = await _bankSide.AssignOrchestratorsAsync(bankInstruction, ct);

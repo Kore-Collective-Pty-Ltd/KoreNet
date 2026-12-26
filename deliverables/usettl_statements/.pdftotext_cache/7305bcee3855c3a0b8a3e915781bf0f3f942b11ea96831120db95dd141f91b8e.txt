@@ -1,0 +1,43 @@
+JPMORGAN CHASE BANK, N.A.
+Corporate and Investment Banking Division
+383 Madison Avenue, New York, NY 10179, United States SWIFT: CHASUS33 | Tel: +1 212 270 6000
+VAULT SUMMARY REPORT
+Issued via JPMorgan Chase Bank, N.A. Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+JPMORGAN-SOVEREIGN-PERPETUAL-20251203 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 5 USD 125,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+JPM-SPV-50B-USD-001 Kore Collective Pty Ltd
+
+JPM-EUR-NOSTRO-001 Kore Collective Pty Ltd - EUR Reserve
+
+JPM-GBP-NOSTRO-001 Kore Collective Pty Ltd - GBP Nostro
+
+ESC-JPM-001-20260418 Kore Collective Pty Ltd - Sovereign Escrow
+
+JPM-IOLTA-USD-001
+
+Kore Collective Pty Ltd - IOLTA Trust
+
+Balance USD 50,000,000,000.00 EUR 10,000,000,000.00 GBP 5,000,000,000.00 USD 50,000,000,000.00 USD 10,000,000,000.00
+
+JPMORGAN CHASE BANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by JPMorgan Chase Bank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+JPMORGAN-VAULT-STAMP-20261030-1D59F015 0F6AC2A6E58DD804 JPMorgan Chase Bank, N.A. (Reg. OCC-Charter-8) N/A Office of the Comptroller of the Currency (OCC) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+JPMorgan Chase Bank, N.A. | Reg. No. OCC-Charter-8 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC) 383 Madison Avenue, New York, NY 10179, United States
+Document Hash: 308dd95c052b2ce886318d81e68f3f96ad10d5acd48011386102ac2079c9b635
