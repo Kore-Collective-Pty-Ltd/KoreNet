@@ -1250,7 +1250,6 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
   }));
   const crossing = {
     authority, policyRevision: selected.policyRevision, ...tracking,
-    settlementMode: selected.settlementMode,
     reference, fromBank: from, toBank: to, purpose: args['purpose'] ?? null,
     status: 'OPEN', openedAt: new Date().toISOString(), correlationId: corrId,
     parties: [...new Set([members.get(from)!['pairingId'], members.get(to)!['pairingId']])],
@@ -1267,7 +1266,7 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
       bankPostingStatus: 'NOT_SUBMITTED',
       beneficiaryCreditEvidence: 'NOT_PRESENT',
       externalSettlementEvidence: 'NOT_PRESENT',
-    } : { financial: false }),
+    } : { financial: false, settlementMode: selected.settlementMode }),
   };
   const stored = createOrGetIdempotent(nodeDeskCrossings, crossing, ['policyRevision', 'fromBank', 'toBank', 'purpose', 'amount', 'minorUnits', 'currency', 'sourceAccount', 'treasuryAccount', 'nostroMirrorAccount', 'beneficiaryName', 'beneficiaryAccount', 'beneficiaryBank', 'beneficiaryBic', 'settlementMode', 'legs']);
   if (stored.created) nodeDeskAudit('nodedesk.crossing_opened', corrId, reference, { crossing });

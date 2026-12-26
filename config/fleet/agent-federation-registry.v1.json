@@ -10,8 +10,9 @@
       "PRODUCTION": 56
     },
     "byIntegrationStatus": {
+      "CONNECTOR_PARTIAL": 4,
       "LIVE_HTTP": 2,
-      "REPO_ONLY": 88
+      "REPO_ONLY": 84
     },
     "byGap": {
       "DISPLAY_NAME_DRIFT": 18,
@@ -181,7 +182,8 @@
       "aliases": [],
       "names": [
         "ADCB AE Bank Agent",
-        "ADCB-AE Adcb Ae Bank Agent"
+        "ADCB-AE Adcb Ae Bank Agent",
+        "ADCB-AE Bank Agent"
       ],
       "manifest": ".github/agents/adcb-ae-bank.agent.md",
       "version": "v777",
@@ -198,7 +200,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -231,7 +234,8 @@
       "aliases": [],
       "names": [
         "ADCB AE Edge Agent",
-        "ADCB-AE Adcb Ae Edge Agent"
+        "ADCB-AE Adcb Ae Edge Agent",
+        "ADCB-AE Edge Agent"
       ],
       "manifest": ".github/agents/adcb-ae-edge.agent.md",
       "version": "v777",
@@ -248,7 +252,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -281,7 +286,8 @@
       "aliases": [],
       "names": [
         "ADCB AE Rail Agent",
-        "ADCB-AE Adcb Ae Rail Agent"
+        "ADCB-AE Adcb Ae Rail Agent",
+        "ADCB-AE Rail Agent"
       ],
       "manifest": ".github/agents/adcb-ae-rail.agent.md",
       "version": "v777",
@@ -298,7 +304,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -1279,7 +1286,7 @@
       "supernodes": [
         "SN-BANK-SK-CSOB"
       ],
-      "integrationStatus": "REPO_ONLY",
+      "integrationStatus": "CONNECTOR_PARTIAL",
       "gaps": [
         "NO_LIVE_IDENTITY",
         "NO_TEAMS_MANIFEST"
@@ -1436,6 +1443,7 @@
       "aliases": [],
       "names": [
         "DIB AE Bank Agent",
+        "DIB-AE Bank Agent",
         "DIB-AE Dib Ae Bank Agent"
       ],
       "manifest": ".github/agents/dib-ae-bank.agent.md",
@@ -1453,7 +1461,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -1486,7 +1495,8 @@
       "aliases": [],
       "names": [
         "DIB AE Edge Agent",
-        "DIB-AE Dib Ae Edge Agent"
+        "DIB-AE Dib Ae Edge Agent",
+        "DIB-AE Edge Agent"
       ],
       "manifest": ".github/agents/dib-ae-edge.agent.md",
       "version": "v777",
@@ -1503,7 +1513,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -1536,7 +1547,8 @@
       "aliases": [],
       "names": [
         "DIB AE Rail Agent",
-        "DIB-AE Dib Ae Rail Agent"
+        "DIB-AE Dib Ae Rail Agent",
+        "DIB-AE Rail Agent"
       ],
       "manifest": ".github/agents/dib-ae-rail.agent.md",
       "version": "v777",
@@ -1553,7 +1565,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -1630,7 +1643,7 @@
       "supernodes": [
         "SN-BANK-LU-EFG"
       ],
-      "integrationStatus": "REPO_ONLY",
+      "integrationStatus": "CONNECTOR_PARTIAL",
       "gaps": [
         "NO_LIVE_IDENTITY",
         "NO_TEAMS_MANIFEST"
@@ -1736,6 +1749,7 @@
       "aliases": [],
       "names": [
         "EIB AE Bank Agent",
+        "EIB-AE Bank Agent",
         "EIB-AE Eib Ae Bank Agent"
       ],
       "manifest": ".github/agents/eib-ae-bank.agent.md",
@@ -1753,7 +1767,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -1786,6 +1801,7 @@
       "aliases": [],
       "names": [
         "EIB AE Edge Agent",
+        "EIB-AE Edge Agent",
         "EIB-AE Eib Ae Edge Agent"
       ],
       "manifest": ".github/agents/eib-ae-edge.agent.md",
@@ -1803,7 +1819,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -1836,7 +1853,8 @@
       "aliases": [],
       "names": [
         "EIB AE Rail Agent",
-        "EIB-AE Eib Ae Rail Agent"
+        "EIB-AE Eib Ae Rail Agent",
+        "EIB-AE Rail Agent"
       ],
       "manifest": ".github/agents/eib-ae-rail.agent.md",
       "version": "v777",
@@ -1853,7 +1871,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -1950,6 +1969,7 @@
       "aliases": [],
       "names": [
         "ENBD AE Bank Agent",
+        "ENBD-AE Bank Agent",
         "ENBD-AE Enbd Ae Bank Agent"
       ],
       "manifest": ".github/agents/enbd-ae-bank.agent.md",
@@ -1967,7 +1987,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -2000,6 +2021,7 @@
       "aliases": [],
       "names": [
         "ENBD AE Edge Agent",
+        "ENBD-AE Edge Agent",
         "ENBD-AE Enbd Ae Edge Agent"
       ],
       "manifest": ".github/agents/enbd-ae-edge.agent.md",
@@ -2017,7 +2039,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -2050,7 +2073,8 @@
       "aliases": [],
       "names": [
         "ENBD AE Rail Agent",
-        "ENBD-AE Enbd Ae Rail Agent"
+        "ENBD-AE Enbd Ae Rail Agent",
+        "ENBD-AE Rail Agent"
       ],
       "manifest": ".github/agents/enbd-ae-rail.agent.md",
       "version": "v777",
@@ -2067,7 +2091,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -2166,6 +2191,7 @@
       "aliases": [],
       "names": [
         "FAB AE Bank Agent",
+        "FAB-AE Bank Agent",
         "FAB-AE Fab Ae Bank Agent"
       ],
       "manifest": ".github/agents/fab-ae-bank.agent.md",
@@ -2183,7 +2209,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -2216,6 +2243,7 @@
       "aliases": [],
       "names": [
         "FAB AE Edge Agent",
+        "FAB-AE Edge Agent",
         "FAB-AE Fab Ae Edge Agent"
       ],
       "manifest": ".github/agents/fab-ae-edge.agent.md",
@@ -2233,7 +2261,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -2266,7 +2295,8 @@
       "aliases": [],
       "names": [
         "FAB AE Rail Agent",
-        "FAB-AE Fab Ae Rail Agent"
+        "FAB-AE Fab Ae Rail Agent",
+        "FAB-AE Rail Agent"
       ],
       "manifest": ".github/agents/fab-ae-rail.agent.md",
       "version": "v777",
@@ -2283,7 +2313,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -3215,7 +3246,7 @@
       "supernodes": [
         "SN-CORE-KOREMESH"
       ],
-      "integrationStatus": "REPO_ONLY",
+      "integrationStatus": "CONNECTOR_PARTIAL",
       "gaps": [
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
@@ -4068,7 +4099,8 @@
       },
       "registration": {
         "agentsMd": [
-          "fleet"
+          "fleet",
+          "candidateSupport"
         ],
         "canonicalRegistry": false,
         "runtimeContract": "candidate",
@@ -4329,7 +4361,7 @@
       "supernodes": [
         "SN-BANK-BH-SGBD"
       ],
-      "integrationStatus": "REPO_ONLY",
+      "integrationStatus": "CONNECTOR_PARTIAL",
       "gaps": [
         "NO_LIVE_IDENTITY",
         "NO_TEAMS_MANIFEST",
