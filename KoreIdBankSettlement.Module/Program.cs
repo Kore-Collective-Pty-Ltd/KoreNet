@@ -59,6 +59,11 @@ builder.Services.AddScoped<IBankConfirmationSlipService, BankConfirmationSlipSer
 builder.Services.AddScoped<IPaymentConfirmationReconciler, PaymentConfirmationReconciler>();
 builder.Services.AddScoped<IIdempotencyService, IdempotencyService>();
 builder.Services.AddScoped<ISettlementAuditService, SettlementAuditService>();
+// Owner repair 2026-12-25: audit entries were evaporating — IAuditTrail was registered
+// with no IAuditPersistence behind it, so every PCR reconciliation audit write was
+// lost on pod restart. SqlAuditPersistence durable-writes to the audit_trail table
+// (CONNECTIONSTRINGS__FABRICSQLDB is carried by the deployment).
+builder.Services.AddSingleton<Common.Fabric.Audit.IAuditPersistence, Common.Fabric.Audit.SqlAuditPersistence>();
 builder.Services.AddScoped<IForcedSettlementAttemptStore, ForcedSettlementAttemptStore>();
 builder.Services.AddSingleton<SovereignAuthorizationService>();
 builder.Services.AddScoped<ForceResettleOrchestrator>();

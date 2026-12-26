@@ -119,6 +119,55 @@ public sealed class NostroAuthorizationTests
             policy.AuthenticationSchemes);
     }
 
+
+    [Theory]
+    [InlineData(false, null, null, null, false)]
+    [InlineData(true, null, null, null, true)]
+    [InlineData(true, "client-1", null, "client-1", false)]
+    [InlineData(true, "client-1", "Auditor.Read", null, false)]
+    [InlineData(true, "client-1", "Auditor.Read", "other-client", false)]
+    [InlineData(true, "client-1", "Auditor.Read", "client-1", true)]
+    [InlineData(true, "client-1", "Other.Role", "client-1", false)]
+    public void HasEscrowReadAccess_RestrictsAppOnlyMachineCallers(
+        bool authenticated,
+        string? appId,
+        string? role,
+        string? allowedClientIds,
+        bool expected)
+    {
+        var claims = new List<Claim>();
+        if (appId is not null)
+        {
+            claims.Add(new Claim("idtyp", "app"));
+            claims.Add(new Claim("appid", appId));
+        }
+
+        if (role is not null)
+        {
+            claims.Add(new Claim("roles", role));
+        }
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            claims,
+            authenticated ? NostroAuthorization.EntraScheme : null));
+
+        Assert.Equal(expected, NostroAuthorization.HasEscrowReadAccess(principal, allowedClientIds));
+    }
+
+    [Fact]
+    public void HasEscrowReadAccess_DelegatedEntraCaller_IsNotTreatedAsClientCredentialMachine()
+    {
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            new[]
+            {
+                new Claim("azp", "client-1"),
+                new Claim("scp", "openid profile")
+            },
+            NostroAuthorization.EntraScheme));
+
+        Assert.True(NostroAuthorization.HasEscrowReadAccess(principal, null));
+    }
+
     [Theory]
     [InlineData(null, "f6a77858-9d43-4d13-9978-722eefd7558f")]
     [InlineData("", "f6a77858-9d43-4d13-9978-722eefd7558f")]

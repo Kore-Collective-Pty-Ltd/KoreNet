@@ -1,17 +1,17 @@
 # Escrow.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:52:13.560158+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00701 |
+| Module ID | KORE-MOD-00706 |
 | Kind | module |
 | Category | payment |
 | Family | unclassified |
 | Path | `Escrow.Module` |
-| Files / size | 36 / 270092 B |
+| Files / size | 36 / 259777 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | common.fabric, fabric.data, korechain.validators, korenet.messaging |
 | Academy families | settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `Escrow.Module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00701` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00706` for the full
 evidence map backing every truth state above.

@@ -37,6 +37,9 @@ spec:
             - name: health
               containerPort: 8080
               protocol: TCP
+          env:
+            - name: KORENET_API_SCOPE
+              value: api://korenet-api/.default
           envFrom:
             - configMapRef:
                 name: mcp-common-config

@@ -129,6 +129,38 @@ export function App(): JSX.Element {
     }
   }
 
+  async function doSignIn(): Promise<void> {
+    const st = await window.benjii.authStatus();
+    if (!st.configured && !st.disabled) {
+      // No client id configured yet — send the operator to Settings to enter it.
+      setShowSettings(true);
+      return;
+    }
+    setSigningIn(true);
+    try {
+      await window.benjii.signIn();
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  async function doSync(target: 'github' | 'sharepoint' | 'both'): Promise<void> {
+    setSyncBusy(true);
+    setSyncLog(`Syncing ${target}…`);
+    try {
+      const r = await window.benjii.runSync(target);
+      if (r.cancelled) { setSyncLog('Sync cancelled.'); return; }
+      const lines = r.results
+        .map((res) => `[${res.ok ? 'OK' : 'FAIL'}] ${res.target}\n  ${res.log.join('\n  ')}`)
+        .join('\n\n');
+      setSyncLog(lines || (r.ok ? 'Sync complete.' : 'Sync failed.'));
+    } catch (e) {
+      setSyncLog('Sync error: ' + String(e));
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
   useEffect(() => {
     window.benjii.onBootState((s) => setBoot(s));
     window.benjii.onBootError((m) => setBootError(m));

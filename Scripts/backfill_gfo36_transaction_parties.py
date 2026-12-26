@@ -25,8 +25,8 @@ from gfo36_transaction_parties import (  # noqa: E402
 )
 
 _PG_SECRET_KEYS = (
-    "KORENET_PG_CONNECTION_STRING",
-    "AZURE_POSTGRESQL_CONNECTION_STRING",
+    "KORENET_SQL_CONNECTION_STRING",
+    "KORENET_SQL_CONNECTION_STRING",
     "ConnectionStrings__KoreNetDb",
 )
 
@@ -79,7 +79,7 @@ def _resolve_pg() -> str:
 
 def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
     from korenet_infrastructure.persistence.sync_ledger_schema import (
-        psycopg2_connect,
+        pyodbc_connect,
         sync_ledger_database_name,
     )
 
@@ -88,7 +88,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
         raise RuntimeError("PostgreSQL connection string not available")
 
     db = sync_ledger_database_name()
-    conn = psycopg2_connect(conn_str, database=db)
+    conn = pyodbc_connect(conn_str, database=db)
     updated = 0
     try:
         cur = conn.cursor()
@@ -113,7 +113,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
                 continue
 
             cur.execute(
-                "SELECT data FROM transactions WHERE kore_id = %s",
+                "SELECT data FROM transactions WHERE kore_id = ?",
                 (payment["koreId"],),
             )
             existing_row = cur.fetchone()
@@ -121,42 +121,40 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
             if existing_row and existing_row[0]:
                 raw_data = existing_row[0]
                 existing_data = (
-                    raw_data
-                    if isinstance(raw_data, dict)
-                    else json.loads(raw_data)
+                    raw_data if isinstance(raw_data, dict) else json.loads(raw_data)
                 )
             merged_data = {**existing_data, **data}
 
             cur.execute(
                 """
                 UPDATE transactions SET
-                    sender_bic = %s,
-                    sender_bank = %s,
-                    sender_account = %s,
-                    receiver_bic = %s,
-                    receiver_bank = %s,
-                    amount = %s,
-                    currency = %s,
-                    beneficiary_name = %s,
-                    beneficiary_account = %s,
-                    beneficiary_bic = %s,
-                    beneficiary_bank = %s,
-                    transaction_reference = %s,
-                    end_to_end_id = %s,
-                    payment_reference = %s,
-                    reference_line = %s,
-                    remittance_info = %s,
-                    runbook_id = %s,
-                    purpose_code = %s,
-                    gfo_protocol = %s,
-                    settlement = %s,
-                    correlation_id = %s,
-                    payment_key = %s,
-                    rail = %s,
-                    label = %s,
-                    data = %s,
-                    updated_at = %s
-                WHERE kore_id = %s
+                    sender_bic = ?,
+                    sender_bank = ?,
+                    sender_account = ?,
+                    receiver_bic = ?,
+                    receiver_bank = ?,
+                    amount = ?,
+                    currency = ?,
+                    beneficiary_name = ?,
+                    beneficiary_account = ?,
+                    beneficiary_bic = ?,
+                    beneficiary_bank = ?,
+                    transaction_reference = ?,
+                    end_to_end_id = ?,
+                    payment_reference = ?,
+                    reference_line = ?,
+                    remittance_info = ?,
+                    runbook_id = ?,
+                    purpose_code = ?,
+                    gfo_protocol = ?,
+                    settlement = ?,
+                    correlation_id = ?,
+                    payment_key = ?,
+                    rail = ?,
+                    label = ?,
+                    data = ?,
+                    updated_at = ?
+                WHERE kore_id = ?
                 """,
                 (
                     cols["sender_bic"],
@@ -196,7 +194,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
                     kore_id, uetr, sender_bic, sender_bank, sender_account,
                     receiver_bic, receiver_bank, beneficiary_name, beneficiary_account,
                     beneficiary_bic, beneficiary_bank, rail, amount, currency, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
                 ON CONFLICT (kore_id) DO UPDATE SET
                     uetr = EXCLUDED.uetr,
                     sender_bic = EXCLUDED.sender_bic,
@@ -211,7 +209,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
                     rail = EXCLUDED.rail,
                     amount = EXCLUDED.amount,
                     currency = EXCLUDED.currency,
-                    updated_at = NOW()
+                    updated_at = SYSUTCDATETIME()
                 """,
                 (
                     party_row["kore_id"],
@@ -237,7 +235,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
                     kore_id, transaction_reference, end_to_end_id, payment_reference,
                     reference_line, remittance_info, runbook_id, purpose_code,
                     gfo_protocol, settlement, correlation_id, payment_key, label, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
                 ON CONFLICT (kore_id) DO UPDATE SET
                     transaction_reference = EXCLUDED.transaction_reference,
                     end_to_end_id = EXCLUDED.end_to_end_id,
@@ -251,7 +249,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
                     correlation_id = EXCLUDED.correlation_id,
                     payment_key = EXCLUDED.payment_key,
                     label = EXCLUDED.label,
-                    updated_at = NOW()
+                    updated_at = SYSUTCDATETIME()
                 """,
                 (
                     ref_row["kore_id"],
@@ -278,7 +276,9 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Backfill GFO-36 transaction party fields")
+    parser = argparse.ArgumentParser(
+        description="Backfill GFO-36 transaction party fields"
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     result = backfill(dry_run=args.dry_run)

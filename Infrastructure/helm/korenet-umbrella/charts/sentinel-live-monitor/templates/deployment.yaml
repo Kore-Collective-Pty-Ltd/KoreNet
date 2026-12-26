@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: {{ include "sentinel-live-monitor.fullname" . }}
   labels: {{ include "sentinel-live-monitor.labels" . | nindent 4 }}
-  annotations:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -93,7 +92,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
-            {{- if ($.Values.workloadIdentity | default dict).enabled }}
+            {{- if (.Values.workloadIdentity | default dict).enabled }}
             # Workload identity: DefaultAzureCredential must not see a client secret.
             {{- else }}
             - name: AZURE_CLIENT_SECRET
@@ -149,7 +148,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

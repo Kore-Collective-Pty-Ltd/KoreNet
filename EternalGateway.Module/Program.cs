@@ -25,6 +25,7 @@ builder.Services.AddSingleton(_ => sbClient.CreateSender("korenet-treaty-events"
 
 // Services
 builder.Services.AddScoped<ITreatyRegistryService, TreatyRegistryService>();
+builder.Services.AddScoped<IProductRegistryService, ProductRegistryService>();
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<Fabric.Data.Data.FabricDbContext>("eternal-gateway-db");

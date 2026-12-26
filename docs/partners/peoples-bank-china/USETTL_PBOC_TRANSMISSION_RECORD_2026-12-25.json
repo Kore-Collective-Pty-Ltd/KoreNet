@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "USETTL_PARTNER_TRANSMISSION_RECORD",
+  "documentReference": "USETTL-PBOC-TRANSMISSION-RECORD-20261225",
+  "createdAtUtc": "2026-12-25T09:47:40Z",
+  "bankNodeId": "peoples-bank-china",
+  "bankName": "People's Bank of China",
+  "bic": "PBOCCNBJ",
+  "jurisdiction": "CN",
+  "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+  "ownerDeclaration": {
+    "declaredBy": "Bryan Maiden",
+    "declarationSource": "owner instruction in interactive KoreNet session",
+    "declaration": "The owner stated that the China/PBoC materials had been given to China and instructed that China updates be made as needed.",
+    "evidenceState": "OWNER_DECLARED_PENDING_CHANNEL_RECEIPT",
+    "transmissionDate": "PENDING_OPERATOR_EVIDENCE",
+    "transmissionChannel": "PENDING_OPERATOR_EVIDENCE",
+    "recipientOrDesk": "PENDING_OPERATOR_EVIDENCE"
+  },
+  "administrativeUpdate": {
+    "documentReference": "USETTL-PBOC-ADMIN-UPDATE-20261225",
+    "path": "docs/partners/peoples-bank-china/USETTL_ACTIVATION_ADMIN_UPDATE_PBOC_2026-12-25.pdf",
+    "effect": "Supersedes only the draft/not-sent transmission-status legend in the 23 December activation request; no substantive term is amended."
+  },
+  "activationState": {
+    "bankSignaturePresent": false,
+    "bankActivationEvidencePresent": false,
+    "runtimeConnectivityVerified": false,
+    "state": "PENDING_BANK_SIGNATURE_AND_BANK_EVIDENCE"
+  },
+  "artifacts": [
+    {
+      "path": "docs/partners/peoples-bank-china/USETTL_ACTIVATION_LETTER_PBOC_2026-12-23.pdf",
+      "role": "original_activation_request_pdf",
+      "sha256": "4d1b09e9a8858386a93acb304440b95dbcdba6013a850749e678097fa20f2e36",
+      "bytes": 584109
+    },
+    {
+      "path": "docs/partners/peoples-bank-china/USETTL_ACTIVATION_LETTER_PBOC_2026-12-23.docx",
+      "role": "original_activation_request_docx",
+      "sha256": "a9d371e6dd6783e267024331793700e30bd42e4ac00bf858809467311c32fa7f",
+      "bytes": 3216528
+    },
+    {
+      "path": "docs/partners/peoples-bank-china/USETTL_ACTIVATION_LETTER_PBOC_2026-12-23.md",
+      "role": "original_activation_request_markdown_source",
+      "sha256": "3e0d0a11fbff9c3c6577ff50b9acc04a5e327b0c68b073c447e2e34aca54be3c",
+      "bytes": 9008
+    },
+    {
+      "path": "config/usettl/pairing-manifests/peoples-bank-china.json",
+      "role": "base_pairing_manifest",
+      "sha256": "0d69d9ea4ca66545e49fc0fe01ae22e53fa47673a97886ba6d97884ba8e380a4",
+      "bytes": 1265
+    },
+    {
+      "path": "config/usettl/pairing-manifests/peoples-bank-china.activation-addendum.json",
+      "role": "activation_addendum",
+      "sha256": "7e45b4ecb81d333d028527e7c0fae650a9753b72799142239266cc5f09a92a5a",
+      "bytes": 2120
+    },
+    {
+      "path": "config/vaults/peoples-bank-china-cny-seed-pair-declaration.yaml",
+      "role": "seed_pair_declaration",
+      "sha256": "f00b45362b6e3f2eb7cb69268e4c6860f69ffd49481b5b240de542118eaec8be",
+      "bytes": 4246
+    },
+    {
+      "path": "docs/partners/peoples-bank-china/USETTL_ACTIVATION_ADMIN_UPDATE_PBOC_2026-12-25.pdf",
+      "role": "administrative_update_pdf",
+      "sha256": "ea9b852917078f2b51b29fec6a4a2e95f154d627d74b7acbcf383d2d2046c777",
+      "bytes": 78273
+    },
+    {
+      "path": "docs/partners/peoples-bank-china/USETTL_ACTIVATION_ADMIN_UPDATE_PBOC_2026-12-25.docx",
+      "role": "administrative_update_docx",
+      "sha256": "0a03d3b7175b5f24bbb566e78bc58df17325a52e2d1154b5c685bb56ed0be11f",
+      "bytes": 13032
+    },
+    {
+      "path": "docs/partners/peoples-bank-china/USETTL_ACTIVATION_ADMIN_UPDATE_PBOC_2026-12-25.md",
+      "role": "administrative_update_markdown_source",
+      "sha256": "74c8ddb3db8ac84ab2236da2aebf0333e41a67d5fffc9b137860cc59ca03de19",
+      "bytes": 4142
+    },
+    {
+      "path": "Infrastructure/scripts/generate-pboc-activation-admin-update-pdf.py",
+      "role": "administrative_update_pdf_generator",
+      "sha256": "d81c0d8def482b40bac7133d719f189d87c0561ec3ecf162a32dddfe9ed57e69",
+      "bytes": 10866
+    }
+  ],
+  "truthNote": "Internal document-control record. It records an owner declaration and artifact hashes; it is not a bank receipt, bank acknowledgment, payment instruction, settlement instruction, or evidence of funds movement."
+}

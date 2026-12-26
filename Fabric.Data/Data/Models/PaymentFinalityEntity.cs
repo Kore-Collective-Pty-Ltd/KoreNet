@@ -681,6 +681,7 @@ namespace Fabric.Data.Data.Models
     /// </summary>
     public static class PaymentRails
     {
+        public const string USETTL = "USETTL";
         public const string SWIFT = "SWIFT";
         public const string FEDWIRE = "FEDWIRE";
         public const string CHIPS = "CHIPS";
@@ -692,7 +693,7 @@ namespace Fabric.Data.Data.Models
 
         public static readonly string[] AllRails = new[]
         {
-            SWIFT, FEDWIRE, CHIPS, SEPA, TARGET2, RTGS, ACH, CRYPTO
+            USETTL, SWIFT, FEDWIRE, CHIPS, SEPA, TARGET2, RTGS, ACH, CRYPTO
         };
 
         public static bool IsValidRail(string rail) => AllRails.Contains(rail);

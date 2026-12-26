@@ -13,6 +13,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Moq;
+using Microsoft.Data.SqlClient;
 using Xunit;
 using KoreNet.Common.Persistence;
 using System.Text.RegularExpressions;

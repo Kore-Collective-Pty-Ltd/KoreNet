@@ -1,0 +1,212 @@
+# Fleet SQL Workload-Identity Audit — 2026-12-25
+
+**Scope:** Root-cause remediation of the PCR failure pattern — workload identities (WI) on AKS
+(`aks akskorenee-korenetprod`, eastus) that had no database user in
+`korenet-sql-san-prod.database.windows.net` / `KoreNetProd`, so their SQL writes silently failed.
+
+**Constraint compliance:** CREATE USER and GRANT only. No DROP/DELETE/UPDATE/TRUNCATE/ALTER on data
+objects. No deployments modified.
+
+---
+
+## 1. Critical discovery — metadata visibility hid the true scale of the problem
+
+The first audit query (`SELECT name FROM sys.database_principals WHERE type IN ('E','X')`),
+run through `deploy/mcp-sql-crm` (pod identity `uami-mcp-korenet-korenet-prod`, DB user
+`wi-fa3e9230-7400`), returned **exactly one row** — itself.
+
+Re-run as the Entra admin (`bryan@korenet.cloud`, `dbo`, CONTROL) the same query returns
+**158 external users**. `sys.database_principals` is metadata-visibility filtered: a principal
+without `VIEW DEFINITION` / CONTROL sees only itself and its own roles.
+
+**Implication:** any previous audit performed from a non-admin principal under-reported DB users.
+The PCR finding (no DB user) was real for `korenet-fleet-wi-04`'s effective principal, but the
+fleet-wide picture is more complex than "only one user exists":
+
+- Many identities already had users created under **two naming conventions**:
+  - display name (`korenet-fleet-wi-04`, `id-tenant-acb`, `uami-mcp-*`…)
+  - `wi-<clientId-prefix>` (`wi-015507db-3f40`, `wi-9af5cceb-3e55`, …) — matching the client-id
+    of the managed identity.
+- Most pre-existing users had **zero schema grants** — present, but unable to write (same
+  effective failure as the PCR case: writes would fail).
+- ~37 identities had **no user at all** before this run.
+
+## 2. Actions taken (all VERIFIED in `sys.database_permissions`)
+
+Executed as `dbo` via the Entra admin access token
+(`az account get-access-token --resource https://database.windows.net` as `bryan@korenet.cloud`,
+the server's configured Entra admin), piped through tedious in `deploy/mcp-sql-crm`
+(auth `azure-active-directory-access-token`).
+
+**Pass 1 — CREATE USER + GRANT.** For each fleet identity name: `CREATE USER [name] FROM EXTERNAL
+PROVIDER` (skipped if already present) then `GRANT INSERT, SELECT, UPDATE, DELETE ON
+SCHEMA::[dbo|fabric|koreid_control]`.
+
+**Pass 2 — GRANT-only for pre-existing `wi-<cid>` users.** Where a user already existed under the
+`wi-<clientid-prefix>` convention, `CREATE USER [display-name]` correctly failed (duplicate SID);
+a second pass granted the same schema rights to those existing users. SELECT-only granted to the
+two explicitly read-only users (`korenet-fnb-ledger-readonly`, `korenet-railsync-ledger-reader`).
+
+**Post-state (verified):** every module-facing identity now has a DB user with ≥12 schema-level
+grants (4 permissions × 3 schemas). Zero-grant users remaining are intentional — infra identities
+only (node agentpools, `azurekeyvaultsecretsprovider-*`, `azurepolicy-*`, `id-bank-*`/`id-edge-*`
+bank-mesh nodes in other clusters, plus 5 unresolved/misc: `id-cattle-github`,
+`id-korenet-bffkoudglinj2`, `koreweb-f70b60dd66-wpidentity`, `placi-id-bd26`,
+`KoreNet-KoreNet-b77e304d-…`, `wi-71ab2b92-a0c1` (KV provider), `wi-fb0f96d0-e97f` (unknown cid)).
+
+## 3. Module → identity → DB user inventory
+
+WI client-ids resolved via `kubectl get sa -A` (`azure.workload.identity/client-id` annotation) +
+`az identity list`. `SAs` = count of service accounts sharing the identity.
+
+| Identity (DB user / Entra display) | Client ID | SAs | Representative modules | DB user existed before? | Grants now |
+|---|---|---|---|---|---|
+| korenet-fleet-wi-01 | ed4346b6… | 19 | admin, admin-portal, apikoremesh, artifact-writer, atomicswap, banking-portal, benjii (default ns broad pool) | (see note) | 12 IUD |
+| korenet-fleet-wi-02 | 234121a2… | 1 | korenet/bank-proxy | (see note) | 12 IUD |
+| korenet-fleet-wi-03 | c3cf0223… | 19 | forensic-pack, gbcc-sa, governance(-module) | (see note) | 12 IUD |
+| **korenet-fleet-wi-04** | f0970959… | 20 | fastapi-wi, koreledger(-module), korenation — **the PCR identity** | (see note) | 12 IUD |
+| korenet-fleet-wi-05 | 649bcfc9… | 20 | korenet-ledger-layers, lick-autofix, mlg-anomaly-hunt, one-korenet, korenow | (see note) | 12 IUD |
+| korenet-fleet-wi-06 | 630b2696… | 19 | koreoracle-module, korepulse, korerouter(-module) | (see note) | 12 IUD |
+| korenet-fleet-wi-07 | 16fa7cce… | 19 | payment-reconciliation-sa, quantum-sovereign-launcher, quest-module | (see note) | 12 IUD |
+| korenet-fleet-wi-08 | 98e73c16… | 19 | release-name-koreledger/korenow/koreoracle/korepulse | (see note) | 12 IUD |
+| korenet-fleet-wi-09 | 36fb8dcc… | 19 | security, sentinel-forceclear, sentinel-krpt-api, sentinel-live-monitor | (see note) | 12 IUD |
+| korenet-fleet-wi-10 | 6b76befb… | 19 | acquisition-bond, card-pairing-portal, cardportal, korecard, kma-sa, koreops-autorem | (see note) | 12 IUD |
+| korenet-fleet-wi-11 | 3341be5d… | 19 | customer-portal, elite-bank, globalmesh, hummingbird, korecrm, korenation, korenet-api, ledger-core, ledger-layers, one-korenet, quantum-handshake, quest, sentinel, smartcontract | (see note) | 12 IUD |
+| korenet-fleet-wi-12 | 2438044d… | 14 | settlement-authority, stripehook, superadmin-dashboard, ual, unify, watchdog, msteams, koreone-card-issuance, ledger-monitor, omniview, orchestration | (see note) | 12 IUD |
+| korenet-fleet-wi-13 | 6e421e10… | 10 | korenet-deploy (80 deploys), emperor-satoshi, payment-reconciliation, sa-payment-visibility, sentinel-enforce, sentinel-krpt/omniview, settlement-authority, tls-cert-sync, treasury-assert | (see note) | 12 IUD |
+
+**Note on "existed before":** created-inside-TRY batches can't distinguish pre-existing from newly
+created; the pre-run count taken under the limited principal is unreliable (§1). The honest
+statement: *after* this run, all of the above exist and hold grants; some pre-existed.
+
+### Named module identities (all granted)
+
+| Identity | Client ID | Modules | Grants now |
+|---|---|---|---|
+| korenet-azuresql-host-mi | 2fd1eb8d… | kalef(-worker), korenet-azuresql-host, omegaprime(-worker), sn-core-omegaprime | 12+3 |
+| korenet-fastapi-uami | 5db5cd27… | korenet-fastapi-wi, korenet-infra-fastapi-wi | 12 |
+| korenet-koretradex-mi | 60dd3d5e… | koretradex-platform | 12 |
+| korenet-kore-orchestrator-mi | a71064f6… | kore-orchestrator-sa | 12 |
+| korenet-finalisation-orch-wi | 535d232c… | finalisation-orchestrator | 12 |
+| korenet-tier-one-trading-mi | 5d840fb2… | tier-one-trading | 12 |
+| korenet-kors-golive-mi | 71c4bcf4… | kors-golive-sa | 12 |
+| korenet-sentinel-mi | d887a2c2… | sentinel-sa | 12 |
+| korenet-workload-identity | e824a6cc… | arena-sa, continental-bridge-sa, pcf-sa | 12 |
+| bank-ledger-puller-identity | 537dad0a… | bank-ledger-puller | 12 |
+| ml-feedback-loop-identity (wi-6fd65b24-ed86) | 6fd65b24… | ml-feedback-loop | 12 |
+| id-rtn-service (wi-09d5afda-217d) | 09d5afda… | rtn-ack-watcher, rtn-service | 12 |
+| id-autoheal-controller (wi-76dc241f-aba5) | 76dc241f… | autoheal-controller | 12 |
+| id-korenet-api-kv | ba42ea46… | korenet-api (korenet ns) | 12 |
+| id-dr-snapshot-reader (wi-eb891444-e748) | eb891444… | dr-snapshot-sa | 12 |
+| signing-portal-wi | f959ac27… | signing-portal-sa | 12 |
+| id-korenet-supernodes | 0f9c4151… | sn-ai-* (benjii-mirror/prime, inspector-gadget, vectormesh), sn-chain-korechain, sn-core-koremesh, sn-settle-pcf | 12 |
+| id-korenet-supernodes-b | 07fcb1c0… | 29 sn-bank-* nodes (absa, capitec, fnb, nedbank, standardbank, citi, efg, csob, sgbd…) | 15 |
+| id-fnb-agent-node | 91c76eab… | bank-ledger-sync (38 ledger-sync workers + agent nodes) | 12 |
+| id-tenant-acb / afra / andile / asw | ec5641ac / a71d6b8c / 29a3a8c2 / a478e9fe | tenant gateways | 12 each |
+| KoreNet Email Service (app) | 806affba… | benjii-prime, cryptohost, koretradex, sn-core-{koreid,koreoracle,omega-endstate,omniview,sentinel}, sn-treasury-korevaults | 12 |
+| korenet-defaultns-wi (app, wi-9432f5ff-8af9) | 9432f5ff… | cardcorrespondence, cardportal, charts, command-dashboard, compliance*, 19 default-ns SAs | 12 |
+| uami-mcp-brain/graph/koreoracle/eventbus/github/logicapps | ec1afaf7 / 9af5cceb / c5141087 / dce02050 / 497ff26a / 1c3670bd | korenet-copilot mcp-* services | 12–18 |
+| uami-msfabric-integration (wi-153559a8-cfd1) | 153559a8… | microsoftfabric-integration-sa | 12 |
+| uami-korewf-fabric-prod (wi-f01964c3-e38e) | f01964c3… | korewf-fabric-sa | 12 |
+| uami-korenet-default-sb (wi-3b2e5caf-35a1) | 3b2e5caf… | koreswiftnet, search-events | 12 |
+| uami-golden-age-system-korenet-prod | 934f267a… | golden-age-system | 16 |
+| uami-event-compliance-monitor (wi-015507db-3f40) | 015507db… | event-compliance-monitor | 12 |
+| uami-runbook-executor-graph-korenet-prod | 821c43c1… | runbook executor | 12 |
+| treasury-genesis-enforcer-identity | 7336d595… | treasury genesis enforcer | 12 |
+| korenet-genesis-execute-identity | — | genesis executor | 12 |
+| id-omega10-sie (wi-55159e01-37be) | 55159e01… | omega10-acm/cci/ekg/shi… | 12 |
+| id-omega20-* ×16 (wi-*) | various | omega20 api/aei/cap/carb/dq/dr/fin/ipi/net/obs/res/res2/sci/sec/slo/tei | 12 each |
+| id-omega30-* ×10 (wi-*) | various | omega30 aml/cpty/fraud/kyc/liq/recon/reg/sanc/setrisk/surv | 12 each |
+| id-omega40-corridor (wi-6a997046-6907) | 6a997046… | omega40-churn/corridor/cx/delivery | 12 |
+| wi-fa3e9230-7400 (= uami-mcp-korenet) | fa3e9230… | mcp-sql-crm + other mcp-korenet-sa services | 12 |
+| korenet-fnb-ledger-readonly | — | FNB ledger reader | SELECT only |
+| korenet-railsync-ledger-reader | — | railsync reader | SELECT only |
+
+### Not granted (deliberate)
+
+- **Infra only:** all `*-agentpool`, `azurekeyvaultsecretsprovider-*`, `azurepolicy-*`,
+  `wi-71ab2b92-a0c1` (KV provider user). Not SQL modules; left at zero schema grants.
+- **Bank-mesh nodes in other clusters/RGs:** `id-bank-*-server`, `id-edge-*-observer`
+  (rg-korenet-banks-southafricanorth) — pre-existing users, no evidence they target this DB; flagged for owner review.
+- **Unresolved/unverified:** `KoreNet-KoreNet-b77e304d-…`, `id-cattle-github`,
+  `id-korenet-bffkoudglinj2`, `koreweb-f70b60dd66-wpidentity`, `placi-id-bd26`,
+  `wi-fb0f96d0-e97f` (client-id not seen in this cluster's SAs).
+- **Template placeholder:** 3 SAs carry literal annotation `${WORKLOAD_IDENTITY_CLIENT_ID}`
+  (`default/credential-lifecycle-sa`, `default/sentinel-web-app-sa`,
+  `korenet/korenet-akskoreneet-quest-dashboard`) — **misconfigured WI, cannot resolve; these
+  modules will fail AAD token acquisition entirely.** Needs a manifest fix (out of scope: no
+  deployment changes permitted).
+
+## 4. Smoking-gun evidence — write tables with zero rows
+
+Snapshot (sys.partitions row counts, admin view). Non-exhaustive; full list is long. Notable
+zero-row tables in write paths, grouped by likely owner:
+
+- **Settlement:** `settlement.SettlementAttempts`, `settlement.SettlementStateHistory`,
+  `settlement.settlement_confirmation`, `settlement.post_settlement_trigger/escalation`,
+  `settlement.coreledger_bank_dispatches`, `fabric.settlement_attempts`,
+  `fabric.SatoshiSettlementEvents/Transactions`, `fabric.settlement_summary/positions/methods`,
+  `koreid_control.forced_settlement_attempts` (0 — known table), `fabric.sql_audit_trail` (0),
+  `ledger_finality.replay_settlement_records`, `bankserv.bankserv_settlement_confirmations` (0
+  while `fabric.bankserv_settlement_confirmations` = 234 — schema-targeting drift),
+  `api.EscrowSettlements` (0 while `escrow.EscrowSettlements` = 1442 — same drift).
+- **Ledger:** `ledger.AuthoritativeLedgerEntries`, `ledger.LedgerAccounts`, `ledger.AuditEntries`,
+  `jpm_ledger.LedgerEntries`, `jpm_ledger.ReconciliationRecords` (JPM ledger oracle writes zero),
+  `fabric.ledger_records`, `fabric.ull_ledger_entries`, `fabric.fabric_ledger_reconciliations`,
+  `fabric.sovereign_backfill_ledger`, `dbo.stp_koreledger`, `posting_core.*` (all 0).
+- **Audit/events (dbo.* family all zero):** `dbo.banking_events`, `bankledger_events`,
+  `billing_events`, `case_events`, `chain_events`, `collateral_events`, `pay_events`,
+  `recon_events`, `trade_events`, `treasury_events`, `dbo.CrmAuditEntries`,
+  `dbo.SovereignAuditResults`, `dbo.PayLockXAuditEvents`, `dbo.SentinelEscalationEvents`,
+  `dbo.sentinel_bank_ledger_inferences` — 30+ `dbo.*_events` tables all at 0 while their
+  namespaced-schema counterparts hold rows → modules likely connected but wrote to a schema they
+  couldn't reach, or never had a user (this fix).
+- **Reconciliation:** `reconcile.*` (all 0: evidence, incident, leg, poll_run, transaction,
+  duplicate_guard), `reconciliation.ReconciliationItems/Runs/sa_reconciliation_runs`,
+  `credit_reconciliation.credit_audit`, `fabric.fabric_ledger_reconciliations`.
+- **Sentinel/sovereign:** `sentinel.*` (all 0), `sentinel_worker.escalation_event_log`,
+  `sovereign.*` (17 tables, all 0), `settlement_authority.*` (9 of 10 at 0).
+- **P2/outbox patterns:** `ncd.EventInbox/Outbox`, `ops.event_inbox/dedupe/approval_audit_hash`,
+  `audit.event_deliveries`, `audit.lifecycle_events`, `evidence`/`audit` schemas partially empty.
+
+Contrast: `fabric.audit_trail` = 83.5M rows, `finality.reconciliation_record` = 97.8M,
+`railsync.sb_event_archive` = 46M, `teams.teams_audit_log` = 773k — writers that *did* have
+working identities prove the pattern: where the user existed, tables accumulate.
+
+## 5. Blockers & caveats (honest report)
+
+1. **The mcp-sql-crm exec identity has CONNECT only** — no ALTER ANY USER. The proven query
+   method can *read* catalog but cannot remediate. Remediation required the Entra admin token.
+2. **SP-secret auth (`azure-active-directory-service-principal-secret`) timed out twice** from
+   the pod — the `SQL_USER`/`SQL_PASSWORD` in `korenet-sql-connection` are actually a client-id/
+   secret pair; that auth path did not complete (connect timeout). Fallback to WI-federation token
+   exchange + admin token worked.
+3. **First-pass user-creation results were not individually captured** (tedious infoMessage
+   wiring), but the post-state was fully re-verified by principal+grant counts — the ground truth
+   is `sys.database_principals`/`sys.database_permissions`, not the console log.
+4. **Grants are schema-scoped (dbo, fabric, koreid_control).** Modules writing to *other* schemas
+   (e.g. `settlement`, `ledger`, `sentinel`, `sovereign`, `reconcile`, `posting_core`) may still
+   get permission-denied on INSERT — the difference now is the user exists and failures will be
+   *visible* errors instead of silent no-ops. Recommend a follow-up: grant
+   `db_datareader`/`db_datawriter` role membership to the fleet WIs, or per-module schema grants.
+5. **3 SAs have literal `${WORKLOAD_IDENTITY_CLIENT_ID}`** annotations — manifest bug, needs a
+   spec fix (deployments not modified per constraints).
+6. **Duplicate-naming debt:** identities exist under both display-name and `wi-<cid>` conventions;
+   future CREATE USER for a display name will fail where the `wi-*` user exists (and vice versa).
+   Standardize on one convention.
+7. `id-bank-*-server` / `id-edge-*-observer` users exist with 0 grants — bank mesh identities
+   from `rg-korenet-banks-*` clusters. Not granted pending owner decision on whether those node
+   identities should touch KoreNetProd at all.
+
+## 6. Reproduce / verify
+
+```sql
+-- as dbo:
+SELECT dp.name, COUNT(p.permission_name) grants
+FROM sys.database_principals dp
+LEFT JOIN sys.database_permissions p
+  ON p.grantee_principal_id = dp.principal_id AND p.class = 3
+WHERE dp.type IN ('E','X')
+GROUP BY dp.name ORDER BY dp.name;
+-- Zero-grant rows remaining = infra/bank-mesh/misc listed in §3.
+```

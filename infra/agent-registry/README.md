@@ -6,9 +6,11 @@ Single source of truth for the sovereign agent fleet.
 
 | Class | Count | Description |
 |-------|-------|-------------|
-| **Production fleet** | 43 | Full Teams/Agents 365 packages; drives `FleetRegistry.cs` |
-| **Stub manifests** | 0 | Promoted 2026-05-24 |
-| **GitHub Copilot** | 43 | `.github/agents/*.agent.md` |
+| **Production fleet** | 56 | Full Teams/Agents 365 packages; drives the conversational fleet registry |
+| **Stub manifests** | 1 | `koreops-comms` service app, not a declarative agent |
+| **GitHub Copilot** | 56 | `.github/agents/*.agent.md` |
+| **Runtime service agents** | 2 | `omegaprime` and `kalef`; first-party signed heartbeat emitters counted in fleet liveness, with no Teams/Agents 365 channel conflation |
+| **Fleet liveness denominator** | 58 | 56 conversational production agents + 2 runtime service agents |
 
 ## Stub folders (historical)
 
@@ -23,6 +25,16 @@ Completed 2026-05-24: `sovereign-cloud` and `korenet-fleet` received dedicated E
 ```bash
 python Scripts/generate_agent_registry.py
 ```
+
+The generator writes two JSON surfaces deliberately:
+
+- `MSTeamsNotification.Module/fleet-registry.json` — the 56 conversational
+  Teams/Agents 365 personas only.
+- `KoreNet.API/fleet-liveness-registry.json` — those 56 plus the runtime
+  service agents in `serviceAgents` (`omegaprime`, `kalef`), which is the API
+  fleet-liveness denominator. Their `botId` values are stable fleet identity
+  UUIDs for heartbeat correlation, not claims of completed Entra bot
+  registrations.
 
 Also invoked by `MSTeamsNotification.Module/Build-AgentManifests.ps1` when building manifests.
 

@@ -16,11 +16,10 @@ COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 COPY ["KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj", "KoreNet.Sentinel.Contracts/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 
-# Restore dependencies
-RUN dotnet restore "KoreSwiftNet.Module/KoreSwiftNet.Module.csproj"
-
 # Copy source code
 COPY . .
+
+RUN dotnet restore "KoreSwiftNet.Module/KoreSwiftNet.Module.csproj"
 
 # Build
 WORKDIR "/src/KoreSwiftNet.Module"
@@ -30,6 +29,9 @@ FROM build AS publish
 RUN dotnet publish "KoreSwiftNet.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
+ARG SOURCE_SHA
+LABEL org.opencontainers.image.revision="${SOURCE_SHA}"
+ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 WORKDIR /app
 COPY --from=publish /app/publish .
 
