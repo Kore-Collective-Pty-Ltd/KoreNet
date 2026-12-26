@@ -20736,7 +20736,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -23937,7 +23937,7 @@ spec:
         - name: acr-secret
       containers:
         - name: banks
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -24529,7 +24529,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -24697,7 +24697,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -25397,7 +25397,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -27723,7 +27723,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -31653,7 +31653,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -34782,7 +34782,7 @@ spec:
         - name: acr-secret
       containers:
         - name: corridor-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -41392,7 +41392,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -59384,7 +59384,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -70879,7 +70879,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -75370,7 +75370,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -75539,7 +75539,7 @@ spec:
         - name: acr-secret
       containers:
         - name: node-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -76094,7 +76094,7 @@ spec:
         - name: acr-secret
       containers:
         - name: nostro-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -76659,7 +76659,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -84987,7 +84987,7 @@ spec:
         - name: acr-secret
       containers:
         - name: rails
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -93964,7 +93964,7 @@ spec:
         - name: acr-secret
       containers:
         - name: settlement-clearing
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -95544,7 +95544,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -97423,7 +97423,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -99404,7 +99404,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -101602,7 +101602,7 @@ spec:
         - name: acr-secret
       containers:
         - name: toggle-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -101812,7 +101812,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -104939,7 +104939,7 @@ spec:
         - name: acr-secret
       containers:
         - name: unified-account-view
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -105861,7 +105861,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
           imagePullPolicy: Always
           ports:
             - name: http

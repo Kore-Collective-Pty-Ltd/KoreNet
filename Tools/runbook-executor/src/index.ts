@@ -343,6 +343,7 @@ import {
   KORECARD_FLEET_ROLLOUT_RUNBOOK_ID,
   KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID,
   KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
+  KORESETTLE_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
   OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID,
   OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID,
@@ -401,8 +402,6 @@ import {
   executeMlgIoltaWfAch,
   type MlgIoltaWfAchResult,
 } from './mlgIoltaWfAchRunbook';
-import { korechainIngressHttpRepairRegistration, KORECHAIN_INGRESS_HTTP_REPAIR_RUNBOOK_ID, KORECHAIN_INGRESS_HTTP_REPAIR_SCRIPT } from './korechainIngressHttpRepairRegistration';
-import { workloadIdentityEnvRealignRegistration, WORKLOAD_IDENTITY_ENVREALIGN_RUNBOOK_ID, WORKLOAD_IDENTITY_ENVREALIGN_SCRIPT } from './workloadIdentityEnvRealignRegistration';
 import {
   defaultK777Deps,
   executeK777Runbook,
@@ -1291,35 +1290,6 @@ function dispatchOneKoreBlueprintValidateRunbook(
   };
 }
 
-function dispatchOneKoreBlueprintValidateRunbook(
-  correlationId: string,
-  confirmationPhrase: string,
-  runbookId: string,
-  parameters: Record<string, unknown>
-): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_one_kore_blueprint_validate_001.py');
-
-  const proc = spawnSync('python', [scriptPath], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    timeout: 300_000,
-    env: {
-      ...process.env,
-      REPO_ROOT,
-      KORENET_RUNBOOK_ID: runbookId,
-      KORENET_CORRELATION_ID: correlationId,
-      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-    },
-  });
-
-  return {
-    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
-    exitCode: proc.status,
-    stdoutTail: (proc.stdout ?? '').slice(-8000),
-    stderrTail: (proc.stderr ?? '').slice(-3000),
-  };
-}
 
 function dispatchCorridorRescoreRunbook(
   correlationId: string,
@@ -3165,7 +3135,7 @@ type RunbookRegistration = {
   note?: string;
   specPath?: string;
   registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION' | 'RETIRED' | 'DISABLED';
-  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED';
+  implementationStatus?: 'READY' | 'PENDING' | 'BLOCKED_IMPLEMENTATION_NOT_BUILT' | 'AUTHORED_INERT' | 'BLOCKED_SOURCE_ACCOUNT_REMOVED' | 'READY_IN_SOURCE';
   retiredReason?: string;
   supersededBy?: string;
 };
@@ -6031,6 +6001,22 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/crm-portal container crm-portal, accepts only immutable ACR digests with separate source-commit evidence, verifies public health, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: KORESETTLE_ROLLOUT_RUNBOOK_ID,
+    title: 'Koresettle Deployment Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GOLIVE_ROLLOUT_KORESETTLE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    movesMoney: false,
+    setsCustomerVisible: true,
+    specPath: 'config/runbooks/rb-golive-rollout-koresettle.yaml',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Exact default/koresettle deployment/container only; immutable ACR digest bound to reviewed source commit; anti-reversion readback; auto-rollback to the exact verified live digest after any post-mutation failure; in-cluster healthz/readyz verification. Patches image only — never secrets, env, ingress, or financial state. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and Teams gates remain mandatory.',
   },
   {
     runbookId: OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID,
@@ -10011,12 +9997,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     ...bobExecutorKeyvaultMountRegistration(),
-  },
-  {
-    ...korechainIngressHttpRepairRegistration(),
-  },
-  {
-    ...workloadIdentityEnvRealignRegistration(),
   },
   {
     ...bryanApprovalTableReaderRegistration(),
@@ -16768,6 +16748,7 @@ function createMcpServer(): McpServer {
       || runbookId === KORECARD_FLEET_ROLLOUT_RUNBOOK_ID
       || runbookId === KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID
       || runbookId === KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORESETTLE_ROLLOUT_RUNBOOK_ID
       || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID
       || runbookId === OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID
       || runbookId === OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID

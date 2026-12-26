@@ -459,7 +459,7 @@
      "name": "settlement-module-settlement",
      "ready": "1/1",
      "images": [
-      "korenetsacr.azurecr.io/korenet/api:20260928-omegafinal-read-12f042bb"
+      "korenetsacr.azurecr.io/korenet-api:20260928-omegafinal-read-12f042bb"
      ]
     },
     {
@@ -1380,7 +1380,7 @@
      "name": "korenet-api",
      "ready": "2/2",
      "images": [
-      "korenetsacr.azurecr.io/korenet/api:20260929-vaultshadow-6ad0c209"
+      "korenetsacr.azurecr.io/korenet-api:20260929-vaultshadow-6ad0c209"
      ]
     },
     {
@@ -1549,7 +1549,7 @@
      "name": "korenet-api",
      "ready": "0/0",
      "images": [
-      "korenetsacr.azurecr.io/korenet/api:20260929-vaultlistfix-13154924"
+      "korenetsacr.azurecr.io/korenet-api:20260929-vaultlistfix-13154924"
      ]
     },
     {
@@ -2742,7 +2742,7 @@
      "name": "korenet-api",
      "ready": "2/2",
      "images": [
-      "korenetsacr.azurecr.io/korenet/api:20260929-vaultshadow-6ad0c209"
+      "korenetsacr.azurecr.io/korenet-api:20260929-vaultshadow-6ad0c209"
      ]
     },
     {
@@ -2758,7 +2758,7 @@
      "name": "korenet-korenet-api",
      "ready": "2/2",
      "images": [
-      "korenetsacr.azurecr.io/korenet/api:20260929-unifysync-d6848100"
+      "korenetsacr.azurecr.io/korenet-api:20260929-unifysync-d6848100"
      ]
     },
     {
@@ -4062,7 +4062,7 @@
      "name": "korenet-api",
      "ready": "0/0",
      "images": [
-      "korenetsacr.azurecr.io/korenet/api:20260929-vaultlistfix-13154924"
+      "korenetsacr.azurecr.io/korenet-api:20260929-vaultlistfix-13154924"
      ]
     },
     {

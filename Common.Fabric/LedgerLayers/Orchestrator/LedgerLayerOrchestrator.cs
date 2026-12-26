@@ -422,6 +422,12 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
                 request.Metadata.TryGetValue("creditorBank", out var cb);
                 request.Metadata.TryGetValue("rail", out var rail);
                 request.Metadata.TryGetValue("settlementRef", out var sref);
+                request.Metadata.TryGetValue("debtorBic", out var debtorBic);
+                request.Metadata.TryGetValue("creditorBic", out var creditorBic);
+                request.Metadata.TryGetValue("beneficiaryName", out var beneficiaryName);
+                request.Metadata.TryGetValue("beneficiaryAccount", out var beneficiaryAccount);
+                request.Metadata.TryGetValue("remittanceInfo", out var remittanceInfo);
+                request.Metadata.TryGetValue("purposeCode", out var purposeCode);
 
                 var envelope = new
                 {
@@ -441,6 +447,12 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
                     creditorBank = cb?.ToString() ?? string.Empty,
                     rail = rail?.ToString() ?? string.Empty,
                     settlementRef = sref?.ToString() ?? string.Empty,
+                    debtorBic = debtorBic?.ToString() ?? string.Empty,
+                    creditorBic = creditorBic?.ToString() ?? string.Empty,
+                    beneficiaryName = beneficiaryName?.ToString() ?? string.Empty,
+                    beneficiaryAccount = beneficiaryAccount?.ToString() ?? string.Empty,
+                    remittanceInfo = remittanceInfo?.ToString() ?? string.Empty,
+                    purposeCode = purposeCode?.ToString() ?? string.Empty,
                     requestedBy = request.RequestedBy,
                     lickSignature = result.LickSignature,
                     consolidatedHash = result.ConsolidatedHash,

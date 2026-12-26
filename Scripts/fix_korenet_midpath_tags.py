@@ -671,7 +671,7 @@ if __name__ == "__main__":
 
                 # Handle inline malformed images like:
 
-                #   korenetsacr.azurecr.io/korenet/api:7.7.7
+                #   korenetsacr.azurecr.io/korenet-api:7.7.7
 
                 inline_pattern = re.compile(
                     r"korenetsacr\.azurecr\.io/korenet:7\.7\.7/([A-Za-z0-9_.\-]+)(?::[A-Za-z0-9_.\-]+|@[A-Za-z0-9:]+)?"
@@ -683,7 +683,7 @@ if __name__ == "__main__":
 
                 # Handle YAML repository + tag pairs where repository contains the mid-path tag:
 
-                #   repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+                #   repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
                 #   tag: "1.0.8"
 

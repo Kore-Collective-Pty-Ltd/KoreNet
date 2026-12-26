@@ -44,7 +44,7 @@ def deploy_onboarding_system():
     print("\n📦 Building Updated Docker Images")
 
     api_build = run_command(
-        "docker build -t korenet/api:2.0.0 -f KoreNet.API/Dockerfile .",
+        "docker build -t korenetsacr.azurecr.io/korenet-api:2.0.0 -f KoreNet.API/Dockerfile .",
         "Building KoreNet API 2.0.0 with Onboarding Controller",
     )
 

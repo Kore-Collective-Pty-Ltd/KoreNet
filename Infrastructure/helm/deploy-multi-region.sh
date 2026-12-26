@@ -287,7 +287,7 @@ spec:
     spec:
       containers:
       - name: koredoctor
-        image: korenetsacr.azurecr.io/korenet/api:7.7.7:$IMAGE_VERSION
+        image: korenetsacr.azurecr.io/korenet-api:7.7.7:$IMAGE_VERSION
         ports:
         - containerPort: 8081
         env:

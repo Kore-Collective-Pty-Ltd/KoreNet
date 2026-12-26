@@ -61,12 +61,12 @@ if __name__ == "__main__":
         "flashmint": "korenetsacr.azurecr.io/flashmint:7.7.7",
         "isdo": "korenetsacr.azurecr.io/isdo:7.7.7",
         "keymanager": "korenetsacr.azurecr.io/keymanager:7.7.7",
-        "compliance": "korenetsacr.azurecr.io/korenet/api:7.7.7",
-        "governance": "korenetsacr.azurecr.io/korenet/api:7.7.7",
-        "koretunnel": "korenetsacr.azurecr.io/korenet/api:7.7.7",
-        "security": "korenetsacr.azurecr.io/korenet/api:7.7.7",
-        "smartcontract": "korenetsacr.azurecr.io/korenet/api:7.7.7",
-        "unify": "korenetsacr.azurecr.io/korenet/api:7.7.7",
+        "compliance": "korenetsacr.azurecr.io/korenet-api:7.7.7",
+        "governance": "korenetsacr.azurecr.io/korenet-api:7.7.7",
+        "koretunnel": "korenetsacr.azurecr.io/korenet-api:7.7.7",
+        "security": "korenetsacr.azurecr.io/korenet-api:7.7.7",
+        "smartcontract": "korenetsacr.azurecr.io/korenet-api:7.7.7",
+        "unify": "korenetsacr.azurecr.io/korenet-api:7.7.7",
     }
 
     results = []
