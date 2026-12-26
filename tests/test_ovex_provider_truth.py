@@ -31,6 +31,6 @@ def test_purchase_units_and_acknowledgements_are_explicit() -> None:
     assert "PurchaseBitcoinForZarAsync" in service
     assert "PurchaseBitcoinForZarAsync(request.AmountZar" in ovex
     assert "string.IsNullOrWhiteSpace(result.OrderId)" in ovex
-    assert "[Authorize]" in alias
+    assert "[Authorize" in alias
     assert "[AllowAnonymous]" not in alias
     assert "result.Success && !string.IsNullOrWhiteSpace(result.OrderId)" in alias
