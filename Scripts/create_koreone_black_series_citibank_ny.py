@@ -57,11 +57,6 @@ def generate_card_number() -> str:
     return prefix + middle + str(check_digit)
 
 
-def generate_cvv() -> str:
-    """Generate 3-digit CVV"""
-    return "".join(secrets.choice(string.digits) for _ in range(3))
-
-
 def generate_kore_id() -> str:
     """Generate KoreID for the card"""
     timestamp = datetime.now().strftime("%y%m%d%H")
@@ -127,7 +122,7 @@ def create_koreone_black_series_card() -> Dict[str, Any]:
     print()
 
     card_number = generate_card_number()
-    cvv = generate_cvv()
+    cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
     expiry_date = (datetime.now() + timedelta(days=1825)).strftime("%m/%y")  # 5 years
     kore_id = generate_kore_id()
     vault_id = generate_vault_id()
@@ -169,8 +164,7 @@ def create_koreone_black_series_card() -> Dict[str, Any]:
         ],
     }
 
-    print(f"Card Number: {card_number}")
-    print(f"CVV: {cvv}")
+    print(f"Card Number: {card_number[:6]}******{card_number[-4:]}")
     print(f"Expiry: {expiry_date}")
     print(f"KoreID: {kore_id}")
     print(f"Vault ID: {vault_id}")
@@ -593,7 +587,6 @@ def main():
         "=" * 80,
         f"Card Type: {card_details['card_type']}",
         f"Card Number: {card_details['card_number']}",
-        f"CVV: {card_details['cvv']}",
         f"Expiry: {card_details['expiry_date']}",
         f"KoreID: {card_details['kore_id']}",
         f"Vault ID: {card_details['vault_id']}",

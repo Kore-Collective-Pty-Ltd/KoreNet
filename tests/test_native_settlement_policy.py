@@ -60,7 +60,15 @@ class NativePolicyTests(unittest.TestCase):
                 self.assertFalse(result.json()["settled"])
             check = self.client.get(BASE + "/native-route", params={"rail": "usettl"})
             self.assertEqual(check.json()["revision"], hashlib.sha256(self.raw.encode()).hexdigest()[:12])
-            self.assertEqual(self.client.get(BASE + "/native-route?rail=USETTL&mode=slt").status_code, 422)
+            for mode in ["slt", "SLT"]:
+                response = self.client.get(BASE + "/native-route", params={"rail": "USETTL", "mode": mode})
+                self.assertEqual(response.status_code, 200)
+                route = response.json()
+                self.assertEqual(route["combination"], self.doc["allowedCombinations"][1])
+                self.assertEqual(route["scope"], "MEMBER_LEDGER_ONLY")
+                self.assertFalse(route["submitted"] or route["settled"])
+            for query in ["mode=STL", "mode=slt&settlementMode=slt", "mode=dlt-broadcast"]:
+                self.assertEqual(self.client.get(BASE + "/native-route?rail=USETTL&" + query).status_code, 422)
             for endpoint in ("/orchestrate", "/ingest", "/example/submit"):
                 response = self.client.post(BASE + endpoint, json={"rail": "USETTL", "submit": True})
                 self.assertEqual(response.status_code, 409)
@@ -68,7 +76,7 @@ class NativePolicyTests(unittest.TestCase):
     def test_conflicts_never_reach_engine(self):
         with patch.object(api, "_engine_instance", side_effect=AssertionError("bank fallback")):
             for extra in [{"network": "SWIFT"}, {"engine": "USETTL"}, {"policyRevision": "old"},
-                          {"mode": "slt"}, {"settlementMode": "dlt-broadcast"}, {"rail": "SWIFT"}]:
+                          {"mode": "stl"}, {"settlementMode": "dlt-broadcast"}, {"rail": "SWIFT"}]:
                 res = self.client.post(BASE + "/test/select-route?rail=USETTL", json=extra)
                 self.assertEqual(res.status_code, 422)
             self.assertEqual(self.client.post(BASE + "/test/select-route?rail=USETTL&bridge_id=x").status_code, 422)
@@ -85,7 +93,7 @@ class NativePolicyTests(unittest.TestCase):
             resolve_native_route("usettl")
 
     def test_allowlist_is_exact(self):
-        self.doc["allowedCombinations"][0]["mode"] = "slt"
+        self.doc["allowedCombinations"] = [self.doc["allowedCombinations"][1]]
         os.environ["KORENET_NATIVE_POLICY"] = json.dumps(self.doc)
         self.assertEqual(resolve_native_route("usettl", settlementMode="slt")["combination"]["mode"], "slt")
         with self.assertRaisesRegex(NativePolicyError, "DENIED"):

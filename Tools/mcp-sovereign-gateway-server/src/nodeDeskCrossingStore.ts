@@ -107,7 +107,8 @@ export class NodeDeskCrossingStore {
       const current = this.read(target);
       if (current.reference !== reference) throw new Error('Persisted crossing reference mismatch');
       const updated = mutate(current);
-      if (!updated || updated.reference !== reference) throw new Error('Updated crossing reference mismatch');
+      if (!updated || typeof updated !== 'object' || Array.isArray(updated)) throw new Error('Invalid crossing record from mutator');
+      if (updated.reference !== reference) throw new Error('Updated crossing reference mismatch');
       const temp = join(lock, randomUUID() + '.tmp');
       writeStarted = true;
       const fd = openSync(temp, 'wx', 0o600);

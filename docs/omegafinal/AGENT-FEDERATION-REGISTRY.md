@@ -5,7 +5,7 @@
 ## Summary
 
 - Agents: 90 (CANDIDATE 34, PRODUCTION 56).
-- Integration status: LIVE_HTTP 2, REPO_ONLY 88. Only SuperNode registry evidence can raise an agent above REPO_ONLY; no agent identity has been observed in the Entra tenant by this generator.
+- Integration status: CONNECTOR_PARTIAL 4, LIVE_HTTP 2, REPO_ONLY 84. Only SuperNode registry evidence can raise an agent above REPO_ONLY; no agent identity has been observed in the Entra tenant by this generator.
 - External AI peers: 6, verified: 0.
 - Master orchestrator: `benjii-prime` (every fleet source agrees).
 
@@ -76,14 +76,14 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `chain-index-agent` | Chain Index Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `copilot-prime` | KoreNet Prime | PRODUCTION | ENGINEERING_PRIME | delegatedAuthority | REPO_ONLY | 1 | DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
 | `corridor-agent` | Corridor Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
-| `csob-sk-bank` | CSOB SK Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
+| `csob-sk-bank` | CSOB SK Bank Agent | CANDIDATE | SPECIALIST | - | CONNECTOR_PARTIAL | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
 | `csob-sk-edge` | CSOB SK Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS |
 | `csob-sk-rail` | CSOB SK Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS |
 | `deployer-agent` | Deployer Agent | CANDIDATE | SPECIALIST | supportWorker | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
 | `dib-ae-bank` | DIB-AE Dib Ae Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `dib-ae-edge` | DIB-AE Dib Ae Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
 | `dib-ae-rail` | DIB-AE Dib Ae Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
-| `efg-lu-bank` | EFG LU Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
+| `efg-lu-bank` | EFG LU Bank Agent | CANDIDATE | SPECIALIST | - | CONNECTOR_PARTIAL | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |
 | `efg-lu-edge` | EFG LU Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS |
 | `efg-lu-rail` | EFG LU Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS |
 | `eib-ae-bank` | EIB-AE Eib Ae Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE, DISPLAY_NAME_DRIFT |
@@ -111,7 +111,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `kore-ops-01` | KORE-OPS-01 | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `koredoctor` | KoreDoctor | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `korehq` | KoreHQ | PRODUCTION | SPECIALIST | supportedOpsTeam | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
-| `koremesh` | KoreMesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `koremesh` | KoreMesh | PRODUCTION | SPECIALIST | - | CONNECTOR_PARTIAL | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `korenet-fleet` | KoreNet Fleet Intel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | - |
 | `krypto` | Krypto | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `lex` | Lex | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
@@ -130,7 +130,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `quantum-satellite-mesh` | Quantum Satellite Mesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `sentinel` | Sentinel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `settlement-reconciliation-agent` | Settlement Reconciliation Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
-| `sgbd-bh-bank` | SGBD BH Bank Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_DEVIN_PROFILE |
+| `sgbd-bh-bank` | SGBD BH Bank Agent | CANDIDATE | SPECIALIST | - | CONNECTOR_PARTIAL | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_DEVIN_PROFILE |
 | `sgbd-bh-edge` | SGBD BH Edge Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
 | `sgbd-bh-rail` | SGBD BH Rail Agent | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
 | `smart-contract-auditor` | Smart Contract Auditor | CANDIDATE | SPECIALIST | - | REPO_ONLY | 0 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST |

@@ -13,10 +13,6 @@ def generate_card_number():
     """Generate a realistic-looking card number"""
     return f"4532 {random.randint(1000, 9999)} {random.randint(1000, 9999)} {random.randint(1000, 9999)}"
 
-def generate_cvv():
-    """Generate CVV"""
-    return f"{random.randint(100, 999)}"
-
 def generate_expiry():
     """Generate expiry date (5 years from now)"""
     expiry = datetime.now() + timedelta(days=365*5)
@@ -122,13 +118,13 @@ def generate_card_set(cardholder_name, card_type, output_dir):
     back_path = f"{output_dir}/{safe_name}_{type_suffix}_Card_Back.png"
     
     card_number, expiry = create_card_front(cardholder_name, card_type, front_path)
-    cvv = generate_cvv()
+    cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
     create_card_back(card_number, cvv, back_path)
     
     print(f"  ✓ Front: {front_path}")
     print(f"  ✓ Back:  {back_path}")
     print(f"    Card Number: {card_number}")
-    print(f"    Expiry: {expiry} | CVV: {cvv}")
+    print(f"    Expiry: {expiry}")
     
     return front_path, back_path
 
