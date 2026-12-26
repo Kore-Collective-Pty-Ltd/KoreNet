@@ -37,7 +37,9 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-var jwtSecret = builder.Configuration["JWT:Secret"] ?? "KoreNet-JPM-Ledger-Oracle-Secret-Key-2024";
+var jwtSecret = builder.Configuration["JWT:Secret"]
+    ?? throw new InvalidOperationException(
+        "JWT:Secret is required. Provide it via environment configuration or Key Vault. Refusing to start with a default signing key (fail-closed).");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
