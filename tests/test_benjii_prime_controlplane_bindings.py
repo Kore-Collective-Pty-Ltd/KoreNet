@@ -106,6 +106,12 @@ def test_benjii_autonomy_policy_is_bounded_and_machine_readable(
     ("action", "declared_kind", "expected_kind"),
     [
         ("monitor settlement health", "read", "read"),
+        ("dispatch", None, "dispatch"),
+        ("dispatch", "shadow", "shadow"),
+        ("dispatch", "commit", "commit"),
+        ("dispatch", "arm", "arm"),
+        ("unknown action", None, "shadow"),
+        ("dispatch payment", None, "shadow"),
         ("simulate liquidity rebalance", "shadow", "shadow"),
         ("create evidence report", "shadow", "shadow"),
         ("mint KORE assets", "read", "commit"),
