@@ -61366,8 +61366,7 @@
     "sql": "MERGE crm.crm_payments WITH (HOLDLOCK) AS crm_target USING (VALUES (__crm_parameter_1__, __crm_parameter_2__, __crm_parameter_3__, __crm_parameter_4__, __crm_parameter_5__, __crm_parameter_6__, __crm_parameter_7__, __crm_parameter_8__)) AS crm_source (payment_ref, beneficiary_id, amount, currency, status, payment_type, value_date, narrative) ON crm_target.payment_ref = crm_source.payment_ref WHEN MATCHED THEN UPDATE SET amount = crm_source.amount, status = crm_source.status, updated_at = SYSUTCDATETIME() WHEN NOT MATCHED THEN INSERT (payment_ref, beneficiary_id, amount, currency, status, payment_type, value_date, narrative) VALUES (crm_source.payment_ref, crm_source.beneficiary_id, crm_source.amount, crm_source.currency, crm_source.status, crm_source.payment_type, crm_source.value_date, crm_source.narrative);",
     "arrays": [],
     "holes": []
-  }
- },
+  },
  "CRM_5368": {
   "sql": "SELECT COUNT_BIG(*) FROM crm.crm_payments AS p LEFT JOIN crm.crm_beneficiaries AS b ON b.id = p.beneficiary_id WHERE __crm_hole_0__",
   "arrays": [],
