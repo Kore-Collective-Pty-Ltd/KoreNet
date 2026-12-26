@@ -67,7 +67,7 @@ public sealed class EscrowEvidenceTests
             auditTrail: Mock.Of<global::Common.Fabric.Audit.IAuditTrail>(),
             escrowService: null!, settlementService: null!, koreIdService: null!, lickKeyService: null!,
             complianceEngine: null!, pdfService: null!, swiftService: null!, notificationService: null!,
-            atomicSettlementService: null!, koreChainEscrow: null!, httpClientFactory: factory.Object,
+            atomicSettlementService: null!, koreChainEscrow: null!, h2hOrchestration: null!, eventPublisher: null!, httpClientFactory: factory.Object,
             configuration: new ConfigurationBuilder().Build(), dbContext: null!, fabricContext: null!,
             httpContextAccessor: null!);
         var method = typeof(EscrowSettlementService).GetMethod("CheckBankCreditStatusAsync",
