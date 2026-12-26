@@ -4,21 +4,22 @@ Military-Grade Security Module for KoreNet Payment Processor Diagnostics
 Implements defense-grade encryption, authentication, and security protocols
 """
 
-import os
-import json
-import logging
+import base64
 import hashlib
 import hmac
+import json
+import logging
+import os
 import secrets
-from typing import Dict, Any, Optional, Tuple
 from datetime import datetime, timezone
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.asymmetric import rsa, padding
-from cryptography.hazmat.primitives import hashes, serialization
+from typing import Any, Dict, Optional, Tuple
+
 from cryptography.hazmat.backends import default_backend
-from cryptography.x509 import load_pem_x509_certificate
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-import base64
+from cryptography.x509 import load_pem_x509_certificate
 
 
 class MilitarySecurityModule:
@@ -451,6 +452,7 @@ class MilitarySecurityModule:
         Returns:
             Security audit with metrics and recommendations
         """
+
         # Report only what this module verifiably implements. Compliance
         # frameworks are NOT self-attested: each reports COMPLIANT only when
         # the operator supplies attestation evidence via env.
