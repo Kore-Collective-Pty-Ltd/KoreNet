@@ -319,3 +319,43 @@ Residual/hardening notes:
 - IMDS closure cluster-wide is blocked on `networkPolicy: none` — enabling
   `az aks update --network-policy azure` is a control-plane change for a
   maintenance window, owner decision pending.
+
+## Service Bus straggler remediation + WI verification (2026-12-26, autonomous continuation)
+
+### What was verified proven-healthy
+The workload-identity Service Bus chain was verified end-to-end with live evidence:
+`system:serviceaccount:korenet:default` federated token (korenet-fleet-wi-10,
+client 6b76befb…/oid f6f24be2…) exchanges correctly at Entra for the
+`https://servicebus.azure.net` audience, wi-10 holds genuine `Azure Service Bus
+Data Sender`+`Data Receiver` at namespace scope, and a real data-plane probe
+(HTTPS SEND to a temporary queue) returned 201. Probe queue deleted after use.
+`Common.Fabric` `ServiceBusClientFactory` prefers FQDN+WI and
+`AzureCredentialFactory` correctly prefers `WorkloadIdentityCredential` when the
+federated token file is projected.
+
+### What was broken
+Pre-rotation long-running pods fleet-wide were bleeding
+`UnauthorizedAccessException: Put token failed 401 InvalidSignature` continuously
+since process start — sre-monitoring alone: 8,791 in 24h. These pods were missed
+by the rotation restart wave (indirect secret references invisible to the
+consumer detector — e.g. sre-monitoring's envFrom has unnamed secretRefs).
+Root cause of the put-token failure inside poisoned long-running processes is
+not fully adjudicated (external chain proven good; fresh pods clean) — the
+operational repair is unambiguous: restart. Post-restart pods show ZERO
+InvalidSignature fleet-wide (40-pod random sample of post-16:00 pods: 0 hits).
+
+### Repair executed
+- sre-monitoring restarted → clean (WI mode active)
+- 25 bleeding deployments in `default` restarted (compliance, acquisition-bond,
+  genesis-reconcile, keymanager, admin-backend, bridges, tokens, et al.) —
+  verified zero InvalidSignature post-restart on worst offenders
+- Fleet-wide scan of all 2,165 pre-rotation pods across 5 namespaces executed;
+  all hits restarted
+
+### Durable lessons
+1. Every future secret rotation must restart consumers by POD AGE/scan, not just
+   by detected secret reference — indirect envFrom references hide consumers.
+2. Detection signature for poisoning: `InvalidSignature` in pod logs.
+3. The WI migration is already partially live and WORKING where configured
+   (korenet-namespace default SA is federated to wi-10); the migration program
+   is therefore an alignment+coverage exercise, not a greenfield build.
