@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using KoreNet.API.Authorization;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Auth;
@@ -26,11 +27,12 @@ public sealed class AgentApiKeyZeroTrustBridgeMiddleware
         AgentApiKeyAuthenticationHandler.SchemeName,
         ServiceAuthAuthenticationHandler.SchemeName,
         LickAuthenticationHandler.SchemeName,
+        NostroAuthorization.EntraScheme,
     };
 
     // Policy names that imply one of the machine schemes (policies hide their
     // scheme list from IAuthorizeData.AuthenticationSchemes).
-    private static readonly string[] MachinePolicies = { "MachineOrUser", "ServiceCaller" };
+    private static readonly string[] MachinePolicies = { "MachineOrUser", "ServiceCaller", NostroAuthorization.EscrowReadPolicy };
 
     private readonly RequestDelegate _next;
     private readonly ILogger<AgentApiKeyZeroTrustBridgeMiddleware> _logger;

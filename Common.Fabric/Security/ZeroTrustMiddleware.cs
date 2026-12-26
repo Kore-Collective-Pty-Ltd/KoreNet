@@ -452,7 +452,8 @@ namespace Common.Fabric.Security
             // by their scheme-scoped authorization policies downstream.
             var isMachinePrincipal = context.User.Claims.Any(c =>
                 c.Type == "auth_method" &&
-                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"));
+                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key")) ||
+                IsAppOnlyMachinePrincipal(context.User);
             if (!hasMFA && !isMachinePrincipal && IsHighRiskOperation(context))
             {
                 await _security.LogSecurityEventAsync(
@@ -553,9 +554,38 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            var isAppOnlyMachinePrincipal = IsAppOnlyMachinePrincipal(context.User);
+            if (isAppOnlyMachinePrincipal)
+            {
+                var expiryValue = context.User?.Claims
+                    .FirstOrDefault(c => c.Type == "exp")
+                    ?.Value;
+                if (long.TryParse(expiryValue, out var expiryTimestamp))
+                {
+                    var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiryTimestamp);
+                    if (expiresAt > DateTimeOffset.UtcNow)
+                    {
+                        return true;
+                    }
+
+                    await _security.LogSecurityEventAsync(
+                        "Session_Expired",
+                        $"RequestId: {requestId}, machine credential expired at {expiresAt:O}",
+                        SecurityLevel.Medium
+                    );
+                    return false;
+                }
+            }
+
             var lastAuthTime = context.User?.Claims
                 .FirstOrDefault(c => c.Type == "auth_time")
                 ?.Value;
+            if (string.IsNullOrEmpty(lastAuthTime) && isAppOnlyMachinePrincipal)
+            {
+                lastAuthTime = context.User?.Claims
+                    .FirstOrDefault(c => c.Type == "iat")
+                    ?.Value;
+            }
 
             if (string.IsNullOrEmpty(lastAuthTime))
             {
@@ -585,6 +615,17 @@ namespace Common.Fabric.Security
             }
 
             return true;
+        }
+
+        private static bool IsAppOnlyMachinePrincipal(ClaimsPrincipal? user)
+        {
+            if (user?.Identity?.IsAuthenticated != true)
+                return false;
+            if (user.HasClaim("idtyp", "app"))
+                return true;
+            var hasClientCredentialIdentity = user.Claims.Any(c => c.Type == "appid" || c.Type == "azp");
+            var hasDelegatedScopes = user.Claims.Any(c => c.Type == "scp");
+            return hasClientCredentialIdentity && !hasDelegatedScopes;
         }
 
         private bool IsHighRiskOperation(HttpContext context)
