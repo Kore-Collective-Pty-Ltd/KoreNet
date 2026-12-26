@@ -83,7 +83,9 @@ namespace KoreNet.API.Controllers
                 }
                 // Generate identifiers
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                // Build escrow settlement request
+                var isPayroll = !string.IsNullOrWhiteSpace(request.Purpose)
+                    && request.Purpose.TrimStart().StartsWith("PAYROLL", StringComparison.OrdinalIgnoreCase);
+
                 var escrowRequest = new EscrowSettlementRequest
                 {
                     Amount = request.Amount,
@@ -92,7 +94,21 @@ namespace KoreNet.API.Controllers
                     ValueDate = DateTime.UtcNow,
                     Beneficiary = request.Beneficiary ?? new BeneficiaryDetails(),
                     Environment = "production",
-                    Priority = "Critical"
+                    Priority = "Critical",
+                    SourceVaultId = request.SourceVaultId,
+                    PreExecutionChecks = request.PreExecutionChecks ?? new PreExecutionChecks(),
+                    AutoApproval = !isPayroll,
+                    EscrowContract = new EscrowContractSpec
+                    {
+                        Platform = request.EscrowConfig?.Platform ?? "KoreNet Escrow Framework",
+                        ContractType = request.EscrowConfig?.ContractType ?? "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+                        Multisig = new MultisigConfig
+                        {
+                            RequiredSigners = request.EscrowConfig?.MultisigRequired ?? 2,
+                            SignerRoles = request.EscrowConfig?.SignerRoles ?? new List<string> { "Treasury_Signer", "Legal_Signer" }
+                        },
+                        ReleaseConditions = request.EscrowConfig?.ReleaseConditions ?? new List<string>()
+                    }
                 };
                 // Execute escrow settlement
                 var escrowResult = await _escrowService.InitiateEscrowSettlementAsync(escrowRequest, ct);
@@ -105,20 +121,27 @@ namespace KoreNet.API.Controllers
                         escrow = escrowResult
                     });
                 }
-                // Execute comprehensive settlement (ledger posting, reports, tamper-lock, Event Hub)
+                var settlementEscrowId = !string.IsNullOrWhiteSpace(escrowResult.EscrowId)
+                    ? escrowResult.EscrowId
+                    : escrowId;
                 var comprehensiveResult = await _settlementOrchestrator.ExecuteAsync(
                         new ComprehensiveSettlementRequestModel
                         {
-                            SettlementId = escrowId,
+                            SettlementId = settlementEscrowId,
+                            Uetr = escrowResult.Uetr,
                             TotalAmount = request.Amount,
                             Currency = request.Currency,
                             SettlementType = request.Workflow ?? "T+0",
                             RequireAtomicSettlement = false,
-                            TransactionReferences = new List<string> { escrowId },
+                            TransactionReferences = new List<string> { settlementEscrowId },
                             RunReconciliation = true,
                             GenerateReports = true,
                             IncludeProofOfReserves = true,
-                            IncludeCertificates = true
+                            IncludeCertificates = true,
+                            BeneficiaryAccount = request.Beneficiary?.AccountNumber,
+                            BeneficiaryName = request.Beneficiary?.AccountName,
+                            DebtorAgentBic = request.OrderingCustomer?.Swift,
+                            CreditorAgentBic = request.Beneficiary?.SwiftCode
                         }, ct);
                 if (comprehensiveResult?.Errors?.Count > 0)
                 {
@@ -129,10 +152,31 @@ namespace KoreNet.API.Controllers
                         settlement = comprehensiveResult
                     });
                 }
+                if (isPayroll)
+                {
+                    var presettlement = comprehensiveResult?.BankSideSettlement;
+                    var hasPresettlementEvidence = presettlement is not null
+                        && (!string.IsNullOrWhiteSpace(presettlement.PresettlementPostingId)
+                            || !string.IsNullOrWhiteSpace(presettlement.PresettlementReference));
+                    if (!hasPresettlementEvidence)
+                    {
+                        return StatusCode(StatusCodes.Status502BadGateway, new
+                        {
+                            success = false,
+                            error = "PAYROLL_PRESETTLEMENT_REQUIRED",
+                            detail = "Payroll universal settlement cannot be accepted without bank-side pre-settlement posting evidence correlated to the escrow UETR.",
+                            escrow = escrowResult,
+                            settlement = comprehensiveResult
+                        });
+                    }
+                }
                 return Ok(new
                 {
                     success = true,
                     koreId,
+                    paymentState = isPayroll
+                        ? "PRESETTLED_PENDING_DUAL_SIGNOFF_AND_BANK_CREDIT_POSTING"
+                        : comprehensiveResult?.Status,
                     escrow = escrowResult,
                     settlement = comprehensiveResult
                 });
@@ -422,6 +466,8 @@ namespace KoreNet.API.Controllers
         public BeneficiaryDetails? Beneficiary { get; set; }
         public OrderingCustomerDetails? OrderingCustomer { get; set; }
         public UniversalEscrowConfig? EscrowConfig { get; set; }
+        public PreExecutionChecks? PreExecutionChecks { get; set; }
+        public string? SourceVaultId { get; set; }
         public Dictionary<string, bool>? ForcedOperations { get; set; }
         public UniversalCreditLine? CreditLine { get; set; }
     }

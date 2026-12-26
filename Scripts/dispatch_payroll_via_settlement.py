@@ -39,6 +39,15 @@ Parameters (JSON, strict):
     "employeeIds": ["EMP-001"],            // optional subset
     "maxAmountPerEmployee": 250000,        // optional cap, rejects larger lines
     "totalCap": 1000000,                   // optional cap on total dispatched
+    "sourceVaultId": "KORE-TREASURY-PRIMARY", // optional governed vault override
+    "preExecutionChecks": {                // mandatory batch pre-compliance evidence
+      "kycDocId": "KYC-...",
+      "sanctionsScreeningResult": "CLEARED-...",
+      "sourceOfFundsDocId": "SOF-...",
+      "treasuryBalanceProofId": "TBP-...",
+      "boardApprovalDocId": "BA-...",
+      "correspondentBankConfirmed": true
+    },
     "executionIntentObject": {
       "runbookId": "RB-PAYROLL-SETTLEMENT-DISPATCH-001",
       "requestedAction": "DISPATCH_PAYROLL_VIA_SETTLEMENT",
@@ -237,8 +246,92 @@ def resolve_jwt() -> str:
     return f"{signing_input}.{sig}"
 
 
+REQUIRED_PRECOMPLIANCE_FIELDS = (
+    "kycDocId",
+    "sanctionsScreeningResult",
+    "sourceOfFundsDocId",
+    "treasuryBalanceProofId",
+    "boardApprovalDocId",
+)
+
+
+def validate_precompliance(raw: Any) -> Dict[str, Any]:
+    """Validate explicit batch payroll pre-compliance evidence.
+
+    The references must identify real upstream artifacts/screening outcomes;
+    this adapter never generates or auto-approves them. The API repeats the
+    fail-closed validation before any escrow or treasury state is created.
+    """
+    if not isinstance(raw, dict):
+        raise RuntimeError(
+            "preExecutionChecks is required for payroll dispatch and must be an object"
+        )
+    allowed = set(REQUIRED_PRECOMPLIANCE_FIELDS) | {
+        "correspondentBankConfirmed",
+        "swiftUetrEnabled",
+        "autoApproved",
+    }
+    extra = set(raw) - allowed
+    if extra:
+        raise RuntimeError(f"preExecutionChecks has unsupported keys: {sorted(extra)}")
+    if raw.get("autoApproved") is True:
+        raise RuntimeError("preExecutionChecks.autoApproved=true is not permitted for payroll")
+    missing = [
+        key
+        for key in REQUIRED_PRECOMPLIANCE_FIELDS
+        if not str(raw.get(key) or "").strip()
+    ]
+    if missing:
+        raise RuntimeError(f"preExecutionChecks missing required evidence references: {missing}")
+    if raw.get("correspondentBankConfirmed") is not True:
+        raise RuntimeError("preExecutionChecks.correspondentBankConfirmed must be true")
+    return {
+        "kycDocId": str(raw["kycDocId"]).strip(),
+        "sanctionsScreeningResult": str(raw["sanctionsScreeningResult"]).strip(),
+        "sourceOfFundsDocId": str(raw["sourceOfFundsDocId"]).strip(),
+        "treasuryBalanceProofId": str(raw["treasuryBalanceProofId"]).strip(),
+        "boardApprovalDocId": str(raw["boardApprovalDocId"]).strip(),
+        "correspondentBankConfirmed": True,
+        "swiftUetrEnabled": raw.get("swiftUetrEnabled") is not False,
+        "autoApproved": False,
+    }
+
+
+def extract_settlement_evidence(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract correlated escrow/pre-settlement evidence without account numbers."""
+    escrow = body.get("escrow") if isinstance(body.get("escrow"), dict) else {}
+    settlement = body.get("settlement") if isinstance(body.get("settlement"), dict) else {}
+    bank_side = (
+        settlement.get("bankSideSettlement")
+        if isinstance(settlement.get("bankSideSettlement"), dict)
+        else {}
+    )
+    return {
+        "escrowId": escrow.get("escrowId"),
+        "escrowUetr": escrow.get("uetr"),
+        "escrowFinalStatus": escrow.get("finalStatus"),
+        "settlementId": settlement.get("settlementId"),
+        "preSettlement": {
+            "kind": bank_side.get("presettlementKind"),
+            "channel": bank_side.get("presettlementChannel"),
+            "postingId": bank_side.get("presettlementPostingId"),
+            "reference": bank_side.get("presettlementReference"),
+        },
+    }
+
+
+def has_presettlement_evidence(evidence: Dict[str, Any]) -> bool:
+    pre = evidence.get("preSettlement") if isinstance(evidence.get("preSettlement"), dict) else {}
+    return bool(str(pre.get("postingId") or "").strip() or str(pre.get("reference") or "").strip())
+
+
 def build_settlement_request(
-    row: Dict[str, Any], currency: str, pay_period: str, correlation_id: str
+    row: Dict[str, Any],
+    currency: str,
+    pay_period: str,
+    correlation_id: str,
+    precompliance: Dict[str, Any],
+    source_vault_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     emp_id = employee_id_of(row)
     acct = str(
@@ -260,6 +353,8 @@ def build_settlement_request(
         # Deterministic per (payPeriod, employee): a retried runbook run must not
         # create a second escrow for the same employee.
         "koreId": f"KORE-PAYROLL-{pay_period}-{emp_id}",
+        "preExecutionChecks": precompliance,
+        "sourceVaultId": source_vault_id,
         "beneficiary": {
             "accountNumber": acct,
             "accountName": str(row.get("destinationAccountHolder") or emp_id),
@@ -347,6 +442,8 @@ def main() -> int:
         "employeeIds",
         "maxAmountPerEmployee",
         "totalCap",
+        "sourceVaultId",
+        "preExecutionChecks",
         "executionIntentObject",
     }
     extra = set(params) - allowed
@@ -368,6 +465,14 @@ def main() -> int:
         return fail("employeeIds must be a list")
     max_per = params.get("maxAmountPerEmployee")
     total_cap = params.get("totalCap")
+    source_vault_id = params.get("sourceVaultId")
+    if source_vault_id is not None:
+        source_vault_id = str(source_vault_id).strip() or None
+
+    try:
+        precompliance = validate_precompliance(params.get("preExecutionChecks"))
+    except RuntimeError as exc:
+        return fail(str(exc))
 
     try:
         roster, meta = load_roster()
@@ -414,6 +519,14 @@ def main() -> int:
         "toDispatch": len(todo),
         "alreadyDispatched": already,
         "totalAmount": total,
+        "preComplianceEvidence": {
+            "kycDocId": precompliance["kycDocId"],
+            "sanctionsScreeningResult": precompliance["sanctionsScreeningResult"],
+            "sourceOfFundsDocId": precompliance["sourceOfFundsDocId"],
+            "treasuryBalanceProofId": precompliance["treasuryBalanceProofId"],
+            "boardApprovalDocId": precompliance["boardApprovalDocId"],
+            "correspondentBankConfirmed": True,
+        },
         "employees": [
             {
                 "employeeId": employee_id_of(r),
@@ -450,7 +563,9 @@ def main() -> int:
 
     def dispatch_one(row: Dict[str, Any]) -> Dict[str, Any]:
         emp = employee_id_of(row)
-        body = build_settlement_request(row, currency, pay_period, correlation_id)
+        body = build_settlement_request(
+            row, currency, pay_period, correlation_id, precompliance, source_vault_id
+        )
         # W6-PY-EXEC: durable claim BEFORE dispatch on the deterministic
         # payment identity (koreId) + full instruction hash.
         payment_id = str(body.get("koreId") or "")
@@ -520,10 +635,16 @@ def main() -> int:
             )
         except Exception:
             pass
+        settlement_evidence: Dict[str, Any] = {}
+        presettlement_ok = False
+        if isinstance(resp.get("body"), dict):
+            settlement_evidence = extract_settlement_evidence(resp["body"])
+            presettlement_ok = has_presettlement_evidence(settlement_evidence)
         ok = (
             resp.get("httpStatus") == 200
             and isinstance(resp.get("body"), dict)
             and resp["body"].get("success", True)
+            and presettlement_ok
         )
         result = {
             "employeeId": emp,
@@ -534,14 +655,26 @@ def main() -> int:
             "dispatched": bool(ok),
             "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
         }
+        if settlement_evidence:
+            result["settlementEvidence"] = settlement_evidence
         if isinstance(resp.get("body"), dict):
             eb = resp["body"]
             result["escrowResult"] = {
                 "success": eb.get("success"),
-                "escrowId": (eb.get("escrow") or {}).get("escrowId")
+                "escrowId": settlement_evidence.get("escrowId")
+                or (eb.get("escrow") or {}).get("escrowId")
                 or (eb.get("result") or {}).get("escrowId"),
                 "error": eb.get("error"),
             }
+            if (
+                resp.get("httpStatus") == 200
+                and eb.get("success", True)
+                and not presettlement_ok
+            ):
+                result["errorBody"] = (
+                    "PAYROLL_PRESETTLEMENT_REQUIRED: missing bank-side "
+                    "pre-settlement posting evidence correlated to the escrow UETR"
+                )
         if resp.get("errorBody"):
             result["errorBody"] = resp["errorBody"][:800]
         if ok:

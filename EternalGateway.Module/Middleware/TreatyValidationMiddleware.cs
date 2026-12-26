@@ -100,6 +100,17 @@ public sealed class TreatyValidationMiddleware
             path.Equals("/api/v1/treaties/active", StringComparison.OrdinalIgnoreCase))
             return true;
 
+        // Product registry bootstrap: registration and entitlement reads mirror
+        // the treaty bootstrap surface — suspend/revoke still require treaty headers.
+        if (path.StartsWith("/api/v1/products", StringComparison.OrdinalIgnoreCase))
+        {
+            if (HttpMethods.IsGet(ctx.Request.Method)) return true;
+            if (HttpMethods.IsPost(ctx.Request.Method) &&
+                (path.Equals("/api/v1/products/register", StringComparison.OrdinalIgnoreCase) ||
+                 path.Equals("/api/v1/products/register/batch", StringComparison.OrdinalIgnoreCase)))
+                return true;
+        }
+
         return false;
     }
 }
