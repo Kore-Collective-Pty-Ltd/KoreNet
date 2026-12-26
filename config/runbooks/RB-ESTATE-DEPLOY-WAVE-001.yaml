@@ -37,7 +37,10 @@ contract:
   failClosed: true
 
 requiredParameters:
-  - units            # non-empty list of {name, manifestSha256, imageDigest}
+  - units            # non-empty list of {name, manifestSha256, imageDigest[, workloadIdentityClientId]}
+                     # workloadIdentityClientId (GUID) is required for any unit whose manifest
+                     # carries ${WORKLOAD_IDENTITY_CLIENT_ID}; the renderer fails closed on any
+                     # unsubstituted ${...} rather than applying it literally.
   - executionIntentObject
 
 optionalParameters:
