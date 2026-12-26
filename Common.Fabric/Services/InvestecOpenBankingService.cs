@@ -20,7 +20,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Investec Open Banking Integration Service
-    /// Comprehensive integration with all LICK variants, UV (Universal Visibility), 
+    /// Comprehensive integration with all LICK variants, UV (Universal Visibility),
     /// OmniVision, and Celestial Sovereign Quantum Audit capabilities
     /// Version 7.7.7 - PRODUCTION READY
     /// </summary>
@@ -33,25 +33,25 @@ namespace Common.Fabric.Services
         Task<InvestecTransactionsResult> GetTransactionsAsync(string accessToken, string accountId, DateTime fromDate, DateTime toDate, CancellationToken ct = default);
         Task<InvestecPaymentResult> InitiatePaymentAsync(InvestecPaymentRequest request, CancellationToken ct = default);
         Task<InvestecPaymentStatusResult> GetPaymentStatusAsync(string accessToken, string paymentId, CancellationToken ct = default);
-        
+
         // Onboarding Operations
         Task<InvestecOnboardingResult> StartOnboardingAsync(InvestecOnboardingRequest request, CancellationToken ct = default);
         Task<InvestecOnboardingResult> SubmitDocumentsAsync(string onboardingId, List<InvestecDocument> documents, CancellationToken ct = default);
         Task<InvestecOnboardingStatusResult> GetOnboardingStatusAsync(string onboardingId, CancellationToken ct = default);
         Task<InvestecAccountActivationResult> ActivateAccountAsync(string onboardingId, CancellationToken ct = default);
-        
+
         // LICK Authentication (All Variants)
         Task<InvestecLickAuthResult> AuthenticateWithLickAsync(InvestecLickAuthRequest request, CancellationToken ct = default);
         Task<InvestecLickValidationResult> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string variant, CancellationToken ct = default);
-        
+
         // UV (Universal Visibility) Integration
         Task<InvestecUVResult> GetUniversalVisibilityAsync(string accountId, CancellationToken ct = default);
         Task<InvestecUVBroadcastResult> BroadcastToUVAsync(string operation, Dictionary<string, object> data, CancellationToken ct = default);
-        
+
         // OmniVision Integration
         Task<InvestecOmniVisionResult> GetOmniVisionReportAsync(string accountId, CancellationToken ct = default);
         Task<InvestecOmniVisionTraceResult> TraceTransactionOmniVisionAsync(string transactionId, CancellationToken ct = default);
-        
+
         // Celestial Sovereign Quantum Audit
         Task<InvestecCelestialAuditResult> ExecuteCelestialAuditAsync(InvestecCelestialAuditRequest request, CancellationToken ct = default);
         Task<InvestecQuantumAuditResult> ExecuteQuantumAuditAsync(string accountId, CancellationToken ct = default);
@@ -129,7 +129,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var authId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            
+
             try
             {
                 _logger.LogInformation("Investec OAuth2 authentication starting. AuthId: {AuthId}", authId);
@@ -231,7 +231,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var requestId = $"ACCTS-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("Fetching Investec accounts. RequestId: {RequestId}", requestId);
@@ -246,7 +246,7 @@ namespace Common.Fabric.Services
                 var accountsData = JsonSerializer.Deserialize<JsonElement>(responseJson);
 
                 var accounts = new List<InvestecAccount>();
-                if (accountsData.TryGetProperty("data", out var data) && 
+                if (accountsData.TryGetProperty("data", out var data) &&
                     data.TryGetProperty("accounts", out var accountsArray))
                 {
                     foreach (var acc in accountsArray.EnumerateArray())
@@ -299,10 +299,10 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var requestId = $"BAL-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
-                _logger.LogInformation("Fetching Investec account balance. AccountId: {AccountId}, RequestId: {RequestId}", 
+                _logger.LogInformation("Fetching Investec account balance. AccountId: {AccountId}, RequestId: {RequestId}",
                     accountId, requestId);
 
                 var httpClient = _httpClientFactory.CreateClient();
@@ -361,10 +361,10 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var requestId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
-                _logger.LogInformation("Fetching Investec transactions. AccountId: {AccountId}, RequestId: {RequestId}", 
+                _logger.LogInformation("Fetching Investec transactions. AccountId: {AccountId}, RequestId: {RequestId}",
                     accountId, requestId);
 
                 var httpClient = _httpClientFactory.CreateClient();
@@ -380,7 +380,7 @@ namespace Common.Fabric.Services
                 var txnData = JsonSerializer.Deserialize<JsonElement>(responseJson);
 
                 var transactions = new List<InvestecTransaction>();
-                if (txnData.TryGetProperty("data", out var data) && 
+                if (txnData.TryGetProperty("data", out var data) &&
                     data.TryGetProperty("transactions", out var txnArray))
                 {
                     foreach (var txn in txnArray.EnumerateArray())
@@ -437,10 +437,10 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            
+
             try
             {
-                _logger.LogInformation("Initiating Investec payment. PaymentId: {PaymentId}, Amount: {Amount} {Currency}", 
+                _logger.LogInformation("Initiating Investec payment. PaymentId: {PaymentId}, Amount: {Amount} {Currency}",
                     paymentId, request.Amount, request.Currency);
 
                 await _auditTrail.LogAsync("InvestecPaymentInitiated", new
@@ -455,17 +455,67 @@ namespace Common.Fabric.Services
                 // Generate all LICK variant signatures for comprehensive audit
                 var lickSignatures = await GenerateAllLickSignaturesAsync(paymentId, request, ct);
 
+                var apiKey = await GetSecretAsync("investec-api-key", ct);
+                if (string.IsNullOrWhiteSpace(apiKey))
+                    throw new InvalidOperationException("Investec API key is not configured (investec-api-key missing).");
+
                 var httpClient = _httpClientFactory.CreateClient();
                 httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {request.AccessToken}");
+                httpClient.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
-                var paymentPayload = new
+                // Investec Private Banking exposes two distinct write rails:
+                //   paymultiple      — third-party beneficiary payments, addressed by a
+                //                      beneficiaryId that must already exist on the
+                //                      sender's profile (added via Investec Online).
+                //   transfermultiple — transfers between the profile's OWN accounts,
+                //                      addressed by beneficiaryAccountId.
+                // Sending a third-party payment through transfermultiple is rejected or
+                // misrouted, so rail selection is explicit and fail-closed.
+                var usePayMultiple = string.Equals(request.PaymentRail, "paymultiple", StringComparison.OrdinalIgnoreCase)
+                    || (request.PaymentRail is null && !string.IsNullOrWhiteSpace(request.BeneficiaryId));
+
+                object paymentPayload;
+                string railPath;
+                if (usePayMultiple)
                 {
-                    paymentId,
-                    beneficiaryAccountId = request.BeneficiaryAccountId,
-                    amount = request.Amount,
-                    myReference = request.MyReference ?? paymentId,
-                    theirReference = request.TheirReference ?? paymentId
-                };
+                    if (string.IsNullOrWhiteSpace(request.BeneficiaryId))
+                        throw new InvalidOperationException("paymultiple requires BeneficiaryId — the beneficiary must already exist on the Investec profile.");
+
+                    railPath = "paymultiple";
+                    paymentPayload = new
+                    {
+                        paymentList = new[]
+                        {
+                            new
+                            {
+                                beneficiaryId = request.BeneficiaryId,
+                                amount = request.Amount,
+                                myReference = request.MyReference ?? paymentId,
+                                theirReference = request.TheirReference ?? paymentId
+                            }
+                        }
+                    };
+                }
+                else
+                {
+                    if (string.IsNullOrWhiteSpace(request.BeneficiaryAccountId))
+                        throw new InvalidOperationException("transfermultiple requires BeneficiaryAccountId (an account on the same Investec profile).");
+
+                    railPath = "transfermultiple";
+                    paymentPayload = new
+                    {
+                        transferList = new[]
+                        {
+                            new
+                            {
+                                beneficiaryAccountId = request.BeneficiaryAccountId,
+                                amount = request.Amount,
+                                myReference = request.MyReference ?? paymentId,
+                                theirReference = request.TheirReference ?? paymentId
+                            }
+                        }
+                    };
+                }
 
                 var content = new StringContent(
                     JsonSerializer.Serialize(paymentPayload),
@@ -473,10 +523,22 @@ namespace Common.Fabric.Services
                     "application/json");
 
                 var response = await httpClient.PostAsync(
-                    $"{INVESTEC_API_BASE}/za/pb/v1/accounts/{request.SourceAccountId}/transfermultiple",
+                    $"{INVESTEC_API_BASE}/za/pb/v1/accounts/{request.SourceAccountId}/{railPath}",
                     content, ct);
 
-                response.EnsureSuccessStatusCode();
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorBody = await response.Content.ReadAsStringAsync(ct);
+                    await _auditTrail.LogAsync("InvestecPaymentRejected", new
+                    {
+                        paymentId,
+                        rail = railPath,
+                        statusCode = (int)response.StatusCode,
+                        responseBody = errorBody,
+                    });
+                    throw new HttpRequestException(
+                        $"Investec {railPath} request failed: HTTP {(int)response.StatusCode} {response.ReasonPhrase}. Body: {errorBody}");
+                }
 
                 var responseJson = await response.Content.ReadAsStringAsync(ct);
                 var paymentResponse = JsonSerializer.Deserialize<JsonElement>(responseJson);
@@ -579,10 +641,10 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var onboardingId = $"ONB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            
+
             try
             {
-                _logger.LogInformation("Starting Investec onboarding. OnboardingId: {OnboardingId}, EntityName: {EntityName}", 
+                _logger.LogInformation("Starting Investec onboarding. OnboardingId: {OnboardingId}, EntityName: {EntityName}",
                     onboardingId, request.EntityName);
 
                 await _auditTrail.LogAsync("InvestecOnboardingStarted", new
@@ -667,7 +729,7 @@ namespace Common.Fabric.Services
         {
             try
             {
-                _logger.LogInformation("Submitting documents for Investec onboarding. OnboardingId: {OnboardingId}, DocumentCount: {Count}", 
+                _logger.LogInformation("Submitting documents for Investec onboarding. OnboardingId: {OnboardingId}, DocumentCount: {Count}",
                     onboardingId, documents.Count);
 
                 await _auditTrail.LogAsync("InvestecDocumentsSubmitted", new
@@ -683,10 +745,10 @@ namespace Common.Fabric.Services
                 foreach (var doc in documents)
                 {
                     var docId = $"DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}";
-                    
+
                     // Generate document hash for integrity
                     var docHash = ComputeDocumentHash(doc.Content);
-                    
+
                     processedDocuments.Add(new InvestecProcessedDocument
                     {
                         DocumentId = docId,
@@ -759,10 +821,10 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var activationId = $"ACT-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
-                _logger.LogInformation("Activating Investec account. OnboardingId: {OnboardingId}, ActivationId: {ActivationId}", 
+                _logger.LogInformation("Activating Investec account. OnboardingId: {OnboardingId}, ActivationId: {ActivationId}",
                     onboardingId, activationId);
 
                 await _auditTrail.LogAsync("InvestecAccountActivationStarted", new
@@ -845,10 +907,10 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var authId = $"LICK-AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
-                _logger.LogInformation("Authenticating with LICK. AuthId: {AuthId}, Variants: {Variants}", 
+                _logger.LogInformation("Authenticating with LICK. AuthId: {AuthId}, Variants: {Variants}",
                     authId, string.Join(", ", request.LickVariants ?? LICK_VARIANTS));
 
                 var variantsToUse = request.LickVariants ?? LICK_VARIANTS;
@@ -858,7 +920,7 @@ namespace Common.Fabric.Services
                 {
                     var signerId = $"investec-{variant}";
                     var result = await _lickService.GenerateLickSignatureAsync(request.Payload, signerId, ct);
-                    
+
                     signatures[variant] = new InvestecLickSignature
                     {
                         Variant = variant,
@@ -1059,7 +1121,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var auditId = $"CELESTIAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            
+
             try
             {
                 _logger.LogInformation("Executing Celestial Sovereign Quantum Audit. AuditId: {AuditId}", auditId);
@@ -1164,7 +1226,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var auditId = $"QUANTUM-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("Executing Quantum Audit. AccountId: {AccountId}, AuditId: {AuditId}", accountId, auditId);
@@ -1199,7 +1261,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var auditId = $"SOVEREIGN-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("Executing Sovereign Audit. AccountId: {AccountId}, AuditId: {AuditId}", accountId, auditId);
@@ -1454,7 +1516,7 @@ namespace Common.Fabric.Services
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -1778,6 +1840,19 @@ namespace Common.Fabric.Services
         public string SourceAccountId { get; set; } = string.Empty;
         public string BeneficiaryAccountId { get; set; } = string.Empty;
         public string BeneficiaryAccountNumber { get; set; } = string.Empty;
+        /// <summary>
+        /// Investec beneficiaryId for third-party payments (paymultiple). The
+        /// beneficiary must already exist on the sender's Investec profile —
+        /// Investec does not allow API-created beneficiaries. When set, the
+        /// payment is routed through paymultiple.
+        /// </summary>
+        public string? BeneficiaryId { get; set; }
+        /// <summary>
+        /// Explicit rail override: "paymultiple" (third-party beneficiary) or
+        /// "transfermultiple" (own-account transfer). Defaults to paymultiple
+        /// when BeneficiaryId is set, otherwise transfermultiple.
+        /// </summary>
+        public string? PaymentRail { get; set; }
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string MyReference { get; set; } = string.Empty;
@@ -2000,7 +2075,7 @@ namespace Common.Fabric.Services
         public CelestialSignatureResult? SovereignSignature { get; set; }
         public DateTime AuditedAt { get; set; }
         public string Error { get; set; } = string.Empty;
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

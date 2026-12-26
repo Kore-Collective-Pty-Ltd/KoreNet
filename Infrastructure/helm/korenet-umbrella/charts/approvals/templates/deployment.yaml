@@ -58,7 +58,7 @@ spec:
               secretKeyRef:
                 name: korenet-api-vector-zulu-credentials
                 key: VECTOR_ZULU_LICK_KEY
-          - name: ConnectionStrings__PostgresConnection
+          - name: ConnectionStrings__KoreNetDb
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets

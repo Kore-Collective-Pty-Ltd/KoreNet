@@ -1,0 +1,166 @@
+              WISE PAYMENTS LIMITED
+
+                       Corporate and Investment Banking Division
+
+                      6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom
+                                                SWIFT: TRWIGB2L | Tel: +44 20 7993 9977
+
+            OFFICIAL BANK STATEMENT
+
+Issued via Wise Payments Limited Connector | Bank API | OpenBanking API
+
+          All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          WISE/STMT/20261030/WISE-USD-001/0E3C2ADB
+                            30102610/F009E8E5-38C1-4B58-8CD4-AA61XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             WISE-USD-001
+Account Holder:             Kore Collective Pty Ltd - USD Reserve
+Account Type:               USD Reserve Treasury Account
+Category:                   TREASURY
+Bank:                       Wise Payments Limited
+SWIFT/BIC:                  TRWIGB2L
+Branch:                     Wise Corporate Banking
+Currency:                   USD
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            USD 3,000,000,000.00
+Credit Line:                USD 9,000,000,000.00 (USD Reserve Credit Facility)
+Total Available:            USD 12,000,000,000.00
+Liquidity Pool:             WISE-USD-POOL (USD 15,000,000,000.00)
+Vault Pairing:              WISE-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            USD 3,000,000,000.00
+Total Credits:              USD 0.00
+Total Debits:                           USD 0.00
+Closing Balance:                        USD 3,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                fa46d98448888dfd35a206dc78ce156b...
+                                        bd60df2473aff9a1c2cff20d9a764689...
+2.   uv                                 843120e249ab7e3b6ac170293e9fd2f4...
+                                        cc7ecad2f81d36c53adab1220aec1dd4...
+3.   omni_view                          ebb03bbdc15f5b157fcb054640717593...
+                                        c4cdee0a62e3b9f5051c97b73de8d59a...
+4.   omega_celestial                    ccf94836f6ee8dd15ffb868e679123d8...
+                                        8983b9dd06d7b1ecd233a0dbd8a75065...
+5.   omega_quantum                      820bf3ce5be94acc0cb038e5c3939218...
+                                        a63d949dc6d32eef2c9440daa2bd2c51...
+6.   omega_ultra                        271ce4ee85787ffb5ffba08e903a5b26...
+                                        99162850d8843c485c7f5483d48a0768...
+7.   omega_omega                        b5808c952c2eab5794e5f97f97586e2d...
+                                        fc14accdb31ffb417ad0450bfce12d39...
+8.   omega_celestial_sovereign          3c7932e0350aeb3245e6f0e4563d0cd5...
+                                        f88b54970cc17ac626bfe6e9a3499e84...
+9.   omega_celestial_sovereign_quantum  b0eb928feff5fcbb14600cf910d1e2fb...
+                                        cc81314359837211a5c5f2e9cbe2b84b...
+10.  omega777                           96a67621ab919a8fb4043d7b6292a329...
+                                        7e1704a75256a26791639e1a544a29f6...
+11.  infinity_prime                     4fb99097f735003073ca5c7ae5915767...
+                                        e4afdf36f867e3fa29d739051536a489...
+12.  omega_ultra_prime_infinity         5cea8a22bc47c0c3cace63686edb1821...
+                                        884fe0904b6ccd10dd974c281942af25...
+13.  omega_ultra_prime_infinity_plus    c36051430a9fa06fab88cdcadbe71ebf...
+                                        ee0ea69154206957263b6d6d64fb4623...
+14.  universal                          d3317bf2ea9ed0664b0b145bd00d1090...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-DC2E5FC54A5D
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              cb4d3129b3cd8f1ab73fbe2267c05c903850162bbe32f131e105a792e3bf842c...
+Status:                                 SEALED
+
+                                           WISE PAYMENTS LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Wise Payments Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                             stack.
+
+Stamp Reference:                        WISE-STMT-STAMP-20261030-B00EB909
+Verification Code:                      C98535483B40289D
+Bank:                                   Wise Payments Limited (Reg. 07209813)
+FSP:                                    N/A
+Regulated By:                           Financial Conduct Authority (FCA)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+                     Wise Payments Limited | Reg. No. 07209813 | FSP N/A | Regulated by Financial Conduct Authority (FCA)
+                                    6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom
+
+                            Document Hash: 348b3316e27b033010f2c56902aabfc01ea465de44125853be258683f409ac15

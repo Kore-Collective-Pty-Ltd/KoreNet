@@ -1,0 +1,166 @@
+       SUMITOMO MITSUI BANKING CORPORATION
+
+                                 Corporate and Investment Banking Division
+
+                                                                                           JP
+                                                                                SWIFT: SMBCJPJT
+
+                   OFFICIAL BANK STATEMENT
+
+Issued via Sumitomo Mitsui Banking Corporation Connector | Bank API | OpenBanking API
+
+                         All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          SMBCJPJT/STMT/20261130/SMBCJPJT-TREASURY-JPY/AC1AFD12
+                            30112610/9C12C4FB-F73F-4E20-B9AF-E454XX
+      Document Reference:   01 September 2026 to 30 November 2026
+      KoreID:               30 November 2026 at 06:08:01 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             SMBCJPJT-TREASURY-JPY
+Account Holder:             Kore Collective Pty Ltd - Sumitomo Mitsui Banking Corporation
+Account Type:               Treasury Account (JPY)
+Category:                   TREASURY
+Bank:                       Sumitomo Mitsui Banking Corporation
+SWIFT/BIC:                  SMBCJPJT
+Branch:                     Head Office
+Currency:                   JPY
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            JPY 0.00
+Credit Line:                JPY 0.00 (Facility)
+Total Available:            JPY 0.00
+Liquidity Pool:             N/A (JPY 0.00)
+Vault Pairing:              SMBCJPJT_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 September 2026 to 30 November 2026 (90 days)
+Opening Balance:            JPY 0.00
+Total Credits:              JPY 0.00
+Total Debits:                           JPY 0.00
+Closing Balance:                        JPY 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                8eb44ce65d0500848a53f2e733612f8c...
+                                        829055682aeb4e7e44748215babe142c...
+2.   uv                                 70fedc52ec285e472bb99eeaec38cced...
+                                        c56a9a220f91c7cb249e9a0ac34ff54e...
+3.   omni_view                          2538a1bfd750cefd31fa0cb3b848cbdb...
+                                        feaa50cc78483ffcedeed687af428c0e...
+4.   omega_celestial                    19d10fe71449a77ef10c8f732731195d...
+                                        b65954ba404f46e6d1c7ec46c7ec9596...
+5.   omega_quantum                      abf6d887a1b92fb055a7d9a0c5a72356...
+                                        f2c1990ffb864028d3dd0ea59fb81d7b...
+6.   omega_ultra                        c5ce7a1a6b62c5966a08dc684cc5c7fc...
+                                        f7b5aa16fdfe21b8d904ca6152289a03...
+7.   omega_omega                        512c07b0f77ea91650c1289c389f2f17...
+                                        d5f0efba17c06601090071a8e4d57554...
+8.   omega_celestial_sovereign          28886530db7f28bac32f55db3ba1b522...
+                                        818cd0b6648982738ba7b7e839da4284...
+9.   omega_celestial_sovereign_quantum  f00dcc03e05dd5d76dcdf6c93bcb6ecf...
+                                        896de3a00fa23c911c93557ad878573a...
+10.  omega777                           66f27ed53acde5fbf0754a80b8463022...
+                                        98a05d5f1d565b5140045ba62e71a8da...
+11.  infinity_prime                     3674bfb5dc258f07cdab5af40e878306...
+                                        1b445eca8ff2aee48344f64c3cdc4a8d...
+12.  omega_ultra_prime_infinity         c07a629b7b5f7cd149737b16bf86420c...
+                                        e0711c6e85f539684d941b7901641a7c...
+13.  omega_ultra_prime_infinity_plus    b85f311b88046f4e6d2f02821d401d8d...
+                                        0e8240ddf10b49ceef2a58ed534175ab...
+14.  universal                          d6c3a8c9c6de6f5d3417d5792e3e8467...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-97275D67DD24
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              ca1185714b954bdb2e4dd1e45fd333c98f5a63b63861c4dc3fc0f638380b584f...
+Status:                                 SEALED
+
+                             SUMITOMO MITSUI BANKING CORPORATION - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Sumitomo Mitsui Banking Corporation via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                                   authentication stack.
+
+Stamp Reference:                        SMBCJPJT-STMT-STAMP-20261130-8AB567F4
+Verification Code:                      13EA22A7BA21DD2B
+Bank:                                   Sumitomo Mitsui Banking Corporation (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           National Regulator
+Date:                                   30 November 2026
+Time:                                   06:08:01 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  89b9bc453c7b0b5cff0f8966411080f1c27d04f0...
+Date:               30 November 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  f09fbb91d9ce413a8eb01ec07d7420b4289348b2...
+Date:               30 November 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  f76fd4469c714871ee3741eb0688979b20fe517c...
+Date:               30 November 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  91e94105b024ebce0e9b68268841752fed929fa3...
+Date:               30 November 2026
+
+                          Sumitomo Mitsui Banking Corporation | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          JP
+
+                             Document Hash: ff8b17be1621f68793a7738e1f8c2a397e9bbe88ed9c9693501daf8711e1b8cf

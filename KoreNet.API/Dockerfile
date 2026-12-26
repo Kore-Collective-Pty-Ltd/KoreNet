@@ -55,6 +55,9 @@ RUN find /src -mindepth 2 -name "appsettings.json" ! -path "*/KoreNet.API/*" -de
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
+ARG SOURCE_SHA
+LABEL org.opencontainers.image.revision="${SOURCE_SHA}"
+ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY --from=build /src/assets/branding/korenation_branding_full_transparent.png /app/wwwroot/branding/omega_full.png

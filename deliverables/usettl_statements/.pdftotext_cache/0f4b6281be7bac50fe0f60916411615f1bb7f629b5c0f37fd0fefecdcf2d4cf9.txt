@@ -1,0 +1,163 @@
+           COOPERATIEVE RABOBANK U.A.
+
+                           Corporate and Investment Banking Division
+
+                                                                     SWIFT: RABONL2U
+
+               OFFICIAL BANK STATEMENT
+
+Issued via Cooperatieve Rabobank U.A. Connector | Bank API | OpenBanking API
+
+               All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          RABOBANK/STMT/20261030/315286624/A17F4B76
+                            30102610/1721DA56-141B-444C-A6F2-8D5CXX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             315286624
+Account Holder:             Cooperatieve Rabobank U.A. Sovereign Treasury
+Account Type:               Sovereign Treasury
+Category:                   TREASURY
+Bank:                       Cooperatieve Rabobank U.A.
+SWIFT/BIC:                  RABONL2U
+Branch:                     Head Office
+Currency:                   EUR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            EUR 0.00
+Credit Line:                EUR 750,000,000.00 (OVERDRAFT)
+Total Available:            EUR 750,000,000.00
+Liquidity Pool:             POOL-RABONL2U (EUR 0.00)
+Vault Pairing:              RABONL2U_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            EUR 0.00
+Total Credits:              EUR 0.00
+Total Debits:               EUR 0.00
+Closing Balance:                        EUR 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                56d2ef8f25fcbe46df8e78b07cfaaae5...
+                                        04e6566b871831f08d3c7ad8bcdcdc2a...
+2.   uv                                 3113b04bdfe74ff02e6b0904ab3a4123...
+                                        f9e8eb2f10fa7922bd1cac781d977829...
+3.   omni_view                          4c6993ef53b7ad2854f259c283dcbac2...
+                                        d9f145343c606f0ca0316ddeb626ad50...
+4.   omega_celestial                    a9e83c24db1846fe07c3f354711eb45f...
+                                        85b27fda921ef4a550458e1967722573...
+5.   omega_quantum                      7220dd58e8fb31888246d2ee719f986d...
+                                        c2a5f9a0e23c64c15e1ae5cb98bf6956...
+6.   omega_ultra                        5fbe8e87435cb8b72af2243c491ae096...
+                                        3d8267fb135b21f5781ed953b2afe406...
+7.   omega_omega                        a2e5431e3431004c4069cf33c94725b1...
+                                        e91c4dcab96310717c3a68d9320d9ffe...
+8.   omega_celestial_sovereign          8830de92bec260d11a68b214050c61f1...
+                                        ae8b5761f96e5790723ab076d61d55ad...
+9.   omega_celestial_sovereign_quantum  6fbc586bdc56e078b6893b8a0aa34a00...
+                                        4c258bfcb43014b7610ac99bca1daf30...
+10.  omega777                           570ebdce413ec612658ad8ecc9f3a280...
+                                        61c6c7cd55f6fd2d04b1a4a05322d94b...
+11.  infinity_prime                     948a8dcd1e6d7c5803ac8b7af025cbf7...
+                                        c5592e13b32e089ab83070d83d3f9121...
+12.  omega_ultra_prime_infinity         21058fa6fde87fcb333c8408df7c5d0e...
+                                        4819725396eb941bbbb9c596cec67302...
+13.  omega_ultra_prime_infinity_plus    4161481a09fa2f88fc78438e5c533c04...
+                                        1fe85f454e96bb2850df8ff058994ffb...
+14.  universal                          2b52c1438b4a9c2b0e1d5f2c38a89a48...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-233DB81AB654
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              eb026f23f22dbaf737197245fa9f5166c4b73da1af33b472db93edd8e44e0d9d...
+Status:                                 SEALED
+
+                                 COOPERATIEVE RABOBANK U.A. - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by Cooperatieve Rabobank U.A. via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                             authentication stack.
+
+Stamp Reference:                        RABOBANK-STMT-STAMP-20261030-10742E28
+Verification Code:                      B20345CD653B1484
+Bank:                                   Cooperatieve Rabobank U.A. (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           DNB
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+
+                                        BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+                                         Cooperatieve Rabobank U.A. | Reg. No. N/A | FSP N/A | Regulated by DNB
+                             Document Hash: 4b34f5fe1939bf75192f5493d6b4def2ba586a157a7682a7d35d8a75922a9a89
