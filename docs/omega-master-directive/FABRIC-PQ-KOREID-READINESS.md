@@ -1,17 +1,25 @@
 # Hyperledger Fabric + Post-Quantum Crypto + Entangled KoreID — Readiness Assessment
 
-Status: **documented readiness**, not deployed evidence. This document records
-the honest state per capability element; nothing below claims deployment that
-does not exist.
+Status: **partially verified**. This document records the honest state per
+capability element. As of 2026-12-26 a real Hyperledger Fabric test network is
+deployed and exercised; production scope, PQ protection and Entra/KoreID
+bindings remain open as marked.
 
 ## 1. Hyperledger Fabric network
 
 | Element | State | Evidence |
 |---|---|---|
-| Peer/orderer/channel deployment | **No deployment evidence found** | No live Fabric peers, orderers or channels are provisioned in this estate; no helm chart or pipeline deploys a Fabric network |
-| Chaincode | None deployed | — |
-| Endorsement-policy enforcement | **Unverified** | No Fabric network exists against which an endorsement policy could be evaluated; `Common.Fabric` namespaces implement KoreNet-side financial-truth enforcement interfaces, not Hyperledger Fabric chaincode |
+| Peer/orderer/channel deployment | **Deployed + verified (test network)** | Namespace `fabric-test`, deployment `fabric-net`: raft orderer (channel-participation API) + Org1 peer + cli, TLS end-to-end, channel `omegachannel` — manifests in `Infrastructure/fabric-network/` |
+| Chaincode | **Deployed + exercised** | Go KV chaincode (`put`/`get`) as chaincode-as-a-service; lifecycle approve+commit VALID; endorsed `put omega=live-7777` committed in block 4 and `get omega` returned `live-7777` from the ledger (2026-12-26) |
+| Endorsement-policy enforcement | **Exercised** | LifecycleEndorsement (`MAJORITY Endorsement` / OU=peer) enforced — verified negatively during bring-up (admin-identity endorsement correctly rejected with ENDORSEMENT_POLICY_FAILURE) and positively (peer-identity endorsement committed VALID) |
 | Entra ID delegated-authority integration | **Unverified** | No delegated-authority path between Entra ID and a Fabric membership service has been exercised |
+
+### Scope honesty for the test network
+
+This is a single-pod reference/test network, not a production Fabric deployment:
+state lives on `emptyDir` (full re-bootstrap after any pod recreation —
+`Infrastructure/fabric-network/bootstrap.sh` automates it), one orderer, one
+peer, one org. Production claims would require PVCs, multi-org, and HA ordering.
 
 ### What exists that is commonly mistaken for Fabric
 
@@ -21,13 +29,15 @@ does not exist.
 
 ### Path to verified readiness (owner action required)
 
-1. Provision a Fabric test network (peers, orderers, one channel) in the
-   non-prod cluster — infrastructure task, not code.
-2. Deploy the KoreNet chaincode shim and record the channel/peer inventory
-   as evidence refs.
-3. Exercise an endorsement-policy evaluation and record the policy + result.
+1. ~~Provision a Fabric test network~~ **DONE** — see table above and
+   `Infrastructure/fabric-network/`.
+2. ~~Deploy chaincode~~ **DONE** — KV reference chaincode committed and
+   exercised. A KoreNet-domain chaincode shim is the next increment.
+3. ~~Exercise an endorsement-policy evaluation~~ **DONE** — enforced and
+   evidenced during bring-up.
 4. Wire Entra ID → Fabric CA enrollment for delegated authority; record the
-   enrollment artifact.
+   enrollment artifact. **OPEN** — owner action.
+5. Harden toward production: PVC-backed ledgers, multi-org, HA ordering. **OPEN**.
 
 ## 2. Post-quantum cryptography readiness
 
@@ -59,7 +69,7 @@ does not exist.
 
 ## 5. What must NOT be claimed
 
-- Any live Hyperledger Fabric deployment, endorsement enforcement, or
-  Fabric-MSP/Entra integration.
+- Any *production-grade* Hyperledger Fabric deployment (the verified network
+  is a single-pod test network). Entra/Fabric-MSP integration remains unverified.
 - Any post-quantum protection currently in force.
 - Any exercised Entangled-KoreID ↔ Fabric binding.
