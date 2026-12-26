@@ -26,7 +26,6 @@ The output array can be set as the ``CRM_ACCOUNTS_JSON`` ConfigMap value:
 from __future__ import annotations
 
 import argparse
-import asyncio
 import json
 import os
 import re
@@ -74,7 +73,6 @@ def _dsn(arg_dsn: str | None) -> str:
             "KORENET_CRM_SQL_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING "
             "(sourced from Key Vault). No credential is hardcoded."
         )
-    return dsn
 
 
 def _row_to_entry(row: dict) -> dict:
@@ -105,6 +103,7 @@ def _row_to_entry(row: dict) -> dict:
 async def _extract(dsn: str, status: str | None) -> list[dict]:
     conn = sql_connect(dsn, timeout=30)
     try:
+        cur = conn.dict_cursor()
         sql = _QUERY
         args: list = []
         if status:
@@ -148,7 +147,7 @@ def main() -> int:
 
     dsn = _dsn(args.dsn)
     status = args.status or None
-    entries = asyncio.run(_extract(dsn, status))
+    entries = _extract(dsn, status)
 
     kept: list[dict] = []
     dropped_empty = 0

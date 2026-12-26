@@ -10480,6 +10480,7 @@ function createMcpServer() {
                                 ...AUTHORED_INERT_SPEC_RUNBOOKS,
                                 ...PROMOTED_SPEC_RUNBOOKS,
                                 ...PENDING_SPEC_RUNBOOKS,
+                                ...AUTHORED_INERT_SPEC_RUNBOOKS,
                                 ...PIPELINE_PROJECT_INDEX_RUNBOOKS,
                                 {
                                     runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',

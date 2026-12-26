@@ -28,8 +28,8 @@ app.UseSwaggerUI();
 // Initialize data source registry
 var registry = app.Services.GetRequiredService<DataSourceRegistry>();
 
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
     timestamp = DateTime.UtcNow,
     totalDataSources = DataSourceRegistry.GetAllSources().Count,
     categories = new {
@@ -65,7 +65,7 @@ app.MapGet("/api/v1/restrictions/active", async (
 {
     var host = context.Request.Host.Host;
     var subdomain = host.Split('.')[0].ToUpperInvariant();
-    
+
     // Map hostnames to database source names
     var source = subdomain switch
     {
@@ -79,7 +79,7 @@ app.MapGet("/api/v1/restrictions/active", async (
         "FED" => "FED_DATASTORE",
         _ => subdomain
     };
-    
+
     var restrictions = await service.GetRestrictionsAsync(source, entityId);
     return Results.Ok(restrictions);
 });
@@ -100,7 +100,7 @@ app.Run();
 public class DataSourceRegistry
 {
     public record DataSource(string Code, string Name, string Category, string Region, string Country, string Description);
-    
+
     private static readonly List<DataSource> _sources = new()
     {
         // ========== CENTRAL BANKS - AMERICAS ==========
@@ -119,7 +119,7 @@ public class DataSourceRegistry
         new("CBTT", "Central Bank of Trinidad and Tobago", "CENTRAL_BANK", "AMERICAS", "TT", "Trinidad and Tobago central bank"),
         new("BOJ_JM", "Bank of Jamaica", "CENTRAL_BANK", "AMERICAS", "JM", "Jamaican central bank"),
         new("CBOB", "Central Bank of The Bahamas", "CENTRAL_BANK", "AMERICAS", "BS", "Bahamas central bank"),
-        
+
         // ========== CENTRAL BANKS - EUROPE ==========
         new("ECB", "European Central Bank", "CENTRAL_BANK", "EUROPE", "EU", "Eurozone central bank"),
         new("BOE", "Bank of England", "CENTRAL_BANK", "EUROPE", "GB", "UK central bank"),
@@ -151,7 +151,7 @@ public class DataSourceRegistry
         new("CBR", "Central Bank of Russia", "CENTRAL_BANK", "EUROPE", "RU", "Russian central bank"),
         new("NBU", "National Bank of Ukraine", "CENTRAL_BANK", "EUROPE", "UA", "Ukrainian central bank"),
         new("TCMB", "Türkiye Cumhuriyet Merkez Bankası", "CENTRAL_BANK", "EUROPE", "TR", "Turkish central bank"),
-        
+
         // ========== CENTRAL BANKS - ASIA PACIFIC ==========
         new("PBOC", "People's Bank of China", "CENTRAL_BANK", "ASIA_PACIFIC", "CN", "Chinese central bank"),
         new("BOJ", "Bank of Japan", "CENTRAL_BANK", "ASIA_PACIFIC", "JP", "Japanese central bank"),
@@ -180,7 +180,7 @@ public class DataSourceRegistry
         new("BOM", "Bank of Mongolia", "CENTRAL_BANK", "ASIA_PACIFIC", "MN", "Mongolian central bank"),
         new("RBFJ", "Reserve Bank of Fiji", "CENTRAL_BANK", "ASIA_PACIFIC", "FJ", "Fiji central bank"),
         new("BPNG", "Bank of Papua New Guinea", "CENTRAL_BANK", "ASIA_PACIFIC", "PG", "Papua New Guinea central bank"),
-        
+
         // ========== CENTRAL BANKS - MIDDLE EAST & AFRICA ==========
         new("SARB", "South African Reserve Bank", "CENTRAL_BANK", "MIDDLE_EAST_AFRICA", "ZA", "South African central bank"),
         new("CBUAE", "Central Bank of the UAE", "CENTRAL_BANK", "MIDDLE_EAST_AFRICA", "AE", "UAE central bank"),
@@ -222,7 +222,7 @@ public class DataSourceRegistry
         new("BEAC", "Banque des États de l'Afrique Centrale", "CENTRAL_BANK", "MIDDLE_EAST_AFRICA", "CEMAC", "Central African central bank"),
         new("BCC", "Banque Centrale du Congo", "CENTRAL_BANK", "MIDDLE_EAST_AFRICA", "CD", "DRC central bank"),
         new("BNA", "Banco Nacional de Angola", "CENTRAL_BANK", "MIDDLE_EAST_AFRICA", "AO", "Angolan central bank"),
-        
+
         // ========== INTERNATIONAL FINANCIAL INSTITUTIONS ==========
         new("WORLD_BANK", "World Bank Group", "IFI", "GLOBAL", "INTL", "International development bank"),
         new("IMF", "International Monetary Fund", "IFI", "GLOBAL", "INTL", "International monetary cooperation"),
@@ -244,7 +244,7 @@ public class DataSourceRegistry
         new("CDB", "Caribbean Development Bank", "IFI", "AMERICAS", "INTL", "Caribbean development bank"),
         new("NIB", "Nordic Investment Bank", "IFI", "EUROPE", "INTL", "Nordic development bank"),
         new("FONPLATA", "Financial Fund for the Development of the River Plate Basin", "IFI", "AMERICAS", "INTL", "River Plate development"),
-        
+
         // ========== SWIFT & PAYMENT SYSTEMS ==========
         new("SWIFT", "Society for Worldwide Interbank Financial Telecommunication", "PAYMENT_SYSTEM", "GLOBAL", "INTL", "Global financial messaging"),
         new("CHIPS", "Clearing House Interbank Payments System", "PAYMENT_SYSTEM", "AMERICAS", "US", "US dollar clearing"),
@@ -266,7 +266,7 @@ public class DataSourceRegistry
         new("SAMOS", "South African Multiple Option Settlement", "PAYMENT_SYSTEM", "MIDDLE_EAST_AFRICA", "ZA", "South African RTGS"),
         new("PASA", "Payments Association of South Africa", "PAYMENT_SYSTEM", "MIDDLE_EAST_AFRICA", "ZA", "South African payments governance"),
         new("SIRESS", "SADC Integrated Regional Electronic Settlement System", "PAYMENT_SYSTEM", "MIDDLE_EAST_AFRICA", "SADC", "Southern African regional settlement"),
-        
+
         // ========== SANCTIONS & SCREENING SYSTEMS ==========
         new("OFAC", "Office of Foreign Assets Control", "SANCTIONS", "AMERICAS", "US", "US Treasury sanctions"),
         new("EU_SANCTIONS", "EU Consolidated Sanctions List", "SANCTIONS", "EUROPE", "EU", "European Union sanctions"),
@@ -287,7 +287,7 @@ public class DataSourceRegistry
         new("ACTIMIZE", "NICE Actimize", "SANCTIONS", "GLOBAL", "INTL", "Financial crime prevention"),
         new("ORACLE_FCCM", "Oracle Financial Crime and Compliance Management", "SANCTIONS", "GLOBAL", "INTL", "Compliance management"),
         new("SAS_AML", "SAS Anti-Money Laundering", "SANCTIONS", "GLOBAL", "INTL", "AML analytics"),
-        
+
         // ========== INTELLIGENCE AGENCIES ==========
         new("CIA", "Central Intelligence Agency", "INTELLIGENCE", "AMERICAS", "US", "US foreign intelligence"),
         new("NSA", "National Security Agency", "INTELLIGENCE", "AMERICAS", "US", "US signals intelligence"),
@@ -360,7 +360,7 @@ public class DataSourceRegistry
         new("SIDE", "Secretaría de Inteligencia del Estado", "INTELLIGENCE", "AMERICAS", "AR", "Argentine intelligence"),
         new("CNI_CL", "Agencia Nacional de Inteligencia", "INTELLIGENCE", "AMERICAS", "CL", "Chilean intelligence"),
         new("CISEN", "Centro de Investigación y Seguridad Nacional", "INTELLIGENCE", "AMERICAS", "MX", "Mexican intelligence"),
-        
+
         // ========== INTERNATIONAL LAW ENFORCEMENT ==========
         new("INTERPOL", "International Criminal Police Organization", "LAW_ENFORCEMENT", "GLOBAL", "INTL", "International police cooperation"),
         new("EUROPOL", "European Union Agency for Law Enforcement Cooperation", "LAW_ENFORCEMENT", "EUROPE", "EU", "EU police cooperation"),
@@ -375,7 +375,7 @@ public class DataSourceRegistry
         new("GAFILAT", "Financial Action Task Force of Latin America", "LAW_ENFORCEMENT", "AMERICAS", "INTL", "Latin American AML"),
         new("GIABA", "Inter-Governmental Action Group against Money Laundering in West Africa", "LAW_ENFORCEMENT", "MIDDLE_EAST_AFRICA", "INTL", "West African AML"),
         new("MENAFATF", "Middle East and North Africa Financial Action Task Force", "LAW_ENFORCEMENT", "MIDDLE_EAST_AFRICA", "INTL", "MENA AML"),
-        
+
         // ========== FINANCIAL REGULATORS ==========
         new("SEC", "Securities and Exchange Commission", "REGULATOR", "AMERICAS", "US", "US securities regulator"),
         new("CFTC", "Commodity Futures Trading Commission", "REGULATOR", "AMERICAS", "US", "US derivatives regulator"),
@@ -446,7 +446,7 @@ public class DataSourceRegistry
         new("CMA_KW", "Capital Markets Authority", "REGULATOR", "MIDDLE_EAST_AFRICA", "KW", "Kuwaiti capital markets regulator"),
         new("CMA_OM", "Capital Market Authority", "REGULATOR", "MIDDLE_EAST_AFRICA", "OM", "Omani capital markets regulator"),
         new("ISA", "Israel Securities Authority", "REGULATOR", "MIDDLE_EAST_AFRICA", "IL", "Israeli securities regulator"),
-        
+
         // ========== KORENET INTERNAL SYSTEMS ==========
         new("LICK", "Ledger Integrity and Cryptographic Key Service", "KORENET", "GLOBAL", "KORENET", "KoreNet authentication service"),
         new("GBCC", "Global Bank Compliance and Control Authority", "KORENET", "GLOBAL", "KORENET", "KoreNet bank compliance automation"),
@@ -463,7 +463,7 @@ public class DataSourceRegistry
         new("KORE_PULSE", "KoreNet Pulse Monitor", "KORENET", "GLOBAL", "KORENET", "KoreNet health monitoring"),
         new("KORE_NETWORK", "KoreNet Network Service", "KORENET", "GLOBAL", "KORENET", "KoreNet network management"),
         new("KORE_ORCHESTRATOR", "KoreNet Orchestrator", "KORENET", "GLOBAL", "KORENET", "KoreNet workflow orchestration"),
-        
+
         // ========== COMMERCIAL BANKS - GLOBAL ==========
         // US Banks
         new("JPM", "JPMorgan Chase & Co.", "COMMERCIAL_BANK", "AMERICAS", "US", "US global bank"),
@@ -480,7 +480,7 @@ public class DataSourceRegistry
         new("BNY_MELLON", "Bank of New York Mellon Corporation", "COMMERCIAL_BANK", "AMERICAS", "US", "US custody bank"),
         new("STATE_STREET", "State Street Corporation", "COMMERCIAL_BANK", "AMERICAS", "US", "US custody bank"),
         new("NORTHERN_TRUST", "Northern Trust Corporation", "COMMERCIAL_BANK", "AMERICAS", "US", "US custody bank"),
-        
+
         // UK Banks
         new("BARCLAYS", "Barclays PLC", "COMMERCIAL_BANK", "EUROPE", "GB", "UK global bank"),
         new("HSBC", "HSBC Holdings plc", "COMMERCIAL_BANK", "EUROPE", "GB", "UK global bank"),
@@ -490,7 +490,7 @@ public class DataSourceRegistry
         new("SANTANDER_UK", "Santander UK plc", "COMMERCIAL_BANK", "EUROPE", "GB", "UK subsidiary of Santander"),
         new("VIRGIN_MONEY", "Virgin Money UK PLC", "COMMERCIAL_BANK", "EUROPE", "GB", "UK challenger bank"),
         new("METRO_BANK", "Metro Bank PLC", "COMMERCIAL_BANK", "EUROPE", "GB", "UK challenger bank"),
-        
+
         // European Banks
         new("DEUTSCHE", "Deutsche Bank AG", "COMMERCIAL_BANK", "EUROPE", "DE", "German global bank"),
         new("COMMERZBANK", "Commerzbank AG", "COMMERCIAL_BANK", "EUROPE", "DE", "German commercial bank"),
@@ -526,7 +526,7 @@ public class DataSourceRegistry
         new("GARANTI", "Garanti BBVA", "COMMERCIAL_BANK", "EUROPE", "TR", "Turkish bank"),
         new("ISBANK", "Türkiye İş Bankası", "COMMERCIAL_BANK", "EUROPE", "TR", "Turkish bank"),
         new("AKBANK", "Akbank T.A.Ş.", "COMMERCIAL_BANK", "EUROPE", "TR", "Turkish bank"),
-        
+
         // Asian Banks
         new("ICBC", "Industrial and Commercial Bank of China", "COMMERCIAL_BANK", "ASIA_PACIFIC", "CN", "Chinese state bank"),
         new("CCB", "China Construction Bank Corporation", "COMMERCIAL_BANK", "ASIA_PACIFIC", "CN", "Chinese state bank"),
@@ -580,14 +580,14 @@ public class DataSourceRegistry
         new("HBL", "Habib Bank Limited", "COMMERCIAL_BANK", "ASIA_PACIFIC", "PK", "Pakistani bank"),
         new("UBL", "United Bank Limited", "COMMERCIAL_BANK", "ASIA_PACIFIC", "PK", "Pakistani bank"),
         new("MCB", "MCB Bank Limited", "COMMERCIAL_BANK", "ASIA_PACIFIC", "PK", "Pakistani bank"),
-        
+
         // Australian Banks
         new("ANZ", "Australia and New Zealand Banking Group", "COMMERCIAL_BANK", "ASIA_PACIFIC", "AU", "Australian bank"),
         new("NAB", "National Australia Bank", "COMMERCIAL_BANK", "ASIA_PACIFIC", "AU", "Australian bank"),
         new("CBA", "Commonwealth Bank of Australia", "COMMERCIAL_BANK", "ASIA_PACIFIC", "AU", "Australian bank"),
         new("WESTPAC", "Westpac Banking Corporation", "COMMERCIAL_BANK", "ASIA_PACIFIC", "AU", "Australian bank"),
         new("MACQUARIE", "Macquarie Group Limited", "INVESTMENT_BANK", "ASIA_PACIFIC", "AU", "Australian investment bank"),
-        
+
         // Canadian Banks
         new("TD", "Toronto-Dominion Bank", "COMMERCIAL_BANK", "AMERICAS", "CA", "Canadian bank"),
         new("RBC", "Royal Bank of Canada", "COMMERCIAL_BANK", "AMERICAS", "CA", "Canadian bank"),
@@ -595,7 +595,7 @@ public class DataSourceRegistry
         new("BMO", "Bank of Montreal", "COMMERCIAL_BANK", "AMERICAS", "CA", "Canadian bank"),
         new("CIBC", "Canadian Imperial Bank of Commerce", "COMMERCIAL_BANK", "AMERICAS", "CA", "Canadian bank"),
         new("NATIONAL_BANK_CA", "National Bank of Canada", "COMMERCIAL_BANK", "AMERICAS", "CA", "Canadian bank"),
-        
+
         // Latin American Banks
         new("ITAU", "Itaú Unibanco Holding S.A.", "COMMERCIAL_BANK", "AMERICAS", "BR", "Brazilian bank"),
         new("BRADESCO", "Banco Bradesco S.A.", "COMMERCIAL_BANK", "AMERICAS", "BR", "Brazilian bank"),
@@ -611,7 +611,7 @@ public class DataSourceRegistry
         new("BANCO_SANTANDER_CL", "Banco Santander Chile", "COMMERCIAL_BANK", "AMERICAS", "CL", "Chilean subsidiary"),
         new("BCP", "Banco de Crédito del Perú", "COMMERCIAL_BANK", "AMERICAS", "PE", "Peruvian bank"),
         new("BANCOLOMBIA", "Bancolombia S.A.", "COMMERCIAL_BANK", "AMERICAS", "CO", "Colombian bank"),
-        
+
         // South African Banks
         new("FNB", "First National Bank", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "ZA", "South African bank"),
         new("ABSA", "ABSA Group Limited", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "ZA", "South African bank"),
@@ -621,7 +621,7 @@ public class DataSourceRegistry
         new("INVESTEC", "Investec Bank Limited", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "ZA", "South African specialist bank"),
         new("AFRICAN_BANK", "African Bank Limited", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "ZA", "South African retail bank"),
         new("BIDVEST_BANK", "Bidvest Bank Limited", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "ZA", "South African bank"),
-        
+
         // Middle East Banks
         new("EMIRATES_NBD", "Emirates NBD PJSC", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "AE", "UAE bank"),
         new("FAB", "First Abu Dhabi Bank", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "AE", "UAE bank"),
@@ -638,7 +638,7 @@ public class DataSourceRegistry
         new("ARAB_BANK", "Arab Bank PLC", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "JO", "Jordanian bank"),
         new("BANK_LEUMI", "Bank Leumi", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "IL", "Israeli bank"),
         new("BANK_HAPOALIM", "Bank Hapoalim", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "IL", "Israeli bank"),
-        
+
         // African Banks
         new("ECOBANK", "Ecobank Transnational Incorporated", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "TG", "Pan-African bank"),
         new("EQUITY_BANK", "Equity Group Holdings", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "KE", "Kenyan bank"),
@@ -655,21 +655,21 @@ public class DataSourceRegistry
         new("NBE_BANK", "National Bank of Egypt", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "EG", "Egyptian state bank"),
         new("BANQUE_MISR", "Banque Misr", "COMMERCIAL_BANK", "MIDDLE_EAST_AFRICA", "EG", "Egyptian state bank")
     };
-    
+
     public static List<DataSource> GetAllSources() => _sources;
-    
-    public static List<DataSource> GetSourcesByCategory(string category) => 
+
+    public static List<DataSource> GetSourcesByCategory(string category) =>
         _sources.Where(s => s.Category == category).ToList();
-    
-    public static List<DataSource> GetSourcesByRegion(string region) => 
+
+    public static List<DataSource> GetSourcesByRegion(string region) =>
         _sources.Where(s => s.Region == region).ToList();
-    
-    public static List<DataSource> GetSourcesByCountry(string country) => 
+
+    public static List<DataSource> GetSourcesByCountry(string country) =>
         _sources.Where(s => s.Country == country).ToList();
-    
-    public static DataSource? GetSource(string code) => 
+
+    public static DataSource? GetSource(string code) =>
         _sources.FirstOrDefault(s => s.Code == code);
-    
+
     public static int TotalSourceCount => _sources.Count;
 }
 
@@ -706,28 +706,28 @@ public class RegulatoryDataService
     public async Task<List<RegulatoryRestriction>> GetRestrictionsAsync(string source, string? entityId)
     {
         var restrictions = new List<RegulatoryRestriction>();
-        
+
         try
         {
             var connectionString = KoreDb.ResolveConnectionString(_configuration, "RegulatoryGatewayDb");
-            
+
             if (!string.IsNullOrEmpty(connectionString))
             {
-                await using var conn = KoreDb.CreateResolved(connectionString);
+                await using var conn = KoreDb.CreateResolved(connectionString, _configuration, "FabricSqlDb");
                 await conn.OpenAsync();
-                
+
                 var query = @"
-                    SELECT restriction_id, entity_id, restriction_type, reason, created_at, 
+                    SELECT restriction_id, entity_id, restriction_type, reason, created_at,
                            regulatory_reference, sanctions_program, fedwire_ref, sla_deadline, source,
                            entity_name, reporting_entity_name, target_entity_name, reference_entity_name, reported_by
-                    FROM fabric.regulatory_restrictions 
+                    FROM fabric.regulatory_restrictions
                     WHERE source = @source AND is_active = 1";
-                
+
                 if (!string.IsNullOrEmpty(entityId))
                 {
                     query += " AND entity_id = @entityId";
                 }
-                
+
                 await using var cmd = conn.CreateCommand();
                 cmd.CommandText = query;
                 cmd.AddParam("source", source);
@@ -735,7 +735,7 @@ public class RegulatoryDataService
                 {
                     cmd.AddParam("entityId", entityId);
                 }
-                
+
                 using var reader = await cmd.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -758,8 +758,8 @@ public class RegulatoryDataService
                         ReportedBy = reader.IsDBNull(14) ? null : reader.GetString(14)
                     });
                 }
-                
-                _logger.LogInformation("REGULATORY_GATEWAY: Retrieved {Count} restrictions from {Source} database", 
+
+                _logger.LogInformation("REGULATORY_GATEWAY: Retrieved {Count} restrictions from {Source} database",
                     restrictions.Count, source);
             }
             else
@@ -771,7 +771,7 @@ public class RegulatoryDataService
         {
             _logger.LogError(ex, "REGULATORY_GATEWAY: Error querying {Source} restrictions", source);
         }
-        
+
         return restrictions;
     }
 }

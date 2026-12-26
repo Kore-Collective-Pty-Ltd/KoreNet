@@ -153,10 +153,10 @@ if (secretClient != null)
     try
     {
         Console.WriteLine("Attempting to retrieve KoreData-ConnString from Azure Key Vault...");
-        
+
         var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
         connectionString = testResponse.Value.Value;
-        
+
         Console.WriteLine("✅ Successfully retrieved connection string from Azure Key Vault");
         Console.WriteLine($"Connection string length: {connectionString.Length} characters");
     }
@@ -164,28 +164,28 @@ if (secretClient != null)
     {
         Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
     catch (Azure.Identity.AuthenticationFailedException ex)
     {
         Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
     catch (Exception ex)
     {
         Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
 }
 else
 {
     Console.WriteLine("Key Vault not available. Using configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
         throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
 }
 
@@ -200,7 +200,7 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+            sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();
@@ -226,12 +226,12 @@ builder.Services.AddCors(options =>
         var isProduction = builder.Environment.IsProduction();
         var origins = new List<string>
         {
-            Environment.GetEnvironmentVariable("CORS_ORIGIN_1") ?? "https://sentinelpwa.com", 
-            Environment.GetEnvironmentVariable("CORS_ORIGIN_2") ?? "https://www.sentinelpwa.com", 
-            Environment.GetEnvironmentVariable("CORS_ORIGIN_3") ?? "https://api.korenet.cloud", 
+            Environment.GetEnvironmentVariable("CORS_ORIGIN_1") ?? "https://sentinelpwa.com",
+            Environment.GetEnvironmentVariable("CORS_ORIGIN_2") ?? "https://www.sentinelpwa.com",
+            Environment.GetEnvironmentVariable("CORS_ORIGIN_3") ?? "https://api.korenet.cloud",
             Environment.GetEnvironmentVariable("CORS_ORIGIN_5") ?? "https://sentinel-trigger-processor-app-jp77sk64.devinapps.com"
         };
-        
+
         if (!isProduction)
         {
             // Non-production: Allow localhost for development
@@ -244,7 +244,7 @@ builder.Services.AddCors(options =>
             // PRODUCTION: Add production-only origins, no localhost
             origins.Add(Environment.GetEnvironmentVariable("CORS_ORIGIN_4") ?? "https://sentinel.korenet.cloud");
         }
-        
+
         policy.WithOrigins(origins.ToArray())
               .AllowAnyMethod()
               .AllowAnyHeader()

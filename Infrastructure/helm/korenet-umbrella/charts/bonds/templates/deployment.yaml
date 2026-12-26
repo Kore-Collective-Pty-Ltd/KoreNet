@@ -116,7 +116,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
