@@ -1,20 +1,20 @@
 generatedAt: '2026-12-11T00:00:00Z'
-generatedBy: world-convergence — infinity activation owner directive
+generatedBy: world-convergence â€” infinity activation owner directive
 plane: INFINITY_LIQUIDITY_CORRIDORS
 activation: INFINITY
 state: ACTIVATED_REGISTRY_LEVEL_CANON_RECONCILED
 liquidityCorridors:
   pattern: every institution pair connected through infinity liquidity corridors
-  cover: cover-between-all-banks — reciprocal cover arrangements at registry level
+  cover: cover-between-all-banks â€” reciprocal cover arrangements at registry level
   preSettlement: pre-settlement liquidity positioning active across all corridors
   reference: infinityFundRouting in config/settlement/universal-settlement-config.yaml
 mechanics:
   oracle: liquidity-oracle-agent read-only intelligence
   shadowMode: liquidity-agent shadow-mode monitoring with rebalancing proposals
-  execution: execution of any real liquidity movement remains owner-gated — this activation wires the corridors, it does not move funds
+  execution: execution of any real liquidity movement remains owner-gated â€” this activation wires the corridors, it does not move funds
 evidenceNote: registry-level activation; no bank-confirmed liquidity exists or is asserted.
 canonReconciliation:
-  note: reconciled 2026-12-11 with the existing infinity canon — the fork work the owner asked about
+  note: reconciled 2026-12-11 with the existing infinity canon â€” the fork work the owner asked about
   preSettlementEngine:
     reference: korenet_infrastructure/engines/infinity_engine.py
     function: continuous readiness validation before settlement release
@@ -64,12 +64,12 @@ canonReconciliation:
   - korenet_infrastructure/sovereign/master_infinity_omega_activator.py
 scaffoldReclassification:
   classifiedAt: '2026-12-21T00:00:00Z'
-  classifiedBy: K-ALEF campaign M06 � honest-evidence reclassification
+  classifiedBy: K-ALEF campaign M06 — honest-evidence reclassification
   ruling: >-
     The 20 per-bank engines (payment_infinity_*_engine_r*.py) are SHELLS: generic
     scaffold CRUD (ScaffoldPersistedDict create/get/list/get_dashboard) with no
     bank-specific readiness wiring, no liquidity checks, no corridor validation.
-    They are hereby formally reclassified as SCAFFOLD PLACEHOLDERS � they MUST NOT
+    They are hereby formally reclassified as SCAFFOLD PLACEHOLDERS — they MUST NOT
     be cited as readiness evidence in any verification, gate, or certification.
     INFINITY_READY verdicts may only derive from
     korenet_infrastructure/engines/infinity_engine.py performing real checks.

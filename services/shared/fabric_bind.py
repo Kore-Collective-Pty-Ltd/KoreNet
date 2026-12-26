@@ -252,8 +252,8 @@ class FabricBinding:
             return {"ok": False, "correlationId": cid, "error": str(exc)}
 
     # Upsert (MERGE) against the orchestration-evidence mirror table. The
-    # execution plane wires only ``sql.execute`` — legacy entity operations such
-    # as ``upsert`` are not implemented upstream — so mirror persistence routes
+    # execution plane wires only ``sql.execute`` â€” legacy entity operations such
+    # as ``upsert`` are not implemented upstream â€” so mirror persistence routes
     # a single parameterized MERGE through ``fabric.sqlExecute``. Parameters are
     # positional ``$1..$N`` per the execution-plane contract. DDL never passes
     # this path; the table is provisioned out-of-band.
