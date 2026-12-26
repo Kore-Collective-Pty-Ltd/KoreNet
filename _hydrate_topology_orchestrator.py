@@ -15,7 +15,9 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(__file__))
 
 # Env setup
-os.environ.setdefault("GODMODE_JWT_SECRET", os.environ.get("JWT_SECRET", "NotMyCircus-NotMyMonkeys"))
+os.environ.setdefault("GODMODE_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+if not os.environ.get("GODMODE_JWT_SECRET"):
+    raise RuntimeError("JWT_SECRET (or GODMODE_JWT_SECRET) env var is required (W26 — no hardcoded fallback)")
 os.environ.setdefault("LICK_HMAC_KEY", os.environ.get("KORE_LICK_HMAC_KEY", ""))
 if not os.environ.get("LICK_HMAC_KEY"):
     raise RuntimeError("KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded fallback)")

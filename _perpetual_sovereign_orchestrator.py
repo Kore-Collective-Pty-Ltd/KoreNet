@@ -36,7 +36,9 @@ urllib3.disable_warnings()
 sys.path.insert(0, os.path.dirname(__file__))
 
 # ── environment defaults ────────────────────────────────────────────────────
-os.environ.setdefault("JWT_SECRET",           "NotMyCircus-NotMyMonkeys")
+os.environ.setdefault("JWT_SECRET",          os.environ.get("GODMODE_JWT_SECRET", ""))
+if not os.environ.get("JWT_SECRET"):
+    raise RuntimeError("JWT_SECRET (or GODMODE_JWT_SECRET) env var is required (W26 — no hardcoded fallback)")
 os.environ.setdefault("GODMODE_JWT_SECRET",   os.environ["JWT_SECRET"])
 os.environ.setdefault("KORE_LICK_HMAC_KEY", os.environ.get("UNIVERSAL_LICK_HMAC_KEY", ""))
 if not os.environ.get("KORE_LICK_HMAC_KEY"):
