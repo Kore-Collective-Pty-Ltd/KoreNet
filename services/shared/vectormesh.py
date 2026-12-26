@@ -463,7 +463,10 @@ class VectorMesh:
             raise ValueError("Promotion payload hash mismatch")
         existing = self._index.get(kore_id)
         if existing is not None:
-            if existing.namespace != quarantine_rec.namespace or existing.payload_hash != quarantine_rec.payload_hash:
+            if (
+                existing.namespace != quarantine_rec.namespace
+                or existing.payload_hash != quarantine_rec.payload_hash
+            ):
                 raise ValueError("Promotion conflicts with existing verified record")
             return existing
         now = self._clock().astimezone(timezone.utc)
