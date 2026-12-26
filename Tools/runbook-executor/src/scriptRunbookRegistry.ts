@@ -185,6 +185,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-MTLS-ROTATE-001': 'Scripts/rb_mtls_rotate_001.py',
   'RB-MTLS-TRUST-BUNDLE-ROTATE-001': 'Scripts/rb_mtls_trust_bundle_rotate_001.py',
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001': 'Scripts/rb_omega_control_plane_image_build_001.py',
+  'RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001': 'Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py',
   'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001': 'Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py',
   'RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001': 'Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py',
   'RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001': 'Scripts/rb_omegafinal_product_fabric_deploy_001.py',

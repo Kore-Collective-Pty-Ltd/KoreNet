@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-16"?>
+<Document xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>ID-20261215163911</MsgId>
+      <CreDtTm>2026-12-15T16:39:11.1799629Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>4000000.0</CtrlSum>
+      <InitgPty>
+        <Nm>KoreNet Payment Gateway</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>KoreNet Financial Infrastructure</AdrLine>
+        </PstlAdr>
+      </InitgPty>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-20261215163911</InstrId>
+        <EndToEndId>KORE-TXN-CE950A95-98A1</EndToEndId>
+        <TxId>15122602/01140001-3485-0818-0538-a898476e4b71</TxId>
+        <UETR>d26aa64b-ddc6-43ee-a8e1-eac3a6536c04</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">4000000.0</IntrBkSttlmAmt>
+      <ChrgBr>SLEV</ChrgBr>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>FIRNZAJJ</BICFI>
+          <Nm>Kore Chain (Pty) Ltd</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Kore Chain (Pty) Ltd</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>63193784006</Id>
+          </Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </CdtrAcct>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

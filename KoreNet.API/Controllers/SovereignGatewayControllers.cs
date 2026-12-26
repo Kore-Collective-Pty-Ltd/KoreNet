@@ -137,6 +137,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("approval-envelope/prepare")]
+        [Authorize(Policy = "MachineOrUser")]
         public IActionResult PrepareApprovalEnvelope([FromBody] PrepareApprovalEnvelopeRequest request)
         {
             var correlationId = string.IsNullOrWhiteSpace(request.CorrelationId)
@@ -239,6 +240,7 @@ namespace KoreNet.API.Controllers
 
         /// <summary>Semantic retrieval from VectorMesh.</summary>
         [HttpPost("retrieve")]
+        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> Retrieve(CancellationToken ct)
         {
             var correlationId = GatewayHttp.CorrelationId(Request);
@@ -250,6 +252,7 @@ namespace KoreNet.API.Controllers
 
         /// <summary>Signed write into VectorMesh (LICK seal enforced downstream, fail-closed).</summary>
         [HttpPost("write")]
+        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> Write(CancellationToken ct)
         {
             var correlationId = GatewayHttp.CorrelationId(Request);
@@ -287,6 +290,7 @@ namespace KoreNet.API.Controllers
         /// may be invoked — ControlPlane/Mesh/Memory keys get a 403 naming the kind
         /// restriction, so a ControlPlane upstream can never receive a tool-call POST.</summary>
         [HttpPost("{server}/invoke")]
+        [Authorize(Policy = "MachineOrUser")]
         public async Task<IActionResult> Invoke(string server, CancellationToken ct)
         {
             var correlationId = GatewayHttp.CorrelationId(Request);

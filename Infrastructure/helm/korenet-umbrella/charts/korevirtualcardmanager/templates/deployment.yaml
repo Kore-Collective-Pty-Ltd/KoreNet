@@ -79,11 +79,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: KORENET_SQL_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: database-connection-string
           - name: ConnectionStrings__KoreNetDb
             valueFrom:
               secretKeyRef:

@@ -57,7 +57,11 @@ $meta = $repos | ForEach-Object -ThrottleLimit 4 -Parallel {
 }
 $latest = @{}; $tagDigest = @{}
 foreach ($m in $meta) {
-    $top = @($m.manifests | Sort-Object { [datetime]$_.lastUpdateTime } -Descending)[0]
+    # Newest *tagged* manifest (or manifest list). Untagged single-platform children of a multi-arch list must never
+    # be treated as "latest" - they can be the wrong CPU architecture (e.g. i386/arm64 children).
+    $sorted = @($m.manifests | Sort-Object { [datetime]$_.lastUpdateTime } -Descending)
+    $top = @($sorted | Where-Object { $_.tags -and @($_.tags).Count })[0]
+    if (-not $top) { $top = @($sorted | Where-Object { -not $_.architecture })[0] }
     $latest[$m.key] = if ($top) { [pscustomobject]@{ digest = $top.digest; tags = @($top.tags); pushedUtc = $top.lastUpdateTime } }
     foreach ($x in $m.manifests) { foreach ($t in @($x.tags)) { if ($t) { $tagDigest["$($m.key):$t"] = $x.digest } } }
 }
