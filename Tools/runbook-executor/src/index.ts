@@ -13637,12 +13637,6 @@ function createMcpServer(): McpServer {
               ...bobExecutorKeyvaultMountRegistration(),
             },
             {
-              ...korechainIngressHttpRepairRegistration(),
-            },
-            {
-              ...workloadIdentityEnvRealignRegistration(),
-            },
-            {
               ...bryanApprovalTableReaderRegistration(),
             },
             {
