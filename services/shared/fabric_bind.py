@@ -101,7 +101,7 @@ class FabricBinding:
             for line in raw.splitlines():
                 line = line.strip()
                 if line.startswith("data:"):
-                    data = line[len("data:"):].strip()
+                    data = line[len("data:") :].strip()
                     if not data or data == "[DONE]":
                         continue
                     try:
@@ -124,12 +124,16 @@ class FabricBinding:
         ]
         if cert or key:
             if not cert or not key or not self.url.startswith("https://"):
-                raise FabricBindingError("Fabric proxy mTLS requires HTTPS and both client credential files")
+                raise FabricBindingError(
+                    "Fabric proxy mTLS requires HTTPS and both client credential files"
+                )
             try:
                 context = ssl.create_default_context()
                 context.load_cert_chain(cert, key)
             except (OSError, ValueError) as exc:
-                raise FabricBindingError("Fabric proxy client certificate or key could not be loaded") from exc
+                raise FabricBindingError(
+                    "Fabric proxy client certificate or key could not be loaded"
+                ) from exc
             handlers.append(urllib.request.HTTPSHandler(context=context))
         self._opener = urllib.request.build_opener(*handlers)
         init = {
@@ -147,9 +151,13 @@ class FabricBinding:
                 sid = resp.headers.get("Mcp-Session-Id")
                 envelope = self._parse_body(resp)
             result = envelope.get("result") if isinstance(envelope, dict) else None
-            version = result.get("protocolVersion") if isinstance(result, dict) else None
+            version = (
+                result.get("protocolVersion") if isinstance(result, dict) else None
+            )
             if not sid or not isinstance(version, str) or not version:
-                raise FabricBindingError("fabric-proxy returned an incomplete MCP initialize response")
+                raise FabricBindingError(
+                    "fabric-proxy returned an incomplete MCP initialize response"
+                )
             self._session_id = sid
             self._protocol_version = version
             with self._raw_post(
@@ -160,7 +168,9 @@ class FabricBinding:
         except (urllib.error.URLError, OSError, ValueError) as exc:
             self._session_id = None
             self._protocol_version = None
-            raise FabricBindingError(f"fabric-proxy MCP handshake failed: {exc}") from exc
+            raise FabricBindingError(
+                f"fabric-proxy MCP handshake failed: {exc}"
+            ) from exc
 
     def _rpc(
         self, tool: str, arguments: Dict[str, Any], correlation_id: str
@@ -199,7 +209,9 @@ class FabricBinding:
                     f"fabric-proxy HTTP {exc.code}: {exc.reason}"
                 ) from exc
             except (urllib.error.URLError, OSError, ValueError) as exc:
-                raise FabricBindingError(f"fabric-proxy MCP call failed: {exc}") from exc
+                raise FabricBindingError(
+                    f"fabric-proxy MCP call failed: {exc}"
+                ) from exc
 
         if not isinstance(envelope, dict):
             raise FabricBindingError("fabric-proxy returned no JSON-RPC envelope")
@@ -234,7 +246,9 @@ class FabricBinding:
         except ValueError:
             # Prime also generates COR-... IDs. Keep the original trace header
             # and supply a stable UUID to the proxy's tool schema.
-            proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}"))
+            proxy_cid = str(
+                uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}")
+            )
         args = {
             "operation": operation,
             "entityId": entity,
@@ -285,7 +299,9 @@ class FabricBinding:
         try:
             proxy_cid = str(uuid.UUID(cid))
         except ValueError:
-            proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}"))
+            proxy_cid = str(
+                uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}")
+            )
         args = {
             "sql": self._MIRROR_SQL,
             "parameters": [
@@ -306,25 +322,32 @@ class FabricBinding:
                 raise
             return {"ok": False, "correlationId": cid, "error": str(exc)}
 
-
-
     def write_delivery_receipt(
-        self, principal_hash: str, message_hash: str, recipient: str,
+        self,
+        principal_hash: str,
+        message_hash: str,
+        recipient: str,
         correlation_id: str,
     ) -> Dict[str, Any]:
         """Insert an immutable receipt; never treat transport success as delivery proof."""
         import hashlib
         import re
-        if any(not re.fullmatch(r"[0-9a-f]{64}", h) for h in (principal_hash, message_hash)):
+
+        if any(
+            not re.fullmatch(r"[0-9a-f]{64}", h) for h in (principal_hash, message_hash)
+        ):
             raise ValueError("Expected canonical SHA-256 hex digests")
         if not recipient or len(recipient) > 256 or recipient in ("*", "fleet"):
             raise ValueError("Explicit recipient required")
         if not correlation_id or len(correlation_id) > 128:
             raise ValueError("Invalid correlation identifier")
-        receipt_id = hashlib.sha256(json.dumps(
-            [principal_hash, message_hash, recipient, correlation_id],
-            ensure_ascii=False, separators=(",", ":")
-        ).encode("utf-8")).hexdigest()
+        receipt_id = hashlib.sha256(
+            json.dumps(
+                [principal_hash, message_hash, recipient, correlation_id],
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
         sql = (
             "MERGE fabric.agent_mail_delivery_receipts WITH (HOLDLOCK) AS target "
             "USING (SELECT CONVERT(binary(32), $1, 2) AS ReceiptId) AS src "
@@ -334,18 +357,33 @@ class FabricBinding:
             "VALUES (src.ReceiptId, CONVERT(binary(32), $2, 2), "
             "CONVERT(binary(32), $3, 2), $4, $5);"
         )
-        proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:receipt:{receipt_id}"))
+        proxy_cid = str(
+            uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:receipt:{receipt_id}")
+        )
         with self._session_lock:
-            result = self._rpc("fabric.sqlExecute", {
-                "sql": sql,
-                "parameters": [receipt_id, principal_hash, message_hash, recipient, correlation_id],
-                "agentId": self.source,
-                "correlationId": proxy_cid,
-            }, correlation_id)
+            result = self._rpc(
+                "fabric.sqlExecute",
+                {
+                    "sql": sql,
+                    "parameters": [
+                        receipt_id,
+                        principal_hash,
+                        message_hash,
+                        recipient,
+                        correlation_id,
+                    ],
+                    "agentId": self.source,
+                    "correlationId": proxy_cid,
+                },
+                correlation_id,
+            )
         # The deployed SQL result contract must be independently verified before
         # an ACK endpoint can interpret this response as durable receipt proof.
-        return {"receiptId": receipt_id, "status": "WRITE_RESPONSE_UNVERIFIED",
-                "result": result}
+        return {
+            "receiptId": receipt_id,
+            "status": "WRITE_RESPONSE_UNVERIFIED",
+            "result": result,
+        }
 
 
 def _text_of(result: Dict[str, Any]) -> str:
