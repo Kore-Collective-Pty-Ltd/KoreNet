@@ -126,7 +126,10 @@ test('binds all portal runbooks to the common dispatcher and infrastructure erro
       '      || runbookId === KORECARD_FLEET_ROLLOUT_RUNBOOK_ID\n' +
       '      || runbookId === KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID\n' +
       '      || runbookId === KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID\n' +
-      '      || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID',
+      '      || runbookId === KORESETTLE_ROLLOUT_RUNBOOK_ID\n' +
+      '      || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID\n' +
+      '      || runbookId === OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID\n' +
+      '      || runbookId === OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID',
   );
   expect(source).toContain(
     'await dispatchPortalDeploymentRolloutRunbookAsync(corrId, runbookId, parameters)',
