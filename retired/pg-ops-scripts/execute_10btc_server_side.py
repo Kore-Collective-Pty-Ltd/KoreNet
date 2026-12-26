@@ -644,7 +644,7 @@ def main():
 
     # Step 1: Verify vault balance in PostgreSQL
     print("\n[1/3] Verifying vault balance in PostgreSQL...")
-    cmd = "kubectl exec -n korenet postgresql-0 -- env PGPASSWORD=amxDBSEiEW psql -U postgres -d fabricdb -c \"SELECT vault_id, balance_btc, status FROM vaults WHERE vault_id = 'MASTER-WALLET-PROD-20250923';\""
+    cmd = "kubectl exec -n korenet postgresql-0 -- env PGPASSWORD=<redacted:rotate> psql -U postgres -d fabricdb -c \"SELECT vault_id, balance_btc, status FROM vaults WHERE vault_id = 'MASTER-WALLET-PROD-20250923';\""
     stdout, stderr, rc = execute_kubectl_command(cmd)
     print(stdout)
 

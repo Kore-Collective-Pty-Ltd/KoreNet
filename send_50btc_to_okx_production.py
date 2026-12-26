@@ -704,7 +704,7 @@ def update_vault_balance(vault_id, amount_deducted):
     try:
         result = _w12_run([
             "kubectl", "exec", "-n", "korenet", "postgresql-0", "--",
-            "env", "PGPASSWORD=korenet-postgres-password-2024",
+            "env", "PGPASSWORD=<redacted:rotate>",
             "psql", "-U", "korenet", "-d", "FabricDb", "-c",
             f"UPDATE \"Vaults\" SET \"Balance\" = \"Balance\" - {amount_deducted}, \"UpdatedAt\" = NOW() WHERE \"Id\" = '{vault_id}' RETURNING \"Balance\";"
         ], capture_output=True, text=True, timeout=10)

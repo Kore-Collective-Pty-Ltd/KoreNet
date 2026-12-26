@@ -8,7 +8,7 @@ Base URL: `http://localhost:8000` (local dev) | `https://essl-api.korenet.cloud`
 ```bash
 curl -X POST http://localhost:8000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username": "admin", "password": "admin123"}'
+  -d '{"username": "admin", "password": "<redacted:rotate>"}'
 ```
 Response: `{"access_token": "eyJ...", "token_type": "bearer"}`
 
@@ -16,7 +16,7 @@ Response: `{"access_token": "eyJ...", "token_type": "bearer"}`
 ```bash
 curl -X POST http://localhost:8000/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"username": "admin", "email": "admin@essl.dev", "password": "admin123", "tenant_name": "my-tenant"}'
+  -d '{"username": "admin", "email": "admin@essl.dev", "password": "<redacted:rotate>", "tenant_name": "my-tenant"}'
 ```
 
 All subsequent requests require: `Authorization: Bearer <token>`

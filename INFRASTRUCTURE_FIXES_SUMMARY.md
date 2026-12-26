@@ -70,7 +70,7 @@ info: KoreNet.API.Services.TransactionEventListenerService[0]
 
 **Connection String:**
 ```
-Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password;Ssl Mode=Prefer;Trust Server Certificate=true;
+Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>;Ssl Mode=Prefer;Trust Server Certificate=true;
 ```
 
 **Verification:**
