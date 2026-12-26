@@ -84,7 +84,7 @@ modules:
     enabled: true
     name: eternal-gateway
     image: eternal-gateway
-    digest: sha256:9cf562ef01d89d35ce6e2250ba6f24adda7fd47cf02a2e9c0a77b09051fd07ee
+    digest: sha256:2c38f5d8b530858e1a4c9aa7dc02c430f6bd97cc66888ca97d7478e7c1b206dc
     fabricDbSecret:
       name: korenet-secrets
       key: database-connection-string
