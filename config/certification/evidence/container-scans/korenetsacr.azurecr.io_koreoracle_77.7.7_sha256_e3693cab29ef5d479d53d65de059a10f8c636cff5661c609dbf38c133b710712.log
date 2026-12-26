@@ -1,0 +1,9 @@
+2026-12-21T07:35:14+02:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-21T07:36:47+02:00	FATAL	Fatal error	run error: image scan error: scan error: unable to initialize a scan service: unable to initialize artifact: unable to initialize container image: unable to find the specified image "korenetsacr.azurecr.io/koreoracle:77.7.7@sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712" in ["docker" "containerd" "podman" "remote"]: 5 errors occurred:
+	* docker error: unable to inspect the image (korenetsacr.azurecr.io/koreoracle:77.7.7@sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712): request returned 500 Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.56/images/korenetsacr.azurecr.io/koreoracle:77.7.7@sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712/json, check if the server supports the requested API version
+	* containerd error: containerd socket not found: /run/containerd/containerd.sock
+	* podman error: unable to initialize Podman client: no podman socket found: GetFileAttributesEx podman\podman.sock: The system cannot find the path specified.
+	* remote error: GET https://korenetsacr.azurecr.io/v2/koreoracle/manifests/sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712: MANIFEST_UNKNOWN: manifest sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712 is not found; map[Name:koreoracle Revision:sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712]
+	* remote error: POST https://korenetsacr.azurecr.io/oauth2/token: UNAUTHORIZED: authentication required, visit https://aka.ms/acr/authorization for more information. CorrelationId: 7e61166c-3847-4a99-af85-29014411be0d
+
+

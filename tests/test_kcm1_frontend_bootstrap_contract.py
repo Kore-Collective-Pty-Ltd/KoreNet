@@ -183,6 +183,7 @@ def test_kcm1_image_has_an_explicit_build_identity_marker() -> None:
 
     assert "KCM1 & KCM2 Payroll Readiness" in dockerfile
     assert "KCM1 | Monetary Operations Platform" in dockerfile
+    assert "KCM1 monetary operations and payroll readiness platform" in dockerfile
     assert "kcm1-build-identity" in dockerfile
 
 

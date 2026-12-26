@@ -1,3 +1,4 @@
+# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/usr/bin/env bash
 # =============================================================================
 # PostgreSQL Migration Rollback Script
@@ -84,16 +85,16 @@ log_success() { log "SUCCESS" "$@"; }
 send_notification() {
     local message="$1"
     local severity="${2:-info}"
-    
+
     log_info "Notification: $message"
-    
+
     if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
         local color="good"
         case "$severity" in
             error) color="danger" ;;
             warning) color="warning" ;;
         esac
-        
+
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
             -d "{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"PostgreSQL Migration ROLLBACK\",\"weight\":\"bolder\",\"size\":\"medium\"},{\"type\":\"TextBlock\",\"text\":\"$message\",\"wrap\":true}]}}]}" \
@@ -112,17 +113,17 @@ push_rollback() {
 
 execute_rollback_stack() {
     log_error "Executing rollback stack due to error..."
-    
+
     local i
     for ((i=${#ROLLBACK_STACK[@]}-1; i>=0; i--)); do
         local action="${ROLLBACK_STACK[$i]}"
         log_info "Executing: $action"
-        
+
         set +e
         eval "$action"
         local result=$?
         set -e
-        
+
         if [[ $result -ne 0 ]]; then
             log_warn "Rollback action failed: $action"
         fi
@@ -137,40 +138,40 @@ trap 'log_error "Unexpected error at line $LINENO"; execute_rollback_stack; exit
 # -----------------------------------------------------------------------------
 check_prerequisites() {
     log_info "Checking prerequisites..."
-    
+
     local missing_tools=()
     for tool in psql pg_dump az curl jq; do
         if ! command -v "$tool" &> /dev/null; then
             missing_tools+=("$tool")
         fi
     done
-    
+
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         log_error "Missing required tools: ${missing_tools[*]}"
         exit 1
     fi
-    
+
     # Check required variables
     local required_vars=(SRC_HOST SRC_DB SRC_USER SRC_PW TGT_HOST TGT_DB TGT_USER TGT_PW)
     local missing_vars=()
-    
+
     for var in "${required_vars[@]}"; do
         if [[ -z "${!var:-}" ]]; then
             missing_vars+=("$var")
         fi
     done
-    
+
     if [[ ${#missing_vars[@]} -gt 0 ]]; then
         log_error "Missing required environment variables: ${missing_vars[*]}"
         exit 1
     fi
-    
+
     # Check Azure CLI authentication
     if ! az account show &> /dev/null; then
         log_error "Not logged into Azure. Please run 'az login' first."
         exit 1
     fi
-    
+
     log_success "Prerequisites check passed."
 }
 
@@ -246,28 +247,28 @@ EOF
 # -----------------------------------------------------------------------------
 verify_source_availability() {
     log_info "Verifying source database availability..."
-    
+
     export PGPASSWORD="$SRC_PW"
-    
+
     if psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -c "SELECT 1;" &> /dev/null; then
         log_success "Source database is accessible."
     else
         log_error "Cannot connect to source database. Rollback not possible."
         exit 1
     fi
-    
+
     # Check source database size
     local src_size
     src_size=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c \
         "SELECT pg_size_pretty(pg_database_size('$SRC_DB'));" 2>/dev/null | tr -d ' ')
-    
+
     log_info "Source database size: $src_size"
-    
+
     # Check for freeze marker (indicates cutover was in progress)
     local freeze_marker
     freeze_marker=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c \
         "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = '_migration_freeze_marker');" 2>/dev/null | tr -d ' ')
-    
+
     if [[ "$freeze_marker" == "t" ]]; then
         log_warn "Migration freeze marker found on source. Cutover was in progress."
     fi
@@ -275,45 +276,45 @@ verify_source_availability() {
 
 check_data_divergence() {
     log_info "Checking for data divergence between source and target..."
-    
+
     if [[ "$SKIP_VALIDATION" == "true" ]]; then
         log_warn "Skipping divergence check as requested."
         return 0
     fi
-    
+
     # Compare row counts for key tables
     local tables_query="SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name LIMIT 10;"
-    
+
     export PGPASSWORD="$SRC_PW"
     local src_tables
     src_tables=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c "$tables_query" 2>/dev/null)
-    
+
     local divergence_detected=false
     local divergence_count=0
-    
+
     while IFS= read -r table; do
         table=$(echo "$table" | tr -d ' ')
         [[ -z "$table" ]] && continue
-        
+
         local src_count
         src_count=$(PGPASSWORD="$SRC_PW" psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c \
             "SELECT count(*) FROM \"$table\";" 2>/dev/null | tr -d ' ')
-        
+
         local tgt_count
         tgt_count=$(PGPASSWORD="$TGT_PW" psql -h "$TGT_HOST" -p "$TGT_PORT" -U "$TGT_USER" -d "$TGT_DB" -t -c \
             "SELECT count(*) FROM \"$table\";" 2>/dev/null | tr -d ' ')
-        
+
         if [[ "$src_count" != "$tgt_count" ]]; then
             log_warn "Divergence in $table: Source=$src_count, Target=$tgt_count"
             divergence_detected=true
             ((divergence_count++))
         fi
     done <<< "$src_tables"
-    
+
     if [[ "$divergence_detected" == "true" ]]; then
         log_warn "Data divergence detected in $divergence_count tables."
         log_warn "Data written to target after cutover may be lost during rollback."
-        
+
         if [[ "$FORCE_ROLLBACK" != "true" ]]; then
             read -p "Continue with rollback despite divergence? (yes/no): " confirm
             if [[ "$confirm" != "yes" ]]; then
@@ -328,22 +329,22 @@ check_data_divergence() {
 
 backup_target_database() {
     log_info "Creating backup of target database for post-mortem analysis..."
-    
+
     if [[ "$SKIP_BACKUP" == "true" ]]; then
         log_warn "Skipping target backup as requested."
         return 0
     fi
-    
+
     mkdir -p "$BACKUP_DIR"
-    
+
     local backup_file="${BACKUP_DIR}/target_backup_$(date +%Y%m%d_%H%M%S).dump"
-    
+
     export PGPASSWORD="$TGT_PW"
-    
+
     if pg_dump -Fc --no-owner --no-acl \
         -h "$TGT_HOST" -p "$TGT_PORT" -U "$TGT_USER" -d "$TGT_DB" \
         -f "$backup_file" 2>> "$LOG_FILE"; then
-        
+
         local backup_size
         backup_size=$(du -h "$backup_file" | cut -f1)
         log_success "Target backup created: $backup_file ($backup_size)"
@@ -364,18 +365,18 @@ confirm_rollback() {
     log_error "Rolling back TO:   $SRC_HOST:$SRC_PORT/$SRC_DB"
     log_error "Rolling back FROM: $TGT_HOST:$TGT_PORT/$TGT_DB"
     log_error "=============================================="
-    
+
     if [[ "$FORCE_ROLLBACK" == "true" ]]; then
         log_warn "Force rollback enabled. Skipping confirmation."
         return 0
     fi
-    
+
     read -p "Type 'ROLLBACK' to proceed: " confirm
     if [[ "$confirm" != "ROLLBACK" ]]; then
         log_info "Rollback cancelled by user."
         exit 0
     fi
-    
+
     log_info "Rollback confirmed."
 }
 
@@ -384,17 +385,17 @@ confirm_rollback() {
 # -----------------------------------------------------------------------------
 revert_connection_secrets() {
     log_info "Reverting connection secrets in Key Vault..."
-    
+
     # Build source connection string
     local src_conn_string="Host=${SRC_HOST};Database=${SRC_DB};Username=${SRC_USER};Password=${SRC_PW};SSLMode=Require"
-    
+
     # Store current (target) connection string as backup
     local current_conn_string
     current_conn_string=$(az keyvault secret show \
         --vault-name "$KEY_VAULT_NAME" \
         --name "$APP_CONFIG_SECRET_NAME" \
         --query "value" -o tsv 2>/dev/null || echo "")
-    
+
     if [[ -n "$current_conn_string" ]]; then
         az keyvault secret set \
             --vault-name "$KEY_VAULT_NAME" \
@@ -402,7 +403,7 @@ revert_connection_secrets() {
             --value "$current_conn_string" \
             &>> "$LOG_FILE" || true
     fi
-    
+
     # Revert to source connection string
     if az keyvault secret set \
         --vault-name "$KEY_VAULT_NAME" \
@@ -419,9 +420,9 @@ revert_connection_secrets() {
 
 restore_target_connection() {
     local conn_string="$1"
-    
+
     log_info "Restoring target connection (rollback of rollback)..."
-    
+
     az keyvault secret set \
         --vault-name "$KEY_VAULT_NAME" \
         --name "$APP_CONFIG_SECRET_NAME" \
@@ -431,46 +432,46 @@ restore_target_connection() {
 
 unfreeze_source_database() {
     log_info "Removing migration freeze marker from source..."
-    
+
     export PGPASSWORD="$SRC_PW"
-    
+
     # Remove freeze marker
     psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -c \
         "DROP TABLE IF EXISTS _migration_freeze_marker;" 2>> "$LOG_FILE" || true
-    
+
     log_success "Source database freeze marker removed."
     log_warn "MANUAL ACTION REQUIRED: Re-enable application writes to source database."
 }
 
 verify_source_connectivity() {
     log_info "Verifying source database connectivity after rollback..."
-    
+
     export PGPASSWORD="$SRC_PW"
-    
+
     if psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -c "SELECT 1;" &> /dev/null; then
         log_success "Source database connectivity verified."
     else
         log_error "Cannot connect to source database after rollback."
         return 1
     fi
-    
+
     # Run a simple query
     local table_count
     table_count=$(psql -h "$SRC_HOST" -p "$SRC_PORT" -U "$SRC_USER" -d "$SRC_DB" -t -c \
         "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';" 2>/dev/null | tr -d ' ')
-    
+
     log_info "Source database has $table_count tables in public schema."
-    
+
     return 0
 }
 
 notify_stakeholders() {
     log_info "Notifying stakeholders of rollback..."
-    
+
     local message="ROLLBACK EXECUTED: Database connection reverted to $SRC_HOST. Manual verification required."
-    
+
     send_notification "$message" "warning"
-    
+
     log_warn "=============================================="
     log_warn "STAKEHOLDER NOTIFICATION"
     log_warn "=============================================="
@@ -490,9 +491,9 @@ notify_stakeholders() {
 # -----------------------------------------------------------------------------
 create_rollback_report() {
     log_info "Creating rollback report..."
-    
+
     local report_file="${LOG_DIR}/rollback_report_$(date +%Y%m%d_%H%M%S).md"
-    
+
     cat > "$report_file" << EOF
 # PostgreSQL Migration Rollback Report
 
@@ -533,7 +534,7 @@ $(if [[ "$SKIP_VALIDATION" == "true" ]]; then echo "- Validation was skipped"; f
 ---
 Generated by rollback.sh
 EOF
-    
+
     log_success "Rollback report created: $report_file"
 }
 
@@ -568,36 +569,36 @@ main() {
     # Create directories
     mkdir -p "$LOG_DIR"
     mkdir -p "$BACKUP_DIR"
-    
+
     log_error "=============================================="
     log_error "INITIATING ROLLBACK SEQUENCE"
     log_error "=============================================="
     log_info "Log file: $LOG_FILE"
-    
+
     parse_args "$@"
     load_config
     check_prerequisites
-    
+
     send_notification "ROLLBACK INITIATED - Reverting to source database" "error"
-    
+
     # Pre-rollback checks
     verify_source_availability
     check_data_divergence
     backup_target_database
     confirm_rollback
-    
+
     # Execute rollback
     revert_connection_secrets
     unfreeze_source_database
-    
+
     # Verify rollback
     verify_source_connectivity
-    
+
     # Post-rollback
     notify_stakeholders
     create_rollback_report
     print_summary
-    
+
     log_success "Rollback completed successfully!"
     send_notification "Rollback completed. Source database is now active." "warning"
 }

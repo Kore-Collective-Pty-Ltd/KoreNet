@@ -14,7 +14,7 @@ var postgresConnectionString = KoreDb.ResolveConnectionString(builder.Configurat
 
 builder.Services.AddSingleton(sp =>
     new GovernanceDashboardDataService(
-        postgresConnectionString,
+        sqlConnectionString,
         sp.GetRequiredService<ILogger<GovernanceDashboardDataService>>()));
 
 var app = builder.Build();

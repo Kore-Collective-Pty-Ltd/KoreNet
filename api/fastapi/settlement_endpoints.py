@@ -16,15 +16,16 @@ Handles escrow settlement T+0 and post-settlement monitoring
 # See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
 # ---------------------------------------------------------------------------
 
-from fastapi import APIRouter, HTTPException, Header
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, Any, List
-from datetime import datetime, timedelta, timezone
-from uuid import uuid4
 import hashlib
 import hmac
-import os
 import logging
+import os
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+from uuid import uuid4
+
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
@@ -217,7 +218,7 @@ async def execute_escrow_settlement(
     # only. Settlement finality (SETTLED) is NOT evidenced, so the response
     # reports the capped honest class COMPLETED.
     settlement_status = "COMPLETED"
-    settlement_time = datetime.now(timezone.utc).isoformat() + "Z"
+    settlement_time = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
     logger.info(
         f"Escrow settlement executed: {escrow_id} | "
@@ -288,7 +289,7 @@ async def complete_settlement(
         monitoring_end = datetime.now(timezone.utc) + timedelta(
             hours=request.monitoring_duration_hours
         )
-        monitoring_until = monitoring_end.isoformat() + "Z"
+        monitoring_until = monitoring_end.isoformat().replace("+00:00", "Z")
 
     logger.info(
         f"Settlement completed: {settlement_id} | "
@@ -539,7 +540,7 @@ async def force_mt910_confirmation(
         "target": request.ops_directive.get("target", "BENEFICIARY_LEDGER"),
         "bypass_suspense": request.ops_directive.get("bypass_suspense", True),
         "force_posting": request.ops_directive.get("force_posting", True),
-        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "EXECUTED",
         "authentication_summary": {
             "lick_variants_verified": len(lick_verified),

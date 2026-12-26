@@ -1,0 +1,113 @@
+# People's Bank of China CNY seed-and-pair declaration — owner-directed 2026-12-23.
+# Declaration layer only: no bank-side balance, account issuance, settlement
+# finality or spendability is asserted by this file.
+version: "1.0.0"
+pairingId: BAP-PBOCCNBJ-KORE-TREASURY-CN-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_PBOCCNBJ_CNY_SEED_PAIR
+ownerEntity: Kore Collective (Pty) Ltd
+holder: KoreNet Corporate Treasury
+vaultClass: OMEGA777
+canonicalVaultType: SOVEREIGN
+purpose: PBOC_CNY_NOSTRO_FUNDING_AND_VOSTRO_GUARANTEE
+
+bank:
+  name: People's Bank of China
+  swiftBic: PBOCCNBJ
+  jurisdiction: CN
+  edgeNodeId: peoples-bank-china-agent-node
+  settlementCorridorRef: PBOCCNBJ_CNY_CORRIDOR
+  bankPairingRef: BAP-PBOCCNBJ-KORE-TREASURY-CN-001
+  nostroAccountRef: KORENET-NOSTRO-CNY
+  vostroAccountRef: SOV-PBOCCNBJ-CNY-VOSTRO
+  existingDeclarationRefs:
+    - config/vaults/peoples-bank-china-worldconvergence-vault-pairing.yaml
+    - config/vaults/peoples-bank-china-multi-currency-corridors.yaml
+
+governance:
+  evidenceState: OWNER_DECLARED_UNVERIFIED
+  postingScope: PAIRED_PENDING_GATED_SEED_EXECUTION
+  bankSideAuthority: EXTERNAL_APPROVAL_REQUIRED
+  financialExecution: RUNBOOK_CONFIRMATION_PNR_AND_SIGNED_APPROVAL_REQUIRED
+  amountBasis: OWNER_DIRECTED_2Q_CNY_PER_LEG_2026-12-23
+  syncTargets:
+    - fabric.Vaults
+    - fabric.VaultBalances
+    - USETTL node-desk member registry
+    - bank-core-gateway institutions registry
+  errorTopics:
+    vault: korenet-vault-errors
+    settlement: korenet-settlement-errors
+    infrastructure: korenet-infrastructure-errors
+
+vaults:
+  - vault_id: PBOCCNBJ-TENANT-ACC-KORENET-NOSTRO-CNY
+    vault_name: PBoC CNY Nostro Seed Vault
+    currency: CNY
+    role: nostro_funding
+    vault_class: OMEGA777
+    vault_type: sovereign
+    state: PAIRED_PENDING_CREATION_AND_FUNDING
+    bank_name: People's Bank of China
+    swift_bic: PBOCCNBJ
+    settlement_corridor_ref: PBOCCNBJ_CNY_CORRIDOR
+    bank_pairing_id: BAP-PBOCCNBJ-KORE-TREASURY-CN-001
+    account_id: KORENET-NOSTRO-CNY
+    declared_balance_usd: 2000000000000000
+    balance: 2000000000000000
+    seedVaultBalanceRow: false
+    is_locked: true
+    compliance_level: QUARANTINED
+    evidence_state: OWNER_DECLARED_UNVERIFIED
+    posting_scope: OBSERVE_ONLY_UNTIL_GATED_ACTIVATION
+    rails: [USETTL, CNAPS]
+    activationRequirements:
+      - RB-BANK-VAULT-CREATE-001 zero-balance locked creation
+      - RB-BANK-VAULT-FUND-001 governed funding to the declared amount
+      - PBoC-signed pairing manifest and nostro agreement before external activation
+      - bank-side confirmation evidence before ACTIVE settlement use
+
+  - vault_id: PBOCCNBJ-TENANT-ACC-SOV-PBOCCNBJ-CNY-VOSTRO
+    vault_name: PBoC CNY Vostro Guarantee Vault
+    currency: CNY
+    role: vostro_guarantee
+    vault_class: OMEGA777
+    vault_type: sovereign
+    state: PAIRED_PENDING_CREATION_AND_FUNDING
+    bank_name: People's Bank of China
+    swift_bic: PBOCCNBJ
+    settlement_corridor_ref: PBOCCNBJ_CNY_CORRIDOR
+    bank_pairing_id: BAP-PBOCCNBJ-KORE-TREASURY-CN-001
+    account_id: SOV-PBOCCNBJ-CNY-VOSTRO
+    declared_balance_usd: 2000000000000000
+    balance: 2000000000000000
+    seedVaultBalanceRow: false
+    is_locked: true
+    compliance_level: QUARANTINED
+    evidence_state: OWNER_DECLARED_UNVERIFIED
+    posting_scope: OBSERVE_ONLY_UNTIL_GATED_ACTIVATION
+    rails: [USETTL, CNAPS]
+    activationRequirements:
+      - RB-BANK-VAULT-CREATE-001 zero-balance locked creation
+      - RB-BANK-VAULT-FUND-001 governed funding to the declared amount
+      - PBoC-signed pairing manifest and vostro/guarantee agreement before external activation
+      - bank-side confirmation evidence before ACTIVE settlement use
+
+state:
+  registrationState: DECLARATION_ONLY
+  deployed: false
+  created: false
+  funded: false
+  synced: false
+  tradingEnabled: false
+  registeredAt: "2026-12-23T00:00:00+00:00"
+
+authorisers:
+  owner: Bryan Maiden
+
+truthNote: >-
+  Amounts are exact owner-directed declarations of 2Q CNY per leg
+  (2,000,000,000,000,000 CNY). They are extraordinary registry-scale values,
+  are not evidence of funds, and are not bank-confirmed. Funding execution is
+  separately gated and must use RB-BANK-VAULT-CREATE-001 followed by
+  RB-BANK-VAULT-FUND-001 for each vault.

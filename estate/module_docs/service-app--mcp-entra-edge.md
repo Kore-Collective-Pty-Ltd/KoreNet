@@ -1,22 +1,22 @@
 # mcp-entra-edge
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06769 |
+| Module ID | KORE-MOD-07094 |
 | Kind | service-app |
 | Category | edge |
 | Family | unclassified |
 | Path | `services/mcp-entra-edge` |
-| Files / size | 6 / 33065 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
+| Files / size | 10 / 54890 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
 | OmegaFinal mechanism | k8s workload (observed) |
-| Completion | 93.8% |
+| Completion | 100.0% |
 
 ## Purpose
 
@@ -26,5 +26,5 @@ Implementation lives at `services/mcp-entra-edge`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06769` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-07094` for the full
 evidence map backing every truth state above.

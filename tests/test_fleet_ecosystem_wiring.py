@@ -112,6 +112,8 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
         "productionFleet": 56,
         "stubManifests": 1,
         "githubCopilotAgents": 56,
+        "serviceAgents": 2,
+        "fleetLiveness": 58,
     }
     # The separate communications service app is not a production agent.
     service_apps = registry["stubManifests"]
@@ -472,7 +474,36 @@ def test_generated_csharp_registry_has_all_agents() -> None:
         REPO / "KoreNet.API" / "Services" / "Fleet" / "FleetRegistry.cs"
     ).read_text(encoding="utf-8")
     entries = re.findall(r'^\s*new\("[0-9a-f-]+", "([a-z0-9-]+)"', source, re.MULTILINE)
-    assert set(entries) == {agent["slug"] for agent in production_agents()}
+    registry = load_yaml(REGISTRY)
+    expected_slugs = {agent["slug"] for agent in production_agents()} | {
+        agent["slug"] for agent in registry.get("serviceAgents", [])
+    }
+    assert set(entries) == expected_slugs
+
+
+def test_liveness_registry_contains_service_agents_without_teams_conflation() -> None:
+    liveness = load_json(REPO / "KoreNet.API" / "fleet-liveness-registry.json")
+    teams = load_json(REPO / "MSTeamsNotification.Module" / "fleet-registry.json")
+    liveness_by_folder = {agent["folder"]: agent for agent in liveness["agents"]}
+
+    assert liveness["agentCount"] == 58
+    assert teams["agentCount"] == 56
+    assert {"omegaprime", "kalef"} <= set(liveness_by_folder)
+    assert "omegaprime" not in {agent["folder"] for agent in teams["agents"]}
+    assert "kalef" not in {agent["folder"] for agent in teams["agents"]}
+    assert liveness_by_folder["omegaprime"]["lickHmacKeyRef"] == "agents/omegaprime/lick-hmac-key"
+    assert liveness_by_folder["kalef"]["lickHmacKeyRef"] == "agents/kalef/lick-hmac-key"
+
+    json_loader = (
+        REPO / "KoreNet.API" / "Services" / "Fleet" / "JsonFleetRegistry.cs"
+    ).read_text(encoding="utf-8")
+    liveness_candidate = json_loader.index('Path.Combine(AppContext.BaseDirectory, "fleet-liveness-registry.json")')
+    teams_candidate = json_loader.index('Path.Combine(AppContext.BaseDirectory, "fleet-registry.json")')
+    assert liveness_candidate < teams_candidate
+
+    program = (REPO / "KoreNet.API" / "Program.cs").read_text(encoding="utf-8")
+    assert "string.Equals(a.ShortName, signerId, StringComparison.OrdinalIgnoreCase)" in program
+    assert 'fleet-{agent.ShortName}-lick-hmac-key' in program
 
 
 def test_conversational_runtime_does_not_use_retired_assistants_api() -> None:

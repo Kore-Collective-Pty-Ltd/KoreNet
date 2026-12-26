@@ -1,0 +1,264 @@
+L CONSORT
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-DUBAI-ACCTS-20261210 ·EFRTESHU S E T T
+
+ISSUE -- supersedes prior statements · accts 1 · vaults 2 · credit 0 · instr 2
+
+N
+
+Dubai Islamic Bank · node desks dubai-islamic · BIC DUIBAEAD · issued 2026-12-10T03:46Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+Vault base evidence -- SOV-AED-GLOBAL-EST · type config vault/corridor topology
+
+USETTL
+SEALED
+UST-DUBAI-ACCTS-20261210
+
+AI
+
+I UM · DUB
+
+Balance: masterBalance: AED 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Vault base evidence -- VAULT-DUBAI-ISLAMIC-B-85247818 · type NCD custody / settlement vault · structured NCD registry
+
+Source: config\vaults\omega777-global-nostro-estates.v1.yaml · docs\multi_bank_treasury_ncd\all_ncds_20251229_023549.json
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+NOT EVIDENCED
+
+Type
+NOT EVIDENCED
+
+CCY
+
+Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Basis
+NOT EVIDENCED
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-AED-G04
+
+Rail / Correspondent Dubai Islamic Bank · BAP-AED-G04
+
+CCY
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E001
+
+4 · VAULT INVENTORY
+
+Vault Id SOV-AED-GLOBAL-EST
+
+Type / custody
+NOT EVIDENCED
+
+Currency AED
+
+VAULT-DUBAI-ISLAMIC-B-85 NCD custody / settlement vault 247818
+
+USD
+
+Balance
+masterBalance: AED 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+
+Pairing state E001
+E002
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account NOSTRO-AED-G04
+
+Ledger account NOT EVIDENCED
+
+Host / branch / routing
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+
+Evidence E001
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+
+Credit line
+NOT EVIDENCED
+
+Vault / pairing
+NOT EVIDENCED
+
+Status
+NOT EVIDENCED
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS NCD-DUBAI-ISLAMIC-B-20251229-E621A7 · AE8D0E3B6CD7 · CLBK2025122984AEFE ISIN-REG-A0A021E11311 · CLEARSTREAM-NCD-DUBAI-ISLAMIC-BANK-20251229 · 29122501/1A291D0A-D501-46DE-B89E-6CE0 22cf0c04-55cf-47b8-9e50-c521bc2284db · VAULT-DUBAI-ISLAMIC-B-85247818 · da485e9615c28de12472121d3ad8ce726a73e16f109a1243f84d069c78cfdc4e TREASURY-KORE-COLLECTIVE · 260000000000 · EMIRATES-NBD-20251229-30D874 AEDD7D433056
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+Negotiable Certificate of Deposit (NCD) / bank-issued treasury instrument
+
+bank: Dubai Islamic Bank | beneficiaryBank: Dubai Islamic Bank | custodian: Clearstream Banking S.A. | owner: Kore Collective Pty Ltd | swift: DUIBAEAD | bic: DUIBAEAD | currency: USD | vault_id: VAULT-DUBAI-ISLAMIC-B-85247818 | account_ref: CLEARSTREAM-NCD-DUBAI-ISLAMIC-BANK-20251229 | state: REGISTERED | issuer: Dubai Islamic Bank | holder: Kore Collective Pty Ltd | principal: USD 260,000,000,000.00 | interest rate / term: 5.0% / 5y | issue / maturity: 2025-12-29T02:35:49.127891+00:00 / 2030-12-28T02:35:49.127891+00:00 | annual interest / maturity value: USD 13,000,000,000.00 / USD 325,000,000,000.00 | depository: Clearstream Banking S.A. / CEDELULLXXX | escrow: KESF-20251229-b52954e9 / signers 2 / roles Treasury, Legal | Structured NCD registry evidence; certificate PDFs are corroborating document locators. Values are registry-evidenced instrument principal/interest, not bank-confirmed cash balances.
+
+NCD-DUBAI-ISLAMIC-B20251229-E621A7, AE8D0E3B6CD7, CLBK2025122984AEFE, ISIN-REG-A0A021E11311, CLEARSTREAM-NCD-D UBAI-ISLAMIC-BANK-20 251229, 29122501/1A291D 0A-D501-46DE-B89E-6CE 0, 22cf0c04-55cf-47b8-9e50 -c521bc2284db, VAULT-D UBAI-ISLAMIC-B-852478 18, da485e9615c28de12472 121d3ad8ce726a73e16f109a 1243f84d069c78cfdc4e
+
+E002+E00 3
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "DUIBAEAD", | "required_signers": 2, | "signer_roles": [ | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "EMIRAEADXXX", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251229,
+
+E004
+
+2020118214, TREASURY-
+
+KORE-COLLECTIVE,
+
+260000000000, EMIRATES
+
+-NBD-20251229-30D874,
+
+AEDD7D433056
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED / NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+
+Permitted values evidenced
+NOT EVIDENCED
+
+Scope class Allowed message types Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Item ALL OUTSTANDING ITEMS Release obligation
+
+Status / obligation exactly as evidenced NOT EVIDENCED -- no canonical USETTL outstanding-items schedule located
+NOT EVIDENCED
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED NOT EVIDENCED
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-DUBAI-ISLAMIC-20261210_034638 2026-12-10 03:46:38 UTC e986a0259036c9d766a841325ab8f0560bfbb655da62c6ce07e1bb35b0acf770 DUIBAEAD: ISO 9362 correspondent directory match: DUBAI ISLAMIC BANK Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005
+
+Source artifact config\vaults\omega777-global-nostro-estates.v1.yaml docs\multi_bank_treasury_ncd\all_ncds_20251229_023549.json docs\multi_bank_treasury_ncd\Dubai_Islamic_Bank_NCD_5Y_5PCT_20251229_023549.pdf docs\multi_bank_treasury_ncd\all_escrows_20251229_023549.json config/accounts/correspondents/middle_east-1.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:38 UTC. Payload SHA-256 e986a0259036c9d766a841325ab8f0560bfbb655da62c6ce07e1bb35b0acf770.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:38 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+SEALED · USETTL
+
+Bank-side countersignature
+________________________________ Dubai Islamic Bank node desk

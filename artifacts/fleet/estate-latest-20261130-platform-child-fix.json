@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "korenetsacr/korenet/globalmesh-dashboard",
+    "topDigest": "sha256:746b2a09fb05aeeb51f3d50c14bac80d8fc3d06007b8e57c7f5aedb88c7edb78",
+    "topArch": "amd64",
+    "isPlatformChild": true,
+    "correct": "korenetsacr.azurecr.io/korenet/globalmesh-dashboard:sql-latest",
+    "correctPushed": "2026-10-16T18:16:38.7802266Z"
+  },
+  {
+    "repo": "korenetsacr/mcp/lighthouse",
+    "topDigest": "sha256:3ecc05288854ee56b63f55062e88418f57918fa8f3d7cb4b4abe35b7477a6daf",
+    "topArch": "arm64",
+    "isPlatformChild": true,
+    "correct": "korenetsacr.azurecr.io/mcp/lighthouse:v8.2.3",
+    "correctPushed": "2026-10-06T00:59:45.6836855Z"
+  },
+  {
+    "repo": "korenetsacr/curl",
+    "topDigest": "sha256:a91ce28011305ed84889eecd53766d708ad128fb1f3a66c4476e4ce7cf450973",
+    "topArch": "386",
+    "isPlatformChild": true,
+    "correct": "korenetsacr.azurecr.io/curl:8.11.0",
+    "correctPushed": "2026-07-06T09:25:12.1569858Z"
+  }
+]

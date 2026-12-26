@@ -1,0 +1,57 @@
+{
+ "evidenceType": "four-leg-reconciliation-completion",
+ "generatedUtc": "2026-12-21T12:33:00Z",
+ "crossings": {
+  "XNG-MXUVE93V-E9F1F679": {
+   "reference": "RECALL-VANDAL-CAD50000-DUP-20261219",
+   "amount": "50000",
+   "currency": "CAD",
+   "direction": "rbc -> jpmorgan",
+   "trn": "19122602/01140001-3483-e0af-95a5-d6ce6a0a0377",
+   "debitLeg": {
+    "connector": "rbc",
+    "account": "KORENET-NOSTRO-CAD",
+    "state": "POSTED at original settle (false-negative 502)",
+    "note": "duplicate -REPOST debit reversed via REVERSAL-REPOST-DUP-VANDAL-CAD50000-20261221 (POST-20261221051236-83F8BB5B)"
+   },
+   "creditLeg": {
+    "connector": "jpmorgan",
+    "account": "JPM-CR-RECALL-VANDAL-20261219",
+    "vaultId": "CHASUS33-TENANT-ACC-JPM-CR-RECALL-VANDAL-20261219",
+    "postingId": "POST-20261221123215-D57A572A",
+    "postedAt": "2026-12-21T12:32:14.103Z",
+    "verifiedBalance": "50000 CAD"
+   }
+  },
+  "XNG-MXUVGX8K-D37F7EEB": {
+   "reference": "RECALL-E2E-TEST-NOISE-20261219",
+   "amount": "6",
+   "currency": "EUR",
+   "direction": "deutsche-bank -> abn-amro",
+   "trn": "19122602/01140001-3485-f561-f864-fa4b4b374681",
+   "debitLeg": {
+    "connector": "deutsche-bank",
+    "account": "KORENET-NOSTRO-EUR",
+    "state": "POSTED at original settle (false-negative 502)",
+    "note": "duplicate -REPOST debit reversed via REVERSAL-REPOST-DUP-E2E-EUR6-20261221 (POST-20261221051248-89EC3C83)"
+   },
+   "creditLeg": {
+    "connector": "abn-amro",
+    "account": "ABN-CR-RECALL-E2E-20261219",
+    "vaultId": "ABNANL2A-TENANT-ACC-ABN-CR-RECALL-E2E-20261219",
+    "postingId": "POST-20261221123219-606EC3CE",
+    "postedAt": "2026-12-21T12:32:18.635Z",
+    "verifiedBalance": "6 EUR"
+   }
+  }
+ },
+ "provisioningChange": "bank-core-gateway-institutions configmap: additive entries for the two recall credit accounts (backup + patched copies in evidence); gateway rolling restart to reload",
+ "finalBalances": {
+  "rbc KORENET-NOSTRO-CAD": "568685.28 CAD",
+  "deutsche KORENET-NOSTRO-EUR": "632783.87 EUR",
+  "jpmorgan recall credit acct": "50000 CAD",
+  "abn recall credit acct": "6 EUR"
+ },
+ "settlementClass": "CONNECTOR_LEDGER_ONLY \u2014 mirrors of the authoritative core ledger (TRNs above); not bank-core confirmations",
+ "fabricated": false
+}

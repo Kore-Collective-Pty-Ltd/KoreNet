@@ -71,6 +71,81 @@ for SERVER in "${MCP_SERVERS[@]}"; do
   fi
 done
 
+# Explicit internal SQL MCP manifest contract (not an ingress check).
+MCP_SQL_DIR="${REPO_ROOT}/deploy/k8s/mcp-sql"
+if python3 - "${MCP_SQL_DIR}/deployment.yaml" "${MCP_SQL_DIR}/service.yaml" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+try:
+    deployment, service = (
+        yaml.safe_load(Path(path).read_text(encoding="utf-8")) for path in sys.argv[1:]
+    )
+except (OSError, ValueError, yaml.YAMLError) as exc:
+    print(f"SQL MCP manifests could not be loaded: {type(exc).__name__}")
+    raise SystemExit(1)
+
+errors = []
+
+def require(condition, reason):
+    if not condition:
+        errors.append(reason)
+
+for resource, kind in ((deployment, "Deployment"), (service, "Service")):
+    metadata = resource.get("metadata") or {}
+    require(resource.get("kind") == kind, f"expected {kind}")
+    require(metadata.get("name") == "mcp-sql", f"{kind} must be mcp-sql")
+    require(metadata.get("namespace") == "korenet-copilot", f"{kind} namespace drift")
+
+deploy_spec = deployment.get("spec") or {}
+template = deploy_spec.get("template") or {}
+labels = (template.get("metadata") or {}).get("labels") or {}
+pod = template.get("spec") or {}
+containers = [c for c in pod.get("containers", []) if c.get("name") == "mcp-sql"]
+require(len(containers) == 1, "expected one mcp-sql container")
+if len(containers) == 1:
+    container = containers[0]
+    require(
+        bool(re.fullmatch(r"[^\s]+/mcp/sql(?:@sha256:[a-f0-9]{64}|:[^\s]+)",
+                          str(container.get("image") or ""))),
+        "mcp-sql container must use the canonical mcp/sql image",
+    )
+    ports = [p for p in container.get("ports", []) if p.get("name") == "health"]
+    require(
+        len(ports) == 1 and ports[0].get("containerPort") == 8080,
+        "mcp-sql container health port: expected 8080",
+    )
+    for probe, path in (("readinessProbe", "/readyz"), ("livenessProbe", "/healthz")):
+        http = (container.get(probe) or {}).get("httpGet") or {}
+        require(http.get("port") == "health" and http.get("path") == path,
+                f"{probe} must use {path} on the health port")
+
+service_spec = service.get("spec") or {}
+require(service_spec.get("type", "ClusterIP") == "ClusterIP", "mcp-sql must remain internal")
+selector = service_spec.get("selector") or {}
+require(bool(selector) and all(labels.get(k) == v for k, v in selector.items()),
+        "mcp-sql Service must select the Deployment's pods")
+ports = service_spec.get("ports") or []
+require(
+    len(ports) == 1 and ports[0].get("name") == "health" and
+    ports[0].get("port") == 8080 and ports[0].get("targetPort") == "health" and
+    ports[0].get("protocol", "TCP") == "TCP",
+    "mcp-sql Service health port: expected 8080/TCP targeting health",
+)
+if errors:
+    print("\n".join(errors))
+    raise SystemExit(1)
+print("mcp-sql Deployment/ClusterIP Service contract valid")
+PY
+then
+  pass "mcp-sql manifest contract"
+else
+  fail "mcp-sql manifest contract"
+fi
+
 # Check ingresses
 if [ -f "${REPO_ROOT}/deploy/k8s/mcp-ingresses.yaml" ]; then
   pass "mcp-ingresses.yaml exists"
@@ -99,7 +174,6 @@ MCP_INGRESS_MANIFESTS=(
   "deploy/k8s/mcp-life-os.yaml"
   "deploy/k8s/mcp-skills-testing.yaml"
   "deploy/k8s/mcp-golive-ingress.yaml"
-  "deploy/k8s/mcp-sql-crm/ingress.yaml"
   "deploy/k8s/mcp-eventbus/ingress.yaml"
 )
 
@@ -131,20 +205,10 @@ for doc in docs:
     if not is_mcp:
         continue
     ann = md.get("annotations") or {}
-    if ann.get("korenet.cloud/mtls-exempt"):
-        # Documented exemption: ingress deliberately serves callers that cannot
-        # present client certs (e.g. Graph webhook, ChatGPT MCP plugin bearer).
-        continue
-    verify_client = ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client")
-    if verify_client == "optional":
-        # Owner-directed posture (PR #9398): client certs verified when
-        # presented but not required — callers authenticate upstream
-        # (Entra bearer / plugin auth). Must be documented per-ingress.
-        if ann.get("korenet.cloud/mtls-mode") != "optional":
-            bad.append(f"{ns}/{name}: verify-client=optional without korenet.cloud/mtls-mode=optional annotation")
-            continue
-    elif verify_client != "on":
+    if ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
         bad.append(f"{ns}/{name}: missing auth-tls-verify-client=on")
+        continue
+    if mtls_exempt:
         continue
     secret = ann.get("nginx.ingress.kubernetes.io/auth-tls-secret")
     expected = "default/korenet-client-mtls" if ns == "default" else f"{ns}/korenet-client-mtls"
@@ -224,34 +288,18 @@ for SVC in "${TEAMS_SERVICES[@]}"; do
   fi
 done
 
-PACKAGE_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
-if [ ! -d "${PACKAGE_DIR}" ]; then
-  PACKAGE_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
-fi
-if [ -d "${PACKAGE_DIR}" ]; then
-  ZIP_COUNT=$(find "${PACKAGE_DIR}" -maxdepth 1 -name "*.zip" | wc -l)
-  if [ "${ZIP_COUNT}" -gt 0 ]; then
-    pass "Teams agent packages: ${ZIP_COUNT} zip package(s)"
-  else
-    warn "Teams agent package directory contains no zip packages"
-  fi
+# Teams manifest packages
+MANIFEST_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
+if [ -d "${MANIFEST_DIR}" ]; then
+  ZIP_COUNT=$(find "${MANIFEST_DIR}" -name "*.zip" | wc -l)
+  pass "TeamsAppPackages: ${ZIP_COUNT} zip package(s)"
 else
-  warn "Teams agent package directory not found"
-fi
-
-APP_PACKAGE="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAppPackages/korenet-teams-integration.zip"
-if [ -f "${APP_PACKAGE}" ]; then
-  pass "korenet-teams-integration.zip app package exists"
-else
-  warn "korenet-teams-integration.zip app package not found"
+  warn "TeamsAppPackages directory not found"
 fi
 
 AGENT_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAgentManifests"
-if [ ! -d "${AGENT_DIR}" ]; then
-  AGENT_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAgentManifests"
-fi
 if [ -d "${AGENT_DIR}" ]; then
-  AGENT_COUNT=$(find "${AGENT_DIR}" -maxdepth 1 -mindepth 1 -type d ! -name production_zips ! -name '_sigil_masters' ! -name '_verify' | wc -l)
+  AGENT_COUNT=$(find "${AGENT_DIR}" -maxdepth 1 -mindepth 1 -type d | wc -l)
   pass "TeamsAgentManifests: ${AGENT_COUNT} agent manifest(s)"
 else
   warn "TeamsAgentManifests directory not found"

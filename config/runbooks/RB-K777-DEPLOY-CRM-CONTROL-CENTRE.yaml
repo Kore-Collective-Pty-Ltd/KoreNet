@@ -19,7 +19,7 @@ proposedBy: korenet_infrastructure.release777
 release:
   publicationId: KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
   manifest: release/korenet-777/manifest.json
-  manifestDigest: sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f
+  manifestDigest: sha256:ba2d40a6e8499b1ac18e02edf3ee9352e70f465a823a2ba1d4a63186623cf7f5
   installStage: DEPLOY_CRM_CONTROL_CENTRE
   scopes:
   - CRM

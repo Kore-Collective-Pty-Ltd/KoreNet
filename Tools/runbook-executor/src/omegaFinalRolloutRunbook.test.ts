@@ -9,6 +9,7 @@ import {
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
   MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+  MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID,
   WATCHDOG_ROLLOUT_RUNBOOK_ID,
   WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
   type CommandResult,
@@ -33,6 +34,8 @@ function parameters(runbookId: string, image: string, rollbackImage: string) {
           ? 'ROLLOUT_MCP_GITHUB'
           : runbookId === MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID
             ? 'ROLLOUT_MCP_SETTLEMENT'
+            : runbookId === MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID
+              ? 'ROLLOUT_MCP_SOVEREIGN_GATEWAY'
             : runbookId === WATCHDOG_ROLLOUT_RUNBOOK_ID
               ? 'ROLLOUT_WATCHDOG'
               : runbookId === WISE_PORTAL_ROLLOUT_RUNBOOK_ID
@@ -252,6 +255,7 @@ describe('OmegaFinal exact-target rollouts', () => {
     [MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID, 'mcp/golive', 'mcp-golive'],
     [MCP_GITHUB_ROLLOUT_RUNBOOK_ID, 'mcp/github', 'mcp-github'],
     [MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID, 'mcp/settlement', 'mcp-settlement'],
+    [MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID, 'mcp/sovereign-gateway', 'mcp-sovereign-gateway'],
     [WATCHDOG_ROLLOUT_RUNBOOK_ID, 'watchdog', 'watchdog'],
     [WISE_PORTAL_ROLLOUT_RUNBOOK_ID, 'wise-portal', 'wise'],
     [KORENET_API_ROLLOUT_RUNBOOK_ID, 'korenet-api', 'korenet-api'],

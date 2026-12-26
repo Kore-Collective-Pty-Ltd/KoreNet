@@ -1,0 +1,34 @@
+{
+  "generatedUtc": "2026-11-30T20:19:11.8136628Z",
+  "image": "korenetsacr.azurecr.io/korenet-api:20261130-372cb440a0",
+  "sourceCommit": "372cb440a0 (feat/nov-2026-payroll-pack + origin/main)",
+  "firstPass": {
+    "ROLLED_BACK": 41,
+    "UPDATED_WAS_UNHEALTHY": 7,
+    "UPDATED": 4089,
+    "FAILED": 6
+  },
+  "followUp": [
+    "6 FAILED (MSAL token-cache contention, southafricanorth bank cluster) retried: all UPDATED",
+    "australiaeast and akskoreneet-australiaeast are the same cluster: duplicate contexts raced set-image/undo; actual state re-read per workload",
+    "14 regional retried with 600s gate: UPDATED (slow regional startup exceeded 180s gate)",
+    "australiaeast korenet-umbrella-bullion-backed-carbon: UPDATED with canonical probes",
+    "7 akskoreneet-northcentralus umbrella workloads remain on 20261130-87b305ebcd: new build /healthz includes Redis health check; Redis unreachable from that cluster (11s timeout -> 503). Needs regional Redis connectivity/config."
+  ],
+  "remainingOnPrevious": [
+    "akskoreneet-northcentralus/default/korenet-umbrella-gold-tourism",
+    "akskoreneet-northcentralus/default/korenet-umbrella-governance",
+    "akskoreneet-northcentralus/default/korenet-umbrella-governance-audit",
+    "akskoreneet-northcentralus/default/korenet-umbrella-governance-dashboard",
+    "akskoreneet-northcentralus/default/korenet-umbrella-grafana-dashboard",
+    "akskoreneet-northcentralus/default/korenet-umbrella-green-bonds",
+    "akskoreneet-northcentralus/default/korenet-umbrella-gssc"
+  ],
+  "unhealthyBeforeAndAfter": [
+    "akskoreneet-australiasoutheast/default/korenet-umbrella-hummingbird",
+    "australiaeast/default/benjii-dashboard",
+    "australiaeast/default/genesis-reconcile",
+    "australiaeast/default/sentinel-dashboard",
+    "sa-probe-akskoreneet-san-2/korenet/korenet-akskoreneet-cardtokenvault"
+  ]
+}

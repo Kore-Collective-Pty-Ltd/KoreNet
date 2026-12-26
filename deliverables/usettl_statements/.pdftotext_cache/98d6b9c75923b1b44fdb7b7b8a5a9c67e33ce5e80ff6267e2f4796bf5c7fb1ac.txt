@@ -1,0 +1,241 @@
+CONS ORT I
+
+KORENET USETTL CONSORTIUM
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-UBA-ACCTS-20261210 · FERTESHU S E T T L
+ISSUE -- supersedes prior statements · accts 2 · vaults 2 · credit 0 · instr 0 United Bank for Africa Nigeria · node desks uba-nigeria · BIC UNAFNGLA · issued 2026-12-10T03:46Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+Vault base evidence -- SOV-NGN-GLOBAL-EST · type config vault/corridor topology
+
+USETTL
+SEALED
+UST-UBA-ACCTS-20261210
+
+ED
+
+UM · UN I T
+
+Balance: masterBalance: NGN 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Vault base evidence -- SOV-XOF-GLOBAL-EST · type config vault/corridor topology
+
+Balance: masterBalance: XOF 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Source: config\vaults\omega777-global-nostro-estates.v1.yaml
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault
+NOT EVIDENCED
+
+Type
+NOT EVIDENCED
+
+CCY
+
+Balance
+
+NOT EVIDENCED NOT EVIDENCED
+
+Basis
+NOT EVIDENCED
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-NGN-G10
+
+Rail / Correspondent UBA · BAP-NGN-G10
+
+NOSTRO-XOF-G08
+
+UBA Senegal · BAP-XOF-G08
+
+CCY
+NOT EVIDENCED
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E001
+config vault/corridor topology · E001
+
+4 · VAULT INVENTORY
+
+Vault Id SOV-NGN-GLOBAL-EST
+
+Type / custody
+NOT EVIDENCED
+
+SOV-XOF-GLOBAL-EST
+
+NOT EVIDENCED
+
+Currency NGN
+XOF
+
+Balance
+masterBalance: NGN 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+masterBalance: XOF 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Pairing state E001
+E001
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account NOSTRO-NGN-G10 NOSTRO-XOF-G08
+
+Ledger account NOT EVIDENCED NOT EVIDENCED
+
+Host / branch / routing
+NOT EVIDENCED NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED NOT EVIDENCED
+
+Evidence E001 E001
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+NOT EVIDENCED
+
+Ledger account
+NOT EVIDENCED
+
+CCY
+NOT EVIDENCED
+
+Credit line
+NOT EVIDENCED
+
+Vault / pairing
+NOT EVIDENCED
+
+Status
+NOT EVIDENCED
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+NO BANK-LINKED BOND/K BOND/NOMFC/4ONE7 INSTRUMENT ARTIFACT FOUND IN INDEXED SOURCES
+
+NOT EVIDENCED
+
+Identifiers
+NOT EVIDENCED
+
+Evidence
+NOT EVIDE NCED
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED / NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations Allowed message types Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Item ALL OUTSTANDING ITEMS Release obligation
+
+Status / obligation exactly as evidenced NOT EVIDENCED -- no canonical USETTL outstanding-items schedule located
+NOT EVIDENCED
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+Title / role
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED NOT EVIDENCED
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+NOT EVIDENCED unless
+
+NOT EVIDE
+
+separately signed artifact is supplied NCED
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+NO BANK-EDGE PDF ARTIFACT EVIDENCED FOR THIS INSTITUTION
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVIDENCED
+
+NOT EVI DENCED
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-UBA-NIGERIA-20261210_034623 2026-12-10 03:46:23 UTC ab09eb6ba6887d72cbe7671dfe9728e82e2706df785bcdf7a1bce48ee23f4620 UNAFNGLA: ISO 9362 correspondent directory match: UNITED BANK FOR AFRICA PLC Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002
+
+Source artifact config\vaults\omega777-global-nostro-estates.v1.yaml config/accounts/correspondents/africa_west.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:23 UTC. Payload SHA-256 ab09eb6ba6887d72cbe7671dfe9728e82e2706df785bcdf7a1bce48ee23f4620.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:23 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ United Bank for Africa Nigeria node desk
+
+SEALED · USETTL

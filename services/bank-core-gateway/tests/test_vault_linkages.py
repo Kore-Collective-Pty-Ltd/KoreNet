@@ -2,7 +2,6 @@ import asyncio
 import importlib.util
 from pathlib import Path
 
-
 APP_PATH = Path(__file__).parents[1] / "gateway" / "app.py"
 spec = importlib.util.spec_from_file_location("bank_core_gateway_app", APP_PATH)
 gateway = importlib.util.module_from_spec(spec)
@@ -51,3 +50,29 @@ def test_vault_linkages_endpoint_exposes_metadata_with_explicit_route_authority(
         "6250012345",
         "62792142095",
     }
+
+
+def test_discover_accounts_reports_evidenced_account_currency():
+    response = asyncio.run(
+        gateway.discover_accounts("standardbank", gateway._FakeRequest({}))
+    )
+
+    assert response["success"] is True
+    by_id = {a["accountId"]: a for a in response["accounts"]}
+    assert by_id["TREASURY-STB-ZAR-001"]["currency"] == "ZAR"
+    assert by_id["KORE-FUNDING-ZAR"]["currency"] == "ZAR"
+    assert by_id["KORENET-NOSTRO-EUR"]["currency"] == "EUR"
+    assert by_id["777-SBZAZAJJ-AED"]["currency"] == "AED"
+    assert by_id["10277185279"]["currency"] == "ZAR"
+
+
+def test_discover_accounts_request_currency_is_fallback_not_override():
+    response = asyncio.run(
+        gateway.discover_accounts(
+            "standardbank", gateway._FakeRequest({"currency": "USD"})
+        )
+    )
+
+    by_id = {a["accountId"]: a for a in response["accounts"]}
+    assert by_id["TREASURY-STB-ZAR-001"]["currency"] == "ZAR"
+    assert by_id["KORENET-NOSTRO-EUR"]["currency"] == "EUR"
