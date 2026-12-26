@@ -859,10 +859,20 @@ namespace KoreNet.API.Services
                 throw;
             }
         }
+        private static bool IsPayrollSettlement(EscrowSettlementRequest request) =>
+            !string.IsNullOrWhiteSpace(request.Purpose)
+            && request.Purpose.TrimStart().StartsWith("PAYROLL", StringComparison.OrdinalIgnoreCase);
+
         private async Task<(bool Success, string ErrorMessage)> ValidatePreExecutionChecksAsync(
             EscrowSettlementRequest request,
             CancellationToken ct)
         {
+            if (IsPayrollSettlement(request)
+                && (request.AutoApproval || request.PreExecutionChecks?.AutoApproved == true))
+            {
+                return (false, "Payroll settlement requires explicit pre-compliance evidence; auto-approval is not permitted.");
+            }
+
             // Auto-approval for internal KoreNet operations - bypasses manual validation requirements
             // This is used for internal vault operations, automated settlements, and system-initiated transfers
             if (request.AutoApproval || request.PreExecutionChecks?.AutoApproved == true)
@@ -2239,6 +2249,7 @@ namespace KoreNet.API.Services
             var result = new EscrowSettlementResult
             {
                 Success = entity.FinalStatus != "FAILED" && entity.FinalStatus != "VALIDATION_FAILED",
+                EscrowId = entity.EscrowId,
                 EscrowAddress = entity.EscrowId,
                 EscrowContractHash = entity.EscrowContractHash,
                 TreasuryHoldId = entity.TreasuryHoldId,
@@ -2267,6 +2278,7 @@ namespace KoreNet.API.Services
                 var entityKey = !string.IsNullOrWhiteSpace(result.OnChainEscrowId)
                     ? result.OnChainEscrowId
                     : settlementEscrowId;
+                result.EscrowId = entityKey;
                 var entity = await _dbContext.EscrowSettlements
                     .FirstOrDefaultAsync(e => e.EscrowId == entityKey, ct);
                 if (entity == null)

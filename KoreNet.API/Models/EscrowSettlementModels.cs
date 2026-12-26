@@ -83,6 +83,7 @@ namespace KoreNet.API.Models
     public class EscrowSettlementResult
     {
         public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
         public string EscrowAddress { get; set; } = string.Empty;
         public string OnChainEscrowId { get; set; } = string.Empty;
         public string EscrowContractHash { get; set; } = string.Empty;
