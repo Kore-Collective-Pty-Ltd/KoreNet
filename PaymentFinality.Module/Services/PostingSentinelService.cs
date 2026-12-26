@@ -8,7 +8,6 @@ using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
 using System;
 using System.Security.Cryptography;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace PaymentFinality.Module.Services
 {
