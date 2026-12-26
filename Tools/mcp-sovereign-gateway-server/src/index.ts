@@ -52,8 +52,7 @@ import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
-import { callerContext, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
-import { nativeCrossingArgs } from './nativePolicy.js';
+import { callerContext, requireDeskPassport, passportStatus, type CallerIdentity } from './nodeDeskPassport.js';
 import {
   appendNodeDeskAudit,
   ledgerEntry,
@@ -1244,7 +1243,8 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
       { refused: true, nonMembers, hint: 'Admit the bank first (nodedesk.usettl_admit + signed registry evidence).' });
   }
   const financialDetails = validateFinancialCrossing(args, from, to);
-  requireDeskPassport('crossing_create', nativeCrossingArgs(args), nodeDeskPassportSubject({
+  const selected = nativeCrossingArgs(args);
+  const authority = requireDeskPassport('crossing_create', selected, nodeDeskPassportSubject({
     fromBank: from, toBank: to, reference, ...financialDetails,
   }));
   const crossing = {
@@ -1329,11 +1329,13 @@ async function nodeDeskReservationCreate(corrId: string, args: Record<string, un
   if (String(args['confirm'] ?? '') !== `${GATE_RESERVATION}${reference}`) {
     return nodeDeskGateRequired(corrId, 'nodedesk.reservation_create', `${GATE_RESERVATION}${reference}`);
   }
-  requireDeskPassport('reservation_create', nativeCrossingArgs(args), crossing
+  const selected = nativeCrossingArgs(args);
+  if (crossing && crossing.policyRevision !== selected.policyRevision) throw new Error('NATIVE_POLICY_REVISION_MISMATCH');
+  const authority = requireDeskPassport('reservation_create', selected, crossing
     ? nodeDeskPassportSubject(crossing)
     : { fromBank: bankNodeId, toBank: bankNodeId, reference, financial: true, currency, minorUnits: amount.minorUnits, legs: [] });
   const reservation = {
-    authority, policyRevision: crossing.policyRevision,
+    authority, policyRevision: selected.policyRevision,
     reference,
     crossingReference: crossingReference ?? null,
     bankNodeId,
