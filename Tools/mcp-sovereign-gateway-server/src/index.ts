@@ -65,6 +65,7 @@ import {
   validateFinancialCrossing,
 } from './nodeDeskSettlement.js';
 import { nativeCrossingArgs, nativePolicyStatus, pinnedTransition, stlTracking } from './nativePolicy.js';
+import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage } from './agentMailbox.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -1026,6 +1027,15 @@ const nodeDeskReservations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('
 const nodeDeskLedgerEntries = new NodeDeskCrossingStore(nodeDeskDurableSubstore('ledger'));
 const nodeDeskSettlementRegistrations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('settlement-registrations'));
 const NODE_DESK_AUDIT_DIR = nodeDeskDurableSubstore('audit');
+const AGENT_MAILBOX_DIR = nodeDeskDurableSubstore('agent-mailbox');
+const agentMailboxStore = AGENT_MAILBOX_DIR ? new NodeDeskCrossingStore(AGENT_MAILBOX_DIR) : undefined;
+function agentMailboxPersisted<T>(fn: () => T): { value: T | null; persisted: boolean } {
+  try {
+    return { value: fn(), persisted: true };
+  } catch {
+    return { value: null, persisted: false };
+  }
+}
 const nodeDeskAdmissionRequests = new Map<string, Record<string, unknown>>();
 
 function gateRequired(corrId: string, tool: string, phrase: string): unknown {
@@ -1783,8 +1793,25 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     const key = agentMailKey(agent, corrId);
     const value = buildAgentMailValue({ to: agent, fromAgent: 'chatgpt-sovereign-connector', message, correlationId: corrId });
     const r = await agentMailPost(corrId, key, value, ['agent-mail', 'dispatch', agent, corrId]);
-    delivery['agentMail'] = { written: r.httpStatus >= 200 && r.httpStatus < 300, httpStatus: r.httpStatus, key, namespace: AGENT_MAIL_NAMESPACE, response: r.payload };
+    const mailbox = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore, {
+      dedupKey: `out::${agentMailSlug(agent)}::${corrId}`, direction: 'outbound', kind: 'agent-message',
+      to: agent, from: 'chatgpt-sovereign-connector', correlationId: corrId, body: message,
+      feedKey: key, feedHttpStatus: r.httpStatus,
+    }));
+    delivery['agentMail'] = {
+      written: r.httpStatus >= 200 && r.httpStatus < 300, httpStatus: r.httpStatus, key, namespace: AGENT_MAIL_NAMESPACE, response: r.payload,
+      messageId: mailbox.value?.record?.messageId ?? null,
+      deliveryState: mailbox.value?.record?.state ?? null,
+      duplicate: mailbox.value?.duplicate ?? null,
+      mailboxPersisted: mailbox.persisted,
+    };
   } catch (e) {
+    const err = e as Error & { httpStatus?: number };
+    agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore, {
+      dedupKey: `out::${agentMailSlug(agent)}::${corrId}`, direction: 'outbound', kind: 'agent-message',
+      to: agent, from: 'chatgpt-sovereign-connector', correlationId: corrId, body: message,
+      feedHttpStatus: err.httpStatus ?? 0,
+    }));
     delivery['agentMail'] = { written: false, error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus ?? null };
   }
   // Leg 2 — governance record: SHADOW orchestration plan (never executes).
@@ -1825,11 +1852,23 @@ async function agentsReply(corrId: string, to: string, message: string, inReplyT
   try {
     const r = await agentMailPost(corrId, key, value, ['agent-mail', 'reply', agentMailSlug(to), corrId]);
     const written = r.httpStatus >= 200 && r.httpStatus < 300;
+    const mailbox = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore, {
+      dedupKey: `out::${agentMailSlug(to)}::${corrId}`, direction: 'outbound', kind: 'agent-message',
+      to, from: String(value['from'] && typeof value['from'] === 'object' ? (value['from'] as Record<string, unknown>)['agent'] : 'chatgpt-sovereign-connector'),
+      correlationId: corrId, inReplyTo: inReplyTo ?? null, body: message,
+      feedKey: key, feedHttpStatus: r.httpStatus,
+    }));
     return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/entries`, written ? 'REPLIED' : 'DELIVERY_FAILED',
       'agent-mail reply envelope written to the shared-memory mailbox',
-      { status: written ? 'OK' : 'FAILED', to, from: value['from'], correlationId: corrId, inReplyTo: inReplyTo ?? null, key, httpStatus: r.httpStatus, response: r.payload });
+      { status: written ? 'OK' : 'FAILED', to, from: value['from'], correlationId: corrId, inReplyTo: inReplyTo ?? null, key, httpStatus: r.httpStatus, response: r.payload,
+        messageId: mailbox.value?.record?.messageId ?? null, deliveryState: mailbox.value?.record?.state ?? null, mailboxPersisted: mailbox.persisted });
   } catch (e) {
     const err = e as Error & { httpStatus?: number; payload?: unknown };
+    agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore, {
+      dedupKey: `out::${agentMailSlug(to)}::${corrId}`, direction: 'outbound', kind: 'agent-message',
+      to, from: asAgent ?? 'chatgpt-sovereign-connector', correlationId: corrId, inReplyTo: inReplyTo ?? null, body: message,
+      feedHttpStatus: err.httpStatus ?? 0,
+    }));
     return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/entries`, 'DELIVERY_FAILED',
       'agent-mail reply write failed — real upstream error surfaced',
       { status: 'FAILED', to, correlationId: corrId, error: err.message, httpStatus: err.httpStatus ?? null, gateEvidence: err.payload ?? null });
@@ -1853,8 +1892,18 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
   }
   const cap = limit ?? 20;
   const page = messages.slice(-cap);
+  // Reconcile the durable mailbox against observed feed traffic: agent acks
+  // (kind 'agent-ack' or ack:true) and replies referencing a dispatch
+  // correlationId transition the outbound record to ACKED/RESPONDED.
+  const reconciled = agentMailboxPersisted(() => reconcileAgentMailbox(agentMailboxStore, raw));
+  const mailboxSummary = reconciled.persisted && reconciled.value
+    ? agentMailboxSummary(reconciled.value.outbound, reconciled.value.inboundCount)
+    : { persisted: false };
+  const outboundForCorr = filterCorrId && reconciled.value
+    ? reconciled.value.outbound.filter(r => r.correlationId === filterCorrId || r.inReplyTo === filterCorrId)
+    : [];
   return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, 'ALLOW_READ',
-    'recipient-bound agent-mail read via the shared-memory change feed',
+    'recipient-bound agent-mail read via the shared-memory change feed + durable mailbox delivery state',
     {
       status: 'OK',
       messages: page,
@@ -1863,6 +1912,14 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
       cursor: payload['cursor'] ?? null,
       connectorAddresses: [...connectorAddrs()],
       replyChannel: { write: 'agents.reply (or POST /api/v1/memory/agent-mail/entries)', read: 'agents.inbox' },
+      mailbox: {
+        ...mailboxSummary,
+        outboundForCorrelation: outboundForCorr.map(r => ({
+          messageId: r.messageId, to: r.to, state: r.state, attempts: r.attempts,
+          deadLettered: r.deadLettered, ackedAtUtc: r.ackedAtUtc, respondedAtUtc: r.respondedAtUtc,
+        })),
+        ackConvention: 'recipient agents acknowledge by writing an agent-mail entry with kind "agent-ack" or ack:true and inReplyTo/correlationId set to the dispatch correlationId',
+      },
     });
 }
 
