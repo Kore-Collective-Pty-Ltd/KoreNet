@@ -14,6 +14,10 @@ function invoke(payload, filter) {
     toolResult:(...args)=>({decision:args[4],...args[6]}),
     connectorAddrs:()=>new Set(['connector']),
     agentMailRecipient:c=>c?.value?.to==='connector'?'connector':null,
+    agentMailboxPersisted:()=>({persisted:false,value:null}),
+    agentMailboxStore:{},
+    reconcileAgentMailbox:()=>null,
+    agentMailboxSummary:()=>({persisted:false}),
     z:require('zod').z};
   return vm.runInNewContext(js+'\n agentsInbox("request", filter, 20, false)', {...context,filter});
 }
