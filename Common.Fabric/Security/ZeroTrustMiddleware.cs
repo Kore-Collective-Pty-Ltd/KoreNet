@@ -549,29 +549,6 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            var isAppOnlyMachinePrincipal = IsAppOnlyMachinePrincipal(context.User);
-            if (isAppOnlyMachinePrincipal)
-            {
-                var expiryValue = context.User?.Claims
-                    .FirstOrDefault(c => c.Type == "exp")
-                    ?.Value;
-                if (long.TryParse(expiryValue, out var expiryTimestamp))
-                {
-                    var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiryTimestamp);
-                    if (expiresAt > DateTimeOffset.UtcNow)
-                    {
-                        return true;
-                    }
-
-                    await _security.LogSecurityEventAsync(
-                        "Session_Expired",
-                        $"RequestId: {requestId}, machine credential expired at {expiresAt:O}",
-                        SecurityLevel.Medium
-                    );
-                    return false;
-                }
-            }
-
             // Machine principals (ServiceAuth service keys, LICK HMAC, webhook
             // signatures, portal sessions) authenticate per-request — there is no
             // session and no auth_time claim. The credential itself is the
