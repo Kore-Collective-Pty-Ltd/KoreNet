@@ -47,17 +47,6 @@ public static class FinalityVectorProjection
         var terminal = record?.Terminal == PaymentTerminalOutcome.RejectedOrReturned;
         var advancements = record?.Advancements ?? (IReadOnlyList<FinalityAdvancement>)[];
 
-        var finalityState =
-            terminal ? "REFUTED"
-            : state == FinalityState.BeneficiaryAvailabilityVerified ? "FINAL"
-            : "NOT_FINAL";
-
-        var convergenceState =
-            terminal ? "DIVERGED"
-            : state == FinalityState.PendingEvidence ? "PENDING"
-            : state == FinalityState.BeneficiaryAvailabilityVerified ? "CONVERGED"
-            : "PARTIALLY_CONVERGED";
-
         var recorded = record?.Recorded ?? (IReadOnlyList<RecordedEvidenceRef>)[];
 
         var dimensions = new Dictionary<string, FinalityDimension>(StringComparer.Ordinal);
@@ -65,6 +54,24 @@ public static class FinalityVectorProjection
         {
             dimensions[name] = BuildDimension(name, state, terminal, advancements, recorded);
         }
+
+        // Contract vocabulary (payment-finality-vector.v1, pcf/convergence.py):
+        // convergence uses NOT_CONVERGED/PARTIALLY_CONVERGED/CONVERGENCE_PENDING/
+        // CONVERGENCE_EXCEPTION/DELIVERY_FINAL; finality FINAL requires every
+        // dimension verified — compliance evidence included — so `final` is
+        // never asserted prematurely.
+        var allVerified = dimensions.Values.All(d => d.Status == Verified);
+        var finalityState =
+            terminal ? "REFUTED"
+            : state == FinalityState.BeneficiaryAvailabilityVerified && allVerified ? "FINAL"
+            : "NOT_FINAL";
+
+        var convergenceState =
+            terminal ? "CONVERGENCE_EXCEPTION"
+            : record is null ? "NOT_CONVERGED"
+            : state == FinalityState.PendingEvidence ? "CONVERGENCE_PENDING"
+            : state == FinalityState.BeneficiaryAvailabilityVerified ? "DELIVERY_FINAL"
+            : "PARTIALLY_CONVERGED";
 
         var escalations = new List<string>();
         if (terminal) escalations.Add("payment rejected or returned — settlement authority review required");
@@ -80,10 +87,7 @@ public static class FinalityVectorProjection
             record?.Reference.Uetr,
             convergenceState,
             finalityState,
-            // `final` asserts the complete vector — every dimension verified. With
-            // compliance evidence unmodelled it stays false even at the top state,
-            // which is the honest fail-closed answer.
-            finalityState == "FINAL" && dimensions.Values.All(d => d.Status == Verified),
+            finalityState == "FINAL",
             dimensions,
             escalations);
     }
@@ -146,8 +150,8 @@ public static class FinalityVectorProjection
             relevant.LastOrDefault()?.OccurredAtUtc.ToString("O"),
             status switch
             {
-                Verified => "VERIFIED",
-                Disputed => "REFUTED",
+                Verified => "PASS",
+                Disputed => "FAIL",
                 _ => "INCONCLUSIVE",
             },
             provenance is null ? "NONE" : "BANK_ATTESTED",
