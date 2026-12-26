@@ -1,17 +1,17 @@
 # Common.Fabric
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-24T00:52:13.560158+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00684 |
+| Module ID | KORE-MOD-00689 |
 | Kind | module |
 | Category | mesh-fabric |
 | Family | unclassified |
 | Path | `Common.Fabric` |
-| Files / size | 751 / 15652744 B |
+| Files / size | 751 / 15652004 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | fabric.data, korenet.common |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `Common.Fabric`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00684` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00689` for the full
 evidence map backing every truth state above.

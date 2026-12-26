@@ -78,6 +78,9 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
 
     public bool CanHandle(TreasuryTransfer transfer)
     {
+        if (string.Equals(transfer.TransferType, "CORE_LEDGER_POSTING", StringComparison.OrdinalIgnoreCase))
+            return true;
+
         if (MatchesAny(transfer.Provider, "UNIVERSAL_SETTLEMENT", "USETLE", "KORENOW", "BANK_AGENT", "BANK_EDGE"))
             return true;
 
@@ -128,22 +131,30 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
             ? Guid.NewGuid().ToString("D")
             : transfer.Uetr!;
         var instructionId = $"INSTR-US-{transfer.TransferId}";
+        var coreLedgerPosting = string.Equals(transfer.TransferType, "CORE_LEDGER_POSTING", StringComparison.OrdinalIgnoreCase);
+        string? dispatchReservationId = null;
+        var dispatchReservationAlreadyCommitted = false;
 
         // DEFECT-20261027 fix — reserve the source funds BEFORE the cheque is
         // minted. A failed reservation blocks dispatch entirely: no unfunded
         // instruction may exist. Idempotent on USETLE-DISPATCH:{transferId}, so
         // dispatch retries reuse the same reservation rather than double-locking.
-        var reservation = await _ledgerPostings.EnsureDispatchReservationAsync(transfer, ct);
-        if (!reservation.Success || reservation.ReservationId is null)
+        if (!coreLedgerPosting)
         {
-            return new RailDispatchResult
+            var reservation = await _ledgerPostings.EnsureDispatchReservationAsync(transfer, ct);
+            if (!reservation.Success || reservation.ReservationId is null)
             {
-                Success = false,
-                SafeToRetry = reservation.Retryable,
-                Provider = ProviderKey,
-                Rail = "UNIVERSAL_SETTLEMENT",
-                Error = reservation.Error ?? "Dispatch funding reservation failed."
-            };
+                return new RailDispatchResult
+                {
+                    Success = false,
+                    SafeToRetry = reservation.Retryable,
+                    Provider = ProviderKey,
+                    Rail = "UNIVERSAL_SETTLEMENT",
+                    Error = reservation.Error ?? "Dispatch funding reservation failed."
+                };
+            }
+            dispatchReservationId = reservation.ReservationId;
+            dispatchReservationAlreadyCommitted = reservation.AlreadyCommitted;
         }
 
         var mint = await MintInstructionAsync(
@@ -165,19 +176,22 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         // and post the DR nostro-in-transit / CR vault ledger pair + nostro leg
         // before delivery. Idempotent on LE-{instructionId}-*, so a post-mint
         // failure retries the posting without a second instruction or debit.
-        var funded = await _ledgerPostings.CommitDispatchFundingAsync(
-            transfer, reservation.ReservationId, reservation.AlreadyCommitted,
-            instructionId, uetr, creditorBic, ct);
-        if (!funded.Success)
+        if (!coreLedgerPosting)
         {
-            return new RailDispatchResult
+            var funded = await _ledgerPostings.CommitDispatchFundingAsync(
+                transfer, dispatchReservationId!, dispatchReservationAlreadyCommitted,
+                instructionId, uetr, creditorBic, ct);
+            if (!funded.Success)
             {
-                Success = false,
-                SafeToRetry = funded.Retryable,
-                Provider = ProviderKey,
-                Rail = "UNIVERSAL_SETTLEMENT",
-                Error = funded.Error ?? "Dispatch funding commit failed."
-            };
+                return new RailDispatchResult
+                {
+                    Success = false,
+                    SafeToRetry = funded.Retryable,
+                    Provider = ProviderKey,
+                    Rail = "UNIVERSAL_SETTLEMENT",
+                    Error = funded.Error ?? "Dispatch funding commit failed."
+                };
+            }
         }
 
         // The finality row is what the settlement/posting sentinels monitor. Mint
@@ -343,8 +357,7 @@ VALUES
                 {
                     KoreId = koreId,
                     UETR = Guid.TryParse(uetr, out var uetrGuid) ? uetrGuid : (Guid?)null,
-                    Rail = !string.IsNullOrWhiteSpace(rail) && PaymentRails.IsValidRail(rail)
-                        ? rail : PaymentRails.SWIFT,
+                    Rail = PaymentRails.USETTL,
                     Amount = transfer.Amount,
                     Currency = transfer.Currency.Trim().ToUpperInvariant(),
                     SourceVaultId = transfer.FromVaultId,
@@ -357,7 +370,8 @@ VALUES
                     {
                         ["transferId"] = transfer.TransferId,
                         ["instructionId"] = instructionId,
-                        ["deliveryModel"] = "UNIVERSAL_SETTLEMENT_BANK_AGENT"
+                        ["deliveryModel"] = "UNIVERSAL_SETTLEMENT_BANK_AGENT",
+                        ["declaredRail"] = rail ?? string.Empty
                     }
                 }, ct);
 

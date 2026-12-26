@@ -150,6 +150,144 @@ public sealed class ZeroTrustAgentApiKeyTests
         Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
     }
 
+    [Fact]
+    public async Task AppOnlyMachinePrincipal_WithRecentIat_IsAccepted()
+    {
+        var principal = CreateClientCredentialPrincipal(DateTimeOffset.UtcNow);
+        var context = CreateContext("Bearer,EntraNostro", principal);
+        context.Request.Path = "/api/Escrow/escrow-1";
+        var nextCalled = false;
+        var middleware = CreateMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.True(nextCalled);
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+    }
+
+
+    [Fact]
+    public async Task AppOnlyMachinePrincipal_OnHighRiskEscrowDbRead_IsAcceptedWithoutInteractiveMfa()
+    {
+        var principal = CreateClientCredentialPrincipal(DateTimeOffset.UtcNow);
+        var context = CreateContext("Bearer,EntraNostro", principal);
+        context.Request.Path = "/api/escrow-db/settlement/status";
+        var nextCalled = false;
+        var middleware = CreateMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.True(nextCalled);
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AppOnlyMachinePrincipal_WithCachedUnexpiredToken_OnHighRiskRead_IsAccepted()
+    {
+        var principal = CreateClientCredentialPrincipal(
+            DateTimeOffset.UtcNow.AddMinutes(-30),
+            DateTimeOffset.UtcNow.AddMinutes(30));
+        var context = CreateContext("Bearer,EntraNostro", principal);
+        context.Request.Path = "/api/escrow-db/settlement/status";
+        var nextCalled = false;
+        var middleware = CreateMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.True(nextCalled);
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AppOnlyMachinePrincipal_WithExpiredToken_IsDenied()
+    {
+        var principal = CreateClientCredentialPrincipal(
+            DateTimeOffset.UtcNow.AddHours(-2),
+            DateTimeOffset.UtcNow.AddMinutes(-1));
+        var context = CreateContext("Bearer,EntraNostro", principal);
+        context.Request.Path = "/api/Escrow/escrow-1";
+        var nextCalled = false;
+        var middleware = CreateMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Contains(context.Response.StatusCode, new[]
+        {
+            StatusCodes.Status401Unauthorized,
+            StatusCodes.Status403Forbidden
+        });
+    }
+
+    [Fact]
+    public async Task AppOnlyMachinePrincipal_WithStaleIat_IsDenied()
+    {
+        var principal = CreateClientCredentialPrincipal(DateTimeOffset.UtcNow.AddHours(-2));
+        var context = CreateContext("Bearer,EntraNostro", principal);
+        context.Request.Path = "/api/Escrow/escrow-1";
+        var nextCalled = false;
+        var middleware = CreateMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Contains(context.Response.StatusCode, new[]
+        {
+            StatusCodes.Status401Unauthorized,
+            StatusCodes.Status403Forbidden
+        });
+    }
+
+    [Fact]
+    public async Task DelegatedPrincipal_WithOnlyIat_IsStillDenied()
+    {
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            new[]
+            {
+                new Claim("azp", "client-app"),
+                new Claim("scp", "Escrow.Read"),
+                new Claim("iat", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString())
+            },
+            "EntraNostro"));
+        var context = CreateContext("Bearer,EntraNostro", principal);
+        context.Request.Path = "/api/Escrow/escrow-1";
+        var nextCalled = false;
+        var middleware = CreateMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Contains(context.Response.StatusCode, new[]
+        {
+            StatusCodes.Status401Unauthorized,
+            StatusCodes.Status403Forbidden
+        });
+    }
+
     private static ZeroTrustMiddleware CreateMiddleware(RequestDelegate next)
     {
         var security = new Mock<IMilitaryGradeSecurity>();
@@ -194,6 +332,24 @@ public sealed class ZeroTrustAgentApiKeyTests
             }),
             "test endpoint"));
         return context;
+    }
+
+    private static ClaimsPrincipal CreateClientCredentialPrincipal(
+        DateTimeOffset issuedAt,
+        DateTimeOffset? expiresAt = null)
+    {
+        var claims = new List<Claim>
+        {
+            new("idtyp", "app"),
+            new("appid", "mcp-escrow-smart-contracts"),
+            new("iat", issuedAt.ToUnixTimeSeconds().ToString())
+        };
+        if (expiresAt.HasValue)
+        {
+            claims.Add(new Claim("exp", expiresAt.Value.ToUnixTimeSeconds().ToString()));
+        }
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, "EntraNostro"));
     }
 
     private static ClaimsPrincipal CreateAgentPrincipal() =>

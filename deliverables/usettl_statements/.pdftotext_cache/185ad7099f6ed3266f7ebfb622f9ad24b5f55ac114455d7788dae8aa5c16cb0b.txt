@@ -1,0 +1,37 @@
+CENTRAL BANK OF ESWATINI
+Corporate and Investment Banking Division
+SZ SWIFT: SWAZSZMB
+VAULT SUMMARY REPORT
+Issued via Central Bank Of Eswatini Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+SWAZSZMB_CORRIDOR Corridor Settlement kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 SZL 0.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+SWAZSZMB-TREASURY-SZKLore Collective Pty Ltd - Central Bank Of Eswatini
+
+SWAZSZMB-SETTLEMENTK-SoZreL Collective Pty Ltd - Central Bank Of Eswatini
+
+SWAZSZMB-NOSTRO-SZLKore Collective Pty Ltd - Central Bank Of Eswatini
+
+Balance SZL 0.00 SZL 0.00 SZL 0.00
+
+CENTRAL BANK OF ESWATINI - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Central Bank Of Eswatini via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+SWAZSZMB-VAULT-STAMP-20261030-52C06195 0CD47D6D566BA093 Central Bank Of Eswatini (Reg. N/A) N/A National Regulator 30 October 2026 17:33:55 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Central Bank Of Eswatini | Reg. No. N/A | FSP N/A | Regulated by National Regulator SZ
+Document Hash: 6820505a0dadf2ed52e743c25762d09fb06199d2c243c310703f9decf9fbda98

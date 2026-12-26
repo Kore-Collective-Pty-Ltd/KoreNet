@@ -1,0 +1,2990 @@
+L CONSORT
+
+KORENET USETTL CONSORTIUM
+
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-SARB-ACCTS-20261210 · FERTESHU S E T T
+
+ISSUE -- supersedes prior statements · accts 36 · vaults 14 · credit 36 · instr 3
+
+N
+
+South African Reserve Bank · node desks sarb · BIC SARBZAJH · issued 2026-12-10T03:46Z
+
+KORE
+
+1 · SOVEREIGN VAULT BASE
+
+USETTL
+
+SEALED
+
+TH
+
+Sovereign vault -- SARB-SOVEREIGN-A1B2C3D4 · type SOVEREIGN · South African Reserve Bank Sovereign Vault · stUrSuTc-tSuAreRdBv-AauClCtTcSr-e2a0t2io61n210
+
+artifact
+
+I UM · S OU
+
+Corporate account SARBZAJ2-NOSTRO-ZAR · credit line ZAR 0.00 (Facility) · pairing BAP-SRBPZAJP-KORE-ZA-001
+
+Corporate account SARBZAJ2-SETTLEMENT-ZAR · credit line ZAR 0.00 (Facility) · pairing BAP-SRBPZAJP-KORE-ZA-001
+
+Source: artifacts\direct_db_vault_creation_report.json
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault SARBZAJ2-SETTLEMENT-ZAR
+SARBZAJ2-TREASURY-ZAR
+
+Type
+
+CCY
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJ4-SETTLEMENT-ZAR SARBZAJ4-TREASURY-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJ6-SETTLEMENT-ZAR SARBZAJ6-TREASURY-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJ7-SETTLEMENT-ZAR SARBZAJ7-TREASURY-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJ8-SETTLEMENT-ZAR SARBZAJ8-TREASURY-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJ9-SETTLEMENT-ZAR SARBZAJ9-TREASURY-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJH-SETTLEMENT-ZAR Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+SARBZAJH-TREASURY-ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJP-SETTLEMENT-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Balance
+
+Basis
+
+balance ZAR 0.00 · available SARBZAJ2_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E002+E006 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ2_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E003+E007 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ4_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E011+E015 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ4_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E012+E016 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ6_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E020+E024 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ6_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E021+E025 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ7_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E029+E033 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ7_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E030+E034 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ8_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E038+E042 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ8_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E039+E043 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ9_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E047+E051 (Facility)
+
+balance ZAR 0.00 · available SARBZAJ9_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E048+E052 (Facility)
+
+balance ZAR 0.00 · available SARBZAJH_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E056+E060 (Facility)
+
+balance ZAR 0.00 · available SARBZAJH_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E057+E061 (Facility)
+
+balance ZAR 0.00 · available SARBZAJP_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E065+E069 (Facility)
+
+Account / Vault SARBZAJP-TREASURY-ZAR
+
+Type
+
+CCY
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJS-SETTLEMENT-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+SARBZAJS-TREASURY-ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SARBZAJT-SETTLEMENT-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+SARBZAJT-TREASURY-ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SRCRZAJ1-SETTLEMENT-ZAR SRCRZAJ1-TREASURY-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+SRROZAJ1-SETTLEMENT-ZAR SRROZAJ1-TREASURY-ZAR
+
+Settlement Account (ZAR) / OPERATIONAL
+
+ZAR
+
+Treasury Account ZAR (ZAR) / TREASURY
+
+3 · NOSTRO ACCOUNTS
+
+Nostro
+
+Rail / Correspondent
+
+SARBZAJ2-NOSTRO-Z South African Reserve Bank · SARBZAJ2 AR
+
+SARBZAJ4-NOSTRO-Z South African Reserve Bank · SARBZAJ4 AR
+
+SARBZAJ6-NOSTRO-Z South African Reserve Bank · SARBZAJ6 AR
+
+SARBZAJ7-NOSTRO-Z South African Reserve Bank · SARBZAJ7 AR
+
+SARBZAJ8-NOSTRO-Z South African Reserve Bank · SARBZAJ8 AR
+
+SARBZAJ9-NOSTRO-Z South African Reserve Bank · SARBZAJ9 AR
+
+SARBZAJH-NOSTRO-Z South African Reserve Bank · SARBZAJH AR
+
+SARBZAJP-NOSTRO-Z South African Reserve Bank · SARBZAJP AR
+
+SARBZAJS-NOSTRO-Z South African Reserve Bank · SARBZAJS AR
+
+SARBZAJT-NOSTRO-Z South African Reserve Bank · SARBZAJT AR
+
+SRCRZAJ1-NOSTRO-Z South African Reserve Bank · SRCRZAJ1 AR
+
+SRROZAJ1-NOSTRO-Z South African Reserve Bank · SRROZAJ1 AR
+
+4 · VAULT INVENTORY
+
+Balance
+
+Basis
+
+balance ZAR 0.00 · available SARBZAJP_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E066+E070 (Facility)
+
+balance ZAR 0.00 · available SARBZAJS_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E074+E078 (Facility)
+
+balance ZAR 0.00 · available SARBZAJS_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E075+E079 (Facility)
+
+balance ZAR 0.00 · available SARBZAJT_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E083+E087 (Facility)
+
+balance ZAR 0.00 · available SARBZAJT_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E084+E088 (Facility)
+
+balance ZAR 0.00 · available SRCRZAJ1_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E092+E096 (Facility)
+
+balance ZAR 0.00 · available SRCRZAJ1_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E093+E097 (Facility)
+
+balance ZAR 0.00 · available SRROZAJ1_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E101+E105 (Facility)
+
+balance ZAR 0.00 · available SRROZAJ1_CORRIDOR · ZAR 0.00 · credit line ZAR 0.00 E102+E106 (Facility)
+
+CCY ZAR ZAR ZAR ZAR ZAR ZAR ZAR ZAR ZAR ZAR ZAR ZAR
+
+Facility / Balance
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+balance ZAR 0.00 · credit line ZAR 0.00 (Facility)
+
+Vault Id
+
+Type / custody
+
+OMEGA777-NOSTRO-SARBZA NOT EVIDENCED JP-ZAR
+
+SARB-SOVEREIGN-A1B2C3D4 SOVEREIGN / South African Reserve Bank Sovereign Vault
+
+Currency
+NOT EVIDENCED
+ZAR
+
+Balance
+NOT EVIDENCED
+NOT EVIDENCED
+
+SARBZAJ2_CORRIDOR SARBZAJ4_CORRIDOR SARBZAJ6_CORRIDOR SARBZAJ7_CORRIDOR SARBZAJ8_CORRIDOR SARBZAJ9_CORRIDOR SARBZAJH_CORRIDOR SARBZAJP_CORRIDOR SARBZAJS_CORRIDOR SARBZAJT_CORRIDOR SRCRZAJ1_CORRIDOR SRROZAJ1_CORRIDOR N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00)
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+Corridor Settlement / bank-edge NOT paired vault / custodian kcsa-soverei EVIDENCED gn-custodian@korenet.vip
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+liquidity pool / bank-edge statement/confirmation
+
+NOT EVIDENCED
+
+ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00 ZAR 0.00
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E109 LOCAL VAULT CREATION REPORTED - BANK CONFIRMATION NOT EVIDENCED · E110 E009
+E018
+E027
+E036
+E045
+E054
+E063
+E072
+E081
+E090
+E099
+E108
+E001 E002 E003 E005 E006 E007 E010 E011 E012
+
+Vault Id N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E014 E015 E016 E019 E020 E021 E023 E024 E025 E028 E029 E030 E032 E033 E034 E037 E038 E039 E041 E042 E043 E046 E047 E048 E050 E051 E052 E055
+
+Vault Id N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E056 E057 E059 E060 E061 E064 E065 E066 E068 E069 E070 E073 E074 E075 E077 E078 E079 E082 E083 E084 E086 E087 E088 E091 E092 E093 E095 E096
+
+Vault Id N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00) N/A (ZAR 0.00)
+
+Type / custody
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+liquidity pool / bank-edge statement/confirmation
+
+Currency
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Balance
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Pairing state E097 E100 E101 E102 E104 E105 E106
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account
+
+Ledger account
+
+SARBZAJ2-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJ2-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJ2-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJ4-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJ4-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJ4-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJ6-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJ6-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJ6-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJ7-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJ7-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJ7-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJ8-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJ8-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJ8-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJ9-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJ9-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJ9-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJH-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJH-SETTLEM NOT EVIDENCED ENT-ZAR
+
+Host / branch / routing branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office
+
+Officer / pairing officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A
+
+Evidence E001+E005 E002+E006 E003+E007 E010+E014 E011+E015 E012+E016 E019+E023 E020+E024 E021+E025 E028+E032 E029+E033 E030+E034 E037+E041 E038+E042 E039+E043 E046+E050 E047+E051 E048+E052 E055+E059 E056+E060
+
+Account
+
+Ledger account
+
+SARBZAJH-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJP-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJP-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJP-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJS-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJS-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJS-TREASUR NOT EVIDENCED Y-ZAR
+
+SARBZAJT-NOSTRO- NOT EVIDENCED ZAR
+
+SARBZAJT-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SARBZAJT-TREASUR NOT EVIDENCED Y-ZAR
+
+SRCRZAJ1-NOSTRO- NOT EVIDENCED ZAR
+
+SRCRZAJ1-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SRCRZAJ1-TREASUR NOT EVIDENCED Y-ZAR
+
+SRROZAJ1-NOSTRO- NOT EVIDENCED ZAR
+
+SRROZAJ1-SETTLEM NOT EVIDENCED ENT-ZAR
+
+SRROZAJ1-TREASUR NOT EVIDENCED Y-ZAR
+
+Host / branch / routing branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office branch Head Office
+
+Officer / pairing officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A officer N/A · manager N/A
+
+Evidence E057+E061 E064+E068 E065+E069 E066+E070 E073+E077 E074+E078 E075+E079 E082+E086 E083+E087 E084+E088 E091+E095 E092+E096 E093+E097 E100+E104 E101+E105 E102+E106
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account
+
+Ledger account
+
+SARBZAJ2-NOSTRO- SARBZAJ2-NOSTRO-ZAR ZAR
+
+CCY ZAR
+
+Credit line ZAR 0.00 (Facility)
+
+SARBZAJ2-SETTLEM SARBZAJ2-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+ZAR 0.00 (Facility)
+
+SARBZAJ2-TREASUR SARBZAJ2-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+ZAR 0.00 (Facility)
+
+SARBZAJ4-NOSTRO- SARBZAJ4-NOSTRO-ZAR ZAR ZAR
+
+ZAR 0.00 (Facility)
+
+SARBZAJ4-SETTLEM SARBZAJ4-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+ZAR 0.00 (Facility)
+
+SARBZAJ4-TREASUR SARBZAJ4-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+ZAR 0.00 (Facility)
+
+Vault / pairing Status
+
+SARBZAJ2_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+SARBZAJ2_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+SARBZAJ2_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E003
+
+SARBZAJ4_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E010
+
+SARBZAJ4_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E011
+
+SARBZAJ4_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E012
+
+Account
+
+Ledger account
+
+SARBZAJ6-NOSTRO- SARBZAJ6-NOSTRO-ZAR ZAR
+
+CCY ZAR
+
+SARBZAJ6-SETTLEM SARBZAJ6-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJ6-TREASUR SARBZAJ6-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SARBZAJ7-NOSTRO- SARBZAJ7-NOSTRO-ZAR ZAR ZAR
+
+SARBZAJ7-SETTLEM SARBZAJ7-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJ7-TREASUR SARBZAJ7-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SARBZAJ8-NOSTRO- SARBZAJ8-NOSTRO-ZAR ZAR ZAR
+
+SARBZAJ8-SETTLEM SARBZAJ8-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJ8-TREASUR SARBZAJ8-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SARBZAJ9-NOSTRO- SARBZAJ9-NOSTRO-ZAR ZAR ZAR
+
+SARBZAJ9-SETTLEM SARBZAJ9-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJ9-TREASUR SARBZAJ9-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SARBZAJH-NOSTRO- SARBZAJH-NOSTRO-ZAR ZAR ZAR
+
+SARBZAJH-SETTLEM SARBZAJH-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJH-TREASUR SARBZAJH-TREASURY-Z ZAR
+
+Y-ZAR
+
+AR
+
+SARBZAJP-NOSTRO- SARBZAJP-NOSTRO-ZAR ZAR ZAR
+
+Credit line ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility)
+
+Vault / pairing Status
+
+SARBZAJ6_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E019
+
+SARBZAJ6_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E020
+
+SARBZAJ6_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E021
+
+SARBZAJ7_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E028
+
+SARBZAJ7_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E029
+
+SARBZAJ7_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E030
+
+SARBZAJ8_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E037
+
+SARBZAJ8_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E038
+
+SARBZAJ8_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E039
+
+SARBZAJ9_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E046
+
+SARBZAJ9_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E047
+
+SARBZAJ9_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E048
+
+SARBZAJH_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E055
+
+SARBZAJH_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E056
+
+SARBZAJH_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E057
+
+SARBZAJP_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E064
+
+Account
+
+Ledger account
+
+CCY
+
+SARBZAJP-SETTLEM SARBZAJP-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJP-TREASUR SARBZAJP-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SARBZAJS-NOSTRO- SARBZAJS-NOSTRO-ZAR ZAR ZAR
+
+SARBZAJS-SETTLEM SARBZAJS-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJS-TREASUR SARBZAJS-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SARBZAJT-NOSTRO- SARBZAJT-NOSTRO-ZAR ZAR ZAR
+
+SARBZAJT-SETTLEM SARBZAJT-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SARBZAJT-TREASUR SARBZAJT-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SRCRZAJ1-NOSTRO- SRCRZAJ1-NOSTRO-ZAR ZAR ZAR
+
+SRCRZAJ1-SETTLEM SRCRZAJ1-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SRCRZAJ1-TREASUR SRCRZAJ1-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+SRROZAJ1-NOSTRO- SRROZAJ1-NOSTRO-ZAR ZAR ZAR
+
+SRROZAJ1-SETTLEM SRROZAJ1-SETTLEMENT- ZAR
+
+ENT-ZAR
+
+ZAR
+
+SRROZAJ1-TREASUR SRROZAJ1-TREASURY-ZA ZAR
+
+Y-ZAR
+
+R
+
+Credit line ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility) ZAR 0.00 (Facility)
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+KEY INSTRUMENT IDENTIFIERS CURRENCY-VAULT-PAIRING-001 · DISBURSEMENT-001 · DISBURSEMENT KORESAFE-KC-USDT-VAULT-001 · 1024426245830751 · 3000000000000 1000000000000 · 100000000000 · 1500000000000 660000000000 · 500000000000 · 10000000000000 215000000000 · 200000000000 · 400000000000 12000000000000 · 5000000000000 · 50000000000000
+
+Vault / pairing Status
+
+SARBZAJP_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E065
+
+SARBZAJP_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E066
+
+SARBZAJS_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E073
+
+SARBZAJS_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E074
+
+SARBZAJS_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E075
+
+SARBZAJT_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E082
+
+SARBZAJT_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E083
+
+SARBZAJT_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E084
+
+SRCRZAJ1_CORR IDOR · BAP-SRBP ZAJP-KORE-ZA-0 01
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E091
+
+SRCRZAJ1_CORR IDOR · BAP-SRBP ZAJP-KORE-ZA-0 01
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E092
+
+SRCRZAJ1_CORR IDOR · BAP-SRBP ZAJP-KORE-ZA-0 01
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E093
+
+SRROZAJ1_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E100
+
+SRROZAJ1_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E101
+
+SRROZAJ1_COR RIDOR · BAP-SR BPZAJP-KORE-Z A-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E102
+
+60000000000000 · 150000000000 · 150000000000000 DIRECTIVE-20261010 · 250000000000 · INSTITUTIONS
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+pairingId: CSRB-CURRENCY-VAULT-PAIRING-001 | binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony. | bic: IVESZAJJ | pairingRef: config/vaults/investec-vault-pairing.yaml | vaultPrefix: INV-ZAR | bic: CHASUS33 | pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml | vaultPrefix: JPM-USD | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instruction, CURRENCY-V AULT-PAIRING-001, DISBURSEMENT-001, DISBURSEMENT, 20260926, KORESAFE-KC -USDT-VAULT-001, 1024426245830751, 3000000000000, 1000000000000, 100000000000, 50000000000, 15000000000, 10000000000, 5000000000, 1000000000, 1500000000000, 660000000000, 500000000000, 10000000000000, 215000000000, 200000000000, 400000000000, 12000000000000, 20000000000, 5000000000000, 50000000000000, 2000000000, 60000000000000, 100000000, 150000000, 150000000000, 150000000000000, 500000000, DIRECTIVE-20261010, 250000000000, 400000000, 4586932206, INSTITUTIONS, 4150000000000, DIRECTIVE-20260929
+
+E111
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"runbookId": "RB-VAULT-RECON-BACKFILL-001", | "target": "KoreNetProd fabric.Vaults (insert-only; existing rows authoritative)", | "balancePolicy": "Balance=0; sourceBalanceClaim is an unverified claim, never credited by this runbook", | "vaultTypeMapping": { | "sovereign_vaults": 3, | "genesis vault_records": { | "ReserveVault": 4, | "EscrowVault": 7, | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+BACKFILL-001,
+
+E112
+
+000000000000000000,
+
+1560706447, 1004997000, I
+
+NSTITUTIONAL-3C6D8E
+
+0F, INSTITUTIONAL-VA
+
+ULT-001, SOVEREIGN-E
+
+UR-VAULT, SOVEREIGN
+
+-PERPETUAL-20251113,
+
+SOVEREIGN-VAULT, SO
+
+VEREIGN-VAULT-10B,
+
+90830951, INSTITUTIONA
+
+L-7C2D4E6F,
+
+SOVEREIGN-M3N4O5P6,
+
+SOVEREIGN-E5F6G7H8,
+
+SOVEREIGN-I9J0K1L2, C
+
+OMPLIANCE-SYSTEM-C
+
+9D0E1F2, 2000000000, INS
+
+TITUTIONAL-5E8F9A1B,
+
+SOVEREIGN-Q7R8S9T0, I
+
+NSTITUTIONAL-2256A10
+
+9, 100000000000, INSTITU
+
+TIONAL-9A4B6C8D, INS
+
+TITUTIONAL-5D7E9F1A,
+
+INSTITUTIONAL-7E9F0A
+
+2B, OMEGA777-NOSTRO-
+
+AFRCZAJJ-ZAR,
+
+1000000000, OMEGA777-
+
+NOSTRO-BIDBZAJJ-ZAR,
+
+OMEGA777-NOSTRO-CA
+
+BLZAJJ-BIZ-ZAR, OMEG
+
+A777-NOSTRO-ITHLZAJJ
+
+-ZAR, OMEGA777-NOST
+
+RO-IVESZAJJ-OWN-ZAR,
+
+175000000, OMEGA777-N
+
+OSTRO-RMBSZAJJ-ZAR,
+
+OMEGA777-NOSTRO-SA
+
+RBZAJP-ZAR, OMEGA77
+
+7-NOSTRO-CBZAZAJJ-Z
+
+AR, OMEGA777-NOSTRO
+
+-TYMEZAJJ-ZAR, OMEG
+
+A777-NOSTRO-ZERMZAJ
+
+J-ZAR,
+
+SOVEREIGN-A1B2C3D4,
+
+INSTITUTIONAL-3A7B2C
+
+4D, SETTLEMENT-SYST
+
+EM-U1V2W3X4, TREASU
+
+RY-SYSTEM-Y5Z6A7B8
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+Identifiers
+
+Evidence
+
+bank-linked bond/instrument/K BOND/NOMFC/4one7 evidence inventory (file-level evidence; values not inferred)
+
+"registry_swift": "CLBKCHZZ", | "vault_id": "VAULT-HSBC-UK-F7D45E66", | "swift_code": "HBUKGB4B", | "amount": "1300000000000", | "account_type": "SECURITIES_ACCOUNT", | "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE" | "beneficiary": { | "swift_code": "HBUKGB4B", | Included regardless of beneficiary/custodian/name where the artifact references this institution.
+
+instrument, 20251228,
+
+E113
+
+GBCC0C746CF0,
+
+CLBK20251228543F7C,
+
+1300000000000, CLEARST
+
+REAM-NCD-HSBC-UK-20
+
+251228, 28122501,
+
+65000000000,
+
+325000000000,
+
+1625000000000,
+
+2020118214, TREASURY-
+
+KORE-COLLECTIVE,
+
+1766880022,
+
+SYMBOLIC-LICK,
+
+UNIVERSAL-LICK,
+
+OMNIVERSAL-LICK,
+
+OMNIVISION-LICK,
+
+SOVEREIGN-LICK,
+
+CELESTIAL-LICK, CELE
+
+STIAL-SOVEREIGN-LICK
+
+, CELESTIAL-SOVEREIG
+
+N-QUANTUM-LICK,
+
+INFINITY-LICK, PRIMEV
+
+AL-GRANDMASTER-LIC
+
+K, TOTALLITY-LICK,
+
+CINEMATIC-LICK,
+
+KORENATION-LICK,
+
+KORELEDGER-LICK,
+
+KOREORACLE-LICK,
+
+KOREROUTER-LICK,
+
+ORCHESTRATOR-LICK,
+
+1766880021, BARCLAYS-
+
+PLC-20251228-888555,
+
+CLBK202512284BF6EE, B
+
+ARCLAYS-PLC-20251228,
+
+CLEARSTREAM-NCD-BA
+
+RCLAYS-PLC-20251228,
+
+499513592, BARCLAYS-P
+
+LC-58BC838D,
+
+CLBK20251228EA2F94,
+
+640000000000, CLEARST
+
+REAM-NCD-WELLS-FAR
+
+GO-20251228
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-15T19:09:25.429Z post=True read=True sync=True https://api.korenet.cloud · core-banking-posting -·0 SWIFT, RTGS E114+E115+E116+E117+E118
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId
+
+Value BAP-SRBPZAJP-KORE-ZA-001 sarb agent-sarb SRBPZAJP-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-SRBPZAJP-KORE-ZA-001 MANDATE-BAP-SRBPZAJP-KORE-ZA-001 DEL-BAP-SRBPZAJP-KORE-ZA-001
+
+Field pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value KSSCP-CERT-BAP-SRBPZAJP-KORE-ZA-001 ZA 2026-11-15T00:00:00Z 2027-11-15T00:00:00Z BAP-SARBZAJP-KORE-ZA-001 (member-bank-roots registry) KSSCP-CERT-BAP-SRBPZAJP-KORE-ZA-001 2026-11-15T00:00:00Z / 2027-11-15T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least ZAR 7,700,000.00 through the paired channel by the member deadline release of at least ZAR 7,700,000.00 through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind
+
+Name / counterparty
+
+digital notarization / Bryan Wayne Maiden authorised signature
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+Evidence
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E014+E 015+E016 +E017+E0 19+E020+ E021+E02 3+E024+E 025+E026 +E028+E0 29+E030+ E032+E03 3+E034+E 035+E037 +E038+E0 39+E041+ E042+E04 3+E044+E 046+E047 +E048+E0 50+E051+ E052+E05 3+E055+E 056+E057 +E059+E0 60+E061+ E062+E06 4+E065+E 066+E068 +E069+E0 70+E071+ E073+E07 4+E075+E 077+E078 +E079+E0 80+E082+ E083+E08 4+E086+E 087+E088 +E089+E0 91+E092+ E093+E09 5+E096+E 097+E098 +E100+E1 01+E102+ E104+E10 5+E106+E 107
+
+Kind
+digital notarization / authorised signature
+
+Name / counterparty
+Kore Society Sovereign DAO Cooperative
+
+Title / role Sovereign Entity / DAO Cooperative
+
+Signature / seal / certificate evidence
+signatureId: SIG-KSSDC-001
+
+Evidence
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E014+E 015+E016 +E017+E0 19+E020+ E021+E02 3+E024+E 025+E026 +E028+E0 29+E030+ E032+E03 3+E034+E 035+E037 +E038+E0 39+E041+ E042+E04 3+E044+E 046+E047 +E048+E0 50+E051+ E052+E05 3+E055+E 056+E057 +E059+E0 60+E061+ E062+E06 4+E065+E 066+E068 +E069+E0 70+E071+ E073+E07 4+E075+E 077+E078 +E079+E0 80+E082+ E083+E08 4+E086+E 087+E088 +E089+E0 91+E092+ E093+E09 5+E096+E 097+E098 +E100+E1 01+E102+ E104+E10 5+E106+E 107
+
+Kind
+
+Name / counterparty
+
+digital notarization / General Benjii authorised signature
+
+Title / role
+General & Security Officer / Security Authority
+
+Signature / seal / certificate evidence
+signatureId: SIG-GBJ-001
+
+Evidence
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E014+E 015+E016 +E017+E0 19+E020+ E021+E02 3+E024+E 025+E026 +E028+E0 29+E030+ E032+E03 3+E034+E 035+E037 +E038+E0 39+E041+ E042+E04 3+E044+E 046+E047 +E048+E0 50+E051+ E052+E05 3+E055+E 056+E057 +E059+E0 60+E061+ E062+E06 4+E065+E 066+E068 +E069+E0 70+E071+ E073+E07 4+E075+E 077+E078 +E079+E0 80+E082+ E083+E08 4+E086+E 087+E088 +E089+E0 91+E092+ E093+E09 5+E096+E 097+E098 +E100+E1 01+E102+ E104+E10 5+E106+E 107
+
+Kind
+
+Name / counterparty
+
+digital notarization / Notary Public authorised signature
+
+letter author / officer Bryan Maiden
+
+relationship manager N/A
+
+bank officer
+
+N/A
+
+bank-edge seal / authentication
+
+South African Reserve Bank
+
+Title / role Certified Notary Public / Digital Notary Public
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations NOT EVIDENCED / bank evidenced contact NOT EVIDENCED / bank evidenced contact account-confirmation
+
+Signature / seal / certificate evidence
+
+Evidence
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E003+E 005+E006 +E007+E0 08+E010+ E011+E01 2+E014+E 015+E016 +E017+E0 19+E020+ E021+E02 3+E024+E 025+E026 +E028+E0 29+E030+ E032+E03 3+E034+E 035+E037 +E038+E0 39+E041+ E042+E04 3+E044+E 046+E047 +E048+E0 50+E051+ E052+E05 3+E055+E 056+E057 +E059+E0 60+E061+ E062+E06 4+E065+E 066+E068 +E069+E0 70+E071+ E073+E07 4+E075+E 077+E078 +E079+E0 80+E082+ E083+E08 4+E086+E 087+E088 +E089+E0 91+E092+ E093+E09 5+E096+E 097+E098 +E100+E1 01+E102+ E104+E10 5+E106+E 107
+
+NOT EVIDENCED
+
+E004+E01 3+E022+E 031+E040 +E049+E0 58+E067+ E076+E08 5+E094+E 103
+
+NOT EVIDENCED
+
+E001+E00 5
+
+NOT EVIDENCED
+
+E001+E00 5
+
+seal: SOV-AUTH-4F7F2D9D46D7 | mTLS cert: MTLS-SA-3F303F7C62FE | multi-sig: True (2-of-2)
+
+E001
+
+Kind
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-30A4466F442D | mTLS cert: MTLS-SA-31BA0E3AFC90 | multi-sig: True (2-of-2)
+
+E002
+
+seal: SOV-AUTH-3CFA17E51565 | mTLS cert: MTLS-SA-D9D4A939B553 | multi-sig: True (2-of-2)
+
+E003
+
+seal: SOV-AUTH-37B5218F9B63 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E005
+
+seal: SOV-AUTH-169F7D3ACA2E | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-3E872644B90D | E007 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-EBA0E6ED5C73 | mTLS cert: MTLS-SA-1A3F12EFD67D | multi-sig: NOT EVIDENCED
+
+E008
+
+seal: SOV-AUTH-3D5AE1F107A8 | mTLS cert: MTLS-SA-6711D192E2FC | multi-sig: True (2-of-2)
+
+E010
+
+seal: SOV-AUTH-63E24F874F34 | mTLS cert: MTLS-SA-434C106271B8 | multi-sig: True (2-of-2)
+
+E011
+
+seal: SOV-AUTH-D09A919AEBC9 | mTLS cert: MTLS-SA-3AB34FF7ED8D | multi-sig: True (2-of-2)
+
+E012
+
+seal: SOV-AUTH-22B0D648EA54 | E014 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-ED312575DE1E | E015 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-17573F0383E0 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E016
+
+seal: SOV-AUTH-F308D7DFC76E | mTLS cert: MTLS-SA-02A6032DF82B | multi-sig: NOT EVIDENCED
+
+E017
+
+seal: SOV-AUTH-2FDB3A12C6CF | mTLS cert: MTLS-SA-6092DBA13194 | multi-sig: True (2-of-2)
+
+E019
+
+seal: SOV-AUTH-7CFA78222BAD | mTLS cert: MTLS-SA-5F671A521DAC | multi-sig: True (2-of-2)
+
+E020
+
+seal: SOV-AUTH-ECB335FC7608 | mTLS cert: MTLS-SA-DBB261D6EACC | multi-sig: True (2-of-2)
+
+E021
+
+seal: SOV-AUTH-55893693319D | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E023
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+bank-edge seal / authentication
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-ECDE90349E6E | E024 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-DFACCD02EA8A | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E025
+
+seal: SOV-AUTH-84C1B4EE7738 | mTLS cert: MTLS-SA-ACC7D7AADEBE | multi-sig: NOT EVIDENCED
+
+E026
+
+seal: SOV-AUTH-CEB8ED1E7191 | mTLS cert: MTLS-SA-FCBF7749368B | multi-sig: True (2-of-2)
+
+E028
+
+seal: SOV-AUTH-1A128A3A8F56 | mTLS cert: MTLS-SA-C8F9D5C7559B | multi-sig: True (2-of-2)
+
+E029
+
+seal: SOV-AUTH-0CDE41DFA052 | E030 mTLS cert: MTLS-SA-6B81403A14BD | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-DA4A937948B7 | E032 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-5474FF726E47 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E033
+
+seal: SOV-AUTH-7BE21E221FCD | E034 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-E2ED049E11B2 | mTLS cert: MTLS-SA-2A302EFFE11C | multi-sig: NOT EVIDENCED
+
+E035
+
+seal: SOV-AUTH-4CDFF5C32348 | mTLS cert: MTLS-SA-95B7384B74DA | multi-sig: True (2-of-2)
+
+E037
+
+seal: SOV-AUTH-BB3EFBC37D32 | mTLS cert: MTLS-SA-B4DF45492B88 | multi-sig: True (2-of-2)
+
+E038
+
+seal: SOV-AUTH-E2381519899F | mTLS cert: MTLS-SA-F725C819905F | multi-sig: True (2-of-2)
+
+E039
+
+seal: SOV-AUTH-B51D2C155906 | E041 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-CDFA5BF2D27D E042 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-670992B99B23 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E043
+
+seal: SOV-AUTH-76615A6C8F3E | mTLS cert: MTLS-SA-07FC0F45A828 | multi-sig: NOT EVIDENCED
+
+E044
+
+Kind
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-6E0F34E3B87A | mTLS cert: MTLS-SA-BB52B5E526BA | multi-sig: True (2-of-2)
+
+E046
+
+seal: SOV-AUTH-013D97B112B7 | mTLS cert: MTLS-SA-0871F1A0F6ED | multi-sig: True (2-of-2)
+
+E047
+
+seal: SOV-AUTH-24BE8D44ECFC | E048 mTLS cert: MTLS-SA-043BA3D555F0 | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-C1A87BCB20BB E050 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-9EB8F0C218AD | E051 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-94613D412636 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E052
+
+seal: SOV-AUTH-F8CE80BEDF57 | mTLS cert: MTLS-SA-F455E9D50CAE | multi-sig: NOT EVIDENCED
+
+E053
+
+seal: SOV-AUTH-FED00A89C931 | mTLS cert: MTLS-SA-6FF36A99C70D | multi-sig: True (2-of-2)
+
+E055
+
+seal: SOV-AUTH-50650DF18DC1 | mTLS cert: MTLS-SA-53B3BB2A01FD | multi-sig: True (2-of-2)
+
+E056
+
+seal: SOV-AUTH-9C645A7A5C16 | mTLS cert: MTLS-SA-08C72A313A2A | multi-sig: True (2-of-2)
+
+E057
+
+seal: SOV-AUTH-52F0EDB45A0E | E059 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-EE2A2F0A6E87 | E060 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-948E19A57683 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E061
+
+seal: SOV-AUTH-C3106911A7DB | mTLS cert: MTLS-SA-71DA92CAB1FB | multi-sig: NOT EVIDENCED
+
+E062
+
+seal: SOV-AUTH-CCE36DE311AF | mTLS cert: MTLS-SA-6F425284D7EA | multi-sig: True (2-of-2)
+
+E064
+
+seal: SOV-AUTH-7C13A1270DC1 | mTLS cert: MTLS-SA-86DDD645B4B9 | multi-sig: True (2-of-2)
+
+E065
+
+seal: SOV-AUTH-116919314714 | mTLS cert: MTLS-SA-878C492C2B36 | multi-sig: True (2-of-2)
+
+E066
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-CA4D7AC076DE E068 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-619DF2B37112 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E069
+
+seal: SOV-AUTH-BFC71D66AC9F E070 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-C171D87ECDB0 | mTLS cert: MTLS-SA-F7CE1ACBEF52 | multi-sig: NOT EVIDENCED
+
+E071
+
+seal: SOV-AUTH-E3373936F630 | mTLS cert: MTLS-SA-2C65B47905E7 | multi-sig: True (2-of-2)
+
+E073
+
+seal: SOV-AUTH-D7941E29187B | mTLS cert: MTLS-SA-D58FB4D3D50A | multi-sig: True (2-of-2)
+
+E074
+
+seal: SOV-AUTH-92290C4B362E | mTLS cert: MTLS-SA-5E774B3D9A2D | multi-sig: True (2-of-2)
+
+E075
+
+seal: SOV-AUTH-FED857CE7AC0 E077 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-68845FB4162E | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E078
+
+seal: SOV-AUTH-E9946E7756B0 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E079
+
+seal: SOV-AUTH-0E655CC26C97 | mTLS cert: MTLS-SA-F2D19F350B9A | multi-sig: NOT EVIDENCED
+
+E080
+
+seal: SOV-AUTH-15B53B28F4AA | mTLS cert: MTLS-SA-A75B65E20716 | multi-sig: True (2-of-2)
+
+E082
+
+seal: SOV-AUTH-B5E96C21BA78 | mTLS cert: MTLS-SA-B6AB34206932 | multi-sig: True (2-of-2)
+
+E083
+
+seal: SOV-AUTH-4B2180F1C3D8 | mTLS cert: MTLS-SA-B267E2925510 | multi-sig: True (2-of-2)
+
+E084
+
+seal: SOV-AUTH-EAB31427085F | E086 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-7CCFDF51E921 | E087 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-E8ED11FE25D1 | E088 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-AFB14E8B7E25 | mTLS cert: MTLS-SA-3E67024CFE45 | multi-sig: NOT EVIDENCED
+
+E089
+
+Kind
+bank-edge seal / authentication
+
+Name / counterparty
+
+Title / role
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+
+South African Reserve Bank account-confirmation
+
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+South African Reserve Bank (Reg. N/A)
+
+vault-confirmation
+
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-B0653C87A04C | mTLS cert: MTLS-SA-2B0285A223FF | multi-sig: True (2-of-2)
+
+E091
+
+seal: SOV-AUTH-FC5CCA1DCD92 | mTLS cert: MTLS-SA-0CF8D60500DE | multi-sig: True (2-of-2)
+
+E092
+
+seal: SOV-AUTH-F9D631EAA396 | mTLS cert: MTLS-SA-C5D742C35732 | multi-sig: True (2-of-2)
+
+E093
+
+seal: SOV-AUTH-8AE4E573E3F8 | E095 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-3A581D84D269 | E096 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-9F79E74FD5CF | E097 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-5F6B4EE7F2AC | mTLS cert: MTLS-SA-7B775CADAAEE | multi-sig: NOT EVIDENCED
+
+E098
+
+seal: SOV-AUTH-E19E22FEC5AD | E100 mTLS cert: MTLS-SA-38F636AD0E89 | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-3B9BA9113A93 | mTLS cert: MTLS-SA-FBA62BEA7DF3 | multi-sig: True (2-of-2)
+
+E101
+
+seal: SOV-AUTH-E45C0D941CA1 | mTLS cert: MTLS-SA-99333FEF4A11 | multi-sig: True (2-of-2)
+
+E102
+
+seal: SOV-AUTH-70482F906478 | mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+E104
+
+seal: SOV-AUTH-CA25FD751095 | E105 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-A6841F223C7D | E106 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-A2C7E868E239 | mTLS cert: MTLS-SA-F8D706688C30 | multi-sig: NOT EVIDENCED
+
+E107
+
+NOT EVIDENCED unless
+
+E114+E11
+
+separately signed artifact is supplied 5+E116+E
+
+117+E118
+
+NOT EVIDENCED unless
+
+E114+E11
+
+separately signed artifact is supplied 5+E116+E
+
+117+E118
+
+Artifact / account
+account-confirmation / SARBZAJ2-NOSTRO-ZAR
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+SARBZAJ2-CONF-STAMP-2026 8A94B081E1EB7084 1030-AA800693
+
+account-confirmation / SARBZAJ2-SETTLEMENT-ZAR
+
+SARBZAJ2-CONF-STAMP-2026 C6822D62C71817D7 1030-6028F19B
+
+account-confirmation / SARBZAJ2-TREASURY-ZAR
+
+SARBZAJ2-CONF-STAMP-2026 FA0A4C378024A579 1030-8E360FA0
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJ2-NOSTRO-ZAR SARBZAJ2-STMT-STAMP-2026 03973A1808DC2F33 1030-EC5DE08B
+
+statement / SARBZAJ2-SETTLEMENT-ZAR
+
+SARBZAJ2-STMT-STAMP-2026 CDA5622047A8EBDC 1030-F5BFB49F
+
+statement / SARBZAJ2-TREASURY-ZAR
+
+SARBZAJ2-STMT-STAMP-2026 51BE6391C15F1DA2 1030-C89286CF
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJ2-VCONF-STAMP-20 660992B7690557F7 261030-90FF30EC
+
+vault-summary / SARBZAJ2_CORRIDOR
+
+SARBZAJ2-VAULT-STAMP-20 3B163211FB54E119 261030-FAC90545
+
+account-confirmation / SARBZAJ4-NOSTRO-ZAR
+
+SARBZAJ4-CONF-STAMP-2026 AC66D990CCECA438 1030-11313BAB
+
+account-confirmation / SARBZAJ4-SETTLEMENT-ZAR
+
+SARBZAJ4-CONF-STAMP-2026 238790F2A366D34C 1030-3A2B38FD
+
+account-confirmation / SARBZAJ4-TREASURY-ZAR
+
+SARBZAJ4-CONF-STAMP-2026 F62468A16B4B191D 1030-18BB4E44
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJ4-NOSTRO-ZAR SARBZAJ4-STMT-STAMP-2026 5EE40E6CBFF33191 1030-D6943D9E
+
+statement / SARBZAJ4-SETTLEMENT-ZAR
+
+SARBZAJ4-STMT-STAMP-2026 15244B297AED0FEF 1030-14FAD460
+
+Document hash / response
+
+Evidenc e
+
+860401259362449b24aca E001 5cf40e2a7153d29ec8f15 00b5d7f1fc26b7388ac4a 3 / 200 OK - BANK VERIFIED
+
+cb6f40c59d812b789645f 20ba24ff346ff3706164e6 aadb69680105606e16caf / 200 OK - BANK VERIFIED
+
+E002
+
+2b2a10729eec2544c046a E003 1d8969ac4e4b9532f555e 43546f43d75b7fcee42ecc / 200 OK - BANK VERIFIED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+5fb30061288644f4ada7a a2f1e77320191cb36dfce 6cc4f5228e2356af66490 7 / NOT EVIDENCED
+
+E005
+
+077a86038ddbec2e09d1b dd52a85485e7649b0343 859a30e9b4a4ea37f0650 7b / NOT EVIDENCED
+
+E006
+
+d0a981d2c29eb8b5d28f3 77133f7181c33c67c325d 4cefd09cce7ae8071a049 7 / NOT EVIDENCED
+
+E007
+
+5cbc616fdc95d442db005 d64273347dc68b8b5e7f5 e823cbce4279878fb4f22 5 / NOT EVIDENCED
+
+E008
+
+2e218b2e4df650650679a f0b7cdea0bd22d3fe3db9 b77bf7397790062c37660 6 / NOT EVIDENCED
+
+E009
+
+8316e6929197b06e01e97 E010 bc2bd2e6ca78819b5f20a d4096ae68e82a3b4a01b4 7 / 200 OK - BANK VERIFIED
+
+2356ddc6a7305934ac1b5 E011 1a960a9701bb987ce9bad 52ff8d0eba46c93ab9e8a3 / 200 OK - BANK VERIFIED
+
+dff4ab0817fb5f085d7cd0 e806b1af2dda2167ed4c1 c2f22746d3d0c6045220e / 200 OK - BANK VERIFIED
+
+E012
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E013
+
+7f77b5e7fc03fe8fa9a728 20044b1f2b61debd4233a 0d1f1da8c82426c02e257 / NOT EVIDENCED
+
+E014
+
+7f2eb8892ef203eee6196 12ca6d772b53702b9b51 1d1496216aa11fa36fa37 a8 / NOT EVIDENCED
+
+E015
+
+Artifact / account
+statement / SARBZAJ4-TREASURY-ZAR
+vault-confirmation / NOT EVIDENCED
+vault-summary / SARBZAJ4_CORRIDOR
+account-confirmation / SARBZAJ6-NOSTRO-ZAR
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+SARBZAJ4-STMT-STAMP-2026 9AD256A42B2CEFBF 1030-6F3E8100
+
+SARBZAJ4-VCONF-STAMP-20 976046371F3CB106 261030-8F509C1D
+
+SARBZAJ4-VAULT-STAMP-20 CD73EF2C6A0D2039 261030-5D711217
+
+SARBZAJ6-CONF-STAMP-2026 8A0BE39C8AB20FBD 1030-5369E396
+
+account-confirmation / SARBZAJ6-SETTLEMENT-ZAR
+
+SARBZAJ6-CONF-STAMP-2026 E9C3743B8FA019A8 1030-476E8E87
+
+account-confirmation / SARBZAJ6-TREASURY-ZAR
+
+SARBZAJ6-CONF-STAMP-2026 93D81DDFFC782C1F 1030-8CB79798
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJ6-NOSTRO-ZAR SARBZAJ6-STMT-STAMP-2026 947CCAD706DBA9B3 1030-69916539
+
+statement / SARBZAJ6-SETTLEMENT-ZAR
+
+SARBZAJ6-STMT-STAMP-2026 BE9659D0A252F676 1030-03CACB10
+
+statement / SARBZAJ6-TREASURY-ZAR
+
+SARBZAJ6-STMT-STAMP-2026 1590BBB743B90DAB 1030-D676305A
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJ6-VCONF-STAMP-20 4E0133D838CDABB3 261030-6B78100D
+
+vault-summary / SARBZAJ6_CORRIDOR
+
+SARBZAJ6-VAULT-STAMP-20 5A2FF878DFE42293 261030-F3A2632E
+
+account-confirmation / SARBZAJ7-NOSTRO-ZAR
+
+SARBZAJ7-CONF-STAMP-2026 E6B38B6068F181F4 1030-C08EA2A8
+
+account-confirmation / SARBZAJ7-SETTLEMENT-ZAR
+
+SARBZAJ7-CONF-STAMP-2026 7BD5EE3F0263EF4C 1030-594A5172
+
+account-confirmation / SARBZAJ7-TREASURY-ZAR
+
+SARBZAJ7-CONF-STAMP-2026 0A11BE2598724F11 1030-9530FB58
+
+Document hash / response
+
+Evidenc e
+
+41cade70147915dd6d260 E016 15182fd8370000854e248 28fc8b1a0775c10446cc4 d / NOT EVIDENCED
+
+b54b1c5db2034715e5cb1 E017 f3ba85bb1d58d79e321ca c22d57d2a9dc239f4865f 8 / NOT EVIDENCED
+
+46c29d87001d55ae504c3 c5ccd2dbd26508d9a5898 90a92e7f28c372be73be1 8 / NOT EVIDENCED
+
+E018
+
+fde5fad34c07daa563e9cc 3448aa83727e6f0799d26 dffa09574e055774eba02 / 200 OK - BANK VERIFIED
+
+E019
+
+4254a606d35fba6b578cb dbc11f88ade31d8d79411 340c014e17615c424b6be 9 / 200 OK - BANK VERIFIED
+
+E020
+
+d7ee220f731e50f19cc03c E021 1e1b85bfe2a4d1b9d621e 542cd26c437aa77d6f5f7 / 200 OK - BANK VERIFIED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E022
+
+9cf616691d5a995f2b655 11558db6c3abf9928416c 6fcacb20f72a6e2793f0be / NOT EVIDENCED
+
+E023
+
+02e663042dc934652ad7c d3194d295b8e17eed6a27 0f48568ce0ba671eb12cb a / NOT EVIDENCED
+
+E024
+
+b09e893f7cc56f275ea03 E025 28cd93e313e514d98d309 47385ff3635e477be1d7a 3 / NOT EVIDENCED
+
+0fab79b6736a1884906ab 18e7762639ebd9b0a23a8 7994eb9eb170c8316abfe d / NOT EVIDENCED
+
+E026
+
+1e2fce3c18e9f228fb6f28 E027 34d0ba66cd59fb283df4c 9047108894cd07daa3801 / NOT EVIDENCED
+
+1b830b53117f3d4366438 E028 d40a9ab012837e6ff59dd 6324a62eff46796a7bbbd 8 / 200 OK - BANK VERIFIED
+
+d918e06c203e37fba2738 042170d57dedf399e4a75 ff1c1b2f9798a01d8d8b9 7 / 200 OK - BANK VERIFIED
+
+E029
+
+7f527579427c5c243b636 617ee7b9f8653515f0c23 83b21c85a746c6ce51f69 5 / 200 OK - BANK VERIFIED
+
+E030
+
+Artifact / account
+
+Stamp reference
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+Verification code (evidence locator only)
+NOT EVIDENCED
+
+statement / SARBZAJ7-NOSTRO-ZAR SARBZAJ7-STMT-STAMP-2026 8EB7B1205CE67D26 1030-74518E8B
+
+statement / SARBZAJ7-SETTLEMENT-ZAR
+
+SARBZAJ7-STMT-STAMP-2026 353F42D4FF005717 1030-61EB0A4B
+
+statement / SARBZAJ7-TREASURY-ZAR
+
+SARBZAJ7-STMT-STAMP-2026 268430B2514909DA 1030-9B175078
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJ7-VCONF-STAMP-20 A7A2C7B8351E0C99 261030-D08BD6DA
+
+vault-summary / SARBZAJ7_CORRIDOR
+
+SARBZAJ7-VAULT-STAMP-20 5034BAEB9F6D05DF 261030-1CD9CAE5
+
+account-confirmation / SARBZAJ8-NOSTRO-ZAR
+
+SARBZAJ8-CONF-STAMP-2026 86F2A2F6D74FEE0D 1030-ABD2CBA8
+
+account-confirmation / SARBZAJ8-SETTLEMENT-ZAR
+
+SARBZAJ8-CONF-STAMP-2026 9837D836F7B9A455 1030-5ABEA1EB
+
+account-confirmation / SARBZAJ8-TREASURY-ZAR
+
+SARBZAJ8-CONF-STAMP-2026 0F42D5255A3657C0 1030-F32CF371
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJ8-NOSTRO-ZAR SARBZAJ8-STMT-STAMP-2026 9FE6296F76009EF6 1030-1154C5F0
+
+statement / SARBZAJ8-SETTLEMENT-ZAR
+
+SARBZAJ8-STMT-STAMP-2026 3461C9E9B216F814 1030-F82E06EA
+
+statement / SARBZAJ8-TREASURY-ZAR
+
+SARBZAJ8-STMT-STAMP-2026 19BC5B31C8F6BA92 1030-D5BFBD8C
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJ8-VCONF-STAMP-20 8967BF03E3E66093 261030-909CAC67
+
+vault-summary / SARBZAJ8_CORRIDOR
+
+SARBZAJ8-VAULT-STAMP-20 A098E32F283D045E 261030-42F4ABDB
+
+account-confirmation / SARBZAJ9-NOSTRO-ZAR
+
+SARBZAJ9-CONF-STAMP-2026 ED248346CF74258F 1030-E19DEE7C
+
+Document hash / response
+
+Evidenc e
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E031
+
+3dacf49c8c608c046f0d9 2be6a18823f69d00b4a12 a0a62592d7c4ce3802e05 4 / NOT EVIDENCED
+
+E032
+
+554e8395a37a320f55df7 E033 1df465ee2dcd86f08fb184 8979e072c269e4fd92dcc / NOT EVIDENCED
+
+3054eb1b916522fc6ae79 d632778b2ca40550a9e65 190abf70d8813ffff52d70 / NOT EVIDENCED
+
+E034
+
+26a1aa25ca651c8ec52bb fb54ac92b335db0ccbf91 0aab83f5505f476351114 5 / NOT EVIDENCED
+
+E035
+
+c4c056d46d83efc7aae7a 9d0bce41135031ae57fa0 3d5895dc5ee26a8b6a9a0 e / NOT EVIDENCED
+
+E036
+
+fbadd4331608d99c96927 16fe716ebd4c9e233547f 7fc551152e4eacfc7fed12 / 200 OK - BANK VERIFIED
+
+E037
+
+ab1804ad2d55f9050a344 e96a314117c7ecf32be41 499b1a86cd59bdd3f6db9 7 / 200 OK - BANK VERIFIED
+
+E038
+
+0bbd01949ac238a813f14 14e888971215770f8dc4e cde1987c093e5cc15716b 1 / 200 OK - BANK VERIFIED
+
+E039
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E040
+
+ea978fe9ee8f5d96632a4c 4a2ee1d732d160d79fd26 1b2bcfaab857fd379d9c3 / NOT EVIDENCED
+
+E041
+
+d7a9155413ebbdd44900 0991c07570e4f1177ed72 f3bd63c6d1c38b9d064d9 ed / NOT EVIDENCED
+
+E042
+
+f69b5c6d1fc0ceab5de5f9 a6ead097c6793b1c43360 939b4f0ef630f756072bc / NOT EVIDENCED
+
+E043
+
+818f030a5d17086b3ca5b E044 08994456e44da78de2b38 83fc2e211497df28901d8 1 / NOT EVIDENCED
+
+902ecfc89ca408756c326 af6938dd59b38a58ff383 2e73365eb9e02175a4165 4 / NOT EVIDENCED
+
+E045
+
+e073cb25aa2f29217ac28 eb2127bfce118214520d6 dfab0135b433c9ece24d2 0 / 200 OK - BANK VERIFIED
+
+E046
+
+Artifact / account
+account-confirmation / SARBZAJ9-SETTLEMENT-ZAR
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+SARBZAJ9-CONF-STAMP-2026 05DF00A6E41EFE90 1030-A0807A97
+
+account-confirmation / SARBZAJ9-TREASURY-ZAR
+
+SARBZAJ9-CONF-STAMP-2026 436E20F30CC3F5F3 1030-8D70117A
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJ9-NOSTRO-ZAR SARBZAJ9-STMT-STAMP-2026 936C1812C39E90D3 1030-69B90044
+
+statement / SARBZAJ9-SETTLEMENT-ZAR
+
+SARBZAJ9-STMT-STAMP-2026 1FE74BA86B7BC7E4 1030-1B2DFF84
+
+statement / SARBZAJ9-TREASURY-ZAR
+
+SARBZAJ9-STMT-STAMP-2026 2A1313DC85F1916F 1030-5C7A25E1
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJ9-VCONF-STAMP-20 B963B117D19998B6 261030-8D409560
+
+vault-summary / SARBZAJ9_CORRIDOR
+
+SARBZAJ9-VAULT-STAMP-20 C344C03CDBE4A1B4 261030-5FF472DB
+
+account-confirmation / SARBZAJH-NOSTRO-ZAR
+
+SARBZAJH-CONF-STAMP-202 9A8F36D281005B9F 61030-0DD46171
+
+account-confirmation / SARBZAJH-SETTLEMENT-ZAR
+
+SARBZAJH-CONF-STAMP-202 EFAA2A5F2E279D35 61030-D20A6273
+
+account-confirmation / SARBZAJH-TREASURY-ZAR
+
+SARBZAJH-CONF-STAMP-202 A84FAB08DD2DFCB0 61030-D0F733CF
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJH-NOSTRO-ZAR
+
+SARBZAJH-STMT-STAMP-202 B666CEFD74D30292 61030-30D523B5
+
+statement / SARBZAJH-SETTLEMENT-ZAR
+
+SARBZAJH-STMT-STAMP-202 041AB91175299C04 61030-17CCD427
+
+statement / SARBZAJH-TREASURY-ZAR
+
+SARBZAJH-STMT-STAMP-202 5683F85AC9EBF535 61030-59560E69
+
+Document hash / response
+
+Evidenc e
+
+bb3ddbe676e7c4128f154 a5be7caba14875eb7f426 c82dd54f410e55411c7b4 b / 200 OK - BANK VERIFIED
+
+E047
+
+a8a23781ea5dbc132b127 595daa42c606aa1302a4e 830fe2555c19850ea2f5b 9 / 200 OK - BANK VERIFIED
+
+E048
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E049
+
+2d4c6e6c16a1b1ebd78ca f0da94fc049557206195d fe4c8fb1fb3e7dd51b966a / NOT EVIDENCED
+
+E050
+
+d09732c8070c14c7e41d0 E051 658f597770c5ae037d3fbf aab0fcc4743c61b12c1f6 / NOT EVIDENCED
+
+d596ac078f3246c2ad98b 3205d4649b22e42cab8e7 906b03fbd110c1b408ea8 f / NOT EVIDENCED
+
+E052
+
+e1c95dacc26bff20eef10b 0678238741ce3c63f1728 8a582229210c1d13ff351 / NOT EVIDENCED
+
+E053
+
+0c4f8a39bf1ef9833f59e4 faa5be9eb66c417d5ea44 3d214fdf777432d5234af / NOT EVIDENCED
+
+E054
+
+5a13062950764e44c538b E055 c8e206778b87ecc597cb4 04ce8bd160366d15e8c7b f / 200 OK - BANK VERIFIED
+
+23c0b2fab7df82554e6e9 b7e038b0c8608ae9b944a d36914502b21617b985fc c / 200 OK - BANK VERIFIED
+
+E056
+
+c1e61f4460475fb820435 7095ecdf54260186cfb18 91284f08774bc128feda4 2 / 200 OK - BANK VERIFIED
+
+E057
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E058
+
+6946fb842ecfba02de298f d64ccb1fab8eacfd12963e fe0e01814091de03175c / NOT EVIDENCED
+
+E059
+
+396e8a1e96b24734fe3c6 dec5746612ac5536bd890 7e489d5714054768d4b9 17 / NOT EVIDENCED
+
+E060
+
+fde0fe69754b1e9c09981 849fca5c4c7b468f510d2 8aa34a81e46e2a895884c 3 / NOT EVIDENCED
+
+E061
+
+Artifact / account
+vault-confirmation / NOT EVIDENCED
+vault-summary / SARBZAJH_CORRIDOR
+account-confirmation / SARBZAJP-NOSTRO-ZAR
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+SARBZAJH-VCONF-STAMP-20 CCE85199521CCC96 261030-46D1A6E7
+
+SARBZAJH-VAULT-STAMP-20 EE97F83D98159505 261030-A4B1DCEF
+
+SARBZAJP-CONF-STAMP-202 E246CE5114F69113 61030-B177B9FB
+
+account-confirmation / SARBZAJP-SETTLEMENT-ZAR
+
+SARBZAJP-CONF-STAMP-202 E6296418F751F8DE 61030-DDD62438
+
+account-confirmation / SARBZAJP-TREASURY-ZAR
+
+SARBZAJP-CONF-STAMP-202 1B6A46FE2599A6DB 61030-D1B9463A
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJP-NOSTRO-ZAR SARBZAJP-STMT-STAMP-202 53A75806FB3038A3 61030-C4B1135F
+
+statement / SARBZAJP-SETTLEMENT-ZAR
+
+SARBZAJP-STMT-STAMP-202 C8D9BCA22082AD2C 61030-EA1C43F7
+
+statement / SARBZAJP-TREASURY-ZAR
+
+SARBZAJP-STMT-STAMP-202 731C80E159EBDD23 61030-AD1F52A6
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJP-VCONF-STAMP-20 14A656582393B454 261030-C25F0E29
+
+vault-summary / SARBZAJP_CORRIDOR
+
+SARBZAJP-VAULT-STAMP-20 B4D450F7D52FDB5F 261030-32448569
+
+account-confirmation / SARBZAJS-NOSTRO-ZAR
+
+SARBZAJS-CONF-STAMP-202 999A868996DBFB0F 61030-0DD5F67D
+
+account-confirmation / SARBZAJS-SETTLEMENT-ZAR
+
+SARBZAJS-CONF-STAMP-202 67EC152F96691EA1 61030-04C13CFF
+
+account-confirmation / SARBZAJS-TREASURY-ZAR
+
+SARBZAJS-CONF-STAMP-202 B45A13BB6CA6FD41 61030-EB191698
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+Document hash / response
+
+Evidenc e
+
+33b3af432e6e15058676a E062 47742a27c973e9978b16b 2ccb4fccd14e6f98c75e8d / NOT EVIDENCED
+
+fc435533df01e05988f48c E063 d396086041ab8070774b 0a2f327bb5d843778be8b c / NOT EVIDENCED
+
+b4071bce913e66f4097a1 b0158a35d743ffe7694f0 0f61627320168c998719c f / 200 OK - BANK VERIFIED
+
+E064
+
+4791c16273a865e5431b3 E065 b923f57ebd24776cc96e7 ebe8dcb43c0d175553303 a / 200 OK - BANK VERIFIED
+
+9abb295146c066c2aa962 b8428037bbf54ed3ff1e2 03b9b963297c6d50eca07 0 / 200 OK - BANK VERIFIED
+
+E066
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E067
+
+8cbb1b25f9960bcfbcc30f E068 990447c01d149c45f5d3a 1d06e811976192028e2c2 / NOT EVIDENCED
+
+bcfd41e0403cebe8bc6da 05f1f7b4516ea9d99f758 5e7ad3c736cf7d961b99e 8 / NOT EVIDENCED
+
+E069
+
+eaae70b5442bf3ba88691 1c7c30127ca799434371a 2c719014478530425a57 d0 / NOT EVIDENCED
+
+E070
+
+6ff1d6152d6bb5a3f2378 1db338951964f23c88049 4eb42184b7bfb0634a317 c / NOT EVIDENCED
+
+E071
+
+82dc64a8ffe4d093e8797 47ac3f0f8f79e00b7591f9 78678ab30eff7b34134d1 / NOT EVIDENCED
+
+E072
+
+625cc7a495712d0dcb253 87117f4117ca6181daad0 a84309311a6736a07a4b4 8 / 200 OK - BANK VERIFIED
+
+E073
+
+69079ffe67eb9898fdb6cf 7a90ea3d41d6857240f72 9d14a0ee8cfde0f83d1df / 200 OK - BANK VERIFIED
+
+E074
+
+b6776a0e759a8430ebbf3 58ac088ec926d446da41f 2b0a5132b8fd60f7083e3 7 / 200 OK - BANK VERIFIED
+
+E075
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E076
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+statement / SARBZAJS-NOSTRO-ZAR SARBZAJS-STMT-STAMP-202 DB93F6B252BCED4E 61030-DB3E1DB1
+
+statement / SARBZAJS-SETTLEMENT-ZAR
+
+SARBZAJS-STMT-STAMP-202 CB7DE5AAA05C57B5 61030-4A30C0A1
+
+statement / SARBZAJS-TREASURY-ZAR
+
+SARBZAJS-STMT-STAMP-202 5EA1F1C0761C6880 61030-8ED9972D
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJS-VCONF-STAMP-20 2051E7FBB7918955 261030-070067DE
+
+vault-summary / SARBZAJS_CORRIDOR
+
+SARBZAJS-VAULT-STAMP-20 7E648E6F2F986057 261030-510E6C1E
+
+account-confirmation / SARBZAJT-NOSTRO-ZAR
+
+SARBZAJT-CONF-STAMP-202 A69A2732C64B040F 61030-DFEBCC9F
+
+account-confirmation / SARBZAJT-SETTLEMENT-ZAR
+
+SARBZAJT-CONF-STAMP-202 6364E9A4C9A406E0 61030-4C00EA48
+
+account-confirmation / SARBZAJT-TREASURY-ZAR
+
+SARBZAJT-CONF-STAMP-202 962026661D4EC2FF 61030-16EA22C7
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SARBZAJT-NOSTRO-ZAR
+
+SARBZAJT-STMT-STAMP-202 A4EC89EB82882567 61030-53AE1BF4
+
+statement / SARBZAJT-SETTLEMENT-ZAR
+
+SARBZAJT-STMT-STAMP-202 E549DE8EA7440C71 61030-3F2930D5
+
+statement / SARBZAJT-TREASURY-ZAR
+
+SARBZAJT-STMT-STAMP-202 3CBCD41B181B90B5 61030-C8A27EDB
+
+vault-confirmation / NOT EVIDENCED
+
+SARBZAJT-VCONF-STAMP-20 17E42E20B036FB12 261030-4FA6B2C8
+
+vault-summary / SARBZAJT_CORRIDOR
+
+SARBZAJT-VAULT-STAMP-20 7F4299FBB5527C8E 261030-5352B9C4
+
+account-confirmation / SRCRZAJ1-NOSTRO-ZAR
+
+SRCRZAJ1-CONF-STAMP-2026 FB6B494A684A7202 1030-04CA1358
+
+Document hash / response
+
+Evidenc e
+
+482eaaf207c865c83392c c763137d0afae52d79ebe 1ead37f89bafdcf0d931ca / NOT EVIDENCED
+
+E077
+
+a02abd252fd3f32aa48e1 dcb9ee7d930c1006fc967 3756fcfacc8fea28f1a312 / NOT EVIDENCED
+
+E078
+
+dfb2f2ce99b41c310b80d E079 c41498c517fdf29d6eb93f 6b4c9f2e9108f77f0f94a / NOT EVIDENCED
+
+780a2fe1765dae3e70d99 d3dab53172d25ae8ac3e0 77debbc42a4f17a071b1e 6 / NOT EVIDENCED
+
+E080
+
+5ffe3d43a84b8a06af666e a46492448682388bfbfcb e9008a59a8ad42f22975f / NOT EVIDENCED
+
+E081
+
+04d08af51384a50929f06 0ad463fafc70a13cf504c4 c9d7153ac49535fcec80a / 200 OK - BANK VERIFIED
+
+E082
+
+c2cdb72a249d74cdcc592 a58fb11db2c52c6cb56de 394f6f436b1a0c362e49e 5 / 200 OK - BANK VERIFIED
+
+E083
+
+fb563dfe72a321da98555 79dc5eaa2745508f3f527 802d9c50fbf4e26823189 8 / 200 OK - BANK VERIFIED
+
+E084
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E085
+
+85e126cd9ca6c8842ea5f E086 b30d11bf441c0430671aa 64b8c8b57e9cf2ee72fde1 / NOT EVIDENCED
+
+93734ab897964638cca0f 839f7e3d2a80d30ce7e7c d28141f4491bda2066686 d / NOT EVIDENCED
+
+E087
+
+d0cd7c45bd91cd35b9a54 407fd00efecddfd5908ace e46571fa26fdb8f4f8a3f / NOT EVIDENCED
+
+E088
+
+5660dc5c1c8a63c574de9 ff0b86f9b61f7aaf162185 30179d15540ff19427866 / NOT EVIDENCED
+
+E089
+
+ecdd57266e28b5cb131ae 947d0e43db3a01ea9f6fa 814c0c2c27aa8df096a78 3 / NOT EVIDENCED
+
+E090
+
+6e338aab7d321d9ab32ee 5446df247a76141f094c9 44a4a86270e4dbe685dd2 2 / 200 OK - BANK VERIFIED
+
+E091
+
+Artifact / account
+account-confirmation / SRCRZAJ1-SETTLEMENT-ZAR
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+SRCRZAJ1-CONF-STAMP-2026 2D59FA79DC2B2350 1030-77037CC4
+
+account-confirmation / SRCRZAJ1-TREASURY-ZAR
+
+SRCRZAJ1-CONF-STAMP-2026 3184DB3A6129BCD8 1030-7075640B
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SRCRZAJ1-NOSTRO-ZAR SRCRZAJ1-STMT-STAMP-2026 AC3D63B5EE18DC61 1030-A662BC6A
+
+statement / SRCRZAJ1-SETTLEMENT-ZAR
+
+SRCRZAJ1-STMT-STAMP-2026 9C8EFEDC14A03C57 1030-62C09FF6
+
+statement / SRCRZAJ1-TREASURY-ZAR
+
+SRCRZAJ1-STMT-STAMP-2026 B7A68D30C7F77F3C 1030-AC3DC5BA
+
+vault-confirmation / NOT EVIDENCED
+
+SRCRZAJ1-VCONF-STAMP-20 77535AAD10AA88A6 261030-EBD1540E
+
+vault-summary / SRCRZAJ1_CORRIDOR
+
+SRCRZAJ1-VAULT-STAMP-20 B22F9B418AC27836 261030-ED6A65F9
+
+account-confirmation / SRROZAJ1-NOSTRO-ZAR
+
+SRROZAJ1-CONF-STAMP-2026 7238AAB2EEF4ABB0 1030-691E4745
+
+account-confirmation / SRROZAJ1-SETTLEMENT-ZAR
+
+SRROZAJ1-CONF-STAMP-2026 2556F4368713AF78 1030-19AE94EB
+
+account-confirmation / SRROZAJ1-TREASURY-ZAR
+
+SRROZAJ1-CONF-STAMP-2026 71AFB972642EE1CB 1030-D7375C8E
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / SRROZAJ1-NOSTRO-ZAR SRROZAJ1-STMT-STAMP-2026 221B3D3B68DB752F 1030-25E27634
+
+statement / SRROZAJ1-SETTLEMENT-ZAR
+
+SRROZAJ1-STMT-STAMP-2026 3E7512436F2DBF38 1030-9C9517D4
+
+statement / SRROZAJ1-TREASURY-ZAR
+
+SRROZAJ1-STMT-STAMP-2026 8C8DF9307092B596 1030-ABCD191D
+
+Document hash / response
+
+Evidenc e
+
+69de37b843ac5ea83c8c4 6e2651dd1e1491e36bf79 f0e66421d4b91f08f43bc 9 / 200 OK - BANK VERIFIED
+
+E092
+
+d8c16dcfef782ea71ec62a E093 8199fc3234e04b24c35e9 211160e6af727ff95141a / 200 OK - BANK VERIFIED
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E094
+
+66e9f2104eceed79278c3f E095 2c0c694d3976312c8b11b eb8b410e5f380123ded02 / NOT EVIDENCED
+
+97b626fe3af1e6712df8a2 E096 b9e6b69a8c3436692b532 4ff8b1bc141a743957f73 / NOT EVIDENCED
+
+43667ccb206a624babfa7 d867342022a66802b63b 9b48ee6f2323176c8fd2c 5d / NOT EVIDENCED
+
+E097
+
+d15d18f9fb9eb2e0f80f8c fcbf605ecc16714b74626 90509b7e991502ed3b88 2 / NOT EVIDENCED
+
+E098
+
+5ba0e1d3c1a1f4334dbc8 5649e0efb42cbf9e1fe970 017366dc9af9241002b1c / NOT EVIDENCED
+
+E099
+
+85b8f758e9d7f598858cc 6da49eaaebf8063ad90cb bf7e1a3220d7a351d75f3 b / 200 OK - BANK VERIFIED
+
+E100
+
+dddb4a3b865ea4cc52318 7b82dd95fdc5e58e90e32 563376d95d0d59f4368c9 8 / 200 OK - BANK VERIFIED
+
+E101
+
+7d5896b19634b9f0f67f2 627040ba50b2e0906f9f4 8d75a258a1e9cab20517d 8 / 200 OK - BANK VERIFIED
+
+E102
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E103
+
+fc4957f172f58dd774f742 bb19a04411d593db7c5ca 7e4abe21a87d4a23cdea2 / NOT EVIDENCED
+
+E104
+
+9c131dba6230bbedb5c98 8ce83ab2ce179a084fd6c c9550dee8bc575d4b3302 d / NOT EVIDENCED
+
+E105
+
+83407b4ecf0525f615c48 E106 ec32126018d932de50550 07b3afe177ee1b81b47c3 c / NOT EVIDENCED
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+vault-confirmation / NOT EVIDENCED
+
+SRROZAJ1-VCONF-STAMP-20 4A270AF98EE826A3 261030-519DE752
+
+c5f46870138364cb0df70 E107 7f5e8ffeb96c2538252180 efbbff228d9103b812814 / NOT EVIDENCED
+
+vault-summary / SRROZAJ1_CORRIDOR
+
+SRROZAJ1-VAULT-STAMP-20 4B1F64EAA6B8321C 261030-33186333
+
+47aa893c2349914ff0c2e 09e389df48950ae2f777e 00de5f222d93eab7f650b a / NOT EVIDENCED
+
+E108
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit
+Evidence posture
+
+Value USETTL-STMT-SARB-20261210_034613 2026-12-10 03:46:13 UTC 7adee1892fb5b38f7cec1cf9839899742537f9d38c8f982f615f5023c54c2e18 SARBZAJH: ISO 9362 correspondent directory match: SOUTH AFRICAN RESERVE BANK; SARBZAJP: ISO 9362 correspondent directory match: SOUTH AFRICAN RESERVE BANK Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009 E010 E011 E012 E013 E014 E015 E016
+
+Source artifact
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\confirmations\SARBZAJ2_AccountConfirm ation_SARBZAJ2-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\confirmations\SARBZAJ2_AccountConfirm ation_SARBZAJ2-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\confirmations\SARBZAJ2_AccountConfirm ation_SARBZAJ2-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\letters\SARBZAJ2_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\statements\SARBZAJ2_Statement_SARBZA J2-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\statements\SARBZAJ2_Statement_SARBZA J2-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\statements\SARBZAJ2_Statement_SARBZA J2-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\vaults\SARBZAJ2_VaultConfirmation_SARBZAJ2_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ2)\vaults\SARBZAJ2_Vault_Summary_SARBZAJ2_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\confirmations\SARBZAJ4_AccountConfirm ation_SARBZAJ4-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\confirmations\SARBZAJ4_AccountConfirm ation_SARBZAJ4-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\confirmations\SARBZAJ4_AccountConfirm ation_SARBZAJ4-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\letters\SARBZAJ4_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\statements\SARBZAJ4_Statement_SARBZA J4-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\statements\SARBZAJ4_Statement_SARBZA J4-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\statements\SARBZAJ4_Statement_SARBZA J4-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+
+Ref E017 E018 E019 E020 E021 E022 E023 E024 E025 E026 E027 E028 E029 E030 E031 E032 E033 E034 E035 E036 E037 E038 E039 E040 E041 E042 E043 E044
+
+Source artifact
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\vaults\SARBZAJ4_VaultConfirmation_SARBZAJ4_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ4)\vaults\SARBZAJ4_Vault_Summary_SARBZAJ4_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\confirmations\SARBZAJ6_AccountConfirm ation_SARBZAJ6-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\confirmations\SARBZAJ6_AccountConfirm ation_SARBZAJ6-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\confirmations\SARBZAJ6_AccountConfirm ation_SARBZAJ6-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\letters\SARBZAJ6_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\statements\SARBZAJ6_Statement_SARBZA J6-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\statements\SARBZAJ6_Statement_SARBZA J6-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\statements\SARBZAJ6_Statement_SARBZA J6-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\vaults\SARBZAJ6_VaultConfirmation_SARBZAJ6_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ6)\vaults\SARBZAJ6_Vault_Summary_SARBZAJ6_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\confirmations\SARBZAJ7_AccountConfirm ation_SARBZAJ7-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\confirmations\SARBZAJ7_AccountConfirm ation_SARBZAJ7-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\confirmations\SARBZAJ7_AccountConfirm ation_SARBZAJ7-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\letters\SARBZAJ7_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\statements\SARBZAJ7_Statement_SARBZA J7-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\statements\SARBZAJ7_Statement_SARBZA J7-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\statements\SARBZAJ7_Statement_SARBZA J7-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\vaults\SARBZAJ7_VaultConfirmation_SARBZAJ7_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ7)\vaults\SARBZAJ7_Vault_Summary_SARBZAJ7_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\confirmations\SARBZAJ8_AccountConfirm ation_SARBZAJ8-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\confirmations\SARBZAJ8_AccountConfirm ation_SARBZAJ8-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\confirmations\SARBZAJ8_AccountConfirm ation_SARBZAJ8-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\letters\SARBZAJ8_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\statements\SARBZAJ8_Statement_SARBZA J8-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\statements\SARBZAJ8_Statement_SARBZA J8-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\statements\SARBZAJ8_Statement_SARBZA J8-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\vaults\SARBZAJ8_VaultConfirmation_SARBZAJ8_CORRIDOR_20261030_173355.pdf
+
+Ref E045 E046 E047 E048 E049 E050 E051 E052 E053 E054 E055 E056 E057 E058 E059 E060 E061 E062 E063 E064 E065 E066 E067 E068 E069 E070 E071 E072
+
+Source artifact
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ8)\vaults\SARBZAJ8_Vault_Summary_SARBZAJ8_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\confirmations\SARBZAJ9_AccountConfirm ation_SARBZAJ9-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\confirmations\SARBZAJ9_AccountConfirm ation_SARBZAJ9-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\confirmations\SARBZAJ9_AccountConfirm ation_SARBZAJ9-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\letters\SARBZAJ9_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\statements\SARBZAJ9_Statement_SARBZA J9-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\statements\SARBZAJ9_Statement_SARBZA J9-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\statements\SARBZAJ9_Statement_SARBZA J9-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\vaults\SARBZAJ9_VaultConfirmation_SARBZAJ9_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJ9)\vaults\SARBZAJ9_Vault_Summary_SARBZAJ9_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\confirmations\SARBZAJH_AccountConfir mation_SARBZAJH-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\confirmations\SARBZAJH_AccountConfir mation_SARBZAJH-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\confirmations\SARBZAJH_AccountConfir mation_SARBZAJH-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\letters\SARBZAJH_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\statements\SARBZAJH_Statement_SARBZ AJH-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\statements\SARBZAJH_Statement_SARBZ AJH-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\statements\SARBZAJH_Statement_SARBZ AJH-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\vaults\SARBZAJH_VaultConfirmation_SARBZAJH_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJH)\vaults\SARBZAJH_Vault_Summary_SARBZAJH_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\confirmations\SARBZAJP_AccountConfirm ation_SARBZAJP-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\confirmations\SARBZAJP_AccountConfirm ation_SARBZAJP-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\confirmations\SARBZAJP_AccountConfirm ation_SARBZAJP-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\letters\SARBZAJP_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\statements\SARBZAJP_Statement_SARBZ AJP-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\statements\SARBZAJP_Statement_SARBZ AJP-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\statements\SARBZAJP_Statement_SARBZ AJP-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\vaults\SARBZAJP_VaultConfirmation_SARBZAJP_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJP)\vaults\SARBZAJP_Vault_Summary_SARBZAJP_CORRIDOR_20261030_173355.pdf
+
+Ref E073 E074 E075 E076 E077 E078 E079 E080 E081 E082 E083 E084 E085 E086 E087 E088 E089 E090 E091 E092 E093 E094 E095 E096 E097 E098 E099 E100
+
+Source artifact
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\confirmations\SARBZAJS_AccountConfirm ation_SARBZAJS-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\confirmations\SARBZAJS_AccountConfirm ation_SARBZAJS-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\confirmations\SARBZAJS_AccountConfirm ation_SARBZAJS-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\letters\SARBZAJS_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\statements\SARBZAJS_Statement_SARBZ AJS-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\statements\SARBZAJS_Statement_SARBZ AJS-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\statements\SARBZAJS_Statement_SARBZ AJS-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\vaults\SARBZAJS_VaultConfirmation_SARBZAJS_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJS)\vaults\SARBZAJS_Vault_Summary_SARBZAJS_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\confirmations\SARBZAJT_AccountConfirm ation_SARBZAJT-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\confirmations\SARBZAJT_AccountConfirm ation_SARBZAJT-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\confirmations\SARBZAJT_AccountConfirm ation_SARBZAJT-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\letters\SARBZAJT_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\statements\SARBZAJT_Statement_SARBZ AJT-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\statements\SARBZAJT_Statement_SARBZ AJT-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\statements\SARBZAJT_Statement_SARBZ AJT-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\vaults\SARBZAJT_VaultConfirmation_SARBZAJT_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SARBZAJT)\vaults\SARBZAJT_Vault_Summary_SARBZAJT_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\confirmations\SRCRZAJ1_AccountConfirma tion_SRCRZAJ1-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\confirmations\SRCRZAJ1_AccountConfirma tion_SRCRZAJ1-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\confirmations\SRCRZAJ1_AccountConfirma tion_SRCRZAJ1-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\letters\SRCRZAJ1_Bank_Side_Enablement_Request_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\statements\SRCRZAJ1_Statement_SRCRZA J1-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\statements\SRCRZAJ1_Statement_SRCRZA J1-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\statements\SRCRZAJ1_Statement_SRCRZA J1-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\vaults\SRCRZAJ1_VaultConfirmation_SRCRZAJ1_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRCRZAJ1)\vaults\SRCRZAJ1_Vault_Summary_SRCRZAJ1_CORRIDOR_20261030_173355.pdf
+bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\confirmations\SRROZAJ1_AccountConfirm ation_SRROZAJ1-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf
+
+Ref E101
+E102
+E103
+E104
+E105
+E106
+E107
+E108
+E109 E110 E111 E112 E113 E114 E115 E116 E117 E118 E119
+
+Source artifact bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\confirmations\SRROZAJ1_AccountConfirm ation_SRROZAJ1-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\confirmations\SRROZAJ1_AccountConfirm ation_SRROZAJ1-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\letters\SRROZAJ1_Bank_Side_Enablement_Request_20261030_173355.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\statements\SRROZAJ1_Statement_SRROZA J1-NOSTRO-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\statements\SRROZAJ1_Statement_SRROZA J1-SETTLEMENT-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\statements\SRROZAJ1_Statement_SRROZA J1-TREASURY-ZAR_Kore_Collective_Pty_Ltd_-_South_African_Reserve_Bank_20261030_173355.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\vaults\SRROZAJ1_VaultConfirmation_SRROZAJ1_CORRIDOR_20261030_173355.pdf bank_edge_docs_all\AFRICA\South Africa (ZA)\South African Reserve Bank (SRROZAJ1)\vaults\SRROZAJ1_Vault_Summary_SRROZAJ1_CORRIDOR_20261030_173355.pdf config\vaults\omega777-sa-nostro-estate.v1.yaml artifacts\direct_db_vault_creation_report.json config\vaults\csrb-currency-vault-pairing.v1.yaml config\vaults\vault-recon-backfill.v1.json docs\multi_bank_treasury_ncd\all_ncds_20251228_000021.json config/usettl/member-bank-roots.json config\usettl\pairing-manifests\sarb.json site\usettl\banks\sarb\USETTL_PAIRING_MANIFEST_SARB.docx site\usettl\banks\sarb\01_PAIRING_MANIFEST.pdf site\usettl\banks\sarb\USETTL_MANIFEST_SARB.pdf config/accounts/correspondents/africa_south.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:13 UTC. Payload SHA-256 7adee1892fb5b38f7cec1cf9839899742537f9d38c8f982f615f5023c54c2e18.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:13 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ South African Reserve Bank node desk
+
+SEALED · USETTL

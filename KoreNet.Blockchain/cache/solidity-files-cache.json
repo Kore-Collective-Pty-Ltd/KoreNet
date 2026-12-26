@@ -150,14 +150,12 @@
           }
         }
       },
-      "imports": [
-        "../utils/Context.sol"
-      ],
+      "imports": [],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "Pausable"
+        "IERC20"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\IERC20.sol": {
@@ -623,17 +621,13 @@
         }
       },
       "imports": [
-        "./IERC20Permit.sol",
-        "../ERC20.sol",
-        "../../../utils/cryptography/ECDSA.sol",
-        "../../../utils/cryptography/EIP712.sol",
-        "../../../utils/Counters.sol"
+        "../IERC721.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "ERC20Permit"
+        "IERC721Metadata"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\cryptography\\ECDSA.sol": {
@@ -1802,7 +1796,7 @@
         "^0.8.0"
       ],
       "artifacts": [
-        "IERC721"
+        "IERC1155Receiver"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\IERC721Metadata.sol": {
@@ -1836,13 +1830,13 @@
         }
       },
       "imports": [
-        "../IERC721.sol"
+        "../../utils/introspection/IERC165.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "IERC721Metadata"
+        "IERC1155"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\ERC721URIStorage.sol": {
@@ -1876,14 +1870,13 @@
         }
       },
       "imports": [
-        "../ERC721.sol",
-        "../../../interfaces/IERC4906.sol"
+        "../IERC1155.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "ERC721URIStorage"
+        "IERC1155MetadataURI"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC4906.sol": {
@@ -1917,14 +1910,13 @@
         }
       },
       "imports": [
-        "./IERC165.sol",
-        "./IERC721.sol"
+        "../ERC1155.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "IERC4906"
+        "ERC1155Supply"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\security\\KoreVault.sol": {
@@ -1959,17 +1951,15 @@
       },
       "imports": [
         "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
         "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
-        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol"
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/interfaces/IERC20.sol"
       ],
       "versionPragmas": [
-        "^0.8.19"
+        "^0.8.20"
       ],
       "artifacts": [
-        "KoreVault"
+        "CentralBankEscrowSystem"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\KoreSovereignCoin.sol": {
@@ -2006,13 +1996,14 @@
         "@openzeppelin/contracts/token/ERC20/ERC20.sol",
         "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
         "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
         "@openzeppelin/contracts/access/AccessControl.sol"
       ],
       "versionPragmas": [
         "^0.8.24"
       ],
       "artifacts": [
-        "KoreSovereignCoin"
+        "PaymentMirrorToken"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\KoreSilver.sol": {
@@ -2608,13 +2599,13 @@
       },
       "imports": [
         "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol"
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol"
       ],
       "versionPragmas": [
         "^0.8.20"
       ],
       "artifacts": [
-        "KoreNetProofOfFundsRegistry"
+        "ReserveAttestationRegistry"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\MonetaryLayerV2.sol": {
@@ -2995,16 +2986,16 @@
         }
       },
       "imports": [
+        "@openzeppelin/contracts/token/ERC721/ERC721.sol",
         "@openzeppelin/contracts/access/AccessControl.sol",
         "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/interfaces/IERC20.sol"
+        "@openzeppelin/contracts/utils/Counters.sol"
       ],
       "versionPragmas": [
-        "^0.8.20"
+        "^0.8.19"
       ],
       "artifacts": [
-        "CentralBankEscrowSystem"
+        "BillOfLading"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\dex\\PrivateKoreLiquidityPair.sol": {
@@ -3168,13 +3159,15 @@
       },
       "imports": [
         "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
         "@openzeppelin/contracts/access/AccessControl.sol"
       ],
       "versionPragmas": [
         "^0.8.24"
       ],
       "artifacts": [
-        "WrappedAsset"
+        "KoreSovereignCoin"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\EscrowVault.sol": {
@@ -3208,18 +3201,14 @@
         }
       },
       "imports": [
-        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
         "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+        "@openzeppelin/contracts/security/Pausable.sol"
       ],
       "versionPragmas": [
-        "^0.8.24"
+        "^0.8.20"
       ],
       "artifacts": [
-        "EscrowVault"
+        "KoreNetProofOfFundsRegistry"
       ]
     },
     "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\BillOfLadingEntry.sol": {
@@ -3418,6 +3407,44 @@
       ],
       "artifacts": [
         "OmniversalEscrow"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\KoreCosignatoryMultisig.sol": {
+      "lastModificationDate": 1791658397806,
+      "contentHash": "30116526068f170f9e23f211bb3bcb6a",
+      "sourceName": "contracts/KoreCosignatoryMultisig.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "KoreCosignatoryMultisig"
       ]
     }
   }

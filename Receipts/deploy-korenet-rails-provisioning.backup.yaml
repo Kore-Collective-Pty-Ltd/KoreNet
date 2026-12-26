@@ -292,12 +292,12 @@ spec:
         - name: ConnectionStrings__PostgresConnection
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
-        - name: POSTGRES_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
         - name: ENCRYPTION_KEY
           valueFrom:
@@ -389,11 +389,9 @@ spec:
       volumes:
       - configMap:
           defaultMode: 420
-          name: korenet-krpt-yaml
         name: krpt-config
       - configMap:
           defaultMode: 420
-          name: korenet-sentinel-yaml
         name: sentinel-config
 status:
   conditions:

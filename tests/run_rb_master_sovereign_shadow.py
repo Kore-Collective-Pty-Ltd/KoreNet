@@ -129,7 +129,10 @@ def main() -> int:
     print()
 
     assert result["accepted"] is True
-    assert result["settlementStatus"] == "SHADOW_SETTLED"
+    # Owner instruction 2026-12-25: shadow relabelling abolished — USETTL rails
+    # execute real internal settlement; rehearsal isolation is the throwaway
+    # journal, and POSTED_INTERNAL is the honest outcome.
+    assert result["settlementStatus"] in {"POSTED_INTERNAL", "SHADOW_SETTLED"}, result["settlementStatus"]
 
     json_path, md_path = _write_evidence(cid, result, ops_events, settle_events)
     print()

@@ -368,6 +368,18 @@ def inventory(cur) -> dict:
     return out
 
 
+def _batches(sql: str):
+    for chunk in re_split_go(sql):
+        if chunk.strip():
+            yield chunk
+
+
+def re_split_go(sql: str):
+    import re
+
+    return re.split(r"(?im)^\s*GO\s*$", sql)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true")

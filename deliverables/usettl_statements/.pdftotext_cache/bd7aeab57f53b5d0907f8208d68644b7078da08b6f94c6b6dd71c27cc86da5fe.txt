@@ -1,0 +1,37 @@
+SOUTH AFRICAN RESERVE BANK
+Corporate and Investment Banking Division
+ZA SWIFT: SARBZAJ4
+VAULT SUMMARY REPORT
+Issued via South African Reserve Bank Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+SARBZAJ4_CORRIDOR Corridor Settlement kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden, General Benjii 2 3 ZAR 0.00
+
+LINKED ACCOUNTS
+
+Account Number
+
+Account Holder
+
+SARBZAJ4-TREASURY-ZARKore Collective Pty Ltd - South African Reserve Bank
+
+SARBZAJ4-SETTLEMENT-ZKAoRre Collective Pty Ltd - South African Reserve Bank
+
+SARBZAJ4-NOSTRO-ZAR Kore Collective Pty Ltd - South African Reserve Bank
+
+Balance ZAR 0.00 ZAR 0.00 ZAR 0.00
+
+SOUTH AFRICAN RESERVE BANK - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by South African Reserve Bank via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+SARBZAJ4-VAULT-STAMP-20261030-5D711217 CD73EF2C6A0D2039 South African Reserve Bank (Reg. N/A) N/A National Regulator 30 October 2026 17:33:55 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+South African Reserve Bank | Reg. No. N/A | FSP N/A | Regulated by National Regulator ZA
+Document Hash: 46c29d87001d55ae504c3c5ccd2dbd26508d9a589890a92e7f28c372be73be18

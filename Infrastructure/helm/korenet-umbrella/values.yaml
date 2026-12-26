@@ -556,7 +556,7 @@ ull:
     pullPolicy: Always
   autoscaling:
     enabled: true
-    minReplicas: 1
+    minReplicas: 2
     maxReplicas: 10
 ufg:
   enabled: true
@@ -573,6 +573,8 @@ korenation:
     tag: "77.7.7"
 banking:
   enabled: true
+banking-module:
+  enabled: false
 koreiso20022-module:
   enabled: true
   image:
@@ -3545,6 +3547,11 @@ kore-veritas:
       memory: 1Gi
 
 korenet-msteams:
+  serviceAccount:
+    # Namespace-local WI account for umbrella releases in the korenet namespace.
+    # Standalone default-namespace installs use the chart default
+    # msteams-notification account instead.
+    name: korenet-msteams-sa
   ingress:
     enabled: false
 
@@ -3706,9 +3713,11 @@ omegaomega-korenet-portal:
   ingress:
     enabled: false
 onboarding-portal:
+  enabled: true
   ingress:
     enabled: false
 orchestration:
+  enabled: true
   ingress:
     enabled: false
 payment-reconciliation:
@@ -3832,3 +3841,24 @@ usettl-control-plane:
   memberRegistrySecret:
     name: ""
     key: members.json
+
+module-registry:
+  enabled: true
+
+reporting-platform:
+  enabled: true
+
+sentinel-chat:
+  enabled: true
+
+sre-monitoring:
+  enabled: true
+
+teams-integration:
+  enabled: true
+
+tenant-identity:
+  enabled: true
+
+tenant-provisioning:
+  enabled: true

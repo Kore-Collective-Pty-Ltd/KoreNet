@@ -55,3 +55,67 @@ public sealed class HmacSha256SealSigner : ISealSigner
         return CryptographicOperations.FixedTimeEquals(hmac.ComputeHash(commitmentHash), provided);
     }
 }
+
+/// <summary>
+/// ECDSA P-256 signer over SHA-256 — the asymmetric production path. Key
+/// material arrives as an <see cref="ECDsa"/> instance resolved by the host
+/// (Key Vault key, HSM-backed CSP, or PEM import at startup); this class never
+/// owns secret material in code. Verification uses the public key only.
+/// </summary>
+public sealed class EcdsaP256SealSigner : ISealSigner
+{
+    private readonly ECDsa _privateKey;
+    private readonly ECDsa _publicKey;
+
+    public string Algorithm => "ECDSA-P256-SHA256";
+    public string SignerIdentity { get; }
+
+    /// <param name="signingKey">Key with private material — used for signing.</param>
+    /// <param name="verificationKey">Optional public-only key for verification;
+    /// when null the signing key is used (self-verify deployments).</param>
+    public EcdsaP256SealSigner(ECDsa signingKey, string signerIdentity, ECDsa? verificationKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(signingKey);
+        if (signingKey.KeySize != 256)
+            throw new ArgumentException("signing key must be ECDSA P-256", nameof(signingKey));
+        _privateKey = signingKey;
+        _publicKey = verificationKey ?? signingKey;
+        SignerIdentity = signerIdentity;
+    }
+
+    /// <summary>Builds a signer from PEM-encoded key material the host resolved
+    /// out-of-band (Key Vault download at startup, mounted secret, HSM export).
+    /// The PEM text is never stored in configuration or source.</summary>
+    public static EcdsaP256SealSigner FromPem(string privateKeyPem, string signerIdentity, string? publicKeyPem = null)
+    {
+        var priv = ECDsa.Create();
+        priv.ImportFromPem(privateKeyPem);
+        ECDsa? pub = null;
+        if (publicKeyPem is not null)
+        {
+            pub = ECDsa.Create();
+            pub.ImportFromPem(publicKeyPem);
+        }
+        return new EcdsaP256SealSigner(priv, signerIdentity, pub);
+    }
+
+    public string Sign(byte[] commitmentHash)
+        => Convert.ToHexString(_privateKey.SignHash(commitmentHash, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)).ToLowerInvariant();
+
+    public bool Verify(byte[] commitmentHash, string signature)
+    {
+        byte[] provided;
+        try { provided = Convert.FromHexString(signature); }
+        catch (FormatException) { return false; }
+        if (provided.Length != 64) return false;
+        try
+        {
+            return _publicKey.VerifyHash(commitmentHash, provided, DSASignatureFormat.IeeeP1363FixedFieldConcatenation);
+        }
+        catch (CryptographicException) { return false; }
+    }
+
+    /// <summary>Exports the public key (never the private) as PEM for
+    /// counterparty verification distribution and anchor-evidence bundles.</summary>
+    public string ExportPublicKeyPem() => _publicKey.ExportSubjectPublicKeyInfoPem();
+}

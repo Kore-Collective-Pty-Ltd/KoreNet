@@ -10,7 +10,12 @@ from ici import events, service
 from ici.config import Settings
 from ici.models import AckSource, payload_hash
 from ici.parsers import ParseError
-from ici.service import capture_gpi, capture_message, capture_statement, capture_system_ack
+from ici.service import (
+    capture_gpi,
+    capture_message,
+    capture_statement,
+    capture_system_ack,
+)
 
 from .conftest import CAMT054_SAMPLE, MT910_SAMPLE
 from .test_ack_formats import MT012_SAMPLE, MT019_SAMPLE
@@ -72,6 +77,7 @@ class SqlConnection:
 def sql_store(monkeypatch):
     import sys
     from types import SimpleNamespace
+
     from ici.store import SqlServerStore
 
     opened = []
@@ -82,25 +88,36 @@ def sql_store(monkeypatch):
         return connections[-1]
 
     monkeypatch.setitem(sys.modules, "pyodbc", SimpleNamespace(connect=connect))
-    store = SqlServerStore(Settings(
-        sql_connection_string="offline-test-driver",
-        tenant_id="11111111-1111-1111-1111-111111111111",
-    ))
+    store = SqlServerStore(
+        Settings(
+            sql_connection_string="offline-test-driver",
+            tenant_id="11111111-1111-1111-1111-111111111111",
+        )
+    )
     return store, connections, opened
 
 
 def test_sql_confirmation_exact_and_atomic(sql_store):
-    from ici.models import InwardConfirmation, BankRole
+    from ici.models import BankRole, InwardConfirmation
 
     store, connections, opened = sql_store
     cursor = SqlCursor(rows=[("ARMED",), None])
     conn = SqlConnection(cursor)
     connections.append(conn)
-    conf = InwardConfirmation(UETR, "bank-ref", AckSource.MT910,
-                              amount="000123.4500", raw_payload="signed source",
-                              raw_payload_hash=payload_hash("signed source"))
+    conf = InwardConfirmation(
+        UETR,
+        "bank-ref",
+        AckSource.MT910,
+        amount="000123.4500",
+        raw_payload="signed source",
+        raw_payload_hash=payload_hash("signed source"),
+    )
     assert store.upsert(conf, correlation_id="offline-correlation") is True
-    insert = next(params for sql, params in cursor.calls if sql.startswith("INSERT INTO settlement.inward_confirmations"))
+    insert = next(
+        params
+        for sql, params in cursor.calls
+        if sql.startswith("INSERT INTO settlement.inward_confirmations")
+    )
     assert insert[0] == store._tenant_id
     assert insert[7] == BankRole.UNKNOWN.value
     assert insert[8] == "000123.4500"
@@ -129,11 +146,16 @@ def test_sql_duplicate_or_conflicting_replay(sql_store, conflict):
         assert cursor.calls[-1][1][1] == "confirmation_duplicate"
         assert (conn.commits, conn.rollbacks) == (1, 0)
     assert conn.closes == 1
-    assert not any(sql.startswith("INSERT INTO settlement.inward_confirmations") for sql, _ in cursor.calls)
+    assert not any(
+        sql.startswith("INSERT INTO settlement.inward_confirmations")
+        for sql, _ in cursor.calls
+    )
     assert "UPDLOCK,HOLDLOCK" in cursor.calls[1][0]
 
 
-@pytest.mark.parametrize("fail_on", ["inward_statement_entries", "inward_evidence_audit"])
+@pytest.mark.parametrize(
+    "fail_on", ["inward_statement_entries", "inward_evidence_audit"]
+)
 def test_sql_statement_rolls_back_header_entries_and_audit(sql_store, fail_on):
     from ici.models import InwardStatement, StatementEntry
 
@@ -141,8 +163,9 @@ def test_sql_statement_rolls_back_header_entries_and_audit(sql_store, fail_on):
     cursor = SqlCursor(rows=[None, (42,)], fail_on=fail_on)
     conn = SqlConnection(cursor)
     connections.append(conn)
-    stmt = InwardStatement("stmt-ref", "acct", AckSource.MT940,
-                           entries=(StatementEntry(amount="1.2300"),))
+    stmt = InwardStatement(
+        "stmt-ref", "acct", AckSource.MT940, entries=(StatementEntry(amount="1.2300"),)
+    )
     with pytest.raises(RuntimeError, match="offline database failure"):
         store.upsert_statement(stmt)
     assert (conn.commits, conn.rollbacks, conn.closes) == (0, 1, 1)
@@ -153,19 +176,32 @@ def test_sql_hash_mismatch_never_connects(sql_store):
 
     store, _, opened = sql_store
     with pytest.raises(ValueError, match="hash mismatch"):
-        store.upsert(InwardConfirmation(UETR, "bank-ref", AckSource.MT910,
-                                       raw_payload="changed", raw_payload_hash="wrong"))
+        store.upsert(
+            InwardConfirmation(
+                UETR,
+                "bank-ref",
+                AckSource.MT910,
+                raw_payload="changed",
+                raw_payload_hash="wrong",
+            )
+        )
     assert opened == []
 
 
 def test_sql_statement_commits_entries_and_audit(sql_store):
     from dataclasses import replace
+
     from ici.models import InwardStatement, StatementEntry
 
     store, connections, _ = sql_store
-    stmt = InwardStatement("stmt-ref", "account", AckSource.MT940,
-                           opening_balance="0.0000", closing_balance=None,
-                           entries=(StatementEntry(amount="123.4500"),))
+    stmt = InwardStatement(
+        "stmt-ref",
+        "account",
+        AckSource.MT940,
+        opening_balance="0.0000",
+        closing_balance=None,
+        entries=(StatementEntry(amount="123.4500"),),
+    )
     cursor = SqlCursor(rows=[None, (42,)])
     conn = SqlConnection(cursor)
     connections.append(conn)
@@ -189,8 +225,12 @@ def test_sql_statement_conflicting_replay_is_a_typed_conflict(sql_store):
     from ici.store import EvidenceConflictError
 
     store, connections, _ = sql_store
-    stmt = InwardStatement("stmt-ref", "account", AckSource.BANK_API,
-                           entries=(StatementEntry(amount="123.4500"),))
+    stmt = InwardStatement(
+        "stmt-ref",
+        "account",
+        AckSource.BANK_API,
+        entries=(StatementEntry(amount="123.4500"),),
+    )
     cursor = SqlCursor(rows=[("different-content-hash",)])
     conn = SqlConnection(cursor)
     connections.append(conn)
@@ -207,33 +247,74 @@ def test_sql_system_ack_preserves_negative_delivery(sql_store):
     from ici.models import SystemAck
 
     store, connections, _ = sql_store
-    ack = SystemAck(AckSource.MT019, mir="mir", delivered=False, raw_payload="raw",
-                    raw_payload_hash=payload_hash("raw"))
+    ack = SystemAck(
+        AckSource.MT019,
+        mir="mir",
+        delivered=False,
+        raw_payload="raw",
+        raw_payload_hash=payload_hash("raw"),
+    )
     cursor = SqlCursor(rows=[None])
     conn = SqlConnection(cursor)
     connections.append(conn)
     assert store.upsert_system_ack(ack, correlation_id="offline-ack")
     assert cursor.calls[1][1][7] is False
-    connections.append(SqlConnection(SqlCursor(rows=[(
-        ack.source.value, ack.mir, ack.mur, ack.reason_code, ack.receiver,
-        ack.delivered, ack.raw_payload_hash, ack.captured_at, ack.evidence_ref,
-        ack.raw_payload,
-    )])))
+    connections.append(
+        SqlConnection(
+            SqlCursor(
+                rows=[
+                    (
+                        ack.source.value,
+                        ack.mir,
+                        ack.mur,
+                        ack.reason_code,
+                        ack.receiver,
+                        ack.delivered,
+                        ack.raw_payload_hash,
+                        ack.captured_at,
+                        ack.evidence_ref,
+                        ack.raw_payload,
+                    )
+                ]
+            )
+        )
+    )
     assert store.get_system_ack("mir") == ack
 
 
 def test_sql_confirmation_unknown_round_trip(sql_store):
-    from ici.models import InwardConfirmation, BankRole
+    from ici.models import BankRole, InwardConfirmation
 
     store, connections, _ = sql_store
-    conf = InwardConfirmation(UETR, "ref", AckSource.PACS_002,
-                              amount="0.0000", ack_status=None, raw_payload="raw")
-    cursor = SqlCursor(rows=[(
-        conf.uetr, conf.source.value, conf.bank_reference, conf.swift, conf.bank_name,
-        conf.bank_role.value, conf.amount, conf.currency, conf.ack_status, conf.value_date,
-        conf.related_reference, conf.raw_payload_hash, conf.captured_at, conf.evidence_ref,
-        conf.raw_payload,
-    )])
+    conf = InwardConfirmation(
+        UETR,
+        "ref",
+        AckSource.PACS_002,
+        amount="0.0000",
+        ack_status=None,
+        raw_payload="raw",
+    )
+    cursor = SqlCursor(
+        rows=[
+            (
+                conf.uetr,
+                conf.source.value,
+                conf.bank_reference,
+                conf.swift,
+                conf.bank_name,
+                conf.bank_role.value,
+                conf.amount,
+                conf.currency,
+                conf.ack_status,
+                conf.value_date,
+                conf.related_reference,
+                conf.raw_payload_hash,
+                conf.captured_at,
+                conf.evidence_ref,
+                conf.raw_payload,
+            )
+        ]
+    )
     connections.append(SqlConnection(cursor))
     result = store.get(UETR)
     assert result == conf
@@ -244,8 +325,12 @@ def test_sql_confirmation_unknown_round_trip(sql_store):
 def test_sql_migration_is_static_and_append_only():
     from pathlib import Path
 
-    migration = (Path(__file__).parents[1] / "db" / "migrations" /
-                 "001_inward_evidence_sqlserver.sql").read_text(encoding="utf-8")
+    migration = (
+        Path(__file__).parents[1]
+        / "db"
+        / "migrations"
+        / "001_inward_evidence_sqlserver.sql"
+    ).read_text(encoding="utf-8")
     assert "BEGIN TRANSACTION" in migration
     assert "COMMIT TRANSACTION" in migration
     assert migration.count("INSTEAD OF UPDATE, DELETE") == 5
@@ -258,8 +343,11 @@ def test_sql_migration_is_static_and_append_only():
 
 def test_sql_reads_are_tenant_scoped(sql_store):
     store, connections, _ = sql_store
-    for operation, value in ((store.get, UETR), (store.get_statements, "account"),
-                             (store.get_system_ack, "reference")):
+    for operation, value in (
+        (store.get, UETR),
+        (store.get_statements, "account"),
+        (store.get_system_ack, "reference"),
+    ):
         cursor = SqlCursor(rows=[[]] if operation == store.get_statements else [])
         conn = SqlConnection(cursor)
         connections.append(conn)
@@ -272,7 +360,7 @@ def test_sql_reads_are_tenant_scoped(sql_store):
 
 
 def test_sql_config_fail_closed(monkeypatch):
-    from ici.store import build_store, SqlServerStore
+    from ici.store import SqlServerStore, build_store
 
     with pytest.raises(ValueError, match="ICI_SQL_CONNECTION_STRING"):
         build_store(Settings(sql_connection_string=None, allow_in_memory=False))
@@ -291,10 +379,17 @@ def test_persistence_error_is_sanitized(settings, store, monkeypatch):
         raise RuntimeError("PRIVATE-SQL-CONNECTION")
 
     monkeypatch.setattr(store, "upsert", refuse)
-    monkeypatch.setattr(service, "emit_error", lambda *args, **kwargs: emitted.append(kwargs))
+    monkeypatch.setattr(
+        service, "emit_error", lambda *args, **kwargs: emitted.append(kwargs)
+    )
     with pytest.raises(RuntimeError):
-        capture_message(settings, store, source=AckSource.MT910, raw=MT910_SAMPLE,
-                        correlation_id="offline-failure")
+        capture_message(
+            settings,
+            store,
+            source=AckSource.MT910,
+            raw=MT910_SAMPLE,
+            correlation_id="offline-failure",
+        )
     assert emitted[0]["correlation_id"] == "offline-failure"
     assert "PRIVATE" not in json.dumps(emitted)
 
@@ -320,15 +415,20 @@ def test_capture_telemetry_excludes_bank_details(
     )
     caplog.set_level(logging.INFO, logger="ici.events")
     if source == AckSource.MT910:
-        raw = MT910_SAMPLE.replace("1234567890", marker).replace(
-            "Credit confirmed to beneficiary", marker
-        ).replace("INWARD-SB-000481", marker)
+        raw = (
+            MT910_SAMPLE.replace("1234567890", marker)
+            .replace("Credit confirmed to beneficiary", marker)
+            .replace("INWARD-SB-000481", marker)
+        )
         capture = capture_message
     elif source in (AckSource.MT012, AckSource.MT019):
-        raw = (MT012_SAMPLE if source == AckSource.MT012 else MT019_SAMPLE)
-        raw = raw.replace("260813WFBIUS6SAXXX0000000001", marker).replace(
-            "OUR-REF-000481", marker
-        ).replace("WFBIUS6SXXX", marker).replace("{432:13}", f"{{432:{marker}}}")
+        raw = MT012_SAMPLE if source == AckSource.MT012 else MT019_SAMPLE
+        raw = (
+            raw.replace("260813WFBIUS6SAXXX0000000001", marker)
+            .replace("OUR-REF-000481", marker)
+            .replace("WFBIUS6SXXX", marker)
+            .replace("{432:13}", f"{{432:{marker}}}")
+        )
         capture = capture_system_ack
     else:
         raw = json.dumps(
@@ -372,11 +472,13 @@ def test_capture_telemetry_excludes_bank_details(
             "rawPayloadSha256": payload_hash(raw),
         }
         if source == AckSource.BANK_API:
-            expected.update({
-                "messageType": source.value,
-                "channel": stored.channel,
-                "entryCount": str(len(stored.entries)),
-            })
+            expected.update(
+                {
+                    "messageType": source.value,
+                    "channel": stored.channel,
+                    "entryCount": str(len(stored.entries)),
+                }
+            )
         # Canonical payment_truth evidence-class label (additive telemetry
         # field — never upgrades: MT910 posting, bank-api statement posting,
         # SWIFT network acks transport).
@@ -400,9 +502,7 @@ def test_capture_telemetry_excludes_bank_details(
         assert domain_event["correlationId"] == "capture-privacy"
         assert domain_event["source"] == "inward-confirmation-ingestor"
         assert domain_event["timestampUtc"]
-        assert domain_event["eventType"].endswith(
-            "Captured" if is_new else "Duplicate"
-        )
+        assert domain_event["eventType"].endswith("Captured" if is_new else "Duplicate")
 
     logged = [
         json.loads(record.getMessage())
@@ -418,12 +518,24 @@ def test_capture_telemetry_excludes_bank_details(
 @pytest.mark.parametrize(
     "capture,registry,source,code",
     [
-        (capture_message, service._CONFIRMATION_PARSERS, AckSource.MT910,
-         "INWARD_PARSE_FAILED"),
-        (capture_statement, service._STATEMENT_PARSERS, AckSource.BANK_API,
-         "INWARD_STATEMENT_PARSE_FAILED"),
-        (capture_system_ack, service._SYSTEM_ACK_PARSERS, AckSource.MT019,
-         "INWARD_SYSTEM_ACK_PARSE_FAILED"),
+        (
+            capture_message,
+            service._CONFIRMATION_PARSERS,
+            AckSource.MT910,
+            "INWARD_PARSE_FAILED",
+        ),
+        (
+            capture_statement,
+            service._STATEMENT_PARSERS,
+            AckSource.BANK_API,
+            "INWARD_STATEMENT_PARSE_FAILED",
+        ),
+        (
+            capture_system_ack,
+            service._SYSTEM_ACK_PARSERS,
+            AckSource.MT019,
+            "INWARD_SYSTEM_ACK_PARSE_FAILED",
+        ),
     ],
 )
 def test_parse_error_telemetry_excludes_bank_details(
@@ -440,7 +552,9 @@ def test_parse_error_telemetry_excludes_bank_details(
         events, "_publish", lambda settings, topic, envelope: published.append(envelope)
     )
     with pytest.raises(ParseError, match=marker):
-        capture(settings, store, source=source, raw=marker, correlation_id="parse-privacy")
+        capture(
+            settings, store, source=source, raw=marker, correlation_id="parse-privacy"
+        )
 
     assert len(published) == 1
     assert published[0]["error"]["code"] == code
@@ -508,3 +622,42 @@ def test_gpi_poll_captures_real_confirmation(settings: Settings, store):
     assert result is not None
     assert result.confirmation.bank_reference == "GPI-ACCC-77"
     assert store.get(UETR).source == AckSource.GPI
+
+
+def test_sql_connect_args_use_access_token_for_entra_modes(monkeypatch):
+    import sys
+    from types import ModuleType, SimpleNamespace
+
+    from ici import store as ici_store
+
+    issued = []
+
+    class ClientSecretCredential:
+        def __init__(self, *args):
+            issued.append(args)
+
+        def get_token(self, scope):
+            return SimpleNamespace(token="tok", expires_on=9_999_999_999)
+
+    identity = ModuleType("azure.identity")
+    identity.ClientSecretCredential = ClientSecretCredential
+    monkeypatch.setitem(sys.modules, "azure.identity", identity)
+    monkeypatch.setattr(ici_store, "_TOKEN_CACHE", {})
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
+
+    dsn, attrs = ici_store.sql_connect_args(
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:db.database.windows.net,1433;"
+        "Database=KoreNetProd;Authentication=ActiveDirectoryServicePrincipal;UID=app;PWD=secret;"
+    )
+    lowered = dsn.lower()
+    assert (
+        "authentication" not in lowered
+        and "uid=" not in lowered
+        and "pwd=" not in lowered
+    )
+    assert issued == [("tenant", "app", "secret")]
+    token = "tok".encode("utf-16-le")
+    assert attrs == {1256: len(token).to_bytes(4, "little") + token}
+
+    plain = "Driver={ODBC Driver 18 for SQL Server};Server=local;Database=x;UID=u;PWD=p"
+    assert ici_store.sql_connect_args(plain) == (plain, {})

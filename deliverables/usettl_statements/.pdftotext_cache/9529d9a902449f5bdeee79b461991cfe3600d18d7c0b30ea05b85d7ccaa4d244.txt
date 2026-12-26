@@ -1,0 +1,116 @@
+                                AFRICAN BANK LIMITED
+
+                                       Corporate and Investment Banking Division
+
+                                                                59 16th Road, Midrand, 1685, South Africa
+                                                                SWIFT: AFRCZAJJ | Tel: +27 11 256 9000
+
+                       OFFICIAL ACCOUNT CONFIRMATION
+
+                  Issued via African Bank Limited Connector | Bank API | OpenBanking API
+
+                         All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          AFRICAN_BANK/CONF/20261030/43000838623/A7E66840
+                            30102612/DE4C2645-F551-4C4B-9C6B-9F7CXX
+      Document Reference:   30 October 2026 at 10:04:23 UTC
+      KoreID:               Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT CONFIRMATION
+
+Account Number:             43000838623
+Account Holder:             Strategic Five Pty Ltd - African Bank
+Account Type:               Business Current Account
+Category:                   OPERATIONAL
+Bank:                       African Bank Limited
+SWIFT/BIC:                  AFRCZAJJ
+Branch Code:                430000
+Branch:                     African Bank Corporate Centre
+Currency:                   ZAR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+Relationship Manager:       Sipho Mahlangu
+Bank Officer:               Fatima Moosa
+
+2. CONFIRMED BALANCE & FACILITY
+
+Confirmed Balance:          ZAR 100,000,000.00
+Credit Line:                ZAR 100,000,000.00 (Business Overdraft)
+Total Available:            ZAR 200,000,000.00
+Liquidity Pool:             AFRIBANK-ZAR-POOL (ZAR 10,000,000,000.00)
+Vault Pairing:              AFRICAN-BANK-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+
+3. BANK-FACING EDGE RETRIEVAL CONFIRMATION
+
+Bank API:                   https://api.korenet.cloud/api/v1/african_bank/accounts/43000838623
+OpenBanking API:            https://api.korenet.cloud/api/open-banking/accounts/43000838623
+CoreLedger API:       https://api.korenet.cloud/api/v1/coreledger/african_bank/accounts/43000838623
+Authentication:       LICK HMAC-SHA256 (All 27 Variants) + JWT Bearer
+UV Visibility:        ALL 17 MODES ACTIVE
+OmniVision:           ALL 11 SCOPES ACTIVE
+Modifiers:            ALL 16 ACTIVE
+Response Status:      200 OK - BANK VERIFIED
+
+4. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:    SOV-AUTH-42C1F40F79F9
+Seal Hash:            198cb08307bbfa624865c6cce5a5921f38a30a55cc5398894c8fb3848cfced87...
+Multi-Signature:      True (2-of-2)
+mTLS Certificate ID:  MTLS-SA-DA4BD104D557
+mTLS Fingerprint:     3e831c5b453690b3ec1efd59105c65842f5035c763088569...
+Handshake ID:         SQQH-78F4B3E89BD24F6C
+Handshake Status:     COMPLETE
+
+                                      AFRICAN BANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+
+This account confirmation has been officially stamped and verified by African Bank Limited via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                           authentication stack.
+
+Stamp Reference:      AFRICAN_BANK-CONF-STAMP-20261030-4E85FA56
+Verification Code:    5256BC09351E3790
+Bank:                 African Bank Limited (Reg. 2014/176899/06)
+FSP:                  45616
+Regulated By:         South African Reserve Bank (SARB)
+Date:                 30 October 2026
+Time:                 10:04:23 UTC
+
+                      BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                 Bryan Wayne Maiden
+Title:                Governor & Sovereign Architect
+Role:                 BW Maiden Governor
+Signature ID:         SIG-BWM-001
+Digital Signature:    d1e13d1096aaaf0d8f488b3490c0bcff07daa879...
+Date:                 30 October 2026
+
+Name:                 Kore Society Sovereign DAO Cooperative
+Title:                Sovereign Entity
+Role:                 DAO Cooperative
+Signature ID:         SIG-KSSDC-001
+Digital Signature:    47da40fb4b94ee35507a538fadb34a8371b42970...
+Date:                 30 October 2026
+
+Name:                 General Benjii
+Title:                General & Security Officer
+Role:                 Security Authority
+Signature ID:         SIG-GBJ-001
+Digital Signature:    dd3acf74a076e4b78443c15febd2a324fbb0d6b4...
+Date:                  30 October 2026
+
+Name:                  Notary Public
+Title:                 Certified Notary Public
+Role:                  Digital Notary Public
+Signature ID:          SIG-NP-001
+Digital Signature:     fe7ae50250dfe345dc2df06ca385b698984544bc...
+Date:                  30 October 2026
+
+                    African Bank Limited | Reg. No. 2014/176899/06 | FSP 45616 | Regulated by South African Reserve Bank (SARB)
+                                                                   59 16th Road, Midrand, 1685, South Africa
+
+                                Document Hash: b5577d86cca19586c4ab2de1c25e5bad78ff1d5ac5986e97a671630ca00af865

@@ -31,7 +31,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: eternal-gateway
-          image: korenetsacr.azurecr.io/eternal-gateway:7.7.8
+          image: korenetsacr.azurecr.io/eternal-gateway:20261225-productsr2-f7f504e31a8
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

@@ -9,5 +9,6 @@ namespace Fabric.Data.Data
         public DbSet<SovereignTreaty> EternalGatewayTreaties { get; set; }
         public DbSet<TreatySignature> EternalGatewayTreatySignatures { get; set; }
         public DbSet<SovereignParticipant> EternalGatewayParticipants { get; set; }
+        public DbSet<SovereignProductEntitlement> EternalGatewayProductEntitlements { get; set; }
     }
 }

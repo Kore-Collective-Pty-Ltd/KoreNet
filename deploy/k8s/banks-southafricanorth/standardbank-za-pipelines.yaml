@@ -1,0 +1,101 @@
+# Standard Bank ZA — inbound statement collection pipeline.
+#
+# The ledger puller takes NO command-line arguments; it is driven entirely by
+# BANK_SECRETS_DIR, BANK_LEDGER_ACCOUNTS and BANK_LEDGER_WINDOW_HOURS, and reads
+# CSI-mounted files named by env var (the SecretProviderClass sets objectAlias
+# for exactly this reason).
+#
+# SUSPENDED BY DESIGN (suspend: true). StandardBankConnector.fetch_statement
+# calls the open-banking /accounts/{id}/transactions + /balance endpoints and
+# requires STANDARD_BANK_CLIENT_ID / STANDARD_BANK_CLIENT_SECRET /
+# STANDARD_BANK_API_KEY to hold bank-issued values. The Key Vault entries are
+# currently placeholder-identical (PROBE-ME family) and are correctly rejected
+# by the credential-shape guard, so a live pull returns HTTP 403 at the SB
+# token endpoint. Resume only after Standard Bank issues the connection sheet
+# and real credential values land in Key Vault.
+#
+# Image is the existing, real bank-ledger-puller. No placeholder images.
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: standardbank-statement-collector
+  namespace: bank-sbzazajj
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: sbzazajj
+spec:
+  suspend: true
+  schedule: "23 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  startingDeadlineSeconds: 600
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # never silently retry a bank API call
+      template:
+        metadata:
+          labels:
+            korenet.cloud/channel: openbanking-h2h
+        spec:
+          restartPolicy: Never
+          serviceAccountName: standardbank-rail
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: collector
+              image: korenetsacr.azurecr.io/bank-ledger-puller:77.7.7@sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              # The puller hydrates from BANK_SECRETS_DIR; the SB connector
+              # resolves its config from the environment, so both are supplied.
+              envFrom:
+                - secretRef:
+                    name: standardbank-h2h
+                    optional: false
+                - configMapRef:
+                    name: standardbank-network-contract
+                    optional: false
+              env:
+                - name: BANK_SECRETS_DIR
+                  value: /mnt/kv-secrets
+                - name: BANK_LEDGER_WINDOW_HOURS
+                  value: "24"
+                - name: KORENET_PRODUCTION
+                  value: "true"
+                - name: BANK_LEDGER_ACCOUNTS
+                  value: '{"SBZAZAJJ":"05100727463"}'
+                - name: BANK_AGENT_INTAKE_URLS
+                  value: '{"SBZAZAJJ":"http://sn-bank-za-standardbank.korenet.svc.cluster.local:8080/api/v1/standardbank/agent/ledger-event"}'
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: kv-secrets
+                  mountPath: /mnt/kv-secrets
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: kv-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: standardbank-h2h
+            - name: tmp
+              emptyDir: {}

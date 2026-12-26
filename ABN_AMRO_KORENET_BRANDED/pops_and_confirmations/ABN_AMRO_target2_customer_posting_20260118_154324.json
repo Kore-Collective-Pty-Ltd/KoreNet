@@ -1,0 +1,39 @@
+{
+  "document_id": "EU-ABN_AMRO-20260118_154324-1905A760",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPEAN_UNION",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "ABN_AMRO",
+    "name": "ABN AMRO",
+    "swift": "ABNANL2A",
+    "country": "NL",
+    "core_system": "Flexcube",
+    "risk_class": "LOW",
+    "sla_posting_max_hours": 36
+  },
+  "settlement_system": "TARGET2",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "Management sign-off delays",
+    "Non-hostile but slow"
+  ],
+  "default_action": "NO EARLY WITHDRAWAL",
+  "lick_signature": "LICK-97A7EBED90179A210E476F0D04EE64FE",
+  "confirmation_hash": "46f8fa670d485437dc2f2976e36265066a90ebbdf3b8839cac91a7f1aed357af"
+}

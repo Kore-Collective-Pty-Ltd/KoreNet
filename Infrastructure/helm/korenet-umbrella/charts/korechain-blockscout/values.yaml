@@ -24,7 +24,7 @@ keyVault:
   useVMManagedIdentity: "true"
   secrets:
     # Postgres connection string for Blockscout DB (separate DB from korechain-api).
-    # Must point at korenetprog.postgres.database.azure.com / DB blockscout.
+    # Must point at korenet-sql-san-prod.database.windows.net / DB blockscout.
     postgresConnectionString:
       keyVaultSecretName: BLOCKSCOUT-PG-CONNECTION-STRING
       envVar: DATABASE_URL
