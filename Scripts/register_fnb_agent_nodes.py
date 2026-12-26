@@ -128,6 +128,79 @@ WHEN NOT MATCHED THEN INSERT (
 """
 
 
+NODE_UPSERT_SQL = """
+MERGE railsync.bank_agent_node WITH (HOLDLOCK) AS t
+USING (
+    SELECT
+        CAST(? AS nvarchar(450)) AS node_id,
+        CAST(? AS nvarchar(max)) AS node_side,
+        CAST(? AS nvarchar(max)) AS [environment],
+        CAST(? AS nvarchar(max)) AS [region],
+        CAST(? AS uniqueidentifier) AS tenant_id,
+        CAST(? AS nvarchar(max)) AS [cluster],
+        CAST(? AS nvarchar(max)) AS [namespace],
+        CAST(? AS nvarchar(max)) AS capabilities,
+        CAST(? AS nvarchar(max)) AS schema_versions,
+        CAST(? AS nvarchar(max)) AS endpoint_host,
+        CAST(? AS nvarchar(max)) AS credential_reference,
+        CAST(? AS nvarchar(max)) AS certificate_reference
+) AS s
+ON t.node_id = s.node_id
+WHEN MATCHED THEN UPDATE SET
+    capabilities = s.capabilities,
+    schema_versions = s.schema_versions,
+    [cluster] = s.[cluster],
+    [namespace] = s.[namespace],
+    credential_reference = s.credential_reference,
+    certificate_reference = s.certificate_reference,
+    [enabled] = 1
+WHEN NOT MATCHED THEN INSERT (
+    node_id, bank_id, bank_name, bank_swift, node_side, [environment],
+    [region], tenant_id, [cluster], [namespace], protocol, api_version,
+    capabilities, schema_versions, endpoint_host,
+    credential_reference, certificate_reference,
+    [enabled], production_enabled, registered_at
+) VALUES (
+    s.node_id, N'FNB', N'First National Bank (FirstRand Bank Limited)', N'FIRNZAJJ',
+    s.node_side, s.[environment], s.[region], s.tenant_id, s.[cluster],
+    s.[namespace], N'korenet.bank-rail', N'v1', s.capabilities,
+    s.schema_versions, s.endpoint_host, s.credential_reference,
+    s.certificate_reference,
+    1, 0, SYSUTCDATETIME()
+);
+"""
+
+VAULT_BINDING_UPSERT_SQL = """
+MERGE railsync.bank_vault_binding WITH (HOLDLOCK) AS t
+USING (
+    SELECT
+        CAST(? AS uniqueidentifier) AS binding_id,
+        CAST(? AS nvarchar(max)) AS node_id,
+        CAST(? AS nvarchar(max)) AS vault_id,
+        CAST(? AS nvarchar(8)) AS currency,
+        CAST(? AS nvarchar(max)) AS [environment],
+        CAST(? AS nvarchar(max)) AS ledger_reference,
+        CAST(? AS nvarchar(max)) AS shadow_reference,
+        CAST(? AS nvarchar(max)) AS settlement_context,
+        CAST(? AS nvarchar(max)) AS [permissions],
+        CAST(? AS nvarchar(max)) AS reconciliation_policy
+) AS s
+ON t.node_id = s.node_id AND t.vault_id = s.vault_id AND t.currency = s.currency
+WHEN MATCHED THEN UPDATE SET
+    [permissions] = s.[permissions],
+    reconciliation_policy = s.reconciliation_policy
+WHEN NOT MATCHED THEN INSERT (
+    binding_id, node_id, bank_id, vault_id, currency, [environment],
+    ledger_reference, shadow_reference, settlement_context,
+    [permissions], reconciliation_policy, granted_at
+) VALUES (
+    s.binding_id, s.node_id, N'FNB', s.vault_id, s.currency, s.[environment],
+    s.ledger_reference, s.shadow_reference, s.settlement_context,
+    s.[permissions], s.reconciliation_policy, SYSUTCDATETIME()
+);
+"""
+
+
 def connection_string() -> str:
     return _sql_env.to_pyodbc(_sql_env.sql_connection_string())
 
