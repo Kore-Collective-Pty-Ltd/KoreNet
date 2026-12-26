@@ -1,0 +1,52 @@
+{
+  "manifestVersion": "1.0.0",
+  "pairingId": "BAP-LOYDGB2L-KORE-GB-001",
+  "bankNodeId": "lloyds-uk",
+  "edgeNodeId": "agent-lloyds-uk",
+  "bankTenantId": "LOYDGB2L-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-LOYDGB2L-KORE-GB-001",
+  "mandateId": "MANDATE-BAP-LOYDGB2L-KORE-GB-001",
+  "delegationId": "DEL-BAP-LOYDGB2L-KORE-GB-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-LOYDGB2L-KORE-GB-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "GB",
+  "issuedAt": "2026-12-14T00:00:00Z",
+  "expiresAt": "2027-12-14T00:00:00Z"
+}
