@@ -214,7 +214,12 @@ def test_ships_unarmed_and_shadow():
     assert planning["status"] == "planning"
     assert planning["authority"]["humanGovernanceRetained"] is True
     assert planning["authority"]["aiApprovalAuthority"] is False
-    assert not any(planning["verification"].values())
+    assert planning["verification"]["siteVerification"] is True
+    assert not any(
+        value
+        for key, value in planning["verification"].items()
+        if key != "siteVerification"
+    )
     assert planning["equipment_fleet_fabric"]["inventoryPayload"] == "NOT_VERIFIED"
     omega = planning["omega_final"]
     assert omega["observed_software_counts"]["workloads"] == 15397
@@ -258,13 +263,23 @@ def test_pipeline_project_topology_reports_honest_configured_lights():
 
     assert topology["status"] == "CONFIGURED_UNVERIFIED"
     assert topology["trunk_count"] == 9
-    assert topology["green_count"] == 0
-    assert topology["amber_count"] == 9
+    assert topology["green_count"] == 3
+    assert topology["amber_count"] == 6
     assert topology["red_count"] == 0
     assert {item["domain"] for item in topology["trunks"]} == set(
         GlobalPipelinesOrchestrator().status()["pipeline_project"]["domains"]
     )
-    assert all(item["light"] == "AMBER" for item in topology["trunks"])
+    assert {item["domain"]: item["light"] for item in topology["trunks"]} == {
+        "CRM": "GREEN",
+        "Treasury": "AMBER",
+        "SWIFT": "GREEN",
+        "KCM1": "AMBER",
+        "KCM2": "AMBER",
+        "Trading": "GREEN",
+        "Fabric": "AMBER",
+        "Compliance": "AMBER",
+        "NCD": "AMBER",
+    }
 
 
 def test_pipeline_project_topology_fails_closed_on_datasource_drift(tmp_path: Path):

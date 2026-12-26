@@ -1914,7 +1914,7 @@ edgeFanout:
       port: 8080
     - path: "/health"
       pathType: Prefix
-      service: korenet-api
+      service: korenet-korenet-api
       port: 8080
     - path: "/overdrafts-dashboard.html"
       pathType: Exact

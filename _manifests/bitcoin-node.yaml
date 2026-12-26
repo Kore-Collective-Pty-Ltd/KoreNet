@@ -188,7 +188,7 @@ spec:
               memory: 2Gi
           volumeMounts:
             - name: bitcoin-data
-              mountPath: /.bitcoin
+              mountPath: /home/bitcoin/.bitcoin
       volumes:
         - name: bitcoin-data
           persistentVolumeClaim:
