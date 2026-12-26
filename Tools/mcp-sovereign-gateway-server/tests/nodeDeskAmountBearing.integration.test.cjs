@@ -4,6 +4,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const { deskFixture } = require('./deskPassportFixture.cjs');
+const { callerContext } = require('../dist/nodeDeskPassport.js');
+process.env.KORENET_NATIVE_POLICY = fs.readFileSync(path.resolve(__dirname, '../../../config/native-settlement/native-routing.json'), 'utf8');
+
 const root = path.resolve(__dirname, '..');
 const storeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nodedesk-amount-bearing-'));
 process.env.NODE_DESK_CROSSING_STORE_DIR = storeDir;
@@ -63,6 +67,9 @@ test('amount-bearing crossing workflow enforces gates, schema, idempotency, reda
     /greater than zero/
   );
 
+  await assert.rejects(() => nodeDeskCrossingCreate('corr-no-passport', { ...createArgs, confirm: `CONFIRM NODE DESK CROSSING: ${reference}` }), /DELEGATED_WRITE_REQUIRED/);
+  const { caller } = deskFixture(storeDir, reference, legs);
+  await callerContext.run(caller, async () => {
   const confirmed = parsed(await nodeDeskCrossingCreate('corr-create', {
     ...createArgs,
     confirm: `CONFIRM NODE DESK CROSSING: ${reference}`,
@@ -143,4 +150,5 @@ test('amount-bearing crossing workflow enforces gates, schema, idempotency, reda
   assert.ok(audit.length >= 5);
   assert.deepEqual(audit.map(row => row.sequence), audit.map((_, index) => index));
   assert.equal(audit.some(row => row.eventType === 'nodedesk.crossing_settled_local'), true);
+  });
 });
