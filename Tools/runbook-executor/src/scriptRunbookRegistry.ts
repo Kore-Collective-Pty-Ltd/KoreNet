@@ -3,6 +3,7 @@
 // Regenerate: python artifacts/gen_script_runbook_registry.py
 
 export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
+  'RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001': 'Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py',
   'RB-KORE-ID-CARDS-VAULT-MINT-001': 'Scripts/rb_kore_id_cards_vault_mint_001.py',
   'RB-ONBOARD-SDSBSZMB-001': 'Scripts/rb_bank_onboard_shadow_001.py',
   'RB-ACTIVATE-SBSWSZMB-001': 'Scripts/rb_bank_onboard_shadow_001.py',
