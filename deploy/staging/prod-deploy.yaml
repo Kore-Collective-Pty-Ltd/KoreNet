@@ -10210,6 +10210,10 @@ items:
                 key: ConnectionStrings__SovereignDb
                 name: controlcenter-frontend-db-connstrings
           - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: ConnectionStrings__FabricSqlDb
           - name: CONNECTIONSTRINGS__SENTINELDB
             valueFrom:
@@ -15003,6 +15007,10 @@ items:
                 key: azure-client-secret
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: ConnectionStrings__FabricSqlDb
           - name: CONNECTIONSTRINGS__SENTINELDB
             valueFrom:
@@ -21415,6 +21423,10 @@ items:
                 key: ConnectionStrings__SentinelDb
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: ConnectionStrings__FabricSqlDb
           - name: CONNECTIONSTRINGS__SENTINELDB
             valueFrom:
@@ -22152,6 +22164,10 @@ items:
                 key: azure-client-secret
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: ConnectionStrings__FabricSqlDb
           - name: CONNECTIONSTRINGS__SENTINELDB
             valueFrom:
@@ -26945,6 +26961,10 @@ items:
                 key: azure-client-secret
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: ConnectionStrings__FabricSqlDb
           - name: CONNECTIONSTRINGS__SENTINELDB
             valueFrom:
@@ -42794,6 +42814,10 @@ items:
                 key: azure-client-secret
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: ConnectionStrings__FabricSqlDb
           - name: CONNECTIONSTRINGS__SENTINELDB
             valueFrom:
