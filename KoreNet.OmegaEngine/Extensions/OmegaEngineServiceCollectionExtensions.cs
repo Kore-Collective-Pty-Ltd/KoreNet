@@ -211,6 +211,30 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<Omega777.IRouteFindingStore, Omega777.InMemoryRouteFindingStore>();
         services.AddSingleton<Omega777.IInstructionJournal, Omega777.InMemoryInstructionJournal>();
 
+        // OMEGA-03 live runtime — metrics feed, dependency-aware scheduler and
+        // chaos-evidence assessor. The metrics feed binds to
+        // Omega:Ultra:MetricsEndpoint only when configured; otherwise
+        // NullLiveMetricsFeed reports every metric Unmeasured (honest absence,
+        // never a fabricated number). Chaos evidence comes from
+        // Omega:Chaos:EvidenceDirectory (default config/chaos-experiments) —
+        // recorded experiment results only.
+        services.AddSingleton<Engines.ILiveMetricsFeed>(sp =>
+        {
+            var ep = sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                ?["Omega:Ultra:MetricsEndpoint"];
+            return string.IsNullOrWhiteSpace(ep)
+                ? new Engines.NullLiveMetricsFeed()
+                : new Engines.HttpMetricsFeed(
+                    sp.GetRequiredService<IHttpClientFactory>().CreateClient(), ep);
+        });
+        services.AddSingleton<Engines.LiveMetricsAssessor>();
+        services.AddSingleton<Engines.WorkloadScheduler>();
+        services.AddSingleton<Engines.IChaosEvidenceFeed>(sp =>
+            new Engines.FileChaosEvidenceFeed(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Chaos:EvidenceDirectory"] ?? "config/chaos-experiments"));
+        services.AddSingleton<Engines.ChaosResilienceAssessor>();
+
         return services;
     }
 }

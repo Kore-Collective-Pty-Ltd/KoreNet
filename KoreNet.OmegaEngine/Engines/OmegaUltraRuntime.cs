@@ -15,6 +15,14 @@ public interface ILiveMetricsFeed
     Task<double?> MeasureAsync(string metricName, CancellationToken ct = default);
 }
 
+/// <summary>Feed used when no metrics endpoint is configured: every metric
+/// reports Unmeasured — the absence of a source is surfaced, not guessed.</summary>
+public sealed class NullLiveMetricsFeed : ILiveMetricsFeed
+{
+    public Task<double?> MeasureAsync(string metricName, CancellationToken ct = default) =>
+        Task.FromResult<double?>(null);
+}
+
 /// <summary>HTTP metrics endpoint feed: GET {endpoint}/{metric} returns a
 /// JSON {"value": n} or a bare number. Any failure → null (unmeasured).</summary>
 public sealed class HttpMetricsFeed : ILiveMetricsFeed
