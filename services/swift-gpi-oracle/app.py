@@ -543,7 +543,7 @@ def gpi_status(uetr: str):
                                     SELECT * FROM escrow.EscrowSettlements
                                 ) AS escrow_settlements
                                 WHERE [Uetr] = ?
-                                    AND [FinalStatus] IN ('INITIATED_AWAITING_BANK_CONFIRMATION','SETTLED_INTERNAL')
+                                    AND [FinalStatus] IN ('INITIATED_AWAITING_BANK_CONFIRMATION','SETTLED_INTERNAL','RELEASED_PENDING_CREDIT','SETTLED')
                                     AND [VaultDebitSucceeded] = 1
                                     AND [TreasurySignature] IS NOT NULL AND [TreasurySignature] <> ''
                                     AND [LegalSignature] IS NOT NULL AND [LegalSignature] <> ''
