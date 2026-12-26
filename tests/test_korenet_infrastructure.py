@@ -4274,7 +4274,7 @@ class TestAzureSqlPersistenceLayer:
         )
 
         params = _parse_connection_string(
-            "postgresql://admin:secret@myserver.postgres.database.azure.com:5432/korenet?sslmode=require"
+            "postgresql://admin:secret@myserver.internal:5000/korenet?sslmode=require"
         )
         assert "dsn" in params
 
@@ -4284,7 +4284,7 @@ class TestAzureSqlPersistenceLayer:
             _parse_connection_string,
         )
 
-        params = _parse_connection_string("postgres://admin:secret@host:5432/db")
+        params = _parse_connection_string("postgres://admin:secret@host/db")
         assert "dsn" in params
 
     def test_sql_available_check(self):

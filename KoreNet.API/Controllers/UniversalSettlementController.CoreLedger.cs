@@ -33,6 +33,12 @@ namespace KoreNet.API.Controllers
             public string Description { get; set; } = string.Empty;
             public string RequestedBy { get; set; } = string.Empty;
             public string KoreId { get; set; } = string.Empty;
+            public string DebtorBic { get; set; } = string.Empty;
+            public string CreditorBic { get; set; } = string.Empty;
+            public string BeneficiaryName { get; set; } = string.Empty;
+            public string BeneficiaryAccount { get; set; } = string.Empty;
+            public string RemittanceInfo { get; set; } = string.Empty;
+            public string PurposeCode { get; set; } = string.Empty;
         }
 
         /// <summary>
@@ -78,7 +84,13 @@ namespace KoreNet.API.Controllers
                     ["debtorBank"] = request.DebtorBank ?? string.Empty,
                     ["creditorBank"] = request.CreditorBank ?? string.Empty,
                     ["rail"] = request.Rail ?? string.Empty,
-                    ["settlementRef"] = request.SettlementRef ?? string.Empty
+                    ["settlementRef"] = request.SettlementRef ?? string.Empty,
+                    ["debtorBic"] = request.DebtorBic ?? string.Empty,
+                    ["creditorBic"] = request.CreditorBic ?? string.Empty,
+                    ["beneficiaryName"] = request.BeneficiaryName ?? string.Empty,
+                    ["beneficiaryAccount"] = request.BeneficiaryAccount ?? string.Empty,
+                    ["remittanceInfo"] = request.RemittanceInfo ?? string.Empty,
+                    ["purposeCode"] = request.PurposeCode ?? string.Empty
                 }
             };
 
@@ -101,6 +113,52 @@ namespace KoreNet.API.Controllers
             try
             {
                 var transferId = result.KoreId;
+                var sourceVaultId = string.IsNullOrWhiteSpace(request.VaultId)
+                    ? request.DebitAccountId
+                    : request.VaultId;
+                var beneficiaryName = string.IsNullOrWhiteSpace(request.BeneficiaryName) ? null : request.BeneficiaryName.Trim();
+                var beneficiaryAccount = string.IsNullOrWhiteSpace(request.BeneficiaryAccount) ? null : request.BeneficiaryAccount.Trim();
+
+                if (!string.IsNullOrWhiteSpace(beneficiaryName) && !string.IsNullOrWhiteSpace(beneficiaryAccount))
+                {
+                    var recipient = await fabricDb.TreasuryRecipients
+                        .FirstOrDefaultAsync(r => r.RecipientCode == request.CreditAccountId, ct);
+                    if (recipient is null)
+                    {
+                        fabricDb.TreasuryRecipients.Add(new global::Fabric.Data.Data.Models.TreasuryRecipient
+                        {
+                            RecipientId = $"RCP-{Guid.NewGuid():N}",
+                            RecipientCode = request.CreditAccountId,
+                            RecipientType = "BANK_ACCOUNT",
+                            Name = beneficiaryName,
+                            ExternalReference = beneficiaryAccount,
+                            Provider = string.IsNullOrWhiteSpace(request.CreditorBank) ? null : request.CreditorBank,
+                            AccountIdentifier = beneficiaryAccount,
+                            KycStatus = "pending",
+                            Status = "active",
+                            Metadata = System.Text.Json.JsonSerializer.Serialize(new
+                            {
+                                source = "core-ledger-write-path",
+                                trn = transferId,
+                                creditorBank = request.CreditorBank,
+                                creditorBic = request.CreditorBic,
+                                beneficiaryAccount,
+                                beneficiaryName
+                            }),
+                            CreatedAt = DateTime.UtcNow,
+                            CreatedBy = string.IsNullOrWhiteSpace(request.RequestedBy) ? "core-ledger-write-path" : request.RequestedBy
+                        });
+                    }
+                    else
+                    {
+                        if (string.IsNullOrWhiteSpace(recipient.AccountIdentifier))
+                            recipient.AccountIdentifier = beneficiaryAccount;
+                        if (string.IsNullOrWhiteSpace(recipient.Name))
+                            recipient.Name = beneficiaryName;
+                        recipient.UpdatedAt = DateTime.UtcNow;
+                    }
+                }
+
                 var existing = await fabricDb.TreasuryTransfers
                     .AsNoTracking()
                     .AnyAsync(t => t.TransferId == transferId, ct);
@@ -110,19 +168,32 @@ namespace KoreNet.API.Controllers
                     fabricDb.TreasuryTransfers.Add(new global::Fabric.Data.Data.Models.TreasuryTransfer
                     {
                         TransferId = transferId,
-                        FromVaultId = request.VaultId ?? request.DebitAccountId,
+                        FromVaultId = sourceVaultId,
                         ToRecipientCode = request.CreditAccountId,
                         Amount = request.Amount,
                         Currency = request.Currency,
                         TransferType = "CORE_LEDGER_POSTING",
                         Status = global::Fabric.Data.Data.Models.TransferStatus.Pending,
+                        MovementStatus = "PENDING",
                         Provider = request.DebtorBank,
                         Method = request.Rail,
                         ProviderReference = request.SettlementRef,
+                        DestinationDetails = System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            bic = request.CreditorBic,
+                            bankBic = request.CreditorBic,
+                            beneficiaryBic = request.CreditorBic,
+                            creditorBank = request.CreditorBank,
+                            beneficiaryName,
+                            beneficiaryAccount,
+                            remittanceInfo = request.RemittanceInfo,
+                            purposeCode = request.PurposeCode
+                        }),
                         InitiatedBy = string.IsNullOrWhiteSpace(request.RequestedBy) ? "core-ledger-write-path" : request.RequestedBy,
                         CreatedAt = DateTime.UtcNow,
                         Metadata = System.Text.Json.JsonSerializer.Serialize(new
                         {
+                            koreId = result.KoreId,
                             trn = result.KoreId,
                             transactionId = request.TransactionId,
                             orchestrationId = result.OrchestrationId,
@@ -134,8 +205,8 @@ namespace KoreNet.API.Controllers
                             source = "core-ledger-write-path"
                         })
                     });
-                    await fabricDb.SaveChangesAsync(ct);
                 }
+                await fabricDb.SaveChangesAsync(ct);
             }
             catch (Exception regEx)
             {

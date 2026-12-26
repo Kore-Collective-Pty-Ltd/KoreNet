@@ -47,7 +47,7 @@ spec:
         fsGroup: 2000
       containers:
         - name: settlement-module
-          image: "korenetsacr.azurecr.io/korenet/api:zt-policy-20260608"
+          image: "korenetsacr.azurecr.io/korenet-api:zt-policy-20260608"
           imagePullPolicy: Always
           env:
             - name: ASPNETCORE_URLS

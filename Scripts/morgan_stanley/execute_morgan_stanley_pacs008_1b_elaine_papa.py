@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+import pathlib as _sqle_plib
+import sys as _sqle_sys
+
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
+
 """
 Fail-gated morgan_stanley PACS.008 T+0 execution workflow.
 
@@ -13,19 +27,6 @@ Purpose:
 No stubs, no local fallbacks, no simulated success. Any missing prerequisite,
 credential, health signal, API ACK, or response identifier fails closed.
 """
-from __future__ import annotations
-import pathlib as _sqle_plib
-import sys as _sqle_sys
-
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
-        break
-from _sql_env import connect as _sql_connect  # noqa: E402
-from _sql_env import sql_cmd as _sql_cmd
-from _sql_env import sql_connection_string as _sql_connstr
-from _sql_env import sql_errors as _sql_errors
-from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 
 import asyncio

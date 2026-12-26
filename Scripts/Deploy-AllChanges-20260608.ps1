@@ -45,7 +45,7 @@ $rollouts = @(
     @{ Dep = 'treasury-dashboard'; Container = 'treasury-dashboard'; Image = "korenetsacr.azurecr.io/treasury-dashboard:$Tag" },
     @{ Dep = 'settlements-dashboard'; Container = 'settlements-dashboard'; Image = "korenetsacr.azurecr.io/settlements-dashboard:$Tag" },
     @{ Dep = 'korenet-infrastructure-fastapi'; Container = 'korenet-infrastructure-fastapi'; Image = "korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:$Tag" },
-    @{ Dep = 'settlement-module-settlement'; Container = 'settlement-module'; Image = "korenetsacr.azurecr.io/korenet/api:$Tag" }
+    @{ Dep = 'settlement-module-settlement'; Container = 'settlement-module'; Image = "korenetsacr.azurecr.io/korenet-api:$Tag" }
 )
 
 foreach ($r in $rollouts) {

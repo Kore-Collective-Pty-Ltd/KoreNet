@@ -5,7 +5,7 @@
 .PARAMETER SkipBuild
   Skip ACR build (use when images already pushed).
 .PARAMETER ImageTag
-  Tag for korenet/api and msteams-notification images.
+  Tag for korenetsacr.azurecr.io/korenet-api and msteams-notification images.
 .PARAMETER ApiDeployment
   Kubernetes deployment name for the public API (default: korenet-api).
 .PARAMETER TeamsDeployment

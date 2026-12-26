@@ -21,7 +21,7 @@ az account set --subscription "$SUBSCRIPTION_ID"
 echo "Checking ACR tags for ${VERSION}"
 az acr login --name "$ACR_NAME" >/dev/null
 for repo in \
-  korenet/api \
+  korenetsacr.azurecr.io/korenet-api \
   korenet/korebridge \
   korenet/stripehook \
   korenet/paystack \

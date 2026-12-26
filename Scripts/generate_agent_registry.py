@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_YAML = REPO_ROOT / "infra" / "agent-registry" / "agents.yaml"
 FLEET_CS = REPO_ROOT / "KoreNet.API" / "Services" / "Fleet" / "FleetRegistry.cs"
 FLEET_JSON = REPO_ROOT / "MSTeamsNotification.Module" / "fleet-registry.json"
+FLEET_LIVENESS_JSON = REPO_ROOT / "KoreNet.API" / "fleet-liveness-registry.json"
 
 
 def load_registry() -> dict:
@@ -25,6 +26,27 @@ def load_registry() -> dict:
 
 def production_agents(data: dict) -> list[dict]:
     return [a for a in data.get("agents", []) if a.get("tier") == "production"]
+
+
+def service_agents(data: dict) -> list[dict]:
+    """Runtime service identities counted in fleet liveness.
+
+    These are deliberately kept out of the conversational production-fleet
+    list: they have no Teams/Agents 365 bot registration or declarative-agent
+    package, but they emit first-party signed heartbeats and therefore belong
+    in the API liveness denominator.
+    """
+    return [a for a in data.get("serviceAgents", []) if a.get("tier") == "production"]
+
+
+def liveness_agents(data: dict) -> list[dict]:
+    production = production_agents(data)
+    services = service_agents(data)
+    production_slugs = {a["slug"] for a in production}
+    duplicate_slugs = production_slugs & {a["slug"] for a in services}
+    if duplicate_slugs:
+        raise ValueError(f"serviceAgents duplicate production fleet slugs: {sorted(duplicate_slugs)}")
+    return production + services
 
 
 def render_fleet_registry_cs(agents: list[dict]) -> str:
@@ -71,7 +93,7 @@ namespace KoreNet.API.Services.Fleet
 """
 
 
-def write_fleet_json(data: dict, agents: list[dict]) -> None:
+def write_fleet_json(data: dict, agents: list[dict], output_path: Path) -> None:
     payload = {
         "generatedAt": data.get("generatedAt"),
         "version": data.get("manifestVersion", "80.0.0"),
@@ -90,7 +112,7 @@ def write_fleet_json(data: dict, agents: list[dict]) -> None:
             for a in sorted(agents, key=lambda x: x["slug"])
         ],
     }
-    FLEET_JSON.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
 def export_fleet_for_powershell() -> None:
@@ -182,12 +204,15 @@ def main() -> int:
 
     data = load_registry()
     agents = production_agents(data)
-    FLEET_CS.write_text(render_fleet_registry_cs(agents), encoding="utf-8")
-    write_fleet_json(data, agents)
+    liveness = liveness_agents(data)
+    FLEET_CS.write_text(render_fleet_registry_cs(liveness), encoding="utf-8")
+    write_fleet_json(data, agents, FLEET_JSON)
+    write_fleet_json(data, liveness, FLEET_LIVENESS_JSON)
     manifest_updates = sync_manifest_bot_ids(agents)
     sync_appsettings_bot_agents(agents)
-    print(f"Wrote {FLEET_CS} ({len(agents)} agents)")
-    print(f"Wrote {FLEET_JSON}")
+    print(f"Wrote {FLEET_CS} ({len(liveness)} liveness agents)")
+    print(f"Wrote {FLEET_JSON} ({len(agents)} conversational fleet agents)")
+    print(f"Wrote {FLEET_LIVENESS_JSON} ({len(liveness)} liveness agents)")
     print(f"Synced {manifest_updates} manifest(s) botId from agents.yaml")
     print(f"Synced MSTeamsNotification.Module/appsettings.json BotAgents ({len(agents)} agents)")
     return 0

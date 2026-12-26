@@ -689,7 +689,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -793,7 +793,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -980,7 +980,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -1571,7 +1571,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2216,7 +2216,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2233,7 +2233,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2521,7 +2521,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2859,7 +2859,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2910,7 +2910,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2995,7 +2995,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3046,7 +3046,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3214,7 +3214,7 @@
     "korenet.io/approved-replicas": "1"
    },
    "Baseline": {
-    "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
+    "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
