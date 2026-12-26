@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "lloyds-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/lloyds-uk.json",
+      "pairingId": "BAP-LOYDGB2L-KORE-GB-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -66,6 +72,11 @@
       "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/45"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/lloyds-uk.json",
+      "sha256": "27380c76b4369b0244a5f4ad7df64b223b7cd9a1ffa189d622c01135bf7d7bbc",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-ukwest.banks.json",
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "54280cc8-7c66-5d85-b0b7-c07b0fc8ee21",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "7e800a7626cea6121569d1df2a2ea828cd53ecbb5fec0feb770093c2baba105d"
+  "eventId": "630b3b45-47db-5576-947d-4da5700a58a9",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "bcc8a20e3b08e886a2e54b514c571a351bd9e0386e2a615acd30fd6c76bc7575"
 }

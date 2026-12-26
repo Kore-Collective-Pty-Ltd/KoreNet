@@ -80,6 +80,11 @@
       "kind": "ksscp-pairing-manifest"
     },
     {
+      "ref": "config/usettl/pairing-manifests/ing.json",
+      "sha256": "a2ba1f59e590e1cea6be3b119b859fbd3fdd04659551d90cc22450b95f326781",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
       "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
       "kind": "desired-state-bank-desk",

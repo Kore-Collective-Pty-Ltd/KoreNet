@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "bni-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/bni.json",
+      "pairingId": "BAP-BNINIDJA-KORE-ID-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -68,8 +74,13 @@
       "pointer": "/members/11"
     },
     {
+      "ref": "config/usettl/pairing-manifests/bni.json",
+      "sha256": "64b96acf7a36927573ce96fd9281ace5aa4b71133e36e1f4b9d3dbcc96ab2457",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
-      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
+      "sha256": "c302f07849b3bffad99fd980129d5c4b35f6b3447a4fffccfa2dba6c5e8cae54",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=bni-agent-node]"
     }
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "fcb589a3-01da-571a-ae93-841cf4d5dccb",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "cc477eb11f5a05fd74426af5444aab2fcbd585e84a1851be20e8f54ecdb1c0d0"
+  "eventId": "b168a3ef-1169-5af2-8b42-ee0368d8eb48",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "0d264a26060500292c292ea82489e6b6ff9f866d7033050e36e2013faa4a368c"
 }
