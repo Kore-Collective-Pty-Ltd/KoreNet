@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: sentinel-dashboard
   labels: {{ include "sentinel-dashboard.labels" . | nindent 4 }}
-  annotations:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}

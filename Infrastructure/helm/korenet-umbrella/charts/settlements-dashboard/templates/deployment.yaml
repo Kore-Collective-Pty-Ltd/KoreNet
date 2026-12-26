@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: settlements-dashboard
   labels: {{ include "settlements-dashboard.labels" . | nindent 4 }}
-  annotations:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}

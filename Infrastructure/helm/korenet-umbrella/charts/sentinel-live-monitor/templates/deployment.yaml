@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: {{ include "sentinel-live-monitor.fullname" . }}
   labels: {{ include "sentinel-live-monitor.labels" . | nindent 4 }}
-  annotations:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}

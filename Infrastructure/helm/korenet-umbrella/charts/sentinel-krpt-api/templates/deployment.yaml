@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: {{ include "sentinel-krpt-api.fullname" . }}
   labels: {{ include "sentinel-krpt-api.labels" . | nindent 4 }}
-  annotations:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
