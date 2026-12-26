@@ -368,6 +368,12 @@ _QUEST_OPEN_PATHS = {
 @app.middleware("http")
 async def quest_middleware(request: Request, call_next):
     path = request.url.path
+    # Legacy namespace-wide mailbox reads cannot establish recipient authority.
+    # Keep writes on their existing governed path while clients migrate.
+    if path.rstrip("/").startswith("/api/v1/memory/agent-mail/") and (
+        request.method in ("GET", "HEAD") or path.rstrip("/").endswith("/search")
+    ):
+        return JSONResponse(status_code=403, content={"error": "recipient_contract_required"})
     if not _QUEST_ENFORCE or path in _QUEST_OPEN_PATHS:
         return await call_next(request)
     body = await request.body()
