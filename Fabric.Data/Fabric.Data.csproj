@@ -64,6 +64,8 @@
     <Compile Include="Migrations\20261219161611_PostResyncModelDrift*.cs" />
     <Compile Include="Migrations\20261221053000_FabricModelResyncRepair*.cs" />
     <Compile Include="Migrations\20261224060000_FabricPlacementConverge*.cs" />
+    <Compile Include="Migrations\20261225175856_SovereignProductEntitlements*.cs" />
+    <Compile Include="Migrations\20261225185506_EternalGatewaySharedTables*.cs" />
     <Compile Include="Migrations\FabricDbContextModelSnapshot.cs" />
     <Compile Remove="Migrations\EF\**\*.cs" />
     <Compile Remove="Migrations\SqlServer\**\*.cs" />

@@ -14930,6 +14930,63 @@ namespace Fabric.Data.Migrations
                     b.ToTable("ProductEntitlements", "fabric");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Data.Models.SovereignProductEntitlement", b =>
+                {
+                    b.Property<Guid>("EntitlementId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EntitlementDetail")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ExternalRef")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("IssuerSovereignId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("PersonSovereignId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ProductSovereignId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("RegisteredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid?>("TreatyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("EntitlementId");
+
+                    b.HasIndex("ProductCode", "Status");
+
+                    b.HasIndex("PersonSovereignId", "ProductCode", "ProductSovereignId");
+
+                    b.ToTable("ProductEntitlements", "fabric");
+                });
+
             modelBuilder.Entity("Fabric.Data.Data.Models.SovereignTreaty", b =>
                 {
                     b.Property<Guid>("TreatyId")
