@@ -63,7 +63,7 @@ internal static class SettlementTruthProductionGuard
             if (IsLocalBackend(candidate))
             {
                 throw new InvalidOperationException(
-                    $"{serviceName} cannot run with local Redis, Postgres, or RabbitMQ endpoints in production. Found local backend configuration: {candidate}");
+                    $"{serviceName} cannot run with local Redis, SQL, or RabbitMQ endpoints in production. Found local backend configuration: {candidate}");
             }
         }
     }

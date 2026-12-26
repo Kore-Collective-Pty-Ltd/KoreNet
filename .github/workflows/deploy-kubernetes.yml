@@ -158,7 +158,7 @@ jobs:
             --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
             --set fabric-data.enabled=true \
             --set controlcenter.enabled=true \
-            --set postgresql.enabled=false \
+            --set azureSql.enabled=false \
             --set rabbitmq.enabled=false \
             --set redis.enabled=false \
             --atomic --wait --timeout 15m

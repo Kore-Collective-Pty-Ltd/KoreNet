@@ -1,0 +1,214 @@
+name: Payment Response v1.4 Images - Build Only
+run-name: PaymentResponse v1.4 build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit SHA to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact governed image-build confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: UUID linking approval, executor audit, workflow, and receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001'
+  CORRELATION_ID: ${{ inputs.correlationId }}
+  RECEIPT_PATH: ''
+
+jobs:
+  build-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 0
+
+      - name: Validate exact source and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f services/payment-confirmation-fabric/Dockerfile
+          test -f services/payment-confirmation-fabric/requirements.txt
+          test -f services/payment-confirmation-fabric/pcf/payment_response.py
+          test -f services/payment-confirmation-fabric/pcf/migrations/20261223_failed_response_state_domains.sql
+          test -f services/payment-confirmation-fabric/tests/test_payment_response.py
+          test -f MSTeamsNotification.Module/Dockerfile
+          test -f MSTeamsNotification.Module/MSTeamsNotification.Module.csproj
+          test -f MSTeamsNotification.Module/packages.lock.json
+          test -f MSTeamsNotification.Module/Services/GraphTeamsChannelNotifier.cs
+          test -f MSTeamsNotification.Module/Services/TeamsAlertDeduplication.cs
+          test -f MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj
+          test -f MSTeamsNotification.Module.Tests/packages.lock.json
+          test -f MSTeamsNotification.Module.Tests/GraphTeamsChannelNotifierTests.cs
+          test -f Scripts/rb_payment_response_v14_image_build_001.py
+          test -f config/runbooks/RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001.yaml
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+
+      - name: Run PCF failed-response tests
+        shell: bash
+        working-directory: services/payment-confirmation-fabric
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q -r requirements.txt pytest pytest-asyncio PyYAML
+          python -m pytest tests/test_payment_response.py tests/test_state_mssql.py -q
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore, build, and test MSTeamsNotification
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet restore MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj \
+            --locked-mode
+          dotnet build MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj \
+            --configuration Release --no-restore
+          dotnet test MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj \
+            --configuration Release --no-build --no-restore
+
+      - name: Block vulnerable NuGet dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet list MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj package \
+            --vulnerable --include-transitive --format json --no-restore \
+            > "${RUNNER_TEMP}/msteams-notification-nuget-audit.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(
+              (Path(os.environ["RUNNER_TEMP"]) / "msteams-notification-nuget-audit.json").read_text()
+          )
+          vulnerable = []
+          for project in report.get("projects", []):
+              for framework in project.get("frameworks", []):
+                  vulnerable.extend(framework.get("topLevelPackages", []))
+                  vulnerable.extend(framework.get("transitivePackages", []))
+          if vulnerable:
+              raise SystemExit(
+                  f"Vulnerable NuGet packages block MSTeamsNotification build: {vulnerable}"
+              )
+          PY
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build Payment Confirmation Fabric image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "payment-confirmation-fabric:${SOURCE_SHA}" \
+            --file services/payment-confirmation-fabric/Dockerfile \
+            --build-arg "SOURCE_SHA=${SOURCE_SHA}" \
+            .
+
+      - name: Build MSTeamsNotification image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "msteams-notification:${SOURCE_SHA}" \
+            --file MSTeamsNotification.Module/Dockerfile \
+            .
+
+      - name: Resolve immutable digests and emit receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          PCF_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "payment-confirmation-fabric:${SOURCE_SHA}" \
+            --query digest -o tsv)"
+          TEAMS_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "msteams-notification:${SOURCE_SHA}" \
+            --query digest -o tsv)"
+          [[ "${PCF_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "${TEAMS_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT_PATH="${RUNNER_TEMP}/payment-response-v14-image-build-receipt.json"
+          export PCF_DIGEST TEAMS_DIGEST RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "paymentresponse.v14.images.built",
+              "runbookId": "RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                  "paymentConfirmationFabric": (
+                      f"{os.environ['REGISTRY']}/payment-confirmation-fabric@"
+                      f"{os.environ['PCF_DIGEST']}"
+                  ),
+                  "teamsNotification": (
+                      f"{os.environ['REGISTRY']}/msteams-notification@"
+                      f"{os.environ['TEAMS_DIGEST']}"
+                  ),
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: payment-response-v14-image-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90

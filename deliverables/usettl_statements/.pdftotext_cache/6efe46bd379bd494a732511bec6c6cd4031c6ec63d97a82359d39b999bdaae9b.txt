@@ -1,0 +1,166 @@
+             EUROPEAN CENTRAL BANK
+
+                      Corporate and Investment Banking Division
+
+                                                                           DE
+                                                                SWIFT: ECBFDEFF
+
+            OFFICIAL BANK STATEMENT
+
+Issued via European Central Bank Connector | Bank API | OpenBanking API
+
+         All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          ECBFDEFF/STMT/20261030/ECBFDEFF-SETTLEMENT-EUR/9727E4C0
+                            30102610/04590999-4FD3-4C3D-9742-B303XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 17:33:55 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             ECBFDEFF-SETTLEMENT-EUR
+Account Holder:             Kore Collective Pty Ltd - European Central Bank
+Account Type:               Settlement Account (EUR)
+Category:                   OPERATIONAL
+Bank:                       European Central Bank
+SWIFT/BIC:                  ECBFDEFF
+Branch:                     Head Office
+Currency:                   EUR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            EUR 0.00
+Credit Line:                EUR 0.00 (Facility)
+Total Available:            EUR 0.00
+Liquidity Pool:             N/A (EUR 0.00)
+Vault Pairing:              ECBFDEFF_CORRIDOR
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            EUR 0.00
+Total Credits:              EUR 0.00
+Total Debits:                           EUR 0.00
+Closing Balance:                        EUR 0.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                9451a4c6d51efc01a1195f6ccd0bd8ca...
+                                        96d0767e1d448acc9d37f9d7a34c10b5...
+2.   uv                                 32aff251f6b5aae246fd8b132b86d15e...
+                                        cc1a0ef90acdf2768cf92b298856655b...
+3.   omni_view                          c7262cd0e0fcb481f6d0add2bf3d2643...
+                                        9fdc2091314d0823092415b55539fb43...
+4.   omega_celestial                    6d8648d66acb4ed5d722dad0a6c17862...
+                                        9a6c7b1a6d318bbe6a077304aa63340e...
+5.   omega_quantum                      d0c2014b19c2eb1fee48034f18f87c5c...
+                                        2abc9facb3b3e268313f6a1cd14aa4bd...
+6.   omega_ultra                        d1be3cc4d6be9459aab97b54276d9886...
+                                        1b3ab6e8b1b20efaf3dac5aeb28a6714...
+7.   omega_omega                        f04b39a5dec61b0c08f0b151cdf456f6...
+                                        cc9dee06c25c4e7f770764b81056f098...
+8.   omega_celestial_sovereign          1d0cdc6e54a2e37d57090cb081b27ba1...
+                                        689d4e95ca83414f5bf3ba812f0fee85...
+9.   omega_celestial_sovereign_quantum  7818138c3dfed49d76816b6623f34a47...
+                                        0d41df45bb1b910a822065460b567a7c...
+10.  omega777                           78e5030f46bc0e3076e26c48499d3f7a...
+                                        fbaf3df93e345baa28c5cba26ec8cc37...
+11.  infinity_prime                     74afb83964c9fa8dca6623486a34c89f...
+                                        fb6496fa4ab77cc92d45b564467a2535...
+12.  omega_ultra_prime_infinity         b9eef80ca7d40cffa8bdc2306d4c113a...
+                                        a8aced117b6236b4337dfe6735e4a1af...
+13.  omega_ultra_prime_infinity_plus    d4af121930eca3afef0ac94c70cfe7b9...
+                                        e6309ebf01c2ff468bbcc07c550752c7...
+14.  universal                          4f65401e76a139990b0abe456956f8f5...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-C9E3192CA8AD
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              efd9e3fcb7ee57122aa46ad4515e7c23f4ac5b07a81f9e0c659d8cf996e2bac5...
+Status:                                 SEALED
+
+                                          EUROPEAN CENTRAL BANK - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by European Central Bank via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                             stack.
+
+Stamp Reference:                        ECBFDEFF-STMT-STAMP-20261030-EFAD2E13
+Verification Code:                      D67217814A7D18A5
+Bank:                                   European Central Bank (Reg. N/A)
+FSP:                                    N/A
+Regulated By:                           National Regulator
+Date:                                   30 October 2026
+Time:                                   17:33:55 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  07ffedf5af029b734260931a6297a45550fcd153...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fba0d65c957709aed06c232d668b4988ca976c6f...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  e616dda28cbfcc0d37f2ab3646f0fa8c07d2dfba...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  e4d7939438465062bb15972741b9064966e27e18...
+Date:               30 October 2026
+
+                                    European Central Bank | Reg. No. N/A | FSP N/A | Regulated by National Regulator
+                                                                                          DE
+
+                              Document Hash: cd742f0ff8a175648711f37a0646c803f19162e5cc82100f63012574fc16d5d9

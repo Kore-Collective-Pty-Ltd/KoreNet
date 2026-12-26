@@ -51,7 +51,16 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 from zipfile import ZipFile
 
-from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.routing import APIRoute
@@ -5906,9 +5915,10 @@ def create_app(
             "rail_payment_id": request.rail_payment_id,
             "status": "RELEASED",
             "released_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": hashlib.sha256(
-                f"RELEASE:{request.kore_id}:{request.uetr}:{request.amount}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring happens here, so do not
+            # fabricate a sha256 that masquerades as a KoreChain anchor. A real
+            # anchor must come from the anchor service.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
         _vault_operations[request.kore_id] = operation
 
@@ -6003,9 +6013,8 @@ def create_app(
             "synced_count": len(request.sync_targets),
             "status": "SYNCED",
             "synced_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": hashlib.sha256(
-                f"SYNC:{request.vault_id}:{request.kore_id}:{','.join(request.sync_targets)}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring here; honest marker only.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
 
         try:
@@ -6112,9 +6121,8 @@ def create_app(
             "ledger_types": request.ledger_types,
             "status": "DELIVERED",
             "delivered_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": hashlib.sha256(
-                f"ULL:{request.kore_id}:{request.uetr}:{target}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring here; honest marker only.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
         _ull_broadcasts.append(broadcast_record)
 
@@ -6199,9 +6207,8 @@ def create_app(
             + hashlib.sha256(f"SETTLE:{request.kore_id}:{request.uetr}".encode())
             .hexdigest()[:8]
             .upper(),
-            "blockchain_anchor": hashlib.sha256(
-                f"SETTLEMENT:{request.kore_id}:{request.uetr}:{request.amount}".encode()
-            ).hexdigest()[:16],
+            # Fail-closed: no real on-chain anchoring here; honest marker only.
+            "blockchain_anchor": "PENDING-KORECHAIN-ANCHOR",
         }
         _settlement_confirmations[request.kore_id] = confirmation
 
@@ -77676,126 +77683,6 @@ async def fabric_query_route(
         ) from exc
 
 
-# ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
-@app.get(
-    "/api/v1/postgres/schemas",
-    dependencies=[Depends(agent_plugin_auth_dependency)],
-)
-async def postgres_schemas():
-    """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
-    correlation_id = str(uuid.uuid4())
-    try:
-        result = _mcp_call(
-            _mcp_url_for("sql-mcp"),
-            "postgres_listSchemas",
-            {"correlationId": correlation_id},
-            correlation_id,
-        )
-        return {"correlationId": correlation_id, "schemas": result}
-    except HTTPException:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        _emit_tool_error("sql", "INFRA_SQL_SCHEMAS_FAILED", str(exc), correlation_id)
-        raise HTTPException(
-            status_code=502, detail=f"SQL schemas failed. Error published: {exc}"
-        ) from exc
-
-
-@app.get(
-    "/api/v1/postgres/tables",
-    dependencies=[Depends(agent_plugin_auth_dependency)],
-)
-async def postgres_tables(schema: str = Query(default="public", min_length=1)):
-    """List tables and views within a schema via postgres MCP. READ-ONLY."""
-    correlation_id = str(uuid.uuid4())
-    try:
-        result = _mcp_call(
-            _mcp_url_for("sql-mcp"),
-            "postgres_listTables",
-            {"schema": schema, "correlationId": correlation_id},
-            correlation_id,
-        )
-        return {"correlationId": correlation_id, "schema": schema, "tables": result}
-    except HTTPException:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        _emit_tool_error("sql", "INFRA_SQL_TABLES_FAILED", str(exc), correlation_id)
-        raise HTTPException(
-            status_code=502, detail=f"SQL tables failed. Error published: {exc}"
-        ) from exc
-
-
-@app.get(
-    "/api/v1/postgres/table",
-    dependencies=[Depends(agent_plugin_auth_dependency)],
-)
-async def postgres_describe(
-    table: str = Query(..., min_length=1),
-    schema: str = Query(default="public", min_length=1),
-):
-    """Describe a table (columns + indexes) via postgres MCP. READ-ONLY."""
-    correlation_id = str(uuid.uuid4())
-    try:
-        result = _mcp_call(
-            _mcp_url_for("sql-mcp"),
-            "postgres_describeTable",
-            {"table": table, "schema": schema, "correlationId": correlation_id},
-            correlation_id,
-        )
-        return {
-            "correlationId": correlation_id,
-            "schema": schema,
-            "table": table,
-            "definition": result,
-        }
-    except HTTPException:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        _emit_tool_error("sql", "INFRA_SQL_DESCRIBE_FAILED", str(exc), correlation_id)
-        raise HTTPException(
-            status_code=502, detail=f"SQL describe failed. Error published: {exc}"
-        ) from exc
-
-
-@app.post(
-    "/api/v1/postgres/query",
-    dependencies=[Depends(agent_plugin_auth_dependency)],
-)
-async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
-    """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
-
-    No DDL/DML/stored-procedures — the postgres MCP enforces this server-side.
-    """
-    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
-    sql = payload.get("sql") or payload.get("query")
-    if not sql:
-        raise HTTPException(status_code=400, detail="sql is required")
-    max_rows = int(payload.get("maxRows", 100))
-    max_rows = max(1, min(max_rows, 1000))
-    params = payload.get("params") or []
-    try:
-        result = _mcp_call(
-            _mcp_url_for("sql-mcp"),
-            "postgres_query",
-            {
-                "sql": sql,
-                "params": params,
-                "maxRows": max_rows,
-                "correlationId": correlation_id,
-            },
-            correlation_id,
-            timeout=30,
-        )
-        return {"correlationId": correlation_id, "rows": result}
-    except HTTPException:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        _emit_tool_error("sql", "INFRA_SQL_QUERY_FAILED", str(exc), correlation_id)
-        raise HTTPException(
-            status_code=502, detail=f"SQL query failed. Error published: {exc}"
-        ) from exc
-
-
 # ═══════════════════════════════════════════════════════════════════
 # SA Bank Topology Deployer — Deploy, Hydrate, Sync Ledgers, ULL Broadcast
 # ═══════════════════════════════════════════════════════════════════
@@ -78685,7 +78572,7 @@ def _build_investec_payment_screen_data(screen_type: str) -> Dict[str, Any]:
                 "settledAt": None,  # W15: settlement not evidenced
                 "railPaymentId": f"SWIFT-GPI-{cfg['uetr'][:8].upper()}",
                 "riskClassification": "domestic",
-                "complianceStatus": "CLEARED",
+                "complianceStatus": "PENDING-COMPLIANCE-VERIFICATION",
                 "deepRootTrace": [e.to_dict() for e in trace],
                 "auditTrail": [e.to_dict() for e in audit],
                 "paypack": pp.to_dict(),
@@ -78783,7 +78670,10 @@ def _build_cov202_screen_data(screen_theme: str) -> Dict[str, Any]:
                 "mt202CovMessageId": f"MT202COV-{cfg['id']}",
                 "pacs009CovMessageId": f"PACS009COV-{cfg['id']}",
                 "transmissionMode": "SWIFT_ALLIANCE_ACCESS",
-                "transmissionStatus": "TRANSMITTED",
+                # Fail-closed: reference / sovereign-operations view, not a live
+                # settlement or transmission query. Honest markers only — a real
+                # status must come from the settlement / transmission service.
+                "transmissionStatus": "PENDING-TRANSMISSION",
                 "settlementType": "RTGS T+0",
                 "status": "UNCONFIRMED",
                 "simulated": True,
@@ -79096,6 +78986,11 @@ async def investec_paypack_pdf(payment_id: str):
             "payment_type": "MT202 COV" if is_cov else "MT103",
             "created_at": now,
         },
+        # Fail-closed: this catalog/showcase endpoint has NO real settlement or
+        # compliance backend for these payments, so it must NOT stamp a proof pack
+        # with SETTLED / CLEARED / aml+pep+sanctions passed for named parties
+        # (Standard Bank Treasury -> Investec). Emit honest unverified markers; a
+        # real SETTLED/CLEARED pack requires a confirmed settlement + compliance run.
         settlement={
             "settlement_id": f"SETT-{payment_id}",
             "proof_hash": _lick_hash(f"{payment_id}:settlement:proof"),
@@ -79105,11 +79000,11 @@ async def investec_paypack_pdf(payment_id: str):
         },
         compliance={
             "compliance_id": f"COMP-{payment_id}",
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "certificate_hash": _lick_hash(f"{payment_id}:compliance:cert"),
-            "aml_precheck": {"passed": True},
-            "pep_screen": {"passed": True},
-            "sanctions_check": {"passed": True},
+            "aml_precheck": {"passed": False},
+            "pep_screen": {"passed": False},
+            "sanctions_check": {"passed": False},
         },
         ledger_entries=[
             {

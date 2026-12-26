@@ -17,7 +17,7 @@ namespace KoreNet.OmegaEngine.Cascades;
 public sealed class FinancialTruthCascadeHandler : ICascadeStageHandler
 {
     private readonly IServiceProvider _services;
-    private readonly DomainCascadeHandler _domain;
+    private readonly ICascadeStageHandler _domain;
 
     /// <summary>Stages this handler owns — everything else goes to the domain handler.</summary>
     private static readonly HashSet<string> OwnedStages = new(StringComparer.Ordinal)
@@ -39,7 +39,7 @@ public sealed class FinancialTruthCascadeHandler : ICascadeStageHandler
         "verify",
     };
 
-    public FinancialTruthCascadeHandler(IServiceProvider services, DomainCascadeHandler domain)
+    public FinancialTruthCascadeHandler(IServiceProvider services, ICascadeStageHandler domain)
     {
         _services = services;
         _domain = domain;

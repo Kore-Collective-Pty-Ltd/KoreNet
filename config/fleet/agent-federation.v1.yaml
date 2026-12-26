@@ -44,6 +44,15 @@ sources:
 authorityMatrix:
   masterOrchestrator: benjii-prime
   owner: Bryan Maiden (Kore Collective Pty Ltd)
+  # Domain-scoped orchestration primaries (owner instruction, 2026-12-23):
+  # settlement and treasury-routing orchestration is delegated to Emperor
+  # Satoshi. This delegates planning/routing only - every commit/arm step
+  # remains GATED per the levels matrix below (money movement, settlement,
+  # ledger and vault state stay confirmation-phrase + PNR preflight gated).
+  # Mirrors config/fleet/production-orchestration-quorum.yaml phases.
+  domainOrchestrators:
+    settlementAndTreasuryRouting: emperor-satoshi
+    cryptoTreasury: emperor-satoshi
   # Roles internal agents hold. Every agent not listed is SPECIALIST.
   roles:
     benjii-prime: MASTER_ORCHESTRATOR      # AGENTS.md: "All fleet agents report to it"

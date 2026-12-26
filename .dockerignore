@@ -528,18 +528,6 @@ live-transaction-dashboard/
 global_sovereign_binder_output
 global_sovereign_binder_output/
 .acr-signoff-ctx
-!services/signing-portal/
-!services/signing-portal/**
-!services/payment-confirmation-fabric/
-!services/payment-confirmation-fabric/**
-!services/verification-portal/
-!services/verification-portal/**
-!services/uetr-event-reader/
-!services/uetr-event-reader/**
-!services/treasury-dashboard/
-!services/treasury-dashboard/**
-!services/tier-one-trading/
-!services/tier-one-trading/**
-!services/treasury-token-control-plane/
-!services/treasury-token-control-plane/**
-!artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+
+# stray execution worktrees — never build inputs
+kn-*

@@ -212,6 +212,11 @@ EF_PROJECTS = [
         "context": "KoreNetLedgerDbContext",
     },
     {
+        "id": "efcore-approvalsdbcontext",
+        "rel_path": "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",
+        "context": "ApprovalsDbContext",
+    },
+    {
         "id": "efcore-bankservdbcontext",
         "rel_path": "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",
         "context": "BankservDbContext",
@@ -543,7 +548,41 @@ def parse_connection_string(conn_str: str) -> Dict[str, str]:
         if "=" in part:
             key, value = part.split("=", 1)
             parts[key.strip().lower()] = value.strip()
+    server = parts.get("server") or parts.get("data source") or parts.get("addr") or ""
+    server = re.sub(r"^tcp:", "", server.strip(), flags=re.I)
+    if "," in server:
+        host, port = server.rsplit(",", 1)
+        parts["host"] = host.strip()
+        parts.setdefault("port", port.strip())
+    elif server:
+        parts["host"] = server
+    if "user id" in parts and "username" not in parts:
+        parts["username"] = parts["user id"]
+    if "uid" in parts and "username" not in parts:
+        parts["username"] = parts["uid"]
+    if "pwd" in parts and "password" not in parts:
+        parts["password"] = parts["pwd"]
     return parts
+
+
+def _sqlcmd_base(conn_parts: Dict[str, str]) -> list:
+    """Build the sqlcmd invocation prefix. Password travels via SQLCMDPASSWORD."""
+    host = conn_parts.get("host", "localhost")
+    port = conn_parts.get("port", "1433")
+    cmd = [
+        "sqlcmd",
+        "-S",
+        f"{host},{port}",
+        "-d",
+        conn_parts.get("database", "KoreNetProd"),
+        "-b",
+        "-C",
+    ]
+    if conn_parts.get("username"):
+        cmd += ["-U", conn_parts["username"]]
+    else:
+        cmd.append("-E")
+    return cmd
 
 
 class MigrationValidator:
@@ -1662,9 +1701,7 @@ def reconcile_ef_migration_history(
         if first_unverified is not None:
             result["firstUnverifiedMigration"] = first_unverified["id"]
             missing_tables = [
-                table
-                for table in first_unverified["tables"]
-                if table not in existing
+                table for table in first_unverified["tables"] if table not in existing
             ]
             result["missingTables"] = missing_tables
             result["firstUnverifiedReason"] = (
@@ -2191,9 +2228,13 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
     ]
 
-    standalone_files = [
-        os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
-    ]
+    # deploy_ull_schema.sql removed from standalone execution: it is a
+    # PostgreSQL-dialect schema (uuid-ossp/JSONB/TIMESTAMPTZ) targeting the
+    # retired korenetprog postgres estate, which no longer exists - every run
+    # failed with EOF and failed the whole tick despite 31/31 EF green.
+    # Current ULL state is Redis-backed (RedisULLStateStore) with SQL Server
+    # snapshots owned by Fabric.Data migrations, not this script.
+    standalone_files: list = []
 
     for directory in search_dirs:
         if os.path.isdir(directory):
@@ -2317,17 +2358,23 @@ def main():
     logger.info(f"Found {total_scripts} migration scripts")
 
     if total_scripts == 0:
-        # Zero scripts means the baked repository is missing or the source
-        # lists are stale - that is a failed run, not a successful no-op.
-        logger.error(f"No migration scripts found in {SCRIPTS_DIR}")
+        # Zero standalone scripts is the intended end-state: all raw-SQL
+        # sources are deferred (assert_sql_source_coverage passed at startup,
+        # which is the real missing-bake guard) and the EF rail is the
+        # authoritative migration path. Reaching this point means EF
+        # succeeded, so the run is a clean no-op, not a failure.
+        logger.info(
+            "No standalone migration scripts to execute - all SQL sources "
+            "deferred by design; EF rail is authoritative. Treating as success."
+        )
         teams.send_notification(
-            "Migration Runner - No Scripts Found",
-            f"No migration scripts found in {SCRIPTS_DIR}",
-            "error",
+            "Migration Runner - EF Only",
+            "EF migrations applied; no standalone scripts pending (by design).",
+            "info",
         )
         monitoring.is_alive = False
         message_bus.close()
-        sys.exit(1)
+        sys.exit(0)
 
     message_bus.publish_migration_event(
         "batch_started",

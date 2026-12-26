@@ -1,0 +1,31 @@
+NEDBANK LIMITED
+Corporate and Investment Banking Division
+135 Rivonia Road, Sandown, Sandton, 2196, South Africa SWIFT: NEDSZAJJ | Tel: +27 11 294 4444
+VAULT SUMMARY REPORT
+Issued via Nedbank Limited Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+NEDBANK-SOVEREIGN-PERPETUAL-20251203 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety General Benjii, BW Maiden 2 4 ZAR 1,352,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number 19870727451 19870727462 19870838294 19870945103
+
+Account Holder Kore Collective Pty Ltd Kore Collective Pty Ltd - Operational Nelmaimela Holdings Khutjo Moloto
+
+Balance ZAR 1,000,000,000.00 ZAR 250,000,000.00 ZAR 100,000,000.00 ZAR 2,000,000.00
+
+NEDBANK LIMITED - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by Nedbank Limited via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+NEDBANK-VAULT-STAMP-20261030-7ECB4C1E E89DEA8E924EA7AE Nedbank Limited (Reg. 1951/000009/06) 1652 South African Reserve Bank (SARB) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+Nedbank Limited | Reg. No. 1951/000009/06 | FSP 1652 | Regulated by South African Reserve Bank (SARB) 135 Rivonia Road, Sandown, Sandton, 2196, South Africa
+Document Hash: 8dfaf7bfd1553abb9d16c0e827565c0b9d53b61166c40d24ea08e54f6cb6505b

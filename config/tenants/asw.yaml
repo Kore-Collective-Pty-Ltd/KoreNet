@@ -1,0 +1,77 @@
+# African Sovereign Wealth tenant + rail declaration
+#
+# STATUS: DECLARED, UNPROVISIONED. Provisioning runs through governed runbook
+# RB-ASW-TENANT-ONBOARD-001 (confirmation phrase + PNR preflight + approval envelope).
+# Bank admitted to USETTL 2026-12-20; hosted at Mercantile/LISAZAJJ (ZA).
+
+tenantId: asw
+applicationId: TENANT-ASW
+legalName: African Sovereign Wealth
+displayName: African Sovereign Wealth
+tenantType: BANK
+status: DECLARED_UNPROVISIONED
+createdBy: OWNER
+createdAt: "2026-12-20"
+posture: OMEGA777_QUANTUM_SOVEREIGN
+
+usettl:
+  bankNodeId: asw
+  pairingId: BAP-ASWMZAJJ-KORE-ZA-001
+  membership: ADMITTED
+  hostBankNodeId: mercantile
+  hostBic: LISAZAJJ
+
+provisioning:
+  runbookRef: config/runbooks/RB-ASW-TENANT-ONBOARD-001.yaml
+  manifestRef: deploy/k8s/asw-tenant.yaml
+  rbacRef: deploy/k8s/mcp-runbook-executor/rbac-asw-tenant-onboard.yaml
+  scriptRef: Scripts/rb_asw_tenant_onboard_001.py
+  state: NOT_EXECUTED
+  requiredParameters:
+    - operatorEmail
+    - workloadIdentityClientId
+    - manifestSha256
+    - executionIntentObject
+
+jurisdictions:
+  - country: ZA
+    regulator: SARB
+    standing: DECLARED
+    rails: [PASA_EFT, RTC, PAYSHAP]
+
+hosts:
+  production:
+    host: asw.korenet.cloud
+    ingress: default/asw-gateway
+    tlsSecret: wildcardcloudcert-fullchain
+    mtlsClientCaSecret: default/asw-mtls-client-ca
+    deployState: pending-onboarding
+  admin:
+    host: aswadmin.korenet.cloud
+    state: DECLARED
+
+security:
+  mtlsRequired: true
+  minimumTlsVersion: "1.3"
+  workloadIdentityRequired: true
+  unifiedJwtRequired: true
+  lickRequired: true
+  secretsSource: Azure Key Vault
+  keyvaultName: koreconfigsa
+  hardcodedCredentialsAllowed: false
+  identity:
+    serviceAccount: default/asw-gateway
+    workloadIdentityClientId: PROVISIONED_AT_RUNBOOK
+    mtlsObjects:
+      - asw-mtls-client-cert
+      - asw-mtls-client-key
+      - asw-mtls-client-ca
+
+railsModules:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control

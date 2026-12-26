@@ -1,0 +1,52 @@
+{
+  "manifestVersion": "1.0.0",
+  "pairingId": "BAP-LGTBLI22-KORE-LI-001",
+  "bankNodeId": "lgt",
+  "edgeNodeId": "agent-lgt",
+  "bankTenantId": "LGTBLI22-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-LGTBLI22-KORE-LI-001",
+  "mandateId": "MANDATE-BAP-LGTBLI22-KORE-LI-001",
+  "delegationId": "DEL-BAP-LGTBLI22-KORE-LI-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-LGTBLI22-KORE-LI-001",
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "LI",
+  "issuedAt": "2026-12-14T00:00:00Z",
+  "expiresAt": "2027-12-14T00:00:00Z"
+}
