@@ -13,7 +13,6 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Moq;
-using Microsoft.Data.SqlClient;
 using Xunit;
 using KoreNet.Common.Persistence;
 using System.Text.RegularExpressions;
@@ -31,6 +30,7 @@ public sealed class SqlServerFactAttribute : FactAttribute
     }
 }
 
+[Collection("Teams SQL persistence")]
 public sealed class ApprovalPersistenceTests
 {
     private const string Requester = "11111111-1111-4111-8111-111111111111";
@@ -405,7 +405,7 @@ public sealed class ApprovalPersistenceTests
     {
         var caseId = await SeedCaseAsync();
         var services = new ServiceCollection();
-        services.AddDbContext<FabricDbContext>(options =>
+        services.AddDbContext<TeamsApprovalDbContext>(options =>
             options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider));
         _options.CardSecurity.HmacSecret = "isolated-approval-card-test-signing-key";
         TeamsApprovalDto approval;
@@ -441,7 +441,7 @@ public sealed class ApprovalPersistenceTests
     {
         await SeedCaseAsync();
         var services = new ServiceCollection();
-        services.AddDbContext<FabricDbContext>(options =>
+        services.AddDbContext<TeamsApprovalDbContext>(options =>
             options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider));
         var nonce = Guid.NewGuid().ToString();
         using (var provider = services.BuildServiceProvider())

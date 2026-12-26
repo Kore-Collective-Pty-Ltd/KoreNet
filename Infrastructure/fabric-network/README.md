@@ -16,7 +16,8 @@ committed in block 4; `get omega` returned `live-7777` from the ledger.
 | `fabric-config.live.yaml` | cryptogen config + configtx with FQDN consenter endpoints (matches TLS cert SANs) |
 | `bootstrap.sh` | Full bootstrap: osnadmin channel join, peer join, kv chaincode compile, ccaas packaging, install, server start, approve+commit |
 | `install-anchor.sh` | Builds + deploys the `docanchor` chaincode (KoreNet document anchoring, mirrors KoreChain `DocumentSetAnchored` semantics: immutable, idempotent-failing, event emission) |
-| `recover.sh` | Post-restart recovery: restarts chaincode server processes from recorded package IDs and verifies both chaincodes |
+| `install-gateway.sh` | Builds + starts the Fabric REST gateway (`fabgw`, peer gateway API, port 8085): `POST /anchor` / `GET /verify/{docId}` / `GET /health` — makes the anchor rail consumable by any HTTP client |
+| `recover.sh` | Post-restart recovery: restarts chaincode server processes + the REST gateway, verifies both chaincodes |
 | `fabric-test-network.original.yaml` | Original single-file manifest (pre-TLS, pre-PVC iteration) — historical reference only |
 
 ## Durability architecture (hardened 2026-12-26, restart-verified)
@@ -40,6 +41,10 @@ storage class, RWO, 5Gi) mounted at `/shared`:
 **Verified restart proof:** pod deleted after writing data; on recreation the
 raft node found its WAL, self-elected (term 3), pre-restart kv values and
 anchor records read back intact, and new writes committed with status 200.
+
+**Verified REST gateway (2026-12-26):** `POST /anchor` committed tx
+`2657d6f6…`; `GET /verify` read the record back; pre-restart anchors readable
+through the API; duplicate anchors correctly rejected at endorsement.
 
 After any restart, run ONE command — chaincode server *processes* don't
 survive even though all their state does:

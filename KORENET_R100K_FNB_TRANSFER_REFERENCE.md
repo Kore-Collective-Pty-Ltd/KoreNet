@@ -1,7 +1,7 @@
 # KoreNet R100K FNB Transfer - Complete Reference Guide
 
-**Date Created:** 2025-11-12  
-**Purpose:** Execute R100K ZAR transfer from vault 1560706447 to Corne Kotze FNB account 63143889898  
+**Date Created:** 2025-11-12
+**Purpose:** Execute R100K ZAR transfer from vault 1560706447 to Corne Kotze FNB account 63143889898
 **Status:** Infrastructure fixed, vault operations working, payment integration needs real banking API
 
 ---
@@ -139,8 +139,8 @@ kubectl -n korenet-prod get secret korenet-secrets -o yaml
 
 # Update secrets to point to correct postgres database
 kubectl -n korenet-prod patch secret korenet-secrets --type='json' -p='[
-  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"},
-  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"}
+  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"},
+  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"}
 ]'
 
 # Restart Fabric.Data to pick up new connection string
@@ -296,20 +296,20 @@ import json
 def generate_lick_signature(body_dict, hmac_secret):
     # Compact JSON (no spaces)
     body_json = json.dumps(body_dict, separators=(',', ':'))
-    
+
     # Unix timestamp (milliseconds)
     timestamp = str(int(time.time() * 1000))
-    
+
     # Canonical string: body + '\n' + timestamp
     canonical = body_json + '\n' + timestamp
-    
+
     # HMAC-SHA256 signature (hex lowercase)
     signature = hmac.new(
         hmac_secret.encode(),
         canonical.encode(),
         hashlib.sha256
     ).hexdigest()
-    
+
     return {
         'x-lick-ts': timestamp,
         'x-lick-sig': signature
@@ -322,8 +322,8 @@ def generate_lick_signature(body_dict, hmac_secret):
 
 ### Vault-to-Vault Transfer (Internal)
 
-**Endpoint:** `POST /api/Transfer/vault-to-vault`  
-**Authentication:** [AllowAnonymous] (no auth required)  
+**Endpoint:** `POST /api/Transfer/vault-to-vault`
+**Authentication:** [AllowAnonymous] (no auth required)
 **Status:** ✅ Working
 
 **Request:**
@@ -348,8 +348,8 @@ curl -X POST http://korenet-api.korenet-prod.svc.cluster.local:8080/api/Transfer
 
 ### FNB Bank Transfer (External)
 
-**Endpoint:** `POST /api/Transfer/fnb-from-vault`  
-**Authentication:** [AllowAnonymous]  
+**Endpoint:** `POST /api/Transfer/fnb-from-vault`
+**Authentication:** [AllowAnonymous]
 **Status:** ❌ Not Working (external FNB API not accessible)
 
 **Request:**
@@ -516,8 +516,8 @@ kubectl -n korenet-prod exec -it korenet-postgresql-0 -- psql -U korenet -d kore
 3. **Update Kubernetes secrets to point to correct database:**
 ```bash
 kubectl -n korenet-prod patch secret korenet-secrets --type='json' -p='[
-  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"},
-  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"}
+  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"},
+  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"}
 ]'
 ```
 
@@ -714,8 +714,8 @@ kubectl -n korenet-prod set image deployment/fabric-data fabric-data=korenetsacr
 **Commands:**
 ```bash
 kubectl -n korenet-prod patch secret korenet-secrets --type='json' -p='[
-  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"},
-  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"}
+  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"},
+  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"}
 ]'
 ```
 
@@ -978,6 +978,6 @@ gh pr view 1260
 
 **End of Reference Document**
 
-**Last Updated:** 2025-11-12 06:14 UTC  
-**Session:** c7d195b279c341e2ac8bb0a66ba59e8b  
+**Last Updated:** 2025-11-12 06:14 UTC
+**Session:** c7d195b279c341e2ac8bb0a66ba59e8b
 **PR:** https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/1260

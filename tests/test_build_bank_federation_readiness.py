@@ -120,7 +120,7 @@ class BankFederationReadinessTests(TestCase):
         self.assertEqual(bank["readActivation"], "NOT_ELIGIBLE")
 
     def test_dns_resolution_alone_does_not_pass_network(self):
-        bank = _evaluate(_node("SN-BANK-ZA-NEDBANK"))
+        bank = _evaluate(_node("SN-BANK-ZA-CAPITEC-BUSINESS"))
         self.assertEqual(bank["gates"]["NETWORK_PATH"]["state"], "NOT_EVIDENCED")
 
     def test_ok_connector_probe_passes_network(self):
@@ -137,7 +137,7 @@ class BankFederationReadinessTests(TestCase):
         self.assertEqual(bank["gates"]["NETWORK_PATH"]["state"], "PASS")
 
     def test_nxdomain_default_host_fails_network(self):
-        bank = _evaluate(_node("SN-BANK-ZA-TYMEBANK"))
+        bank = _evaluate(_node("SN-BANK-ZA-BANKZERO"))
         self.assertEqual(bank["gates"]["NETWORK_PATH"]["state"], "FAIL")
 
     def test_full_bank_and_owner_evidence_makes_read_eligible(self):

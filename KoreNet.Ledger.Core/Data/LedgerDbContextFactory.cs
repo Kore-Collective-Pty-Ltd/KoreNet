@@ -15,7 +15,7 @@ public class LedgerDbContextFactory : IDesignTimeDbContextFactory<LedgerDbContex
         var connectionString = Environment.GetEnvironmentVariable("LEDGER_DB_CONNECTION")
             ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-            ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+            ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=<redacted:rotate>;Encrypt=False;TrustServerCertificate=True";
         optionsBuilder.UseSqlServer(connectionString);
 
         return new LedgerDbContext(optionsBuilder.Options);

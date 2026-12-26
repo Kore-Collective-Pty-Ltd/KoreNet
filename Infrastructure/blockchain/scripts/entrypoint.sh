@@ -13,7 +13,7 @@ wait_for_port() {
     local service=$2
     local max_wait=300
     local waited=0
-    
+
     echo "Waiting for $service to start on port $port..."
     while ! nc -z localhost $port 2>/dev/null; do
         if [ $waited -ge $max_wait ]; then
@@ -32,42 +32,42 @@ get_sync_status() {
     echo "========================================="
     echo "Blockchain Sync Status"
     echo "========================================="
-    
+
     if nc -z localhost 8332 2>/dev/null; then
         echo "Bitcoin Core:"
-        bitcoin-cli -rpcuser=korenet -rpcpassword=korenet_secure_rpc_password_change_in_production getblockchaininfo 2>/dev/null | jq -r '.blocks, .headers, .verificationprogress' | head -3 || echo "  Status check failed"
+        bitcoin-cli -rpcuser=korenet -rpcpassword=<redacted:rotate> getblockchaininfo 2>/dev/null | jq -r '.blocks, .headers, .verificationprogress' | head -3 || echo "  Status check failed"
     fi
-    
+
     if nc -z localhost 8545 2>/dev/null; then
         echo "Ethereum:"
         curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}' http://localhost:8545 2>/dev/null | jq -r '.result' || echo "  Status check failed"
     fi
-    
+
     if nc -z localhost 8575 2>/dev/null; then
         echo "BSC:"
         curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}' http://localhost:8575 2>/dev/null | jq -r '.result' || echo "  Status check failed"
     fi
-    
+
     if nc -z localhost 8576 2>/dev/null; then
         echo "Polygon:"
         curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}' http://localhost:8576 2>/dev/null | jq -r '.result' || echo "  Status check failed"
     fi
-    
+
     if nc -z localhost 9650 2>/dev/null; then
         echo "Avalanche:"
         curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"info.isBootstrapped","params":{"chain":"X"},"id":1}' http://localhost:9650/ext/info 2>/dev/null | jq -r '.result' || echo "  Status check failed"
     fi
-    
+
     if nc -z localhost 8547 2>/dev/null; then
         echo "Arbitrum:"
         curl -s -X POST -H "Content-Type: application/json" --data '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}' http://localhost:8547 2>/dev/null | jq -r '.result' || echo "  Status check failed"
     fi
-    
+
     if nc -z localhost 8548 2>/dev/null; then
         echo "KoreChain:"
         curl -s http://localhost:8548/health 2>/dev/null || echo "  Status check failed"
     fi
-    
+
     echo "========================================="
 }
 
@@ -110,11 +110,11 @@ echo ""
 
 while true; do
     sleep 300  # Check every 5 minutes
-    
+
     if ! kill -0 $SUPERVISOR_PID 2>/dev/null; then
         echo "ERROR: Supervisor process died!"
         exit 1
     fi
-    
+
     get_sync_status
 done

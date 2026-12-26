@@ -184,7 +184,7 @@ test.each([
   });
   const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
   try {
-    const pending = verifyCanonicalRedis('korenet-redis.redis.cache.windows.net:6380,password=synthetic-sensitive,ssl=true');
+    const pending = verifyCanonicalRedis('korenet-redis.redis.cache.windows.net:6380,password=<redacted:rotate>,ssl=true');
     await new Promise<void>(resolve => setImmediate(resolve));
     child.stderr.write(category);
     child.emit('close', exitCode);
@@ -204,7 +204,7 @@ test('an unmapped verifier exit code never invents a category', async () => {
   });
   const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
   try {
-    const pending = verifyCanonicalRedis('korenet-redis.redis.cache.windows.net:6380,password=synthetic-sensitive,ssl=true');
+    const pending = verifyCanonicalRedis('korenet-redis.redis.cache.windows.net:6380,password=<redacted:rotate>,ssl=true');
     await new Promise<void>(resolve => setImmediate(resolve));
     child.emit('close', 1);
     await expect(pending).rejects.toThrow('PROCESS_EXIT_FAILED');

@@ -135,7 +135,7 @@ kubectl logs -n universal-bridges -l app=universal-blockchain-bridge -f
 ### Check Transfer Status in Database
 ```bash
 kubectl exec -n korenet postgresql-0 -- \
-  env PGPASSWORD=korenet-postgres-password-2024 \
+  env PGPASSWORD=<redacted:rotate> \
   psql -U korenet -d FabricDb -c \
   "SELECT * FROM \"StagedTransactions\" WHERE \"TransactionData\"::text LIKE '%OKX%';"
 ```
@@ -213,6 +213,6 @@ The universal blockchain bridge is now fully operational with proper resource al
 
 ---
 
-**Document Generated**: 2025-10-28 22:35:00 UTC  
-**Status**: UNIVERSAL BRIDGE ACTIVE - TRANSFER PROCESSING  
+**Document Generated**: 2025-10-28 22:35:00 UTC
+**Status**: UNIVERSAL BRIDGE ACTIVE - TRANSFER PROCESSING
 **Infrastructure**: KoreNet Production (akskoreneet cluster)

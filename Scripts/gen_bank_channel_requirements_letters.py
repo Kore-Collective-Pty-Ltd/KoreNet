@@ -63,7 +63,7 @@ BANKS = [
         "bic": "CABLZAJJ",
         "edge_host": "capitec.edge.korenet.cloud",
         "finding": (
-            "The configured API hostname api.capitecbank.co.za does not resolve "
+            "The configured API hostname api.capitecbank.co.za does not resolve "  # NXDOMAIN/unreachable record; bank-endpoint-guard: documentation-only
             "(NXDOMAIN) — the endpoint in our connector configuration is not a "
             "live Capitec host."
         ),
@@ -185,7 +185,7 @@ BANKS = [
         "bic": "CBZAZAJJ",
         "edge_host": "tymebank.edge.korenet.cloud",
         "finding": (
-            "The configured API hostname api.tymebank.co.za does not resolve "
+            "The configured API hostname api.tymebank.co.za does not resolve "  # NXDOMAIN/unreachable record; bank-endpoint-guard: documentation-only
             "(NXDOMAIN); no live API endpoint is reachable for credential "
             "testing."
         ),
@@ -206,7 +206,7 @@ BANKS = [
         "bic": "ZERMZAJJ",
         "edge_host": "bank-zero.edge.korenet.cloud",
         "finding": (
-            "The configured API hostname api.bankzero.co.za does not resolve "
+            "The configured API hostname api.bankzero.co.za does not resolve "  # NXDOMAIN/unreachable record; bank-endpoint-guard: documentation-only
             "(NXDOMAIN); no live API endpoint is reachable for credential "
             "testing."
         ),

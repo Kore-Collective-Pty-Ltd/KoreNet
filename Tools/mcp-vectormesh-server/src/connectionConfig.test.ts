@@ -4,7 +4,7 @@ const OPTS = { appName: 'mcp-test', requestTimeoutMs: 15000, poolMax: 5 };
 
 describe('connectionConfigFromString', () => {
   it('rejects retired PostgreSQL URIs without echoing the secret', () => {
-    const uri = 'postgresql://svc:do-not-echo@example.test/fabric?sslmode=require';
+    const uri = 'postgresql://svc:<redacted:rotate>@example.test/fabric?sslmode=require';
     expect(() => connectionConfigFromString(uri, OPTS)).toThrow('PostgreSQL connection URIs are retired');
     try {
       connectionConfigFromString(uri, OPTS);

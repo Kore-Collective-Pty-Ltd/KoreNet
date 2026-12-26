@@ -940,9 +940,8 @@ var legacyPassThroughPolicyXml = '''
     <set-header name="X-Correlation-Id" exists-action="skip">
       <value>@(Guid.NewGuid().ToString())</value>
     </set-header>
-    <rewrite-uri template="@(context.Request.Url.Path == &quot;/&quot; ? context.Api.Path : context.Api.Path + context.Request.Url.Path)" copy-unmatched-params="true" />
     <set-header name="Host" exists-action="override">
-      <value>api.korenet.cloud</value>
+      <value>api-origin.korenet.cloud</value>
     </set-header>
     <set-header name="X-Forwarded-Host" exists-action="override">
       <value>api.korenet.cloud</value>
@@ -1180,7 +1179,7 @@ resource legacyApis 'Microsoft.ApiManagement/service/apis@2024-05-01' = [for api
     protocols: [
       'https'
     ]
-    serviceUrl: 'https://api-origin.korenet.cloud'
+    serviceUrl: 'https://api-origin.korenet.cloud/api'
     subscriptionRequired: false
   }
 }]
