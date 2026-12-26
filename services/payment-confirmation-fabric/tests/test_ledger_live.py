@@ -1067,6 +1067,43 @@ def client(monkeypatch):
 
     monkeypatch.setattr(ledger_api, "STORE", ll.LedgerEventStore())
     monkeypatch.setattr(ledger_api, "OUTBOX", LedgerOutbox())
+    from pcf.durable_outbox import DurableBalanceObservations
+    from test_durable_outbox import Store
+
+    balance_stores = {}
+
+    def observe(event):
+        store = balance_stores.setdefault(
+            event.tenant_id, Store(tenant=event.tenant_id)
+        )
+        return DurableBalanceObservations(lambda: store).observe(event)
+
+    monkeypatch.setattr(
+        ledger_api, "BALANCE_OBSERVATIONS", SimpleNamespace(observe=observe)
+    )
+
+    def accept(events, *, work=None):
+        result = ledger_api._process_ingest(events)
+        return True, (
+            ledger_api._complete_reconciliation(work, result)
+            if work is not None
+            else result
+        )
+
+    monkeypatch.setattr(
+        ledger_api,
+        "INBOX",
+        SimpleNamespace(
+            tenant_id="synthetic-test-tenant",
+            accept=accept,
+            assert_durable_ready=lambda: None,
+            start=lambda: None,
+            stop=lambda: None,
+            stats=lambda: {"persistence": "MEMORY_TEST", "byStatus": {}},
+        ),
+    )
+    for name in ("assert_durable_ready", "start", "stop"):
+        monkeypatch.setattr(ledger_api.OUTBOX, name, lambda: None, raising=False)
     monkeypatch.setattr(ledger_api, "REGISTRY", REG)
     monkeypatch.setattr(ledger_api, "_DECISIONS", {})
     monkeypatch.setattr(app_mod.watch, "start", lambda: None)
@@ -1136,11 +1173,115 @@ def test_duplicate_persistence_failure_is_sanitized_and_audited_at_the_http_boun
         lambda code, correlation_id: reported.append((code, correlation_id)),
     )
     with pytest.raises(HTTPException) as failure:
-        api._ingest([original])
+        api._process_ingest([original])
     assert failure.value.status_code == 503
     assert "private connection" not in str(failure.value.detail)
     assert failure.value.detail["correlationId"] == "original-correlation"
     assert reported == [("PCF_LEDGER_INGEST_FAILED", "original-correlation")]
+
+
+def test_decision_cache_advances_only_after_all_notifications_are_enqueued(
+    client, monkeypatch
+):
+    _, api, _ = client
+    event = ev(
+        ll.EvidenceType.CAMT053_STATEMENT,
+        ll.LedgerEventType.ENTRY_POSTED,
+        source="wi-sbza",
+        inst="SBZAZAJJ",
+    )
+    subject = "uetr:" + UETR
+    decision = lt.decide([event], {"key": subject})
+    enqueue = api.OUTBOX.enqueue
+    calls = []
+
+    def fail_second(*args, **kwargs):
+        calls.append(args[0])
+        if len(calls) == 2:
+            raise RuntimeError("synthetic outbox outage")
+        return enqueue(*args, **kwargs)
+
+    monkeypatch.setattr(api.OUTBOX, "enqueue", fail_second)
+    with pytest.raises(RuntimeError, match="synthetic outbox outage"):
+        api._publish_decision(subject, decision, [], events=[event])
+    assert subject not in api._DECISIONS
+
+    monkeypatch.setattr(api.OUTBOX, "enqueue", enqueue)
+    api._publish_decision(subject, decision, [], events=[event])
+    assert api._DECISIONS[subject] is decision
+    names = [record["eventName"] for record in api.OUTBOX.pending()]
+    assert "ledger.authority.changed" in names
+    assert "ledger.finality.changed" in names
+    assert len(names) == len(set(names))
+
+
+@pytest.mark.parametrize("recreate_store", [False, True])
+def test_ingest_retry_recovers_notifications_from_persisted_duplicate(
+    client, monkeypatch, recreate_store
+):
+    from fastapi import HTTPException
+
+    _, api, _ = client
+    persisted, writes, errors = {}, [], []
+    event = ev(
+        ll.EvidenceType.CAMT053_STATEMENT,
+        ll.LedgerEventType.ENTRY_POSTED,
+        source="wi-sbza",
+        inst="SBZAZAJJ",
+        correlation_id="synthetic-retry",
+    )
+
+    def write(value):
+        if value.ledger_event_id in persisted:
+            return False
+        persisted[value.ledger_event_id] = value
+        writes.append(value.ledger_event_id)
+        return True
+
+    def read(**keys):
+        return [
+            value
+            for value in persisted.values()
+            if all(
+                getattr(value, key) == match
+                for key, match in keys.items()
+                if match is not None
+            )
+        ]
+
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=write, reader=read))
+    enqueue = api.OUTBOX.enqueue
+    monkeypatch.setattr(
+        api.OUTBOX, "report_infrastructure_error", lambda *args: errors.append(args)
+    )
+
+    def fail_enqueue(*args, **kwargs):
+        raise RuntimeError("synthetic private storage details")
+
+    monkeypatch.setattr(api.OUTBOX, "enqueue", fail_enqueue)
+    with pytest.raises(HTTPException) as failure:
+        api._process_ingest([event])
+    assert failure.value.status_code == 503
+    assert "synthetic private storage details" not in str(failure.value.detail)
+    assert errors == [("PCF_LEDGER_NOTIFICATION_FAILED", "synthetic-retry")]
+    assert writes == [event.ledger_event_id]
+
+    if recreate_store:
+        monkeypatch.setattr(
+            api, "STORE", ll.LedgerEventStore(writer=write, reader=read)
+        )
+        monkeypatch.setattr(api, "OUTBOX", LedgerOutbox())
+        monkeypatch.setattr(api, "_DECISIONS", {})
+    else:
+        monkeypatch.setattr(api.OUTBOX, "enqueue", enqueue)
+    result = api._process_ingest([event])
+    assert result["results"][0]["duplicate"] is True
+    assert result["decisions"]
+    assert writes == [event.ledger_event_id]
+    names = [record["eventName"] for record in api.OUTBOX.pending()]
+    assert names.count("ledger.entry.detected") == 1
+    assert names.count("ledger.transaction.posted") == 1
+    assert "ledger.authority.changed" in names
 
 
 def test_startup_rejects_volatile_storage_before_starting_watch(client, monkeypatch):
@@ -1261,6 +1402,33 @@ def test_startup_operational_sql_failure_stops_watch_and_is_sanitized(
     assert "private state connection" not in str(failure.value)
     assert not started
     assert errors[0][0] == "PCF_STATE_STORAGE_UNAVAILABLE"
+
+
+@pytest.mark.parametrize("operation", ["assert_durable_ready", "start"])
+def test_startup_outbox_failure_does_not_start_watch(client, monkeypatch, operation):
+    _, api, app_mod = client
+    started, errors = [], []
+    monkeypatch.setattr(
+        api,
+        "STORE",
+        ll.LedgerEventStore(writer=lambda event: True, reader=lambda **keys: []),
+    )
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setattr(app_mod, "_verify_sql_evidence_store", lambda: None)
+    monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
+
+    def unavailable():
+        raise RuntimeError("synthetic private outbox connection")
+
+    monkeypatch.setattr(api.OUTBOX, operation, unavailable)
+    monkeypatch.setattr(
+        api.OUTBOX, "report_infrastructure_error", lambda *args: errors.append(args)
+    )
+    with pytest.raises(RuntimeError, match="verified durable outbox") as failure:
+        app_mod._start_watch()
+    assert "private outbox connection" not in str(failure.value)
+    assert started == []
+    assert errors[0][0] == "PCF_OUTBOX_STORAGE_UNAVAILABLE"
 
 
 def test_readiness_surfaces_estate_storage_blockers_without_conflating_dependency_readiness(
@@ -1689,8 +1857,13 @@ def test_ingest_truth_and_events_over_http(client):
         app_mod.app.dependency_overrides.clear()
 
 
-def test_nostro_and_recon_http(client):
-    c, _, _ = client
+def test_nostro_and_recon_http(client, monkeypatch):
+    c, api, app = client
+    monkeypatch.setitem(
+        app.app.dependency_overrides,
+        api._principal_dep,
+        lambda: "synthetic-http-source",
+    )
     r = c.post(
         "/nostro/positions/reconcile",
         json={

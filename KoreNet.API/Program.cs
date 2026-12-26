@@ -484,6 +484,10 @@ builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationServic
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementLedgerPostingService, KoreNet.API.Services.SettlementLedgerPostingService>();
+builder.Services.Configure<KoreNet.API.Services.Rtn.RtnCorridorTrustOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Services.Rtn.RtnCorridorTrustOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier,
+    KoreNet.API.Services.Rtn.RtnCorridorSignatureVerifier>();
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridge, KoreNet.API.Services.ValeLiquidityBridgeAdapter>();
 builder.Services.AddScoped<KoreNet.API.Services.IParallelBatchExecutionService, KoreNet.API.Services.ParallelBatchExecutionService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
