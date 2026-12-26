@@ -5,7 +5,7 @@ dual-approved disbursement instructions.
 
 Owner-confirmed 2026-10-07:
   "CONFIRM RUNBOOK EXECUTION: RB-ZAR-BATCH-RAIL-DISPATCH-001
-   STDBANK-421058796 dont hold mlg"
+   STDBANK-REMOVED_SOURCE_ACCOUNT dont hold mlg"
 
 Replaces the manual-placement model for this batch: instead of recording an
 instruction for an operator to place at the bank, each leg is dispatched
@@ -13,7 +13,7 @@ through korenet_infrastructure.banking_rails.RailDispatcher to the real bank
 connector:
 
   3x ZAR 7,777,777.77  Investec nostro 50023258486 (IVESZAJJ) -> SAMOS RTGS
-  1x ZAR 7,777,777.77  Std Bank nostro 421058796 (SBZAZAJJ) -> SWIFT MT103
+  1x ZAR 7,777,777.77  Std Bank nostro REMOVED_SOURCE_ACCOUNT (SBZAZAJJ) -> SWIFT MT103
   1x USD 7,777,777.77  Citi treasury 1095827401 (CITIUS33) -> Fedwire/pacs.008
 
 Credentials are resolved lazily from the cluster/vault (never printed,
@@ -44,6 +44,10 @@ Modes:
 """
 
 from __future__ import annotations
+
+raise RuntimeError(
+    "RETIRED: one batch leg used a removed Standard Bank treasury source account; the batch cannot run until legs are re-scoped and a new reviewed binding is approved."
+)
 
 import argparse
 import base64
@@ -92,7 +96,7 @@ KV = "koreconfigsa"
 
 # ---------------------------------------------------------------------------
 # Legs — bound scope from the per-leg instruction-record runbooks +
-# owner-directed corrections (BCEY debtor = Std Bank nostro 421058796,
+# owner-directed corrections (BCEY debtor = Std Bank nostro REMOVED_SOURCE_ACCOUNT,
 # MLG dispatch not held).
 # ---------------------------------------------------------------------------
 AMT_ZAR = 7_777_777.77
@@ -163,7 +167,7 @@ LEGS = [
         "kore_id": "BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001",
         "uetr": "9f1e7c3a-2b4d-4e5f-8a6b-0c1d2e3f4a5b",
         "sender_name": "KoreNet Sovereign Treasury (Standard Bank nostro)",
-        "sender_account": "421058796",
+        "sender_account": "REMOVED_SOURCE_ACCOUNT",
         "sender_bic": "SBZAZAJJ",
         "sender_branch": "051001",
         "sender_bank": "Standard Bank",
@@ -178,7 +182,45 @@ LEGS = [
         "reference": "DELTA RESORTS USD CREDIT VIA MT103+MT202COV",
         "remittance_info": "Bank-side ZAR->USD FX; correspondents BKTRUS33/HANYUS33",
         "leg_runbook": "RB-INVESTEC-BCEY-DELTA-RESORTS-ZAR7777777-001",
-        "owner_directive": "debtor=STDBANK-421058796 (owner-confirmed)",
+        "owner_directive": "debtor=STDBANK-REMOVED_SOURCE_ACCOUNT (owner-confirmed)",
+    },
+    {
+        "kore_id": "HAWMAN-FRED-ALLOC049",
+        "uetr": "34f31040-4e4c-4102-afcd-631cbbca4213",
+        "sender_name": "KoreNet Sovereign Treasury (Investec nostro)",
+        "sender_account": "50023258486",
+        "sender_bic": "IVESZAJJXXX",
+        "sender_branch": "580105",
+        "sender_bank": "Investec Bank",
+        "beneficiary_name": "Mr Frederick Daniel Hawman",
+        "beneficiary_account": "10012696544",
+        "beneficiary_bic": "IVESZAJJXXX",
+        "beneficiary_branch": "580105",
+        "beneficiary_bank": "Investec Bank",
+        "amount": 1_000_000_000.00,
+        "currency": "ZAR",
+        "rail": "INTRA_BANK_BOOK_TRANSFER",
+        "reference": "CSRB-ALLOC-049-HAWMAN",
+        "leg_runbook": "RB-INVESTEC-HAWMAN-ZAR1007777777-001",
+    },
+    {
+        "kore_id": "HAWMAN-FRED-KC7777",
+        "uetr": "22fa2a44-4d1f-4934-9575-de7ab5653f2d",
+        "sender_name": "KoreNet Sovereign Treasury (Investec nostro)",
+        "sender_account": "50023258486",
+        "sender_bic": "IVESZAJJXXX",
+        "sender_branch": "580105",
+        "sender_bank": "Investec Bank",
+        "beneficiary_name": "Mr Frederick Daniel Hawman",
+        "beneficiary_account": "10012696544",
+        "beneficiary_bic": "IVESZAJJXXX",
+        "beneficiary_branch": "580105",
+        "beneficiary_bank": "Investec Bank",
+        "amount": AMT_ZAR,
+        "currency": "ZAR",
+        "rail": "INTRA_BANK_BOOK_TRANSFER",
+        "reference": "KORENET-DIST-7777777-77-HAWMAN",
+        "leg_runbook": "RB-INVESTEC-HAWMAN-ZAR1007777777-001",
     },
     {
         "kore_id": "HAWMAN-FRED-ALLOC049",
@@ -558,17 +600,14 @@ def main() -> int:
         _guard = _get_payment_guard()
         _leg_pid = f"{RUNBOOK}:{leg['kore_id']}"
         _leg_instruction = {
-            k: v for k, v in leg.items()
-            if k not in ("operator_approval_signature",)
+            k: v for k, v in leg.items() if k not in ("operator_approval_signature",)
         }
         resp = None
         if _guard is not None:
             try:
-                _claim = _guard.claim(
-                    _leg_pid, _leg_instruction, channel=sender_bic)
+                _claim = _guard.claim(_leg_pid, _leg_instruction, channel=sender_bic)
             except Exception as exc:
-                leg_out["error"] = (
-                    f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}")
+                leg_out["error"] = f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}"
                 leg_out["ambiguous"] = True
                 results.append(leg_out)
                 continue
@@ -579,17 +618,16 @@ def main() -> int:
                     "dedupe": "already_acknowledged",
                     "canonicalEvidenceClass": None,
                     "truthNote": "identical leg already acknowledged on "
-                                 "a prior run — not resubmitted",
+                    "a prior run — not resubmitted",
                 }
                 results.append(leg_out)
-                print(
-                    f"  {leg['kore_id']:40} -> DEDUPE already_acknowledged"
-                )
+                print(f"  {leg['kore_id']:40} -> DEDUPE already_acknowledged")
                 continue
             if _claim.status == "indeterminate":
                 leg_out["error"] = (
                     "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
-                    "attempt outcome unknown — reconcile, never resubmit")
+                    "attempt outcome unknown — reconcile, never resubmit"
+                )
                 leg_out["ambiguous"] = True
                 results.append(leg_out)
                 continue
@@ -598,9 +636,12 @@ def main() -> int:
         except Exception as exc:  # connector raised after/around submit
             if _guard is not None:
                 try:
-                    _guard.finish(_leg_pid, _leg_instruction,
-                                  "indeterminate",
-                                  detail=f"{type(exc).__name__}:{exc}")
+                    _guard.finish(
+                        _leg_pid,
+                        _leg_instruction,
+                        "indeterminate",
+                        detail=f"{type(exc).__name__}:{exc}",
+                    )
                 except Exception:
                     pass
             leg_out["error"] = f"DISPATCH_EXCEPTION:{type(exc).__name__}:{exc}"
@@ -611,14 +652,17 @@ def main() -> int:
             _sub = resp.status == PaymentStatus.SUBMITTED
             try:
                 _guard.finish(
-                    _leg_pid, _leg_instruction,
+                    _leg_pid,
+                    _leg_instruction,
                     "acknowledged" if _sub else "indeterminate",
                     detail=f"rail_status={resp.rail_status} "
-                           f"error_code={resp.error_code}")
+                    f"error_code={resp.error_code}",
+                )
             except Exception:
                 pass
         if record_script_decision is not None and resp.status in (
-            PaymentStatus.SUBMITTED, PaymentStatus.PROCESSING,
+            PaymentStatus.SUBMITTED,
+            PaymentStatus.PROCESSING,
         ):
             record_script_decision(
                 scope=f"{RUNBOOK}:{leg['kore_id']}",
@@ -628,7 +672,8 @@ def main() -> int:
                 next_authorised_action=(
                     "poll connector get_payment_status and await bank "
                     "settlement confirmation before treating leg as "
-                    "complete — SUBMITTED is transport evidence only"),
+                    "complete — SUBMITTED is transport evidence only"
+                ),
                 service=RUNBOOK,
             )
 

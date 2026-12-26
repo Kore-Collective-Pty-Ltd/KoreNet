@@ -16,7 +16,7 @@ PLATES = HERE / "infographics"
 OUT = HERE / "KORENOW_WHITEPAPER_COFFEETABLE_A3.pdf"
 
 W, H = 842, 1191  # A3 portrait in points
-M = 64            # outer margin
+M = 64  # outer margin
 
 NAVY = pymupdf.utils.getColor("navy")
 INK = (6 / 255, 22 / 255, 51 / 255)
@@ -53,27 +53,46 @@ def border(page, dark=False):
     page.draw_rect(pymupdf.Rect(10, 10, W - 10, H - 10), color=GOLD, width=2.2)
     page.draw_rect(pymupdf.Rect(18, 18, W - 18, H - 18), color=GOLD3, width=0.7)
     for x, y in [(22, 22), (W - 22, 22), (22, H - 22), (W - 22, H - 22)]:
-        page.draw_circle(pymupdf.Point(x, y), 3.4, color=None, fill=NAVY2 if not dark else GOLD)
+        page.draw_circle(
+            pymupdf.Point(x, y), 3.4, color=None, fill=NAVY2 if not dark else GOLD
+        )
 
 
 def footer(page, label, dark=False):
     col = NAVY2 if not dark else GOLD
-    page.insert_text(pymupdf.Point(M, H - 40), "KoreNet Sovereign Stack — OmegaFinal",
-                     fontsize=11, fontname="tiro", color=col)
+    page.insert_text(
+        pymupdf.Point(M, H - 40),
+        "KoreNet Sovereign Stack — OmegaFinal",
+        fontsize=11,
+        fontname="tiro",
+        color=col,
+    )
     tw = pymupdf.get_text_length(label, fontname="tiro", fontsize=11)
-    page.insert_text(pymupdf.Point(W - M - tw, H - 40), label,
-                     fontsize=11, fontname="tiro", color=col)
+    page.insert_text(
+        pymupdf.Point(W - M - tw, H - 40),
+        label,
+        fontsize=11,
+        fontname="tiro",
+        color=col,
+    )
 
 
 def chapter_band(page, num, title):
     y = 78
-    page.insert_text(pymupdf.Point(M, y), f"CHAPTER {num}",
-                     fontsize=15, fontname="hebo", color=GOLD3)
+    page.insert_text(
+        pymupdf.Point(M, y), f"CHAPTER {num}", fontsize=15, fontname="hebo", color=GOLD3
+    )
     tw = pymupdf.get_text_length(f"{num:02d}", fontname="tibo", fontsize=15)
     y += 44
-    page.insert_text(pymupdf.Point(M, y), title, fontsize=40, fontname="tibo", color=NAVY2)
-    page.draw_line(pymupdf.Point(M, y + 18), pymupdf.Point(W - M, y + 18), color=GOLD, width=1.6)
-    page.draw_line(pymupdf.Point(M, y + 24), pymupdf.Point(W - M, y + 24), color=GOLD3, width=0.7)
+    page.insert_text(
+        pymupdf.Point(M, y), title, fontsize=40, fontname="tibo", color=NAVY2
+    )
+    page.draw_line(
+        pymupdf.Point(M, y + 18), pymupdf.Point(W - M, y + 18), color=GOLD, width=1.6
+    )
+    page.draw_line(
+        pymupdf.Point(M, y + 24), pymupdf.Point(W - M, y + 24), color=GOLD3, width=0.7
+    )
     return y + 58  # text top
 
 
@@ -101,38 +120,101 @@ def cover(doc):
     p.draw_rect(pymupdf.Rect(0, 0, W, H), fill=INK)
     # subtle radial glow
     for r, a in [(420, 0.10), (330, 0.12), (240, 0.15)]:
-        p.draw_circle(pymupdf.Point(W / 2, 470), r, color=None, fill=NAVY2,
-                      fill_opacity=a)
+        p.draw_circle(
+            pymupdf.Point(W / 2, 470), r, color=None, fill=NAVY2, fill_opacity=a
+        )
     border(p, dark=True)
-    p.insert_text(pymupdf.Point(W / 2 - pymupdf.get_text_length("KORENET SOVEREIGN STACK", fontname="hebo", fontsize=17) / 2, 210),
-                  "KORENET SOVEREIGN STACK", fontsize=17, fontname="hebo", color=GOLD)
+    p.insert_text(
+        pymupdf.Point(
+            W / 2
+            - pymupdf.get_text_length(
+                "KORENET SOVEREIGN STACK", fontname="hebo", fontsize=17
+            )
+            / 2,
+            210,
+        ),
+        "KORENET SOVEREIGN STACK",
+        fontsize=17,
+        fontname="hebo",
+        color=GOLD,
+    )
     title = "KORENOW"
     tw = pymupdf.get_text_length(title, fontname="tibo", fontsize=118)
-    p.insert_text(pymupdf.Point(W / 2 - tw / 2, 430), title, fontsize=118, fontname="tibo", color=WHITE)
+    p.insert_text(
+        pymupdf.Point(W / 2 - tw / 2, 430),
+        title,
+        fontsize=118,
+        fontname="tibo",
+        color=WHITE,
+    )
     sub = "THE DELIVERY NETWORK FOR UNIVERSAL SETTLEMENT"
     tw = pymupdf.get_text_length(sub, fontname="hebo", fontsize=22)
-    p.insert_text(pymupdf.Point(W / 2 - tw / 2, 492), sub, fontsize=22, fontname="hebo", color=GOLD2)
-    p.draw_line(pymupdf.Point(200, 530), pymupdf.Point(W - 200, 530), color=GOLD, width=1.4)
-    p.draw_line(pymupdf.Point(260, 537), pymupdf.Point(W - 260, 537), color=GOLD3, width=0.7)
-    feats = ["CHEQUES", "KOREISO", "EDGE-TO-EDGE", "AGENT-MESH LEDGER SYNC", "EVIDENCE, NOT ASSERTIONS"]
+    p.insert_text(
+        pymupdf.Point(W / 2 - tw / 2, 492),
+        sub,
+        fontsize=22,
+        fontname="hebo",
+        color=GOLD2,
+    )
+    p.draw_line(
+        pymupdf.Point(200, 530), pymupdf.Point(W - 200, 530), color=GOLD, width=1.4
+    )
+    p.draw_line(
+        pymupdf.Point(260, 537), pymupdf.Point(W - 260, 537), color=GOLD3, width=0.7
+    )
+    feats = [
+        "CHEQUES",
+        "KOREISO",
+        "EDGE-TO-EDGE",
+        "AGENT-MESH LEDGER SYNC",
+        "EVIDENCE, NOT ASSERTIONS",
+    ]
     y = 620
     for f in feats:
         tw = pymupdf.get_text_length(f, fontname="tiro", fontsize=19)
-        p.insert_text(pymupdf.Point(W / 2 - tw / 2, y), f, fontsize=19, fontname="tiro", color=GOLD2)
+        p.insert_text(
+            pymupdf.Point(W / 2 - tw / 2, y),
+            f,
+            fontsize=19,
+            fontname="tiro",
+            color=GOLD2,
+        )
         y += 40
     # seal
     cy = 950
     p.draw_circle(pymupdf.Point(W / 2, cy), 74, color=GOLD, width=2)
     p.draw_circle(pymupdf.Point(W / 2, cy), 66, color=GOLD3, width=0.8)
     t = "Q.U.E.S.T."
-    p.insert_text(pymupdf.Point(W / 2 - pymupdf.get_text_length(t, fontname="tibo", fontsize=20) / 2, cy - 6),
-                  t, fontsize=20, fontname="tibo", color=GOLD2)
+    p.insert_text(
+        pymupdf.Point(
+            W / 2 - pymupdf.get_text_length(t, fontname="tibo", fontsize=20) / 2, cy - 6
+        ),
+        t,
+        fontsize=20,
+        fontname="tibo",
+        color=GOLD2,
+    )
     t = "OMEGAFINAL"
-    p.insert_text(pymupdf.Point(W / 2 - pymupdf.get_text_length(t, fontname="hebo", fontsize=11) / 2, cy + 20),
-                  t, fontsize=11, fontname="hebo", color=GOLD)
+    p.insert_text(
+        pymupdf.Point(
+            W / 2 - pymupdf.get_text_length(t, fontname="hebo", fontsize=11) / 2,
+            cy + 20,
+        ),
+        t,
+        fontsize=11,
+        fontname="hebo",
+        color=GOLD,
+    )
     t = "COFFEE-TABLE EDITION · A3"
-    p.insert_text(pymupdf.Point(W / 2 - pymupdf.get_text_length(t, fontname="tiro", fontsize=14) / 2, H - 90),
-                  t, fontsize=14, fontname="tiro", color=GOLD)
+    p.insert_text(
+        pymupdf.Point(
+            W / 2 - pymupdf.get_text_length(t, fontname="tiro", fontsize=14) / 2, H - 90
+        ),
+        t,
+        fontsize=14,
+        fontname="tiro",
+        color=GOLD,
+    )
 
 
 def toc(doc):
@@ -143,25 +225,55 @@ def toc(doc):
     items = [
         ("I", "The Cheque Model — Universal Settlement", "cheques, not messages"),
         ("II", "The Delivery Network", "edge, agent, rail-events  ·  PLATE 1"),
-        ("III", "The Cheque Lifecycle", "eight states, four evidence classes  ·  PLATE 2"),
+        (
+            "III",
+            "The Cheque Lifecycle",
+            "eight states, four evidence classes  ·  PLATE 2",
+        ),
         ("IV", "Postman & the NOMFC Postboxes", "honest reach for un-onboarded banks"),
-        ("V", "KoreISO — The Sovereign Instruction Schema", "ISO-20022-native cheque rendering"),
-        ("VI", "QSM — Edge-to-Edge Signed Delivery", "cryptographic acceptance, not nominal"),
+        (
+            "V",
+            "KoreISO — The Sovereign Instruction Schema",
+            "ISO-20022-native cheque rendering",
+        ),
+        (
+            "VI",
+            "QSM — Edge-to-Edge Signed Delivery",
+            "cryptographic acceptance, not nominal",
+        ),
         ("VII", "Agent-Mesh Ledger Sync", "the fleet converges on one ledger"),
         ("VIII", "Vale — The Liquidity Bridge", "funding position behind every cheque"),
         ("IX", "Evidence Discipline & RTN", "fail-closed verification  ·  PLATE 3"),
-        ("X", "Canary Corridor & Global Rollout", "evidence gates every leg  ·  PLATE 4"),
+        (
+            "X",
+            "Canary Corridor & Global Rollout",
+            "evidence gates every leg  ·  PLATE 4",
+        ),
         ("—", "Closing", "what is actually proven"),
     ]
     y = ty + 30
     for num, t, d in items:
-        p.insert_text(pymupdf.Point(M + 10, y), num, fontsize=19, fontname="tibo", color=GOLD3)
-        p.insert_text(pymupdf.Point(M + 80, y), t, fontsize=22, fontname="tibo", color=NAVY2)
+        p.insert_text(
+            pymupdf.Point(M + 10, y), num, fontsize=19, fontname="tibo", color=GOLD3
+        )
+        p.insert_text(
+            pymupdf.Point(M + 80, y), t, fontsize=22, fontname="tibo", color=NAVY2
+        )
         y += 30
-        p.insert_text(pymupdf.Point(M + 80, y), d, fontsize=15, fontname="tiro", color=(0.4, 0.38, 0.3))
+        p.insert_text(
+            pymupdf.Point(M + 80, y),
+            d,
+            fontsize=15,
+            fontname="tiro",
+            color=(0.4, 0.38, 0.3),
+        )
         y += 34
-        p.draw_line(pymupdf.Point(M + 80, y - 16), pymupdf.Point(W - M - 30, y - 16),
-                    color=GOLD, width=0.4)
+        p.draw_line(
+            pymupdf.Point(M + 80, y - 16),
+            pymupdf.Point(W - M - 30, y - 16),
+            color=GOLD,
+            width=0.4,
+        )
         y += 16
     footer(p, "KORENOW · COFFEE-TABLE EDITION · A3")
 
@@ -173,7 +285,12 @@ def build():
     toc(doc)
 
     # ── I · The Cheque Model / Universal Settlement ──
-    text_page(doc, 1, "The Cheque Model", "UNIVERSAL SETTLEMENT", """
+    text_page(
+        doc,
+        1,
+        "The Cheque Model",
+        "UNIVERSAL SETTLEMENT",
+        """
 <h3>Instructions are cheques, not messages</h3>
 <p>An instruction in <code>payments.payment_instructions</code> is a <b>cheque</b>: a durable
 instrument the bank acts on. It is not a fire-and-forget message, and it is not a claim
@@ -197,11 +314,17 @@ ambassador to the bank, the <b>agent</b> is the bank's ambassador inside the net
 <p class="q">"A single shared gateway would force every bank into one security and
 semantics envelope. The per-bank agent lets each bank keep its own posting surface,
 its own polling cadence, its own evidence format."</p>
-""")
+""",
+    )
 
     # ── II · Delivery Network ──
     plate(doc, "A3_01_delivery_network")
-    text_page(doc, 2, "The Delivery Network", "BANK AGENTS · EDGES · RAIL-EVENTS", """
+    text_page(
+        doc,
+        2,
+        "The Delivery Network",
+        "BANK AGENTS · EDGES · RAIL-EVENTS",
+        """
 <h3>Three dispatch paths at <code>DELIVERY_PENDING</code></h3>
 <p><b>rail-events — primary.</b> BankId-scoped events on the Service Bus fabric. The bank's
 agent node, polling for its scope, picks up the instruction.<br/>
@@ -224,11 +347,17 @@ dispatch from collection · carries rail-events and evidence returns.</td></tr>
 <p>Proxy-per-bank is deliberate: every bank keeps its own posting surface, its own
 polling cadence and its own evidence format — while KoreNet sees a uniform
 cheque-and-evidence contract.</p>
-""")
+""",
+    )
 
     # ── III · Lifecycle ──
     plate(doc, "A3_02_cheque_lifecycle")
-    text_page(doc, 3, "The Cheque Lifecycle", "STAGED STATES · NOTHING INFERRED", """
+    text_page(
+        doc,
+        3,
+        "The Cheque Lifecycle",
+        "STAGED STATES · NOTHING INFERRED",
+        """
 <p>An instruction moves through states that mirror the cheque's physical journey —
 staged so no transition ever claims more than its evidence supports:</p>
 <p><code>PENDING → DELIVERY_PENDING → DISPATCHED → DELIVERED → BANK_POSTED →
@@ -248,10 +377,16 @@ evidence.</i></p>
 implies BANK_POSTED. Internal state is never used to claim beneficiary credit. Each
 transition requires evidence of its own class — and RTN can be asked to verify any
 claim against independent bridge evidence at any point.</p>
-""")
+""",
+    )
 
     # ── IV · Postman ──
-    text_page(doc, 4, "Postman & the NOMFC Postboxes", "HONEST REACH", """
+    text_page(
+        doc,
+        4,
+        "Postman & the NOMFC Postboxes",
+        "HONEST REACH",
+        """
 <p>Not every bank is on Universal Settlement. For those banks, KoreNow runs the
 <b>Postman</b> service against <b>NOMFC Key Vault postboxes</b> — one postbox per bank,
 named <code>kv-nomfc-&lt;bic&gt;</code>.</p>
@@ -270,10 +405,16 @@ payment, statement evidence, or bridge evidence via RTN — never from the postb
 write itself.</p>
 <p><b>Rollout role.</b> The postbox is step one of every new-market corridor: immediate,
 honestly-labelled reach before agent onboarding begins.</p>
-""")
+""",
+    )
 
     # ── V · KoreISO ──
-    text_page(doc, 5, "KoreISO — The Sovereign Instruction Schema", "ISO-20022-NATIVE", """
+    text_page(
+        doc,
+        5,
+        "KoreISO — The Sovereign Instruction Schema",
+        "ISO-20022-NATIVE",
+        """
 <p>The cheque needs a language. <b>KoreISO</b> is KoreNet's ISO-20022-native rendering of
 the payment instruction — the schema the agent node translates into whatever the bank's
 posting surface speaks, and the schema the evidence returns are expressed in.</p>
@@ -301,10 +442,16 @@ confirmations; the only classes permitted to advance a stage.</p>
 <p class="q">KoreISO keeps the contract honest: the same UETR threads mint → dispatch →
 delivery → posting → credit → finality, and no stage may carry an evidence class from a
 different stage.</p>
-""")
+""",
+    )
 
     # ── VI · QSM ──
-    text_page(doc, 6, "QSM — Edge-to-Edge Signed Delivery", "CRYPTOGRAPHIC ACCEPTANCE", """
+    text_page(
+        doc,
+        6,
+        "QSM — Edge-to-Edge Signed Delivery",
+        "CRYPTOGRAPHIC ACCEPTANCE",
+        """
 <p><b>QSM</b> (Quantum Satellite Mesh) is the direct agent-to-agent delivery fabric —
 used when two KoreNow nodes should exchange a settlement envelope without passing
 through a bank-facing poll cycle.</p>
@@ -325,10 +472,16 @@ evidence.</p>
 <p class="q">QSM is a signed-evidence transport: acceptance of an envelope is
 cryptographic, not nominal. Where rail-events trusts the fabric scope and Postman
 trusts the vault, QSM trusts the signature.</p>
-""")
+""",
+    )
 
     # ── VII · Agent-Mesh Ledger Sync ──
-    text_page(doc, 7, "Agent-Mesh Ledger Sync", "ONE LEDGER, FIFTEEN WITNESSES", """
+    text_page(
+        doc,
+        7,
+        "Agent-Mesh Ledger Sync",
+        "ONE LEDGER, FIFTEEN WITNESSES",
+        """
 <p>The instruction is minted once — but the fleet must all see the same truth.
 Agent-mesh ledger sync is the convergence fabric that fans each booked obligation out
 to every service that must witness it.</p>
@@ -355,10 +508,16 @@ sync is a no-op when state already converged.</td></tr>
 </table>
 <p class="q">The mesh is how one POSTED row becomes a fleet-wide fact — and how a
 disagreeing replica becomes an exception instead of a lie.</p>
-""")
+""",
+    )
 
     # ── VIII · Vale ──
-    text_page(doc, 8, "Vale — The Liquidity Bridge", "EVERY CHEQUE HONOURABLE", """
+    text_page(
+        doc,
+        8,
+        "Vale — The Liquidity Bridge",
+        "EVERY CHEQUE HONOURABLE",
+        """
 <p>Where Universal Settlement moves <i>instructions</i>, <b>Vale</b> moves <i>funding
 position</i>. The network can always write a cheque; Vale ensures the network can
 always <i>honour</i> one.</p>
@@ -373,11 +532,17 @@ verifiable through RTN; a liquidity claim is verified, not asserted.</p>
 decides the rail and dispatch path, KoreOrchestrator drives the workflow, KoreOracle
 verifies balances before positions are claimed, KoreID + KorePassport bind the acting
 identity, KIP records finality, and Sentinel watches the ACK→POST SLA.</p>
-""")
+""",
+    )
 
     # ── IX · Evidence & RTN ──
     plate(doc, "A3_03_evidence_discipline")
-    text_page(doc, 9, "Evidence Discipline & RTN", "FAIL-CLOSED", """
+    text_page(
+        doc,
+        9,
+        "Evidence Discipline & RTN",
+        "FAIL-CLOSED",
+        """
 <p>The <b>Rail Termination Node</b> is KoreNet's verification boundary. Its doctrine is
 fail-closed: a claim about any rail — delivered, posted, bridged — is verified against
 independent bridge evidence before it is accepted. <code>GetBridgeStatus</code> (gRPC)
@@ -396,11 +561,17 @@ gap.</p>
 <p class="q">Non-negotiable: no row may be inferred from the row above it. Internal
 state never generates external claims. Postman never claims bank acceptance.
 Delivered never implies credited.</p>
-""")
+""",
+    )
 
     # ── X · Canary & Rollout ──
     plate(doc, "A3_04_canary_rollout")
-    text_page(doc, 10, "Canary Corridor & Global Rollout", "EVIDENCE GATES EVERY LEG", """
+    text_page(
+        doc,
+        10,
+        "Canary Corridor & Global Rollout",
+        "EVIDENCE GATES EVERY LEG",
+        """
 <h3>The Standard Bank canary — three legs</h3>
 <table>
 <tr><th>Leg</th><th>Amount</th><th>Purpose</th></tr>
@@ -425,41 +596,72 @@ verified, not assumed.</p>
 the Vale supernode ring, the Standard Bank canary corridor. Eswatini follows with two
 BICs. Each subsequent market reuses the same network, the same cheque model, the same
 evidence discipline.</p>
-""")
+""",
+    )
 
     # ── Closing ──
     p = doc.new_page(width=W, height=H)
     p.draw_rect(pymupdf.Rect(0, 0, W, H), fill=INK)
     for r, a in [(400, 0.10), (300, 0.12), (210, 0.15)]:
-        p.draw_circle(pymupdf.Point(W / 2, 560), r, color=None, fill=NAVY2, fill_opacity=a)
+        p.draw_circle(
+            pymupdf.Point(W / 2, 560), r, color=None, fill=NAVY2, fill_opacity=a
+        )
     border(p, dark=True)
-    q = ["KoreNow is not a messaging layer", "with settlement aspirations.",
-         "",
-         "It is a delivery network built around an instrument — the cheque —",
-         "whose honesty is enforced by separation: separate proxies, separate",
-         "transports, separate evidence stages, a fail-closed verification",
-         "node, and a governance fabric in which arming never means launching",
-         "and the owner's kill-switch is supreme.",
-         "",
-         "The result is a network that can tell any observer — a partner bank,",
-         "a regulator, an auditor — not just where a payment is,",
-         "but what is actually proven about it.",
-         "",
-         "In sovereign settlement, that distinction is the whole product."]
+    q = [
+        "KoreNow is not a messaging layer",
+        "with settlement aspirations.",
+        "",
+        "It is a delivery network built around an instrument — the cheque —",
+        "whose honesty is enforced by separation: separate proxies, separate",
+        "transports, separate evidence stages, a fail-closed verification",
+        "node, and a governance fabric in which arming never means launching",
+        "and the owner's kill-switch is supreme.",
+        "",
+        "The result is a network that can tell any observer — a partner bank,",
+        "a regulator, an auditor — not just where a payment is,",
+        "but what is actually proven about it.",
+        "",
+        "In sovereign settlement, that distinction is the whole product.",
+    ]
     y = 330
     for line in q:
         if line:
             tw = pymupdf.get_text_length(line, fontname="tiro", fontsize=25)
-            p.insert_text(pymupdf.Point(W / 2 - tw / 2, y), line, fontsize=25,
-                          fontname="tiro", color=GOLD2)
+            p.insert_text(
+                pymupdf.Point(W / 2 - tw / 2, y),
+                line,
+                fontsize=25,
+                fontname="tiro",
+                color=GOLD2,
+            )
         y += 42
-    p.draw_line(pymupdf.Point(240, y + 30), pymupdf.Point(W - 240, y + 30), color=GOLD, width=1.2)
+    p.draw_line(
+        pymupdf.Point(240, y + 30),
+        pymupdf.Point(W - 240, y + 30),
+        color=GOLD,
+        width=1.2,
+    )
     t = "KORENOW — Sovereign Settlement Network"
-    p.insert_text(pymupdf.Point(W / 2 - pymupdf.get_text_length(t, fontname="tibo", fontsize=22) / 2, y + 80),
-                  t, fontsize=22, fontname="tibo", color=WHITE)
+    p.insert_text(
+        pymupdf.Point(
+            W / 2 - pymupdf.get_text_length(t, fontname="tibo", fontsize=22) / 2, y + 80
+        ),
+        t,
+        fontsize=22,
+        fontname="tibo",
+        color=WHITE,
+    )
     t = "KoreNet Sovereign Stack — OmegaFinal"
-    p.insert_text(pymupdf.Point(W / 2 - pymupdf.get_text_length(t, fontname="tiro", fontsize=14) / 2, y + 112),
-                  t, fontsize=14, fontname="tiro", color=GOLD)
+    p.insert_text(
+        pymupdf.Point(
+            W / 2 - pymupdf.get_text_length(t, fontname="tiro", fontsize=14) / 2,
+            y + 112,
+        ),
+        t,
+        fontsize=14,
+        fontname="tiro",
+        color=GOLD,
+    )
 
     doc.save(str(OUT), deflate=True, garbage=3)
     print("saved", OUT, len(doc), "pages")

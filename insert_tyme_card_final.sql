@@ -1,5 +1,5 @@
 -- Insert Tyme card into production database with correct schema
--- Card: 484795XXXXXX5078, Vault: 550e8400-e29b-41d4-a716-446655440000
+-- Card: 484795******5078, Vault: 550e8400-e29b-41d4-a716-446655440000
 
 -- Insert card record with correct column names
 INSERT INTO "CardRecords" (
@@ -20,7 +20,7 @@ INSERT INTO "CardRecords" (
     updated_at
 ) VALUES (
     'cc521f3a-77a3-434c-80c7-13174fa91b2d'::uuid,
-    '484795XXXXXX5078',
+    '484795******5078',
     'Bryan Maiden',
     'Active',
     'TymeBank',
@@ -77,7 +77,7 @@ SELECT
     card_id, card_number, card_holder_name, issuer, card_type, 
     available_balance, currency, card_status
 FROM "CardRecords" 
-WHERE card_number = '484795XXXXXX5078';
+WHERE card_number = '484795******5078';
 
 SELECT 
     pairing_id, card_id, vault_id, vault_account_number, 

@@ -3,7 +3,7 @@ mode: option3
 updatedAt: 2026-07-05T00:00:00Z
 description: >-
   Orchestration worker agents driven by Benjii Prime. Each consumes a real domain
-  topic (provisioned on korenet-servicebus), is bound to the ecosystem meshes, is
+  topic (provisioned on korenet-servicebus-premium), is bound to the ecosystem meshes, is
   subject to COMPULSORY KoreID via the Benjii Prime ingest cycle, and inherits the
   non-removable MACHINE LAW gates (commit = confirmation phrase + PNR preflight;
   arm != launch; supreme kill-switch; visible/auditable/revokable). No agent has
@@ -14,6 +14,10 @@ orchestrator:
   plane: services/benjii-prime            # single-authority control plane
   ingestGate: /api/v1/prime/ingest-cycle  # compulsory KoreID; non-KoreID quarantined + alerted
   planner: /api/v1/prime/orchestrate      # gated-live; commit/arm steps remain gated
+  # Domain-scoped orchestration (owner instruction, 2026-12-23): settlement and
+  # treasury-routing orchestration is delegated to Emperor Satoshi. Benjii Prime
+  # remains master orchestrator; all commit/arm execution stays gated.
+  settlementOrchestrator: emperor-satoshi
 
 # Ecosystem planes every agent is wired to (real subsystems only).
 meshBindings:

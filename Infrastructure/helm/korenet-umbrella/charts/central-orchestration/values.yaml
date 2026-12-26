@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261201-282d5a977e"
+  tag: "20261210-oraclefix1"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -515,3 +515,6 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+serviceAccount:
+  create: false
+  name: korenet-deploy

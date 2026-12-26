@@ -42,6 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -52,7 +53,7 @@ jobs:
       - name: Install test + lint deps
         run: |
           python -m pip install --upgrade pip
-          pip install -r services/life-os/requirements.txt pytest httpx black isort
+          pip install -r services/life-os/requirements.txt pytest httpx black==24.3.0 isort==5.12.0
       - name: Run the 14 Genesis Block 07 LIFE suites (248 tests)
         run: |
           python -m pytest -q \

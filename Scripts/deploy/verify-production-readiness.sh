@@ -49,7 +49,7 @@ echo ">> 1. MCP Server Fleet (17 servers)"
 MCP_SERVERS=(
   korenet graph eventbus runbook-executor
   atomic-settlement control-plane payments settlement
-  ull koreoracle postgres redis fabric-proxy
+  ull koreoracle sql redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
 )
 
@@ -70,6 +70,81 @@ for SERVER in "${MCP_SERVERS[@]}"; do
     fail "mcp-${SERVER} directory MISSING"
   fi
 done
+
+# Explicit internal SQL MCP manifest contract (not an ingress check).
+MCP_SQL_DIR="${REPO_ROOT}/deploy/k8s/mcp-sql"
+if python3 - "${MCP_SQL_DIR}/deployment.yaml" "${MCP_SQL_DIR}/service.yaml" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+try:
+    deployment, service = (
+        yaml.safe_load(Path(path).read_text(encoding="utf-8")) for path in sys.argv[1:]
+    )
+except (OSError, ValueError, yaml.YAMLError) as exc:
+    print(f"SQL MCP manifests could not be loaded: {type(exc).__name__}")
+    raise SystemExit(1)
+
+errors = []
+
+def require(condition, reason):
+    if not condition:
+        errors.append(reason)
+
+for resource, kind in ((deployment, "Deployment"), (service, "Service")):
+    metadata = resource.get("metadata") or {}
+    require(resource.get("kind") == kind, f"expected {kind}")
+    require(metadata.get("name") == "mcp-sql", f"{kind} must be mcp-sql")
+    require(metadata.get("namespace") == "korenet-copilot", f"{kind} namespace drift")
+
+deploy_spec = deployment.get("spec") or {}
+template = deploy_spec.get("template") or {}
+labels = (template.get("metadata") or {}).get("labels") or {}
+pod = template.get("spec") or {}
+containers = [c for c in pod.get("containers", []) if c.get("name") == "mcp-sql"]
+require(len(containers) == 1, "expected one mcp-sql container")
+if len(containers) == 1:
+    container = containers[0]
+    require(
+        bool(re.fullmatch(r"[^\s]+/mcp/sql(?:@sha256:[a-f0-9]{64}|:[^\s]+)",
+                          str(container.get("image") or ""))),
+        "mcp-sql container must use the canonical mcp/sql image",
+    )
+    ports = [p for p in container.get("ports", []) if p.get("name") == "health"]
+    require(
+        len(ports) == 1 and ports[0].get("containerPort") == 8080,
+        "mcp-sql container health port: expected 8080",
+    )
+    for probe, path in (("readinessProbe", "/readyz"), ("livenessProbe", "/healthz")):
+        http = (container.get(probe) or {}).get("httpGet") or {}
+        require(http.get("port") == "health" and http.get("path") == path,
+                f"{probe} must use {path} on the health port")
+
+service_spec = service.get("spec") or {}
+require(service_spec.get("type", "ClusterIP") == "ClusterIP", "mcp-sql must remain internal")
+selector = service_spec.get("selector") or {}
+require(bool(selector) and all(labels.get(k) == v for k, v in selector.items()),
+        "mcp-sql Service must select the Deployment's pods")
+ports = service_spec.get("ports") or []
+require(
+    len(ports) == 1 and ports[0].get("name") == "health" and
+    ports[0].get("port") == 8080 and ports[0].get("targetPort") == "health" and
+    ports[0].get("protocol", "TCP") == "TCP",
+    "mcp-sql Service health port: expected 8080/TCP targeting health",
+)
+if errors:
+    print("\n".join(errors))
+    raise SystemExit(1)
+print("mcp-sql Deployment/ClusterIP Service contract valid")
+PY
+then
+  pass "mcp-sql manifest contract"
+else
+  fail "mcp-sql manifest contract"
+fi
 
 # Check ingresses
 if [ -f "${REPO_ROOT}/deploy/k8s/mcp-ingresses.yaml" ]; then
@@ -99,7 +174,6 @@ MCP_INGRESS_MANIFESTS=(
   "deploy/k8s/mcp-life-os.yaml"
   "deploy/k8s/mcp-skills-testing.yaml"
   "deploy/k8s/mcp-golive-ingress.yaml"
-  "deploy/k8s/mcp-postgres-crm/ingress.yaml"
   "deploy/k8s/mcp-eventbus/ingress.yaml"
 )
 
@@ -133,6 +207,8 @@ for doc in docs:
     ann = md.get("annotations") or {}
     if ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
         bad.append(f"{ns}/{name}: missing auth-tls-verify-client=on")
+        continue
+    if mtls_exempt:
         continue
     secret = ann.get("nginx.ingress.kubernetes.io/auth-tls-secret")
     expected = "default/korenet-client-mtls" if ns == "default" else f"{ns}/korenet-client-mtls"

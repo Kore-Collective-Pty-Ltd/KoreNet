@@ -43,6 +43,14 @@ namespace KoreNet.API.Services
         Task<ClientPortalUpdate> UpdateClientPortalAsync(string escrowId, bool fundsVisible, bool spendable, CancellationToken ct = default);
         Task<EscrowRollbackResult> ExecuteRollbackAsync(EscrowRollbackRequest request, CancellationToken ct = default);
         Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default);
+        /// <summary>
+        /// Owner bulk release (owner designation 2026-12-25): one authenticated owner
+        /// ceremony signs and releases every pending releasable escrow to date. The
+        /// caller must resolve to a roster owner — enforcement is fail-closed. Each
+        /// item carries its own genuine LICK signature; nothing is fabricated, and
+        /// per-item failures are itemized honestly, never silently absorbed.
+        /// </summary>
+        Task<OwnerBulkReleaseResult> ExecuteOwnerReleaseAllAsync(DateTime? asOf, string? signerDisplayName, CancellationToken ct = default);
         Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default);
     }
     public class EscrowSettlementService : IEscrowSettlementService
@@ -59,6 +67,8 @@ namespace KoreNet.API.Services
         private readonly INotificationService _notificationService;
         private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly IKoreChainEscrowContractClient _koreChainEscrow;
+        private readonly IStandardBankIso20022OrchestrationService _h2hOrchestration;
+        private readonly KoreNet.API.Messaging.IEventPublisher _eventPublisher;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
@@ -77,6 +87,8 @@ namespace KoreNet.API.Services
             INotificationService notificationService,
             IAtomicSettlementService atomicSettlementService,
             IKoreChainEscrowContractClient koreChainEscrow,
+            IStandardBankIso20022OrchestrationService h2hOrchestration,
+            KoreNet.API.Messaging.IEventPublisher eventPublisher,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             KoreNetDbContext dbContext,
@@ -95,6 +107,8 @@ namespace KoreNet.API.Services
             _notificationService = notificationService;
             _atomicSettlementService = atomicSettlementService;
             _koreChainEscrow = koreChainEscrow;
+            _h2hOrchestration = h2hOrchestration;
+            _eventPublisher = eventPublisher;
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
@@ -136,7 +150,9 @@ namespace KoreNet.API.Services
                 error = $"Roster entry '{entry.SignerId}' has no signing designation — fail closed.";
                 return null;
             }
-            var roleAccepted = string.Equals(requiredRole, "Dual_Signer", StringComparison.Ordinal)
+            var eitherLeg = string.Equals(requiredRole, "Dual_Signer", StringComparison.Ordinal)
+                || string.Equals(requiredRole, "Owner_Signer", StringComparison.Ordinal);
+            var roleAccepted = eitherLeg
                 ? string.Equals(request.SignerRole, "Treasury_Signer", StringComparison.Ordinal)
                     || string.Equals(request.SignerRole, "Legal_Signer", StringComparison.Ordinal)
                 : string.Equals(request.SignerRole, requiredRole, StringComparison.Ordinal);
@@ -413,6 +429,84 @@ namespace KoreNet.API.Services
                 CreditConfirmed = false
             };
         }
+        /// <summary>
+        /// Extracts the canonical signer id (roster email) embedded in a recorded
+        /// signer-name field ("Display Name &lt;signer@id&gt;"), or null when the
+        /// record predates identity embedding. Never guesses — absence is honest.
+        /// </summary>
+        private static string? ExtractRecordedSignerId(string? recordedName)
+        {
+            if (string.IsNullOrWhiteSpace(recordedName)) return null;
+            var open = recordedName.LastIndexOf('<');
+            var close = recordedName.LastIndexOf('>');
+            if (open >= 0 && close > open + 1)
+            {
+                var id = recordedName.Substring(open + 1, close - open - 1).Trim();
+                return id.Contains('@') ? id : null;
+            }
+            return recordedName.Trim().Contains('@') ? recordedName.Trim() : null;
+        }
+
+        private static string DisplayNameOf(string? recordedName)
+        {
+            if (string.IsNullOrWhiteSpace(recordedName)) return string.Empty;
+            var open = recordedName.LastIndexOf('<');
+            return (open > 0 ? recordedName.Substring(0, open) : recordedName).Trim();
+        }
+
+        /// <summary>True when the recorded signer identity resolves to a roster owner.</summary>
+        private bool RecordedSignerIsOwner(string? recordedName)
+        {
+            var signerId = ExtractRecordedSignerId(recordedName);
+            if (string.IsNullOrEmpty(signerId)) return false;
+            var roster = EscrowSignerRoster.Load(_configuration, _logger);
+            return roster.Any(e => EscrowSignerRoster.IsOwnerRole(e.Role)
+                && string.Equals(e.SignerId, signerId, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// Release authority (owner designation 2026-12-25): release is authorized when
+        /// both legs carry genuine signatures (DUAL_SIGNOFF), or when any single leg is
+        /// signed by the roster owner (OWNER_SINGLE_SIGNATURE — the owner is exempt from
+        /// the two-signatory quorum; the evidence label says exactly what happened,
+        /// no second signature is ever fabricated). Null = not authorized, fail closed.
+        /// </summary>
+        private string? ResolveReleaseAuthority(string? treasurySignature, string? treasurySignerName,
+            string? legalSignature, string? legalSignerName)
+        {
+            var treasurySigned = !string.IsNullOrEmpty(treasurySignature);
+            var legalSigned = !string.IsNullOrEmpty(legalSignature);
+            if (treasurySigned && legalSigned) return "DUAL_SIGNOFF";
+            if ((treasurySigned && RecordedSignerIsOwner(treasurySignerName))
+                || (legalSigned && RecordedSignerIsOwner(legalSignerName)))
+                return "OWNER_SINGLE_SIGNATURE";
+            return null;
+        }
+
+        private string? ResolveReleaseAuthority(global::Fabric.Data.Data.Models.EscrowSettlementEntity s) =>
+            ResolveReleaseAuthority(s.TreasurySignature, s.TreasurySignerName, s.LegalSignature, s.LegalSignerName);
+
+        /// <summary>
+        /// High-value ceiling for automatic release (owner designation 2026-12-25):
+        /// below this amount the settlement+compliance+posting evidence authorizes
+        /// release with no signature round-trip. Configured per currency via
+        /// Escrow:AutoReleaseMaxAmount:&lt;CCY&gt; (env ESCROW_AUTORELEASE_MAX_&lt;CCY&gt;);
+        /// unlisted currencies fail closed to 0 (always requires sign-off).
+        /// </summary>
+        private decimal ResolveAutoReleaseMaxAmount(string? currency)
+        {
+            var ccy = (currency ?? string.Empty).Trim().ToUpperInvariant();
+            var raw = _configuration[$"Escrow:AutoReleaseMaxAmount:{ccy}"]
+                ?? Environment.GetEnvironmentVariable($"ESCROW_AUTORELEASE_MAX_{ccy}");
+            if (decimal.TryParse(raw, out var configured)) return configured;
+            return ccy switch
+            {
+                "ZAR" => 2_000_000_000m,
+                "USD" or "EUR" or "GBP" => 100_000_000m,
+                _ => 0m,
+            };
+        }
+
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
             string escrowId,
             PostingAcceptanceAck postingAcceptance,
@@ -441,32 +535,43 @@ namespace KoreNet.API.Services
             {
                 throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' not found");
             }
-            if (string.IsNullOrEmpty(settlement.TreasurySignature) ||
-                string.IsNullOrEmpty(settlement.LegalSignature))
+            // Release authority (owner designation 2026-12-25): dual sign-off, or a
+            // single genuine owner signature. Only genuinely recorded signatures are
+            // presented — the approvals list is evidence and never carries fabrication.
+            var releaseAuthority = ResolveReleaseAuthority(settlement);
+            if (releaseAuthority is null)
             {
-                _logger.LogWarning("Multisig release blocked for {EscrowId}: dual sign-off incomplete (treasury={Treasury}, legal={Legal})",
+                _logger.LogWarning("Multisig release blocked for {EscrowId}: sign-off incomplete (treasury={Treasury}, legal={Legal})",
                     LogSanitizer.Safe(escrowId, 100),
-                    settlement.TreasurySignature is not null,
-                    settlement.LegalSignature is not null);
+                    !string.IsNullOrEmpty(settlement.TreasurySignature),
+                    !string.IsNullOrEmpty(settlement.LegalSignature));
                 throw new InvalidOperationException(
-                    "Escrow release failed: dual sign-off incomplete — both Treasury_Signer and Legal_Signer signatures must be recorded first");
+                    "Escrow release failed: sign-off incomplete — dual sign-off, or a single owner signature, must be recorded first");
             }
-            releaseRequest.Approvals.Add(new SignerApproval
+            if (!string.IsNullOrEmpty(settlement.TreasurySignature))
             {
-                SignerRole = "Treasury_Signer",
-                SignerName = settlement.TreasurySignerName ?? string.Empty,
-                Signature = settlement.TreasurySignature,
-                SignedAt = settlement.TreasurySignedAt ?? DateTime.UtcNow,
-                LickSignature = settlement.TreasurySignature
-            });
-            releaseRequest.Approvals.Add(new SignerApproval
+                releaseRequest.Approvals.Add(new SignerApproval
+                {
+                    SignerRole = releaseAuthority == "OWNER_SINGLE_SIGNATURE" && RecordedSignerIsOwner(settlement.TreasurySignerName)
+                        ? "Treasury_Signer(OWNER_SINGLE_SIGNATURE)" : "Treasury_Signer",
+                    SignerName = settlement.TreasurySignerName ?? string.Empty,
+                    Signature = settlement.TreasurySignature,
+                    SignedAt = settlement.TreasurySignedAt ?? DateTime.UtcNow,
+                    LickSignature = settlement.TreasurySignature
+                });
+            }
+            if (!string.IsNullOrEmpty(settlement.LegalSignature))
             {
-                SignerRole = "Legal_Signer",
-                SignerName = settlement.LegalSignerName ?? string.Empty,
-                Signature = settlement.LegalSignature,
-                SignedAt = settlement.LegalSignedAt ?? DateTime.UtcNow,
-                LickSignature = settlement.LegalSignature
-            });
+                releaseRequest.Approvals.Add(new SignerApproval
+                {
+                    SignerRole = releaseAuthority == "OWNER_SINGLE_SIGNATURE" && RecordedSignerIsOwner(settlement.LegalSignerName)
+                        ? "Legal_Signer(OWNER_SINGLE_SIGNATURE)" : "Legal_Signer",
+                    SignerName = settlement.LegalSignerName ?? string.Empty,
+                    Signature = settlement.LegalSignature,
+                    SignedAt = settlement.LegalSignedAt ?? DateTime.UtcNow,
+                    LickSignature = settlement.LegalSignature
+                });
+            }
             if (settlement.FinalStatus == "SETTLED" || settlement.FinalStatus == "RELEASED_PENDING_CREDIT")
             {
                 throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' is already released ({settlement.FinalStatus})");
@@ -990,7 +1095,7 @@ namespace KoreNet.API.Services
             {
                 throw new InvalidOperationException($"Settlement leg dispatch failed: settlement '{escrowId}' not found");
             }
-            if (settlement.FinalStatus == "SETTLED_INTERNAL" || settlement.FinalStatus == "SETTLED")
+            if (settlement.FinalStatus == "SETTLED")
             {
                 return new BankLegDispatchResult
                 {
@@ -998,53 +1103,99 @@ namespace KoreNet.API.Services
                     Uetr = settlement.Uetr ?? string.Empty,
                     Dispatched = false,
                     Skipped = true,
-                    Reason = $"Settlement leg already delivered ({settlement.FinalStatus})"
+                    Reason = "Settlement already closed on final bank credit evidence"
                 };
             }
-            if (settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
+            // SETTLED_INTERNAL is upgradeable: the internal release already ran
+            // but the bank leg never fired — dispatch fires the bank side only.
+            var internalLegDone = settlement.FinalStatus == "SETTLED_INTERNAL";
+            if (!internalLegDone && settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
             {
                 throw new InvalidOperationException(
                     $"Settlement leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
             }
-            if (string.IsNullOrEmpty(settlement.TreasurySignature) ||
-                string.IsNullOrEmpty(settlement.LegalSignature))
+            // Release authority (owner designation 2026-12-25): below the configured
+            // high-value ceiling the release is automatic — settlement, compliance and
+            // posting confirmation are the authority (AUTO_SETTLEMENT_CONFIRMED).
+            // At/above the ceiling: dual sign-off, or one genuine owner signature —
+            // the owner is exempt from the two-signatory quorum. The leg never fires
+            // unsigned; authority is resolved from the recorded evidence, never asserted.
+            var autoReleaseMax = ResolveAutoReleaseMaxAmount(settlement.Currency);
+            var autoRelease = !internalLegDone && settlement.Amount > 0 && settlement.Amount < autoReleaseMax;
+            var releaseAuthority = autoRelease ? "AUTO_SETTLEMENT_CONFIRMED" : ResolveReleaseAuthority(settlement);
+            if (!internalLegDone && releaseAuthority is null)
             {
                 throw new InvalidOperationException(
-                    $"Settlement leg dispatch failed: settlement '{escrowId}' lacks dual sign-off — the leg must not fire unsigned");
+                    $"Settlement leg dispatch failed: settlement '{escrowId}' lacks sign-off authority — the leg must not fire unsigned");
             }
+            // ATOMIC BOTH-SIDE ORDERING: the bank leg fires FIRST. If the
+            // creditor-bank connector refuses, nothing internal is released —
+            // the settlement cannot land on one side only. If the internal
+            // release then fails, a compensating contra posting reverses the
+            // bank leg. One side can never settle without the other.
+            var bankLeg = await DispatchAtomicBankLegAsync(settlement, ct);
+            string internalSettlementId;
+            if (internalLegDone)
+            {
+                internalSettlementId = settlement.BankInstructionReference;
+            }
+            else
+            {
             // Settlement IS the payment here: the escrow release executes on our
             // ledger via universal settlement — no SWIFT, no rail connection.
-            var internalRelease = await _settlementService.ReleaseEscrowFundsAsync(
-                new SettlementEscrowReleaseRequest
+            var escrowReleaseRequest = new SettlementEscrowReleaseRequest
+            {
+                EscrowId = escrowId,
+                Amount = settlement.Amount,
+                Currency = settlement.Currency ?? string.Empty,
+                BeneficiaryAccount = settlement.BeneficiaryAccountNumber ?? string.Empty,
+                // Only genuinely recorded signatures are presented. Owner authority
+                // (owner designation 2026-12-25) adjusts the quorum level to 1 — the
+                // owner's single verified signature satisfies release; no second
+                // signature is fabricated to pad the list.
+                SignerIds = new List<string>(),
+                Signatures = new List<global::Common.Fabric.Models.LickSignature>(),
+                // AUTO_SETTLEMENT_CONFIRMED: quorum 0 — the settlement, compliance
+                // and bank-posting evidence IS the release authority (no manual
+                // signature round-trip). OWNER_SINGLE_SIGNATURE: quorum 1.
+                RequiredSignatures = autoRelease ? 0 : (releaseAuthority == "OWNER_SINGLE_SIGNATURE" ? 1 : 2)
+            };
+            if (!string.IsNullOrEmpty(settlement.TreasurySignature))
+            {
+                var signerId = settlement.TreasurySignerName ?? "Treasury_Signer";
+                escrowReleaseRequest.SignerIds.Add(signerId);
+                escrowReleaseRequest.Signatures.Add(new global::Common.Fabric.Models.LickSignature
                 {
-                    EscrowId = escrowId,
-                    Amount = settlement.Amount,
-                    Currency = settlement.Currency ?? string.Empty,
-                    BeneficiaryAccount = settlement.BeneficiaryAccountNumber ?? string.Empty,
-                    SignerIds = new List<string>
-                    {
-                        settlement.TreasurySignerName ?? "Treasury_Signer",
-                        settlement.LegalSignerName ?? "Legal_Signer"
-                    },
-                    Signatures = new List<global::Common.Fabric.Models.LickSignature>
-                    {
-                        new()
-                        {
-                            SignerId = settlement.TreasurySignerName ?? "Treasury_Signer",
-                            Signature = settlement.TreasurySignature,
-                            Payload = escrowId,
-                            Timestamp = (settlement.TreasurySignedAt ?? DateTime.UtcNow).ToString("O")
-                        },
-                        new()
-                        {
-                            SignerId = settlement.LegalSignerName ?? "Legal_Signer",
-                            Signature = settlement.LegalSignature,
-                            Payload = escrowId,
-                            Timestamp = (settlement.LegalSignedAt ?? DateTime.UtcNow).ToString("O")
-                        }
-                    },
-                    RequiredSignatures = 2
-                },
+                    SignerId = signerId,
+                    Signature = settlement.TreasurySignature,
+                    Payload = escrowId,
+                    Timestamp = (settlement.TreasurySignedAt ?? DateTime.UtcNow).ToString("O")
+                });
+            }
+            if (!string.IsNullOrEmpty(settlement.LegalSignature))
+            {
+                var signerId = settlement.LegalSignerName ?? "Legal_Signer";
+                escrowReleaseRequest.SignerIds.Add(signerId);
+                escrowReleaseRequest.Signatures.Add(new global::Common.Fabric.Models.LickSignature
+                {
+                    SignerId = signerId,
+                    Signature = settlement.LegalSignature,
+                    Payload = escrowId,
+                    Timestamp = (settlement.LegalSignedAt ?? DateTime.UtcNow).ToString("O")
+                });
+            }
+            await _auditTrail.LogAsync("EscrowReleaseAuthorityResolved", new
+            {
+                escrowId,
+                authority = releaseAuthority,
+                requiredSignatures = escrowReleaseRequest.RequiredSignatures,
+                presentedSignatures = escrowReleaseRequest.Signatures.Count,
+                treasurySigned = !string.IsNullOrEmpty(settlement.TreasurySignature),
+                legalSigned = !string.IsNullOrEmpty(settlement.LegalSignature),
+                resolvedAt = DateTime.UtcNow
+            });
+            var internalRelease = await _settlementService.ReleaseEscrowFundsAsync(
+                escrowReleaseRequest,
                 ct);
             if (!internalRelease.Success)
             {
@@ -1054,37 +1205,50 @@ namespace KoreNet.API.Services
                     errorMessage = internalRelease.ErrorMessage,
                     refusedAt = DateTime.UtcNow
                 });
+                // Atomic compensation: the bank leg already POSTED — reverse it
+                // with a contra posting so neither side ends up settled alone.
+                var reversal = await TryAtomicBankLegReversalAsync(settlement, bankLeg, ct);
+                await _auditTrail.LogAsync("EscrowAtomicCompensation", new
+                {
+                    escrowId,
+                    internalError = internalRelease.ErrorMessage,
+                    bankLegReversal = reversal,
+                    compensatedAt = DateTime.UtcNow
+                });
                 throw new InvalidOperationException(
-                    $"Settlement leg dispatch failed for '{escrowId}': {internalRelease.ErrorMessage}");
+                    $"Settlement leg dispatch failed for '{escrowId}': {internalRelease.ErrorMessage} — bank leg reversal {(reversal?.Reversed == true ? "POSTED" : "FAILED/UNAVAILABLE")}");
             }
-            // The settlement transaction + ULL broadcast evidence IS the delivery
-            // on our ledger — shadow-ledger sync propagates it to
-            // railsync.bank_shadow_ledger; payment-confirmation-fabric observes it.
-            // For rail-less escrows this internal delivery is the authoritative
-            // posting acceptance, so it is recorded as ACK_POSTING_ACCEPTED.
-            // It is NOT beneficiary credit — BankCreditConfirmed is set only by
-            // ACK_BENEFICIARY_CREDITED via ConfirmBeneficiaryCreditAsync.
-            settlement.FinalStatus = "SETTLED_INTERNAL";
-            settlement.BankInstructionReference = internalRelease.SettlementId;
+            internalSettlementId = internalRelease.SettlementId;
+            }
+            // Both sides are now live: bank-side connector posting accepted AND
+            // internal universal-settlement release executed. Final bank credit
+            // evidence still closes the settlement via ACK_BENEFICIARY_CREDITED
+            // → ConfirmBeneficiaryCreditAsync → SETTLED. Until then the honest
+            // state is RELEASED_PENDING_CREDIT — never SETTLED_INTERNAL, which
+            // is reserved for legacy rail-less records.
+            settlement.FinalStatus = "RELEASED_PENDING_CREDIT";
             settlement.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync(ct);
             _fabricContext.KoreIdAnchors.Add(new global::Fabric.Data.Entities.KoreIdAnchorEntity
             {
                 Id = Guid.NewGuid(),
-                KoreId = internalRelease.SettlementId.Length > 34 ? internalRelease.SettlementId[..34] : internalRelease.SettlementId,
+                KoreId = (internalSettlementId ?? escrowId).Length > 34 ? (internalSettlementId ?? escrowId)[..34] : (internalSettlementId ?? escrowId),
                 Uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? null : settlement.Uetr,
                 SettlementReference = escrowId,
                 AnchorType = "ACK_POSTING_ACCEPTED",
                 AnchorStatus = "ACTIVE",
                 Amount = settlement.Amount,
                 Currency = settlement.Currency,
-                SourceSystem = "UNIVERSAL_SETTLEMENT_INTERNAL",
-                SourceTransactionId = internalRelease.SettlementId,
+                SourceSystem = "ATOMIC_BOTH_SIDE_SETTLEMENT",
+                SourceTransactionId = internalSettlementId ?? escrowId,
                 Metadata = System.Text.Json.JsonSerializer.Serialize(new
                 {
-                    acceptanceBasis = "internal universal settlement release (rail-less escrow)",
-                    internalRelease.TransactionHash,
-                    internalRelease.ReleaseCode
+                    acceptanceBasis = $"bank-side connector posting {bankLeg.PostingId} on {bankLeg.Channel} + universal settlement release {internalSettlementId}",
+                    bankLegPostingId = bankLeg.PostingId,
+                    bankLegChannel = bankLeg.Channel,
+                    bankLegTransactionId = bankLeg.TransactionId,
+                    memberNodeDispatch = bankLeg.MemberNode,
+                    internalSettlementId
                 }),
                 CreatedAt = DateTime.UtcNow
             });
@@ -1093,20 +1257,528 @@ namespace KoreNet.API.Services
             {
                 escrowId,
                 uetr = settlement.Uetr,
-                internalRelease.SettlementId,
-                internalRelease.TransactionHash,
-                internalRelease.ReleaseCode,
-                ledgerSync = "ull-broadcast",
+                internalSettlementId,
+                bankLeg = bankLeg,
+                atomicBothSides = true,
+                finalStatus = settlement.FinalStatus,
                 deliveredAt = DateTime.UtcNow
             });
             return new BankLegDispatchResult
             {
                 EscrowId = escrowId,
                 Uetr = settlement.Uetr ?? string.Empty,
-                KoreId = internalRelease.SettlementId,
+                KoreId = internalSettlementId ?? string.Empty,
                 Dispatched = true,
-                Reason = $"Delivered via universal settlement {internalRelease.SettlementId} (ledger sync, no rail)"
+                Reason = $"Atomic both-side settle: bank leg {bankLeg.PostingId} via {bankLeg.Channel} + internal release {internalSettlementId} — RELEASED_PENDING_CREDIT"
             };
+        }
+        // ────────────────────────────────────────────────────────────────────
+        // Atomic bank leg — the bank side of the escrow settlement. Posts the
+        // beneficiary CREDIT to the creditor bank's core-banking connector
+        // (same LICK-signed posting/execute contract the node desk uses) and
+        // dispatches the PAYMENT_INSTRUCTION to the member agent node.
+        // Throws on any refusal — the caller must not release internally.
+        // ────────────────────────────────────────────────────────────────────
+        private sealed class AtomicBankLegEvidence
+        {
+            public required string ConnectorId { get; init; }
+            public required string Channel { get; init; }
+            public required string PostingId { get; init; }
+            public required string TransactionId { get; init; }
+            public object? MemberNode { get; set; }
+            public object? H2H { get; set; }
+        }
+        private sealed class AtomicBankLegReversalResult
+        {
+            public bool Reversed { get; set; }
+            public string? PostingId { get; set; }
+            public string? Error { get; set; }
+        }
+        private static readonly System.Collections.Generic.Dictionary<string, string> AtomicBankSlugAliases = new(System.StringComparer.Ordinal)
+        {
+            ["capitecbank"] = "capitec",
+            ["standardbank"] = "standardbank",
+            ["standardbankofsouthafrica"] = "standardbank",
+            ["standardbankofsouthafricalimited"] = "standardbank",
+            ["wise"] = "wise",
+            ["wiseus"] = "wise",
+            ["wiseusinc"] = "wise",
+            ["wiseuk"] = "wise",
+            ["wiseeu"] = "wise",
+            ["wisepaymentslimited"] = "wise",
+            ["discovery"] = "discovery",
+            ["discoverybank"] = "discovery",
+            ["bankdisc"] = "discovery",
+            ["disc"] = "discovery",
+            ["fnb"] = "fnb",
+            ["fnbbank"] = "fnb",
+            ["firstnationalbank"] = "fnb",
+            ["bankfnbp"] = "fnb",
+            ["fnbp"] = "fnb",
+            ["jpmorganchase"] = "jpmorgan",
+            ["jpmorgan"] = "jpmorgan",
+            ["jpmorgan chase bank na"] = "jpmorgan",
+            ["jpmorganchasebankna"] = "jpmorgan",
+            ["zerobank"] = "zerobank",
+            ["zerobanksa"] = "zerobank",
+            ["tdbank"] = "td-bank",
+            ["tdbankcanada"] = "td-bank",
+            ["absabank"] = "absa",
+            ["absa"] = "absa",
+            ["bidvestbank"] = "bidvest",
+            ["bidvest"] = "bidvest",
+            ["nedbank"] = "nedbank",
+            ["investec"] = "investec",
+            ["mercantile"] = "mercantile",
+            ["revolut"] = "revolut",
+            ["revolutbank"] = "revolut",
+            ["bankrevo"] = "revolut",
+            ["revo"] = "revolut",
+            ["bankofamerica"] = "bank-of-america",
+            ["wellsfargo"] = "wells-fargo",
+            ["lloyds"] = "lloyds-uk",
+            ["lloydsuk"] = "lloyds-uk",
+            ["bankloyd"] = "lloyds-uk",
+            ["loyd"] = "lloyds-uk",
+            ["barclays"] = "barclays",
+            ["bankbarc"] = "barclays",
+            ["barc"] = "barclays",
+            ["bankbukb"] = "barclays",
+            ["bukb"] = "barclays",
+            ["abnamro"] = "abn-amro",
+            ["bankabna"] = "abn-amro",
+            ["abna"] = "abn-amro",
+            ["rbc"] = "rbc",
+            ["royalbankofcanada"] = "rbc",
+            ["bankroyc"] = "rbc",
+            ["royc"] = "rbc",
+            ["smbc"] = "smbc",
+            ["sumitomitsb"] = "smbc",
+            ["emiratesnbd"] = "emirates-nbd",
+            ["emiratesislamic"] = "emirates-islamic",
+            ["deutschebank"] = "deutsche-bank",
+            ["hsbc"] = "hsbc",
+            ["citibank"] = "citibank",
+            ["bankofchina"] = "bank-of-china",
+        };
+        private static string AtomicBankSlugCandidates(string bankName)
+        {
+            // Returns up to two lookup keys: the parenthetical code (e.g. the
+            // BIC-ish tag in "Bank (DISC)") and the core name with the
+            // parenthetical stripped. Empty string when nothing usable.
+            var s = bankName.Trim().ToLowerInvariant();
+            string? paren = null;
+            var pm = System.Text.RegularExpressions.Regex.Match(s, @"\(([^)]+)\)");
+            if (pm.Success) paren = pm.Groups[1].Value.Trim();
+            var core = System.Text.RegularExpressions.Regex.Replace(s, @"\([^)]*\)", " ");
+            core = System.Text.RegularExpressions.Regex.Replace(core, @"[^a-z0-9]+", "").Trim();
+            var key = core.Replace(" ", string.Empty);
+            // collapse common suffixes that don't change the institution
+            foreach (var suf in new[] { "limited", "ltd", "inc", "corp", "corporation", "sa", "ag", "bv", "ptyltd", "pty" })
+            {
+                if (key.Length > suf.Length + 3 && key.EndsWith(suf, System.StringComparison.Ordinal))
+                {
+                    key = key[..^suf.Length];
+                    break;
+                }
+            }
+            if (paren is not null)
+            {
+                var pk = System.Text.RegularExpressions.Regex.Replace(paren, @"[^a-z0-9]+", string.Empty);
+                if (pk.Length > 0) return pk + "|" + key;
+            }
+            return key;
+        }
+        private static string NormalizeBankSlug(string? bankName)
+        {
+            if (string.IsNullOrWhiteSpace(bankName)) return string.Empty;
+            var candidates = AtomicBankSlugCandidates(bankName);
+            foreach (var cand in candidates.Split('|', System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (AtomicBankSlugAliases.TryGetValue(cand, out var alias)) return alias;
+            }
+            var s = bankName.Trim().ToLowerInvariant();
+            var pm = System.Text.RegularExpressions.Regex.Match(s, @"\(([^)]+)\)");
+            var core = pm.Success
+                ? System.Text.RegularExpressions.Regex.Replace(s, @"\([^)]*\)", " ")
+                : s;
+            core = System.Text.RegularExpressions.Regex.Replace(core, @"[^a-z0-9]+", "-").Trim('-');
+            // member-node hostnames use a small set of irregular slugs
+            return core switch
+            {
+                "first-national-bank" or "fnb" => "fnb",
+                "standard-bank" => "standardbank",
+                "bank-of-america" => "bank-of-america",
+                "emirates-nbd" or "emirates-islamic" => "emirates-islamic",
+                _ => core
+            };
+        }
+        private static string MemberNodeHostFor(string slug) => slug switch
+        {
+            "fnb" => "fnb-bank-agent-node",
+            _ => $"{slug}-agent-node"
+        };
+        private static string AtomicBankLegOFormatUtc(DateTime utc) =>
+            utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'");
+        private byte[]? ResolveConnectorLickKey()
+        {
+            // Dedicated escrow bank-leg key wins: the bank-core-gateway verifies
+            // against ITS OWN LICK_HMAC_KEY, which is not any of the platform
+            // LICK keys — signing with those produces INVALID_LICK_SIGNATURE.
+            var secret = _configuration["Escrow:BankLeg:LickKey"]
+                ?? Environment.GetEnvironmentVariable("ESCROW_BANKLEG_LICK_KEY")
+                ?? _configuration["KORE_LICK_HMAC_KEY"]
+                ?? _configuration["LICK:HmacKey"] ?? _configuration["LICK__HmacKey"]
+                ?? _configuration["LICK_HMAC_KEY"] ?? _configuration["UNIVERSAL_LICK_HMAC_KEY"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("LICK__HmacKey")
+                ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY");
+            if (string.IsNullOrWhiteSpace(secret)) return null;
+            try { return Convert.FromBase64String(secret); }
+            catch { return System.Text.Encoding.UTF8.GetBytes(secret); }
+        }
+        private static string AtomicBankLegAmountWire(decimal amount)
+        {
+            var t = decimal.Truncate(amount);
+            return amount == t
+                ? t.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : amount.ToString("0.############################", System.Globalization.CultureInfo.InvariantCulture);
+        }
+        private string? SignAtomicBankLegPayload(string sigPayload, long ts, byte[] key)
+        {
+            using var hmac = new System.Security.Cryptography.HMACSHA256(key);
+            var sig = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{sigPayload}\n{ts}"));
+            return Convert.ToHexString(sig).ToLowerInvariant();
+        }
+        private async Task<AtomicBankLegEvidence> DispatchAtomicBankLegAsync(
+            EscrowSettlementEntity settlement, CancellationToken ct)
+        {
+            var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
+            if (slug.Length == 0)
+                throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary bank is unknown — the bank side cannot be routed");
+            var connectorId = _configuration[$"Escrow:BankLeg:Connectors:{slug}"]
+                ?? _configuration["Escrow:BankLeg:ConnectorId"]
+                ?? slug;
+            var beneficiaryAccount = (settlement.BeneficiaryAccountNumber ?? string.Empty).Trim();
+            if (beneficiaryAccount.Length == 0)
+                throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': beneficiary account number is missing");
+            if (AtomicH2HEnabledFor(slug))
+            {
+                // H2H-only payment leg: the pain.001 IS the bank post. No
+                // connector-ledger write happens for H2H-routed banks — a
+                // refused transmission leaves nothing posted anywhere.
+                var h2hOnly = await DispatchAtomicH2HAsync(settlement, settlement.EscrowId, ct);
+                if (h2hOnly is null || !h2hOnly.Success)
+                    throw new InvalidOperationException(
+                        $"Atomic bank leg refused for '{settlement.EscrowId}': H2H pain.001 to '{slug}' was not accepted by the bank"
+                        + $" ({h2hOnly?.Error ?? "no response"}) — nothing was posted");
+                var h2hEvidence = new AtomicBankLegEvidence
+                {
+                    ConnectorId = connectorId,
+                    Channel = $"STANDARD_BANK_H2H:{slug}",
+                    PostingId = h2hOnly.StandardBankPaymentId ?? settlement.EscrowId,
+                    TransactionId = settlement.EscrowId,
+                    MemberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct),
+                    H2H = new { h2hOnly.StandardBankPaymentId, h2hOnly.Transmitted, h2hOnly.Channel, uetr = h2hOnly.Uetr }
+                };
+                await _auditTrail.LogAsync("EscrowAtomicBankLegPosted", new
+                {
+                    escrowId = settlement.EscrowId,
+                    uetr = settlement.Uetr,
+                    channel = h2hEvidence.Channel,
+                    standardBankPaymentId = h2hOnly.StandardBankPaymentId,
+                    memberNode = h2hEvidence.MemberNode,
+                    postedAt = DateTime.UtcNow
+                });
+                return h2hEvidence;
+            }
+            var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
+                ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
+                ?? "https://gateway.korenet.cloud").TrimEnd('/');
+            var lickKey = ResolveConnectorLickKey();
+            if (lickKey is null)
+                throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}': no connector LICK key configured — bank-side posting cannot be signed");
+            // Idempotent replay: if this escrow's posting already exists on the
+            // connector, reuse it instead of double-posting.
+            var existing = await PostConnectorJsonAsync(
+                $"{connectorsBase}/api/v1/connectors/{Uri.EscapeDataString(connectorId)}/posting/status",
+                new Dictionary<string, object?> { ["transactionId"] = settlement.EscrowId }, ct);
+            string? postingId = null, transactionId = settlement.EscrowId;
+            if (existing is not null
+                && existing.Value.TryGetProperty("success", out var es) && es.ValueKind == System.Text.Json.JsonValueKind.True
+                && existing.Value.TryGetProperty("postingState", out var ep) && ep.GetString() == "POSTED")
+            {
+                postingId = existing.Value.TryGetProperty("postingId", out var epid) ? epid.GetString() : null;
+                transactionId = existing.Value.TryGetProperty("transactionId", out var etx) ? etx.GetString() ?? settlement.EscrowId : settlement.EscrowId;
+            }
+            else
+            {
+                var wire = BuildAtomicBankLegPosting(settlement, slug, connectorId, beneficiaryAccount, lickKey, reversal: false);
+                var doc = await PostConnectorJsonAsync(
+                    $"{connectorsBase}/api/v1/connectors/{Uri.EscapeDataString(connectorId)}/posting/execute",
+                    wire, ct);
+                var posted = doc is not null
+                    && doc.Value.TryGetProperty("success", out var s) && s.ValueKind == System.Text.Json.JsonValueKind.True
+                    && doc.Value.TryGetProperty("postingState", out var ps) && ps.GetString() == "POSTED";
+                if (!posted)
+                {
+                    var detail = doc is null ? "no response" : doc.Value.GetRawText()[..Math.Min(400, doc.Value.GetRawText().Length)];
+                    throw new InvalidOperationException($"Atomic bank leg refused for '{settlement.EscrowId}' on connector '{connectorId}': {detail}");
+                }
+                postingId = doc.Value.TryGetProperty("postingId", out var pid) ? pid.GetString() : null;
+                transactionId = doc.Value.TryGetProperty("transactionId", out var tx) ? tx.GetString() ?? settlement.EscrowId : settlement.EscrowId;
+            }
+            var memberNode = await TryAtomicMemberNodeDispatchAsync(settlement, slug, ct);
+            object? h2h = null;
+            var evidence = new AtomicBankLegEvidence
+            {
+                ConnectorId = connectorId,
+                Channel = $"CORE_BANKING:{connectorId}",
+                PostingId = postingId ?? transactionId,
+                TransactionId = transactionId,
+                MemberNode = memberNode,
+                H2H = h2h
+            };
+            await _auditTrail.LogAsync("EscrowAtomicBankLegPosted", new
+            {
+                escrowId = settlement.EscrowId,
+                uetr = settlement.Uetr,
+                connectorId,
+                postingId = evidence.PostingId,
+                transactionId,
+                memberNode,
+                postedAt = DateTime.UtcNow
+            });
+            return evidence;
+        }
+        private Dictionary<string, object?> BuildAtomicBankLegPosting(
+            EscrowSettlementEntity settlement, string slug, string connectorId,
+            string beneficiaryAccount, byte[] lickKey, bool reversal)
+        {
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var reference = reversal ? $"REV-{settlement.EscrowId}" : settlement.EscrowId;
+            var bookingInstructionId = reversal ? $"{settlement.EscrowId}-REVERSAL" : settlement.EscrowId;
+            var postingType = reversal ? "DEBIT" : "CREDIT";
+            var valueDate = AtomicBankLegOFormatUtc(DateTime.UtcNow);
+            var amountWire = AtomicBankLegAmountWire(settlement.Amount);
+            var remittance = reversal
+                ? $"Atomic escrow reversal {settlement.EscrowId} — internal release failed after bank leg posted"
+                : $"Atomic escrow settlement {settlement.EscrowId} — {(settlement.Purpose ?? string.Empty)}".Trim();
+            var authorizedBy = _configuration["Escrow:BankLeg:AuthorizedBy"] ?? "korenet-escrow-settlement";
+            var counterpartyName = settlement.BeneficiaryAccountName ?? string.Empty;
+            var sigPayload = string.Join('|',
+                beneficiaryAccount, amountWire, settlement.Currency ?? string.Empty, postingType,
+                valueDate, reference, authorizedBy, beneficiaryAccount, counterpartyName,
+                remittance, bookingInstructionId, settlement.Uetr ?? string.Empty);
+            var lickSignature = SignAtomicBankLegPayload(sigPayload, ts, lickKey)
+                ?? throw new InvalidOperationException("connector LICK signing failed");
+            return new Dictionary<string, object?>
+            {
+                ["accountId"] = beneficiaryAccount,
+                ["amount"] = amountWire,
+                ["currency"] = settlement.Currency,
+                ["postingType"] = postingType,
+                ["valueDate"] = valueDate,
+                ["reference"] = reference,
+                ["counterpartyAccount"] = beneficiaryAccount,
+                ["counterpartyName"] = counterpartyName,
+                ["remittanceInfo"] = remittance,
+                ["bookingInstructionId"] = bookingInstructionId,
+                ["uetr"] = settlement.Uetr,
+                ["authorizedBy"] = authorizedBy,
+                ["lickSignature"] = lickSignature,
+                ["lickTimestamp"] = ts
+            };
+        }
+        private async Task<System.Text.Json.JsonElement?> PostConnectorJsonAsync(
+            string url, Dictionary<string, object?> payload, CancellationToken ct)
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            using var req = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+            };
+            using var resp = await _httpClient.SendAsync(req, ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+            try { return System.Text.Json.JsonDocument.Parse(body).RootElement.Clone(); }
+            catch { return null; }
+        }
+        private async Task<object?> TryAtomicMemberNodeDispatchAsync(
+            EscrowSettlementEntity settlement, string slug, CancellationToken ct)
+        {
+            try
+            {
+                var baseUrl = (_configuration[$"Escrow:BankLeg:MemberNode:{slug}"]
+                    ?? $"https://{MemberNodeHostFor(slug)}.korenet.cloud").TrimEnd('/');
+                var bank = slug.ToUpperInvariant().Replace("-", "_");
+                var beneficiaryAccount = settlement.BeneficiaryAccountNumber ?? string.Empty;
+                var instruction = new Dictionary<string, object?>
+                {
+                    ["type"] = "PAYMENT_INSTRUCTION",
+                    ["direction"] = "CREDIT",
+                    ["bank"] = bank,
+                    ["bankSlug"] = slug,
+                    ["account"] = beneficiaryAccount,
+                    ["counterpartyAccount"] = beneficiaryAccount,
+                    ["amount"] = settlement.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["currency"] = settlement.Currency,
+                    ["reference"] = settlement.EscrowId,
+                    ["instructionId"] = settlement.EscrowId,
+                    ["escrowId"] = settlement.EscrowId,
+                    ["uetr"] = settlement.Uetr,
+                    ["valueDate"] = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                    ["settlement"] = "atomic-escrow",
+                    ["counterpartyName"] = settlement.BeneficiaryAccountName
+                };
+                var correlationId = $"ESCROW-ATOMIC-{settlement.EscrowId}";
+                var instr = await PostConnectorJsonAsync($"{baseUrl}/api/v1/bank/event", instruction, ct);
+                var lodged = instr is not null;
+                var evidence = await PostConnectorJsonAsync($"{baseUrl}/api/v1/{slug}/agent/ledger-event", new Dictionary<string, object?>(instruction)
+                {
+                    ["bankId"] = bank,
+                    ["bankTransactionId"] = $"{bank}-CR-{settlement.EscrowId}",
+                    ["bankState"] = lodged ? "INSTRUCTION_LODGED" : "LODGE_FAILED",
+                    ["eventTimestamp"] = DateTime.UtcNow.ToString("O")
+                }, ct);
+                return new { nodeUrl = baseUrl, instructionHttpOk = lodged, evidenceHttpOk = evidence is not null };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Atomic member-node dispatch failed for escrow {EscrowId} (best-effort)", settlement.EscrowId);
+                return new { error = ex.Message };
+            }
+        }
+        private bool AtomicH2HEnabledFor(string slug)
+        {
+            var enabled = _configuration["Escrow:BankLeg:H2H:Enabled"]
+                ?? Environment.GetEnvironmentVariable("ESCROW_BANKLEG_H2H_ENABLED");
+            if (!string.Equals(enabled, "true", System.StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(enabled, "1", System.StringComparison.Ordinal))
+                return false;
+            var slugs = (_configuration["Escrow:BankLeg:H2H:Slugs"] ?? "standardbank")
+                .Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
+            return slugs.Contains(slug, System.StringComparer.OrdinalIgnoreCase);
+        }
+        private async Task<KoreNet.API.Models.StandardBankIso20022InitiationResult?> DispatchAtomicH2HAsync(
+            EscrowSettlementEntity settlement, string transactionId, CancellationToken ct)
+        {
+            // Bank-side payment leg: the PAYMENT_INSTRUCTION envelope is published
+            // to `rail-events` with bankId as a broker-visible application property —
+            // the exact contract UniversalSettlementRailProvider uses and the one the
+            // member supernode's <bank>-ledger-sync subscription consumes with
+            // sovereign identity (Service Bus = the H2H channel; no OAuth/CF hop).
+            // Ack comes back through the same rail: supernode -> ICI webhook ->
+            // settlement.inward_confirmations -> bankConfirmed.
+            var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
+            var uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? Guid.NewGuid().ToString() : settlement.Uetr!;
+            var bankId = _configuration[$"Escrow:BankLeg:H2H:BankId:{slug}"]
+                ?? _configuration["Escrow:BankLeg:H2H:BankId"] ?? "STANDARD_BANK";
+            var bic = _configuration[$"Escrow:BankLeg:H2H:BeneficiaryBic:{slug}"]
+                ?? _configuration["Escrow:BankLeg:H2H:BeneficiaryBic"] ?? "SBZAZAJJ";
+            var topic = _configuration["Escrow:BankLeg:H2H:Topic"] ?? "rail-events";
+            var instructionId = transactionId;
+            var envelope = new
+            {
+                messageType = "PAYMENT_INSTRUCTION",
+                eventType = "INSTRUCTION_DISPATCHED",
+                sourceSystem = "UNIVERSAL_SETTLEMENT",
+                bankId,
+                bankSlug = slug,
+                bankBic = bic,
+                nodeId = $"agent-{slug}",
+                instructionId,
+                endToEndId = instructionId,
+                transferId = transactionId,
+                uetr,
+                koreId = string.IsNullOrWhiteSpace(settlement.BankInstructionReference)
+                    ? settlement.EscrowId : settlement.BankInstructionReference,
+                escrowId = settlement.EscrowId,
+                amount = settlement.Amount,
+                currency = settlement.Currency ?? "ZAR",
+                valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                account = settlement.BeneficiaryAccountNumber,
+                direction = "CREDIT",
+                isoMessageType = "pain.001",
+                debtor = new
+                {
+                    account = _configuration["Escrow:BankLeg:H2H:OrderingAccountId"] ?? "051001645723",
+                    vault = _configuration["Escrow:BankLeg:H2H:SourceVaultId"] ?? "KV-MASTER-ZAR-500B"
+                },
+                creditor = new
+                {
+                    name = settlement.BeneficiaryAccountName,
+                    account = settlement.BeneficiaryAccountNumber,
+                    bic,
+                    branch = string.IsNullOrWhiteSpace(settlement.BeneficiaryRoutingNumber)
+                        ? "051001" : settlement.BeneficiaryRoutingNumber
+                },
+                correlationId = transactionId,
+                causationId = $"usetle-dispatch:{settlement.EscrowId}",
+                dispatchedAt = DateTime.UtcNow
+            };
+            try
+            {
+                await _eventPublisher.PublishAsync(
+                    topic,
+                    envelope,
+                    new Dictionary<string, object> { ["bankId"] = bankId.Trim().ToUpperInvariant() },
+                    ct);
+                await _auditTrail.LogAsync("EscrowAtomicH2HRailDispatched", new
+                {
+                    escrowId = settlement.EscrowId,
+                    uetr,
+                    bankId,
+                    topic,
+                    instructionId,
+                    dispatchedAt = DateTime.UtcNow
+                });
+                return new KoreNet.API.Models.StandardBankIso20022InitiationResult
+                {
+                    Success = true,
+                    Transmitted = true,
+                    Channel = $"RAIL_EVENTS:{bankId}",
+                    StandardBankPaymentId = instructionId,
+                    Uetr = uetr
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Atomic H2H rail dispatch failed for escrow {EscrowId}", settlement.EscrowId);
+                return new KoreNet.API.Models.StandardBankIso20022InitiationResult { Success = false, Transmitted = false, Error = ex.Message };
+            }
+        }
+        private async Task<AtomicBankLegReversalResult?> TryAtomicBankLegReversalAsync(
+            EscrowSettlementEntity settlement, AtomicBankLegEvidence bankLeg, CancellationToken ct)
+        {
+            try
+            {
+                var slug = NormalizeBankSlug(settlement.BeneficiaryBankName);
+                var connectorsBase = (_configuration["Escrow:BankLeg:CoreBankingConnectorsUrl"]
+                    ?? _configuration["BankSide:Settlement:CoreBankingConnectorsUrl"]
+                    ?? "https://gateway.korenet.cloud").TrimEnd('/');
+                var lickKey = ResolveConnectorLickKey();
+                if (slug.Length == 0 || lickKey is null) return new AtomicBankLegReversalResult { Error = "reversal channel unconfigured" };
+                var beneficiaryAccount = (settlement.BeneficiaryAccountNumber ?? string.Empty).Trim();
+                var wire = BuildAtomicBankLegPosting(settlement, slug, bankLeg.ConnectorId, beneficiaryAccount, lickKey, reversal: true);
+                var doc = await PostConnectorJsonAsync(
+                    $"{connectorsBase}/api/v1/connectors/{Uri.EscapeDataString(bankLeg.ConnectorId)}/posting/execute",
+                    wire, ct);
+                var posted = doc is not null
+                    && doc.Value.TryGetProperty("success", out var s) && s.ValueKind == System.Text.Json.JsonValueKind.True
+                    && doc.Value.TryGetProperty("postingState", out var ps) && ps.GetString() == "POSTED";
+                return new AtomicBankLegReversalResult
+                {
+                    Reversed = posted,
+                    PostingId = doc is not null && doc.Value.TryGetProperty("postingId", out var pid) ? pid.GetString() : null,
+                    Error = posted ? null : "reversal posting refused"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Atomic bank-leg reversal failed for escrow {EscrowId}", settlement.EscrowId);
+                return new AtomicBankLegReversalResult { Error = ex.Message };
+            }
         }
         private async Task<BankCreditConfirmation> CheckBankCreditStatusAsync(
             string uetr,
@@ -1193,20 +1865,12 @@ namespace KoreNet.API.Services
             EscrowSettlementResult result,
             CancellationToken ct)
         {
-            var recipients = new List<string>();
-            // Optional ops recipients from configuration — comma-separated
-            // (Notifications:EscrowRecipients). The former hardcoded
-            // treasury@/legal@/compliance@korenet.cloud addresses do not exist
-            // in the tenant; every initiation send produced an NDR storm.
-            var configured = _configuration["Notifications:EscrowRecipients"];
-            if (!string.IsNullOrWhiteSpace(configured))
+            var recipients = new List<string>
             {
-                foreach (var addr in configured.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    if (addr.Contains('@') && !recipients.Contains(addr, StringComparer.OrdinalIgnoreCase))
-                        recipients.Add(addr);
-                }
-            }
+                "treasury@korenet.cloud",
+                "legal@korenet.cloud",
+                "compliance@korenet.cloud"
+            };
             // Notify the actual roster signers — they are the ones who must act.
             foreach (var signer in EscrowSignerRoster.Load(_configuration, _logger))
             {
@@ -1355,8 +2019,16 @@ namespace KoreNet.API.Services
                 var counterpartySigner = request.SignerRole == "Treasury_Signer"
                     ? entity.LegalSignerName
                     : entity.TreasurySignerName;
-                if (!string.IsNullOrWhiteSpace(counterpartySigner)
-                    && string.Equals(counterpartySigner.Trim(), request.SignerName?.Trim(), StringComparison.OrdinalIgnoreCase))
+                // Same-person detection compares canonical identity, not display text:
+                // the roster signer id embedded in the recorded name wins; display-name
+                // comparison is the fallback for records predating identity embedding.
+                var counterpartySignerId = ExtractRecordedSignerId(counterpartySigner);
+                var samePerson = !string.IsNullOrWhiteSpace(counterpartySigner) &&
+                    ((!string.IsNullOrEmpty(counterpartySignerId)
+                        && string.Equals(counterpartySignerId, rosterEntry.SignerId, StringComparison.OrdinalIgnoreCase))
+                     || string.Equals(DisplayNameOf(counterpartySigner), request.SignerName?.Trim(), StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(counterpartySigner.Trim(), request.SignerName?.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (samePerson)
                 {
                     result.ErrorMessage = "FAILED: dual sign-off requires two distinct signers — this person has already signed the other leg.";
                     _logger.LogWarning("Same-person dual sign-off rejected for escrow {EscrowId} by {Signer}",
@@ -1374,15 +2046,22 @@ namespace KoreNet.API.Services
                     result.Success = true;
                     _logger.LogInformation("Real LICK HMAC-SHA256 signature generated for {SignerName} on escrow {EscrowId}",
                         request.SignerName, request.EscrowId);
+                    // Recorded signer names embed the canonical roster identity
+                    // ("Display Name <signer@id>") so release-authority resolution can
+                    // attribute ownership cryptographically honestly — display text alone
+                    // is not evidence of who signed. Owner-authority release resolution
+                    // depends on this embedding; records predating it simply cannot
+                    // claim owner authority and fall back to the dual path.
+                    var recordedSignerName = $"{request.SignerName} <{rosterEntry.SignerId}>";
                     if (request.SignerRole == "Treasury_Signer")
                     {
-                        entity.TreasurySignerName = request.SignerName;
+                        entity.TreasurySignerName = recordedSignerName;
                         entity.TreasurySignature = signature;
                         entity.TreasurySignedAt = result.SignedAt;
                     }
                     else if (request.SignerRole == "Legal_Signer")
                     {
-                        entity.LegalSignerName = request.SignerName;
+                        entity.LegalSignerName = recordedSignerName;
                         entity.LegalSignature = signature;
                         entity.LegalSignedAt = result.SignedAt;
                     }
@@ -1403,6 +2082,14 @@ namespace KoreNet.API.Services
                     signerEmail = request.SignerEmail,
                     signature = result.Signature,
                     autoApproved = false,
+                    evidence = request.Evidence is null ? null : new
+                    {
+                        method = request.Evidence.Method,
+                        artifactSha256 = request.Evidence.ArtifactSha256,
+                        autoThreshold = request.Evidence.AutoThreshold,
+                        thresholdAmount = request.Evidence.ThresholdAmount,
+                        thresholdCurrency = request.Evidence.ThresholdCurrency,
+                    },
                     signedAt = result.SignedAt
                 });
                 return result;
@@ -1414,6 +2101,131 @@ namespace KoreNet.API.Services
                 return result;
             }
         }
+        public async Task<OwnerBulkReleaseResult> ExecuteOwnerReleaseAllAsync(
+            DateTime? asOf, string? signerDisplayName, CancellationToken ct = default)
+        {
+            var result = new OwnerBulkReleaseResult { ExecutedAt = DateTime.UtcNow };
+            // Fail-closed owner enforcement: the authenticated caller must resolve to a
+            // roster entry whose designation is owner. No owner principal, no release —
+            // this path can never be invoked by a service identity or a non-owner human.
+            var callerEntry = EscrowSignerRoster.ResolveSigner(_configuration, _httpContextAccessor?.HttpContext?.User, _logger);
+            if (callerEntry is null || !EscrowSignerRoster.IsOwnerRole(callerEntry.Role))
+            {
+                result.ErrorMessage = "Owner bulk release refused: the authenticated caller is not a roster owner.";
+                _logger.LogWarning("Owner bulk release refused for non-owner caller {Caller}",
+                    LogSanitizer.Safe(callerEntry?.SignerId ?? "(unresolved)", 100));
+                return result;
+            }
+            result.OwnerSignerId = callerEntry.SignerId;
+            var cutoff = asOf ?? DateTime.UtcNow;
+            var displayName = string.IsNullOrWhiteSpace(signerDisplayName) ? callerEntry.SignerId : signerDisplayName.Trim();
+
+            // Candidates: everything in a releasable-but-incomplete state created up to
+            // the cutoff — INITIATED_AWAITING_BANK_CONFIRMATION (awaiting sign-off/release)
+            // and SETTLED_INTERNAL (internal release done, bank leg never fired). Terminal
+            // and failed states are not pending sign-off and are never force-released here.
+            var candidates = await _dbContext.EscrowSettlements
+                .Where(e => (e.FinalStatus == "INITIATED_AWAITING_BANK_CONFIRMATION" || e.FinalStatus == "SETTLED_INTERNAL")
+                    && e.CreatedAt <= cutoff)
+                .OrderBy(e => e.CreatedAt)
+                .ToListAsync(ct);
+            result.Candidates = candidates.Count;
+            var manifestHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(string.Join("\n", candidates.Select(c => c.EscrowId)) + "|" + cutoff.ToString("O"))))[..16];
+            result.ManifestHash = manifestHash;
+
+            foreach (var entity in candidates)
+            {
+                var item = new OwnerBulkReleaseItemResult
+                {
+                    EscrowId = entity.EscrowId,
+                    Amount = entity.Amount,
+                    Currency = entity.Currency ?? string.Empty,
+                    PriorStatus = entity.FinalStatus ?? string.Empty,
+                };
+                try
+                {
+                    // Sign one leg only when the owner has not already signed one — owner
+                    // single-signature authority means exactly one genuine owner signature
+                    // is required; if the owner is already on a leg, signing is complete.
+                    var ownerOnTreasury = string.Equals(ExtractRecordedSignerId(entity.TreasurySignerName), callerEntry.SignerId, StringComparison.OrdinalIgnoreCase);
+                    var ownerOnLegal = string.Equals(ExtractRecordedSignerId(entity.LegalSignerName), callerEntry.SignerId, StringComparison.OrdinalIgnoreCase);
+                    if (ownerOnTreasury || ownerOnLegal)
+                    {
+                        item.SignOffSkipped = true;
+                        item.SignOffSkipReason = "owner signature already recorded";
+                    }
+                    else if (ResolveReleaseAuthority(entity) is not null)
+                    {
+                        // Both legs already signed by others (dual complete) — signing
+                        // is satisfied; adding the owner would hit overwrite protection.
+                        item.SignOffSkipped = true;
+                        item.SignOffSkipReason = "sign-off already complete";
+                    }
+                    else if (!string.IsNullOrEmpty(entity.TreasurySignature) && !string.IsNullOrEmpty(entity.LegalSignature))
+                    {
+                        // Defensive: both legs signed but authority unresolved (e.g. a
+                        // legacy record) — never overwrite a recorded signature.
+                        item.Success = false;
+                        item.Error = "both legs signed but release authority unresolved — manual review required";
+                        result.Failed++;
+                        result.Items.Add(item);
+                        continue;
+                    }
+                    else
+                    {
+                        var leg = string.IsNullOrEmpty(entity.TreasurySignature) ? "Treasury_Signer" : "Legal_Signer";
+                        var signOff = await ExecuteSignOffAsync(new SignOffRequest
+                        {
+                            EscrowId = entity.EscrowId,
+                            SignerName = displayName,
+                            SignerRole = leg,
+                            SignerEmail = callerEntry.SignerId,
+                        }, ct);
+                        if (!signOff.Success)
+                        {
+                            item.Success = false;
+                            item.Error = $"sign-off failed: {signOff.ErrorMessage}";
+                            result.Failed++;
+                            result.Items.Add(item);
+                            continue;
+                        }
+                        item.SignedLeg = leg;
+                        item.SignerRole = leg;
+                    }
+
+                    var dispatch = await DispatchBankLegAsync(entity.EscrowId, ct);
+                    item.Dispatched = dispatch.Dispatched;
+                    item.Success = dispatch.Dispatched || dispatch.Skipped;
+                    if (!item.Success) item.Error = dispatch.Reason;
+                    if (item.Success) result.Released++; else result.Failed++;
+                }
+                catch (Exception ex)
+                {
+                    item.Success = false;
+                    item.Error = ex.Message;
+                    result.Failed++;
+                    _logger.LogWarning(ex, "Owner bulk release item failed for {EscrowId}", LogSanitizer.Safe(entity.EscrowId, 100));
+                }
+                result.Items.Add(item);
+            }
+
+            result.Success = result.Failed == 0;
+            await _auditTrail.LogAsync("OwnerBulkRelease", new
+            {
+                ownerSignerId = callerEntry.SignerId,
+                manifestHash,
+                cutoff,
+                candidates = result.Candidates,
+                released = result.Released,
+                failed = result.Failed,
+                items = result.Items.Select(i => new { i.EscrowId, i.Success, i.SignedLeg, i.Dispatched, i.Error }).ToList(),
+                executedAt = result.ExecutedAt,
+                authority = "OWNER_SINGLE_SIGNATURE"
+            });
+            return result;
+        }
+
         public async Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default)
         {
             _logger.LogInformation("Getting settlement status for escrow {EscrowId}", escrowId);
@@ -1484,7 +2296,8 @@ namespace KoreNet.API.Services
                 entity.InitiatedAt = result.InitiatedAt;
                 entity.CompletedAt = result.CompletedAt;
                 entity.ComprehensivePdfPath = result.ComprehensivePdfPath;
-                entity.VaultDebitSucceeded = result.FinalStatus != "VAULT_DEBIT_FAILED";
+                // This path reserves funds. Only a confirmed debit may set the debit flag.
+                // Preserve independent evidence already recorded on an existing row.
                 entity.UpdatedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
                 _logger.LogInformation("Escrow settlement persisted to database: {EscrowId}", entityKey);

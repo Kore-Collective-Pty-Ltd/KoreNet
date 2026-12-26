@@ -1,0 +1,9 @@
+{
+  "generatedAtUtc": "2026-12-01T23:34:11Z",
+  "pdf": "C:\\Users\\BryanMaiden\\KoreNet-main\\docs\\payment-packs\\bbva-mx-usd688000-preexecution-20261201T233411Z\\PAY_PACK_V777_PREEXECUTION_BBVA_MX_USD688000_20261201T233411Z.pdf",
+  "payloadSha256": "ee888877a953764bfc29bab3607a462ceab12c4cded394fc5bff7ab4e705d5db",
+  "paymentStatus": "PRE-EXECUTION \u2014 PAYMENT NOT SENT",
+  "uetr": "4e0f5407-52d3-5f28-9901-19257bc862f2",
+  "runbookId": "RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001",
+  "instructionId": "GLOBALPI-OUT-20261201-001"
+}

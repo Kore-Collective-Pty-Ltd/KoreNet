@@ -16,8 +16,13 @@ spec:
     - Ingress
     - Egress
   ingress:
+    # Traffic to the bank agent must arrive through the ingress-nginx controller
+    # (the only exposed path is /api/v1/e2e/envelope). Arbitrary in-namespace
+    # pods have no direct line to the agent.
     - from:
-        - podSelector: {}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
       ports:
         - protocol: TCP
           port: 8080

@@ -7,7 +7,7 @@ KoreOne Global Black Series World Elite Visa Infinity Card Issuance
 --------------------------------------------------------------------
 
 Issue and deploy to production:
-- Card Number: 526205XXXXXX3846
+- Card Number: 526205******3846
 - Expiry: 11/27
 - Primary Funding Source: Capitec Treasury Account
 - Limit: 100M ZAR
@@ -71,7 +71,7 @@ KEY_VAULT_URL = os.getenv("KEY_VAULT_URL", "https://koreconfigsa.vault.azure.net
 KORE_COLLECTIVE_REG = "2020/118214/07"
 
 CARD_DETAILS = {
-    "card_number": "526205XXXXXX3846",
+    "card_number": "526205******3846",
     "card_type": "KoreOne Global Black Series World Elite Visa Infinity",
     "network": "VISA",
     "tier": "WORLD_ELITE_INFINITY",

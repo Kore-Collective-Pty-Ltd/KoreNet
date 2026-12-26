@@ -18,11 +18,19 @@
     <PackageReference Include="OpenTelemetry.Api" Version="1.15.3" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
     <ProjectReference Include="..\KoreNet.BankingLayers\KoreNet.BankingLayers.csproj" />
     <ProjectReference Include="..\KoreNet.OmegaEngine\KoreNet.OmegaEngine.csproj" />
     <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- tests/ is a nested xunit project (KoreNet.TransactionGate.Tests.csproj);
+         it must not be globbed into the library's compile -->
+    <Compile Remove="tests/**/*.cs" />
   </ItemGroup>
 </Project>

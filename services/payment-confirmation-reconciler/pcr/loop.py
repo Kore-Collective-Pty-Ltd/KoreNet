@@ -97,7 +97,12 @@ class ReconcileLoop:
         interval = max(30, self._settings.loop_interval_s)
         while not self._stop.is_set():
             correlation_id = str(uuid4())
-            if self._elector is not None and not self._elector.acquire_or_renew():
+            has_lease = (
+                await asyncio.to_thread(self._elector.acquire_or_renew)
+                if self._elector is not None
+                else True
+            )
+            if not has_lease:
                 logger.info(
                     json.dumps(
                         {

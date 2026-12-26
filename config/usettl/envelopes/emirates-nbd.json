@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "emirates-nbd-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/emirates-nbd.json",
+      "pairingId": "BAP-EBILAEAD-KORE-TREASURY-AE-001",
+      "issuedAt": "2026-12-10T00:00:00Z",
+      "expiresAt": "2027-12-10T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,9 +69,19 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
       "kind": "usettl-member-registry",
-      "pointer": "/members/30"
+      "pointer": "/members/29"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/emirates-nbd.json",
+      "sha256": "5dd1e23f81ed5868f7d7eead9b5209abf74320eb705bdc0df4d6b7856f89a155",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/emirates-nbd.json",
+      "sha256": "5dd1e23f81ed5868f7d7eead9b5209abf74320eb705bdc0df4d6b7856f89a155",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-uaenorth.banks.json",
@@ -84,15 +100,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "emirates-nbd",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "f22a1ccb-9373-5d46-b2c5-185599a2396a",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "7ebef77696a8098cafd5d87ef0e3a6267d3a0ea98541f328e6291314f821b9a8"
+  "eventId": "b5d8e272-e8b2-5bf0-a679-bd015110b2bc",
+  "eventTimeUtc": "2026-12-23T08:48:47Z",
+  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
+  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
+  "idempotencyKey": "4d26f3347e8529f53d5756d5c33238b01f27610958af3281d2d96d4ac6ef5450"
 }

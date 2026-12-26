@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import socket
 import ssl
 import sys
@@ -23,8 +24,9 @@ RUNBOOK_ID = "RB-DEPLOY-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_ACTION = "DEPLOY_KORENET_APIM_PHASE1"
 # Rebind whenever generated/ is regenerated, in the same commit.
+# Helper: python Scripts/rebind_apim_artifact_pin.py
 EXPECTED_ARTIFACT_SHA256 = (
-    "815cd059931eec3673809768709a5d7c1102bc2171b7bd0e1b5402c9bc6e3818"
+    "5dfb08b6b5a5dbe44e0bcd7ec70628f9d8a5a6151010ea5b3f43b2c7dbc7510c"
 )
 
 SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
@@ -258,9 +260,12 @@ class ArmClient:
         )
         if response.status_code not in allowed_statuses:
             detail = response.text.replace("\n", " ")[:500]
-            raise RuntimeError(
+            error = RuntimeError(
                 f"ARM {method} failed with HTTP {response.status_code}: {detail}"
             )
+            error.status_code = response.status_code  # type: ignore[attr-defined]
+            error.safe_detail = f"http-{response.status_code}"  # type: ignore[attr-defined]
+            raise error
         return response
 
     def wait_for_async(self, response: requests.Response) -> dict[str, Any]:
@@ -302,22 +307,96 @@ def apim_resource_url() -> str:
     )
 
 
-def apim_exists(client: ArmClient) -> bool:
+def apim_resource(client: ArmClient) -> dict[str, Any] | None:
     response = client.request("GET", apim_resource_url(), allowed_statuses=(200, 404))
     if response.status_code == 404:
-        return False
-    body = response.json()
+        return None
+    return response.json()
+
+
+def _scope_error(message: str, detail: str) -> RuntimeError:
+    error = RuntimeError(message)
+    error.safe_detail = detail  # type: ignore[attr-defined]
+    return error
+
+
+def validate_apim_scope(body: dict[str, Any]) -> None:
     tags = body.get("tags") or {}
     if (
         tags.get("korenet.runbookId") != RUNBOOK_ID
         or tags.get("korenet.deploymentName") != DEPLOYMENT_NAME
     ):
-        raise RuntimeError("Existing APIM is not owned by this runbook deployment")
-    if body.get("location", "").lower() != APIM_LOCATION:
-        raise RuntimeError("Existing APIM location does not match immutable scope")
+        raise _scope_error(
+            "Existing APIM is not owned by this runbook deployment", "ownership-tags"
+        )
+    actual_location = re.sub(r"[^a-z0-9]", "", body.get("location", "").lower())
+    if actual_location != APIM_LOCATION:
+        raise _scope_error(
+            "Existing APIM location does not match immutable scope", "location"
+        )
     if body.get("sku", {}).get("name") != APIM_SKU:
-        raise RuntimeError("Existing APIM SKU does not match immutable scope")
+        raise _scope_error("Existing APIM SKU does not match immutable scope", "sku")
+
+
+def apim_exists(client: ArmClient) -> bool:
+    body = apim_resource(client)
+    if body is None:
+        return False
+    validate_apim_scope(body)
+    state = str(body.get("properties", {}).get("provisioningState") or "").lower()
+    if state != "succeeded":
+        raise _scope_error(
+            f"Existing APIM provisioningState is {state or 'unknown'}, not Succeeded",
+            f"provisioning-{state or 'unknown'}",
+        )
     return True
+
+
+APIM_READY_POLL_INTERVAL_SECONDS = 15.0
+APIM_READY_TIMEOUT_SECONDS = 1_200.0
+APIM_READY_TRANSIENT_STATUSES = {409, 425, 429, 500, 502, 503, 504}
+APIM_TERMINAL_FAILURE_STATES = {
+    "failed",
+    "cancelled",
+    "canceled",
+    "deleted",
+    "deleting",
+}
+
+
+def wait_for_apim_ready(client: ArmClient) -> dict[str, Any]:
+    deadline = time.monotonic() + APIM_READY_TIMEOUT_SECONDS
+    last_state = "absent"
+    while True:
+        try:
+            body = apim_resource(client)
+        except RuntimeError as exc:
+            status = getattr(exc, "status_code", None)
+            if status in APIM_READY_TRANSIENT_STATUSES:
+                body = None
+                last_state = f"http-{status}"
+            else:
+                raise
+        if body is not None:
+            validate_apim_scope(body)
+            state = str(
+                body.get("properties", {}).get("provisioningState") or ""
+            ).lower()
+            last_state = state or "unknown"
+            if state == "succeeded":
+                return body
+            if state in APIM_TERMINAL_FAILURE_STATES:
+                raise _scope_error(
+                    f"APIM provisioning ended with {state}",
+                    f"provisioning-{state}",
+                )
+        if time.monotonic() >= deadline:
+            raise _scope_error(
+                "APIM did not reach Succeeded within "
+                f"{APIM_READY_TIMEOUT_SECONDS:.0f}s (last state: {last_state})",
+                f"timeout-last-{last_state}",
+            )
+        time.sleep(APIM_READY_POLL_INTERVAL_SECONDS)
 
 
 def validate_what_if_changes(body: dict[str, Any]) -> list[dict[str, str]]:
@@ -429,15 +508,31 @@ def execute_phase(correlation_id: str, execute: bool) -> int:
 
     try:
         deployment = deploy(client, payload)
-        if not apim_exists(client):
-            raise RuntimeError("APIM resource was absent after successful deployment")
-    except Exception:
+    except Exception as exc:
         rollback_error = rollback_created_apim(client)
         emit(
             "FAILED",
             correlation_id,
             "APIM deployment failed and rollback was attempted",
+            failureType=type(exc).__name__,
+            failureDetail=str(getattr(exc, "safe_detail", ""))[:120],
+            rollbackAttempted=True,
             rollbackError=rollback_error,
+            **evidence,
+        )
+        return 10
+
+    try:
+        apim = wait_for_apim_ready(client)
+    except Exception as exc:
+        emit(
+            "FAILED",
+            correlation_id,
+            "ARM deployment succeeded but APIM readiness verification failed",
+            failureType=type(exc).__name__,
+            failureDetail=str(getattr(exc, "safe_detail", ""))[:120],
+            deploymentState=deployment.get("properties", {}).get("provisioningState"),
+            rollbackAttempted=False,
             **evidence,
         )
         return 10
@@ -447,6 +542,7 @@ def execute_phase(correlation_id: str, execute: bool) -> int:
         correlation_id,
         "APIM phase-1 deployment completed",
         deploymentState=deployment.get("properties", {}).get("provisioningState"),
+        apimProvisioningState=apim.get("properties", {}).get("provisioningState"),
         idempotentNoOp=False,
         **evidence,
     )

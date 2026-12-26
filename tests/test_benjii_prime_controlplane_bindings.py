@@ -91,7 +91,7 @@ def test_benjii_autonomy_policy_is_bounded_and_machine_readable(
     assert response.status_code == 200
     policy = response.json()
     assert policy["enabled"] is True
-    assert policy["mode"] == "BOUNDED_SHADOW_AUTONOMY"
+    assert policy["mode"] == "BOUNDED_LIVE_GATED_AUTONOMY"
     assert "diagnose" in policy["autonomousCapabilities"]
     assert "money-movement" in policy["gatedCapabilities"]
     assert policy["stateChangeGate"] == {
@@ -139,7 +139,7 @@ def test_orchestration_keeps_sensitive_steps_proposal_only(client_and_app) -> No
 
     assert response.status_code == 200
     body = response.json()
-    assert body["mode"] == "SHADOW"
+    assert body["mode"] == "LIVE_GATED"
     assert body["gatedStepCount"] == 2
     assert body["plan"][0]["autoExecutable"] is True
     for step in body["plan"][1:]:

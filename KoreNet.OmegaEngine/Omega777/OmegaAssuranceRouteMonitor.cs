@@ -1,223 +1,162 @@
-using System.Collections.Concurrent;
-using System.Text.Json;
-using Azure.Messaging.ServiceBus;
-
 namespace KoreNet.OmegaEngine.Omega777;
 
-/// <summary>Route-critical conditions already defined for route approval.</summary>
-public enum RouteCondition { CertificateIdentity, HostKeyIdentity, MandateStatus, RouteHealth }
-
-/// <summary>A continuous observation of one route condition, with its evidence reference.</summary>
-public sealed record RouteObservation(
-    string RouteId,
-    RouteCondition Condition,
-    string ObservedValue,
-    DateTimeOffset ObservedAtUtc,
-    string EvidenceRef,
-    string? SubjectRef = null);
-
 /// <summary>
-/// A failed approval condition. Carries the route, the failed condition, the
-/// observation time and the evidence reference — never the certificate or key.
+/// OmegaAssurance — route-critical condition monitoring. Observations of a
+/// route's live conditions are compared with the RouteApprovalConditions
+/// recorded at activation; every divergence is a finding carrying route,
+/// failed condition, observation time and evidence reference, published to
+/// Sentinel. A route with an open finding is suspended; reactivation is
+/// refused while findings are open. Inbound evidence ingestion never
+/// consults route state.
 /// </summary>
-public sealed record RouteAssuranceFinding(
-    string FindingId,
-    string RouteId,
-    RouteCondition FailedCondition,
-    string Expected,
-    string Observed,
-    DateTimeOffset ObservedAtUtc,
-    string EvidenceRef,
-    DateTimeOffset? ClearedAtUtc = null,
-    string? ClearingEvidenceRef = null)
-{
-    public bool IsOpen => ClearedAtUtc is null;
-}
+public sealed record RouteApprovalConditions(
+    string Route,
+    string CertificateIdentity,
+    string HostKeyFingerprint,
+    string MandateStatus,
+    string RouteHealth);
 
+public sealed record RouteObservation(
+    string CertificateIdentity,
+    string HostKeyFingerprint,
+    string MandateStatus,
+    string RouteHealth,
+    string EvidenceRef);
+
+public sealed record RouteFinding(
+    string FindingId,
+    string Route,
+    string FailedCondition,
+    DateTimeOffset ObservedAt,
+    string EvidenceRef,
+    bool Open);
+
+/// <summary>Store of route findings.</summary>
 public interface IRouteFindingStore
 {
-    Task AddAsync(RouteAssuranceFinding finding, CancellationToken ct = default);
-    Task<IReadOnlyList<RouteAssuranceFinding>> GetOpenAsync(string routeId, CancellationToken ct = default);
-    Task<IReadOnlyList<RouteAssuranceFinding>> GetAllAsync(string routeId, CancellationToken ct = default);
-    Task ClearAsync(string findingId, DateTimeOffset clearedAtUtc, string evidenceRef, CancellationToken ct = default);
+    Task RecordAsync(RouteFinding finding, CancellationToken ct);
+    Task<IReadOnlyList<RouteFinding>> OpenFindingsAsync(string route, CancellationToken ct);
+    Task CloseAsync(string findingId, string resolutionEvidenceRef, CancellationToken ct);
 }
 
-public sealed class InMemoryRouteFindingStore : IRouteFindingStore
-{
-    private readonly ConcurrentDictionary<string, RouteAssuranceFinding> _findings = new(StringComparer.Ordinal);
-
-    public Task AddAsync(RouteAssuranceFinding finding, CancellationToken ct = default)
-    {
-        if (!_findings.TryAdd(finding.FindingId, finding))
-            throw new InvalidOperationException($"finding {finding.FindingId} already recorded");
-        return Task.CompletedTask;
-    }
-
-    public Task<IReadOnlyList<RouteAssuranceFinding>> GetOpenAsync(string routeId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<RouteAssuranceFinding>>(
-            _findings.Values.Where(f => f.RouteId == routeId && f.IsOpen).OrderBy(f => f.ObservedAtUtc).ToList());
-
-    public Task<IReadOnlyList<RouteAssuranceFinding>> GetAllAsync(string routeId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<RouteAssuranceFinding>>(
-            _findings.Values.Where(f => f.RouteId == routeId).OrderBy(f => f.ObservedAtUtc).ToList());
-
-    public Task ClearAsync(string findingId, DateTimeOffset clearedAtUtc, string evidenceRef, CancellationToken ct = default)
-    {
-        _findings.AddOrUpdate(findingId,
-            _ => throw new KeyNotFoundException(findingId),
-            (_, f) => f.IsOpen ? f with { ClearedAtUtc = clearedAtUtc, ClearingEvidenceRef = evidenceRef } : f);
-        return Task.CompletedTask;
-    }
-}
-
-/// <summary>Publishes route findings to Sentinel.</summary>
+/// <summary>Publication sink for Sentinel escalation (sentinel-escalations).</summary>
 public interface ISentinelFindingSink
 {
-    Task PublishAsync(RouteAssuranceFinding finding, string correlationId, CancellationToken ct = default);
+    Task PublishAsync(RouteFinding finding, CancellationToken ct);
 }
 
-public sealed class InMemorySentinelFindingSink : ISentinelFindingSink
+/// <summary>In-memory findings store.</summary>
+public sealed class InMemoryRouteFindingStore : IRouteFindingStore
 {
-    private readonly ConcurrentQueue<RouteAssuranceFinding> _published = new();
+    private readonly object _gate = new();
+    private readonly List<RouteFinding> _findings = new();
 
-    public IReadOnlyList<RouteAssuranceFinding> Published => _published.ToArray();
-
-    public Task PublishAsync(RouteAssuranceFinding finding, string correlationId, CancellationToken ct = default)
+    public Task RecordAsync(RouteFinding finding, CancellationToken ct)
     {
-        _published.Enqueue(finding);
+        lock (_gate) _findings.Add(finding);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<RouteFinding>> OpenFindingsAsync(string route, CancellationToken ct)
+    {
+        lock (_gate)
+            return Task.FromResult<IReadOnlyList<RouteFinding>>(
+                _findings.Where(f => f.Route == route && f.Open).ToList());
+    }
+
+    public Task CloseAsync(string findingId, string resolutionEvidenceRef, CancellationToken ct)
+    {
+        lock (_gate)
+        {
+            var idx = _findings.FindIndex(f => f.FindingId == findingId && f.Open);
+            if (idx >= 0)
+                _findings[idx] = _findings[idx] with { Open = false };
+        }
         return Task.CompletedTask;
     }
 }
 
 /// <summary>
-/// Publishes to the same <c>sentinel-escalations</c> topic the existing
-/// <see cref="Services.SentinelEscalationHandler"/> uses.
+/// Compares route observations with the conditions approved at activation.
 /// </summary>
-public sealed class ServiceBusSentinelFindingSink(ServiceBusClient client) : ISentinelFindingSink
+public sealed class RouteAssuranceMonitor
 {
-    public const string Topic = "sentinel-escalations";
-    public const string Subject = "omega-assurance.route-finding";
+    private readonly IRouteFindingStore _store;
+    private readonly ISentinelFindingSink _sink;
+    private readonly Dictionary<string, bool> _suspended = new(StringComparer.Ordinal);
 
-    public async Task PublishAsync(RouteAssuranceFinding finding, string correlationId, CancellationToken ct = default)
+    public RouteAssuranceMonitor(IRouteFindingStore store, ISentinelFindingSink sink)
     {
-        await using var sender = client.CreateSender(Topic);
-        var body = JsonSerializer.Serialize(new
-        {
-            Type = "RouteAssuranceFinding",
-            finding.FindingId,
-            finding.RouteId,
-            FailedCondition = finding.FailedCondition.ToString(),
-            finding.ObservedAtUtc,
-            finding.EvidenceRef,
-            Severity = "CRITICAL",
-            CorrelationId = correlationId,
-            Effect = "new outbound instructions blocked; inbound evidence and reconciliation continue",
-        });
-        await sender.SendMessageAsync(new ServiceBusMessage(body)
-        {
-            Subject = Subject,
-            CorrelationId = correlationId,
-            MessageId = finding.FindingId,
-            ContentType = "application/json",
-        }, ct);
+        _store = store;
+        _sink = sink;
     }
-}
 
-public enum ObservationOutcome { NoActiveApproval, ConditionHolds, FindingRecorded, FindingAlreadyOpen, FindingCleared }
+    public bool IsSuspended(string route) => _suspended.TryGetValue(route, out var s) && s;
 
-/// <summary>
-/// OmegaAssurance — continuous verification after release. Compares each
-/// observation with the conditions recorded when the route was approved. A
-/// failure suspends only that route for new outbound instructions and
-/// records a Sentinel finding. Inbound evidence and reconciliation are never
-/// gated by route state. A suspended route returns only through the governed
-/// OmegaSupreme activation path, after fresh evidence clears every finding.
-/// </summary>
-public sealed class RouteAssuranceMonitor(
-    IRouteRegistry routes,
-    IRouteFindingStore findings,
-    ISentinelFindingSink sentinel,
-    IOmega777AuditSink audit)
-{
-    public async Task<ObservationOutcome> ObserveAsync(
-        RouteObservation observation, string correlationId, CancellationToken ct = default)
+    /// <summary>
+    /// Observe a route's live conditions. Every condition that diverges from
+    /// the approved conditions produces a finding published to Sentinel and
+    /// suspends the route. Returns the findings raised (empty = clean).
+    /// </summary>
+    public async Task<IReadOnlyList<RouteFinding>> ObserveAsync(
+        RouteApprovalConditions approved,
+        RouteObservation observed,
+        DateTimeOffset observedAt,
+        CancellationToken ct = default)
     {
-        var route = await routes.GetAsync(observation.RouteId, ct);
-        if (route is null || route.State == RouteState.Inactive)
-            return ObservationOutcome.NoActiveApproval;
+        var failures = new List<(string condition, string detail)>();
+        if (!string.Equals(approved.CertificateIdentity, observed.CertificateIdentity, StringComparison.Ordinal))
+            failures.Add(("certificate-identity", $"approved '{approved.CertificateIdentity}' observed '{observed.CertificateIdentity}'"));
+        if (!string.Equals(approved.HostKeyFingerprint, observed.HostKeyFingerprint, StringComparison.OrdinalIgnoreCase))
+            failures.Add(("host-key", "host key fingerprint diverges from approved pin"));
+        if (!string.Equals(approved.MandateStatus, observed.MandateStatus, StringComparison.OrdinalIgnoreCase))
+            failures.Add(("mandate-status", $"approved '{approved.MandateStatus}' observed '{observed.MandateStatus}'"));
+        if (!string.Equals(approved.RouteHealth, observed.RouteHealth, StringComparison.OrdinalIgnoreCase))
+            failures.Add(("route-health", $"approved '{approved.RouteHealth}' observed '{observed.RouteHealth}'"));
 
-        var expected = Expected(route.Conditions, observation);
-        if (expected is null)
-            return ObservationOutcome.NoActiveApproval;
-
-        var open = (await findings.GetOpenAsync(observation.RouteId, ct))
-            .Where(f => f.FailedCondition == observation.Condition)
-            .ToList();
-
-        if (Matches(expected, observation.ObservedValue))
+        var findings = new List<RouteFinding>();
+        foreach (var (condition, detail) in failures)
         {
-            var cleared = false;
-            foreach (var f in open.Where(f => observation.ObservedAtUtc > f.ObservedAtUtc))
-            {
-                await findings.ClearAsync(f.FindingId, observation.ObservedAtUtc, observation.EvidenceRef, ct);
-                cleared = true;
-            }
-            return cleared ? ObservationOutcome.FindingCleared : ObservationOutcome.ConditionHolds;
+            var finding = new RouteFinding(
+                FindingId: $"rf-{Guid.NewGuid():N}",
+                Route: approved.Route,
+                FailedCondition: $"{condition}: {detail}",
+                ObservedAt: observedAt,
+                EvidenceRef: observed.EvidenceRef,
+                Open: true);
+            await _store.RecordAsync(finding, ct);
+            await _sink.PublishAsync(finding, ct);
+            findings.Add(finding);
         }
 
-        if (open.Count > 0)
-            return ObservationOutcome.FindingAlreadyOpen;
+        if (findings.Count > 0)
+            _suspended[approved.Route] = true;
 
-        var finding = new RouteAssuranceFinding(
-            $"ra-{observation.RouteId}-{observation.Condition}-{observation.ObservedAtUtc.UtcTicks}",
-            observation.RouteId, observation.Condition, expected, observation.ObservedValue,
-            observation.ObservedAtUtc, observation.EvidenceRef);
-        await findings.AddAsync(finding, ct);
-
-        await routes.SaveAsync(route with
-        {
-            State = RouteState.Suspended,
-            ChangedAtUtc = observation.ObservedAtUtc,
-            ChangedBy = "omega-assurance",
-            SuspensionReason = $"{observation.Condition} failed ({observation.EvidenceRef})",
-        }, ct);
-
-        await sentinel.PublishAsync(finding, correlationId, ct);
-        await audit.RecordAsync(new Omega777AuditRecord(
-            $"route-assurance:{observation.RouteId}", correlationId, ExecutionPath.Scheduled, observation.RouteId,
-            false, Omega777Controls.AssuranceRouteCondition,
-            $"{observation.Condition} failed; evidence {observation.EvidenceRef}",
-            observation.ObservedAtUtc, "korenet-infrastructure-errors"), ct);
-        return ObservationOutcome.FindingRecorded;
+        return findings;
     }
 
-    /// <summary>Converts a mandate's current status into a route observation.</summary>
-    public Task<ObservationOutcome> ObserveMandateAsync(
-        string routeId, InstitutionMandate mandate, DateTimeOffset observedAtUtc, string evidenceRef,
-        string correlationId, CancellationToken ct = default) =>
-        ObserveAsync(new RouteObservation(routeId, RouteCondition.MandateStatus, mandate.Status.ToString(),
-            observedAtUtc, evidenceRef, mandate.MandateId), correlationId, ct);
+    /// <summary>
+    /// Mandate-status-only observation path — a mandate status change suspends
+    /// the route when it diverges from the approved status.
+    /// </summary>
+    public Task<IReadOnlyList<RouteFinding>> ObserveMandateAsync(
+        RouteApprovalConditions approved,
+        string observedMandateStatus,
+        string evidenceRef,
+        DateTimeOffset observedAt,
+        CancellationToken ct = default) =>
+        ObserveAsync(approved,
+            new RouteObservation(
+                approved.CertificateIdentity, approved.HostKeyFingerprint,
+                observedMandateStatus, approved.RouteHealth, evidenceRef),
+            observedAt, ct);
 
-    /// <summary>What must hold before the route can be reactivated.</summary>
-    public async Task<IReadOnlyList<string>> ReactivationRequirementsAsync(string routeId, CancellationToken ct = default)
+    /// <summary>Lift the suspension only when no open findings remain.</summary>
+    public async Task<bool> TryUnsuspendAsync(string route, CancellationToken ct = default)
     {
-        var requirements = (await findings.GetOpenAsync(routeId, ct))
-            .Select(f => $"clear {f.FailedCondition} finding {f.FindingId} with fresh evidence matching '{f.Expected}'")
-            .ToList();
-        requirements.Add("present a verified scoped GO covering this route, release digest and environment");
-        return requirements;
+        var open = await _store.OpenFindingsAsync(route, ct);
+        if (open.Count > 0) return false;
+        _suspended[route] = false;
+        return true;
     }
-
-    private static string? Expected(RouteApprovalConditions c, RouteObservation o) => o.Condition switch
-    {
-        RouteCondition.CertificateIdentity => c.ExpectedCertificateSha256,
-        RouteCondition.HostKeyIdentity => c.ExpectedHostKeySha256,
-        RouteCondition.MandateStatus when o.SubjectRef is null || c.MandateIds.Contains(o.SubjectRef, StringComparer.Ordinal)
-            => nameof(MandateStatus.Active),
-        RouteCondition.RouteHealth => "Healthy",
-        _ => null,
-    };
-
-    private static bool Matches(string expected, string observed) =>
-        string.Equals(expected.Trim(), observed.Trim(), StringComparison.OrdinalIgnoreCase);
 }

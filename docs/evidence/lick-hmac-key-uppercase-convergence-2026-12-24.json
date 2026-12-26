@@ -1,0 +1,24 @@
+{
+  "id": "LICK-HMAC-KEY-UPPERCASE-CONVERGENCE-2026-12-24",
+  "at": "2026-12-25T06:04:09.651464+00:00",
+  "title": "Uppercase LICK_HMAC_KEY dead-key estate-wide convergence",
+  "finding": {
+    "summary": "Secret key LICK_HMAC_KEY in korenet-secrets carried a dead value (sha256 44e92448...) that validated NOTHING against the production LICK validator (probe-verified 401 vs canonical's 200 pre-convergence). It was consumed by ~243 main-cluster deployments including settlement-critical services (bank-core-gateway, elite-bank, kore-aegis, kore-praetor, koreid-bank-settlement-control, korenet-infrastructure-fastapi) via explicit env refs and by the broader estate via envFrom:korenet-secrets injection. Any signing path using it was silently failing central validation.",
+    "probeEvidence": "pre-convergence: uppercase->401 invalid signature, lowercase-canonical->200; post-convergence: uppercase->200 (same probe path/format)"
+  },
+  "remediation": {
+    "convergence": "LICK_HMAC_KEY overwritten with canonical lick-hmac-key value (sha c756ddbf) in 45 secret locations across all clusters where present (main default/korenet + regional default/admin overlays). No key material written to disk or repo.",
+    "mainRestarts": "243/243 consumer deployments restarted, zero failures",
+    "regionalRestarts": "3,422 consumer deployments across regional clusters \u2014 background wave in progress at time of writing; same strictly-improving semantics as the JWT wave (consumers of a dead key cannot regress)",
+    "verification": "post-convergence probe with uppercase key validates 200; heartbeat plane unaffected"
+  },
+  "universalSettlementAlignment": {
+    "action": "universal-settlement (default + korenet namespaces) advanced from korenet-api:20261221-sweeperfix to korenet-api:20261224-main-lickfix1",
+    "safety": "sweeperfix commits verified ancestors of github main (a60eaa40546) \u2014 lickfix1 is a strict superset; rolling, zero-downtime, pods healthy post-rollout"
+  },
+  "keySprawlAnalysis": {
+    "note": "Validator candidate-chain values remain deliberately multi-key during transition. Distinct live values in korenet-secrets: (1) canonical universal c756ddbf (LICK_HMAC_KEY/lick-hmac-key); (2) universal-current hex64 5fb0a837 (UNIVERSAL_LICK_HMAC_KEY=KORE_LICK_HMAC_KEY); (3) universal-previous f7970e94 (rotation-window acceptance only); (4) service-desk cluster d6adb545 shared by UNIVERSAL-LICK-HMAC-KEY + ARENA/CB/KOREAPPROVALS/OMEGA_COMMAND_DESK/PCF/VECTOR_ZULU keys; (5) KALEF_DESK 43107829; (6) SENTINEL master 044f1469. Consolidation to a single canonical universal value is a DESIGN-LEVEL decision deferred to owner \u2014 documented here as the residual consolidation target.",
+    "rotationWindowOpen": "LICK__HmacKeyPrevious still wired in API env \u2014 window closure requires verifying zero signers rely on previous-universal; deferred pending that evidence"
+  },
+  "status": "main-complete-regional-in-progress"
+}

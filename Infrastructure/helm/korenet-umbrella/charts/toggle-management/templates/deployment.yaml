@@ -4,7 +4,6 @@ metadata:
   name: {{ include "toggle-management.fullname" . }}
   labels: {{ include "toggle-management.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -14,16 +13,14 @@ spec:
   template:
     metadata:
       labels: {{ include "toggle-management.selectorLabels" . | nindent 8 }}
-        azure.workload.identity/use: "true"
     spec:
-      serviceAccountName: korenet-deploy
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -33,13 +30,11 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
-            - name: Teams__ApprovalPersistence__ExpectedDatabase
-              value: KoreNetProd
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "LICK__HmacKey" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "KORENET_SQL_CONNECTION_STRING" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "LICK__HmacKey" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
             {{- toYaml (list $item) | nindent 12 }}
@@ -97,7 +92,7 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
+                  name: korenet-sql-connection
                   key: ConnectionStrings__FabricDb
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
@@ -116,6 +111,25 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            {{- if ($.Values.workloadIdentity | default dict).enabled }}
+            # Workload identity: DefaultAzureCredential must not see a client secret.
+            {{- else }}
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientSecret
+            {{- end }}
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -134,7 +148,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

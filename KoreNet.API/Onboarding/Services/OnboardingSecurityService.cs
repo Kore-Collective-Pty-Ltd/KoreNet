@@ -12,6 +12,7 @@ namespace KoreNet.API.Onboarding.Services
         Task<bool> ValidateSignatureAsync(string payload, string signature, string timestamp);
         bool ValidateTimestampWindow(long timestamp, int windowSeconds = 300);
         Task<bool> CheckIdempotencyAsync(string key);
+        Task<string?> GetIdempotentCaseIdAsync(string key);
         Task RecordIdempotencyAsync(string key, string caseId);
         string ComputeAuditHash(string input);
         Task<bool> CheckRateLimitAsync(string clientIp, int maxRequests = 60, int windowSeconds = 60);
@@ -38,22 +39,36 @@ namespace KoreNet.API.Onboarding.Services
 
         public Task<bool> ValidateSignatureAsync(string payload, string signature, string timestamp)
         {
+            // Fail closed: an empty or malformed signature is a rejection, never a bypass.
             if (string.IsNullOrEmpty(signature))
-                return Task.FromResult(true);
+                return Task.FromResult(false);
 
             var secret = _configuration["Onboarding:HmacSecret"]
                 ?? _configuration["LICK:HmacSecret"]
+                ?? _configuration["LICK:HmacKey"]
                 ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? throw new InvalidOperationException("HMAC secret not configured. Set Onboarding:HmacSecret, LICK:HmacSecret, or KORE_LICK_HMAC_KEY environment variable.");
             var dataToSign = payload + "\n" + timestamp;
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
-            var computedHash = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign)));
-            return Task.FromResult(string.Equals(computedHash, signature, StringComparison.Ordinal));
+            using var hmac = new HMACSHA256(KoreNet.API.Services.BankOnboarding.OnboardingSecurityService.DecodeKeyMaterial(secret));
+            var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
+            // Hex, fixed-time compare — the same contract as BankOnboardingController
+            // and the off-platform LICK signers.
+            if (signature.Length != computedHash.Length * 2)
+                return Task.FromResult(false);
+            byte[] suppliedHash;
+            try
+            {
+                suppliedHash = Convert.FromHexString(signature);
+            }
+            catch (FormatException)
+            {
+                return Task.FromResult(false);
+            }
+            return Task.FromResult(CryptographicOperations.FixedTimeEquals(computedHash, suppliedHash));
         }
 
         public bool ValidateTimestampWindow(long timestamp, int windowSeconds = 300)
         {
-            if (timestamp == 0) return true;
             var requestTime = DateTimeOffset.FromUnixTimeSeconds(timestamp).UtcDateTime;
             var diff = Math.Abs((DateTime.UtcNow - requestTime).TotalSeconds);
             return diff <= windowSeconds;
@@ -63,6 +78,12 @@ namespace KoreNet.API.Onboarding.Services
         {
             if (string.IsNullOrEmpty(key)) return true;
             return await _cache.GetStringAsync($"onboard:idempotency:{key}") == null;
+        }
+
+        public async Task<string?> GetIdempotentCaseIdAsync(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            return await _cache.GetStringAsync($"onboard:idempotency:{key}");
         }
 
         public async Task RecordIdempotencyAsync(string key, string caseId)

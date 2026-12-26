@@ -25,7 +25,7 @@ accountHolder:
   jurisdiction: JP
   kycStatus: UNVERIFIED
   amlStatus: UNSCREENED
-  sanctionsScreening: ADHOC_NAMESEARCH_NO_EXACT_MATCH
+  sanctionsScreening: UNSCREENED
 
 account:
   accountNumber: "226-5267429"
@@ -84,31 +84,6 @@ evidence:
     - "USD receipt capability of the supplied account is not confirmed"
   verificationChannel: REQUIRED — bank-issued account confirmation or authenticated SMBC channel verification independent of the beneficiary
   verificationStatus: UNVERIFIED
-  sanctionsScreeningEvidence:
-    screenedAt: "2026-12-20T05:50:00Z"
-    method: ADHOC_LIST_NAMESEARCH
-    scope: name-only; no DOB/identifiers on file for Koichi Tsuda - adjudication limited
-    lists:
-      - source: OFAC SDN XML (sanctionslistservice.ofac.treas.gov)
-        publishDate: "2026-12-18"
-        result: NO_EXACT_MATCH
-        notes: >-
-          No entry for "Koichi Tsuda". One surname-level potential match exists:
-          TSUDA, Chikara (OFAC uid 24686, Individual, program TCO, linked to
-          YAMAGUCHI-GUMI, Kobe Japan). Different given name (Chikara vs Koichi)
-          rules out an exact match, but absence of DOB/ID for the beneficiary
-          prevents full adjudication. Manual review recommended before activation.
-      - source: UN Security Council Consolidated List XML
-        publishDate: "2026-12-20T00:00:00Z"
-        result: NO_MATCH
-    pipelineGap: >-
-      BEN-SMBC-2265267429 is absent from the live sanctions-intelligence
-      screening snapshot (14 beneficiaries screened 2026-12-20, all CLEAR);
-      intake appears to cover ACTIVE-status beneficiaries only, so pre-activation
-      due-diligence screening never occurs. Tracked as a non-financial fix.
-    caveat: >-
-      Ad-hoc screening is supplementary evidence only; it does not replace the
-      platform pipeline screening, KYC verification, or bank-side confirmation.
   masking:
     accountNumberDisplay: "226-****7429"
     neverLogFullAccountNumber: true

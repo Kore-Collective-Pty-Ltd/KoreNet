@@ -35,7 +35,7 @@
     "servicebus": {
       "service": "korenet-servicebus",
       "port": 443,
-      "internalDNS": "korenet-sbus-alias.servicebus.windows.net",
+      "internalDNS": "korenet-servicebus.servicebus.windows.net",
       "capabilities": ["Topics", "Queues", "PubSub"],
       "status": "managed"
     },

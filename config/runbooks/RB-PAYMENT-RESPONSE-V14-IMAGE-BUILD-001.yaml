@@ -1,0 +1,49 @@
+runbookId: RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: Payment Response v1.4 Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  executablePosture: live-production
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+executionIntent:
+  runbookId: RB-PAYMENT-RESPONSE-V14-IMAGE-BUILD-001
+  requestedAction: BUILD_PAYMENT_RESPONSE_V14_IMAGES
+  movesMoney: false
+  deploymentPerformed: false
+
+outputs:
+  - paymentConfirmationFabricImageDigest
+  - teamsNotificationImageDigest
+  - workflowRunId
+  - workflowRunUrl
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/payment-response-v14-image-build.yml
+  scriptPath: Scripts/rb_payment_response_v14_image_build_001.py
+
+boundaries:
+  - builds only services/payment-confirmation-fabric/Dockerfile and MSTeamsNotification.Module/Dockerfile
+  - emits correlation-bound immutable digest receipts for both images
+  - performs no Kubernetes, AKS, Entra, Graph, SQL, payment, settlement, ledger, or rollout mutation
+  - deployment requires the separately reviewed and registered v1.4 rollout contract

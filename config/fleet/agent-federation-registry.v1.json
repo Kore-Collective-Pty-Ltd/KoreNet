@@ -4,22 +4,22 @@
   "source": "config/fleet/agent-federation.v1.yaml",
   "binding": false,
   "summary": {
-    "agents": 71,
+    "agents": 87,
     "byLifecycle": {
-      "CANDIDATE": 15,
+      "CANDIDATE": 31,
       "PRODUCTION": 56
     },
     "byIntegrationStatus": {
       "LIVE_HTTP": 2,
-      "REPO_ONLY": 69
+      "REPO_ONLY": 85
     },
     "byGap": {
-      "DISPLAY_NAME_DRIFT": 3,
+      "DISPLAY_NAME_DRIFT": 18,
       "ENTRA_PROVISIONING_UNRECORDED": 52,
-      "NO_CAPABILITY_TAGS": 7,
-      "NO_DEVIN_PROFILE": 4,
-      "NO_LIVE_IDENTITY": 15,
-      "NO_TEAMS_MANIFEST": 15
+      "NO_CAPABILITY_TAGS": 23,
+      "NO_DEVIN_PROFILE": 20,
+      "NO_LIVE_IDENTITY": 31,
+      "NO_TEAMS_MANIFEST": 31
     },
     "externalPeers": 6,
     "externalPeersVerified": 0
@@ -175,6 +175,156 @@
     }
   ],
   "agents": [
+    {
+      "slug": "adcb-ae-bank",
+      "displayName": "ADCB-AE Adcb Ae Bank Agent",
+      "aliases": [],
+      "names": [
+        "ADCB AE Bank Agent",
+        "ADCB-AE Adcb Ae Bank Agent"
+      ],
+      "manifest": ".github/agents/adcb-ae-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "adcb-ae-edge",
+      "displayName": "ADCB-AE Adcb Ae Edge Agent",
+      "aliases": [],
+      "names": [
+        "ADCB AE Edge Agent",
+        "ADCB-AE Adcb Ae Edge Agent"
+      ],
+      "manifest": ".github/agents/adcb-ae-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "adcb-ae-rail",
+      "displayName": "ADCB-AE Adcb Ae Rail Agent",
+      "aliases": [],
+      "names": [
+        "ADCB AE Rail Agent",
+        "ADCB-AE Adcb Ae Rail Agent"
+      ],
+      "manifest": ".github/agents/adcb-ae-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
     {
       "slug": "admiral-togo",
       "displayName": "Admiral Togo",
@@ -1281,6 +1431,156 @@
       ]
     },
     {
+      "slug": "dib-ae-bank",
+      "displayName": "DIB-AE Dib Ae Bank Agent",
+      "aliases": [],
+      "names": [
+        "DIB AE Bank Agent",
+        "DIB-AE Dib Ae Bank Agent"
+      ],
+      "manifest": ".github/agents/dib-ae-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "dib-ae-edge",
+      "displayName": "DIB-AE Dib Ae Edge Agent",
+      "aliases": [],
+      "names": [
+        "DIB AE Edge Agent",
+        "DIB-AE Dib Ae Edge Agent"
+      ],
+      "manifest": ".github/agents/dib-ae-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "dib-ae-rail",
+      "displayName": "DIB-AE Dib Ae Rail Agent",
+      "aliases": [],
+      "names": [
+        "DIB AE Rail Agent",
+        "DIB-AE Dib Ae Rail Agent"
+      ],
+      "manifest": ".github/agents/dib-ae-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
       "slug": "efg-lu-bank",
       "displayName": "EFG LU Bank Agent",
       "aliases": [
@@ -1431,6 +1731,156 @@
       ]
     },
     {
+      "slug": "eib-ae-bank",
+      "displayName": "EIB-AE Eib Ae Bank Agent",
+      "aliases": [],
+      "names": [
+        "EIB AE Bank Agent",
+        "EIB-AE Eib Ae Bank Agent"
+      ],
+      "manifest": ".github/agents/eib-ae-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "eib-ae-edge",
+      "displayName": "EIB-AE Eib Ae Edge Agent",
+      "aliases": [],
+      "names": [
+        "EIB AE Edge Agent",
+        "EIB-AE Eib Ae Edge Agent"
+      ],
+      "manifest": ".github/agents/eib-ae-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "eib-ae-rail",
+      "displayName": "EIB-AE Eib Ae Rail Agent",
+      "aliases": [],
+      "names": [
+        "EIB AE Rail Agent",
+        "EIB-AE Eib Ae Rail Agent"
+      ],
+      "manifest": ".github/agents/eib-ae-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
       "slug": "emperor-satoshi",
       "displayName": "Emperor Satoshi",
       "aliases": [],
@@ -1492,6 +1942,156 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": []
+    },
+    {
+      "slug": "enbd-ae-bank",
+      "displayName": "ENBD-AE Enbd Ae Bank Agent",
+      "aliases": [],
+      "names": [
+        "ENBD AE Bank Agent",
+        "ENBD-AE Enbd Ae Bank Agent"
+      ],
+      "manifest": ".github/agents/enbd-ae-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "enbd-ae-edge",
+      "displayName": "ENBD-AE Enbd Ae Edge Agent",
+      "aliases": [],
+      "names": [
+        "ENBD AE Edge Agent",
+        "ENBD-AE Enbd Ae Edge Agent"
+      ],
+      "manifest": ".github/agents/enbd-ae-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "enbd-ae-rail",
+      "displayName": "ENBD-AE Enbd Ae Rail Agent",
+      "aliases": [],
+      "names": [
+        "ENBD AE Rail Agent",
+        "ENBD-AE Enbd Ae Rail Agent"
+      ],
+      "manifest": ".github/agents/enbd-ae-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
     },
     {
       "slug": "eternal-dragon-kingdom",
@@ -1557,6 +2157,156 @@
       "integrationStatus": "REPO_ONLY",
       "gaps": [
         "ENTRA_PROVISIONING_UNRECORDED"
+      ]
+    },
+    {
+      "slug": "fab-ae-bank",
+      "displayName": "FAB-AE Fab Ae Bank Agent",
+      "aliases": [],
+      "names": [
+        "FAB AE Bank Agent",
+        "FAB-AE Fab Ae Bank Agent"
+      ],
+      "manifest": ".github/agents/fab-ae-bank.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "fab-ae-edge",
+      "displayName": "FAB-AE Fab Ae Edge Agent",
+      "aliases": [],
+      "names": [
+        "FAB AE Edge Agent",
+        "FAB-AE Fab Ae Edge Agent"
+      ],
+      "manifest": ".github/agents/fab-ae-edge.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
+      ]
+    },
+    {
+      "slug": "fab-ae-rail",
+      "displayName": "FAB-AE Fab Ae Rail Agent",
+      "aliases": [],
+      "names": [
+        "FAB AE Rail Agent",
+        "FAB-AE Fab Ae Rail Agent"
+      ],
+      "manifest": ".github/agents/fab-ae-rail.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 11,
+        "gatedSurfaces": []
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE",
+        "DISPLAY_NAME_DRIFT"
       ]
     },
     {
@@ -3296,6 +4046,60 @@
       ]
     },
     {
+      "slug": "princess-toadstool",
+      "displayName": "Princess Toadstool",
+      "aliases": [],
+      "names": [
+        "Princess Toadstool"
+      ],
+      "manifest": ".github/agents/princess-toadstool.agent.md",
+      "version": "v777",
+      "model": "auto",
+      "lifecycle": "CANDIDATE",
+      "federationRole": "SPECIALIST",
+      "orchestrationRole": null,
+      "runtimeClass": "shared-agent-runtime",
+      "operatorBinding": false,
+      "identity": {
+        "botIdRecorded": false,
+        "entraProvisionedAt": null,
+        "observedInTenant": false
+      },
+      "registration": {
+        "agentsMd": [
+          "fleet"
+        ],
+        "canonicalRegistry": false,
+        "runtimeContract": "candidate",
+        "capabilityRegistry": false,
+        "teamsManifest": false,
+        "declarativeAgent": false,
+        "devinProfile": false
+      },
+      "capabilities": {
+        "tags": [],
+        "domains": [],
+        "domainTopics": [],
+        "errorTopics": [],
+        "toolGrantCount": 152,
+        "gatedSurfaces": [
+          "gbcc-mcp/*",
+          "koreops-mcp/*",
+          "kors-mcp/*",
+          "pnr-mcp/*",
+          "sovereign-signing-mcp/*"
+        ]
+      },
+      "supernodes": [],
+      "integrationStatus": "REPO_ONLY",
+      "gaps": [
+        "NO_LIVE_IDENTITY",
+        "NO_TEAMS_MANIFEST",
+        "NO_CAPABILITY_TAGS",
+        "NO_DEVIN_PROFILE"
+      ]
+    },
+    {
       "slug": "quantum-satellite-mesh",
       "displayName": "Quantum Satellite Mesh",
       "aliases": [],
@@ -4988,13 +5792,6 @@
       "owner": "Bryan (owner)"
     },
     {
-      "rule": "No PostgreSQL (Azure SQL is the only persistence target)",
-      "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities (postgres_read)",
-      "observed": "fleet-wide inherited tool postgres_read",
-      "recommendation": "Replace with an Azure SQL read tool; this is a tool-grant change, so the owner must approve it.",
-      "owner": "Bryan (owner)"
-    },
-    {
       "rule": "XX.2 (do not represent internal agents as the original external General Benjii)",
       "source": "config/kalef/agent-registry.v1.yaml general-benjii",
       "observed": "agentName 'General Benjii Prime (external)' reuses the internal 'Benjii Prime' name",
@@ -5028,6 +5825,78 @@
   ],
   "blockers": [
     {
+      "agent": "adcb-ae-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "adcb-ae-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "adcb-ae-bank",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "adcb-ae-bank",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "adcb-ae-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "adcb-ae-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "adcb-ae-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "adcb-ae-edge",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "adcb-ae-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "adcb-ae-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "adcb-ae-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "adcb-ae-rail",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
       "agent": "automation-architect",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -5112,6 +5981,78 @@
       "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
     },
     {
+      "agent": "dib-ae-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "dib-ae-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "dib-ae-bank",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "dib-ae-bank",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "dib-ae-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "dib-ae-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "dib-ae-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "dib-ae-edge",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "dib-ae-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "dib-ae-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "dib-ae-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "dib-ae-rail",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
       "agent": "efg-lu-bank",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -5160,6 +6101,222 @@
       "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
     },
     {
+      "agent": "eib-ae-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "eib-ae-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "eib-ae-bank",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "eib-ae-bank",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "eib-ae-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "eib-ae-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "eib-ae-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "eib-ae-edge",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "eib-ae-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "eib-ae-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "eib-ae-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "eib-ae-rail",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "enbd-ae-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "enbd-ae-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "enbd-ae-bank",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "enbd-ae-bank",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "enbd-ae-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "enbd-ae-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "enbd-ae-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "enbd-ae-edge",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "enbd-ae-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "enbd-ae-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "enbd-ae-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "enbd-ae-rail",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "fab-ae-bank",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "fab-ae-bank",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "fab-ae-bank",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "fab-ae-bank",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "fab-ae-edge",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "fab-ae-edge",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "fab-ae-edge",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "fab-ae-edge",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "fab-ae-rail",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "fab-ae-rail",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "fab-ae-rail",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "fab-ae-rail",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
       "agent": "kalef",
       "gap": "NO_LIVE_IDENTITY",
       "owner": "Bryan (owner) / Engineering",
@@ -5179,6 +6336,30 @@
     },
     {
       "agent": "kalef",
+      "gap": "NO_DEVIN_PROFILE",
+      "owner": "Engineering",
+      "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"
+    },
+    {
+      "agent": "princess-toadstool",
+      "gap": "NO_LIVE_IDENTITY",
+      "owner": "Bryan (owner) / Engineering",
+      "requirement": "Operator-gated Entra app + bot registration, then add to infra/agent-registry/agents.yaml"
+    },
+    {
+      "agent": "princess-toadstool",
+      "gap": "NO_TEAMS_MANIFEST",
+      "owner": "Engineering",
+      "requirement": "Generate a Teams/Copilot manifest (Scripts/generate_teams_botagents_from_registry.py) once registered"
+    },
+    {
+      "agent": "princess-toadstool",
+      "gap": "NO_CAPABILITY_TAGS",
+      "owner": "Engineering (K-ALEF registry)",
+      "requirement": "Add capabilityTags for the agent to config/kalef/agent-registry.v1.yaml"
+    },
+    {
+      "agent": "princess-toadstool",
       "gap": "NO_DEVIN_PROFILE",
       "owner": "Engineering",
       "requirement": "Add .devin/agents/<slug>.md (generated by Scripts/generate_devin_agents.py)"

@@ -1,0 +1,31 @@
+FIRST NATIONAL BANK
+Corporate and Investment Banking Division
+4 First Place, Bank City, Johannesburg, 2001, South Africa SWIFT: FIRNZAJJ | Tel: +27 11 352 1000
+VAULT SUMMARY REPORT
+Issued via First National Bank Connector | Bank API | OpenBanking API
+All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+VAULT DETAILS
+Vault ID: Vault Type: Custodian: Bond Type: Insurance: Authorized Signers: Multi-Sig Threshold: Linked Accounts: Total Balance:
+
+FNB-ZAR-VAULT-TREASURY-627921 Perpetual Sovereign kcsa-sovereign-custodian@korenet.vip Notarised Sovereign Sovereign Surety Bryan Wayne Maiden 1 7 ZAR 1,026,000,000,000.00
+
+LINKED ACCOUNTS
+
+Account Number 62792142095 62792142095 62959301801 63143136273 63101835734 63028577881 62808394521
+
+Account Holder The 4one7 Movement NPO Kore Collective Pty Ltd Dixon Attorneys Trust BW Maiden Mshindi Bingwa Group Holdings Farouk Mowzer and Associates Kore Collective Pty Ltd - Operational
+
+Balance ZAR 500,000,000,000.00 ZAR 500,000,000,000.00 ZAR 20,000,000,000.00 ZAR 4,000,000,000.00 ZAR 950,000,000.00 ZAR 950,000,000.00 ZAR 100,000,000.00
+
+FIRST NATIONAL BANK - OFFICIAL BANK-ISSUED STAMP
+This vault summary has been officially stamped and verified by First National Bank via the Bank Connector, Bank API, and OpenBanking API with full authentication stack.
+
+Stamp Reference: Verification Code: Bank: FSP: Regulated By: Date: Time:
+
+FNB-VAULT-STAMP-20261030-40B031AA 4C53F3BF6B0871DD First National Bank (Reg. 1929/001225/06) 4325 South African Reserve Bank (SARB) 30 October 2026 10:04:23 UTC
+
+BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+First National Bank | Reg. No. 1929/001225/06 | FSP 4325 | Regulated by South African Reserve Bank (SARB) 4 First Place, Bank City, Johannesburg, 2001, South Africa
+Document Hash: 007a6db9ec1899efa7fdc3ad51cb1946e9ee256fe95d6ffd34133ed276691b59

@@ -34,14 +34,16 @@ import hashlib
 import json
 import logging
 import os
-import threading
 import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from .abn_amro_connector import ABNAmroConnector
 from .absa_connector import ABSAConnector
+from .agent_node_connector import AgentNodeConnector, agent_node_url_for
 from .bank_zero_connector import BankZeroConnector
+from .barclays_connector import BarclaysConnector
 from .base import (
     BankingRailConnector,
     BankingRailType,
@@ -61,14 +63,11 @@ from .clearstream_connector import ClearstreamConnector
 from .credential_guard import scrub_credential_env
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
-from .agent_node_connector import AgentNodeConnector, agent_node_url_for
-from .barclays_connector import BarclaysConnector
 from .deutsche_bank_connector import DeutscheBankConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
 from .hsbc_canada_connector import HSBCCanadaConnector
-from .abn_amro_connector import ABNAmroConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
@@ -258,16 +257,6 @@ def _payment_idempotency():
     return _IDEM
 
 
-def _connector_transport(connector: Any) -> str:
-    """Actual transport used by a connector instance."""
-    explicit = getattr(connector, "transport", None) or getattr(
-        connector, "rail_transport", None
-    )
-    if explicit:
-        return str(explicit).strip().lower()
-    return "agent-node" if isinstance(connector, AgentNodeConnector) else "direct"
-
-
 def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
     """
     Merge generic dispatcher credentials with per-bank env credentials.
@@ -292,9 +281,7 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
         # rail falls back to the generic pair / fails closed exactly like a
         # REPLACE_ME sentinel. Logs env names + rule names only, never
         # values, and never raises for one bank's bad credential set.
-        scrub_credential_env(
-            env, scope=f"rail-dispatch:{bic}", only_prefixes=[prefix]
-        )
+        scrub_credential_env(env, scope=f"rail-dispatch:{bic}", only_prefixes=[prefix])
     registry = SA_BANK_REGISTRY.get(bic, {})
     overrides = {
         "client_id": env.get(f"{prefix}_CLIENT_ID") if prefix else None,
@@ -319,9 +306,7 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
             else None
         )
         or registry.get("auth_url"),
-        "agent_node_url": (
-            env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None
-        )
+        "agent_node_url": (env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None)
         or (
             agent_node_url_for(registry["agent_node_slug"])
             if registry.get("agent_node_slug")
@@ -366,19 +351,6 @@ class RailDispatcher:
         self._dispatch_history: List[Dict[str, Any]] = []
         self._initialized = False
         self._swift_connector: Optional[Any] = None
-        # Per-transaction transport selection: ``_connectors`` keeps the
-        # policy-selected primary for health/back-compat, while
-        # ``_rail_transports``/``_rail_transport_builders`` let dispatch_payment
-        # choose direct vs agent-node per PaymentRequest without rebuilding the
-        # whole registry.
-        self._rail_transports: Dict[str, Dict[str, BankingRailConnector]] = {}
-        self._rail_transport_builders: Dict[str, Dict[str, Any]] = {}
-        self._rail_transport_policy = (
-            os.environ.get("KORENET_RAIL_TRANSPORT", "direct").strip().lower()
-        )
-        self._transport_build_lock = threading.Lock()
-        self._transport_build_locks: Dict[tuple, threading.Lock] = {}
-        self._transport_build_failures: Dict[tuple, float] = {}
 
     @property
     def is_initialized(self) -> bool:
@@ -485,25 +457,6 @@ class RailDispatcher:
         #                agent node is tried and only replaces the connector
         #                when it actually connects
         transport = os.environ.get("KORENET_RAIL_TRANSPORT", "direct").strip().lower()
-        self._rail_transport_policy = transport or "direct"
-
-        def _builder_for(factory: Any, creds: Dict[str, Any], bank_label: str):
-            def _build() -> tuple:
-                conn = _safe_construct(factory, bank_label)
-                ok = (
-                    _safe_connect(conn, dict(creds), bank_label)
-                    if conn is not None
-                    else False
-                )
-                return conn, ok
-
-            return _build
-
-        def _remember_primary(bic: str, connector: Any) -> None:
-            if connector is not None:
-                self._rail_transports.setdefault(bic, {})[
-                    _connector_transport(connector)
-                ] = connector
 
         def _agent_node_connect(
             bic: str, info: Dict[str, Any], creds: Dict[str, Any], bank_label: str
@@ -527,24 +480,8 @@ class RailDispatcher:
             bic: str, direct_factory: Any, bank_label: str, creds: Dict[str, Any]
         ) -> tuple:
             info = SA_BANK_REGISTRY.get(bic, {})
-            # Register lazy per-transport builders so dispatch_payment can honor
-            # a per-transaction transport without paying connect() cost for
-            # every alternate at initialize() time.
-            self._rail_transport_builders.setdefault(bic, {})["direct"] = (
-                _builder_for(direct_factory, creds, bank_label)
-            )
-            if info.get("agent_node_slug"):
-                self._rail_transport_builders.setdefault(bic, {})[
-                    "agent-node"
-                ] = lambda bic=bic, info=info, creds=creds, bank_label=bank_label: (
-                    _agent_node_connect(bic, info, dict(creds), bank_label)
-                )
             if transport == "agent-node":
-                connector, connected = _agent_node_connect(
-                    bic, info, creds, bank_label
-                )
-                _remember_primary(bic, connector)
-                return connector, connected
+                return _agent_node_connect(bic, info, creds, bank_label)
             connector = _safe_construct(direct_factory, bank_label)
             connected = (
                 _safe_connect(connector, creds, bank_label)
@@ -555,7 +492,6 @@ class RailDispatcher:
                 an_conn, an_ok = _agent_node_connect(bic, info, creds, bank_label)
                 if an_ok:
                     connector, connected = an_conn, an_ok
-            _remember_primary(bic, connector)
             return connector, connected
 
         # Initialize Standard Bank (sovereign treasury)
@@ -589,8 +525,11 @@ class RailDispatcher:
         # Initialize other SA banks with their dedicated connector where available,
         # else the generic SA rail connector.
         for bic, info in SA_BANK_REGISTRY.items():
-            if bic in ("SBZAZAJJ", "CABLZAJJ", "SANLZAJJ"):
-                continue  # Already initialized above / dedicated block below
+            if bic in ("SBZAZAJJ", "CABLZAJJ"):
+                continue  # Already initialized above
+            if bic in ("FIRNZAJJ", "ABSAZAJJ", "IVESZAJJ"):
+                continue  # Initialized explicitly below with their dedicated
+                # connector; both 8/11-char forms bind to that one instance.
 
             if bic == "NEDSZAJJ":
                 factory = lambda: NedbankConnector(rail_type=BankingRailType.SAMOS_RTGS)
@@ -622,12 +561,19 @@ class RailDispatcher:
             )
             _register(bic, connector, connected, info["name"])
 
-        # Initialize Stanlib (dedicated connector; skipped in the generic SA loop)
-        stanlib_connector, stanlib_connected = _connect_sa_rail(
-            "SANLZAJJ",
+        # Initialize Stanlib
+        stanlib_connector = _safe_construct(
             lambda: StanlibConnector(rail_type=BankingRailType.SAMOS_RTGS),
             "Stanlib Asset Management",
-            _resolve_bank_credentials("SANLZAJJ", credentials),
+        )
+        stanlib_connected = (
+            _safe_connect(
+                stanlib_connector,
+                _resolve_bank_credentials("SANLZAJJ", credentials),
+                "Stanlib Asset Management",
+            )
+            if stanlib_connector is not None
+            else False
         )
         _register(
             "SANLZAJJ",
@@ -654,25 +600,6 @@ class RailDispatcher:
                 "Barclays Bank",
             )
 
-        def _barclays_agent_build() -> tuple:
-            conn = _barclays_agent_node()
-            return conn, (
-                _safe_connect(conn, dict(barclays_creds), "Barclays Bank")
-                if conn is not None
-                else False
-            )
-
-        self._rail_transport_builders.setdefault("BARCGB22", {})["direct"] = (
-            _builder_for(
-                lambda: BarclaysConnector(rail_type=BankingRailType.CHAPS),
-                barclays_creds,
-                "Barclays Bank",
-            )
-        )
-        self._rail_transport_builders.setdefault("BARCGB22", {})[
-            "agent-node"
-        ] = _barclays_agent_build
-
         if transport == "agent-node":
             barclays_connector = _barclays_agent_node()
         else:
@@ -696,12 +623,8 @@ class RailDispatcher:
                 barclays_connector = _barclays_node
                 barclays_connected = True
         _register("BARCGB22", barclays_connector, barclays_connected, "Barclays Bank")
-        _remember_primary("BARCGB22", barclays_connector)
         if barclays_connector is not None:
             self._connectors["BUKBGB22"] = barclays_connector
-            self._rail_transports.setdefault("BUKBGB22", {})[
-                _connector_transport(barclays_connector)
-            ] = barclays_connector
 
         # Initialize Deutsche Bank (DE). The API-key rail is primary for the
         # held API credential; deutsche-bank-agent-node remains the explicit
@@ -720,25 +643,6 @@ class RailDispatcher:
                 ),
                 "Deutsche Bank",
             )
-
-        def _deutsche_agent_build() -> tuple:
-            conn = _deutsche_agent_node()
-            return conn, (
-                _safe_connect(conn, dict(deutsche_creds), "Deutsche Bank")
-                if conn is not None
-                else False
-            )
-
-        self._rail_transport_builders.setdefault("DEUTDEFF", {})["direct"] = (
-            _builder_for(
-                lambda: DeutscheBankConnector(rail_type=BankingRailType.SEPA_SCT),
-                deutsche_creds,
-                "Deutsche Bank",
-            )
-        )
-        self._rail_transport_builders.setdefault("DEUTDEFF", {})[
-            "agent-node"
-        ] = _deutsche_agent_build
 
         if transport == "agent-node":
             deutsche_connector = _deutsche_agent_node()
@@ -769,38 +673,30 @@ class RailDispatcher:
             "Deutsche Bank",
             country="DE",
         )
-        _remember_primary("DEUTDEFF", deutsche_connector)
 
         # Initialize Modhumoti (BD, OBU) — staged transactions terminate at
         # the in-cluster modhumoti-agent-node (RTN). Registered as destination
         # connector for beneficiary validation on the Barclays corridor.
         modhumoti_creds = _resolve_bank_credentials("MODHBDDH", credentials)
         modhumoti_creds.setdefault("agent_node_url", agent_node_url_for("modhumoti"))
-
-        def _modhumoti_agent_build() -> tuple:
-            conn = _safe_construct(
-                lambda: AgentNodeConnector(
-                    bank_name="Modhumoti Bank PLC",
-                    bic="MODHBDDH",
-                    rail_type=BankingRailType.SWIFT_PACS008,
-                    agent_node_url=modhumoti_creds["agent_node_url"],
-                    validation_profile="obu",
-                ),
-                "Modhumoti Bank PLC",
-            )
-            return conn, (
-                _safe_connect(conn, dict(modhumoti_creds), "Modhumoti Bank PLC")
-                if conn is not None
-                else False
-            )
-
-        self._rail_transport_builders.setdefault("MODHBDDH", {})[
-            "agent-node"
-        ] = _modhumoti_agent_build
-
-        modhumoti_connector, modhumoti_connected = _modhumoti_agent_build()
-        _register("MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC")
-        _remember_primary("MODHBDDH", modhumoti_connector)
+        modhumoti_connector = _safe_construct(
+            lambda: AgentNodeConnector(
+                bank_name="Modhumoti Bank PLC",
+                bic="MODHBDDH",
+                rail_type=BankingRailType.SWIFT_PACS008,
+                agent_node_url=modhumoti_creds["agent_node_url"],
+                validation_profile="obu",
+            ),
+            "Modhumoti Bank PLC",
+        )
+        modhumoti_connected = (
+            _safe_connect(modhumoti_connector, modhumoti_creds, "Modhumoti Bank PLC")
+            if modhumoti_connector is not None
+            else False
+        )
+        _register(
+            "MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC"
+        )
 
         # Across-the-board agent-node connectors — every deployed bank-agent
         # node (RTN) gets a staged-transaction connector keyed by its BIC.
@@ -811,49 +707,83 @@ class RailDispatcher:
             # mesh-forward creditor lookup only consults this map, so without
             # them the beneficiary-side agent node never sees the inbound leg
             # and no CREDIT_EVIDENCE can be classified.
-            "SBZAZAJJ": "standardbank", "CABLZAJJ": "capitec",
-            "FIRNZAJJ": "fnb-bank", "ABSAZAJJ": "absa",
-            "NEDSZAJJ": "nedbank", "IVESZAJJ": "investec",
-            "CBZAZAJJ": "tymebank", "ZERMZAJJ": "zerobank",
+            "SBZAZAJJ": "standardbank",
+            "CABLZAJJ": "capitec",
+            "FIRNZAJJ": "fnb-bank",
+            "ABSAZAJJ": "absa",
+            "NEDSZAJJ": "nedbank",
+            "IVESZAJJ": "investec",
+            "CBZAZAJJ": "tymebank",
+            "ZERMZAJJ": "zerobank",
             "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
-            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
+            "AFRCZAJJ": "african-bank",
+            "BIDVZAJJ": "bidvest",
+            "DISCZAJJ": "discovery",
             "LOYDZA2X": "discovery",
-            "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
-            "LISAZAJJ": "mercantile", "POSKZAJJ": "postbank", "SARBZAJP": "sarb",
-            "SASFZAJJ": "sasfin", "UBANZAJJ": "ubank",
+            "EMLMZAJJ": "eml-mutual",
+            "GRIDZAJJ": "grindrod",
+            "ITHLZAJJ": "ithala",
+            "LISAZAJJ": "mercantile",
+            "POSKZAJJ": "postbank",
+            "SARBZAJP": "sarb",
+            "SASFZAJJ": "sasfin",
+            "UBANZAJJ": "ubank",
             # Uganda
-            "BARCUGKX": "absa-uganda", "UGBAUGKA": "bank-of-uganda",
-            "CITIUGKA": "citibank-uganda", "DFCUUGKA": "dfcu-uganda",
-            "EQBLUGKA": "equity-uganda", "SBICUGKX": "stanbic-uganda",
+            "BARCUGKX": "absa-uganda",
+            "UGBAUGKA": "bank-of-uganda",
+            "CITIUGKA": "citibank-uganda",
+            "DFCUUGKA": "dfcu-uganda",
+            "EQBLUGKA": "equity-uganda",
+            "SBICUGKX": "stanbic-uganda",
             # UK / Europe / Nordics
-            "HBUKGB4B": "hsbc-uk", "LOYDGB2L": "lloyds", "INGBNL2A": "ing",
-            "RABONL2U": "rabobank", "DEUTDEFF": "deutsche-bank",
-            "EFGBLULL": "efg", "CEKOSKBX": "csob-sk",
+            "HBUKGB4B": "hsbc-uk",
+            "LOYDGB2L": "lloyds",
+            "INGBNL2A": "ing",
+            "RABONL2U": "rabobank",
+            "DEUTDEFF": "deutsche-bank",
+            "EFGBLULL": "efg",
+            "CEKOSKBX": "csob-sk",
             # North America
-            "BOFAUS3N": "bank-of-america", "IRVTUS3N": "bny-mellon",
-            "CSCHUS6S": "charles-schwab-ny", "CITIUS33": "citibank-ny",
-            "TRUSUS33": "truist", "TDOMCATT": "td-bank",
+            "BOFAUS3N": "bank-of-america",
+            "IRVTUS3N": "bny-mellon",
+            "CSCHUS6S": "charles-schwab-ny",
+            "CITIUS33": "citibank-ny",
+            "TRUSUS33": "truist",
+            "TDOMCATT": "td-bank",
             # Middle East / Asia-Pacific
-            "EBILAEAD": "emirates-nbd", "SGBDBHB2": "sgbd",
-            "BNORPHMM": "bdo", "BKCHCNBJ": "bank-of-china",
-            "HSBCHKHH": "hsbc-hong-kong", "MHCBJPJT": "mizuho",
-            "BOTKJPJT": "mufg", "SMBCJPJT": "smbc",
-            "ANZBAU3M": "anz", "CTBAAU2S": "commonwealth-bank",
+            "EBILAEAD": "emirates-nbd",
+            "SGBDBHB2": "sgbd",
+            "BNORPHMM": "bdo",
+            "BKCHCNBJ": "bank-of-china",
+            "HSBCHKHH": "hsbc-hong-kong",
+            "MHCBJPJT": "mizuho",
+            "BOTKJPJT": "mufg",
+            "SMBCJPJT": "smbc",
+            "ANZBAU3M": "anz",
+            "CTBAAU2S": "commonwealth-bank",
             "WPACAU2S": "westpac",
             # Switzerland
-            "UBSWCHZH": "ubs", "ZKBKCHZZ": "zurich-kantonalbank",
+            "UBSWCHZH": "ubs",
+            "ZKBKCHZZ": "zurich-kantonalbank",
             # Asset management (live BIC differs from SA registry SANLZAJJ)
             "SLIBZAJJ": "stanlib",
             # Global rollout — new RTNs deployed for held-account banks and
             # regional anchors (BW/NA/ZM/MZ/AO/MU/MV/ZW/TG + securities CSDs).
-            "FMBZBWGA": "fnb-botswana", "MEBLAEAD": "emirates-islamic",
-            "BNDCCAMM": "national-bank-canada", "CIBCCATT": "cibc",
-            "RBZWZWHAXXX": "rbz", "MGTCBEBEECL": "euroclear",
-            "DAKVDEFFXXX": "clearstream", "ECOCTGTG": "ecobank-togo",
-            "SBICZMLX": "stanbic-zambia", "FIRNNANX": "fnb-namibia",
-            "BIMOMZMX": "bim-mozambique", "BAODAOLU": "bai-angola",
-            "MCBLMUMU": "mcb-mauritius", "BMLBMVMV": "bml-maldives",
+            "FMBZBWGA": "fnb-botswana",
+            "MEBLAEAD": "emirates-islamic",
+            "BNDCCAMM": "national-bank-canada",
+            "CIBCCATT": "cibc",
+            "RBZWZWHAXXX": "rbz",
+            "MGTCBEBEECL": "euroclear",
+            "DAKVDEFFXXX": "clearstream",
+            "ECOCTGTG": "ecobank-togo",
+            "SBICZMLX": "stanbic-zambia",
+            "FIRNNANX": "fnb-namibia",
+            "BIMOMZMX": "bim-mozambique",
+            "BAODAOLU": "bai-angola",
+            "MCBLMUMU": "mcb-mauritius",
+            "BMLBMVMV": "bml-maldives",
             "WFBIUS6S": "wells-fargo",
             # Correspondent network
             "BOMLAEAD": "mashreq",
@@ -1052,9 +982,6 @@ class RailDispatcher:
             investec_connected,
             "Investec Bank",
         )
-        self._rail_transport_builders.setdefault("IVESZAJJ", {})["direct"] = (
-            _builder_for(lambda: InvestecConnector(), credentials, "Investec Bank")
-        )
 
         # Initialize ABSA
         absa_connector = _safe_construct(ABSAConnector, "ABSA Bank")
@@ -1064,9 +991,6 @@ class RailDispatcher:
             else False
         )
         _register("ABSAZAJJXXX", absa_connector, absa_connected, "ABSA Bank")
-        self._rail_transport_builders.setdefault("ABSAZAJJ", {})["direct"] = (
-            _builder_for(lambda: ABSAConnector(), credentials, "ABSA Bank")
-        )
 
         # Initialize FNB
         fnb_connector = _safe_construct(FNBConnector, "First National Bank (FNB)")
@@ -1081,11 +1005,18 @@ class RailDispatcher:
             fnb_connected,
             "First National Bank (FNB)",
         )
-        self._rail_transport_builders.setdefault("FIRNZAJJ", {})["direct"] = (
-            _builder_for(
-                lambda: FNBConnector(), credentials, "First National Bank (FNB)"
-            )
-        )
+
+        # The 8-char SWIFT forms of the dedicated SA rails resolve to the SAME
+        # dedicated connector instance as the 11-char registration — never a
+        # generic SARailConnector shadow.
+        for _short_bic, _long_bic in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            _dedicated = self._connectors.get(_long_bic)
+            if _dedicated is not None:
+                self._connectors[_short_bic] = _dedicated
 
         # Initialize shared SWIFT connector.
         # Reuse an instance already handed out via get_swift_connector() so
@@ -1155,41 +1086,6 @@ class RailDispatcher:
                         "aliasedTo": _target,
                     }
 
-        # Reverse shadow fix: for SA banks the 8-char registry key holds the
-        # generic SARailConnector while the dedicated bank connector
-        # (FNBConnector/ABSAConnector/InvestecConnector — real
-        # paymentExecution/RTC/ISO20022 surfaces) sits under the 11-char key.
-        # dispatch_payment resolves the exact 8-char key first, so the generic
-        # connector shadowed the real one (FIRNZAJJ dispatches went to the
-        # PASA node-desk submit endpoint and 404'd instead of reaching
-        # FNBConnector). Promote the dedicated connector to the 8-char key
-        # when it is connected and the current occupant is the generic SA
-        # rail connector. Agent-node/hybrid transports are unaffected: their
-        # occupant is AgentNodeConnector, not SARailConnector.
-        for _short, _long in (
-            ("FIRNZAJJ", "FIRNZAJJXXX"),
-            ("ABSAZAJJ", "ABSAZAJJXXX"),
-            ("IVESZAJJ", "IVESZAJJXXX"),
-        ):
-            _dedicated = self._connectors.get(_long)
-            _current = self._connectors.get(_short)
-            if (
-                _dedicated is not None
-                and getattr(_dedicated, "connected", False)
-                and isinstance(_current, SARailConnector)
-            ):
-                self._connectors[_short] = _dedicated
-                _remember_primary(_short, _dedicated)
-                if _short in results:
-                    results[_short] = {
-                        "bank": results[_short].get("bank", _short),
-                        "connected": True,
-                        "status": getattr(
-                            _dedicated, "connectivity_status", "CONNECTED"
-                        ),
-                        "promotedFrom": _long,
-                    }
-
         self._initialized = True
         logger.info(
             "Rail dispatcher initialized: %d connectors (%d connected)",
@@ -1197,208 +1093,6 @@ class RailDispatcher:
             sum(1 for c in self._connectors.values() if c.connected),
         )
         return results
-
-    @staticmethod
-    def _normalize_transport(value: Any) -> str:
-        normalized = str(value or "").strip().lower().replace("_", "-")
-        aliases = {
-            "agentnode": "agent-node",
-            "agent": "agent-node",
-            "node": "agent-node",
-            "bank-api": "direct",
-            "api": "direct",
-            "auto": "hybrid",
-            "fallback": "hybrid",
-            # Live nostro rails are the bank-side direct connectors; keep the
-            # alias explicit so callers can request the default rail honestly.
-            "nostro": "direct",
-            "live-nostro": "direct",
-            "live": "direct",
-            "bank-rail": "direct",
-        }
-        return aliases.get(normalized, normalized)
-
-    def _requested_transport(self, request: PaymentRequest) -> str:
-        """Resolve the transport requested for this transaction.
-
-        Explicit ``PaymentRequest.transport`` wins, then explicit metadata
-        overrides, then the dispatcher policy. The result is always one of
-        ``direct`` / ``agent-node`` / ``hybrid``.
-        """
-        metadata = getattr(request, "metadata", None) or {}
-        candidates = (
-            getattr(request, "transport", ""),
-            metadata.get("rail_transport"),
-            metadata.get("agent_node_transport"),
-            metadata.get("transport"),
-        )
-        for value in candidates:
-            normalized = self._normalize_transport(value)
-            if normalized in {"direct", "agent-node", "hybrid"}:
-                return normalized
-        policy = self._normalize_transport(self._rail_transport_policy or "direct")
-        return policy if policy in {"direct", "agent-node", "hybrid"} else "direct"
-
-    def _transport_registry_key(self, bic: str) -> str:
-        """Map a request BIC (8/11-char or alias) to its transport registry key."""
-        resolved = self._resolve_connector_bic(bic)
-        candidates = [resolved]
-        if len(resolved) >= 8:
-            candidates.append(resolved[:8])
-        for key in candidates:
-            if (
-                key in self._rail_transport_builders
-                or key in self._rail_transports
-            ):
-                return key
-        prefix = resolved[:8] if len(resolved) >= 8 else resolved
-        known_keys = set(self._rail_transport_builders) | set(
-            self._rail_transports
-        )
-        for key in known_keys:
-            if key.startswith(prefix) or (
-                len(key) >= 8 and prefix.startswith(key[:8])
-            ):
-                return key
-        return resolved
-
-    def _existing_connectors_for_transport(
-        self, bic: str, transport: str
-    ) -> List[BankingRailConnector]:
-        """Return already-registered connectors matching ``transport`` for ``bic``."""
-        resolved = self._resolve_connector_bic(bic)
-        registry_key = self._transport_registry_key(bic)
-        ordered: List[str] = []
-        for key in (resolved, registry_key):
-            if key and key not in ordered:
-                ordered.append(key)
-            if key and len(key) >= 8:
-                short = key[:8]
-                if short not in ordered:
-                    ordered.append(short)
-        prefix = resolved[:8] if len(resolved) >= 8 else resolved
-        for key in self._connectors:
-            if key in ordered:
-                continue
-            if key.startswith(prefix) or (
-                len(key) >= 8 and prefix.startswith(key[:8])
-            ):
-                ordered.append(key)
-        matches: List[BankingRailConnector] = []
-        seen = set()
-        for key in ordered:
-            if key in seen:
-                continue
-            seen.add(key)
-            connector = self._connectors.get(key)
-            if connector is not None and _connector_transport(connector) == transport:
-                matches.append(connector)
-        return matches
-
-    def _connector_for_transport(
-        self, bic: str, transport: str
-    ) -> Optional[BankingRailConnector]:
-        """Resolve (building/reconnecting lazily if needed) a connector for one transport."""
-        transport = self._normalize_transport(transport)
-        if transport not in {"direct", "agent-node"}:
-            return None
-        registry_key = self._transport_registry_key(bic)
-        transports = self._rail_transports.setdefault(registry_key, {})
-
-        # Prefer a live connector already registered for this BIC: reverse-shadow
-        # promotion can replace the generic direct connector after initialize(),
-        # so the lazy cache must not pin the older generic instance.
-        existing = self._existing_connectors_for_transport(bic, transport)
-        connected = next(
-            (conn for conn in existing if getattr(conn, "connected", False)),
-            None,
-        )
-        if connected is not None:
-            transports[transport] = connected
-            return connected
-        cached = transports.get(transport)
-        if cached is not None and getattr(cached, "connected", False):
-            return cached
-
-        builder = (self._rail_transport_builders.get(registry_key) or {}).get(
-            transport
-        )
-        failure_key = (registry_key, transport)
-        last_failure = self._transport_build_failures.get(failure_key, 0.0)
-        if (
-            builder is None
-            and existing
-            and (time.monotonic() - last_failure) >= 60.0
-        ):
-            # No lazy builder registered for this transport: retry the existing
-            # connector at most once per minute rather than on every payment.
-            candidate = existing[0]
-            try:
-                if candidate.connect(self._default_credentials):
-                    transports[transport] = candidate
-                    self._transport_build_failures.pop(failure_key, None)
-                    return candidate
-            except Exception as exc:  # noqa: BLE001 - transport stays unavailable
-                logger.warning(
-                    "Rail transport reconnect failed bic=%s transport=%s: %s",
-                    bic,
-                    transport,
-                    exc,
-                )
-            self._transport_build_failures[failure_key] = time.monotonic()
-            return None
-        if builder is None:
-            return None
-        if (time.monotonic() - last_failure) < 60.0:
-            return None
-
-        with self._transport_build_lock:
-            lock = self._transport_build_locks.setdefault(
-                failure_key, threading.Lock()
-            )
-        with lock:
-            cached = transports.get(transport)
-            if cached is not None and getattr(cached, "connected", False):
-                return cached
-            existing = self._existing_connectors_for_transport(bic, transport)
-            connected = next(
-                (conn for conn in existing if getattr(conn, "connected", False)),
-                None,
-            )
-            if connected is not None:
-                transports[transport] = connected
-                return connected
-            try:
-                connector, connected_ok = builder()
-            except Exception as exc:  # noqa: BLE001 - isolate transport build
-                logger.warning(
-                    "Rail transport build failed bic=%s transport=%s: %s",
-                    bic,
-                    transport,
-                    exc,
-                )
-                connector, connected_ok = None, False
-            if connector is not None and connected_ok:
-                transports[transport] = connector
-                self._transport_build_failures.pop(failure_key, None)
-                return connector
-            self._transport_build_failures[failure_key] = time.monotonic()
-            return None
-
-    def _select_sender_connector(
-        self, request: PaymentRequest, sender_bic: str
-    ) -> tuple[Optional[BankingRailConnector], str]:
-        """Pick the sender connector for this transaction's requested transport."""
-        requested = self._requested_transport(request)
-        if requested in {"direct", "agent-node"}:
-            connector = self._connector_for_transport(sender_bic, requested)
-            return connector, requested if connector is not None else ""
-        # hybrid/auto: direct first, agent-node only when direct is unavailable.
-        for transport in ("direct", "agent-node"):
-            connector = self._connector_for_transport(sender_bic, transport)
-            if connector is not None:
-                return connector, transport
-        return None, requested
 
     def dispatch_payment(
         self,
@@ -1440,6 +1134,19 @@ class RailDispatcher:
                 error_message=f"Sender BIC {sender_bic} not in connector registry",
             )
 
+        sender_connector = self._connectors[sender_bic]
+
+        if not sender_connector.connected:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="SENDER_NOT_CONNECTED",
+                status_message=f"Sender connector {sender_bic} not connected",
+                error_code="NOT_CONNECTED",
+                error_message=f"Connector for {sender_bic} is not connected",
+            )
+
         # Validate beneficiary if destination connector exists
         beneficiary_bic = request.beneficiary_bic
         if beneficiary_bic in self._connectors:
@@ -1469,32 +1176,6 @@ class RailDispatcher:
             request = copy.copy(request)
             request.rail_type = rail_override
 
-        # Resolve the transport for THIS transaction before claiming the leg.
-        # ``transport_used`` is the actual connector transport (direct or
-        # agent-node), never the ambient env value.
-        sender_connector, transport_used = self._select_sender_connector(
-            request, sender_bic
-        )
-        if sender_connector is None or not getattr(
-            sender_connector, "connected", False
-        ):
-            return PaymentResponse(
-                kore_id=request.kore_id,
-                uetr=request.uetr,
-                status=PaymentStatus.FAILED,
-                rail_status="TRANSPORT_UNAVAILABLE",
-                status_message=(
-                    f"No connected {transport_used or self._requested_transport(request)} "
-                    f"transport for sender BIC {sender_bic}"
-                ),
-                transport=transport_used,
-                error_code="TRANSPORT_UNAVAILABLE",
-                error_message=(
-                    f"Requested transport unavailable for {sender_bic}: "
-                    f"{self._requested_transport(request)}"
-                ),
-            )
-
         # --- Durable payment-idempotency claim (W10-INFRA-ORCH) -------------
         # Claim BEFORE transport. payment_id = stable economic identity only
         # (UETR / kore_id / economic-field hash) — never timestamps or run ids.
@@ -1516,12 +1197,20 @@ class RailDispatcher:
         if pid_source:
             leg_payment_id = f"RDP:{pid_source}"
         else:
-            eco = "|".join([
-                sender_bic, beneficiary_bic, request.beneficiary_account,
-                f"{request.amount:.2f}", request.currency,
-                request.payment_reference, request.rail_type.value,
-            ])
-            leg_payment_id = "RDP-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+            eco = "|".join(
+                [
+                    sender_bic,
+                    beneficiary_bic,
+                    request.beneficiary_account,
+                    f"{request.amount:.2f}",
+                    request.currency,
+                    request.payment_reference,
+                    request.rail_type.value,
+                ]
+            )
+            leg_payment_id = (
+                "RDP-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+            )
         leg_instruction = {
             "rail": "banking_rails.dispatch_payment",
             "rail_type": request.rail_type.value,
@@ -1536,13 +1225,15 @@ class RailDispatcher:
             "payment_reference": request.payment_reference,
             "remittance_info": request.remittance_info,
             "urgency": request.urgency,
-            "transport": transport_used,
         }
         guard = idem.new_payment_guard()
         claim, claim_err = idem.claim_or_none(
-            guard, leg_payment_id, leg_instruction, channel="rail_dispatcher")
+            guard, leg_payment_id, leg_instruction, channel="rail_dispatcher"
+        )
         if claim is None or getattr(claim, "status", None) != "proceed":
-            cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+            cstatus = (
+                getattr(claim, "status", "error") if claim is not None else "error"
+            )
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -1560,8 +1251,13 @@ class RailDispatcher:
         try:
             response = sender_connector.initiate_payment(request)
         except ValueError as exc:
-            idem.finish_leg(guard, leg_payment_id, leg_instruction,
-                            idem.STATUS_REJECTED, detail=str(exc))
+            idem.finish_leg(
+                guard,
+                leg_payment_id,
+                leg_instruction,
+                idem.STATUS_REJECTED,
+                detail=str(exc),
+            )
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -1572,28 +1268,29 @@ class RailDispatcher:
                 error_message=str(exc),
             )
         except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
-            idem.finish_leg(guard, leg_payment_id, leg_instruction,
-                            idem.STATUS_INDETERMINATE,
-                            detail=f"initiate_payment raised {type(exc).__name__}: {exc}")
+            idem.finish_leg(
+                guard,
+                leg_payment_id,
+                leg_instruction,
+                idem.STATUS_INDETERMINATE,
+                detail=f"initiate_payment raised {type(exc).__name__}: {exc}",
+            )
             raise
-
-        # Stamp the actual per-transaction transport on the response. Connector
-        # internals may add rail-specific raw fields, but the dispatcher is the
-        # authority for which transport carried this instruction.
-        actual_transport = transport_used or _connector_transport(sender_connector)
-        response.transport = actual_transport
-        if isinstance(response.raw_response, dict):
-            response.raw_response.setdefault("transport", actual_transport)
 
         # Record leg outcome: accepted-by-bank statuses are acknowledged;
         # REJECTED is a definitive refusal; FAILED/TIMEOUT/CANCELLED are
         # ambiguous post-submit -> indeterminate (never auto-resubmit).
         _accepted = {
-            PaymentStatus.CREATED, PaymentStatus.VALIDATING,
-            PaymentStatus.AUTHORIZED, PaymentStatus.SUBMITTED,
-            PaymentStatus.DISPATCHED, PaymentStatus.ACKNOWLEDGED,
-            PaymentStatus.PROCESSING, PaymentStatus.SETTLING,
-            PaymentStatus.SETTLED, PaymentStatus.CONFIRMED,
+            PaymentStatus.CREATED,
+            PaymentStatus.VALIDATING,
+            PaymentStatus.AUTHORIZED,
+            PaymentStatus.SUBMITTED,
+            PaymentStatus.DISPATCHED,
+            PaymentStatus.ACKNOWLEDGED,
+            PaymentStatus.PROCESSING,
+            PaymentStatus.SETTLING,
+            PaymentStatus.SETTLED,
+            PaymentStatus.CONFIRMED,
             PaymentStatus.COMPLETED,
         }
         if response.status == PaymentStatus.REJECTED:
@@ -1602,8 +1299,13 @@ class RailDispatcher:
             _outcome = idem.STATUS_ACKNOWLEDGED
         else:
             _outcome = idem.STATUS_INDETERMINATE
-        idem.finish_leg(guard, leg_payment_id, leg_instruction, _outcome,
-                        detail=f"status={response.status.value} rail_status={response.rail_status}")
+        idem.finish_leg(
+            guard,
+            leg_payment_id,
+            leg_instruction,
+            _outcome,
+            detail=f"status={response.status.value} rail_status={response.rail_status}",
+        )
 
         # Record dispatch
         dispatch_record = {
@@ -1615,7 +1317,6 @@ class RailDispatcher:
             "amount": request.amount,
             "currency": request.currency,
             "rail_type": response.rail_type.value,
-            "transport": response.transport,
             "rail_payment_id": response.rail_payment_id,
             "status": response.status.value,
             "dispatched_at": datetime.now(timezone.utc).isoformat(),
@@ -1759,8 +1460,7 @@ class RailDispatcher:
                 now = time.monotonic()
                 if (
                     state["sig"] != sig
-                    or (now - state["last_emit"])
-                    >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
+                    or (now - state["last_emit"]) >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
                 ):
                     state["sig"] = sig
                     state["last_emit"] = now
@@ -1872,6 +1572,16 @@ class RailDispatcher:
         return {
             bic: connector.health_check() for bic, connector in self._connectors.items()
         }
+
+    def connector_objects(self) -> Dict[str, BankingRailConnector]:
+        """Return registered connector objects for read-only evidence probing.
+
+        The returned mapping is a shallow copy so callers cannot mutate the
+        dispatcher registry itself. Connector objects remain the live objects;
+        evidence probes read configuration/identity fields but must not invoke
+        payment submission methods.
+        """
+        return dict(self._connectors)
 
     def get_dispatch_history(self) -> List[Dict[str, Any]]:
         """Get dispatch history."""

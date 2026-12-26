@@ -62,7 +62,8 @@ public sealed class OmegaFinalService : IOmegaCapabilityService
 
     public FinalityVerdict Verify(FinalityClaim claim)
     {
-        var family = RequirementsByFamily.TryGetValue(claim.WorkflowFamily, out var req)
+        var knownFamily = RequirementsByFamily.TryGetValue(claim.WorkflowFamily, out var req);
+        var family = knownFamily
             ? req
             : (["steps_completed", "outputs_verified"], Array.Empty<string>(), Array.Empty<string>());
 
@@ -76,6 +77,10 @@ public sealed class OmegaFinalService : IOmegaCapabilityService
                     : (DimensionState.Unsatisfied, required.Where(e => !presented.Contains(e)).ToList());
 
         var workflow = Check(family.Workflow);
+        if (!knownFamily)
+        {
+            workflow = (DimensionState.Unsatisfied, ["workflow-family-requirements-unknown"]);
+        }
         var settlement = Check(family.Settlement);
         var availability = Check(family.Availability);
 

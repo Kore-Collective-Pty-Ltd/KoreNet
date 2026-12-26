@@ -50,7 +50,13 @@ from .registries import (
     DLTNetwork,
     DLTRegistry,
 )
-from .routing import KoreRouter, RouteCandidate, bank_candidates, dlt_candidates
+from .routing import (
+    BANK_ROUTE_TYPES,
+    KoreRouter,
+    RouteCandidate,
+    bank_candidates,
+    dlt_candidates,
+)
 from .spec import SettlementSpec, load_spec
 from .standard_bank import BANK_BIC
 from .standard_bank import ROUTES as STANDARD_BANK_ROUTES
@@ -108,6 +114,16 @@ class KoreLedger(Protocol):
     def find_entry(self, match_fields: Dict[str, Any]) -> Optional[Dict[str, Any]]: ...
 
 
+class Presettler(Protocol):
+    """Bank-side presettlement seam — posts the infinity-facility →
+    settlement-in-transit position onto the bank's own ledger BEFORE the
+    payment instruction is submitted externally. Returns a receipt dict
+    (posting id, channel, reference); raises on failure — the engine fails
+    closed and never submits unpresettled."""
+
+    def presettle(self, instruction: "SettlementInstruction") -> Dict[str, Any]: ...
+
+
 # ---------------------------------------------------------------------------
 # Instruction + state
 # ---------------------------------------------------------------------------
@@ -157,6 +173,9 @@ class SettlementInstruction:
     pacs008: Optional[Pacs008Document] = None
     transaction: Optional[Pacs008Transaction] = None
     parties: Optional[ResolvedParties] = None
+    # bank-side settlement evidence (engine-populated at submit)
+    presettlement: Optional[Dict[str, Any]] = None
+    settlement_orchestration: Optional[Dict[str, Any]] = None
 
 
 @dataclass
@@ -245,6 +264,9 @@ class UnifiedSettlementEngine:
         accepted_pacs008_versions: Optional[List[str]] = None,
         accepted_usage_guidelines: Optional[List[str]] = None,
         standard_bank_pilot: Optional[StandardBankPilot] = None,
+        require_authenticated_bank_evidence: bool = False,
+        presettler: Optional[Presettler] = None,
+        settlement_orchestrators: Optional[List[str]] = None,
     ):
         self.spec = spec or load_spec()
         self.standard_bank_pilot = standard_bank_pilot
@@ -257,6 +279,12 @@ class UnifiedSettlementEngine:
         self.dlt_gateway = dlt_gateway
         self.finality_provider = finality_provider
         self.evidence_verifier = evidence_verifier
+        self.require_authenticated_bank_evidence = require_authenticated_bank_evidence
+        self.presettler = presettler
+        self.settlement_orchestrators = settlement_orchestrators or [
+            "eternal-dragon-kingdom",
+            "emperor-satoshi",
+        ]
         self.ledger = ledger
         self.error_router = ErrorRouter(
             self.spec.error_handling, event_bus=event_bus, teams=teams
@@ -269,6 +297,7 @@ class UnifiedSettlementEngine:
         self.states_dlt: Dict[str, str] = {}
         self.routes: Dict[str, RouteCandidate] = {}
         self.suspended: Dict[str, str] = {}
+        self.suspended_detail: Dict[str, str] = {}
         self._pending_auth: Dict[str, str] = {}
         self._external_refs: Dict[str, str] = {}
         self._standard_bank_bookings: Dict[str, BankPayment] = {}
@@ -328,6 +357,7 @@ class UnifiedSettlementEngine:
         )
         self.states[instruction.payment_id] = "REVIEW" if exc.review else "BLOCKED"
         self.suspended[instruction.payment_id] = exc.rule
+        self.suspended_detail[instruction.payment_id] = str(exc)[:400]
 
     def state_of(self, payment_id: str) -> str:
         return self.states.get(payment_id, "RECEIVED")
@@ -409,6 +439,32 @@ class UnifiedSettlementEngine:
             )
         tx = doc.transactions[0]
         ins.transaction = tx
+        if self.require_authenticated_bank_evidence:
+            # Caller metadata cannot redefine the canonical pacs.008 economics
+            # or identity that the bank submission and evidence must share.
+            conflicts = (
+                (ins.uetr, tx.uetr),
+                (ins.end_to_end_id, tx.end_to_end_id),
+                (ins.expected_currency_or_asset, tx.currency),
+            )
+            try:
+                amount_conflict = bool(ins.expected_amount) and (
+                    Decimal(str(ins.expected_amount)) != Decimal(str(tx.amount))
+                )
+            except (InvalidOperation, ValueError, TypeError):
+                amount_conflict = True
+            if amount_conflict or any(
+                supplied and original and supplied != original
+                for supplied, original in conflicts
+            ):
+                raise SettlementBlocked(
+                    "BLOCK_IF_SOURCE_FORMAT_INVALID",
+                    "INSTRUCTION_TERMS_CONFLICT",
+                    "request metadata conflicts with the validated pacs.008",
+                    category="SETTLEMENT",
+                    correlation_id=ins.correlation_id,
+                    payment_id=ins.payment_id,
+                )
         ins.end_to_end_id = ins.end_to_end_id or tx.end_to_end_id
         ins.uetr = ins.uetr or tx.uetr
         ins.tx_id = ins.tx_id or tx.tx_id
@@ -1240,6 +1296,34 @@ class UnifiedSettlementEngine:
                     payment_id=ins.payment_id,
                 )
             route = self.routes[payment_id]
+            if self.state_of(payment_id) != "AUTHORIZED":
+                return SettlementResult(
+                    payment_id=payment_id,
+                    state=self.state_of(payment_id),
+                    error_code="SUBMISSION_ALREADY_ATTEMPTED_OR_NOT_AUTHORIZED",
+                )
+
+            # Bank-side presettlement — every payment is presettled from the
+            # infinity facility onto the bank's own ledger BEFORE external
+            # submission, and the sovereign orchestrators are assigned on
+            # every payment. Fail closed: no channel evidence → no submission.
+            ins.settlement_orchestration = {
+                "orchestrators": list(self.settlement_orchestrators),
+                "delivery_mode": "EVENT_BUS",
+            }
+            if self.presettler is not None:
+                try:
+                    ins.presettlement = self.presettler.presettle(ins)
+                except Exception as exc:
+                    raise SettlementBlocked(
+                        "BLOCK_IF_PRESETTLEMENT_NOT_POSTED",
+                        "PRESETTLEMENT_FAILED",
+                        f"bank-side presettlement failed: {exc}"[:400],
+                        category="SETTLEMENT",
+                        correlation_id=ins.correlation_id,
+                        payment_id=ins.payment_id,
+                    )
+
             if route.route_type in STANDARD_BANK_ROUTES:
                 payment = self._standard_bank_payment(ins)
                 if (
@@ -1318,12 +1402,21 @@ class UnifiedSettlementEngine:
                         payment_id=ins.payment_id,
                     )
                 resp = self.bank_gateway.submit(route, ins)
-                accepted = bool(resp.get("accepted", True))
+                accepted = resp.get("accepted") is True
             if not accepted:
+                gw_err = ""
+                if isinstance(resp, dict):
+                    gw_err = str(
+                        resp.get("error")
+                        or resp.get("error_message")
+                        or resp.get("detail")
+                        or ""
+                    )[:350]
                 raise SettlementBlocked(
                     "BLOCK_IF_ROUTE_IS_NOT_ELIGIBLE",
                     "EXTERNAL_REJECTION",
-                    "external network rejected submission",
+                    "external network rejected submission"
+                    + (f": {gw_err}" if gw_err else ""),
                     category="SETTLEMENT",
                     correlation_id=ins.correlation_id,
                     payment_id=ins.payment_id,
@@ -1334,7 +1427,16 @@ class UnifiedSettlementEngine:
             self.authorizations.consume(auth_id)
         except SettlementBlocked as exc:
             self._block(ins, exc)
-        return SettlementResult(payment_id=payment_id, state=self.state_of(payment_id))
+        return SettlementResult(
+            payment_id=payment_id,
+            state=self.state_of(payment_id),
+            detail=self.suspended_detail.get(payment_id, ""),
+            error_code=(
+                self.error_router.emitted[-1].error_code
+                if self.error_router.emitted
+                else ""
+            ),
+        )
 
     def _pre_submission_check(self, ins: SettlementInstruction, check: str) -> None:
         state_i = self._state_index(ins.payment_id)
@@ -1361,6 +1463,63 @@ class UnifiedSettlementEngine:
 
     # -- external settlement evidence ------------------------------------------
 
+    def bank_route(self, payment_id: str) -> bool:
+        route = self.routes.get(payment_id)
+        return route is not None and (
+            route.route_type in BANK_ROUTE_TYPES
+            or route.route_type in STANDARD_BANK_ROUTES
+        )
+
+    @staticmethod
+    def _is_same_bank_book_transfer(ins: SettlementInstruction) -> bool:
+        """Owner-approved rule (2026-12-06): sender and beneficiary institution
+        identical → intra-institution book transfer. No external rail message
+        exists for such a movement, so bank-channel evidence can never arrive;
+        the internal ledger posting is the authoritative evidence instead."""
+        tx = getattr(ins, "transaction", None)
+        debtor = getattr(tx, "debtor_agent", None) if tx else None
+        creditor = getattr(tx, "creditor_agent", None) if tx else None
+        sender = (getattr(debtor, "bic", "") or "").strip().upper()
+        beneficiary = (getattr(creditor, "bic", "") or "").strip().upper()
+        return bool(sender) and sender == beneficiary
+
+    def _record_internal_bank_settlement(
+        self, payment_id: str, ins: SettlementInstruction
+    ) -> SettlementResult:
+        """Same-bank settlement on internal posting evidence.
+
+        The presettlement posting onto the institution's own ledger is the
+        destination-booking evidence; its reference is recorded as the
+        settlement reference (internal, never a fabricated bank reference).
+        Until the posting exists the leg is genuinely incomplete and the
+        payment remains pending — fail closed, no fabrication."""
+        pres = ins.presettlement or {}
+        reference = str(
+            pres.get("reference") or pres.get("posting_id") or ""
+        ).strip()
+        if not reference:
+            return SettlementResult(
+                payment_id=payment_id,
+                state="SETTLEMENT_PENDING",
+                error_code="SAME_BANK_POSTING_MISSING",
+                detail=(
+                    "same-bank book transfer awaiting internal ledger posting "
+                    "(owner-approved rule 2026-12-06)"
+                ),
+            )
+        self._external_refs[payment_id] = reference
+        self._advance(ins, "EXTERNAL_SETTLEMENT_CONFIRMED")
+        self._advance(ins, "RECONCILIATION_PENDING")
+        return SettlementResult(
+            payment_id=payment_id,
+            state=self.state_of(payment_id),
+            detail=(
+                "same-bank book transfer settled on internal ledger posting "
+                f"{reference} (INTERNAL_LEDGER_POSTING); no external rail "
+                "message exists for an intra-institution movement"
+            ),
+        )
+
     def record_external_settlement(
         self, payment_id: str, evidence: Dict[str, Any]
     ) -> SettlementResult:
@@ -1373,6 +1532,38 @@ class UnifiedSettlementEngine:
         ins = self.instructions[payment_id]
         try:
             route = self.routes.get(payment_id)
+            bank_route = self.bank_route(payment_id)
+            if bank_route and self.state_of(payment_id) != "SETTLEMENT_PENDING":
+                return SettlementResult(
+                    payment_id=payment_id,
+                    state=self.state_of(payment_id),
+                    error_code="BANK_SUBMISSION_REQUIRED",
+                )
+            if (
+                bank_route
+                and route is not None
+                and route.route_type not in STANDARD_BANK_ROUTES
+                and self._is_same_bank_book_transfer(ins)
+            ):
+                return self._record_internal_bank_settlement(payment_id, ins)
+            if bank_route and self.require_authenticated_bank_evidence:
+                # A source-name allowlist cannot authenticate a bank message.
+                # A real, independently authenticated provider must bind the
+                # evidence to the customer account and original instruction.
+                if self.evidence_verifier is None or isinstance(
+                    self.evidence_verifier, StaticEvidenceVerifier
+                ):
+                    return SettlementResult(
+                        payment_id=payment_id,
+                        state="SETTLEMENT_PENDING",
+                        error_code="BANK_EVIDENCE_PROVIDER_UNAVAILABLE",
+                    )
+                if not evidence:
+                    return SettlementResult(
+                        payment_id=payment_id,
+                        state="SETTLEMENT_PENDING",
+                        detail="awaiting authenticated bank evidence",
+                    )
             if route and route.route_type in STANDARD_BANK_ROUTES:
                 payment = self._standard_bank_payment(ins, check_enabled=False)
                 if self.state_of(payment_id) != "SETTLEMENT_PENDING":
@@ -1427,6 +1618,30 @@ class UnifiedSettlementEngine:
                 )
             # amount/currency/beneficiary/value-date match checks
             self._check_evidence_matches(ins, evidence)
+            if bank_route:
+                if self.require_authenticated_bank_evidence and (
+                    route.route_type not in STANDARD_BANK_ROUTES
+                    and not self._bank_customer_credit_matches(ins, evidence)
+                ):
+                    return SettlementResult(
+                        payment_id=payment_id,
+                        state="SETTLEMENT_PENDING",
+                        error_code="BANK_CUSTOMER_CREDIT_UNVERIFIED",
+                    )
+                reference = str(
+                    evidence.get("reference")
+                    or evidence.get("settlement_reference")
+                    or evidence.get("external_reference")
+                    or evidence.get("authenticated_external_settlement_reference")
+                    or ""
+                ).strip()
+                if not reference:
+                    return SettlementResult(
+                        payment_id=payment_id,
+                        state="SETTLEMENT_PENDING",
+                        error_code="BANK_REFERENCE_MISSING",
+                    )
+                self._external_refs[payment_id] = reference
             if route and route.route_type in STANDARD_BANK_ROUTES:
                 self._external_refs[payment_id] = evidence["booking_reference"]
                 self._standard_bank_bookings[payment_id] = payment
@@ -1479,6 +1694,90 @@ class UnifiedSettlementEngine:
         if evidence is None:
             return SettlementResult(payment_id=payment_id, state=state)
         return self.record_external_settlement(payment_id, evidence)
+
+    def _bank_customer_credit_matches(
+        self, ins: SettlementInstruction, evidence: Dict[str, Any]
+    ) -> bool:
+        """Require exact transaction-linked customer credit and availability.
+
+        This is applied only after the configured independent verifier has
+        authenticated the entire evidence payload. A transport acknowledgement,
+        internal balance, or correspondent credit is insufficient.
+        """
+        terms = self._bank_instruction_terms(ins)
+        if terms is None:
+            return False
+        account, uetr, expected_amount, currency = terms
+        try:
+            amount = Decimal(str(evidence.get("amount", "")))
+        except (InvalidOperation, ValueError, TypeError):
+            return False
+        return (
+            amount.is_finite()
+            and amount == expected_amount
+            and evidence.get("currency") == currency
+            and evidence.get("uetr") == uetr
+            and evidence.get("beneficiary_endpoint_token") == account
+            and evidence.get("customer_credit_confirmed") is True
+            and evidence.get("funds_available") is True
+        )
+
+    @staticmethod
+    def _bank_instruction_terms(ins: SettlementInstruction):
+        """Derive terms from the resolved original instruction, not request hints."""
+        tx = ins.transaction
+        account = (
+            ins.parties.settlement_account.account_id
+            if ins.parties and ins.parties.settlement_account
+            else ""
+        )
+        if not (
+            tx
+            and account
+            and tx.uetr
+            and ins.uetr == tx.uetr
+            and tx.currency
+            and ins.expected_currency_or_asset == tx.currency
+        ):
+            return None
+        if (
+            ins.settlement_beneficiary_token
+            and ins.settlement_beneficiary_token != account
+        ):
+            return None
+        try:
+            amount = Decimal(str(tx.amount))
+            expected = Decimal(str(ins.expected_amount))
+        except (InvalidOperation, ValueError, TypeError):
+            return None
+        if not amount.is_finite() or not expected.is_finite() or amount <= 0:
+            return None
+        if amount != expected:
+            return None
+        return account, tx.uetr, amount, tx.currency
+
+    def _bank_ledger_terms_match(
+        self, ins: SettlementInstruction, entry: Dict[str, Any]
+    ) -> bool:
+        terms = self._bank_instruction_terms(ins)
+        if terms is None:
+            return False
+        account, uetr, expected_amount, currency = terms
+        try:
+            amount = Decimal(str(entry.get("amount", entry.get("AMOUNT", ""))))
+        except (InvalidOperation, ValueError, TypeError):
+            return False
+        return (
+            amount.is_finite()
+            and amount == expected_amount
+            and entry.get("payment_id", entry.get("PAYMENT_ID")) == ins.payment_id
+            and entry.get("uetr", entry.get("UETR")) == uetr
+            and entry.get("currency", entry.get("CURRENCY")) == currency
+            and entry.get(
+                "beneficiary_endpoint_token", entry.get("BENEFICIARY_ENDPOINT_TOKEN")
+            )
+            == account
+        )
 
     def _missing_evidence(
         self, evidence: Dict[str, Any], required: List[str]
@@ -1562,8 +1861,15 @@ class UnifiedSettlementEngine:
                         correlation_id=ins.correlation_id,
                         payment_id=ins.payment_id,
                     )
-            except InvalidOperation:
-                pass
+            except (InvalidOperation, ValueError, TypeError):
+                raise SettlementBlocked(
+                    "BLOCK_IF_RECONCILIATION_FAILS",
+                    "AMOUNT_INVALID",
+                    "external amount is not a valid decimal",
+                    category="SETTLEMENT",
+                    correlation_id=ins.correlation_id,
+                    payment_id=ins.payment_id,
+                ) from None
         ccy = (
             evidence.get("currency")
             or evidence.get("currency_or_asset")
@@ -1698,12 +2004,21 @@ class UnifiedSettlementEngine:
                 self.state_of(payment_id) == "REVIEW"
                 and payment_id in self._standard_bank_reconcile_failed
             )
-            if on_us and not retryable:
-                return SettlementResult(
-                    payment_id=payment_id,
-                    state=self.state_of(payment_id),
-                    settled=self.state_of(payment_id) == "SETTLED",
-                )
+            if self.bank_route(payment_id):
+                current = self.state_of(payment_id)
+                if current == "SETTLED":
+                    return SettlementResult(
+                        payment_id=payment_id, state=current, settled=True
+                    )
+                if not self._external_refs.get(payment_id) or (
+                    current != "RECONCILIATION_PENDING"
+                    and not (current == "REVIEW" and (not on_us or retryable))
+                ):
+                    return SettlementResult(
+                        payment_id=payment_id,
+                        state=current,
+                        error_code="AWAITING_BANK_CONFIRMATION",
+                    )
             if self.ledger is None:
                 raise SettlementBlocked(
                     "BLOCK_IF_RECONCILIATION_FAILS",
@@ -1742,6 +2057,34 @@ class UnifiedSettlementEngine:
                         "ledger entry must match the bank booking and both accounts",
                         rule="BLOCK_IF_RECONCILIATION_FAILS",
                         category="SETTLEMENT",
+                    )
+            same_bank_internal = (
+                not on_us and self._is_same_bank_book_transfer(ins)
+            )
+            if self.bank_route(payment_id) and self.require_authenticated_bank_evidence:
+                if not same_bank_internal:
+                    ledger_ref = (
+                        entry.get("external_reference")
+                        or entry.get("EXTERNAL_REFERENCE")
+                        or entry.get("externalReference")
+                    )
+                    if ledger_ref != self._external_refs.get(payment_id):
+                        raise SettlementBlocked(
+                            "BLOCK_IF_RECONCILIATION_FAILS",
+                            "BANK_RECONCILIATION_REFERENCE_MISMATCH",
+                            "ledger must link the independently authenticated bank reference",
+                            category="SETTLEMENT",
+                            correlation_id=ins.correlation_id,
+                            payment_id=ins.payment_id,
+                        )
+                if not on_us and not self._bank_ledger_terms_match(ins, entry):
+                    raise SettlementBlocked(
+                        "BLOCK_IF_RECONCILIATION_FAILS",
+                        "BANK_RECONCILIATION_TERMS_MISMATCH",
+                        "ledger must match the bank-confirmed UETR, amount, currency and customer account",
+                        category="SETTLEMENT",
+                        correlation_id=ins.correlation_id,
+                        payment_id=ins.payment_id,
                     )
             variance = self._check_ledger_variance(ins, entry)
             if variance:

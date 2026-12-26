@@ -330,6 +330,57 @@ app.MapPost("/omega/mqsga/audits", (AuditRequest req, MqsgaAuditEngine engine) =
     }
 });
 
+// ---- OMEGA-03 live runtime: measured metrics, scheduling, chaos resilience ---
+// Declared baselines; live measurements come from the configured feed —
+// unconfigured or unreachable metrics report Unmeasured, never a guess.
+app.MapGet("/omega/ultra/metrics", async (
+    KoreNet.OmegaEngine.Engines.LiveMetricsAssessor assessor, CancellationToken ct) =>
+{
+    IReadOnlyList<OmegaUltraService.Metric> declared =
+    [
+        new("latency_ms", 100, null, LowerIsBetter: true),
+        new("throughput", 1000, null, LowerIsBetter: false),
+        new("db_p99", 50, null, LowerIsBetter: true),
+        new("pod_cpu_pct", 70, null, LowerIsBetter: true),
+        new("pod_mem_pct", 80, null, LowerIsBetter: true),
+    ];
+    var assessment = await assessor.AssessAsync(declared, ct);
+    return Results.Ok(assessment);
+});
+
+// Chaos resilience: scores recorded experiments in the configured evidence
+// directory against the SLA bound. No evidence files → score 0 + zero
+// violations is reported as absent evidence, not as resilience.
+app.MapGet("/omega/ultra/resilience", async (
+    double? maxRecoverySeconds,
+    KoreNet.OmegaEngine.Engines.ChaosResilienceAssessor assessor, CancellationToken ct) =>
+{
+    var sla = TimeSpan.FromSeconds(maxRecoverySeconds is > 0 ? maxRecoverySeconds.Value : 300);
+    var (score, violations) = await assessor.AssessAsync(sla, ct);
+    return Results.Ok(new { slaSeconds = sla.TotalSeconds, score, violations });
+});
+
+// Dependency-aware scheduling: the request supplies item -> dependencies;
+// the engine waves them topologically (cyclic workloads rejected) and each
+// item executes real work — it resolves as a cascade payload ref through the
+// registered resolver, so a wave only succeeds on resolvable work.
+app.MapPost("/omega/ultra/schedule", async (
+    Dictionary<string, string[]> req,
+    KoreNet.OmegaEngine.Engines.WorkloadScheduler scheduler,
+    KoreNet.OmegaEngine.Cascades.ICascadePayloadResolver resolver,
+    CancellationToken ct) =>
+{
+    var svc = new OmegaUltraService();
+    var work = (req ?? new()).ToDictionary(
+        kv => kv.Key, kv => (IReadOnlyList<string>)(kv.Value ?? []).ToList());
+    var waves = svc.Schedule(work);
+    if (waves is null)
+        return Results.BadRequest(new { error = "cyclic or unresolvable workload — refused, not half-run" });
+    var run = await scheduler.RunAsync(
+        waves, async (item, c) => await resolver.ResolveAsync(item, c) is not null, ct);
+    return Results.Ok(run);
+});
+
 // ---- Desired state manifests (Ω07 convergence inputs) ---------------------
 app.MapGet("/omega/desired-state/manifests", (IDesiredStateManifestStore store) =>
     Results.Ok(new
@@ -770,6 +821,61 @@ app.MapPost("/omega/twins/{domainId}/stress",
             scenarios,
             stress = report,
             isAuthoritative = false,
+        });
+    });
+
+// ---- Unified Omega Command Centre (§40 read surface) ----------------------
+// Read-only aggregate console: one payload carrying the full capability
+// register, live probe postures, cascade run counts, twin domains and the
+// desired-state report index. Consoles read this; nothing here mutates state.
+app.MapGet("/omega/command-centre",
+    async (IEnumerable<IOmegaCapabilityService> caps,
+           KoreNet.OmegaEngine.Twins.TwinDomainRegistry twinDomains,
+           IDesiredStateManifestStore manifestStore,
+           CancellationToken ct) =>
+    {
+        var descriptors = caps.Select(c => c.Descriptor).OrderBy(d => d.CapabilityId).ToList();
+        var probes = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var cap in caps)
+        {
+            try
+            {
+                var probe = await cap.ProbeAsync(ct);
+                probes[cap.Descriptor.CapabilityId] = new
+                {
+                    operational = probe.Operational,
+                    findings = probe.Findings,
+                    evidenceDigest = probe.EvidenceDigest,
+                };
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                probes[cap.Descriptor.CapabilityId] = new
+                {
+                    operational = (bool?)null,
+                    posture = "probe-failed",
+                    error = ex.Message,
+                };
+            }
+        }
+
+        return Results.Ok(new
+        {
+            generatedAt = DateTimeOffset.UtcNow,
+            capabilityCount = descriptors.Count,
+            capabilities = descriptors.Select(d => new
+            {
+                d.CapabilityId, d.Name, d.CertificationScope, d.Dependencies,
+            }),
+            probePostures = probes,
+            twinDomains = twinDomains.All.Select(d => new { d.DomainId }),
+            desiredStateManifests = manifestStore.List().Select(m => new { m.ManifestId }),
+            desks = new[]
+            {
+                "capabilities", "seals", "cascades", "closed-loop", "mqsga",
+                "desired-state", "scale-control", "twins",
+            },
         });
     });
 

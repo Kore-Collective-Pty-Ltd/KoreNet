@@ -27,7 +27,7 @@ concurrency:
 env:
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  SERVICE_BUS_NAMESPACE: korenet-servicebus-premium
   KEY_VAULT: koreconfigsa
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-TIER-ONE-TRADING-INFRA-001'
 
@@ -38,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/

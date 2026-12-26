@@ -59,4 +59,9 @@ public static class OmegaProbeDigest
         return Convert.ToHexString(
             System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
     }
+
+    /// <summary>True when the value is a 64-char lowercase-or-uppercase hex SHA-256 digest.</summary>
+    public static bool IsSha256Hex(string? value) =>
+        !string.IsNullOrEmpty(value) && value.Length == 64
+        && value.All(Uri.IsHexDigit);
 }

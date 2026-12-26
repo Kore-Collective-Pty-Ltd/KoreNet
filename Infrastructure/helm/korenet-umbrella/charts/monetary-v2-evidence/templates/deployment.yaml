@@ -5,7 +5,6 @@ metadata:
   labels: {{ include "monetary-v2-evidence.labels" . | nindent 4 }}
     category: blockchain
   annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -95,11 +94,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: POSTGRES_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

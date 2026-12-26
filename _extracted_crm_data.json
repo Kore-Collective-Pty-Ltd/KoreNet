@@ -2247,7 +2247,7 @@
       "beneficiary": null
     },
     {
-      "account_number": "470010XXXXXX3202",
+      "account_number": "4700101203143202",
       "iban": null,
       "bank_name": "Capitec Bank Limited",
       "bic": "CABLZAJJ",
@@ -3095,7 +3095,7 @@
       "beneficiary": null
     },
     {
-      "account_number": "409999XXXXXX6789",
+      "account_number": "4099999123456789",
       "iban": "US64WFBI40999991234567",
       "bank_name": "Wells Fargo Bank N.A.",
       "bic": "WFBIUS6S",
@@ -15392,7 +15392,7 @@
       "payment_type": null,
       "bic": "WFBIUS6S",
       "bank": "Wells Fargo Bank N.A.",
-      "account": "409999XXXXXX6789",
+      "account": "4099999123456789",
       "iban": "US64WFBI40999991234567",
       "wallet": null,
       "asset": null,

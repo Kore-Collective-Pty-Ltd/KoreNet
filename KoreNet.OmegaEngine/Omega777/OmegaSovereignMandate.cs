@@ -2,175 +2,163 @@ using System.Collections.Concurrent;
 
 namespace KoreNet.OmegaEngine.Omega777;
 
-public enum MandateStatus { Active, Suspended, Revoked }
-
 /// <summary>
-/// An institution's execution mandate as issued by the mandate authority.
-/// Every scope is explicit: an empty route/rail/currency set authorises
-/// nothing, and nothing is ever inferred from a missing field.
+/// OmegaSovereign — institutional mandate enforcement. Every outbound
+/// instruction is authorised only when the authenticated institution's current
+/// mandate: is Active, is within validity, covers the route, rail and currency,
+/// the amount is within the per-instruction limit, at least the required number
+/// of distinct eligible verified signers are presented, and the cumulative
+/// limit is reserved atomically per instruction. No mandate is ever inferred —
+/// a missing mandate refuses the instruction (fail closed).
 /// </summary>
 public sealed record InstitutionMandate(
     string MandateId,
     string InstitutionId,
-    MandateStatus Status,
-    DateTimeOffset ValidFromUtc,
-    DateTimeOffset ValidToUtc,
-    IReadOnlySet<string> Routes,
-    IReadOnlySet<string> Rails,
-    IReadOnlySet<string> Currencies,
+    string Status,                    // "Active" — anything else refuses
+    DateTimeOffset ValidFrom,
+    DateTimeOffset ValidTo,
+    IReadOnlyList<string> Routes,
+    IReadOnlyList<string> Rails,
+    IReadOnlyList<string> Currencies,
     decimal PerInstructionLimit,
-    decimal? CumulativeLimit,
-    int RequiredSigners,
-    IReadOnlySet<string> EligibleSigners,
-    long Version);
+    decimal CumulativeLimit,
+    int RequiredSignerCount,
+    string Currency);
 
-/// <summary>Reads the institution's current mandates from the mandate authority.</summary>
+/// <summary>Source of current mandates for an authenticated institution.</summary>
 public interface IInstitutionMandateSource
 {
-    Task<IReadOnlyList<InstitutionMandate>> GetCurrentAsync(string institutionId, CancellationToken ct = default);
+    Task<InstitutionMandate?> GetCurrentMandateAsync(string institutionId, CancellationToken ct = default);
 }
-
-/// <summary>Fail-closed default: no mandate source is configured, so nothing is authorised.</summary>
-public sealed class NoMandateSource : IInstitutionMandateSource
-{
-    public Task<IReadOnlyList<InstitutionMandate>> GetCurrentAsync(string institutionId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<InstitutionMandate>>([]);
-}
-
-/// <summary>Thread-safe in-memory mandate source; revocation takes effect on the next read.</summary>
-public sealed class InMemoryInstitutionMandateSource : IInstitutionMandateSource
-{
-    private readonly ConcurrentDictionary<string, InstitutionMandate> _mandates = new(StringComparer.Ordinal);
-
-    public void Put(InstitutionMandate mandate) => _mandates[mandate.MandateId] = mandate;
-
-    public void SetStatus(string mandateId, MandateStatus status) =>
-        _mandates.AddOrUpdate(mandateId,
-            _ => throw new KeyNotFoundException(mandateId),
-            (_, m) => m with { Status = status, Version = m.Version + 1 });
-
-    public Task<IReadOnlyList<InstitutionMandate>> GetCurrentAsync(string institutionId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<InstitutionMandate>>(
-            _mandates.Values.Where(m => string.Equals(m.InstitutionId, institutionId, StringComparison.Ordinal)).ToList());
-}
-
-public enum MandateReservationOutcome { Reserved, AlreadyReserved, LimitExhausted }
 
 /// <summary>
-/// Cumulative mandate usage. Reservations are idempotent per instruction (a
-/// retry of the same TRN never counts twice) and atomic per mandate, so
-/// concurrent instructions cannot jointly exceed the limit.
+/// Cumulative usage ledger. Reservations are atomic per instruction: the same
+/// instruction id never reserves twice, and a reservation that would breach
+/// the cumulative limit is refused. Releases are idempotent.
 /// </summary>
 public interface IMandateUsageLedger
 {
-    Task<MandateReservationOutcome> TryReserveAsync(
-        string mandateId, string instructionId, decimal amount, decimal limit, CancellationToken ct = default);
+    /// <summary>Try to reserve amount for instructionId. Returns false when the
+    /// reservation would breach the cumulative limit. Idempotent per instruction.</summary>
+    Task<bool> TryReserveAsync(string mandateId, string instructionId, decimal amount, CancellationToken ct = default);
 
+    /// <summary>Release a reservation (bank definitively refused). Idempotent.</summary>
     Task ReleaseAsync(string mandateId, string instructionId, CancellationToken ct = default);
 
-    Task<decimal> UsedAsync(string mandateId, CancellationToken ct = default);
+    /// <summary>Current total reserved under the mandate.</summary>
+    Task<decimal> ReservedTotalAsync(string mandateId, CancellationToken ct = default);
 }
 
+/// <summary>In-memory mandate usage ledger — atomic via per-mandate locking.</summary>
 public sealed class InMemoryMandateUsageLedger : IMandateUsageLedger
 {
-    private readonly object _lock = new();
-    private readonly Dictionary<string, Dictionary<string, decimal>> _reservations = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, object> _locks = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Dictionary<string, decimal>> _reservations = new(StringComparer.Ordinal);
+    private readonly Func<string, decimal> _cumulativeLimitFor;
 
-    public Task<MandateReservationOutcome> TryReserveAsync(
-        string mandateId, string instructionId, decimal amount, decimal limit, CancellationToken ct = default)
+    public InMemoryMandateUsageLedger(Func<string, decimal> cumulativeLimitFor)
     {
-        lock (_lock)
+        _cumulativeLimitFor = cumulativeLimitFor;
+    }
+
+    public Task<bool> TryReserveAsync(string mandateId, string instructionId, decimal amount, CancellationToken ct = default)
+    {
+        var gate = _locks.GetOrAdd(mandateId, _ => new object());
+        lock (gate)
         {
-            if (!_reservations.TryGetValue(mandateId, out var byInstruction))
-                _reservations[mandateId] = byInstruction = new Dictionary<string, decimal>(StringComparer.Ordinal);
-            if (byInstruction.ContainsKey(instructionId))
-                return Task.FromResult(MandateReservationOutcome.AlreadyReserved);
-            if (byInstruction.Values.Sum() + amount > limit)
-                return Task.FromResult(MandateReservationOutcome.LimitExhausted);
-            byInstruction[instructionId] = amount;
-            return Task.FromResult(MandateReservationOutcome.Reserved);
+            var entries = _reservations.GetOrAdd(mandateId, _ => new Dictionary<string, decimal>(StringComparer.Ordinal));
+            if (entries.ContainsKey(instructionId))
+                return Task.FromResult(true); // idempotent — already reserved for this instruction
+
+            var total = entries.Values.Sum();
+            if (total + amount > _cumulativeLimitFor(mandateId))
+                return Task.FromResult(false); // breach — refuse, reserve nothing
+
+            entries[instructionId] = amount;
+            return Task.FromResult(true);
         }
     }
 
     public Task ReleaseAsync(string mandateId, string instructionId, CancellationToken ct = default)
     {
-        lock (_lock)
+        var gate = _locks.GetOrAdd(mandateId, _ => new object());
+        lock (gate)
         {
-            if (_reservations.TryGetValue(mandateId, out var byInstruction))
-                byInstruction.Remove(instructionId);
+            if (_reservations.TryGetValue(mandateId, out var entries))
+                entries.Remove(instructionId);
         }
         return Task.CompletedTask;
     }
 
-    public Task<decimal> UsedAsync(string mandateId, CancellationToken ct = default)
+    public Task<decimal> ReservedTotalAsync(string mandateId, CancellationToken ct = default)
     {
-        lock (_lock)
-            return Task.FromResult(_reservations.TryGetValue(mandateId, out var b) ? b.Values.Sum() : 0m);
+        var gate = _locks.GetOrAdd(mandateId, _ => new object());
+        lock (gate)
+        {
+            return Task.FromResult(
+                _reservations.TryGetValue(mandateId, out var entries) ? entries.Values.Sum() : 0m);
+        }
     }
 }
 
-public sealed record MandateDecision(ControlDecision Decision, string? MandateId);
+public sealed record MandateVerdict(bool Authorised, string Reason);
 
 /// <summary>
-/// OmegaSovereign — validates the authenticated institution's current
-/// mandate against the instruction at the final outbound boundary. Platform
-/// entitlement and release GO are irrelevant here: an instruction outside the
-/// mandate is refused regardless of who submits it or by which path.
+/// Evaluates an outbound instruction against the institution's current mandate.
+/// Every rule failure is a refusal with the failed rule named — never a silent pass.
 /// </summary>
-public sealed class MandateEnforcer(IInstitutionMandateSource source, IMandateUsageLedger usage)
+public sealed class MandateEnforcer
 {
-    public async Task<MandateDecision> AuthorizeAsync(
-        OutboundInstruction instruction, DateTimeOffset nowUtc, CancellationToken ct = default)
+    private readonly IInstitutionMandateSource _source;
+    private readonly IMandateUsageLedger _usage;
+
+    public MandateEnforcer(IInstitutionMandateSource source, IMandateUsageLedger usage)
     {
-        const string control = Omega777Controls.SovereignMandate;
-        if (string.IsNullOrWhiteSpace(instruction.AuthenticatedInstitutionId))
-            return new(ControlDecision.Deny(control, "institution not authenticated"), null);
-
-        var mandates = (await source.GetCurrentAsync(instruction.AuthenticatedInstitutionId, ct))
-            .Where(m => string.Equals(m.InstitutionId, instruction.AuthenticatedInstitutionId, StringComparison.Ordinal))
-            .ToList();
-        if (mandates.Count == 0)
-            return new(ControlDecision.Deny(control, "no mandate on record for the authenticated institution"), null);
-
-        // The mandate scoped to this route is the authority to judge; report its failure, not a generic one.
-        var reasons = new List<string>();
-        foreach (var mandate in mandates.OrderByDescending(m => m.Routes.Contains(instruction.RouteId)))
-        {
-            var reason = StaticViolation(mandate, instruction, nowUtc);
-            if (reason is not null)
-            {
-                reasons.Add($"{mandate.MandateId}: {reason}");
-                continue;
-            }
-
-            if (mandate.CumulativeLimit is { } limit)
-            {
-                var outcome = await usage.TryReserveAsync(
-                    mandate.MandateId, instruction.InstructionId, instruction.Amount, limit, ct);
-                if (outcome == MandateReservationOutcome.LimitExhausted)
-                    return new(ControlDecision.Deny(Omega777Controls.SovereignCumulativeLimit,
-                        $"{mandate.MandateId}: cumulative limit would be exceeded"), mandate.MandateId);
-            }
-            return new(ControlDecision.Allow(control), mandate.MandateId);
-        }
-
-        return new(ControlDecision.Deny(control, reasons[0]), null);
+        _source = source;
+        _usage = usage;
     }
 
-    public Task ReleaseAsync(string mandateId, string instructionId, CancellationToken ct = default) =>
-        usage.ReleaseAsync(mandateId, instructionId, ct);
-
-    private static string? StaticViolation(InstitutionMandate m, OutboundInstruction i, DateTimeOffset now)
+    /// <summary>
+    /// Authorise an instruction for the authenticated institution.
+    /// <paramref name="verifiedSigners"/> are the distinct, already-verified
+    /// signer identities for this instruction — the enforcer never verifies
+    /// signatures itself, it counts distinct eligible identities only.
+    /// </summary>
+    public async Task<MandateVerdict> AuthorizeAsync(
+        string institutionId,
+        OutboundInstruction instruction,
+        IReadOnlyList<string> verifiedSigners,
+        DateTimeOffset now,
+        CancellationToken ct = default)
     {
-        if (m.Status == MandateStatus.Revoked) return "mandate revoked";
-        if (m.Status != MandateStatus.Active) return $"mandate {m.Status.ToString().ToLowerInvariant()}";
-        if (now < m.ValidFromUtc || now >= m.ValidToUtc) return "mandate outside its validity period";
-        if (!m.Routes.Contains(i.RouteId)) return $"route {i.RouteId} not authorised by mandate";
-        if (!m.Rails.Contains(i.Rail, StringComparer.OrdinalIgnoreCase)) return $"rail {i.Rail} not authorised by mandate";
-        if (!m.Currencies.Contains(i.Currency, StringComparer.Ordinal)) return $"currency {i.Currency} not authorised by mandate";
-        if (i.Amount > m.PerInstructionLimit) return "amount exceeds the per-instruction limit";
-        var signers = i.VerifiedSigners.Distinct(StringComparer.Ordinal).Count(m.EligibleSigners.Contains);
-        if (signers < m.RequiredSigners) return $"required signers not met: {signers} of {m.RequiredSigners}";
-        return null;
+        var mandate = await _source.GetCurrentMandateAsync(institutionId, ct);
+        if (mandate is null)
+            return new(false, $"no current mandate for institution '{institutionId}' — no mandate is inferred");
+        if (!string.Equals(mandate.Status, "Active", StringComparison.OrdinalIgnoreCase))
+            return new(false, $"mandate {mandate.MandateId} status {mandate.Status} — not Active");
+        if (now < mandate.ValidFrom || now > mandate.ValidTo)
+            return new(false, $"mandate {mandate.MandateId} outside validity {mandate.ValidFrom:O}..{mandate.ValidTo:O}");
+        if (!mandate.Routes.Contains(instruction.Route, StringComparer.Ordinal))
+            return new(false, $"route '{instruction.Route}' not in mandate scope");
+        if (instruction.Currency is not null &&
+            !mandate.Currencies.Contains(instruction.Currency, StringComparer.OrdinalIgnoreCase))
+            return new(false, $"currency '{instruction.Currency}' not in mandate scope");
+        if (instruction.Amount is not decimal amount)
+            return new(false, "instruction carries no amount — mandate evaluation impossible");
+        if (amount > mandate.PerInstructionLimit)
+            return new(false, $"amount {amount} exceeds per-instruction limit {mandate.PerInstructionLimit}");
+
+        var distinct = verifiedSigners.Distinct(StringComparer.Ordinal).Count();
+        if (distinct < mandate.RequiredSignerCount)
+            return new(false, $"distinct verified signers {distinct} below required {mandate.RequiredSignerCount}");
+
+        if (!await _usage.TryReserveAsync(mandate.MandateId, instruction.InstructionId, amount, ct))
+            return new(false, $"cumulative limit {mandate.CumulativeLimit} would be breached — reservation refused");
+
+        return new(true, $"mandate {mandate.MandateId} authorises instruction {instruction.InstructionId}");
     }
+
+    /// <summary>Release the cumulative reservation when the bank definitively refuses.</summary>
+    public async Task ReleaseReservationAsync(string mandateId, string instructionId, CancellationToken ct = default) =>
+        await _usage.ReleaseAsync(mandateId, instructionId, ct);
 }

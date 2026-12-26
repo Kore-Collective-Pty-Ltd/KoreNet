@@ -1,8 +1,18 @@
-# korenet-infrastructure-fastapi (legacy upstream — scaled to 0 in unified API mode)
+# BEGIN generated native settlement policy
+immutable: true
+data:
+  policy.json: '{"allowedCombinations":[{"engine":"UNIFIED_SETTLEMENT","mode":"unified","network":"USETTL","pipeline":"UNIVERSAL_SETTLEMENT"}],"definitions":[{"aliases":["USETTLE"],"binding":"USETTL","enabled":true,"id":"USETTL","kind":"network","scope":"MEMBER_LEDGER_ONLY"},{"aliases":[],"binding":"universal-settlement","enabled":true,"id":"UNIVERSAL_SETTLEMENT","kind":"pipeline","scope":"MEMBER_LEDGER_ONLY"},{"aliases":["UNIFIED"],"binding":"unified","enabled":true,"id":"UNIFIED_SETTLEMENT","kind":"engine","scope":"MEMBER_LEDGER_ONLY"}],"version":1}'
+---
+# END generated native settlement policy
+# korenet-infrastructure-fastapi (legacy compatibility upstream — scaled to 0)
 #
 # Previously deployed the FastAPI service backing korenet_infrastructure/api/app.py.
-# Public traffic now routes through KoreNet.API (.NET unified gateway) only.
-# See config/api/unified-api-rollout.yaml (gateway.fastapi_upstream_enabled: false).
+# The canonical upstream is the default-namespace deployment in
+# korenet-infrastructure-fastapi-default.yaml. Public traffic routes through
+# KoreNet.API (.NET unified gateway) and then that default upstream.
+# See config/api/unified-api-rollout.yaml (gateway.fastapi_upstream_enabled: true).
+# This copy is retained only for controlled emergency compatibility; it is
+# intentionally not an independent NEXUS control-plane writer.
 
 apiVersion: v1
 kind: ServiceAccount
@@ -22,15 +32,6 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-spec:
-  type: ClusterIP
-  ports:
-  - name: http
-    port: 8000
-    targetPort: 8000
-    protocol: TCP
-  selector:
-    app: korenet-infrastructure-fastapi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -44,8 +45,9 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
-# Re-enable by setting replicas: 2 and gateway.fastapi_upstream_enabled: true.
+# Unified API mode: KoreNet.API serves public routes and falls through to the
+# canonical default-namespace FastAPI upstream. Keep this legacy copy scaled to 0;
+# re-enable only through a deliberate human fallback instruction.
 spec:
   replicas: 2
   strategy:
@@ -67,13 +69,19 @@ spec:
       serviceAccountName: korenet-infra-fastapi-wi
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:3cb2bc9aa08dcce333d85d7fe233405e8f925fc3b894c86b42a7f2639a39f1df
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:e90d5d19f4f420ba2561bedf4ef592e05b9ebf238240e0e4ed48a17d80b61f83
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
           name: http
           protocol: TCP
         env:
+        - name: KORENET_NATIVE_POLICY
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-native-routing-9ded84f7c6ff
+              key: policy.json
+              optional: false
         - name: PYTHONUNBUFFERED
           value: '1'
         - name: PYTHONPATH
@@ -125,11 +133,6 @@ spec:
           value: fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72
         - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
           value: 'true'
-        - name: KORENET_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
-              name: korenet-secrets
         - name: KORENET_REDIS_URL
           valueFrom:
             secretKeyRef:
@@ -142,8 +145,6 @@ spec:
               key: REDIS_CONNECTION_STRING
               name: korenet-secrets
               optional: true
-        - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
-          value: 'true'
         - name: KORENET_SKIP_SQL_SCHEMA_ON_BOOT
           value: 'true'
         - name: KORENET_PRODUCTION
@@ -225,10 +226,34 @@ spec:
               key: BARCLAYS_API_KEY
               name: korenet-secrets
               optional: true
+        - name: BARCLAYS_QUANTUM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_QUANTUM_API_KEY
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_API_MODE
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_API_MODE
+              name: korenet-secrets
+              optional: true
         - name: BARCLAYS_API_BASE_URL
           valueFrom:
             secretKeyRef:
               key: BARCLAYS_API_BASE_URL
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_QUANTUM_PAYMENTS_PATH
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_QUANTUM_PAYMENTS_PATH
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_STATUS_PATH_TEMPLATE
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_STATUS_PATH_TEMPLATE
               name: korenet-secrets
               optional: true
         - name: BARCLAYS_TOKEN_URL

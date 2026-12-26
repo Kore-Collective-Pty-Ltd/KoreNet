@@ -53,7 +53,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
             var keyVaultName = configuration["Azure:KeyVault:Name"] ?? "koreconfigsa";
             var keyVaultUri = new Uri($"https://{keyVaultName}.vault.azure.net/");
-            _secretClient = new SecretClient(keyVaultUri, new DefaultAzureCredential());
+            _secretClient = new SecretClient(keyVaultUri, global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         public async Task<ComplianceCheckResult> CheckComplianceAsync(
@@ -699,7 +699,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -823,7 +823,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

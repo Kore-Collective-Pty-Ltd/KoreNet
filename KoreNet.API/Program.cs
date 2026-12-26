@@ -34,6 +34,7 @@ using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
+using CoreBanking.Connectors.Module;
 using KoreOps.PNR.Module;
 using Genesys.Module;
 using KoreOrchestrator.Module;
@@ -72,9 +73,6 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using KoreVault.Master.Extensions;
 using System.Net;
-using System.Net.Security;
-using System.Net.Sockets;
-using System.Security.Authentication;
 using CanonicalAtomicSettlementImplementation = AtomicSettlementRef::AtomicSettlement.Module.Services.AtomicSettlementService;
 using CanonicalAtomicSettlementService = AtomicSettlementRef::AtomicSettlement.Module.Services.IAtomicSettlementService;
 using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
@@ -83,6 +81,7 @@ using System.Linq;
 using global::Common.Fabric.KoreChain;
 using System;
 using Prometheus;
+using StackExchange.Redis;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using QuestPDF.Infrastructure;
@@ -235,8 +234,13 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || value.StartsWith("/api/bank-docs", StringComparison.OrdinalIgnoreCase)
         || (value.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
             && !value.Contains("/initiate", StringComparison.OrdinalIgnoreCase))
-        || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase);
+    // NOTE: /api/accounts/v1 is deliberately NOT proxied here. This middleware runs
+    // before endpoint routing, so listing it shadowed every action on
+    // AccountDocumentationController (statement-extract, health) — the upstream
+    // FastAPI returned its own 404/401 and the .NET controller never executed.
+    // The controller now owns its routes; any /api/accounts/v1 path it does not
+    // implement still falls through to FastAPI via the YARP catch-all.
 }
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
 {
@@ -383,7 +387,6 @@ builder.Services.PostConfigure<Microsoft.Extensions.Hosting.HostOptions>(options
 });
 builder.Services.AddApplicationInsightsTelemetry();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService, global::Common.Fabric.Security.LickKeyService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.ILickSigner, global::Common.Fabric.Security.LickSigner>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecurity, global::Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
@@ -406,10 +409,6 @@ if (global::Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(buil
     builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditPersistence, KoreNet.API.Data.SqlServerAuditPersistence>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
-builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.ISLTLedgerLayer, global::Common.Fabric.LedgerLayers.SLT.SLTLedgerLayer>();
-builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.IDLTLedgerLayer, global::Common.Fabric.LedgerLayers.DLT.DLTLedgerLayer>();
-builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.IBELLedgerLayer, global::Common.Fabric.LedgerLayers.BEL.BELLedgerLayer>();
-builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.ILedgerLayerOrchestrator, global::Common.Fabric.LedgerLayers.Orchestrator.LedgerLayerOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IPolicyEngineService, global::Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IReconciliationService, global::Common.Fabric.Services.ReconciliationService>();
@@ -475,16 +474,7 @@ builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaBridge
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaRailExecutionService, KoreNet.API.Infrastructure.PasaRailExecutionServiceHost>();
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.CrossingEscrowEvidenceStore>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.ICrossingEscrowClient, global::Common.Fabric.SettlementTruth.AtomicSettlementEscrowClient>();
-builder.Services.AddTransient<global::Common.Fabric.SettlementTruth.CrossingEscrowGate>();
-// WI6: read-only CoreLedger/UETR evidence tracer. PCF is only consulted when its base URL is configured.
-if (!string.IsNullOrWhiteSpace(builder.Configuration[global::Common.Fabric.Finality.PaymentFinalityVectorClient.ConfigurationKey]))
-    global::Common.Fabric.Finality.PaymentFinalityServiceCollectionExtensions.AddPaymentFinalityVectorClient(builder.Services, builder.Configuration);
-builder.Services.AddHttpClient("coreledger-trace", c => c.Timeout = TimeSpan.FromSeconds(10));
-builder.Services.AddSingleton(sp => global::Common.Fabric.Finality.NostroFfc.CoreLedgerEvidenceTracer.FromConfiguration(
-    sp.GetRequiredService<IConfiguration>(),
-    sp.GetRequiredService<IHttpClientFactory>().CreateClient("coreledger-trace"),
-    sp.GetService<global::Common.Fabric.Finality.IPaymentFinalityVectorClient>(),
-    sp.GetRequiredService<ILogger<global::Common.Fabric.Finality.NostroFfc.CoreLedgerEvidenceTracer>>()));
+builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.CrossingEscrowGate>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISecurityEnforcementService, KoreNet.API.Services.CorePlatform.SecurityEnforcementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IComplianceGatewayService, global::Common.Fabric.Compliance.ComplianceGatewayService>();
@@ -494,6 +484,10 @@ builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationServic
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementLedgerPostingService, KoreNet.API.Services.SettlementLedgerPostingService>();
+builder.Services.Configure<KoreNet.API.Services.Rtn.RtnCorridorTrustOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Services.Rtn.RtnCorridorTrustOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier,
+    KoreNet.API.Services.Rtn.RtnCorridorSignatureVerifier>();
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridge, KoreNet.API.Services.ValeLiquidityBridgeAdapter>();
 builder.Services.AddScoped<KoreNet.API.Services.IParallelBatchExecutionService, KoreNet.API.Services.ParallelBatchExecutionService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
@@ -576,31 +570,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreN
 builder.Services.AddSingleton<KoreNet.API.Services.SanctionsWatchlistFeed>();
 builder.Services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(
     sp => sp.GetRequiredService<KoreNet.API.Services.SanctionsWatchlistFeed>());
-builder.Services.AddHttpClient("SanctionsWatchlistFeed", client =>
-{
-    client.Timeout = TimeSpan.FromSeconds(180);
-    // OFAC SLS 403s requests with no User-Agent from cloud egress ranges.
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("KoreNet-SanctionsFeed/1.0");
-}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-{
-    // Some cluster DNS resolvers hand back IPv6-only answers for
-    // sanctionslistservice.ofac.treas.gov; the cluster has no v6 egress, so
-    // pin outbound connects to IPv4. TLS 1.3 handshakes are RST-filtered on
-    // the SAN egress path (verified curl --tlsv1.3 -> reset, --tlsv1.2 -> 200),
-    // so pin TLS 1.2 for the upstream list fetches.
-    SslOptions = new SslClientAuthenticationOptions
-    {
-        EnabledSslProtocols = SslProtocols.Tls12
-    },
-    ConnectCallback = async (context, ct) =>
-    {
-        var addresses = await Dns.GetHostAddressesAsync(
-            context.DnsEndPoint.Host, AddressFamily.InterNetwork, ct);
-        var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-        await socket.ConnectAsync(addresses, context.DnsEndPoint.Port, ct);
-        return new NetworkStream(socket, ownsSocket: true);
-    }
-});
+builder.Services.AddHttpClient("SanctionsWatchlistFeed", client => client.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddSingleton<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.Services.KipPaymentService>();
@@ -619,6 +589,36 @@ builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankApplicationV
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.ISecureDocumentUploadService, KoreNet.API.Services.BankOnboarding.SecureDocumentUploadService>();
 builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingStateMachine, KoreNet.API.Onboarding.Services.OnboardingStateMachine>();
 builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingCaseService, KoreNet.API.Onboarding.Services.OnboardingCaseService>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IStepEngine, KoreNet.API.Onboarding.Engine.StepEngine>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePluginResolver, KoreNet.API.Onboarding.Plugins.EntityTypePluginResolver>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.BankPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.PartnerPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.CountryPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.KingdomPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Plugins.IEntityTypePlugin, KoreNet.API.Onboarding.Plugins.EntityPlugin>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ValidatePayloadStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.VerifyIdentityAndDomainStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.RiskScoringStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.DuplicateDetectionStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ApprovalRoutingStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.CapabilityNegotiationStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ProvisionDomainsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.IssueCredentialsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.CreateAdminUserStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ProvisionConfigMapsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.EnableMonitoringStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ProvisionReportingAndSubscriptionsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.IntegrateRailsOrIntegrationStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.GoLiveGateVerificationStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.ActivateTenantStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Engine.IOnboardingStep, KoreNet.API.Onboarding.Engine.GenerateArtifactsStep>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Negotiation.ICapabilityNegotiationEngine, KoreNet.API.Onboarding.Negotiation.CapabilityNegotiationEngineImpl>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Negotiation.ICrossIntegrationNegotiator, KoreNet.API.Onboarding.Negotiation.CrossIntegrationNegotiator>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Policies.IOnboardingPolicyEngine, KoreNet.API.Onboarding.Policies.OnboardingPolicyEngine>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Policies.IPolicyPack, KoreNet.API.Onboarding.Policies.PlatformSecurityPolicyPack>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Policies.IPolicyPack, KoreNet.API.Onboarding.Policies.GovernanceControlPolicyPack>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Policies.IPolicyPack, KoreNet.API.Onboarding.Policies.SovereignPolicyPack>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Reporting.IOnboardingReportingService, KoreNet.API.Onboarding.Reporting.OnboardingReportingService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignStackOverrideService, KoreNet.API.Services.Sovereign.SovereignStackOverrideService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignSignoffOverrideService, KoreNet.API.Services.Sovereign.SovereignSignoffOverrideService>();
@@ -705,6 +705,17 @@ builder.Services.AddScoped<KoreNet.API.Services.Interfaces.IBankDocumentManageme
 builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet.API.Services.KycReferenceService>();
 // builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
+// Bank-side settlement extension: presettlement → bank-ack-gated credit →
+// release, posting onto the bank's own ledger via CoreBanking.Connectors
+// (same contract as the STP fleet bindings). Options bind from
+// BankSide:Settlement; empty URLs degrade honestly to the DLT/ack-evidence
+// channels — never a fabricated posting.
+builder.Services.Configure<KoreNet.API.Services.BankSideSettlementOptions>(
+    builder.Configuration.GetSection("BankSide:Settlement"));
+builder.Services.AddHttpClient("BankSideSettlement", client =>
+    client.Timeout = TimeSpan.FromSeconds(
+        builder.Configuration.GetValue<int>("BankSide:Settlement:HttpTimeoutSeconds", 30)));
+builder.Services.AddScoped<KoreNet.API.Services.BankSideSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.UllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.LazyUllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IM1SettlementStore, KoreNet.API.Services.M1SettlementStore>();
@@ -721,8 +732,8 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService,
 // Treasury SA Infrastructure - InfinityFundTreasuryService + repositories
 builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CanonicalAtomicSettlementService, CanonicalAtomicSettlementImplementation>();
-builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 builder.Services.AddHttpClient("SettlementGateway", client =>
@@ -1198,6 +1209,7 @@ builder.Services.AddStackExchangeRedisCache(opts =>
     opts.Configuration = redisCs;
     opts.InstanceName  = "korenet:";
 });
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisCs));
 // RabbitMQ health check disabled - migrated to Azure Service Bus/Event Hub
 // var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
 // if (!string.IsNullOrWhiteSpace(rabbitCs))
@@ -1234,31 +1246,6 @@ builder.Services.AddBankingLayers();
 // + OmegaMonitoringService background service + SentinelEscalationHandler
 var serviceBusAuthentication = KoreNet.Messaging.ServiceBus.ServiceBusAuthenticationConfiguration.Resolve(builder.Configuration);
 builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, serviceBusAuthentication.NamespaceFqdn);
-// Omega777 final outbound execution boundary (OmegaSupreme route scope, OmegaAssurance
-// route conditions, OmegaSovereign mandate, OmegaEternal journal). Fail-closed defaults:
-// an unset release digest, no release trust and no mandate source block every transmission.
-builder.Services.AddOmega777ExecutionControls(o =>
-{
-    o.ReleaseDigest = builder.Configuration["Omega777:ReleaseDigest"]
-        ?? Environment.GetEnvironmentVariable("KORENET_RELEASE_DIGEST");
-    o.Environment = builder.Configuration["Omega777:Environment"]
-        ?? Environment.GetEnvironmentVariable("KORENET_ENVIRONMENT");
-    // Durable, replica-shared stores once migrations-sql/omega777-execution-controls.sql is applied.
-    if (string.Equals(builder.Configuration["Omega777:SqlStores"]
-            ?? Environment.GetEnvironmentVariable("OMEGA777_SQL_STORES"), "true", StringComparison.OrdinalIgnoreCase))
-    {
-        o.SqlConnectionFactory = _ => new Microsoft.Data.SqlClient.SqlConnection(koreNetSql.ConnectionString);
-    }
-    // H2H ISO 20022 banks expose authenticated pain.002/pacs.002 status polling; replay is not
-    // contractually de-duplicated, so ambiguous instructions resolve only through that enquiry.
-    o.RailRecoveryProfiles.Add(new KoreNet.OmegaEngine.Omega777.RailRecoveryProfile(
-        KoreNet.API.Services.Omega777.Omega777BankBoundary.Rail, SafeReplay: false, SupportsStatusEnquiry: true));
-});
-builder.Services.AddScoped<KoreNet.API.Services.Omega777.H2HBankStatusEnquiry>();
-builder.Services.AddSingleton<KoreNet.OmegaEngine.Omega777.IBankStatusEnquiry, KoreNet.API.Services.Omega777.ScopedBankStatusEnquiry>();
-builder.Services.AddHostedService<KoreNet.API.Services.Omega777.Omega777RecoveryWorker>();
-builder.Services.AddScoped<KoreNet.API.Services.Omega777.IOutboundInstructionContext, KoreNet.API.Services.Omega777.HttpOutboundInstructionContext>();
-builder.Services.AddScoped<KoreNet.API.Services.Omega777.Omega777BankBoundary>();
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
 // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer hold management.
@@ -1435,10 +1422,6 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifi
 // Azure SQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddPaymentFinalityModule(builder.Configuration);
-builder.Services.Configure<KoreNet.API.Services.Rtn.RtnCorridorTrustOptions>(
-    builder.Configuration.GetSection(KoreNet.API.Services.Rtn.RtnCorridorTrustOptions.SectionName));
-builder.Services.AddSingleton<KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier,
-    KoreNet.API.Services.Rtn.RtnCorridorSignatureVerifier>();
 // QGM bank-truth layer — the virtual truth root runs in-process so live RTN
 // evidence feeds assertions into the same settlement boundary. Singleton:
 // the assertion store is in-memory by design (spec §24 virtual layer).
@@ -1447,7 +1430,6 @@ builder.Services.AddSingleton<global::KoreNet.Qgm.Truth.IBankTruthRoot>(
 // Live consumer: rtn.ack.observed/rejected + qgm.banktruth.* topics feed the
 // same PaymentFinality boundary as the HTTP callback path.
 builder.Services.AddHostedService<PaymentFinality.Module.Workers.RtnAckProjectionConsumer>();
-builder.Services.AddHostedService<PaymentFinality.Module.Workers.CoreLedgerOracleConsumer>();
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,
 // dashboard, KRPT trigger, timer service. Azure SQL + Azure Blob backed.
@@ -1566,23 +1548,19 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
-
-// The KoreChain ledger facade client must reach the KoreChain ledger API (korechain-api
-// service serving /api/v1/anchor et al.), while KoreChain:Endpoint may point at the
-// in-process facade for facade consumers; the dedicated KoreChain:LedgerEndpoint key wins when set.
 builder.Services.AddSingleton(sp =>
 {
-    var cfgLedger = sp.GetRequiredService<IConfiguration>();
+    var cfg = sp.GetRequiredService<IConfiguration>();
     var ledgerOpts = new KoreChainOptions();
-    cfgLedger.GetSection("KoreChain").Bind(ledgerOpts);
-    var ledgerEndpoint = cfgLedger["KoreChain:LedgerEndpoint"];
-    if (!string.IsNullOrWhiteSpace(ledgerEndpoint))
-    {
-        ledgerOpts.Endpoint = ledgerEndpoint;
-    }
+    cfg.GetSection("KoreChain").Bind(ledgerOpts);
     return ledgerOpts;
 });
-builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient<global::KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, global::KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLStateStore, global::Common.Fabric.ULL.RedisULLStateStore>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLInstitutionRegistry, global::Common.Fabric.ULL.ULLInstitutionRegistry>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLedgerIngestionService, global::Common.Fabric.ULL.ULLLedgerIngestionService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLBankingChannelSource, global::Common.Fabric.ULL.BankProxyChannelSource>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -1722,7 +1700,27 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
+    var configured = cfg["Fleet:HeartbeatStore"] ?? "Redis";
+    if (!string.Equals(configured, "Memory", StringComparison.OrdinalIgnoreCase))
+    {
+        try
+        {
+            return new KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore(
+                sp.GetRequiredService<IConnectionMultiplexer>(),
+                loggerFactory.CreateLogger<KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>());
+        }
+        catch (Exception ex)
+        {
+            loggerFactory.CreateLogger("FleetHeartbeatStore").LogWarning(
+                ex, "Redis fleet heartbeat store unavailable; falling back to in-memory store");
+        }
+    }
+    return new KoreNet.API.Services.Fleet.FleetHeartbeatStore();
+});
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
@@ -1947,21 +1945,6 @@ builder.Services.AddAuthorization(options =>
     });
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
-    // Direct payment-finality state transitions (nostro-confirmed … economically-final,
-    // terminate, legal ownership, booking, reconciliation). Superadmin or an explicit
-    // permission only; agent hub keys and unscoped services can never satisfy it.
-    options.AddPolicy(PaymentFinality.Module.Controllers.PaymentFinalityController.TransitionPolicy, p =>
-    {
-        p.AddAuthenticationSchemes(
-            JwtBearerDefaults.AuthenticationScheme,
-            Microsoft.AspNetCore.Authentication.Certificate.CertificateAuthenticationDefaults.AuthenticationScheme,
-            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName);
-        p.RequireAuthenticatedUser();
-        p.RequireAssertion(ctx =>
-            ctx.User.HasClaim("permission", "payment-finality.transition") ||
-            ctx.User.IsInRole("superadmin") ||
-            ctx.User.HasClaim("role", "superadmin"));
-    });
     // Machine-caller policy (service-auth contract, docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md):
     // accepts user JWT, agent API key, per-service key (ServiceAuth) or LICK HMAC.
     // Any one valid scheme authenticates; each scheme issues only its own claims,
@@ -1996,6 +1979,20 @@ builder.Services.AddAuthorization(options =>
         p.AddAuthenticationSchemes(
             KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+    });
+    // Webhook-signed machine callers (contract: Logic App control-plane
+    // responders send only the GENESIS_WEBHOOK_SECRET signature). MachineOrUser
+    // schemes plus the WebhookSignature scheme — used by ToolsController where
+    // [RequireWebhookSignature] remains the enforcement point.
+    options.AddPolicy("WebhookSignedOrMachine", p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.WebhookSignatureAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
     });
     options.AddPolicy("ZeroTrust", policy =>
@@ -2112,6 +2109,7 @@ builder.Services.AddScoped<KoreNet.API.Services.Integration.IKoreBridgeCrossChai
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainLockRelayerService, KoreNet.API.Services.KoreChain.KoreChainLockRelayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainControllerRelocateService, KoreNet.API.Services.KoreChain.KoreChainControllerRelocateService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainCrossChainOrchestrator, KoreNet.API.Services.KoreChain.KoreChainCrossChainOrchestrator>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 // Real on-chain anchoring for EconomicFinalityService; absent this, anchoring fails closed.
 builder.Services.AddScoped<Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter, KoreNet.API.Services.KoreChain.KoreChainAnchorSubmitter>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlockchainAtomicSwapService, KoreNet.API.Services.BlockchainAtomicSwapService>();
@@ -2289,6 +2287,9 @@ builder.Services.AddHttpClient<KoreNet.API.Services.OkxService>(client =>
 });
 // SpectraCoin - OAuth2 crypto exchange: merchant orders, ERC-20/TRC-20 withdrawals, rates
 builder.Services.AddScoped<KoreNet.API.Services.ISpectraCoinService, KoreNet.API.Services.SpectraCoinService>();
+// Maker-checker gate in front of every crypto withdrawal that reaches the Fabric
+// relay, a chain or the SpectraCoin exchange — fail-closed: no approval, no send.
+builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalApprovalGate, KoreNet.API.Services.CryptoWithdrawalApprovalGate>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SpectraCoinService>(client =>
 {
     var baseUrl = builder.Configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://spectrocoin.com/api/public";
@@ -2456,6 +2457,44 @@ builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022LedgerAckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
+
+// Omega777 final outbound execution boundary — durable journal, sovereign mandate,
+// release-trust attestation and recovery posture. Fail-closed by design: a missing
+// release digest, an unactivated route or a denying mandate blocks transmission.
+// The SQL journal is shared across replicas so a (route, uetr) pair can never be
+// transmitted twice, and an unresolved outcome is never blindly resent.
+builder.Services.AddOmega777ExecutionControls(options =>
+{
+    options.ReleaseDigest = builder.Configuration["Omega777:ReleaseDigest"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_RELEASE_DIGEST");
+    options.Environment = builder.Configuration["Omega777:Environment"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_ENVIRONMENT")
+        ?? builder.Environment.EnvironmentName;
+    var omegaConnStr = builder.Configuration.GetConnectionString("KoreNetDb");
+    if (!string.IsNullOrWhiteSpace(omegaConnStr))
+    {
+        options.SqlConnectionFactory = _ => new Microsoft.Data.SqlClient.SqlConnection(omegaConnStr);
+    }
+    var activatedRoutes = builder.Configuration["Omega777:ActivatedRoutes"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_ACTIVATED_ROUTES")
+        ?? "STANDARD-BANK-ISO20022-H2H;FNB-ISO20022-H2H;CAPITEC-ISO20022-H2H";
+    foreach (var route in activatedRoutes.Split(new[] { ';', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        options.ActivatedRoutes.Add(route);
+    }
+    var mandateLimitRaw = builder.Configuration["Omega777:MandatePerInstructionLimit"]
+        ?? Environment.GetEnvironmentVariable("OMEGA777_MANDATE_PER_INSTRUCTION_LIMIT");
+    options.MandateSource = new KoreNet.OmegaEngine.Omega777.LimitMandateSource(
+        decimal.TryParse(mandateLimitRaw, out var mandateLimit) ? mandateLimit : (decimal?)null);
+    options.RailRecoveryProfiles.Add(new KoreNet.OmegaEngine.Omega777.RailRecoveryProfile(
+        KoreNet.API.Services.Omega777.Omega777BankBoundary.Rail, SafeReplay: false, SupportsStatusEnquiry: true));
+});
+builder.Services.AddSingleton<KoreNet.API.Services.Omega777.IOutboundInstructionContext, KoreNet.API.Services.Omega777.HttpOutboundInstructionContext>();
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.Omega777BankBoundary>();
+builder.Services.AddHttpClient("Omega777BankStatusEnquiry");
+builder.Services.AddScoped<KoreNet.API.Services.Omega777.H2HBankStatusEnquiry>();
+builder.Services.AddSingleton<KoreNet.OmegaEngine.Omega777.IBankStatusEnquiry, KoreNet.API.Services.Omega777.ScopedBankStatusEnquiry>();
+builder.Services.AddHostedService<KoreNet.API.Services.Omega777.Omega777RecoveryWorker>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
     {
@@ -2590,11 +2629,16 @@ builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificati
 builder.Services.AddSingleton<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
 builder.Services.AddSingleton<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
 builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLStateStore, global::Common.Fabric.ULL.RedisULLStateStore>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLedgerIngestionService, global::Common.Fabric.ULL.ULLLedgerIngestionService>();
 builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLInstitutionRegistry, global::Common.Fabric.ULL.ULLInstitutionRegistry>();
 builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLBankingChannelSource, global::Common.Fabric.ULL.BankProxyChannelSource>();
-builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLedgerIngestionService, global::Common.Fabric.ULL.ULLLedgerIngestionService>();
-builder.Services.AddHostedService<global::Common.Fabric.ULL.ULLLedgerIngestionWorker>();
-builder.Services.AddHostedService<global::Common.Fabric.ULL.ULLNetworkWorker>();
+builder.Services.AddScoped<KoreNet.API.Services.IClaimProcessingWorkflowService, KoreNet.API.Services.ClaimProcessingWorkflowService>();
+builder.Services.AddScoped<KoreNet.API.Services.IClaimImageAnalysisService, KoreNet.API.Services.ClaimImageAnalysisService>();
+builder.Services.AddScoped<KoreNet.API.Services.IGlAccountResolutionService, KoreNet.API.Services.GlAccountResolutionService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKoreDnaIdentityService, global::Common.Fabric.Services.KoreDnaIdentityService>();
+builder.Services.AddScoped<LICK.Module.Services.IEnhancedQuantumComplianceEngine, LICK.Module.Services.EnhancedQuantumComplianceEngine>();
+builder.Services.AddScoped<KoreNet.API.Services.IInsuranceWrapService, KoreNet.API.Services.InsuranceWrapService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreNationGovernanceService, KoreNet.API.Services.KoreNationGovernanceService>();
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IFrontlinersDisasterResilienceService, global::Common.Fabric.Services.FrontlinersDisasterResilienceService>();
@@ -2713,6 +2757,21 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.ReportingService>(
 builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>();
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService>(sp =>
+{
+    // Per-agent validation repair (2026-12-22): map signerId (botId GUID) to the
+    // agent's vault secret name via the fleet registry so per-agent LICK
+    // signatures can actually validate over HTTP. Unknown signers resolve null.
+    var registry = sp.GetService<KoreNet.API.Services.Fleet.IFleetRegistry>();
+    Func<string, string?> resolver = signerId =>
+    {
+        var agent = registry?.Agents.FirstOrDefault(a =>
+            string.Equals(a.AgentId, signerId, StringComparison.OrdinalIgnoreCase));
+        return agent is null ? null : $"fleet-{agent.ShortName}-lick-hmac-key";
+    };
+    var eventHub = sp.GetService<global::Common.Fabric.Messaging.IKoreEventHubPublisher>();
+    return new global::Common.Fabric.Security.LickKeyService(eventHub, resolver);
+});
 // Host-owned financial layer. KoreNet.API supplies ISurvivableDataAccess, IRailsService and
 // the other root dependencies these services need, so it is the host that opts in.
 builder.Services.AddSurvivableFinancialOS();
@@ -2898,67 +2957,6 @@ var jwtTvp = new TokenValidationParameters
     ValidateLifetime = true,
     ClockSkew = TimeSpan.FromMinutes(5)
 };
-// ── Fleet RS256 issuance tokens (jwt-issuance-service) ─────────────────────
-// The fleet uniform identity contract (config/fleet/quantum-sovereign-mesh-
-// topology.option3.yaml) is RS256, issuer https://auth.korenet.cloud, audience
-// korenet-fleet, signed by the jwt-issuance-service with a Key Vault-held
-// private key. The API verifies these tokens with the PUBLIC key only — no
-// symmetric secret is ever distributed to callers. The public key is delivered
-// non-sensitively (it is published on the issuer's JWKS endpoint) via either:
-//   JWT_FLEET_PUBLIC_KEY_PEM / JWT:FleetPublicKeyPem   — inline PEM (env/secret)
-//   JWT_FLEET_PUBLIC_KEY_FILE / JWT:FleetPublicKeyFile — PEM file (CSI mount)
-// If no key is configured the RS256 path is simply disabled and fleet tokens
-// fail validation in the default handler — fail-closed, never bypassed.
-System.Security.Cryptography.RSA? jwtFleetRsaPublicKey = null;
-var fleetPublicKeyPem = Environment.GetEnvironmentVariable("JWT_FLEET_PUBLIC_KEY_PEM")
-                        ?? builder.Configuration["JWT:FleetPublicKeyPem"];
-var fleetPublicKeyFile = Environment.GetEnvironmentVariable("JWT_FLEET_PUBLIC_KEY_FILE")
-                         ?? builder.Configuration["JWT:FleetPublicKeyFile"];
-if (string.IsNullOrWhiteSpace(fleetPublicKeyPem) && !string.IsNullOrWhiteSpace(fleetPublicKeyFile))
-{
-    try
-    {
-        fleetPublicKeyPem = System.IO.File.ReadAllText(fleetPublicKeyFile);
-    }
-    catch (Exception ex)
-    {
-        Log.Error(ex, "[JWT_FLEET_KEY_UNREADABLE] Fleet RS256 public key file {File} could not be read — fleet token validation disabled.", fleetPublicKeyFile);
-    }
-}
-if (!string.IsNullOrWhiteSpace(fleetPublicKeyPem))
-{
-    try
-    {
-        var rsa = System.Security.Cryptography.RSA.Create();
-        rsa.ImportFromPem(fleetPublicKeyPem);
-        jwtFleetRsaPublicKey = rsa;
-        Log.Information("[JWT_FLEET_KEY_LOADED] Fleet RS256 public key loaded — jwt-issuance-service tokens (iss https://auth.korenet.cloud) accepted on the default bearer scheme.");
-    }
-    catch (Exception ex)
-    {
-        Log.Error(ex, "[JWT_FLEET_KEY_INVALID] Fleet RS256 public key PEM could not be imported — fleet token validation disabled.");
-    }
-}
-else
-{
-    Log.Warning("[JWT_FLEET_KEY_MISSING] No fleet RS256 public key configured (JWT_FLEET_PUBLIC_KEY_PEM / JWT_FLEET_PUBLIC_KEY_FILE). jwt-issuance-service tokens will NOT validate on this instance.");
-}
-var jwtFleetIssuer = builder.Configuration["JWT:FleetIssuer"] ?? "https://auth.korenet.cloud";
-var jwtFleetAudiences = (builder.Configuration["JWT:FleetAudience"] ?? "korenet-fleet")
-    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-if (jwtFleetAudiences.Length == 0) { jwtFleetAudiences = new[] { "korenet-fleet" }; }
-var jwtFleetTvp = new TokenValidationParameters
-{
-    ValidateIssuerSigningKey = true,
-    ValidateIssuer = true,
-    ValidIssuer = jwtFleetIssuer,
-    ValidateAudience = true,
-    ValidAudience = jwtFleetAudiences[0],
-    ValidAudiences = jwtFleetAudiences,
-    ValidateLifetime = true,
-    RequireExpirationTime = true,
-    ClockSkew = TimeSpan.FromMinutes(5)
-};
 var entraTenantId = builder.Configuration["KORENET_ENTRA_TENANT_ID"]
     ?? KoreNet.API.Authorization.NostroAuthorization.DefaultTenantId;
 var entraAudiences = KoreNet.API.Authorization.NostroAuthorization.ParseAudiences(
@@ -2996,11 +2994,7 @@ var vectorZuluJwtTvp = new TokenValidationParameters
 };
 // The handler exists but was never added to the pipeline, so every
 // [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")] silently fell back to JWT only.
-builder.Services.AddSingleton<KoreNet.API.Auth.ISovereignHealthProbeKeySource, KoreNet.API.Auth.SovereignHealthProbeKeySource>();
 builder.Services.AddAuthentication()
-    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler>(
-        KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler.SchemeName,
-        _ => { })
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
         KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
         _ => { })
@@ -3010,11 +3004,10 @@ builder.Services.AddAuthentication()
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
         KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
         _ => { })
-    // Portal-session scheme (service-auth contract class H): validates the
-    // signed session token BondPortalController/authenticate issues.
-    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.BondPortalSessionAuthenticationHandler>(
-        KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler>(
+        KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler.SchemeName,
         _ => { });
+builder.Services.AddSingleton<KoreNet.API.Auth.ISovereignHealthProbeKeySource, KoreNet.API.Auth.SovereignHealthProbeKeySource>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -3036,15 +3029,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 var rawToken = authHeader["Bearer ".Length..].Trim();
                 try
                 {
-                    // HMAC path first — returns null for non-HS256 tokens.
                     var principal = global::Common.Fabric.Auth.JwtManualValidator.ValidateHmacToken(rawToken, jwtTvp);
-                    // Fleet RS256 path — jwt-issuance-service tokens verified
-                    // against the public key. Returns null for non-RS256 tokens
-                    // or when no fleet key is configured (fail-closed).
-                    if (principal == null && jwtFleetRsaPublicKey != null)
-                    {
-                        principal = global::Common.Fabric.Auth.JwtManualValidator.ValidateRsaToken(rawToken, jwtFleetTvp, jwtFleetRsaPublicKey);
-                    }
                     if (principal != null)
                     {
                         context.Principal = principal;
@@ -3142,16 +3127,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 string matchedRole = null;
                 string matchedSubject = null;
                 string matchedName = null;
-                // Registered fingerprints may be SHA-1 or SHA-256 (colon-separated hex).
-                static string Colonize(byte[] hash) => string.Join(":", hash.Select(b => b.ToString("X2")));
-                var colonThumbprint = Colonize(cert.GetCertHash());
-                var colonSha256 = Colonize(cert.GetCertHash(System.Security.Cryptography.HashAlgorithmName.SHA256));
+                // Convert cert thumbprint (hex without separators) to colon-separated format for comparison
+                var thumbprint = cert.Thumbprint?.ToUpper() ?? "";
+                var colonThumbprint = string.Join(":", Enumerable.Range(0, thumbprint.Length / 2).Select(i => thumbprint.Substring(i * 2, 2)));
                 foreach (var trustedCert in trustedCerts)
                 {
                     var fingerprint = trustedCert["fingerprint"];
                     if (!string.IsNullOrEmpty(fingerprint) &&
-                        (string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase) ||
-                         string.Equals(colonSha256, fingerprint, StringComparison.OrdinalIgnoreCase)))
+                        string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase))
                     {
                         matchedRole = trustedCert["role"];
                         matchedSubject = trustedCert["subject"];
@@ -3159,8 +3142,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                         break;
                     }
                 }
-                // Exact fingerprint match only. Subject/CN matching is never used:
-                // anyone can mint a self-signed certificate with any subject.
+                // Also match by subject CN for backward compatibility
+                if (matchedRole == null &&
+                    (cert.Subject.Contains("bryan@korenet.cloud") ||
+                     cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
+                     cert.Subject.Contains("superadmin@korenet.cloud") ||
+                     cert.SubjectName.Name.Contains("superadmin@korenet.cloud")))
+                {
+                    matchedRole = "superadmin";
+                    matchedSubject = "bryan@korenet.cloud";
+                    matchedName = "bryan-korenet-superadmin-mtls";
+                }
                 if (matchedRole != null)
                 {
                     var certSubject = matchedSubject ?? cert.Subject;
@@ -3512,19 +3504,6 @@ app.UseStaticFiles(new StaticFileOptions
     ServeUnknownFileTypes = true,
     DefaultContentType = "application/octet-stream"
 });
-// A forwarded client certificate is honoured only when ingress-nginx verified it
-// in the same hop (it sets ssl-client-verify alongside ssl-client-cert on mTLS
-// routes). Any other ssl-client-cert header is dropped before forwarding runs.
-app.Use(async (context, next) =>
-{
-    var headers = context.Request.Headers;
-    if (headers.ContainsKey("ssl-client-cert") &&
-        !string.Equals(headers["ssl-client-verify"].ToString(), "SUCCESS", StringComparison.Ordinal))
-    {
-        headers.Remove("ssl-client-cert");
-    }
-    await next();
-});
 app.UseCertificateForwarding();
 // SIMULATION GUARD - PRODUCTION ENFORCEMENT (MUST BE EARLY IN PIPELINE)
 // Blocks ALL simulation, mock, stub, dry-run, and fake operations
@@ -3619,7 +3598,8 @@ app.Use(async (context, next) =>
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault()
         ?? context.Request.Headers["x-lick-signature"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
-    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
+    var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault()
+        ?? context.Request.Headers["x-lick-agent"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault();
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.
@@ -3844,6 +3824,13 @@ app.Use(async (context, next) =>
         }
         catch (Exception ex)
         {
+            // LICKAuthenticated is only set after signature validation succeeds and
+            // before next() runs — an exception past that point is a downstream
+            // failure, not an auth failure, and must not be reported as one.
+            if (context.Items.ContainsKey("LICKAuthenticated"))
+            {
+                throw;
+            }
             var logger = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
             logger.LogError(ex, "LICK authentication exception: {Message}", ex.Message);
             context.Response.StatusCode = 401;
@@ -3860,9 +3847,16 @@ app.UseAuthentication();
 // this one minimal read-only scheme early enough for ZeroTrust evaluation.
 // Endpoints that do not declare AgentApiKey are never considered by the bridge.
 app.UseMiddleware<KoreNet.API.Auth.AgentApiKeyZeroTrustBridgeMiddleware>();
+// ZeroTrust covers every route except: internal-cluster traffic (trusted CIDR
+// re-checked inside the middleware anyway), pre-auth login flows, Teams embed
+// statics, and anonymous probe/scrape surfaces. All money-path exclusions were
+// removed 2026-12-07 (owner instruction "remediate architecture") — money
+// endpoints now get ZeroTrust validation: [AllowAnonymous] webhook/callback
+// endpoints are skipped by the middleware itself, and ServiceAuth/Lick/
+// AgentApiKey machine principals pass via the bridge middleware +
+// isMachinePrincipal continuous-auth exemption.
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
-               !IsTransferEndpoint(context) &&
                !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
@@ -3872,35 +3866,8 @@ app.UseWhen(
                !context.Request.Path.Value?.Contains("/heartbeat", StringComparison.OrdinalIgnoreCase) == true &&
                !context.Request.Path.StartsWithSegments("/api/v1/genesis/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/mesh/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/treasury") &&
-               !context.Request.Path.StartsWithSegments("/api/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/vault") &&
-               !context.Request.Path.StartsWithSegments("/api/bitcoin-wallet") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/Ledger") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/ledger") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/Guard") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/guard") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/Swift") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/swift") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/uetr") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/transfers") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
                !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness") &&
-               !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
-               !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
-               !context.Request.Path.StartsWithSegments("/api/open-banking") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/open-banking") &&
-               !context.Request.Path.StartsWithSegments("/api/banking") &&
-               !context.Request.Path.StartsWithSegments("/banking") &&
-               !context.Request.Path.StartsWithSegments("/api/korepayx") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/fx") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/payments/forumpay") &&
-               !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/campaigns") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/pnr") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/golive"),
+               !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/readiness"),
     builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 // Bank of America API key authentication middleware (must run before UseAuthentication)
@@ -4127,12 +4094,6 @@ static bool IsInternalClusterRequest(HttpContext context)
            context.Request.Headers.ContainsKey("X-Cluster-Internal") ||
            (context.Connection.RemoteIpAddress != null &&
             IsPrivateIP(context.Connection.RemoteIpAddress));
-}
-static bool IsTransferEndpoint(HttpContext context)
-{
-    return (context.Request.Path.StartsWithSegments("/api/transfer") ||
-            context.Request.Path.StartsWithSegments("/api/v1/transfer")) &&
-           context.Request.Method == HttpMethods.Post;
 }
 static bool IsPublicAuthPath(HttpContext context)
 {

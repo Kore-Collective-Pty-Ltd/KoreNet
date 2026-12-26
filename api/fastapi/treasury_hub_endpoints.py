@@ -4,7 +4,15 @@ Treasury Hub Endpoints — v7.7.7
 Covers:
   - api/treasury          TreasuryHubController  (sovereign treasury management)
 """
+
 from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
@@ -13,18 +21,11 @@ from korenet_infrastructure.api.dashboard_live import (
     live_readiness,
 )
 
-from datetime import datetime, timezone
-from typing import Any, Dict
-
-from fastapi import APIRouter
-from pydantic import BaseModel
-
 VERSION = "7.7.7"
 
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
-
 
 
 _MODULE_DOMAIN = domain_from_module("treasury_hub_endpoints")
@@ -40,6 +41,7 @@ def _live_post(service: str, route: str, body=None, **kwargs):
         params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
     return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
         "success": True,
@@ -48,6 +50,26 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **kwargs,
     }
+
+
+def _backend_required(operation: str):
+    """Fail-closed: no live treasury / nostro / transfer-approval backend is
+    wired, so the hub refuses to fabricate a successful state change. Treasury
+    transfers, approvals, rebalancing, LICK auth and GFO return 503 until a real
+    backend is connected - no simulated success, no dual-approval bypass, no
+    local fallback."""
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "treasury_backend_not_wired",
+            "operation": operation,
+            "message": (
+                f"{operation} requires a live treasury backend (nostro ledger + "
+                "transfer-approval engine). This endpoint will not fabricate "
+                "success (fail-closed)."
+            ),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------

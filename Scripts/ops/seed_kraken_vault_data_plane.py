@@ -6,17 +6,33 @@ Seed Kraken vault data-plane rows into korenet_fabric (Vaults + VaultBalances).
 Vault IDs align with LiquidityPoolRegistry / kraken-vault-pairing.yaml / fiat50k runbook.
 Safe to re-run (ON CONFLICT upsert). correlationId: SOV-HEAL-VAULT-DATA-20260521
 
-Requires KORENET_PG_PASS or azure-postgresql-secret via kubectl (ensure-vault-data-plane.ps1).
+Requires KORENET_SQL_PASSWORD or azure-postgresql-secret via kubectl (ensure-vault-data-plane.ps1).
 """
 from __future__ import annotations
+
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
 
 import json
 import logging
 import os
+import pathlib
+import pathlib as _sqle_plib
 import sys
+import sys as _sqle_sys
 from datetime import datetime, timezone
 
-import psycopg2
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 logging.basicConfig(
     level=logging.INFO,
@@ -42,7 +58,11 @@ KRAKEN_VAULTS = [
         "type": 1,
         "owner": "kraken-treasury",
         "paired_wallets": [],
-        "tags": ["KRAKEN-20B-USD-POOL", "liquidity_pool", "SOV-HEAL-VAULT-DATA-20260521"],
+        "tags": [
+            "KRAKEN-20B-USD-POOL",
+            "liquidity_pool",
+            "SOV-HEAL-VAULT-DATA-20260521",
+        ],
     },
     {
         "id": "KRAKEN-CRYPTO-SOVEREIGN-VAULT",
@@ -84,7 +104,7 @@ def seed(dry_run: bool = False) -> dict:
         results["would_seed"] = [v["id"] for v in KRAKEN_VAULTS]
         return results
 
-    conn = psycopg2.connect(
+    conn = _sql_connect(
         host=DB_HOST,
         dbname=DB_NAME,
         user=DB_USER,
@@ -117,15 +137,15 @@ def seed(dry_run: bool = False) -> dict:
                 "PairedWallets", "IssuedCards"
             )
             VALUES (
-                %s, %s, %s, '',
-                %s, 0, FALSE,
+                ?, ?, ?, '',
+                ?, 0, FALSE,
                 2, '{}',
-                %s, %s, %s,
+                ?, ?, ?,
                 '', 'TIER_A',
                 TRUE, TRUE, TRUE, 'Kraken / KoreNet Custody',
-                %s::text[], %s, %s,
-                FALSE, %s, %s,
-                %s::text[], '{}'
+                TRY_CONVERT(NVARCHAR(MAX), ?)[], ?, ?,
+                FALSE, ?, ?,
+                TRY_CONVERT(NVARCHAR(MAX), ?)[], '{}'
             )
             ON CONFLICT ("Id") DO UPDATE SET
                 "VaultName" = EXCLUDED."VaultName",
@@ -156,7 +176,7 @@ def seed(dry_run: bool = False) -> dict:
         cur.execute(
             """
             INSERT INTO "VaultBalances" ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-            VALUES (%s, %s, %s, 0, %s)
+            VALUES (?, ?, ?, 0, ?)
             ON CONFLICT ("VaultId") DO UPDATE SET
                 "AvailableBalance" = EXCLUDED."AvailableBalance",
                 "Currency" = EXCLUDED."Currency",
@@ -165,10 +185,18 @@ def seed(dry_run: bool = False) -> dict:
             (v["id"], v["currency"], v["balance"], now),
         )
 
-        cur.execute('SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = %s', (v["id"],))
+        cur.execute(
+            'SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = ?',
+            (v["id"],),
+        )
         row = cur.fetchone()
         results["vaults"].append(
-            {"id": row[0], "balance": float(row[1]), "currency": row[2], "status": "upserted"}
+            {
+                "id": row[0],
+                "balance": float(row[1]),
+                "currency": row[2],
+                "status": "upserted",
+            }
         )
         logger.info("Upserted vault %s (%s %s)", v["id"], row[1], row[2])
 
@@ -181,7 +209,7 @@ def seed(dry_run: bool = False) -> dict:
 if __name__ == "__main__":
     dry = "--dry-run" in sys.argv
     if not dry and not DB_PASS:
-        logger.error("Set KORENET_PG_PASS or run via ensure-vault-data-plane.ps1")
+        logger.error("Set KORENET_SQL_PASSWORD or run via ensure-vault-data-plane.ps1")
         sys.exit(1)
     out = seed(dry_run=dry)
     print(json.dumps(out, indent=2))

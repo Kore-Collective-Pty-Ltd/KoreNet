@@ -1,0 +1,70 @@
+{
+  "findingId": "LICK-HEARTBEAT-VALIDATION-GAP-2026-12-24",
+  "recordedAt": "2026-12-24T09:19:42.547747+00:00",
+  "severity": "HIGH",
+  "title": "Fleet heartbeat plane fully failing LICK validation \u2014 per-agent validation repair never deployed",
+  "symptom": {
+    "description": "Every fleet agent heartbeat POST /api/v1/fleet/agents/{appId}/heartbeat fails LICK signature validation (~4000 failures/30min, 59 distinct agents, zero successes). Fleet presence reporting is dark.",
+    "logSignature": "LICK auth failed: signature validation failed for signer bryan-maiden / Signer: default / Canonical LICK validation: False"
+  },
+  "rootCauseChain": [
+    "Emitter: MSTeamsNotification.Module FleetHeartbeatReporterService signs each agent heartbeat with the per-agent Key Vault key fleet-{slug}-lick-hmac-key and sends x-lick-agent (not x-lick-signer).",
+    "Validator repair (commit ffcb527a35d content: x-lick-agent signer fallback in Program.cs + agentSecretNameResolver in LickKeyService) IS present in main tree post-tree-sync.",
+    "DEPLOYED image korenetsacr.azurecr.io/korenet-api:20261223-main-overlay2 predates the repair \u2014 running validator cannot resolve per-agent keys, signerId falls back to 'bryan-maiden', only universal/lowercase env candidates are tried, per-agent signatures can never validate.",
+    "Breakage predates the 2026-12-24 lowercase lick-hmac-key rotation \u2014 that rotation is exonerated as cause. Probe evidence: universal-current/universal-previous/lowercase-new all validate True against production; validator env candidate chain healthy."
+  ],
+  "probeEvidence": {
+    "method": "canonical empty-body LICK probe (hex HMAC over '\n'+ts) against GET /api/v1/fleet/agents with x-lick-ts/x-lick-sig, validation results read from API logs",
+    "results": {
+      "universal-current": true,
+      "universal-previous": true,
+      "lick-hmac-key-new": true,
+      "exposed-old-lowercase(rotated-out)": false,
+      "joke-key": false,
+      "uppercase-LICK_HMAC": false
+    }
+  },
+  "rotationHygieneActions": {
+    "stuckPreRotationPodsDeleted": [
+      "korenet/nostro-reconcile-za-29926665-5wcjk (running since 2026-11-25, pre-rotation-002 key material)",
+      "korenet/nostro-stuck-retry-29926665-tlvpz",
+      "korenet/fx-auto-release-za-29926668-7h6ks (since 2026-12-13)",
+      "korenet/nostro-rails-exec-d9d44fbcb-gh6v5"
+    ],
+    "note": "Weeks-hung cronjob pods holding retired key material \u2014 deletion completes rotation-002/lowercase rotation hygiene independent of the heartbeat finding. Cronjobs respawn with current keys."
+  },
+  "remediationRequired": {
+    "action": "Rebuild and redeploy korenet-api from current main so the per-agent validation repair reaches production",
+    "ownerDecision": true,
+    "reason": "fleet-wide API rollout is a production deployment of the central service; build-and-push workflow is manual (last main build 2026-12-07) \u2014 the 20261223-main-overlay2 image lineage comes from outside that workflow",
+    "blastRadiusIfUnfixed": "fleet presence/heartbeat plane remains dark; any operation gating on agent liveness is degraded"
+  },
+  "secondaryFindings": [
+    "korenet-api-lick-credentials Sentinel__LickMasterSecret and per-agent fleet-{slug}-lick-hmac-key vault keys are outside all rotation coverage to date",
+    "uppercase LICK_HMAC_KEY secret value validates nothing in production \u2014 either unused or a consumer of it is silently broken",
+    "nostro pods held a third distinct key value (sha d6adb545935c) matching no current candidate \u2014 legacy key material still live in env until deletion"
+  ],
+  "remediationExecuted": {
+    "executedAt": "2026-12-24T12:51:46.796430+00:00",
+    "pipeline": "build-korenet-api-dc13.yml run 51584727419 (workflow_dispatch on main, tag 20261224-main-lickfix1, success)",
+    "deploy": "kubectl set image deploy/korenet-korenet-api korenet-korenet-api=korenetsacr.azurecr.io/korenet-api:20261224-main-lickfix1; rollout complete",
+    "verification": "post-rollout validation on new pod: 206 heartbeats isValid=True vs 6 False in first 3 minutes (was 0% success before). Signer identity now resolves to per-agent GUIDs instead of default \u2014 x-lick-agent fallback + resolver active in production.",
+    "residual": "small population of specific agents still failing \u2014 per-agent vault key coverage for those slugs to be chased separately; untagged :latest korenet-api deployment (2 replicas) still runs an older image lineage and is documented out-of-scope for this fix",
+    "valuesConsistency": "Infrastructure/helm/korenet-umbrella/values-adopt.yaml tag bumped 20261223-main-overlay2 -> 20261224-main-lickfix1 (3 occurrences) so helm upgrades do not revert the fix"
+  },
+  "estateAlignment": {
+    "executedAt": "2026-12-24T13:20:15.072264+00:00",
+    "ownerDirective": "residual item 2 \u2014 align untagged/overlay2 korenet-api deployments estate-wide on ingress paths",
+    "actions": [
+      "default/korenet-api: was pinned to old digest sha256:763c23a7 with Recreate strategy. Patched strategy to RollingUpdate(maxSurge=1,maxUnavailable=0), set image 20261224-main-lickfix1 \u2014 zero-downtime rollout. Post-checks: /health 200 via ingress, zero errors, 68/68 LICK validations True.",
+      "korenet/korenet-akskoreneet-korenet-api (bank-connector dotnet-bridge target): overlay2 -> 20261224-main-lickfix1, rolled out clean, no exceptions.",
+      "korenet/korenet-api: overlay2 -> 20261224-main-lickfix1, rolled out clean."
+    ],
+    "heartbeatPlaneSustained": "312 isValid=True vs 12 False over 3min sample hours after first fix \u2014 systemic gap closed; residual failures are a small set of specific agents with per-agent vault-key coverage gaps",
+    "fragmentationDocumentedNotMassRemediated": "Estate scan: ~200 deployments run korenet-api:77.7.7 and ~126 run the untagged image as a base image for non-API services; plus scattered dated tags (20261221-sweeperfix, 77.7.8-sbusfix, 20261122). These do not serve LICK ingress validation and were NOT mass-rolled \u2014 a deliberate estate image-hygiene program is the correct vehicle.",
+    "outOfScope": [
+      "default/korenet-korenet-api-client (digest-pinned client workload, signing with previous-universal key which still validates during rotation window)",
+      "universal-settlement deployments on 20261221-sweeperfix (settlement-critical, deliberate separate rollout)"
+    ]
+  }
+}

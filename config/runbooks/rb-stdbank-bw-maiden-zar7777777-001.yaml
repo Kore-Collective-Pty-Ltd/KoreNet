@@ -1,6 +1,6 @@
 runbookId: RB-STDBANK-BW-MAIDEN-ZAR7777777-001
 version: "1.1.0"
-status: EXECUTABLE
+status: DISABLED_SOURCE_ACCOUNT_REMOVED
 title: Standard Bank Treasury to BW Maiden ZAR 7,777,777.77
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STDBANK-BW-MAIDEN-ZAR7777777-001"
@@ -21,10 +21,10 @@ contract:
   dryRunByDefault: false
   rollbackOnFailure: true
   amendedBy: owner-directive-2026-11-22
-  executablePosture: live-production
+  executablePosture: disabled-source-account-removed
 scope:
   sourceVaultId: STANDBANK_ZAR_CORRIDOR
-  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
+  sourceTreasuryAccountId: ""
   beneficiaryId: BEN-SBZA-10277185279
   beneficiaryName: Bryan Wayne Maiden
   beneficiaryBic: SBZAZAJJ
@@ -51,8 +51,8 @@ rail:
 implementation:
   executionPath: standard-bank-iso20022-h2h
   endpoint: http://korenet-api.default.svc.cluster.local:8080/api/v1/standardbank/iso20022/initiate
-  registrationStatus: ACTIVE
-  implementationStatus: READY
+  registrationStatus: DISABLED
+  implementationStatus: BLOCKED_SOURCE_ACCOUNT_REMOVED
   disableEnv: RUNBOOK_DISABLE_STDBANK_BW_MAIDEN_ZAR7777777
 
 # The instruction is placed by an authorised human at the bank and the outcome

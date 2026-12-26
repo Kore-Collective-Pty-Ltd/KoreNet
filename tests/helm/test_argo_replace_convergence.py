@@ -50,12 +50,12 @@ STRATEGIC_REPLACE_SERVICE_TEMPLATES = (
 )
 EXPECTED_SECRET_ENV = {
     "bank-onboarding": {
-        "AZURE_CLIENT_SECRET": "MicrosoftGraph__ClientSecret",
+        "MicrosoftGraph__ClientSecret": "MicrosoftGraph__ClientSecret",
         "AUTH_SESSION_SECRET": "jwt-secret",
         "ConnectionStrings__ServiceBus": "SERVICEBUS_CONNECTION_STRING",
     },
     "bank-onboarding-enhanced": {
-        "AZURE_CLIENT_SECRET": "MicrosoftGraph__ClientSecret",
+        "MicrosoftGraph__ClientSecret": "MicrosoftGraph__ClientSecret",
         "AUTH_SESSION_SECRET": "jwt-secret",
         "ConnectionStrings__ServiceBus": "SERVICEBUS_CONNECTION_STRING",
     },
@@ -152,10 +152,13 @@ def live_umbrella_deployments() -> dict[str, dict]:
 
 
 @pytest.mark.parametrize("relative_path", BLOCKED_TEMPLATES)
-def test_server_apply_blocker_uses_exact_resource_replace(relative_path: str) -> None:
+def test_workload_templates_do_not_reintroduce_destructive_sync_options(
+    relative_path: str,
+) -> None:
     template = (UMBRELLA / relative_path).read_text(encoding="utf-8")
 
-    assert template.count(REPLACE_ANNOTATION) == 1
+    for sync_option in ("Replace=true", "Force=true", "ServerSideApply=true"):
+        assert sync_option not in template, (relative_path, sync_option)
 
 
 @pytest.mark.parametrize("relative_path", STRATEGIC_REPLACE_SERVICE_TEMPLATES)

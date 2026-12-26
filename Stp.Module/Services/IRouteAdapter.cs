@@ -3,7 +3,7 @@ using Stp.Module.Models;
 namespace Stp.Module.Services;
 
 /// <summary>Adapter submission outcome.</summary>
-public enum AdapterSubmissionOutcome
+public enum AdapterOutcome
 {
     /// <summary>Rail accepted the instruction (authenticated ack/reference returned).</summary>
     Accepted,
@@ -20,7 +20,7 @@ public enum AdapterSubmissionOutcome
 
 public sealed class AdapterSubmissionResult
 {
-    public AdapterSubmissionOutcome Outcome { get; init; }
+    public AdapterOutcome Outcome { get; init; }
 
     /// <summary>External reference: UETR, provider payment id, or DLT transaction hash.</summary>
     public string? ExternalReference { get; init; }
@@ -34,15 +34,24 @@ public sealed class AdapterSubmissionResult
     /// <summary>External evidence hash where the rail supplies one.</summary>
     public string? EvidenceHash { get; init; }
 
-    public static AdapterSubmissionResult Accepted(string externalRef, string kind, string? evidenceHash = null) =>
-        new() { Outcome = AdapterSubmissionOutcome.Accepted, ExternalReference = externalRef,
-                ExternalReferenceKind = kind, EvidenceHash = evidenceHash };
+    /// <summary>
+    /// True only when the rail's response carries authenticated evidence that
+    /// the payment is ALREADY settled externally (e.g. the monolith payments
+    /// pipeline reporting is_settled). Submission acceptance alone is NOT
+    /// external settlement — it never sets this flag.
+    /// </summary>
+    public bool ExternallySettled { get; init; }
+
+    public static AdapterSubmissionResult Accepted(string externalRef, string kind, string? evidenceHash = null, bool externallySettled = false) =>
+        new() { Outcome = AdapterOutcome.Accepted, ExternalReference = externalRef,
+                ExternalReferenceKind = kind, EvidenceHash = evidenceHash,
+                ExternallySettled = externallySettled };
 
     public static AdapterSubmissionResult Rejected(string error) =>
-        new() { Outcome = AdapterSubmissionOutcome.Rejected, Error = error };
+        new() { Outcome = AdapterOutcome.Rejected, Error = error };
 
     public static AdapterSubmissionResult Unknown(string? partialRef = null, string? error = null) =>
-        new() { Outcome = AdapterSubmissionOutcome.Unknown, ExternalReference = partialRef, Error = error };
+        new() { Outcome = AdapterOutcome.Unknown, ExternalReference = partialRef, Error = error };
 }
 
 /// <summary>Result of an outcome query during RECONCILING.</summary>
@@ -107,60 +116,12 @@ public abstract class RouteAdapterBase : IRouteAdapter
 {
     private readonly object _submitLock = new();
     private readonly Dictionary<string, AdapterSubmissionResult> _submissions = new(StringComparer.Ordinal);
-    private readonly IRailGateway? _gateway;
-
-    protected RouteAdapterBase(IRailGateway? gateway = null) => _gateway = gateway;
 
     public abstract string Rail { get; }
     public abstract string Provider { get; }
     public abstract IReadOnlyList<string> RequiredRoutingAttributes { get; }
 
     public virtual bool IsEligible(CanonicalTransfer transfer) => true;
-
-    /// <summary>
-    /// Dispatch through the provisioned <see cref="IRailGateway"/>. When no certified
-    /// gateway is provisioned the outcome is honest <see cref="AdapterSubmissionOutcome.Unknown"/> —
-    /// submission references are never fabricated locally.
-    /// </summary>
-    protected async Task<AdapterSubmissionResult> DispatchViaGatewayAsync(
-        CanonicalTransfer transfer, CancellationToken ct)
-    {
-        if (_gateway is null)
-            return AdapterSubmissionResult.Unknown(error: $"{Rail}: no rail gateway provisioned");
-
-        var submission = await _gateway.SendAsync(transfer, transfer.IdempotencyKey, ct);
-        return submission.Outcome switch
-        {
-            AdapterOutcomeKind.Accepted => AdapterSubmissionResult.Accepted(
-                submission.ExternalReference ?? transfer.PaymentId,
-                submission.ExternalReferenceKind ?? "PROVIDER_REF"),
-            AdapterOutcomeKind.Rejected => AdapterSubmissionResult.Rejected(
-                submission.Detail ?? "rail rejected"),
-            AdapterOutcomeKind.NetworkFailure => AdapterSubmissionResult.Unknown(
-                submission.ExternalReference, submission.Detail ?? "network failure"),
-            _ => AdapterSubmissionResult.Unknown(submission.ExternalReference, submission.Detail)
-        };
-    }
-
-    /// <summary>Query the provisioned gateway for authenticated outcome evidence.</summary>
-    protected async Task<OutcomeQueryResult> QueryViaGatewayAsync(
-        CanonicalTransfer transfer, CancellationToken ct)
-    {
-        if (_gateway is null)
-            return OutcomeQueryResult.StillUnknown;
-
-        var outcome = await _gateway.QueryAsync(transfer, transfer.ExternalReference, ct);
-        return outcome.Outcome switch
-        {
-            AdapterOutcomeKind.Accepted => OutcomeQueryResult.SettledResult(
-                outcome.ExternalReference ?? string.Empty,
-                outcome.ExternalReferenceKind ?? "PROVIDER_REF",
-                outcome.ExternalEvidenceHash),
-            AdapterOutcomeKind.Rejected => OutcomeQueryResult.FailedResult(
-                outcome.Detail ?? "rail rejected"),
-            _ => OutcomeQueryResult.StillUnknown
-        };
-    }
 
     public async Task<AdapterSubmissionResult> SubmitAsync(CanonicalTransfer transfer, CancellationToken ct)
     {
@@ -184,7 +145,7 @@ public abstract class RouteAdapterBase : IRouteAdapter
             // Accepted/Rejected are recorded. Unknown is NOT recorded as a result —
             // it resolves via QueryOutcomeAsync, and a later resolve-attempt may
             // legitimately re-query. Never a blind resend.
-            if (result.Outcome != AdapterSubmissionOutcome.Unknown)
+            if (result.Outcome != AdapterOutcome.Unknown)
                 _submissions[transfer.IdempotencyKey] = result;
         }
         return result;
@@ -200,5 +161,5 @@ public abstract class RouteAdapterBase : IRouteAdapter
     /// <summary>Query the provider for outcome evidence.</summary>
     protected virtual Task<OutcomeQueryResult> QueryExternalOutcomeAsync(
         CanonicalTransfer transfer, CancellationToken ct)
-        => QueryViaGatewayAsync(transfer, ct);
+        => Task.FromResult(OutcomeQueryResult.StillUnknown);
 }

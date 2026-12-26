@@ -1,0 +1,191 @@
+{
+  "generated_utc": "2026-12-09T15:30:55Z",
+  "contexts": {
+    "akskoreneet": {
+      "namespaces": {
+        "count": 53,
+        "names": [
+          "aks-command",
+          "app-routing-system",
+          "arc-systems",
+          "argocd",
+          "bank-abnanl2a",
+          "bank-cekoskbx",
+          "bank-efgblull",
+          "bank-sgbdbhb2",
+          "benjii-prime-staging",
+          "bitcoin-cli",
+          "bitcoin-core",
+          "bitcoin-supersonic",
+          "cert-manager",
+          "cert-users",
+          "default",
+          "dragon-crown",
+          "ethereum-core",
+          "ingress-nginx",
+          "kip-monitoring",
+          "kip-sentinel",
+          "kip-system",
+          "kore-continuity",
+          "kore-gateway",
+          "kore-settlement",
+          "kore-system",
+          "korebtc",
+          "korechain-mainnet",
+          "koreconfigsa",
+          "koreid-deals",
+          "korenation",
+          "korenet",
+          "korenet-autoheal",
+          "korenet-bridges",
+          "korenet-copilot",
+          "korenet-database",
+          "korenet-entereprise",
+          "korenet-life",
+          "korenet-portal",
+          "korenet-public",
+          "korenet-umbrella",
+          "korenet-validators",
+          "korenow",
+          "koresafe-wallets",
+          "kube-node-lease",
+          "kube-public",
+          "kube-system",
+          "kubernetes-dashboard",
+          "lick",
+          "pg-recovery",
+          "satellite-network",
+          "sentinel",
+          "universal-core",
+          "validators"
+        ]
+      },
+      "nodes": {
+        "error": "error: resource name may not be empty\n",
+        "code": 1
+      },
+      "deployments": {
+        "error": "TimeoutExpired: Command '['kubectl', '--context', 'akskoreneet', 'get', 'deployments', '-A', '-o', 'json']' timed out after 45 seconds",
+        "code": null
+      },
+      "pods": {
+        "error": "TimeoutExpired: Command '['kubectl', '--context', 'akskoreneet', 'get', 'pods', '-A', '-o', 'json']' timed out after 45 seconds",
+        "code": null
+      }
+    },
+    "akskoreneet-admin": {
+      "namespaces": {
+        "count": 53,
+        "names": [
+          "aks-command",
+          "app-routing-system",
+          "arc-systems",
+          "argocd",
+          "bank-abnanl2a",
+          "bank-cekoskbx",
+          "bank-efgblull",
+          "bank-sgbdbhb2",
+          "benjii-prime-staging",
+          "bitcoin-cli",
+          "bitcoin-core",
+          "bitcoin-supersonic",
+          "cert-manager",
+          "cert-users",
+          "default",
+          "dragon-crown",
+          "ethereum-core",
+          "ingress-nginx",
+          "kip-monitoring",
+          "kip-sentinel",
+          "kip-system",
+          "kore-continuity",
+          "kore-gateway",
+          "kore-settlement",
+          "kore-system",
+          "korebtc",
+          "korechain-mainnet",
+          "koreconfigsa",
+          "koreid-deals",
+          "korenation",
+          "korenet",
+          "korenet-autoheal",
+          "korenet-bridges",
+          "korenet-copilot",
+          "korenet-database",
+          "korenet-entereprise",
+          "korenet-life",
+          "korenet-portal",
+          "korenet-public",
+          "korenet-umbrella",
+          "korenet-validators",
+          "korenow",
+          "koresafe-wallets",
+          "kube-node-lease",
+          "kube-public",
+          "kube-system",
+          "kubernetes-dashboard",
+          "lick",
+          "pg-recovery",
+          "satellite-network",
+          "sentinel",
+          "universal-core",
+          "validators"
+        ]
+      },
+      "nodes": {
+        "error": "error: resource name may not be empty\n",
+        "code": 1
+      },
+      "deployments": {
+        "error": "TimeoutExpired: Command '['kubectl', '--context', 'akskoreneet-admin', 'get', 'deployments', '-A', '-o', 'json']' timed out after 45 seconds",
+        "code": null
+      },
+      "pods": {
+        "error": "TimeoutExpired: Command '['kubectl', '--context', 'akskoreneet-admin', 'get', 'pods', '-A', '-o', 'json']' timed out after 45 seconds",
+        "code": null
+      }
+    },
+    "akskoreneet-eastus": {
+      "namespaces": {
+        "error": "E1209 17:35:25.586240    7476 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io: no such host\"\nE1209 17:35:25.603564    7476 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?t",
+        "code": 1
+      },
+      "nodes": {
+        "error": "E1209 17:35:27.689981   15064 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io: no such host\"\nE1209 17:35:27.702726   15064 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?t",
+        "code": 1
+      },
+      "deployments": {
+        "error": "E1209 17:35:30.276302   24328 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io: no such host\"\nE1209 17:35:30.291076   24328 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?t",
+        "code": 1
+      },
+      "pods": {
+        "error": "E1209 17:35:41.220653   25440 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io: no such host\"\nE1209 17:35:41.272847   25440 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenee-korenetprod-5ebb02-gg3hkzcj.hcp.eastus.azmk8s.io:443/api?t",
+        "code": 1
+      }
+    },
+    "akskorenetaustralia": {
+      "namespaces": {
+        "error": "E1209 17:35:43.514736   21856 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io: no such host\"\nE1209 17:35:43.523486   21856 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeas",
+        "code": 1
+      },
+      "nodes": {
+        "error": "E1209 17:35:47.896064   18824 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io: no such host\"\nE1209 17:35:48.056858   18824 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeas",
+        "code": 1
+      },
+      "deployments": {
+        "error": "E1209 17:35:53.895480   23924 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io: no such host\"\nE1209 17:35:54.088495   23924 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeas",
+        "code": 1
+      },
+      "pods": {
+        "error": "E1209 17:36:04.358885   17892 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io:443/api?timeout=32s\\\": dial tcp: lookup akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeast.azmk8s.io: no such host\"\nE1209 17:36:04.835531   17892 memcache.go:265] \"Unhandled Error\" err=\"couldn't get current server API group list: Get \\\"https://akskorenet-korenetprod-5ebb02-1cgo2pg2.hcp.australiaeas",
+        "code": 1
+      }
+    }
+  },
+  "configured_contexts": [
+    "akskoreneet",
+    "akskoreneet-admin",
+    "akskoreneet-eastus",
+    "akskorenetaustralia"
+  ]
+}

@@ -55,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -89,6 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -171,6 +173,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -212,6 +215,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -290,6 +294,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/
@@ -338,7 +343,6 @@ jobs:
           # The runner's system interpreter is PEP 668 externally managed, so pip refuses to install into it.
           python3 -m venv "${RUNNER_TEMP}/fnb-integration-report-venv"
           REPORT_PYTHON="${RUNNER_TEMP}/fnb-integration-report-venv/bin/python"
-          "$REPORT_PYTHON" -m pip install --quiet psycopg2-binary
           mkdir -p .artifacts
           "$REPORT_PYTHON" Scripts/fnb_integration_report.py --out .artifacts/fnb-integration-report.json
           "$REPORT_PYTHON" Scripts/fnb_integration_report.py --markdown

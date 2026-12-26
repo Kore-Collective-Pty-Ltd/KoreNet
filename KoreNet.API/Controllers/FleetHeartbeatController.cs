@@ -28,16 +28,8 @@ namespace KoreNet.API.Controllers
             new(StringComparer.OrdinalIgnoreCase)
             { "msteams-notification", "roster-sweep", "fleet-seed", "seed" };
 
-        private static string LivenessClass(string? source)
-        {
-            if (source is null) return "none";
-            if (source.StartsWith("roster-sweep:", StringComparison.OrdinalIgnoreCase)
-                || SweptHeartbeatSources.Contains(source))
-                return "roster-swept";   // emitted on the agent's behalf — NOT liveness
-            if (source.StartsWith("unverified:", StringComparison.OrdinalIgnoreCase))
-                return "unverified";     // anonymous claim — unprovenanced activity
-            return "agent-reported";     // the agent reported itself
-        }
+        private static string LivenessClass(string? source) =>
+            FleetHeartbeatLiveness.Classify(source);
 
         /// <summary>
         /// A heartbeat older than this is stale regardless of liveness class.
@@ -53,7 +45,12 @@ namespace KoreNet.API.Controllers
         [HttpPost("{agentId}/heartbeat")]
         public IActionResult RecordHeartbeat(string agentId, CancellationToken ct = default)
         {
-            var agent = _fleetRegistry.Agents.FirstOrDefault(a => a.AgentId == agentId);
+            var requestedAgentId = agentId;
+            var agent = _fleetRegistry.Agents.FirstOrDefault(a =>
+                string.Equals(a.AgentId, requestedAgentId, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(a.ShortName, requestedAgentId, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(a.DisplayName, requestedAgentId, StringComparison.OrdinalIgnoreCase));
+            var canonicalAgentId = agent?.AgentId ?? requestedAgentId;
             var source = Request.Headers["X-Heartbeat-Source"].FirstOrDefault() ?? "external";
             // A caller declaring itself a proxy/sweep is honoured literally —
             // the record can never classify as liveness regardless of the
@@ -70,14 +67,15 @@ namespace KoreNet.API.Controllers
             if (int.TryParse(Request.Headers["X-Agent-Error-Count"].FirstOrDefault(), out var parsedErrors))
                 errorCount = parsedErrors;
 
-            _heartbeatStore.Record(agentId, source, errorCount, load: 0.05f);
+            _heartbeatStore.Record(canonicalAgentId, source, errorCount, load: 0.05f);
 
             if (agent is null)
             {
                 return Ok(new
                 {
-                    agentId,
-                    shortName = agentId,
+                    agentId = canonicalAgentId,
+                    requestedAgentId,
+                    shortName = canonicalAgentId,
                     lastHeartbeat = DateTime.UtcNow,
                     source,
                     unregistered = true
@@ -86,7 +84,8 @@ namespace KoreNet.API.Controllers
 
             return Ok(new
             {
-                agentId,
+                agentId = canonicalAgentId,
+                requestedAgentId,
                 shortName = agent.ShortName,
                 lastHeartbeat = DateTime.UtcNow,
                 source

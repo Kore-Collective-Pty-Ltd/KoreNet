@@ -1,0 +1,163 @@
+name: QSM Relay CI
+
+on:
+  pull_request:
+    paths:
+      - "services/qsm-relay/**"
+      - "tests/test_qsm_relay_handoff_matrix.py"
+      - "deploy/k8s/qsm-relay.yaml"
+      - "Infrastructure/edge-nodes/helm/korenet-edge/**"
+      - ".github/workflows/qsm-relay-ci.yml"
+      - "Scripts/omega_gap_matrix/**"
+  push:
+    branches: [main]
+    paths:
+      - "services/qsm-relay/**"
+      - "tests/test_qsm_relay_handoff_matrix.py"
+      - "deploy/k8s/qsm-relay.yaml"
+      - "Infrastructure/edge-nodes/helm/korenet-edge/**"
+      - ".github/workflows/qsm-relay-ci.yml"
+      - "Scripts/omega_gap_matrix/**"
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit to build
+        required: true
+        type: string
+      releaseTag:
+        description: Reviewed qsm-relay release tag to publish alongside the immutable SHA tag
+        required: true
+        type: string
+      correlationId:
+        description: UUID for the immutable build receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+
+jobs:
+  test:
+    name: QSM relay tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /services/qsm-relay/
+            /tests/test_qsm_relay_handoff_matrix.py
+            /Infrastructure/edge-nodes/helm/korenet-edge/
+            /Scripts/omega_gap_matrix/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r services/qsm-relay/requirements.txt pytest==8.3.4
+
+      - name: Run QSM relay tests
+        run: |
+          # test_qsm_relay_matrix.py installs a minimal fastapi shim in
+          # sys.modules to exercise the relay in isolation; it must run in
+          # its own process so the shim cannot poison the real-fastapi tests.
+          python -m pytest -c /dev/null --noconftest             services/qsm-relay/tests/test_qsm_relay_matrix.py -q
+          python -m pytest -c /dev/null --noconftest             services/qsm-relay/tests/test_qsm_relay_smoke.py             tests/test_qsm_relay_handoff_matrix.py -q
+
+  image-build:
+    name: Build qsm-relay image
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sourceSha }}
+          sparse-checkout: |
+            /services/qsm-relay/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 0
+
+      - name: Validate immutable build request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          RELEASE_TAG: ${{ inputs.releaseTag }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${RELEASE_TAG}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          test -f services/qsm-relay/Dockerfile
+          test -f services/qsm-relay/qsm_relay/global_bank_handoff_matrix.json
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "RELEASE_TAG=${RELEASE_TAG}" >> "${GITHUB_ENV}"
+          echo "CORRELATION_ID=${CORRELATION_ID}" >> "${GITHUB_ENV}"
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build reviewed image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: >-
+          az acr build --registry "${ACR_NAME}"
+          --image "qsm-relay:${SOURCE_SHA}"
+          --image "qsm-relay:${RELEASE_TAG}"
+          --file services/qsm-relay/Dockerfile
+          services/qsm-relay
+
+      - name: Emit immutable build receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          DIGEST="$(az acr repository show -n "${ACR_NAME}" --image "qsm-relay:${SOURCE_SHA}" --query digest -o tsv)"
+          [[ "${DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT="${RUNNER_TEMP}/qsm-relay-build-receipt.json"
+          export DIGEST RECEIPT
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "qsm_relay.image.built",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "correlationId": os.environ["CORRELATION_ID"],
+              "releaseTag": os.environ["RELEASE_TAG"],
+              "deploymentPerformed": False,
+              "image": f"{os.environ['REGISTRY']}/qsm-relay@{os.environ['DIGEST']}",
+          }
+          Path(os.environ["RECEIPT"]).write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+          echo "RECEIPT=${RECEIPT}" >> "${GITHUB_ENV}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qsm-relay-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT }}
+          retention-days: 90

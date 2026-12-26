@@ -1,41 +1,4 @@
 {{- if .Values.enabled }}
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: {{ include "tenant-identity.fullname" . }}
-  labels:
-    app.kubernetes.io/name: tenant-identity
-    app.kubernetes.io/version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
-    app.kubernetes.io/component: core-platform
-    app.kubernetes.io/part-of: korenet
-spec:
-  {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
-  {{- end }}
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: tenant-identity
-  template:
-    metadata:
-      labels:
-        app.kubernetes.io/name: tenant-identity
-        app.kubernetes.io/version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
-      annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "9090"
-    spec:
-      containers:
-        - name: tenant-identity
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          ports:
-            - name: http
-              containerPort: {{ .Values.service.port }}
-              protocol: TCP
-            - name: grpc
-              containerPort: {{ .Values.service.grpcPort }}
-              protocol: TCP
-          env:
 {{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
             {{- range $item := .Values.env }}
             {{- if not (hasKey $reservedEnv $item.name) }}
@@ -82,11 +45,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
+            {{- if ($.Values.workloadIdentity | default dict).enabled }}
+            # Workload identity: DefaultAzureCredential must not see a client secret.
+            {{- else }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            {{- end }}
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -125,7 +92,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

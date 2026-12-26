@@ -1,18 +1,18 @@
 # KoreOps.PNR.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-05T15:23:25.234439+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06855 |
+| Module ID | KORE-MOD-07181 |
 | Kind | test-project |
 | Category | test |
 | Family | Kore Operations |
 | Path | `KoreOps.PNR.Module.Tests` |
-| Files / size | 8 / 86778 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Files / size | 9 / 83843 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | koreops.pnr.module |
 | Academy families | observability-operations |
 | OmegaFinal mechanism | indexed-only |
@@ -26,5 +26,5 @@ Implementation lives at `KoreOps.PNR.Module.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06855` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-07181` for the full
 evidence map backing every truth state above.

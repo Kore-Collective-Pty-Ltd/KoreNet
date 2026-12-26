@@ -45,25 +45,20 @@ SOURCE = "benjii-mesh-fanout"
 INFRA_TOPIC = "korenet-infrastructure-errors"
 
 # Declared ecosystem planes -> (env var, relative store path, kind).
-# IMPORTANT: the live KoreMesh/GlobalMesh .NET services currently expose health
-# and mesh-discovery surfaces, not a verified memory-write API. Their env vars
-# must stay unset until those services implement this contract; the fan-out
-# reports them honestly as not-configured rather than pretending a sync occurred.
+# Plane-map corrected 2026-12-19 (owner decision): koremesh/globalmesh were
+# removed — live reconnaissance proved they are certificate/genesis operations
+# authorities, not memory planes, so mirroring memory into them would have been
+# fabrication. control-plane was removed — no REST memory surface exists in any
+# control-plane service. They are replaced by the dedicated memory-mesh plane:
+# the purpose-built replication service the estate never had.
 # kind: "store" = generic memory mirror; "graph" = knowledge-graph node upsert;
 #       "anchor" = ledger/decision anchor; "gateway" = validated sovereign mirror;
 #       "nexus" = cross-integration audit aggregator (called LAST with the
 #                 consolidated fan-out result -> NEXUS Quantum Global Audit).
 PLANES: List[Dict[str, str]] = [
     {
-        "name": "koremesh",
-        "env": "KOREMESH_URL",
-        "path": "/api/v1/mesh/store",
-        "healthPath": "/health",
-        "kind": "store",
-    },
-    {
-        "name": "globalmesh",
-        "env": "GLOBALMESH_URL",
+        "name": "memory-mesh",
+        "env": "MEMORY_MESH_URL",
         "path": "/api/v1/mesh/store",
         "healthPath": "/health",
         "kind": "store",
@@ -71,9 +66,14 @@ PLANES: List[Dict[str, str]] = [
     {
         "name": "knowledge-graph",
         "env": "KNOWLEDGE_GRAPH_URL",
-        "path": "/api/v1/kg/upsert",
+        "path": "/api/v1/ekg/ingest",
         "healthPath": "/health",
         "kind": "graph",
+        # The EKG's first ingest after a cold start loads the graph engine and
+        # can exceed the default plane timeout (observed live: the write landed
+        # server-side while the client read timed out). 15s covers the cold
+        # path; warm calls answer in milliseconds.
+        "timeout": "15",
     },
     {
         "name": "sovereign-gateway",
@@ -88,13 +88,6 @@ PLANES: List[Dict[str, str]] = [
         "path": "/api/v1/anchor",
         "healthPath": "/health",
         "kind": "anchor",
-    },
-    {
-        "name": "control-plane",
-        "env": "CONTROL_PLANE_URL",
-        "path": "/api/v1/mirror",
-        "healthPath": "/health",
-        "kind": "store",
     },
     # NEXUS is intentionally LAST: it aggregates the results of all preceding
     # planes into one signed audit envelope (cross-integration).
@@ -166,7 +159,10 @@ class MeshFanout:
     ) -> None:
         self._transport = transport or _urllib_transport
         self._health_transport = health_transport or self._signed_health
-        self._timeout = timeout
+        _timeout_env = ((env or {}) if env is not None else os.environ).get(
+            "MESH_FANOUT_TIMEOUT_SECONDS"
+        )
+        self._timeout = float((_timeout_env or "").strip() or timeout)
         self._event_sink = event_sink
         self._env = env if env is not None else dict(os.environ)
         self._fabric_proxy = (self._env.get(_FABRIC_PROXY_ENV) or "").strip().rstrip(
@@ -259,6 +255,35 @@ class MeshFanout:
             "x-lick-variant": "sovereign",
         }
 
+    def _service_token(self) -> Optional[str]:
+        """Mint a short-lived fleet service token (HS256, KORENET_JWT_SECRET).
+
+        Fleet service-to-service contract: iss/aud/exp/iat verified by receivers
+        such as the omega10 enterprise knowledge graph. Absent secret or PyJWT
+        means no token — never a fabricated one.
+        """
+        secret = (self._env.get("KORENET_JWT_SECRET") or "").strip()
+        if not secret:
+            return None
+        try:
+            import jwt  # PyJWT
+        except Exception:  # pragma: no cover - depends on image packaging
+            return None
+        now = int(time.time())
+        return jwt.encode(
+            {
+                "iss": (self._env.get("KORENET_JWT_ISSUER") or "korenet.cloud").strip(),
+                "aud": (
+                    self._env.get("KORENET_JWT_AUDIENCE") or "api.korenet.cloud"
+                ).strip(),
+                "sub": "korenet-infrastructure-mesh-fanout",
+                "iat": now,
+                "exp": now + 300,
+            },
+            secret,
+            algorithm="HS256",
+        )
+
     def _signed_health(self, url: str, timeout: float) -> Dict[str, Any]:
         """GET a plane health endpoint with fleet LICK service authentication."""
         headers = self._sign(b"")
@@ -298,12 +323,35 @@ class MeshFanout:
             "correlationId": correlation_id,
         }
         if plane_kind == "graph":
+            # Enterprise knowledge graph (omega10 EKG): project the memory as a
+            # TOPIC node in a caller-supplied GraphSnapshot. extra="ignore" on the
+            # EKG models means correlationId rides along harmlessly for tracing.
+            memory_id = str(entry.get("memoryId") or "")
+            text = str(entry.get("text") or "")
+            now_iso = datetime.now(timezone.utc).isoformat()
             return {
-                "node": {
-                    "id": entry.get("memoryId"),
-                    "type": entry.get("kind"),
-                    "label": entry.get("text"),
-                },
+                "nodes": [
+                    {
+                        "id": f"memory:{memory_id}",
+                        "type": "TOPIC",
+                        "name": text[:120],
+                        "labels": ["benjii-memory", str(entry.get("kind") or "")],
+                        "properties": {
+                            "memoryId": memory_id,
+                            "koreId": entry.get("koreId"),
+                            "kind": entry.get("kind"),
+                            "text": text,
+                            "textSha256": hashlib.sha256(
+                                text.encode("utf-8")
+                            ).hexdigest(),
+                            "metadata": entry.get("metadata", {}),
+                        },
+                        "source": "benjii-mesh-fanout",
+                        "updatedAt": now_iso,
+                    }
+                ],
+                "edges": [],
+                "capturedAt": now_iso,
                 "correlationId": correlation_id,
             }
         if plane_kind == "anchor":
@@ -352,13 +400,24 @@ class MeshFanout:
             return False, "empty-text"
         return True, "ok"
 
+    def _plane_timeout(self, plane: str) -> float:
+        """Per-plane timeout: a plane may declare a tolerant timeout (e.g. the
+        knowledge graph's cold-start path); everything else uses the default."""
+        for p in PLANES:
+            if p["name"] == plane and p.get("timeout"):
+                return float(p["timeout"])
+        return self._timeout
+
     def _post(
         self, url: str, payload: Dict[str, Any], correlation_id: str, plane: str
     ) -> Dict[str, Any]:
         body = json.dumps(payload).encode("utf-8")
         headers = {"X-Correlation-Id": correlation_id, **self._sign(body)}
+        token = self._service_token()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         try:
-            resp = self._transport(url, payload, headers, self._timeout)
+            resp = self._transport(url, payload, headers, self._plane_timeout(plane))
             if plane == "korechain" and isinstance(resp, dict):
                 synced = bool(resp.get("success"))
                 out = {
@@ -415,10 +474,13 @@ class MeshFanout:
         if not self._fabric_proxy:
             return {"configured": False, "ok": False, "reason": "not-configured"}
         text = str(entry.get("text") or "")
+        lane, sensitivity = self._fabric_lane(entry, text)
         payload = {
             "memoryId": entry.get("memoryId"),
             "koreId": entry.get("koreId"),
             "kind": entry.get("kind"),
+            "fabricLane": lane,
+            "sensitivity": sensitivity,
             "textSha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
             "planesSynced": sum(1 for r in plane_results if r.get("synced")),
             "planeStatuses": [
@@ -478,12 +540,119 @@ class MeshFanout:
                 "error": error,
                 "correlationId": result.get("correlationId", correlation_id),
             }
+        mirror_evidence = self._typed_mirror_row(
+            entry=entry,
+            memory_id=memory_id,
+            lane=lane,
+            sensitivity=sensitivity,
+            text=text,
+            plane_results=plane_results,
+            correlation_id=correlation_id,
+        )
         return {
             "configured": True,
             "ok": True,
+            "lane": lane,
+            "mirrorTable": mirror_evidence,
             "correlationId": result.get("correlationId", correlation_id),
             "result": result.get("result"),
         }
+
+    def _fabric_lane(self, entry: Dict[str, Any], text: str) -> tuple:
+        """Decide hash-only vs full-text for the fabric analytics mirror.
+
+        The full-text lane opens ONLY when the memory carries an explicit
+        sensitivity classification present in ``FABRIC_FULLTEXT_CLASSIFICATIONS``
+        (comma-separated env, default ``operational-public,analytics-export``)
+        and text is actually present. Everything else stays hash-only — the
+        analytics estate never receives raw memory text by default.
+        """
+        metadata = entry.get("metadata")
+        sensitivity = ""
+        if isinstance(metadata, dict):
+            sensitivity = (
+                str(metadata.get("sensitivity") or metadata.get("classification") or "")
+                .strip()
+                .lower()
+            )
+        allowlist = {
+            part.strip().lower()
+            for part in (
+                self._env.get("FABRIC_FULLTEXT_CLASSIFICATIONS")
+                or "operational-public,analytics-export"
+            ).split(",")
+            if part.strip()
+        }
+        if sensitivity and sensitivity in allowlist and text:
+            return "full-text", sensitivity
+        return "hash-only", sensitivity or None
+
+    def _typed_mirror_row(
+        self,
+        *,
+        entry: Dict[str, Any],
+        memory_id: str,
+        lane: str,
+        sensitivity: Optional[str],
+        text: str,
+        plane_results: List[Dict[str, Any]],
+        correlation_id: str,
+    ) -> Dict[str, Any]:
+        """Insert the typed analytics mirror row into fabric.mesh_memory_mirror.
+
+        Best-effort: the audit_events hash pointer (already written) is the
+        evidence of record; this row is the analytics copy. If the table is
+        not yet migrated the evidence says so honestly instead of failing the
+        fan-out. Raw text is inserted only on the full-text lane — and is
+        never copied into the evidence returned to callers either way.
+        """
+        plane_statuses = json.dumps(
+            [
+                {"plane": r.get("plane"), "synced": bool(r.get("synced"))}
+                for r in plane_results
+            ],
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        mirror_sql = {
+            "sql": (
+                "INSERT INTO [fabric].[mesh_memory_mirror] "
+                "([memory_id], [kore_id], [kind], [instance_id], [text_sha256], "
+                "[text_full], [sensitivity], [fabric_lane], [planes_synced], "
+                "[planes_total], [plane_statuses_json], [correlation_id]) "
+                "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)"
+            ),
+            "parameters": [
+                memory_id[:100],
+                str(entry.get("koreId") or "")[:128],
+                str(entry.get("kind") or "")[:32],
+                str(entry.get("instanceId") or "")[:128] or None,
+                hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                text if lane == "full-text" else None,
+                sensitivity,
+                lane,
+                sum(1 for r in plane_results if r.get("synced")),
+                len(plane_results),
+                plane_statuses,
+                correlation_id[:64],
+            ],
+        }
+        try:
+            mirror_result = self._get_fabric_binding().execute(
+                entity=f"memory/{memory_id}",
+                operation="sql.execute",
+                payload=mirror_sql,
+                correlation_id=correlation_id,
+                required=False,
+            )
+        except Exception as exc:
+            return {"written": False, "reason": str(exc)[:160]}
+        if not mirror_result.get("ok"):
+            reason = str(mirror_result.get("error") or "mirror insert rejected")
+            if "Invalid object name" in reason or "mesh_memory_mirror" in reason:
+                reason = "mirror-table-not-migrated: " + reason
+            return {"written": False, "reason": reason[:160]}
+        return {"written": True, "lane": lane}
 
     def fan_out(
         self, entry: Dict[str, Any], *, correlation_id: Optional[str] = None
@@ -597,14 +766,88 @@ class MeshFanout:
             "planes": statuses,
         }
 
+    @staticmethod
+    def _plane_evidence(result: Dict[str, Any]) -> Dict[str, Any]:
+        """Project a plane result into safe operational evidence.
+
+        Plane responses are deliberately not echoed: downstream services may
+        include request material in their response bodies. The ingest API needs
+        enough evidence to prove/disprove synchronization without becoming a
+        memory-data side channel.
+        """
+        out = {
+            "plane": result.get("plane"),
+            "synced": bool(result.get("synced")),
+        }
+        for key in (
+            "reason",
+            "error",
+            "anchorType",
+            "externallyAnchored",
+            "localAnchorOnly",
+        ):
+            value = result.get(key)
+            if value is not None:
+                out[key] = value if isinstance(value, bool) else str(value)[:240]
+        return out
+
+    @staticmethod
+    def _fabric_evidence(result: Dict[str, Any]) -> Dict[str, Any]:
+        fabric = result.get("fabricMirror") or {}
+        out = {
+            "configured": bool(fabric.get("configured")),
+            "ok": bool(fabric.get("ok")),
+        }
+        for key in ("reason", "error", "correlationId", "lane"):
+            value = fabric.get(key)
+            if value is not None:
+                out[key] = str(value)[:240]
+        mirror_table = fabric.get("mirrorTable")
+        if isinstance(mirror_table, dict):
+            # already privacy-safe by construction: written flag + bounded
+            # reason only — raw memory text is never present in either field.
+            out["mirrorTable"] = {
+                "written": bool(mirror_table.get("written")),
+                **(
+                    {"reason": str(mirror_table.get("reason"))[:240]}
+                    if mirror_table.get("reason")
+                    else {}
+                ),
+                **(
+                    {"lane": str(mirror_table.get("lane"))[:32]}
+                    if mirror_table.get("lane")
+                    else {}
+                ),
+            }
+        return out
+
     def fan_out_batch(
         self, entries: List[Dict[str, Any]], *, correlation_id: Optional[str] = None
     ) -> Dict[str, Any]:
-        """Fan out a batch; returns total plane-syncs across entries."""
+        """Fan out a batch; returns sync totals plus privacy-safe plane evidence."""
         if not self.enabled:
             return {"enabled": False, "entries": 0, "totalSynced": 0}
         correlation_id = correlation_id or str(uuid.uuid4())
         total = 0
+        results: List[Dict[str, Any]] = []
         for e in entries:
-            total += self.fan_out(e, correlation_id=correlation_id)["synced"]
-        return {"enabled": True, "entries": len(entries), "totalSynced": total}
+            result = self.fan_out(e, correlation_id=correlation_id)
+            synced = int(result.get("synced") or 0)
+            total += synced
+            results.append(
+                {
+                    "memoryId": e.get("memoryId"),
+                    "correlationId": result.get("correlationId", correlation_id),
+                    "synced": synced,
+                    "fabricMirror": self._fabric_evidence(result),
+                    "planes": [
+                        self._plane_evidence(r) for r in result.get("planes", [])
+                    ],
+                }
+            )
+        return {
+            "enabled": True,
+            "entries": len(entries),
+            "totalSynced": total,
+            "results": results,
+        }

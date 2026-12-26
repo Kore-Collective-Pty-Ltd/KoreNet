@@ -160,11 +160,21 @@ public static class OmegaEngineServiceCollectionExtensions
         // services AddCommonFabric registers (FinancialTruthCascadeHandler).
         services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
         services.AddSingleton<Cascades.DomainCascadeHandler>();
-        // FinancialTruthCascadeHandler owns the stages that assert posted /
-        // settled / reconciled / available money and answers them through the
-        // scoped FTE services; every other stage falls through to
-        // DomainCascadeHandler, which fails closed on unimplemented stages.
-        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>();
+        // Stage chain: FinancialTruthCascadeHandler owns money-claiming stages
+        // (validated by the scoped FTE services); FamilyCascadeHandlers owns the
+        // remaining families' stages with real logic over the resolved payload
+        // (MeshCustody/JubileeWorkflow/policy checks); DomainCascadeHandler is
+        // the final fallback and fails closed on unimplemented stages.
+        services.AddSingleton<Cascades.ICascadePayloadResolver>(sp =>
+            new Cascades.FilePayloadResolver(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Cascades:PayloadDirectory"] ?? "config/cascade-payloads"));
+        services.AddSingleton<Cascades.FamilyCascadeHandlers>(sp =>
+            new Cascades.FamilyCascadeHandlers(
+                sp.GetRequiredService<Cascades.ICascadePayloadResolver>(),
+                sp.GetRequiredService<Cascades.DomainCascadeHandler>()));
+        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>(sp =>
+            new Cascades.FinancialTruthCascadeHandler(sp, sp.GetRequiredService<Cascades.FamilyCascadeHandlers>()));
         services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
 
         // The engine resolves ICascadeStore at activation — fail closed if the
@@ -187,6 +197,43 @@ public static class OmegaEngineServiceCollectionExtensions
         // IOmegaCapabilityService enumerable (registry stays exactly Ω01–Ω20)
         // but injected by the desired-state endpoints and live-feed worker.
         services.AddSingleton<DesiredState.DesiredStateEvaluator>();
+
+        // Cascade ripple graph — built once from the validated definition
+        // registry; read-only fan-out computation for cascade-of-cascades.
+        services.AddSingleton(sp => new Cascades.RippleGraph(
+            sp.GetRequiredService<Cascades.CascadeDefinitionRegistry>().All));
+
+        // Omega777 shared stores — findings and instruction journal are
+        // estate-shared singletons; mandate usage is scoped per mandate at
+        // enforcement time. Control services (gate, enforcer, activation,
+        // monitor, dispatcher) are composed by the host with its configured
+        // sources and signers — never with inferred defaults.
+        services.AddSingleton<Omega777.IRouteFindingStore, Omega777.InMemoryRouteFindingStore>();
+        services.AddSingleton<Omega777.IInstructionJournal, Omega777.InMemoryInstructionJournal>();
+
+        // OMEGA-03 live runtime — metrics feed, dependency-aware scheduler and
+        // chaos-evidence assessor. The metrics feed binds to
+        // Omega:Ultra:MetricsEndpoint only when configured; otherwise
+        // NullLiveMetricsFeed reports every metric Unmeasured (honest absence,
+        // never a fabricated number). Chaos evidence comes from
+        // Omega:Chaos:EvidenceDirectory (default config/chaos-experiments) —
+        // recorded experiment results only.
+        services.AddSingleton<Engines.ILiveMetricsFeed>(sp =>
+        {
+            var ep = sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                ?["Omega:Ultra:MetricsEndpoint"];
+            return string.IsNullOrWhiteSpace(ep)
+                ? new Engines.NullLiveMetricsFeed()
+                : new Engines.HttpMetricsFeed(
+                    sp.GetRequiredService<IHttpClientFactory>().CreateClient(), ep);
+        });
+        services.AddSingleton<Engines.LiveMetricsAssessor>();
+        services.AddSingleton<Engines.WorkloadScheduler>();
+        services.AddSingleton<Engines.IChaosEvidenceFeed>(sp =>
+            new Engines.FileChaosEvidenceFeed(
+                sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()
+                    ?["Omega:Chaos:EvidenceDirectory"] ?? "config/chaos-experiments"));
+        services.AddSingleton<Engines.ChaosResilienceAssessor>();
 
         return services;
     }

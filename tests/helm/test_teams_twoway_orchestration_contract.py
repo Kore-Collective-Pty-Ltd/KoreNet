@@ -9,7 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 UMBRELLA = ROOT / "Infrastructure" / "helm" / "korenet-umbrella"
 EXPECTED_APPROVALS_DIGEST = (
-    "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
+    "sha256:19e7dd459107dec8f7bcc444a5e8f0323c2a6f928950aeb4681925d19628dbff"
 )
 EXPECTED_ORCHESTRATION_DIGEST = (
     "sha256:4121943f4e5febf6fe9d04fc22c32db6e242404a93638f81afa8204d9453bee7"
@@ -61,9 +61,6 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
         "MicrosoftGraph__TenantId": "MicrosoftGraph__TenantId",
         "MicrosoftGraph__ClientId": "MicrosoftGraph__ClientId",
         "MicrosoftGraph__ClientSecret": "MicrosoftGraph__ClientSecret",
-        "AZURE_TENANT_ID": "AZURE_TENANT_ID",
-        "AZURE_CLIENT_ID": "AZURE_CLIENT_ID",
-        "AZURE_CLIENT_SECRET": "AZURE_CLIENT_SECRET",
         "REDIS_CONNECTION_STRING": "REDIS_CONNECTION_STRING",
         "ConnectionStrings__Redis": "REDIS_CONNECTION_STRING",
     }

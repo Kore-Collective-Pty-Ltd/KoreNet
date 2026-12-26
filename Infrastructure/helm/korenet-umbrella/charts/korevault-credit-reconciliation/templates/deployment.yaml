@@ -93,11 +93,15 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-client-id
+        {{- if ($.Values.workloadIdentity | default dict).enabled }}
+        # Workload identity: DefaultAzureCredential must not see a client secret.
+        {{- else }}
         - name: AZURE_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: MicrosoftGraph__ClientSecret
+        {{- end }}
         - name: ConnectionStrings__ServiceBus
           valueFrom:
             secretKeyRef:
@@ -116,8 +120,8 @@ spec:
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
-              name: korenet-postgres-conn
-              key: ConnectionStrings__FabricDb
+              name: korenet-secrets
+              key: database-connection-string
         - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -130,11 +134,6 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
-        - name: POSTGRES_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: postgres-connection-string
         - name: ConnectionStrings__FabricSqlDb
           valueFrom:
             secretKeyRef:
@@ -144,11 +143,6 @@ spec:
           value: sqlserver
         - name: FABRIC_DB_PROVIDER
           value: sqlserver
-        - name: ConnectionStrings__PostgresConnection
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: postgres-connection-string
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:

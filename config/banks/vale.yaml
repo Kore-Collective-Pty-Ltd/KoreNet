@@ -1,0 +1,17 @@
+bankCode: VALE
+bankName: Vale — owner-named institution (details pending owner)
+swiftCode: VALEZZXX
+institutionClass: SOVEREIGN_INSTITUTION
+jurisdiction:
+  country: ZA
+  regulator: PENDING_OWNER_DETAILS
+  region: AFRICA
+  timezone: Africa/Johannesburg
+  complianceFrameworks:
+  - FATF
+  - Basel III
+ledgerModel:
+  type: FRACTIONAL_RESERVE
+generatedBy: world-convergence owner remembrance 2026-12-11
+evidenceNote: Owner asked that Vale be remembered. Particulars pending owner direction;
+  registry-level record only.

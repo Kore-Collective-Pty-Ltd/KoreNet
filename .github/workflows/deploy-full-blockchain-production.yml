@@ -125,8 +125,6 @@ jobs:
         run: |
           kubectl -n "${NS}" create secret generic korenet-secrets \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
-            --from-literal=postgres-password="${{ secrets.POSTGRES_PASSWORD }}" \
-            --from-literal=postgres-user-password="${{ secrets.POSTGRES_USER_PASSWORD }}" \
             --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
@@ -159,10 +157,6 @@ jobs:
 
           kubectl -n "${NS}" create secret generic bitcoin-service-secrets \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
-            --dry-run=client -o yaml | kubectl apply -f -
-
-          kubectl -n "${NS}" create secret generic postgresql-credentials \
-            --from-literal=connection-string="postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@postgresql:5432/korenet" \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl -n "${NS}" create secret generic governance-config \
@@ -213,7 +207,6 @@ jobs:
             --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
             --set fabric-data.enabled=true \
             --set controlcenter.enabled=true \
-            --set postgresql.enabled=false \
             --set rabbitmq.enabled=false \
             --set redis.enabled=false \
             --set bitcoin-node.enabled=true \
@@ -360,10 +353,9 @@ jobs:
           echo "- Compliance & Security Modules"
           echo "- Treasury & Payment Channels"
           echo "- Explorer & Monitoring"
-          echo "- All supporting infrastructure (PostgreSQL, Redis, RabbitMQ)"
+          echo "- All supporting infrastructure (Redis, RabbitMQ)"
           echo ""
           echo "🌐 Blockchain Endpoints Available:"
-          echo "- https://api.korenet.cloud (Main API)"
           echo "- https://vault.korenet.cloud (KoreVault)"
           echo "- https://chain.korenet.cloud (Blockchain Services)"
           echo "- https://explorer.korenet.cloud (Blockchain Explorer)"

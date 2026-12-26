@@ -34,8 +34,13 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { createToolFailureResult } from './toolFailureResult.js';
-import { pkiGetIssuerIdentity, pkiIssueClientCertificate } from './pki-issuer.js';
+import { createToolFailureResult } from './toolFailureResult';
+import { pkiGetIssuerIdentity, pkiIssueClientCertificate } from './pki-issuer';
+import { postApprovalErrorAlert } from './approval-alerts';
+import { publishApprovalAuditEvent } from './approval-audit';
+import { approvalCapability, approvalKey, createRuntimeAuthenticator, loadApprovalPolicy } from './approval-runtime';
+import { ApprovalSigningError, RunbookApprovalSigner } from './approval-signer';
+import { requestAuthorization, runWithRequestAuthorization } from './request-auth-context';
 import {
   canonicalize,
   signingBase,
@@ -45,7 +50,7 @@ import {
   edSignBase64,
   edVerifyBase64,
   NonceCache,
-} from './crypto-core.js';
+} from './crypto-core';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -75,11 +80,29 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
   log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
-  if (!serviceBusClient) return;
-  const sender = serviceBusClient.createSender(ERROR_TOPIC);
-  try { await sender.sendMessages({ body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'vault' }, context }, contentType: 'application/json', correlationId, applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode } }); }
-  catch (err: unknown) { log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) }); }
-  finally { await sender.close(); }
+  if (serviceBusClient) {
+    const sender = serviceBusClient.createSender(ERROR_TOPIC);
+    try { await sender.sendMessages({ body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'vault' }, context }, contentType: 'application/json', correlationId, applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode } }); }
+    catch (err: unknown) { log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) }); }
+    finally { await sender.close(); }
+  }
+  const teamsWebhookUrl = process.env['SIGNING_APPROVAL_TEAMS_WEBHOOK_URL'];
+  if (teamsWebhookUrl) {
+    try { await postApprovalErrorAlert(teamsWebhookUrl, { correlationId, errorCode, message }); }
+    catch (err: unknown) { log(correlationId, 'HIGH', 'Teams error notification failed', { errorCode, message: err instanceof Error ? err.message : String(err) }); }
+  }
+}
+
+async function createApprovalSigner(): Promise<RunbookApprovalSigner> {
+  const capability = await approvalCapability(process.env);
+  if (capability.state === 'disabled') throw new ApprovalSigningError('APPROVAL_CAPABILITY_DISABLED');
+  if (capability.state !== 'configured') throw new ApprovalSigningError('APPROVAL_CAPABILITY_NOT_READY');
+  return new RunbookApprovalSigner({
+    authenticate: createRuntimeAuthenticator(process.env),
+    loadPolicy: () => loadApprovalPolicy(process.env),
+    key: keyId => approvalKey(keyId, credential),
+    audit: event => publishApprovalAuditEvent(serviceBusClient, SIGN_EVENT_TOPIC, event, SERVICE_NAME),
+  });
 }
 
 async function publishSignEvent(evt: { eventType: string; correlationId: string; causationId?: string; keyId: string; detail?: Record<string, unknown> }): Promise<void> {
@@ -156,7 +179,7 @@ async function sTool<T>(tool: string, correlationId: string, op: () => Promise<T
 // MCP server
 // ---------------------------------------------------------------------------
 
-function createMcpServer(): McpServer {
+export function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
@@ -172,9 +195,11 @@ function createMcpServer(): McpServer {
         const algorithms: string[] = [];
         if (hmacConfigured()) algorithms.push('HMAC-SHA256');
         if (edConfigured()) algorithms.push('Ed25519');
+        const approval = await approvalCapability(process.env);
+        if (approval.configured) algorithms.push('RS256');
         let publicKeyPem: string | null = null; let kid: string | null = null;
         if (edConfigured()) { const k = getEdKeys(); publicKeyPem = k.pub.export({ type: 'spki', format: 'pem' }).toString(); kid = k.keyId; }
-        return { correlationId: corrId, algorithms, lickConfigured: hmacConfigured(), ed25519Configured: edConfigured(), keyId: kid, ed25519PublicKeyPem: publicKeyPem, pqcReady: true, pqcAlgorithmSlot: 'ML-DSA-65', maxSkewSeconds: MAX_SKEW_SECONDS };
+        return { correlationId: corrId, algorithms, lickConfigured: hmacConfigured(), ed25519Configured: edConfigured(), keyId: kid, ed25519PublicKeyPem: publicKeyPem, runbookApproval: approval, pqcReady: true, pqcAlgorithmSlot: 'ML-DSA-65', maxSkewSeconds: MAX_SKEW_SECONDS };
       });
     }
   );
@@ -282,6 +307,24 @@ function createMcpServer(): McpServer {
     }
   );
 
+  tool(
+    'sign_runbookApproval',
+    'Produce an RS256 runbook-approval envelope bound to the verified delegated HTTP caller, exactly one reviewed authority binding, an allowlisted runbook, the exact canonical parameter hash, correlation ID and a short expiry. The service signs through a versioned Key Vault key and audits before release. It never executes the runbook and never accepts caller-selected authority, key, nonce, source channel or timestamp. WRITE (signing op; no execution).',
+    {
+      runbookId: z.string().regex(/^RB-[A-Z0-9][A-Z0-9-]*$/),
+      correlationId: z.string().uuid(),
+      parameters: z.record(z.unknown()),
+      parametersSha256: z.string().regex(/^[a-f0-9]{64}$/),
+      lifetimeSeconds: z.number().int().min(1).max(300).optional(),
+    },
+    async ({ runbookId, correlationId, parameters, parametersSha256, lifetimeSeconds }: { runbookId: string; correlationId: string; parameters: Record<string, unknown>; parametersSha256: string; lifetimeSeconds?: number }, extra: unknown) => {
+      return sTool('sign_runbookApproval', correlationId, async () => {
+        const signer = await createApprovalSigner();
+        return signer.sign({ runbookId, correlationId, parameters, parametersSha256, lifetimeSeconds }, requestAuthorization(extra));
+      }, { runbookId });
+    }
+  );
+
   // -- pki_getIssuerIdentity + pki_issueClientCertificate (X.509 CA signing) -
   tool(
     'pki_getIssuerIdentity',
@@ -342,19 +385,32 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
     try { await server.connect(transport); }
     catch { sessions.delete(transport.sessionId ?? ''); await transport.close().catch(() => undefined); res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null }); return; }
   } else { res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null }); return; }
-  await session.transport.handleRequest(req, res, req.body);
+  await runWithRequestAuthorization(req.header('authorization'), () => session.transport.handleRequest(req, res, req.body));
 }
 
-const app = express();
+export const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, lickConfigured: hmacConfigured(), ed25519Configured: edConfigured(), timestamp: new Date().toISOString() }));
 
+app.get('/approval/readyz', async (_req, res) => {
+  const approval = await approvalCapability(process.env);
+  if (approval.state !== 'configured') {
+    return res.status(503).json({ status: 'not ready', service: SERVICE_NAME, runbookApproval: approval });
+  }
+  return res.status(200).json({ status: 'ready', service: SERVICE_NAME, runbookApproval: approval });
+});
+
 // Readiness requires at least one signing key configured (fail-closed).
-app.get('/readyz', (_req, res) => {
+app.get('/readyz', async (_req, res) => {
   if (!hmacConfigured() && !edConfigured()) return res.status(503).json({ status: 'not ready', reason: 'no signing key configured (LICK_HMAC_KEY or SIGNING_ED25519_PRIVATE_KEY_PEM)' });
   try {
     if (hmacConfigured()) getHmacKey();
     if (edConfigured()) getEdKeys();
-    return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+    let approval: Awaited<ReturnType<typeof approvalCapability>> | undefined;
+    if (process.env['SIGNING_APPROVAL_ENABLED'] === 'true') {
+      approval = await approvalCapability(process.env);
+      if (approval.state !== 'configured') return res.status(503).json({ status: 'not ready', reason: 'runbook approval configuration is enabled but invalid', runbookApproval: approval });
+    }
+    return res.status(200).json({ status: 'ready', service: SERVICE_NAME, ...(approval ? { runbookApproval: approval } : {}) });
   } catch (err: unknown) {
     return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) });
   }
@@ -374,4 +430,6 @@ async function main(): Promise<void> {
   log('startup', 'LOW', `${SERVICE_NAME} started (lick=${hmacConfigured()}, ed25519=${edConfigured()})`);
 }
 
-main().catch((err: unknown) => { log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`); process.exit(1); });
+if (require.main === module) {
+  main().catch((err: unknown) => { log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`); process.exit(1); });
+}

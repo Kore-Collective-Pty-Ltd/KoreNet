@@ -1,14 +1,15 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/genesisblock07
   pullPolicy: Always
-  tag: "20261201-282d5a977e"
+  tag: "20261213-anchor-health"
+  digest: "sha256:e1552ac2725b85f489e244ddb20ae5560bf03dc4043c5e6d50bfa9a7363b96b9"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: 'korenet-deploy'
+  name: korenet-deploy
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000

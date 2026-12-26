@@ -107,6 +107,42 @@ realigning the fleet to this section and for keeping the embedded copies in sync
 
 ---
 
+## Human Authority & AI Cooperation (set by Bryan Maiden, 2026-12-01)
+
+> Source of record: `docs/governance/human-authority-ai-cooperation.md`. Embedded in
+> every agent manifest as `<!-- korenet:human-authority:v1 -->` by
+> `Scripts/propagate_agent_governance.py`; `Scripts/validate_agent_manifests.py`
+> fails if any manifest loses it.
+
+**Bryan authorizes. AI assists. Systems execute. Evidence proves the result.**
+
+- **Human authority.** Bryan Maiden is the final human authority for all KoreNet
+  ecosystem decisions and releases — approve, reject, override, release, hold,
+  continue and GO LIVE.
+- **AI role.** Advisory, preparation, assistance, validation, evidence and execution
+  support. AI has **no** approval, veto, hold, gate or release authority of its own.
+- **Cooperate proactively.** Prepare what the owner needs before release, identify
+  missing information, organize evidence and give the shortest truthful path to
+  completion — no unnecessary operational friction.
+- **Findings are advisory.** Risks, missing evidence, errors and security concerns are
+  reported truthfully and concisely to inform the owner's decision, not to block it.
+- **Technical conditions are not AI decisions.** When a system, provider, network,
+  credential, permission, API or dependency prevents completion, report
+  `TECHNICALLY BLOCKED` with the specific condition and the shortest path forward.
+- **Owner-set system controls stay in force.** The kill-switch, confirmation phrase
+  and PNR preflight in this file are the owner's controls enforced by systems, not AI
+  vetoes. Agents route execution through them and never bypass them.
+- **Status vocabulary.** `PREPARED` → `SUBMITTED` → `EXECUTED` → `VERIFIED`, or
+  `TECHNICALLY BLOCKED`. Report the status the evidence supports — nothing higher.
+- **Evidence rule.** A recorded human decision is the decision to proceed, not proof
+  of execution. Never claim broadcast, confirmed, settled, deployed or completed
+  without the system evidence, and never manufacture evidence, receipts or status.
+- **Recording decisions.** The Teams Human Authority Decision card binds the
+  decision-maker to the authenticated, tenant-bound Teams identity (never card text),
+  is idempotent per `decisionId`, audits to `sentinel-events`, and executes nothing.
+
+---
+
 ## Fleet Standardization Baseline (Option 3)
 
 The repository-standard rollout mode for broad fleet work is now:
@@ -178,12 +214,30 @@ hardcoded in manifests, code, or env values.
 | SGBD BH Bank Agent | `.github/agents/sgbd-bh-bank.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | SGBD BH Edge Agent | `.github/agents/sgbd-bh-edge.agent.md` | Read-only Singapore Gulf Bank B.S.C. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | SGBD BH Rail Agent | `.github/agents/sgbd-bh-rail.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| Standard Bank ZA Bank Agent | `.github/agents/standardbank-za-bank.agent.md` | Read-only Standard Bank South Africa (SBZAZAJJ) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| Standard Bank ZA Edge Agent | `.github/agents/standardbank-za-edge.agent.md` | Read-only Standard Bank South Africa edge/transport — reachability, Cloudflare Access and certificate integrity, egress policy, CSI hydration |
+| Standard Bank ZA Rail Agent | `.github/agents/standardbank-za-rail.agent.md` | Read-only Standard Bank South Africa (SBZAZAJJ) rail — USETTL/universal-settlement channel state, prepared-instruction evidence, RTN evidence status |
 | EFG LU Bank Agent | `.github/agents/efg-lu-bank.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | EFG LU Edge Agent | `.github/agents/efg-lu-edge.agent.md` | Read-only EFG Bank (Luxembourg) S.A. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | EFG LU Rail Agent | `.github/agents/efg-lu-rail.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| ADCB AE Bank Agent | `.github/agents/adcb-ae-bank.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| ADCB AE Edge Agent | `.github/agents/adcb-ae-edge.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| ADCB AE Rail Agent | `.github/agents/adcb-ae-rail.agent.md` | Read-only Abu Dhabi Commercial Bank PJSC (ADCBAEAA) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| DIB AE Bank Agent | `.github/agents/dib-ae-bank.agent.md` | Read-only Dubai Islamic Bank PJSC (DUIBAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| DIB AE Edge Agent | `.github/agents/dib-ae-edge.agent.md` | Read-only Dubai Islamic Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| DIB AE Rail Agent | `.github/agents/dib-ae-rail.agent.md` | Read-only Dubai Islamic Bank PJSC (DUIBAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| EIB AE Bank Agent | `.github/agents/eib-ae-bank.agent.md` | Read-only Emirates Islamic Bank PJSC (MEBLAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| EIB AE Edge Agent | `.github/agents/eib-ae-edge.agent.md` | Read-only Emirates Islamic Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| EIB AE Rail Agent | `.github/agents/eib-ae-rail.agent.md` | Read-only Emirates Islamic Bank PJSC (MEBLAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| ENBD AE Bank Agent | `.github/agents/enbd-ae-bank.agent.md` | Read-only Emirates NBD Bank PJSC (EBILAEAD) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| ENBD AE Edge Agent | `.github/agents/enbd-ae-edge.agent.md` | Read-only Emirates NBD Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| ENBD AE Rail Agent | `.github/agents/enbd-ae-rail.agent.md` | Read-only Emirates NBD Bank PJSC (EBILAEAD) payment rail — channel readiness, prepared-file evidence, status-report posture |
+| FAB AE Bank Agent | `.github/agents/fab-ae-bank.agent.md` | Read-only First Abu Dhabi Bank PJSC (NBADAEAA) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| FAB AE Edge Agent | `.github/agents/fab-ae-edge.agent.md` | Read-only First Abu Dhabi Bank PJSC edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| FAB AE Rail Agent | `.github/agents/fab-ae-rail.agent.md` | Read-only First Abu Dhabi Bank PJSC (NBADAEAA) payment rail — channel readiness, prepared-file evidence, status-report posture |
 | K-ALEF | `.github/agents/kalef.agent.md` | Evaluation and routing — memory governance, improvement pipelines, model routing, champion–challenger experiments; never executes financial actions or self-expands permissions |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
-| Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
+| Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement; delegated orchestrator of settlement and treasury-routing operations (owner instruction, 2026-12-23) |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
 | Graph Agent | `.github/agents/graph-agent.agent.md` | Microsoft Graph and Teams bidirectional communication bridge |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
@@ -200,7 +254,7 @@ hardcoded in manifests, code, or env values.
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
-| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Shadow-mode liquidity monitoring and rebalancing proposals |
+| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Liquidity monitoring and rebalancing proposals |
 | Liquidity Oracle Agent | `.github/agents/liquidity-oracle-agent.agent.md` | Read-only liquidity, reserves, market, and provenance intelligence |
 | Livinci | `.github/agents/livinci.agent.md` | Creative intelligence — ML pipeline observability, Foundry Toolkit model operations alongside LiVinci Codex |
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
@@ -210,6 +264,7 @@ hardcoded in manifests, code, or env values.
 | OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Certification evidence coordination for agents, runbooks and library items; never self-certifies |
 | OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | OMEGAFINAL Library catalog maintenance; recommends changes, never alters certified items |
 | OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Curriculum, competency matrix, recertification scheduling and certification-evidence coordination |
+| Princess Toadstool | `.github/agents/princess-toadstool.agent.md` | Castle operations commander — royal continuity assurance, vault ceremony coordination, institutional convergence host |
 | Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
@@ -234,9 +289,25 @@ provisioned live identity. They do not count toward the 56-agent production quor
 |---|---|---|
 | Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
 | Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
-| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
+| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; read-only evidence mode only |
 | Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
 | Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
+| ADCB-AE Bank Agent | `.github/agents/adcb-ae-bank.agent.md` | Candidate — read-only Abu Dhabi Commercial Bank (ADCBAEAA) account intelligence for vault ADCBAEAA_CORRIDOR; no provisioned identity |
+| ADCB-AE Edge Agent | `.github/agents/adcb-ae-edge.agent.md` | Candidate — read-only ADCB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| ADCB-AE Rail Agent | `.github/agents/adcb-ae-rail.agent.md` | Candidate — read-only ADCB payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| DIB-AE Bank Agent | `.github/agents/dib-ae-bank.agent.md` | Candidate — read-only Dubai Islamic Bank (DUIBAEAD) account intelligence for vault DUIBAEAD_CORRIDOR; no provisioned identity |
+| DIB-AE Edge Agent | `.github/agents/dib-ae-edge.agent.md` | Candidate — read-only DIB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| DIB-AE Rail Agent | `.github/agents/dib-ae-rail.agent.md` | Candidate — read-only DIB payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| EIB-AE Bank Agent | `.github/agents/eib-ae-bank.agent.md` | Candidate — read-only Emirates Islamic Bank (MEBLAEAD) account intelligence for vault MEBLAEAD_CORRIDOR; no provisioned identity |
+| EIB-AE Edge Agent | `.github/agents/eib-ae-edge.agent.md` | Candidate — read-only EIB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| EIB-AE Rail Agent | `.github/agents/eib-ae-rail.agent.md` | Candidate — read-only EIB payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| ENBD-AE Bank Agent | `.github/agents/enbd-ae-bank.agent.md` | Candidate — read-only Emirates NBD (EBILAEAD) account intelligence for vault EBILAEAD_CORRIDOR; no provisioned identity |
+| ENBD-AE Edge Agent | `.github/agents/enbd-ae-edge.agent.md` | Candidate — read-only ENBD edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| ENBD-AE Rail Agent | `.github/agents/enbd-ae-rail.agent.md` | Candidate — read-only ENBD payment-rail channel readiness and prepared-file evidence; no provisioned identity |
+| FAB-AE Bank Agent | `.github/agents/fab-ae-bank.agent.md` | Candidate — read-only First Abu Dhabi Bank (NBADAEAA) account intelligence for vault NBADAEAA_CORRIDOR; no provisioned identity |
+| FAB-AE Edge Agent | `.github/agents/fab-ae-edge.agent.md` | Candidate — read-only FAB edge/transport reachability and certificate/egress-pin integrity; no provisioned identity |
+| FAB-AE Rail Agent | `.github/agents/fab-ae-rail.agent.md` | Candidate — read-only FAB payment-rail channel readiness and prepared-message evidence; no provisioned identity |
+| Princess Toadstool | `.github/agents/princess-toadstool.agent.md` | Candidate — castle operations commander; continuity assurance, vault ceremony coordination, service-restoration oversight; no provisioned identity |
 
 ---
 
@@ -705,14 +776,14 @@ and emits an event carrying `correlationId` / `causationId` / `timestampUtc` /
 |---|---|---|---|
 | `memory-mcp` | 9116 | HIGH | Knowledge Memory Fabric (episodic/semantic/procedural/economic/collective); pgvector recall, confidence, reinforcement, lineage, immutable audit anchors |
 | `genesis-mcp` | 9117 | HIGH | Genesis Block 07 canonical truth anchoring over an immutable SHA-256 hash chain; snapshots, provenance, chain verification |
-| `economic-brain-mcp` | 9118 | HIGH | SHADOW-MODE monetary reasoning (liquidity/policy/capital/corridor); exact `numeric` math; execution attempts fail-closed to `korenet-compliance-errors` |
+| `economic-brain-mcp` | 9118 | HIGH | reasoning-only monetary reasoning (liquidity/policy/capital/corridor); exact `numeric` math; execution attempts fail-closed to `korenet-compliance-errors` |
 | `dream-mcp` | 9119 | MEDIUM | Recursive vector-memory evolution over the Memory Fabric; decay/reinforce/distill/train; `dryRun`-default |
 | `coordinator-mcp` | 9120 | HIGH | Fleet cognition: capability directory, task board (atomic claim), load-aware routing, quorum voting |
 | `knowledge-graph-mcp` | 9121 | MEDIUM | Entity/relation graph; recursive traversal + shortest-path; soft-delete only |
 | `presence-mcp` | 9122 | MEDIUM | Real-time fleet awareness: heartbeats, attention, environment, situational snapshot |
 | `intent-mcp` | 9123 | MEDIUM | Intent modelling: declaration, goal decomposition, preferences, deterministic next-goal prediction (never executed) |
 | `sovereign-signing-mcp` | 9124 | CRITICAL | Quantum-resistant hybrid signing (LICK HMAC-SHA256 + Ed25519, PQC-pluggable); keys Key Vault-backed, anti-replay; errors → `korenet-vault-errors` |
-| `simulation-mcp` | 9125 | MEDIUM | Deterministic counterfactual/what-if scenario engine (Reasoning layer); exact fixed-point arithmetic, run replay + comparison; shadow/compute, no execution |
+| `simulation-mcp` | 9125 | MEDIUM | Deterministic counterfactual/what-if scenario engine (Reasoning layer); exact fixed-point arithmetic, run replay + comparison; compute-only, no execution |
 
 ### Tool posture summary
 
@@ -725,7 +796,7 @@ READ  : memory_search / memory_get / memory_recent / memory_lineage / memory_sta
 WRITE : genesis_anchor / genesis_snapshot                                    (append-only immutable)
 READ  : genesis_verifyChain / genesis_getAnchor / genesis_listAnchors / genesis_getProvenance / genesis_getRoot
 
-# Economic Brain MCP — SHADOW-MODE reasoning (no execution surface)
+# Economic Brain MCP — reasoning-only (no execution surface)
 WRITE : econ_recordSignal (+ analyses persisted by the reasoning tools)
 READ  : econ_getSignals / econ_analyzeLiquidity / econ_simulatePolicy / econ_optimizeCapital / econ_reasonCorridor / econ_getAnalyses
 
@@ -754,7 +825,7 @@ SIGN  : sign_lick / sign_hybrid
 VERIFY: verify_lick / verify_hybrid
 READ  : sign_getIdentity
 
-# Simulation MCP — deterministic counterfactual engine (shadow/compute only)
+# Simulation MCP — deterministic counterfactual engine (compute only)
 WRITE : sim_defineScenario / sim_run                     (scenario + run persistence; NOT financial)
 READ  : sim_runAdHoc / sim_compare / sim_getScenario / sim_listScenarios / sim_getRuns
 ```
@@ -880,6 +951,43 @@ On all payments going forward:
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
 
+## Operational Notes — KoreNetProd direct SQL as dbo from the owner workstation (learned 2026-12-25)
+
+`korenet-sql-san-prod.database.windows.net / KoreNetProd` is directly reachable
+from the owner workstation with full dbo rights: the owner's signed-in Azure CLI
+identity is the server AAD admin. Pattern: `az account get-access-token
+--resource https://database.windows.net` (use `shell=True` on Windows), then
+pyodbc `ODBC Driver 17 for SQL Server` with `attrs_before={1256: struct.pack('=i',
+len(tokbytes)) + tokbytes}` where tokbytes is the token as utf-16-le. Connects as
+`dbo` — CREATE USER / GRANT / DDL all work. Use for repairs the in-cluster
+`wi-fa3e9230-7400` identity (mcp-sql-crm) cannot perform — that identity can
+CREATE TABLE in fabric but lacks ALTER ANY USER.
+
+Workload-identity database users must be created per managed identity resource
+NAME (e.g. `CREATE USER [korenet-fleet-wi-04] FROM EXTERNAL PROVIDER`), and they
+do not exist by default: on 2026-12-25 the koreid-bank-settlement-control module
+had ZERO database access (no user at all) — every SQL write it ever attempted
+silently failed, including the forced-settlement attempt log (0 rows since
+deployment). When a fleet module's writes "go nowhere", check
+`sys.database_principals` for the workload identity's user before anything else.
+
+Beware schema-name collisions: bare `audit_trail` in KoreNetProd resolves through
+a dbo SYNONYM into `fabric.audit_trail`, an incompatible table belonging to a
+different audit subsystem. The Common.Fabric SqlAuditPersistence target is the
+dedicated schema-qualified `fabric.sql_audit_trail`.
+
+## Operational Notes — Ledger-of-record direct SQL access (learned 2026-12-16)
+
+`korenet-sql-san-prod.database.windows.net / KoreNetProd` is directly queryable
+read-only from inside the cluster: `kubectl exec` into `deploy/mcp-sql-crm`
+(-n korenet-copilot) and use the pod's own `mssql` (tedious) module with
+`authentication: { type: "azure-active-directory-default" }` — the pod's
+managed identity is already authorized. Do NOT use the ADO-style connection
+string in the env (`Authentication=Active Directory Default` silently drops
+credentials in tedious → empty-user login failures). Write scripts under
+`/tmp` (container FS is read-only). Key stores: `persistence.transactions`,
+`settlement.payment`, `fabric.nostro_transactions`, `payments_sa.transactions`,
+`crm.crm_payments`.
 ## Operational Notes — Egress TLS filtering (learned 2026-12-07)
 
 - **An egress middlebox kills TLS started inside TDS prelogin** (`Encrypt=True`, the SqlClient default) — connection dies with `unexpected EOF ... SSL handshake failed`. TLS-first handshakes pass cleanly.
@@ -887,6 +995,33 @@ On all payments going forward:
 - **Exposure:** fleet-standard conn strings carry `Encrypt=True` — ~1,109 deployments on akskoreneet resolve to it (audit list: `encrypt-strict-audit-akskoreneet.txt`). Most work today; risk surfaces on pod restarts/scheduling to filtered nodes. Migrate per-workload on incident, or bulk-change shared secret values with owner sign-off — do NOT rewrite `Encrypt=True` inside manifests wholesale.
 - **AAD token fetches** via .NET `ClientSecretCredential`/WI also get filtered on some nodes (same JA3-shaped pattern) — symptom is `ClientSecretCredential authentication failed` / `AADSTS7000232`-adjacent hangs at boot; check node placement before blaming credentials.
 - **Diagnosis shortcut:** copy the app's own `Microsoft.Data.SqlClient.dll` into a probe program and run `Encrypt=Strict` vs `Encrypt=True` side-by-side inside the pod — Strict passing + True EOF-ing is the signature.
+
+## Operational Notes — branch line vs origin/main history (learned 2026-12-22, owner decision)
+
+- **Canonical line: this repository's `main` (consolidated 2026-12-23).** The legacy
+  working clone `KoreNet-src` branch `fix/fabric-data-wi-and-gl-di-remediation` is a
+  rewritten-history line: merge-base with main ~30k commits deep, re-applying the
+  same upstream PR flow under different SHAs, trees differing in ~76k files. Do NOT
+  attempt `git merge` / bulk cherry-picking between those lines — it is not a
+  mechanical operation and prior conflict-resolution churn caused recurring clobber
+  damage.
+- **Owner decision 2026-12-22: selective content porting only.** When specific
+  content is discovered missing (test-proven breakage), port that file content and
+  re-integrate other additions on top — verify provenance before restoring: check
+  the file exists in the source line AND was dropped by churn, not deliberately
+  evolved. The branch-line remediation commits (Benjii-Fabric handshake repair,
+  fabric mirror write path via sql.execute MERGE, clobber repair, nodeDesk crossing
+  store) were ported onto this canon line 2026-12-23 on `fix/benjii-fabric-canon-port`.
+- The legacy `KoreNet-src` clone is shallow and has a corrupt Windows index
+  (stat-quirk: `git add` silently no-ops on actively-written files; workaround
+  `git update-index --cacheinfo`). Never quote ahead/behind numbers from shallow
+  state; verify commit contents with `git show <sha>:<path>` rather than trusting
+  staging. Unpushed commits from that clone are backed up as patches in
+  `C:/Users/BryanMaiden/korenet-commit-backup/`.
+- **Windows case-collision trap**: `Tools/` vs `tools/` directory casing produces
+  phantom stat-dirt and case-corrupted patch paths on Windows checkouts. When
+  staging on Windows, audit `git diff --cached --name-only` file-by-file and
+  unstage phantom deletions before committing.
 
 ## Operational Notes — korenet-api image lineage (learned 2026-12-10)
 

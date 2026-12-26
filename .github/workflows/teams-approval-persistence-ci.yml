@@ -22,6 +22,9 @@ on:
 permissions:
   contents: read
 
+env:
+  SQL_TEST_PASSWORD: 'CI-Test-Passw0rd!2026'
+
 jobs:
   persistence:
     runs-on: ubuntu-latest
@@ -42,6 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           sparse-checkout: |
             /*
             !/global_sovereign_binder_output/

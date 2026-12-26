@@ -116,7 +116,7 @@ implementation:
     service: cardportal
     servicePort: 8080
     readinessPath: /health/live
-    imageRepository: korenetsacr.azurecr.io/korenet/cardportal
+    imageRepository: korenetsacr.azurecr.io/korenet/kcm2-portal
     sharedWith:
     - CARD
     note: kcm2.korenet.cloud is served by the same cardportal Service as card.korenet.cloud; the two sites

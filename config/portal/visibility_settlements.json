@@ -1,9 +1,34 @@
 {
   "generatedAt": "2026-06-25T22:02:44.605679+00:00",
   "source": "SOVEREIGN-BWM-FNB-VISIBILITY-PROMOTION-20260625",
-  "count": 254,
+  "count": 255,
   "payrollEmployeeCount": 232,
   "settlements": [
+    {
+      "reference": "OMEGA777-G09-EVIDENCE-20261221-001",
+      "koreId": "21122602/01140001-3483-e19a-db9a-b6396395b59f",
+      "trn": "21122602/01140001-3483-e19a-db9a-b6396395b59f",
+      "crossingId": "XNG-MXWTWFKW-63C637E8",
+      "uetr": null,
+      "amount": 1.0,
+      "currency": "EUR",
+      "beneficiary": "Barclays settlement account",
+      "bank": "Barclays",
+      "bic": "BARCGB22",
+      "status": "SETTLED",
+      "portalVisibility": "FULLY_VISIBLE",
+      "rail": "internal",
+      "settlementMode": "unified",
+      "orchestrationId": "ORCH-202612210522574156",
+      "consolidatedHash": "066c0100e56898f5541fd8370338f566d8fb507169ebb2d83d3cc9920c07ad76",
+      "reconciled": true,
+      "bankPosting": {
+        "abn-amro": true,
+        "barclays": true
+      },
+      "settledAt": "2026-12-21T05:22:57.345Z",
+      "confirmation_code": "OMEGA777-G09"
+    },
     {
       "reference": "SOVEREIGN-BWM-FNB-50K-20260625",
       "koreId": "KORE-BWM-1a579706",

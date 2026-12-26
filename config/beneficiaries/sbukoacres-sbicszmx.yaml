@@ -1,0 +1,35 @@
+# SBUKOACRES PTY LTD — Standard Bank Eswatini beneficiary
+#
+# Destination leg of RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001 (SZL/ZAR CMA
+# parity corridor into vault KORE-VLT-4242141C-8008).
+# Bank-issued account confirmation letter on file (2026-10-27):
+# Standard Bank Eswatini, Enterprise Banking, Manzini — Sibongile Ndlovu.
+
+beneficiaryId: BEN-SBICSZMX-9110006589602
+legalName: SBUKOACRES PTY LTD
+accountTitle: SBUKOACRES PTY LTD — Operating
+status: ACTIVE
+entityType: CORPORATE
+country: SZ
+
+provenance:
+  source: bank-issued account confirmation letter
+  documentName: SBUKOACRES_SBICSZMX_account_confirmation_20261027.pdf
+  documentPath: deliverables/sbukoacres-evidence/SBUKOACRES_SBICSZMX_account_confirmation_20261027.pdf
+  documentSha256: c219fe04acd1c0ab09acdc305efb2cb8d1c05b8d5a60d400b9a166c62ee0142c
+  receivedUtc: "2026-10-27"
+  verificationStatus: BANK-ATTESTED
+  independentlyVerified: true
+
+accounts:
+  - key: sbicszmx-operating
+    bank: Standard Bank Eswatini Limited
+    branch: "663164"   # Corporate Place, Manzini
+    accountNumber: "9110006589602"
+    accountType: OPERATING
+    swift: SBICSZMX
+    currency: ZAR
+    vaultId: KORE-VLT-4242141C-8008
+
+usedBy:
+  - RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001

@@ -369,7 +369,8 @@ public static partial class KoreDb
     {
         var provider = Provider(cfg);
         return ResolveConnectionString(cfg, csName, provider)
-                   ?? pgConnectionString
+                   ?? (!string.IsNullOrWhiteSpace(pgConnectionString) && !LooksLikeNpgsql(pgConnectionString)
+                       ? pgConnectionString : null)
                    ?? throw new InvalidOperationException(
                        "[KoreDb] SQL Server provider selected but no connection string found. " +
                        "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");

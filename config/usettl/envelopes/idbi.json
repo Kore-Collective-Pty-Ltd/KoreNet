@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -50,7 +50,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/idbi.json",
+      "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
+      "issuedAt": "2026-11-14T00:00:00Z",
+      "expiresAt": "2027-11-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -64,9 +70,19 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
       "kind": "usettl-member-registry",
-      "pointer": "/members/40"
+      "pointer": "/members/39"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/idbi.json",
+      "sha256": "7d4aecfb8015031bbe79bb18148bcd0d18f90d6eaf865d1d641dde67b5ce1093",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/idbi.json",
+      "sha256": "7d4aecfb8015031bbe79bb18148bcd0d18f90d6eaf865d1d641dde67b5ce1093",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
@@ -85,15 +101,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "idbi",
-    "namespace": "korenet-servicebus",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "11f1041c-0e0a-5b10-a383-6659bb68c2c3",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "529e3e7072d874a50e1a6f77321227d1249774f33e5dbc4e01b3e3d6e24e9395"
+  "eventId": "329091eb-7506-5f19-a130-bb4a11a325fd",
+  "eventTimeUtc": "2026-12-25T08:35:24Z",
+  "correlationId": "62f15124-30d7-5e22-a869-20c5e0485201",
+  "runId": "f0c472a4-659f-5a7e-a126-db343b751fa4",
+  "idempotencyKey": "8eea7de8ae8917d68d990d0d4288e850577efa878e0c1887d3eced7082eedbce"
 }

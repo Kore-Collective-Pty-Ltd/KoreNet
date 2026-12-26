@@ -1,4 +1,3 @@
----
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -199,11 +198,6 @@ spec:
           value: "const"
         - name: JAEGER_SAMPLER_PARAM
           value: "1"
-        - name: POSTGRESQL_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: e2e-db-credentials
-              key: connection-string
         - name: TIMESCALEDB_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -321,15 +315,6 @@ spec:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: e2e-db-credentials
-  namespace: e2e-monitoring
-type: Opaque
-stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=e2e_monitoring;Username=e2e;Password=PLACEHOLDER_PASSWORD"
----
-apiVersion: v1
-kind: Secret
-metadata:
   name: timescaledb-credentials
   namespace: e2e-monitoring
 type: Opaque
@@ -361,7 +346,6 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
-
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

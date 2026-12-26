@@ -17,6 +17,11 @@ public sealed class LazyRailsProvisioningService : IRailsProvisioningService
     private RailsProvisioningService Inner =>
         _serviceProvider.GetRequiredService<RailsProvisioningService>();
 
+    public Task<int> UpsertBankAgentNodesAsync(
+        IEnumerable<KoreNet.API.Models.CorePlatform.BankAgentNodeRowDto> rows,
+        string correlationId) =>
+        Inner.UpsertBankAgentNodesAsync(rows, correlationId);
+
     public Task<RailProvisionEntity> ProvisionRailAsync(
         string tenantId,
         string railType,

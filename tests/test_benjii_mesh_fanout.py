@@ -26,7 +26,7 @@ def test_fanout_disabled_when_no_planes_configured():
     assert fo.enabled is False
     rep = fo.planes_report()
     assert rep["configuredCount"] == 0
-    assert rep["totalPlanes"] == 7
+    assert rep["totalPlanes"] == 5
     # Honest: unconfigured planes report not-configured, never fabricated success.
     out = fo.fan_out_batch([_entry()])
     assert out == {"enabled": False, "entries": 0, "totalSynced": 0}
@@ -40,8 +40,8 @@ def test_fanout_mirrors_to_configured_planes():
         return {"ok": True}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "SOVEREIGN_GATEWAY_URL": "http://gateway.local",
         "KNOWLEDGE_GRAPH_URL": "http://kg.local",
     }
     fo = MeshFanout(transport=fake, env=env)
@@ -49,7 +49,7 @@ def test_fanout_mirrors_to_configured_planes():
     out = fo.fan_out(_entry())
     assert out["synced"] == 3
     synced_planes = {r["plane"] for r in out["planes"] if r.get("synced")}
-    assert synced_planes == {"koremesh", "globalmesh", "knowledge-graph"}
+    assert synced_planes == {"memory-mesh", "sovereign-gateway", "knowledge-graph"}
     # unconfigured planes present but not-configured
     not_conf = {
         r["plane"] for r in out["planes"] if r.get("reason") == "not-configured"
@@ -83,7 +83,7 @@ def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
             }
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
         "FABRIC_PROXY_URL": "http://mcp-fabric-proxy.local/mcp",
         "KORE_LICK_HMAC_KEY": "dev-lick-key",
     }
@@ -94,14 +94,16 @@ def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
     out = fo.fan_out(_entry())
 
     # Plane traffic is direct: fabric-proxy is an MCP write gate, not an HTTP relay.
-    assert seen[0]["url"] == "http://koremesh.local/api/v1/mesh/store"
+    assert seen[0]["url"] == "http://mesh.local/api/v1/mesh/store"
     assert "targetUrl" not in seen[0]["payload"]
     assert "viaFabricProxy" not in out["planes"][0]
     assert "X-Kore-LICK-Signature" in seen[0]["headers"]
     assert "X-Correlation-Id" in seen[0]["headers"]
 
     assert out["fabricMirror"]["ok"] is True
-    assert len(fabric_calls) == 1
+    assert out["fabricMirror"]["lane"] == "hash-only"  # unclassified by default
+    assert out["fabricMirror"]["mirrorTable"]["written"] is True
+    assert len(fabric_calls) == 2  # audit pointer + typed mirror row
     assert fabric_calls[0]["entity"] == "memory/m1"
     assert fabric_calls[0]["operation"] == "sql.execute"
     assert fabric_calls[0]["required"] is False
@@ -116,6 +118,16 @@ def test_fanout_posts_directly_and_mirrors_consolidated_audit_to_fabric():
     assert len(details["fanoutSha256"]) == 64
     assert len(params[6]) <= 255  # live fabric.audit_events.details_json ceiling
 
+    # Typed analytics mirror row: hash-only lane carries no raw text.
+    mirror_sql = fabric_calls[1]["payload"]
+    assert mirror_sql["sql"].startswith("INSERT INTO [fabric].[mesh_memory_mirror]")
+    mp = mirror_sql["parameters"]
+    assert mp[0] == "m1"
+    assert mp[4] is not None and len(mp[4]) == 64  # text_sha256 always present
+    assert mp[5] is None  # text_full NULL on the hash-only lane
+    assert mp[7] == "hash-only"
+    assert json.loads(mp[10])  # plane_statuses_json parses
+
 
 def test_fanout_failclosed_per_plane():
     events: List[Dict[str, Any]] = []
@@ -123,7 +135,7 @@ def test_fanout_failclosed_per_plane():
     def boom(url, payload, headers, timeout):
         raise RuntimeError("plane down")
 
-    env = {"KOREMESH_URL": "http://koremesh.local"}
+    env = {"MEMORY_MESH_URL": "http://mesh.local"}
     fo = MeshFanout(transport=boom, env=env, event_sink=events.append)
     out = fo.fan_out(_entry())
     assert out["synced"] == 0
@@ -139,8 +151,8 @@ def test_vectormesh_fans_out_admissible_ingest():
         return {"ok": True}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "SOVEREIGN_GATEWAY_URL": "http://gateway.local",
     }
     fo = MeshFanout(transport=fake, env=env)
     vm = BenjiiVectorMesh(mesh_fanout=fo)
@@ -152,6 +164,11 @@ def test_vectormesh_fans_out_admissible_ingest():
     )
     assert res["trained"] == 1
     assert res["fannedOut"] == 2  # 2 configured planes
+    assert res["fanout"]["totalSynced"] == 2
+    assert res["fanout"]["results"][0]["memoryId"] == res["memoryIds"][0]
+    assert {
+        p["plane"] for p in res["fanout"]["results"][0]["planes"] if p["synced"]
+    } == {"memory-mesh", "sovereign-gateway"}
 
 
 def test_vectormesh_no_fanout_when_quarantined():
@@ -161,7 +178,7 @@ def test_vectormesh_no_fanout_when_quarantined():
         calls.append(url)
         return {"ok": True}
 
-    fo = MeshFanout(transport=fake, env={"KOREMESH_URL": "http://koremesh.local"})
+    fo = MeshFanout(transport=fake, env={"MEMORY_MESH_URL": "http://mesh.local"})
     vm = BenjiiVectorMesh(mesh_fanout=fo)
     res = vm.ingest(
         instance_id="b1", kore_id=None, aligned=False, entries=[{"text": "x"}]
@@ -183,8 +200,8 @@ def test_nexus_receives_consolidated_audit_last():
         return {"ok": True}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.local",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "SOVEREIGN_GATEWAY_URL": "http://gateway.local",
         "NEXUS_FABRIC_URL": "http://nexus.local",
     }
     fo = MeshFanout(transport=fake, env=env)
@@ -194,8 +211,11 @@ def test_nexus_receives_consolidated_audit_last():
     nexus_call = seen[-1]
     assert nexus_call["url"].endswith("/api/v1/nexus/audit")
     audit = nexus_call["payload"]["nexusAudit"]
-    assert audit["planesSynced"] == 2  # koremesh + globalmesh synced before nexus
-    assert {p["plane"] for p in audit["planeStatuses"]} >= {"koremesh", "globalmesh"}
+    assert audit["planesSynced"] == 2  # memory-mesh + gateway synced before nexus
+    assert {p["plane"] for p in audit["planeStatuses"]} >= {
+        "memory-mesh",
+        "sovereign-gateway",
+    }
 
 
 def test_sovereign_gateway_validates_before_mirror():
@@ -230,17 +250,17 @@ def test_monitor_probes_configured_planes():
         return {"status": 200}
 
     env = {
-        "KOREMESH_URL": "http://koremesh.local",
-        "GLOBALMESH_URL": "http://globalmesh.down",
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "KNOWLEDGE_GRAPH_URL": "http://kg.down",
     }
     fo = MeshFanout(health_transport=health, env=env)
     rep = fo.monitor()
     assert rep["up"] == 1
     assert rep["down"] == 1
-    assert rep["notConfigured"] == 5  # remaining planes unset
+    assert rep["notConfigured"] == 3  # remaining planes unset
     states = {s["plane"]: s["state"] for s in rep["planes"]}
-    assert states["koremesh"] == "up"
-    assert states["globalmesh"] == "down"
+    assert states["memory-mesh"] == "up"
+    assert states["knowledge-graph"] == "down"
     assert states["nexus-fabric"] == "not-configured"
 
 
@@ -332,3 +352,251 @@ def test_default_health_probe_carries_lick_service_auth(monkeypatch):
     assert headers.get("x-lick-sig")
     assert headers.get("x-lick-ts")
     assert headers.get("x-lick-variant") == "sovereign"
+
+
+def test_fanout_batch_returns_privacy_safe_plane_evidence():
+    def fake(url, payload, headers, timeout):
+        return {"ok": True, "echo": payload}
+
+    fo = MeshFanout(
+        transport=fake,
+        env={
+            "MEMORY_MESH_URL": "http://mesh.local",
+            "KORECHAIN_ANCHOR_URL": "http://korechain.local",
+        },
+    )
+    out = fo.fan_out_batch([_entry("sensitive memory text")], correlation_id="corr-1")
+    assert out["enabled"] is True
+    assert out["entries"] == 1
+    assert len(out["results"]) == 1
+    evidence = out["results"][0]
+    assert evidence["memoryId"] == "m1"
+    assert evidence["correlationId"] == "corr-1"
+    assert "fabricMirror" in evidence
+    assert any(p["plane"] == "memory-mesh" and p["synced"] for p in evidence["planes"])
+    serialized = json.dumps(evidence)
+    assert "sensitive memory text" not in serialized
+    assert "echo" not in serialized
+
+
+def test_knowledge_graph_plane_targets_ekg_ingest_contract():
+    """The knowledge-graph plane must target the real omega10 EKG write API."""
+    calls: List[Dict[str, Any]] = []
+
+    def fake(url, payload, headers, timeout):
+        calls.append({"url": url, "payload": payload})
+        return {"ingested": 1}
+
+    fo = MeshFanout(transport=fake, env={"KNOWLEDGE_GRAPH_URL": "http://ekg.local"})
+    out = fo.fan_out(_entry(text="corridor ZAR liquidity thinning"))
+    assert out["synced"] == 1
+    assert calls[0]["url"] == "http://ekg.local/api/v1/ekg/ingest"
+    snap = calls[0]["payload"]
+    # EKG GraphSnapshot shape: nodes/edges/capturedAt (extra correlationId ignored
+    # by the receiver's extra="ignore" model config).
+    assert isinstance(snap["nodes"], list) and len(snap["nodes"]) == 1
+    assert snap["edges"] == []
+    assert "capturedAt" in snap
+    node = snap["nodes"][0]
+    assert node["id"].startswith("memory:")
+    assert node["type"] == "TOPIC"
+    assert node["source"] == "benjii-mesh-fanout"
+    assert "benjii-memory" in node["labels"]
+    props = node["properties"]
+    assert props["text"] == "corridor ZAR liquidity thinning"
+    assert props["koreId"]
+    assert len(props["textSha256"]) == 64
+    assert "updatedAt" in node
+
+
+def test_fanout_attaches_fleet_service_token_when_secret_present():
+    """KORENET_JWT_SECRET present -> HS256 service token on plane calls."""
+    import jwt as pyjwt
+
+    calls: List[Dict[str, Any]] = []
+
+    def fake(url, payload, headers, timeout):
+        calls.append({"headers": headers})
+        return {"ok": True}
+
+    secret = "test-fleet-jwt-secret-key-material"
+    fo = MeshFanout(
+        transport=fake,
+        env={"KNOWLEDGE_GRAPH_URL": "http://ekg.local", "KORENET_JWT_SECRET": secret},
+    )
+    fo.fan_out(_entry())
+    auth = calls[0]["headers"].get("Authorization", "")
+    assert auth.startswith("Bearer ")
+    claims = pyjwt.decode(
+        auth[len("Bearer ") :],
+        secret,
+        algorithms=["HS256"],
+        options={"verify_aud": False},
+    )
+    assert claims["iss"] == "korenet.cloud"
+    assert claims["aud"] == "api.korenet.cloud"
+    assert claims["sub"] == "korenet-infrastructure-mesh-fanout"
+    assert claims["exp"] - claims["iat"] == 300
+
+
+def test_fanout_no_authorization_header_without_jwt_secret():
+    """Absent secret means no token — never a fabricated one."""
+    calls: List[Dict[str, Any]] = []
+
+    def fake(url, payload, headers, timeout):
+        calls.append({"headers": headers})
+        return {"ok": True}
+
+    fo = MeshFanout(transport=fake, env={"KNOWLEDGE_GRAPH_URL": "http://ekg.local"})
+    fo.fan_out(_entry())
+    assert "Authorization" not in calls[0]["headers"]
+
+
+def test_knowledge_graph_plane_uses_cold_path_tolerant_timeout():
+    """The graph plane must tolerate the EKG cold-start path (observed live:
+    the write lands server-side beyond the default 5s client timeout)."""
+    seen: List[float] = []
+
+    def fake(url, payload, headers, timeout):
+        seen.append(timeout)
+        return {"ok": True}
+
+    fo = MeshFanout(
+        transport=fake,
+        env={
+            "KNOWLEDGE_GRAPH_URL": "http://ekg.local",
+            "SOVEREIGN_GATEWAY_URL": "http://gw.local",
+        },
+    )
+    fo.fan_out(_entry())
+    # first call is the graph plane (declared before the gateway in PLANES),
+    # second is the gateway at the default timeout.
+    assert seen[0] == 15.0
+    assert seen[1] == 5.0
+
+
+def test_default_timeout_env_override():
+    """MESH_FANOUT_TIMEOUT_SECONDS overrides the default, not plane-specific."""
+    seen: List[float] = []
+
+    def fake(url, payload, headers, timeout):
+        seen.append(timeout)
+        return {"ok": True}
+
+    fo = MeshFanout(
+        transport=fake,
+        env={
+            "SOVEREIGN_GATEWAY_URL": "http://gw.local",
+            "MESH_FANOUT_TIMEOUT_SECONDS": "9",
+        },
+    )
+    fo.fan_out(_entry())
+    assert seen[0] == 9.0
+
+
+class _FakeFabricCapture:
+    def __init__(self, fail_mirror: bool = False):
+        self.calls: List[Dict[str, Any]] = []
+        self._fail_mirror = fail_mirror
+
+    def execute(self, *, entity, operation, payload, correlation_id, required):
+        self.calls.append({"entity": entity, "payload": payload})
+        if self._fail_mirror and "mesh_memory_mirror" in payload.get("sql", ""):
+            return {
+                "ok": False,
+                "error": "Invalid object name 'fabric.mesh_memory_mirror'.",
+                "correlationId": correlation_id,
+            }
+        return {"ok": True, "correlationId": correlation_id, "result": {"stored": True}}
+
+
+def _fabric_fanout(binding, env_extra=None):
+    env = {
+        "MEMORY_MESH_URL": "http://mesh.local",
+        "FABRIC_PROXY_URL": "http://mcp-fabric-proxy.local/mcp",
+        "KORE_LICK_HMAC_KEY": "dev-lick-key",
+    }
+    env.update(env_extra or {})
+    return MeshFanout(
+        transport=lambda u, p, h, t: {"ok": True}, env=env, fabric_binding=binding
+    )
+
+
+def test_fabric_fulltext_lane_opens_only_for_classified_memory():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    entry = _entry("exportable corridor fact")
+    entry["metadata"] = {"sensitivity": "operational-public"}
+    out = fo.fan_out(entry)
+    assert out["fabricMirror"]["lane"] == "full-text"
+    mirror_params = binding.calls[1]["payload"]["parameters"]
+    assert mirror_params[5] == "exportable corridor fact"  # text_full present
+    assert mirror_params[6] == "operational-public"
+    assert mirror_params[7] == "full-text"
+
+
+def test_fabric_fulltext_lane_closed_for_unclassified_or_unknown_labels():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    for metadata in (
+        {},
+        {"sensitivity": "internal"},
+        {"sensitivity": "OPERATIONAL-PUBLIC-secret-typo"},
+        {"classification": "confidential"},
+    ):
+        entry = _entry("sensitive memory text")
+        entry["metadata"] = metadata
+        binding.calls.clear()
+        out = fo.fan_out(entry)
+        assert out["fabricMirror"]["lane"] == "hash-only"
+        mirror_params = binding.calls[1]["payload"]["parameters"]
+        assert mirror_params[5] is None  # never raw text by default
+        # evidence serialization never leaks the text either
+        assert "sensitive memory text" not in json.dumps(out["fabricMirror"])
+
+
+def test_fabric_fulltext_allowlist_is_env_configurable():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding, {"FABRIC_FULLTEXT_CLASSIFICATIONS": "public-only"})
+    entry = _entry("some fact")
+    entry["metadata"] = {"sensitivity": "operational-public"}
+    out = fo.fan_out(entry)
+    assert out["fabricMirror"]["lane"] == "hash-only"  # not in custom allowlist
+    entry["metadata"] = {"sensitivity": "public-only"}
+    out = fo.fan_out(entry)
+    assert out["fabricMirror"]["lane"] == "full-text"
+
+
+def test_fabric_mirror_table_missing_degrades_honestly_without_failing():
+    binding = _FakeFabricCapture(fail_mirror=True)
+    fo = _fabric_fanout(binding)
+    out = fo.fan_out(_entry())
+    assert out["fabricMirror"]["ok"] is True  # audit pointer still written
+    mirror = out["fabricMirror"]["mirrorTable"]
+    assert mirror["written"] is False
+    assert "mirror-table-not-migrated" in mirror["reason"]
+    # no raw text inside the failure evidence either
+    assert "corridor liquidity" not in json.dumps(mirror)
+
+
+def test_batch_evidence_carries_lane_and_mirror_table_privacy_safe():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    entry = _entry("batch lane probe text")
+    entry["metadata"] = {"sensitivity": "operational-public"}
+    out = fo.fan_out_batch([entry], correlation_id="corr-batch")
+    ev = out["results"][0]["fabricMirror"]
+    assert ev["lane"] == "full-text"
+    assert ev["mirrorTable"]["written"] is True
+    assert ev["mirrorTable"]["lane"] == "full-text"
+    # privacy: the batch evidence never carries raw memory text anywhere
+    assert "batch lane probe text" not in json.dumps(out)
+
+
+def test_batch_evidence_hash_only_for_unclassified():
+    binding = _FakeFabricCapture()
+    fo = _fabric_fanout(binding)
+    out = fo.fan_out_batch([_entry("unclassified batch text")])
+    ev = out["results"][0]["fabricMirror"]
+    assert ev["lane"] == "hash-only"
+    assert "unclassified batch text" not in json.dumps(out)

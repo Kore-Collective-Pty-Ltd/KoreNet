@@ -1,106 +1,93 @@
 namespace KoreNet.OmegaEngine.Omega777;
 
 /// <summary>
-/// The final outbound execution boundary. Every path that can cause
-/// transmission — operator, API, scheduled, retry, recovery — must obtain an
-/// allowed authorization here immediately before the bank transport is called.
+/// Omega777 outbound execution gate — the single pre-transmission control
+/// point every outbound instruction passes through, on every path (Api,
+/// Operator, Scheduled, Retry, Recovery) and re-verified on EVERY
+/// transmission, never cached. Composition, fail-closed in every clause:
+///
+///   1. Route must be activated and not assurance-suspended (OmegaAssurance)
+///   2. Route must have no open assurance findings
+///   3. A verified scoped release decision must list the route (OmegaSupreme)
+///   4. The institution's current mandate must authorise the instruction
+///      (OmegaSovereign) — including the atomic cumulative reservation
+///
+/// A refusal anywhere is a refusal overall, with the failing control named.
 /// </summary>
-public interface IOutboundExecutionGate
+public sealed class Omega777OutboundExecutionGate
 {
-    Task<OutboundAuthorization> AuthorizeAsync(OutboundInstruction instruction, CancellationToken ct = default);
+    public sealed record GateVerdict(bool Authorised, string Reason, string? FailedControl);
 
-    /// <summary>Returns cumulative mandate usage for an instruction that was definitively not transmitted.</summary>
-    Task ReleaseAsync(string? mandateId, string instructionId, CancellationToken ct = default);
-}
+    private readonly MandateEnforcer _mandate;
+    private readonly ReleaseAuthorityVerifier _releaseVerifier;
+    private readonly RouteAssuranceMonitor _assurance;
+    private readonly IRouteFindingStore _findings;
+    private readonly Func<string, ScopedReleaseDecision?> _releaseDecisionFor;
+    private readonly Func<string, string?> _institutionForRoute;
+    private readonly string _environment;
+    private readonly string _releaseDigest;
 
-/// <summary>
-/// Composes OmegaSupreme (route activated by a scoped GO bound to the running
-/// release), OmegaAssurance (no open route-critical finding) and OmegaSovereign
-/// (current institutional mandate). Controls short-circuit in that order so a
-/// cumulative mandate reservation is taken only when everything else passed.
-/// Release approval alone never authorises transmission.
-/// </summary>
-public sealed class Omega777OutboundExecutionGate(
-    IRuntimeReleaseIdentity runtime,
-    IRouteRegistry routes,
-    IReleaseDecisionStore decisions,
-    ReleaseAuthorityVerifier verifier,
-    IRouteFindingStore findings,
-    MandateEnforcer mandates,
-    IOmega777AuditSink audit,
-    TimeProvider? clock = null) : IOutboundExecutionGate
-{
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
-
-    public async Task<OutboundAuthorization> AuthorizeAsync(OutboundInstruction instruction, CancellationToken ct = default)
+    public Omega777OutboundExecutionGate(
+        MandateEnforcer mandate,
+        ReleaseAuthorityVerifier releaseVerifier,
+        RouteAssuranceMonitor assurance,
+        IRouteFindingStore findings,
+        Func<string, ScopedReleaseDecision?> releaseDecisionFor,
+        Func<string, string?> institutionForRoute,
+        string environment,
+        string releaseDigest)
     {
-        var now = _clock.GetUtcNow();
-        var decisionsTaken = new List<ControlDecision>();
-        string? mandateId = null;
-
-        async Task<OutboundAuthorization> Finish(bool allowed)
-        {
-            var failed = decisionsTaken.FirstOrDefault(d => !d.Allowed);
-            await audit.RecordAsync(new Omega777AuditRecord(
-                instruction.InstructionId, instruction.CorrelationId, instruction.Path, instruction.RouteId,
-                allowed, failed?.Control ?? "Omega777.OutboundGate", failed?.Reason ?? "all controls satisfied",
-                now, allowed ? null : "korenet-payment-errors"), ct);
-            return new OutboundAuthorization(allowed, decisionsTaken, allowed ? mandateId : null);
-        }
-
-        var validity = Validate(instruction);
-        decisionsTaken.Add(validity);
-        if (!validity.Allowed) return await Finish(false);
-
-        var route = await routes.GetAsync(instruction.RouteId, ct);
-        if (route is null || route.State == RouteState.Inactive)
-        {
-            decisionsTaken.Add(ControlDecision.Deny(Omega777Controls.SupremeRouteActivation,
-                $"route {instruction.RouteId} has not been activated by a scoped GO"));
-            return await Finish(false);
-        }
-
-        var open = await findings.GetOpenAsync(instruction.RouteId, ct);
-        if (route.State == RouteState.Suspended || open.Count > 0)
-        {
-            decisionsTaken.Add(ControlDecision.Deny(Omega777Controls.AssuranceRouteCondition,
-                route.SuspensionReason
-                ?? $"open assurance finding: {string.Join(", ", open.Select(f => f.FailedCondition))}"));
-            return await Finish(false);
-        }
-        decisionsTaken.Add(ControlDecision.Allow(Omega777Controls.AssuranceRouteCondition));
-
-        if (!string.Equals(route.ReleaseDigest, runtime.ReleaseDigest, StringComparison.Ordinal)
-            || !string.Equals(route.Environment, runtime.Environment, StringComparison.Ordinal))
-        {
-            decisionsTaken.Add(ControlDecision.Deny(Omega777Controls.SupremeReleaseBinding,
-                "route activation does not cover the running release digest and environment"));
-            return await Finish(false);
-        }
-
-        var release = verifier.VerifyForRoute(await decisions.GetAsync(route.DecisionId, ct), runtime, instruction.RouteId, now);
-        decisionsTaken.Add(release);
-        if (!release.Allowed) return await Finish(false);
-
-        var mandate = await mandates.AuthorizeAsync(instruction, now, ct);
-        decisionsTaken.Add(mandate.Decision);
-        mandateId = mandate.MandateId;
-        return await Finish(mandate.Decision.Allowed);
+        _mandate = mandate;
+        _releaseVerifier = releaseVerifier;
+        _assurance = assurance;
+        _findings = findings;
+        _releaseDecisionFor = releaseDecisionFor;
+        _institutionForRoute = institutionForRoute;
+        _environment = environment;
+        _releaseDigest = releaseDigest;
     }
 
-    public Task ReleaseAsync(string? mandateId, string instructionId, CancellationToken ct = default) =>
-        mandateId is null ? Task.CompletedTask : mandates.ReleaseAsync(mandateId, instructionId, ct);
-
-    private static ControlDecision Validate(OutboundInstruction i)
+    /// <summary>
+    /// Authorise one outbound instruction for transmission. Re-verifies every
+    /// control on every call — the result of a prior authorisation is never
+    /// carried forward.
+    /// </summary>
+    public async Task<GateVerdict> AuthorizeAsync(
+        OutboundInstruction instruction,
+        IReadOnlyList<string> verifiedSigners,
+        DateTimeOffset now,
+        CancellationToken ct = default)
     {
-        const string control = Omega777Controls.InstructionValidity;
-        if (string.IsNullOrWhiteSpace(i.InstructionId)) return ControlDecision.Deny(control, "instruction id (TRN) required");
-        if (string.IsNullOrWhiteSpace(i.CorrelationId)) return ControlDecision.Deny(control, "correlationId required");
-        if (string.IsNullOrWhiteSpace(i.RouteId) || string.IsNullOrWhiteSpace(i.Rail))
-            return ControlDecision.Deny(control, "route and rail required");
-        if (i.Amount <= 0m) return ControlDecision.Deny(control, "amount must be positive");
-        if (i.Currency is not { Length: 3 } || !i.Currency.All(char.IsAsciiLetterUpper))
-            return ControlDecision.Deny(control, "currency must be an ISO 4217 code");
-        return ControlDecision.Allow(control);
+        // 1–2. Assurance: suspended routes and routes with open findings refuse.
+        if (_assurance.IsSuspended(instruction.Route))
+            return new(false, $"route '{instruction.Route}' is assurance-suspended", "OmegaAssurance");
+
+        var openFindings = await _findings.OpenFindingsAsync(instruction.Route, ct);
+        if (openFindings.Count > 0)
+            return new(false,
+                $"route '{instruction.Route}' has {openFindings.Count} open assurance finding(s)",
+                "OmegaAssurance");
+
+        // 3. OmegaSupreme: a verified scoped release decision must list the route.
+        var decision = _releaseDecisionFor(instruction.Route);
+        if (decision is null)
+            return new(false, $"no scoped release decision covers route '{instruction.Route}'", "OmegaSupreme");
+        var verification = _releaseVerifier.Verify(decision, _environment, _releaseDigest, now);
+        if (!verification.Valid)
+            return new(false, $"release decision invalid: {verification.Reason}", "OmegaSupreme");
+        if (!_releaseVerifier.RouteInScope(decision, instruction.Route))
+            return new(false, $"route '{instruction.Route}' outside the decision's authorised routes", "OmegaSupreme");
+
+        // 4. OmegaSovereign: the institution's current mandate must authorise.
+        var institution = _institutionForRoute(instruction.Route);
+        if (institution is null)
+            return new(false, $"route '{instruction.Route}' resolves no institution — mandate evaluation impossible", "OmegaSovereign");
+        var mandate = await _mandate.AuthorizeAsync(institution, instruction, verifiedSigners, now, ct);
+        if (!mandate.Authorised)
+            return new(false, mandate.Reason, "OmegaSovereign");
+
+        return new(true,
+            $"instruction {instruction.InstructionId} authorised on route '{instruction.Route}' " +
+            $"(mandate + release decision {decision.DecisionId}, no open findings)", null);
     }
 }

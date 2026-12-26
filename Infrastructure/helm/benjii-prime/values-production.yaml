@@ -2,7 +2,8 @@
 # Applied ONLY via the manual-approval canary release pipeline. Never auto-applied.
 config:
   RUNTIME_ENV: "production"
-  SAFE_MODE: "true"          # safe-mode ON by default; disabled deliberately only
+  SAFE_MODE: "false"         # owner decision 2026-12-21: production live posture — class-D armed;
+                             # money movement still requires confirmation phrase + PNR preflight + kill-switch clear
   BENJII_GATE_ENFORCE: "true"
   # Full Q.U.E.S.T. enforcement: every state-changing API call must carry a valid
   # JWT (KORENET_JWT_SECRET, HS256) + fresh LICK signature + KoreID. Read/health
@@ -12,7 +13,7 @@ config:
   KORENET_JWT_ISSUER: "https://auth.korenet.cloud"
   KORENET_JWT_AUDIENCE: "korenet-fleet"
   # Real Azure Service Bus (no in-process fallback). Reached via the pod's
-  # Workload Identity (Service Bus Data Sender on korenet-servicebus). The
+  # Workload Identity (Service Bus Data Sender on korenet-servicebus-premium). The
   # runtime fails closed on boot if the bus is unreachable.
   BENJII_REQUIRE_SERVICE_BUS: "true"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-sbus-alias.servicebus.windows.net"
@@ -26,10 +27,9 @@ config:
   FABRIC_PROXY_URL: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
   # Read-only sql-mcp endpoint (schema/read discovery; read-only SELECT).
   # ClusterIP service — the public ingress requires client mTLS the reader
-  # does not present. SqlMcpReader reads SQL_MCP_URL; POSTGRES_MCP_URL is the
+  # does not present. SqlMcpReader reads SQL_MCP_URL; SQL_MCP_URL is the
   # pre-rename alias kept for older images.
   SQL_MCP_URL: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
-  POSTGRES_MCP_URL: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
   # Microsoft Graph / Teams surface (operational alert routing; Teams IDs are
   # non-secret identifiers — Graph auth is via the pod's Workload Identity).
   TEAMS_TEAM_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
@@ -39,15 +39,18 @@ config:
   # before the action is treated as authoritative; a signing/anchor failure
   # refuses the action (fail-closed, NO_SILENT_FAILURES).
   SQGA_ENFORCE: "true"
-  BENJII_LIVE_CONNECTORS: "false"  # live/irreversible connectors stay OFF here
+  BENJII_LIVE_CONNECTORS: "true"   # owner decision: live connectors ON; irreversible actions remain runbook-gated
+  # No simulations / no shadow runs in production: rehearsal surfaces are disabled here.
+  BENJII_SIMULATIONS_ENABLED: "false"
+  NO_SIMULATION: "true"
   AKS_CLUSTER_NAME: "akskoreneet"
   AKS_NAMESPACE: "default"
   AKS_RELEASE_NAME: "benjii-prime"
 
 featureFlags:
-  liveConnectors: false
+  liveConnectors: true
   breakGlassEnabled: true
-  safeMode: true
+  safeMode: false
 
 persistence:
   enabled: true
@@ -80,7 +83,7 @@ canary:
   steps: [100]
 
 # Workload Identity: benjii-prime uses the fleet default-ns WI (VERIFIED to reach
-# korenet-servicebus ? benjii.bus.connected). Enables the real Azure Service Bus.
+# korenet-servicebus-premium ? benjii.bus.connected). Enables the real Azure Service Bus.
 serviceAccount:
   create: true
   name: "benjii-prime"

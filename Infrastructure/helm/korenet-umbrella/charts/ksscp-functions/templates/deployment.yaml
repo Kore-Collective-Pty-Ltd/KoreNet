@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: ksscp-functions
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag  }}{{- end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -108,9 +108,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: ksscp-functions-data
 spec:
-  storageClassName: default
   accessModes: [ "ReadWriteOnce" ]
-  storageClassName: {{ .Values.storage.storageClassName | default "default" }}
+  storageClassName: {{ .Values.storage.className | default "default" }}
   resources:
     requests:
       storage: {{ .Values.storage.size }}

@@ -148,7 +148,14 @@ if (secretClient != null)
 }
 
 string connectionString;
-if (secretClient != null)
+var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
+if (!string.IsNullOrWhiteSpace(envConnectionString))
+{
+    connectionString = envConnectionString;
+}
+else if (secretClient != null)
 {
     try
     {
@@ -194,13 +201,13 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
+    options.UseSqlServer(KoreDb.ApplySqlPoolCap(connectionString), sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+            sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();

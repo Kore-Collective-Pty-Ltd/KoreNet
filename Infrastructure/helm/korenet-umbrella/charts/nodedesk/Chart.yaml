@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nodedesk
+description: USettle Node Desk — USETTL consortium membership, desk crossings, and delegated sovereign/control-plane links (HTTP transport)
+type: application
+version: 7.7.7
+appVersion: "1.0.0"

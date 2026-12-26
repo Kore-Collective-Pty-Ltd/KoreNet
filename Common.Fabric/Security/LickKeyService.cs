@@ -12,12 +12,20 @@ namespace Common.Fabric.Security
     {
         private readonly SecretClient _secretClient;
         private readonly IKoreEventHubPublisher? _eventHub;
+        private readonly Func<string, string?>? _agentSecretNameResolver;
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (byte[] Key, DateTimeOffset ExpiresAt)> _agentKeyCache = new();
 
-        public LickKeyService(IKoreEventHubPublisher? eventHub = null)
+        public LickKeyService(IKoreEventHubPublisher? eventHub = null, Func<string, string?>? agentSecretNameResolver = null)
         {
             _eventHub = eventHub;
+            // Per-agent validation repair (2026-12-22): agents sign with their own
+            // fleet-{slug}-lick-hmac-key vault secrets, but the resolver must map
+            // signerId (botId GUID) to the secret name. The API layer knows the
+            // registry; it injects the mapping here so Common.Fabric stays
+            // registry-agnostic. Null resolver = universal-key-only behaviour.
+            _agentSecretNameResolver = agentSecretNameResolver;
             var keyVaultUrl = Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URL") ?? "https://koreconfigsa.vault.azure.net/";
-            _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+            _secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         public async Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default)
@@ -137,9 +145,40 @@ namespace Common.Fabric.Security
                 "UNIVERSAL_LICK_HMAC_KEY",
                 "KORE_LICK_HMAC_KEY",
                 "LICK_HMAC_KEY",
+                // Rotation window (2026-12-22): the outgoing universal key, wired
+                // from UNIVERSAL_LICK_HMAC_KEY_PREVIOUS — accepted for validation
+                // only, never signing. Remove the env var to close the window.
+                "LICK__HmacKeyPrevious",
             })
             {
                 AddCandidate(envName);
+            }
+
+            // Per-agent validation repair (2026-12-22): resolve the signer's own
+            // vault key IN ADDITION to the universal env candidates. Previously
+            // the env short-circuit meant per-agent signatures could never
+            // validate over HTTP regardless of correctness.
+            if (_agentSecretNameResolver is not null)
+            {
+                try
+                {
+                    var secretName = _agentSecretNameResolver(signerId);
+                    if (!string.IsNullOrWhiteSpace(secretName))
+                    {
+                        var agentKey = await ResolveAgentKeyBytesAsync(secretName, ct);
+                        if (agentKey is not null)
+                        {
+                            var marker = Convert.ToBase64String(agentKey);
+                            if (seen.Add(marker))
+                                candidates.Add(agentKey);
+                        }
+                    }
+                }
+                catch
+                {
+                    // fail-closed is preserved: an unresolvable agent key simply
+                    // contributes no candidate — validation still requires a match.
+                }
             }
 
             if (candidates.Count > 0)
@@ -164,6 +203,47 @@ namespace Common.Fabric.Security
                 if (!string.IsNullOrWhiteSpace(configured) && seen.Add(configured))
                     candidates.Add(DecodeKey(configured));
             }
+        }
+
+        private async Task<byte[]?> ResolveAgentKeyBytesAsync(string secretName, CancellationToken ct)
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (_agentKeyCache.TryGetValue(secretName, out var cached) && now < cached.ExpiresAt)
+                return cached.Key;
+            try
+            {
+                var secret = await _secretClient.GetSecretAsync(secretName, cancellationToken: ct);
+                // Decode must match the emitter contract exactly (see
+                // FleetHeartbeatReporterService.DecodeLickKey): a 64-char hex
+                // string is raw hex key material, NOT base64 — decoding it as
+                // base64 yields different bytes and validation never matches.
+                var bytes = DecodeAgentKey(secret.Value.Value.Trim());
+                _agentKeyCache[secretName] = (bytes, now.AddMinutes(30));
+                return bytes;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static byte[] DecodeAgentKey(string value)
+        {
+            if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                try { return Convert.FromHexString(value[2..]); }
+                catch { }
+            }
+            if (value.Length == 64 && value.All(Uri.IsHexDigit))
+                return Convert.FromHexString(value);
+            try
+            {
+                var decoded = Convert.FromBase64String(value);
+                if (decoded.Length > 0)
+                    return decoded;
+            }
+            catch { }
+            return System.Text.Encoding.UTF8.GetBytes(value);
         }
 
         private static byte[] DecodeKey(string key)

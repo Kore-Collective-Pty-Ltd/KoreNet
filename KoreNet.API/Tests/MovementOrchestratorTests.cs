@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
+using Fabric.Data.Gates;
 using KoreNet.API.Services;
 using Microsoft.EntityFrameworkCore;
 using Moq;
@@ -17,6 +18,14 @@ namespace KoreNet.API.Tests;
 /// </summary>
 public sealed class MovementOrchestratorTests : IDisposable
 {
+    static MovementOrchestratorTests()
+    {
+        // EF InMemory cannot execute the latch SQL; install an ARMED latch so
+        // gated dispatch paths run. Production reads the live kore_control row.
+        AutonomyLatch.NonRelationalLatchProvider = _ => Task.FromResult<AutonomyLatch?>(
+            new AutonomyLatch(LatchState.Armed, DateTime.UtcNow, "test", "armed for unit tests"));
+    }
+
     private readonly FabricDbContext _context;
     private readonly TreasuryTransferService _sut;
     private readonly DbContextOptions<FabricDbContext> _options;
@@ -37,7 +46,7 @@ public sealed class MovementOrchestratorTests : IDisposable
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
-    private TreasuryTransfer SeedTransfer(string? movementStatus = "PENDING", string? providerRef = null, DateTime? leaseUntil = null, int attempts = 0)
+    private TreasuryTransfer SeedTransfer(string? movementStatus = "PENDING", string? providerRef = null, DateTime? leaseUntil = null, int attempts = 0, string transferType = "standard")
     {
         var t = new TreasuryTransfer
         {
@@ -46,7 +55,7 @@ public sealed class MovementOrchestratorTests : IDisposable
             ToRecipientCode     = "R-001",
             Amount              = 100m,
             Currency            = "USD",
-            TransferType        = "standard",
+            TransferType        = transferType,
             Status              = TransferStatus.Pending,
             MovementStatus      = movementStatus,
             ProviderReference   = providerRef,
@@ -94,6 +103,14 @@ public sealed class MovementOrchestratorTests : IDisposable
         SeedTransfer("PENDING", providerRef: "DEVIN-TX-ABCD1234");
         var result = await _sut.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2));
         Assert.Single(result);
+    }
+
+    [Fact]
+    public async Task ClaimPendingTransfers_Skips_CoreLedgerPosting()
+    {
+        SeedTransfer("PENDING", transferType: "CORE_LEDGER_POSTING");
+        var result = await _sut.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2));
+        Assert.Empty(result);
     }
 
     [Fact]

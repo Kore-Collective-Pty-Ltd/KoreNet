@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "bangladesh-bank:BAP-BBLBBDDH-KORE-SOV-BD-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "BBLBBDDH",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-BBLBBDDH-KORE-SOV-BD-001",
+    "BBLBBDDH"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "BBLBBDDH",
+    "nodeId": "bangladesh-bank",
+    "pairingId": "BAP-BBLBBDDH-KORE-SOV-BD-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "bangladesh-bank-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "bangladesh-bank",
+      "bic": "BBLBBDDH",
+      "bankName": "Bangladesh Bank",
+      "jurisdiction": "BD",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-BBLBBDDH-KORE-SOV-BD-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/bangladesh-bank.json",
+      "pairingId": "BAP-BBLBBDDH-KORE-SOV-BD-001",
+      "issuedAt": "2026-11-13T00:00:00Z",
+      "expiresAt": "2027-11-13T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "bangladesh-bank-agent-node",
+      "namespace": "bank-bblbbddh",
+      "cluster": "aks-korenet-banks-southeastasia",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/5"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/bangladesh-bank.json",
+      "sha256": "d0b32cdf5da4051de74f63c58b9247b49f21c3637b8a10db10acbd025a37259c",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
+      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=bangladesh-bank-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "bangladesh-bank",
+    "namespace": "korenet-servicebus-premium",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "4fe5faa2-b35d-552e-8fc9-56819e925fa4",
+  "eventTimeUtc": "2026-12-25T08:35:24Z",
+  "correlationId": "62f15124-30d7-5e22-a869-20c5e0485201",
+  "runId": "f0c472a4-659f-5a7e-a126-db343b751fa4",
+  "idempotencyKey": "e482c99d5557fba7071c6dda6c084612df36c50fabc4bcf8bc07b5b4bb57eed7"
+}

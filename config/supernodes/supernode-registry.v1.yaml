@@ -162,6 +162,8 @@ nodes:
     wiringKey: absa
     status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/absa-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: Absa, requirement: "PSU consent grant via Absa Access SSO; replace PENDING KV placeholders" }
   - id: SN-BANK-ZA-CAPITEC
@@ -173,6 +175,8 @@ nodes:
     wiringKey: capitec
     status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/capitec-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: Capitec, requirement: "API agreement and credentials; statement pull not implemented" }
   - id: SN-BANK-ZA-CAPITEC-BUSINESS
@@ -193,8 +197,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: NEDSZAJJ, country: ZA, profile: config/banks/nedbank.yaml }
     wiringKey: nedbank
-    status: CONNECTOR_MISSING
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/nedbank-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: Nedbank, requirement: "API agreement and bank-issued credentials" }
   - id: SN-BANK-ZA-AFRICANBANK
@@ -204,8 +210,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: AFRCZAJJ, country: ZA }
     wiringKey: african_bank
-    status: CONNECTOR_MISSING
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/african-bank-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: African Bank, requirement: "API agreement and bank-issued credentials" }
   - id: SN-BANK-ZA-BIDVEST
@@ -215,8 +223,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: BIDBZAJJ, country: ZA }
     wiringKey: bidvest
-    status: CONNECTOR_MISSING
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/bidvest-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: Bidvest Bank, requirement: "API agreement and bank-issued credentials" }
   - id: SN-BANK-ZA-ITHALA
@@ -226,8 +236,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: ITHLZAJJ, country: ZA }
     wiringKey: ithala
-    status: CONNECTOR_MISSING
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/ithala-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: Ithala, requirement: "API agreement and bank-issued credentials" }
   - id: SN-BANK-ZA-TYMEBANK
@@ -237,8 +249,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: CBZAZAJJ, country: ZA, profile: config/banks/tyme-bank.yaml }
     wiringKey: tyme_bank
-    status: CONNECTOR_MISSING
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/tymebank-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: TymeBank, requirement: "API agreement and bank-issued credentials" }
   - id: SN-BANK-ZA-BANKZERO
@@ -252,8 +266,139 @@ nodes:
     capabilities: *bankCaps
     blockers:
       - { owner: Bank Zero, requirement: "API agreement and bank-issued credentials" }
+  - id: SN-BANK-ZA-RMB
+    displayName: Rand Merchant Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: FIRNZAJJ, country: ZA, profile: config/accounts/rmb.yaml }
+    wiringKey: rmb
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: RMB, requirement: "API agreement and bank-issued credentials" }
 
   # ------------------------------------------------------- banks (rest of world)
+  - id: SN-BANK-ZA-DISCOVERY
+    displayName: Discovery Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution:
+      bic: DISCZAJJ
+      country: ZA
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: discovery
+    status: CONNECTOR_MISSING
+    capabilities:
+      statementRead: NONE
+      balanceRead: NONE
+      paymentInitiation: NONE
+      settlementExecution: NONE
+      ledgerWrite: NONE
+      vaultWrite: NONE
+    blockers:
+      - { owner: Discovery Bank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
+  - id: SN-BANK-ZA-GRINDROD
+    displayName: Grindrod Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution:
+      bic: GRIDZAJJ
+      country: ZA
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: grindrod
+    status: CONNECTOR_MISSING
+    capabilities:
+      statementRead: NONE
+      balanceRead: NONE
+      paymentInitiation: NONE
+      settlementExecution: NONE
+      ledgerWrite: NONE
+      vaultWrite: NONE
+    blockers:
+      - { owner: Grindrod Bank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
+  - id: SN-BANK-ZA-SASFIN
+    displayName: Sasfin Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution:
+      bic: SASFZAJJ
+      country: ZA
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: sasfin
+    status: CONNECTOR_MISSING
+    capabilities:
+      statementRead: NONE
+      balanceRead: NONE
+      paymentInitiation: NONE
+      settlementExecution: NONE
+      ledgerWrite: NONE
+      vaultWrite: NONE
+    blockers:
+      - { owner: Sasfin Bank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
+  - id: SN-BANK-ZA-UBANK
+    displayName: Ubank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution:
+      bic: UBANZAJJ
+      country: ZA
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: ubank
+    status: CONNECTOR_MISSING
+    capabilities:
+      statementRead: NONE
+      balanceRead: NONE
+      paymentInitiation: NONE
+      settlementExecution: NONE
+      ledgerWrite: NONE
+      vaultWrite: NONE
+    blockers:
+      - { owner: Ubank, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
+  - id: SN-BANK-ZA-EML-MUTUAL
+    displayName: Ithala SOC Ltd (EML Mutual)
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution:
+      bic: EMLMZAJJ
+      country: ZA
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: eml-mutual
+    status: CONNECTOR_MISSING
+    capabilities:
+      statementRead: NONE
+      balanceRead: NONE
+      paymentInitiation: NONE
+      settlementExecution: NONE
+      ledgerWrite: NONE
+      vaultWrite: NONE
+    blockers:
+      - { owner: Ithala SOC Ltd (EML Mutual), requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
+  - id: SN-BANK-ZA-STANLIB
+    displayName: STANLIB
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution:
+      bic: SLIBZAJJ
+      country: ZA
+    # Repository wiring map only; no provisioned bank connection is evidenced.
+    wiringKey: stanlib
+    status: CONNECTOR_MISSING
+    capabilities:
+      statementRead: NONE
+      balanceRead: NONE
+      paymentInitiation: NONE
+      settlementExecution: NONE
+      ledgerWrite: NONE
+      vaultWrite: NONE
+    blockers:
+      - { owner: STANLIB, requirement: "Verified institutional identity, API agreement, bank-issued credentials and tested connector/wiring" }
   - id: SN-BANK-SK-CSOB
     displayName: ČSOB Slovakia
     category: INSTITUTIONAL
@@ -261,8 +406,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: CEKOSKBX, country: SK }
     agent: .github/agents/csob-sk-bank.agent.md
-    status: REPO_ONLY
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/csob-sk-agent-node:80 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: ČSOB, requirement: "MultiCash channel credentials and statement evidence" }
   - id: SN-BANK-LU-EFG
@@ -272,8 +419,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: EFGBLULL, country: LU }
     agent: .github/agents/efg-lu-bank.agent.md
-    status: REPO_ONLY
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/efg-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: EFG Bank, requirement: "SWIFT channel and statement evidence" }
   - id: SN-BANK-BH-SGBD
@@ -283,8 +432,10 @@ nodes:
     operator: Kore Collective Pty Ltd
     institution: { bic: SGBDBHB2, country: BH, profile: config/banks/singapore-gulf-bank.yaml }
     agent: .github/agents/sgbd-bh-bank.agent.md
-    status: REPO_ONLY
+    status: CONNECTOR_PARTIAL
     capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: OK, ref: "GET /readyz svc/sgbd-agent-node:8080 200 — k8s port-forward probe 2026-11-20" }
     blockers:
       - { owner: Singapore Gulf Bank, requirement: "SWIFT channel and statement evidence" }
 
@@ -376,7 +527,7 @@ nodes:
     operator: Kore Collective Pty Ltd
     source: config/fleet/quantum-sovereign-mesh-topology.option3.yaml
     agent: .github/agents/koremesh.agent.md
-    status: REPO_ONLY
+    status: CONNECTOR_PARTIAL
     capabilities: { topologyRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
   - id: SN-CORE-OMEGA-ENDSTATE
     displayName: OmegaOmega end-state evaluator (Omega capability host)
@@ -390,7 +541,7 @@ nodes:
     evidence:
       - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200; GET /omega/endstate 200 (see config/supernodes/omega-endstate-evidence.v1.json)" }
     blockers:
-      - { owner: KoreNet platform engineering, requirement: "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers" }
+      - { owner: KoreNet platform engineering, requirement: "Omega capabilities not certified (0/94); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers" }
 
   # ------------------------------------------------------------- AI federation
   - id: SN-AI-BENJII-PRIME

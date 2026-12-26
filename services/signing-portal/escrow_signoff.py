@@ -106,28 +106,6 @@ def fetch_queue(user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None
 
 
-def fetch_pending_approvals(user: Dict[str, Any]) -> Dict[str, Any]:
-    if not configured():
-        return {"approvals": [], "error": "KoreNet API authentication is not configured"}
-    try:
-        resp = _request("GET", "/api/approval/pending", user)
-        if resp.status_code != 200:
-            log.warning("approval queue HTTP %s", resp.status_code)
-            return {"approvals": [], "error": f"Approval service returned HTTP {resp.status_code}"}
-        data = resp.json()
-        if not isinstance(data, dict) or data.get("success") is not True:
-            raise ValueError("invalid approval queue response")
-        items = data.get("approvals")
-        if not isinstance(items, list) or any(
-            not isinstance(item, dict) or not item.get("requestId") for item in items
-        ):
-            raise ValueError("invalid approval queue items")
-        return {"approvals": items, "error": None}
-    except (requests.RequestException, ValueError, RuntimeError):
-        log.warning("approval queue unavailable", exc_info=False)
-        return {"approvals": [], "error": "Approval service unavailable or returned an invalid response"}
-
-
 def fetch_status(escrow_id: str, user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """GET single-escrow settlement status. Returns parsed dict or None."""
     if not configured():

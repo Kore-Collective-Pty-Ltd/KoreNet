@@ -84,7 +84,7 @@ namespace Fabric.Data
 
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
-            var fabricDbCs = ResolveFabricDbConnectionString(cfg, provider: null);
+            var fabricDbCs = ResolveFabricDbConnectionString(cfg);
 
             services.AddDbContext<FabricDbContext>(o =>
                 o.UseSqlServer(fabricDbCs ?? throw new InvalidOperationException(

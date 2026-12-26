@@ -1,6 +1,18 @@
 version: '3.8'
 
 services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - korenet-network
+
   korenet-api:
     build:
       context: ..
@@ -12,11 +24,10 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+
       - AZURE_SERVICEBUS_CONNECTION_STRING=${AZURE_SERVICEBUS_CONNECTION_STRING}
       - AZURE_REDIS_CONNECTION_STRING=${AZURE_REDIS_CONNECTION_STRING}
-    depends_on:
-      - postgresql
+
     networks:
       - korenet-network
 
@@ -29,9 +40,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
-    depends_on:
-      - postgresql
+
+
     networks:
       - korenet-network
 
@@ -44,9 +54,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
-    depends_on:
-      - postgresql
+
+
     networks:
       - korenet-network
 
@@ -59,9 +68,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
-    depends_on:
-      - postgresql
+
+
     networks:
       - korenet-network
 
@@ -74,8 +82,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-    depends_on:
-      - postgresql
+
     networks:
       - korenet-network
 
@@ -88,8 +95,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-    depends_on:
-      - postgresql
+
     networks:
       - korenet-network
 
@@ -102,8 +108,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-    depends_on:
-      - postgresql
+
     networks:
       - korenet-network
 
@@ -116,23 +121,9 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
-      - AZURE_SERVICEBUS_CONNECTION_STRING=${AZURE_SERVICEBUS_CONNECTION_STRING}
-    depends_on:
-      - postgresql
-    networks:
-      - korenet-network
 
-  postgresql:
-    image: postgres:16-alpine
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=korenet_fabric
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgresql_data:/var/lib/postgresql/data
+      - AZURE_SERVICEBUS_CONNECTION_STRING=${AZURE_SERVICEBUS_CONNECTION_STRING}
+
     networks:
       - korenet-network
 
@@ -197,7 +188,7 @@ services:
       - BITCOIN_NODE_PORT=8332
       - BITCOIN_RPC_USER=${BITCOIN_RPC_USER:-bitcoin}
       - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD:-bitcoin123}
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@korenetprog.postgres.database.azure.com:5432/korenet
+
       - JWT_SECRET=${JWT_SECRET:-korenet-bitcoin-service-secret}
       - ALLOWED_ORIGINS=http://localhost:3000,https://api.korenet.cloud/api
       - RATE_LIMIT_MAX=1000
@@ -208,7 +199,7 @@ services:
       - korenet-network
 
 volumes:
-  postgresql_data:
+  mssql_data:
   bitcoin_data:
 networks:
   korenet-network:

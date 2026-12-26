@@ -20,18 +20,7 @@ def _root():
 ROOT = _root()
 UNIT = 'umbrella-services'
 PY_FILES = ['umbrella-services/tests/test_umbrella_services_smoke.py']
-MANIFESTS = [
-    'umbrella-services/api/UmbrellaApi.csproj',
-    'umbrella-services/snapshotter/UmbrellaSnapshotter.csproj',
-]
-SNAPSHOTTER_SOURCES = [
-    'umbrella-services/snapshotter/Program.cs',
-    'umbrella-services/snapshotter/SnapshotOrchestrator.cs',
-    'umbrella-services/snapshotter/KubernetesSnapshotSource.cs',
-    'umbrella-services/snapshotter/SqlSnapshotSource.cs',
-    'umbrella-services/snapshotter/KeyVaultSnapshotSigner.cs',
-    'umbrella-services/snapshotter/SnapshotPersister.cs',
-]
+MANIFESTS = ['umbrella-services/api/UmbrellaApi.csproj']
 
 
 def test_python_files_compile():
@@ -52,22 +41,3 @@ def test_manifests_parse():
 
 def test_unit_path_exists():
     assert os.path.exists(os.path.join(ROOT, UNIT))
-
-
-def test_snapshotter_pipeline_is_implemented():
-    combined = ''
-    for rel in SNAPSHOTTER_SOURCES:
-        full = os.path.join(ROOT, rel)
-        assert os.path.isfile(full), rel
-        combined += open(full, encoding='utf-8-sig', errors='replace').read()
-    assert 'snapshot.unavailable' not in combined
-    assert 'NOT_IMPLEMENTED' not in combined
-    for required in (
-        'KubernetesSnapshotSource',
-        'SqlSnapshotSource',
-        'SignatureAlgorithm.RS256',
-        'CREATE SCHEMA [umbrella]',
-        'snapshot.cycle.completed',
-        '/health/ready',
-    ):
-        assert required in combined

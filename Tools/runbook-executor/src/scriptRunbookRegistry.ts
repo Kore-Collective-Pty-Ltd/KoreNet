@@ -3,6 +3,7 @@
 // Regenerate: python artifacts/gen_script_runbook_registry.py
 
 export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
+  'RB-KORE-ID-CARDS-VAULT-MINT-001': 'Scripts/rb_kore_id_cards_vault_mint_001.py',
   'RB-ONBOARD-SDSBSZMB-001': 'Scripts/rb_bank_onboard_shadow_001.py',
   'RB-ACTIVATE-SBSWSZMB-001': 'Scripts/rb_bank_onboard_shadow_001.py',
   'RB-ONBOARD-SBICSZMX-001': 'Scripts/rb_bank_onboard_shadow_001.py',
@@ -184,6 +185,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-MTLS-ROTATE-001': 'Scripts/rb_mtls_rotate_001.py',
   'RB-MTLS-TRUST-BUNDLE-ROTATE-001': 'Scripts/rb_mtls_trust_bundle_rotate_001.py',
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001': 'Scripts/rb_omega_control_plane_image_build_001.py',
+  'RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001': 'Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py',
   'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001': 'Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py',
   'RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001': 'Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py',
   'RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001': 'Scripts/rb_omegafinal_product_fabric_deploy_001.py',
@@ -199,6 +201,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-PAYROLL-SETTLEMENT-ROWS-REBUILD-001': 'Scripts/rb_payroll_settlement_rows_rebuild_001.py',
   'RB-PAYROLL-UNRESERVE-REVERSE-001': 'Scripts/rb_payroll_unreserve_reverse_001.py',
   'RB-PAYROLL-VAULT-PREFUND-MULTI-001': 'runbooks/RB-PAYROLL-VAULT-PREFUND-MULTI-001.py',
+  'RB-PCF-STATE-SCHEMA-PREPARE-001': 'Scripts/rb_pcf_state_schema_prepare_001.py',
   'RB-PG-TO-SQL-MIGRATION-001': 'Scripts/rb_pg_to_sql_migration_001.py',
   'RB-PIPELINE-ROLLOUT-001': 'Scripts/rb_pipeline_rollout_001.py',
   'RB-PIPELINE-TREASURY-INIT-001': 'Scripts/rb_pipeline_treasury_init_001.py',
@@ -219,6 +222,8 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001': 'Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py',
   'RB-SA-BANK-EDGE-MSSQL-INFRA-001': 'Scripts/rb_sa_bank_edge_mssql_infra_001.py',
   'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001': 'Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py',
+  'RB-CBE-ESWATINI-EDGE-OBSERVER-ROLLOUT-001': 'Scripts/rb_cbe_eswatini_edge_observer_rollout_001.py',
+  'RB-CRONJOB-SUSPEND-UNGATED-WRITER-001': 'Scripts/rb_cronjob_suspend_ungated_writer_001.py',
   'RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001': 'Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py',
   'RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001': 'Scripts/rb_search_discovery_catalog_image_build_001.py',
   'RB-SEARCH-DISCOVERY-CATALOG-INFRA-001': 'Scripts/rb_search_discovery_catalog_infra_001.py',
@@ -264,4 +269,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-TRUELAYER-PAYMENT-INITIATE-001': 'Scripts/rb_truelayer_payment_initiate_001.py',
   'RB-ABNAMRO-SWIFT-INITIATE-001': 'Scripts/rb_abnamro_swift_initiate_001.py',
   'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
+  'RB-WORKLOAD-IDENTITY-ENV-REALIGN-001': 'Scripts/rb_workload_identity_env_realign_001.py',
+  'RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001': 'Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py',
+  'RB-OMEGA777-BARCGB22-TOKENISATION-KEYGEN-001': 'Scripts/rb_omega777_barcgb22_tokenisation_keygen_001.py',
 };

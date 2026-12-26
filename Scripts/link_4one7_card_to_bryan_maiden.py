@@ -1,22 +1,31 @@
 #!/usr/bin/env python3
-"""Apply 4one7 FNB virtual card link to bryan@korenet.cloud (Fabric DB migration SQL)."""
+"""Apply 4one7 FNB virtual card link to bryan@korenet.cloud (KoreNetProd migration SQL)."""
 from __future__ import annotations
 
+# RETIRED (fail-closed): ungated financial write - no runbook executor gate. Reversible retirement.
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated financial write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
+
 import argparse
-import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SQL_PATH = ROOT / "Fabric.Data/Migrations/20260525173000_Link4one7VirtualCardToBryanMaiden.sql"
+sys.path.insert(0, str(ROOT / "Scripts"))
+from _sql_env import connect, sql_connection_string  # noqa: E402
+
+SQL_PATH = (
+    ROOT / "Fabric.Data/Migrations/20260525173000_Link4one7VirtualCardToBryanMaiden.sql"
+)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--connection",
-        default=os.environ.get("FABRIC_DB_CONNECTION", os.environ.get("DATABASE_URL", "")),
-        help="PostgreSQL connection string (or set FABRIC_DB_CONNECTION / DATABASE_URL)",
+        default="",
+        help="SQL Server connection string (or set KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Print SQL only")
     args = parser.parse_args()
@@ -26,20 +35,13 @@ def main() -> int:
         print(sql)
         return 0
 
-    if not args.connection:
-        print(
-            "Set FABRIC_DB_CONNECTION or DATABASE_URL, or pass --connection",
-            file=sys.stderr,
-        )
-        return 1
-
     try:
-        import psycopg2  # type: ignore
-    except ImportError:
-        print("pip install psycopg2-binary", file=sys.stderr)
+        conn_str = args.connection or sql_connection_string("FABRIC_DB_CONNECTION")
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
 
-    with psycopg2.connect(args.connection) as conn:
+    with connect(conn_str) as conn:
         with conn.cursor() as cur:
             cur.execute(sql)
         conn.commit()

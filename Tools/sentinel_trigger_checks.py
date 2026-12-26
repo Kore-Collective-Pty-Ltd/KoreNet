@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 NAMESPACE = "korenet"
-SB_NS = "korenet-servicebus"
+SB_NS = "korenet-servicebus-premium"
 SB_RG = "korenetprod"
 BACKLOG_AGE_S = 24 * 3600
 

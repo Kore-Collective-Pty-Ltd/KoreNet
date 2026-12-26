@@ -1,0 +1,44 @@
+# Bank Muscat S.A.O.G - Bank Profile
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+
+bankCode: BANKMUSCAT
+bankName: "Bank Muscat S.A.O.G"
+swiftCode: "BMUSOMRX"
+
+jurisdiction:
+  country: "OM"
+  regulator: "Central Bank of Oman"
+  region: "MEA"
+  timezone: "Asia/Muscat"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "CBO Regulations"
+    - "AML/CFT Royal Decree 30/2016"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "OMR"
+  supportedCurrencies:
+    - "OMR"
+    - "USD"
+    - "EUR"
+    - "GBP"
+    - "AED"
+    - "SAR"
+    - "INR"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+
+edge:
+  cluster: "aks-korenet-banks-uaenorth"
+  namespace: "bank-bmusomrx"
+  agentNodeDeployment: "bankmuscat-agent-node"
+  region: "meast"
+  ledgerSyncSubscription: "bankmuscat-ledger-sync"
+  serviceBusTopic: "rail-events"

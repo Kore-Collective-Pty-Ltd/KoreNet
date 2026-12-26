@@ -1,0 +1,181 @@
+{
+  "generated_utc": "2026-12-09T18:23:25.264084+00:00",
+  "repository": {
+    "head": "d9e3ee78cbba2888bb85648ac380fa1802cbcece",
+    "head_subject": "Merge pull request #9079 from Kore-Collective-Pty-Ltd/devin/rbac-platform-rollout-pdb",
+    "workspace_caveat": "working tree is heavily dirty; committed HEAD and local files differ. Audit conclusions use HEAD for source-control findings and timestamped live evidence for runtime findings.",
+    "omega_capability_certification_head": {
+      "capabilities": 77,
+      "summary": {
+        "repositoryCatalogue": 77,
+        "deployedCatalogue": 76,
+        "liveConverged": false,
+        "byCertification": {
+          "NOT_CERTIFIED": 77
+        },
+        "byLiveState": {
+          "NotDeployed": 1,
+          "Operational": 76
+        }
+      }
+    },
+    "omega_capability_certification_worktree": {
+      "capabilities": 91,
+      "summary": {
+        "repositoryCatalogue": 91,
+        "deployedCatalogue": 76,
+        "liveConverged": false,
+        "byCertification": {
+          "NOT_CERTIFIED": 91
+        },
+        "byLiveState": {
+          "NotDeployed": 15,
+          "Operational": 76
+        }
+      }
+    },
+    "supernode_certification_head": {
+      "nodes": 33,
+      "summary": {
+        "nodes": 33,
+        "byCertification": {
+          "NOT_CERTIFIED": 33
+        }
+      }
+    },
+    "mqsga_sql_migration": {
+      "head_present": true,
+      "worktree_size_bytes": 0,
+      "head_has_append_only_trigger": false,
+      "note": "HEAD contains schema/table creation; the local working-tree copy is zero bytes. HEAD migration lacks an append-only trigger."
+    }
+  },
+  "live_matrix_summary": {
+    "source_file": "docs/mqsga/live-omega-matrix-2026-12-09.json",
+    "scope": "OMEGA",
+    "totalCount": 77,
+    "certifiedCount": 20,
+    "statuses": {
+      "CERTIFIED_PRODUCTION": 20,
+      "PARTIALLY_IMPLEMENTED": 57
+    },
+    "certified_ids": [
+      "OMEGA-01",
+      "OMEGA-02",
+      "OMEGA-03",
+      "OMEGA-04",
+      "OMEGA-05",
+      "OMEGA-06",
+      "OMEGA-07",
+      "OMEGA-08",
+      "OMEGA-09",
+      "OMEGA-10",
+      "OMEGA-11",
+      "OMEGA-12",
+      "OMEGA-13",
+      "OMEGA-14",
+      "OMEGA-15",
+      "OMEGA-16",
+      "OMEGA-17",
+      "OMEGA-18",
+      "OMEGA-19",
+      "OMEGA-20"
+    ],
+    "all_versions": "0.0.0-unverified",
+    "certified_quality_score": 100.0,
+    "certified_open_work_items_total": 370,
+    "certified_open_work_items_per_capability": "18-20",
+    "latest_audit_verdict_certified": "ASSURED",
+    "open_audit_blockers": 0,
+    "single_last_evaluated_at": "2026-12-09T17:35:06.2348432+00:00"
+  },
+  "static_release_certification": {
+    "source_file": "certification/OMEGA_CERTIFICATION.json",
+    "verdict": "NOT_CERTIFIED",
+    "productionReady": false,
+    "container_scan": "FAIL: 33 CRITICAL, 688 HIGH across 18 images",
+    "not_run_gates": [
+      "BUILD",
+      "SECURITY",
+      "CRYPTO",
+      "POLICY",
+      "AUTHORIZATION",
+      "RECONCILIATION",
+      "FAILURE",
+      "CHAOS",
+      "RECOVERY",
+      "AUDIT"
+    ],
+    "scope_note": "MCP fleet release only; does not cover core ledger, omega777-api, korenet-azuresql-host, or omega-engine."
+  },
+  "keyvault_kip_vault_seal": {
+    "publicNetworkAccess": "Enabled",
+    "networkAcls": null,
+    "privateEndpointConnections": null,
+    "enableRbacAuthorization": false,
+    "accessPolicyCount": 6,
+    "softDelete": true,
+    "purgeProtection": true,
+    "signing_secret_expiry": null,
+    "secret_names_observed": [
+      "mqsga-guy-signer-cert",
+      "mqsga-guy-signer-id",
+      "mqsga-guy-signer-key",
+      "mqsga-seal-key-b64",
+      "mqsga-signer-id",
+      "omega-seal-key-b64",
+      "omega-seal-signer-id",
+      "vault-recovery-keys",
+      "vault-root-token"
+    ]
+  },
+  "aks_api_exposure": {
+    "source_file": "docs/mqsga/aks-api-exposure-2026-12-09.json",
+    "cluster_count": 59,
+    "open_or_unrestricted_count": 59
+  },
+  "primary_cluster_summary": {
+    "source_file": "docs/mqsga/primary-cluster-summary-2026-12-09.json",
+    "nodes": 334,
+    "nodes_ready": 333,
+    "deployments": 2230,
+    "pods": 7367,
+    "pod_statuses": {
+      "Running": 7086,
+      "Completed": 220,
+      "Error": 43,
+      "ImagePullBackOff": 10,
+      "CrashLoopBackOff": 8
+    },
+    "container_restarts_total": 10285,
+    "problem_count": 386,
+    "not_ready_deployments": [
+      "sn-core-omegaprime 0/3",
+      "korenet-akskoreneet-corridor-management 0/1",
+      "korenet-akskoreneet-koreglobal 4/5",
+      "korenet-akskoreneet-topology 0/1",
+      "korenet-akskoreneet-transaction-gate 0/1"
+    ]
+  },
+  "workload_provenance": {
+    "azuresql_live_image": "korenetsacr.azurecr.io/korenet-azuresql-host@sha256:127f268cc166fecde0702246ed8190af2aec86542896828fe46bb661d066bd71",
+    "azuresql_source_manifest_image": "korenetsacr.azurecr.io/korenet-azuresql-host@sha256:f1fc78c02e6e47ae798ce4c42bb22491557491ff1a3c75a130bee3a08d8c3630",
+    "runbook_image_digest": "sha256:f1fc78c02e6e47ae798ce4c42bb22491557491ff1a3c75a130bee3a08d8c3630",
+    "live_digest_git_log_hits": "not found in src/KoreNet.AzureSql.Host/k8s/deployment.yaml history; exhaustive repo-wide history search not completed",
+    "omega_engine_live_image": "korenetsacr.azurecr.io/omega-engine:7.7.8-omega777",
+    "omega_engine_chart_image": "korenetsacr.azurecr.io/omega-engine:0.2.0-full-caps",
+    "omega_engine_identity": "mutable tag, not digest-pinned"
+  },
+  "control_plane_design_observations": {
+    "aspnet_authentication_configured": false,
+    "grpc_caller_identity_source": "unauthenticated x-kore-caller header; default korenet-certification-service",
+    "certification_signature_algorithm": "HS256 symmetric HMAC",
+    "mqsga_signature_algorithm": "HS256 symmetric HMAC",
+    "signer_key_delivery": "both OMEGA_SEAL_KEY_B64 and MQSGA_SEAL_KEY_B64 synced into the same Kubernetes Secret and same pod",
+    "self_probe_scope": "in-process deterministic probes; worker ingests them as INTERNAL_GENERATED evidence and writes C01/C09 assessments",
+    "canonical_gate_models": {
+      "azuresql_matrix": "8 gates / 16 dimensions",
+      "mqsga_release_handoff": "16 gates / 77 capabilities + 33 supernodes"
+    }
+  }
+}

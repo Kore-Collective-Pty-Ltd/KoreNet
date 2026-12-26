@@ -2,7 +2,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-import PyPDF2
+import pypdf as PyPDF2
 
 
 def test_cli_generation(tmp_path):

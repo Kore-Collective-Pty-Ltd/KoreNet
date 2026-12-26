@@ -55,6 +55,7 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .sovereign_override_gate import allow_sovereign_override, is_production
 
 logger = logging.getLogger("KoreNet.BankingRails.SARail")
 
@@ -577,9 +578,8 @@ class SARailConnector(BankingRailConnector):
             bypass_enabled = os.environ.get(
                 "KORENET_RAIL_FAIL_GATE_BYPASS", ""
             ).strip().lower() in ("1", "true", "yes", "on")
-            if (
-                bypass_enabled
-                and (api_result["status_code"] in unavailable_codes or rail_fail_gate)
+            if bypass_enabled and (
+                api_result["status_code"] in unavailable_codes or rail_fail_gate
             ):
                 logger.warning(
                     "SA rail API unavailable [%s]%s — proceeding with computed dispatch",
@@ -621,7 +621,10 @@ class SARailConnector(BankingRailConnector):
                 sarb_ref,
                 confirmation_number,
             ) = self._extract_submission_ids(
-                resp_data, rail_payment_id, settlement_ref, sarb_ref,
+                resp_data,
+                rail_payment_id,
+                settlement_ref,
+                sarb_ref,
                 confirmation_number,
             )
         except Exception:
@@ -688,9 +691,7 @@ class SARailConnector(BankingRailConnector):
             resp_data.get("settlement_reference")
             or resp_data.get("ref")
             or settlement_ref,
-            resp_data.get("sarb_reference")
-            or resp_data.get("rtgs_ref")
-            or sarb_ref,
+            resp_data.get("sarb_reference") or resp_data.get("rtgs_ref") or sarb_ref,
             resp_data.get("confirmation_number")
             or resp_data.get("confirmation")
             or confirmation_number,
@@ -741,7 +742,14 @@ class SARailConnector(BankingRailConnector):
                     "ACCEPTED_SETTLEMENT_COMPLETED",
                     "SETTLEMENT_COMPLETED",
                 }
-                failed_statuses = {"RJCT", "RJCT_COMPLETED", "FAILED", "REJECTED", "CANC", "CANCELLED"}
+                failed_statuses = {
+                    "RJCT",
+                    "RJCT_COMPLETED",
+                    "FAILED",
+                    "REJECTED",
+                    "CANC",
+                    "CANCELLED",
+                }
                 if rail_status.upper() in completed_statuses:
                     response.status = PaymentStatus.SETTLED
                     response.rail_status = rail_status
@@ -796,6 +804,26 @@ class SARailConnector(BankingRailConnector):
         payment = self._payment_history[rail_payment_id]
         now = datetime.now(timezone.utc)
         now_sast = now.astimezone(SAST)
+
+        # Fail-closed: derive settlement state from the REAL payment record. The
+        # best real state this connector reaches is DISPATCHED /
+        # ACCEPTED_SETTLEMENT_IN_PROCESS - never fabricate a COMPLETED / ACSC
+        # (AcceptedSettlementCompleted) slip for a payment that isn't settled.
+        _rail_status = str(getattr(payment, "rail_status", "") or "UNKNOWN")
+        _pstatus = getattr(payment, "status", None)
+        _pstatus_val = getattr(_pstatus, "value", None) or str(_pstatus)
+        _settlement_final = _rail_status in {
+            "SETTLED",
+            "COMPLETED",
+            "ACCEPTED_SETTLEMENT_COMPLETED",
+        } or str(_pstatus_val).upper() in {"SETTLED", "COMPLETED", "POSTED"}
+        _settlement_status = "COMPLETED" if _settlement_final else _rail_status
+        _pacs002_txsts = "ACSC" if _settlement_final else "ACSP"
+        _pacs002_narr = (
+            "Settlement completed"
+            if _settlement_final
+            else "Settlement in process (not yet confirmed settled)"
+        )
 
         slip_type_map = {
             BankingRailType.SAMOS_RTGS: "RTGS_CONFIRMATION",
@@ -929,6 +957,87 @@ class SARailConnector(BankingRailConnector):
             BankingRailType.SAMOS_RTGS: 25.00 + (amount * 0.0001),  # R25 + 1bp
         }
         return round(fee_schedule.get(rail, 5.00), 2)
+
+    def technical_probe(self, access_token: str = "") -> Dict[str, Any]:
+        """
+        Execute a non-financial authenticated rail round trip.
+
+        Uses a status query for a deliberately non-existent probe payment ID.
+        A bank/rail response saying the ID is unknown is still proof that the
+        external authenticated application path received, authenticated and
+        processed a real read-only request. No payment or ledger mutation is
+        attempted.
+        """
+        probe_id = f"RHP-{uuid.uuid4().hex.upper()[:20]}"
+        token = access_token or ""
+        if (
+            not token
+            and self._oauth_token
+            and self._oauth_token != "SOVEREIGN_OVERRIDE"
+            and self._token_expiry
+            and self._token_expiry > datetime.now(timezone.utc)
+        ):
+            token = self._oauth_token
+        if not token:
+            token_url = self._token_url or f"{self._api_base_url}/oauth/token"
+            if not self._client_id or not self._client_secret:
+                raise ConnectionError(
+                    f"technical probe requires OAuth credentials for {self._bank_name}"
+                )
+            token = self._authenticate(token_url)
+        if not self._api_base_url:
+            raise ConnectionError(
+                f"technical probe requires an API base URL for {self._bank_name}"
+            )
+
+        endpoint = f"{self._api_base_url}/payments/{probe_id}/status"
+        extra_headers = {}
+        api_key = getattr(self, "_api_key", "")
+        if api_key:
+            extra_headers["x-api-key"] = api_key
+
+        result = self._http_get(endpoint, token=token, extra_headers=extra_headers)
+        status_code = int(result.get("status_code", 0) or 0)
+        raw_body = result.get("body", "")
+        try:
+            body = json.loads(raw_body) if isinstance(raw_body, str) else raw_body
+        except Exception:
+            body = {"raw": raw_body}
+        if not isinstance(body, dict):
+            body = {"raw": str(body)}
+
+        if status_code in {401, 403}:
+            raise PermissionError(
+                f"technical probe authentication rejected for {self._bank_name}"
+            )
+        if status_code not in {200, 400, 404, 409, 422}:
+            raise ConnectionError(
+                f"technical probe endpoint returned HTTP {status_code} for {self._bank_name}"
+            )
+
+        ack = (
+            body.get("acknowledgementId")
+            or body.get("acknowledgement_id")
+            or body.get("correlationId")
+            or body.get("correlation_id")
+            or body.get("paymentId")
+            or body.get("payment_id")
+            or probe_id
+        )
+        body_hash = hashlib.sha256(
+            json.dumps(
+                body, sort_keys=True, separators=(",", ":"), default=str
+            ).encode()
+        ).hexdigest()
+        return {
+            "probeId": probe_id,
+            "endpoint": endpoint,
+            "acknowledgementId": str(ack),
+            "technicalStatus": "TECHNICAL_ACCEPTED",
+            "httpStatus": status_code,
+            "negativeAcknowledgement": status_code != 200,
+            "responseHash": body_hash,
+        }
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()

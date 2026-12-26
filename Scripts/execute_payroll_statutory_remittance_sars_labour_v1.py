@@ -29,7 +29,9 @@ from korenet_infrastructure.sovereign.payroll_compliance_settlement import (  # 
     split_za_statutory_totals,
     za_statutory_tax_overrides,
 )
-from korenet_infrastructure.sovereign.payroll_finality_credit import _try_lick_seal  # noqa: E402
+from korenet_infrastructure.sovereign.payroll_finality_credit import (  # noqa: E402
+    _try_lick_seal,
+)
 
 RUNBOOK_ID = os.getenv(
     "KORENET_RUNBOOK_ID",
@@ -44,9 +46,15 @@ BRAND = {
     "uif_ref": "7777777/8",
 }
 DEFAULT_AUDIT_MANIFEST = (
-    REPO / "artifacts" / "payroll-audit-pack" / "20260618_payrun_202606_full" / "payroll_audit_pack_manifest.json"
+    REPO
+    / "artifacts"
+    / "payroll-audit-pack"
+    / "20260618_payrun_202606_full"
+    / "payroll_audit_pack_manifest.json"
 )
-DEFAULT_ROSTER_NEW = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
+DEFAULT_ROSTER_NEW = (
+    REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
+)
 EMP_ID_RE = re.compile(r"(EMP-\d+)$")
 
 
@@ -187,7 +195,10 @@ def _load_fleet_payment_index(roster_ids: set[str]) -> dict[str, dict]:
 
     for path in REPO.rglob("payment_record.json"):
         rel = str(path)
-        if "consolidated-payroll-documents-250" in rel or "comprehensive-recon-250" in rel:
+        if (
+            "consolidated-payroll-documents-250" in rel
+            or "comprehensive-recon-250" in rel
+        ):
             continue
         match = EMP_ID_RE.search(path.parent.name)
         if not match:
@@ -273,7 +284,43 @@ def _load_fleet_250_roster(
         "missingAmountCount": len(missing_amount),
         "missingAmountIds": missing_amount,
         "emp201Prn": manifest.get("emp201Prn"),
-        "auditManifestPath": str(audit_path.relative_to(REPO)) if audit_path.is_file() else "",
+        "auditManifestPath": (
+            str(audit_path.relative_to(REPO)) if audit_path.is_file() else ""
+        ),
+    }
+    return employees, meta
+
+
+def _load_crm_snapshot_roster(snapshot_path: Path) -> tuple[list[dict], dict]:
+    """Load a curated CRM payroll roster snapshot (test/fixture injection path).
+
+    The CRM is the authoritative source of employee/salary data. A snapshot is a
+    point-in-time capture of the ACTIVE CRM payroll roster stripped of PII (only
+    beneficiaryId/amount/currency), committed as test data. Amounts ride through
+    the same aggregation inputs as a live CRM fetch.
+    """
+    data = json.loads(Path(snapshot_path).read_text(encoding="utf-8"))
+    rows = data.get("employees") or []
+    employees: list[dict] = []
+    for row in rows:
+        eid = str(row.get("beneficiaryId") or "").strip()
+        if not eid or row.get("amount") is None:
+            continue
+        employees.append(
+            {
+                "beneficiaryId": eid,
+                "destinationAccountHolder": str(
+                    row.get("destinationAccountHolder") or eid
+                ),
+                "amount": row.get("amount"),
+                "currency": str(row.get("currency") or "ZAR"),
+            }
+        )
+    meta = {
+        "rosterCount": len(rows),
+        "loadedCount": len(employees),
+        "missingAmountCount": len(rows) - len(employees),
+        "snapshotMeta": data.get("meta") or {},
     }
     return employees, meta
 
@@ -285,7 +332,9 @@ def _resolve_employees(
     audit_manifest_path: Path | None = None,
 ) -> tuple[list[dict], dict]:
     if fleet_250:
-        employees, fleet_meta = _load_fleet_250_roster(audit_manifest_path=audit_manifest_path)
+        employees, fleet_meta = _load_fleet_250_roster(
+            audit_manifest_path=audit_manifest_path
+        )
         if employees:
             return employees, {"rosterSource": "fleet_250", **fleet_meta}
 
@@ -302,8 +351,12 @@ def _resolve_employees(
             {
                 "beneficiaryId": p.get("beneficiaryId"),
                 "destinationAccountHolder": p.get("fullName"),
-                "amount": 801240 if str(p.get("beneficiaryId")) == "EMP-826071" else 30000,
-                "currency": "ZAR" if str(p.get("beneficiaryId")) == "EMP-826071" else "USD",
+                "amount": (
+                    801240 if str(p.get("beneficiaryId")) == "EMP-826071" else 30000
+                ),
+                "currency": (
+                    "ZAR" if str(p.get("beneficiaryId")) == "EMP-826071" else "USD"
+                ),
             }
             for p in pack_index.get("packs") or []
         ]
@@ -350,9 +403,17 @@ def aggregate_statutory_remittance(
             )
         )
     if not lines:
-        return {"ok": True, "skipped": True, "reason": "No ZAR employees for SARS/Labour remittance"}
+        return {
+            "ok": True,
+            "skipped": True,
+            "reason": "No ZAR employees for SARS/Labour remittance",
+        }
 
-    prn = emp201_prn or os.getenv("EMP201_PRN") or _prn_for_period(period, lines[0].employee_id)
+    prn = (
+        emp201_prn
+        or os.getenv("EMP201_PRN")
+        or _prn_for_period(period, lines[0].employee_id)
+    )
     settlement = build_payroll_settlement(
         lines,
         paying,
@@ -364,14 +425,18 @@ def aggregate_statutory_remittance(
     sars_total, labour_total = split_za_statutory_totals(settlement)
     remittance_rows = []
     for rem in settlement.remittances:
-        row = rem.to_dict() if hasattr(rem, "to_dict") else {
-            "authority_name": rem.authority_name,
-            "amount": str(rem.amount),
-            "currency": rem.currency,
-            "reference_kind": rem.reference_kind,
-            "reference_value": rem.reference_value,
-            "tax_types_included": rem.tax_types_included,
-        }
+        row = (
+            rem.to_dict()
+            if hasattr(rem, "to_dict")
+            else {
+                "authority_name": rem.authority_name,
+                "amount": str(rem.amount),
+                "currency": rem.currency,
+                "reference_kind": rem.reference_kind,
+                "reference_value": rem.reference_value,
+                "tax_types_included": rem.tax_types_included,
+            }
+        )
         remittance_rows.append(row)
 
     return {
@@ -395,16 +460,25 @@ def execute_statutory_remittance(
     audit_manifest_path: Path | None = None,
     fleet_250: bool = False,
     dry_run: bool = False,
+    crm_snapshot_path: Path | None = None,
 ) -> dict:
     pack_index = _load_pack_index(pack_index_path)
-    employees, roster_meta = _resolve_employees(
-        fleet_250=fleet_250,
-        pack_index=pack_index,
-        audit_manifest_path=audit_manifest_path,
-    )
+    if crm_snapshot_path is not None:
+        employees, snap_meta = _load_crm_snapshot_roster(crm_snapshot_path)
+        roster_meta = {"rosterSource": "crm_snapshot", **snap_meta}
+    else:
+        employees, roster_meta = _resolve_employees(
+            fleet_250=fleet_250,
+            pack_index=pack_index,
+            audit_manifest_path=audit_manifest_path,
+        )
     run_id = str(
         pack_index.get("runId")
-        or (f"FLEET-250-{period.replace('-', '')}" if fleet_250 else f"STAT-{period.replace('-', '')}")
+        or (
+            f"FLEET-250-{period.replace('-', '')}"
+            if fleet_250
+            else f"STAT-{period.replace('-', '')}"
+        )
     )
     emp201_prn = os.getenv("EMP201_PRN") or roster_meta.get("emp201Prn")
     aggregate = aggregate_statutory_remittance(
@@ -445,7 +519,12 @@ def execute_statutory_remittance(
 
     pnr = check_pnr_preflight()
     if not pnr.get("allowed"):
-        return {"ok": False, "status": "BLOCKED_PNR", "pnr": pnr, "aggregatePreview": aggregate}
+        return {
+            "ok": False,
+            "status": "BLOCKED_PNR",
+            "pnr": pnr,
+            "aggregatePreview": aggregate,
+        }
 
     # Idempotency guard (SCRIPTS remediation item C): the same run/period must
     # never remit twice.
@@ -461,7 +540,9 @@ def execute_statutory_remittance(
     except PaymentAlreadyExecuted as exc:
         return {"ok": False, "status": "BLOCKED_IDEMPOTENT_REPLAY", "reason": str(exc)}
 
-    live_rail = bool(os.getenv("PAYROLL_STATUTORY_LIVE_RAIL", "").lower() in ("1", "true", "yes"))
+    live_rail = bool(
+        os.getenv("PAYROLL_STATUTORY_LIVE_RAIL", "").lower() in ("1", "true", "yes")
+    )
     # W8-DELEGATORS: this script performs NO transport to SARS eFiling or the
     # Dept of Employment and Labour — it seals evidence and records the
     # remittance instruction only. The previous "DISPATCHED" /
@@ -531,9 +612,15 @@ def execute_statutory_remittance(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="execute-payroll-statutory-remittance-sars-labour-v1")
-    parser.add_argument("--correlation-id", default=os.getenv("CORRELATION_ID", str(uuid.uuid4())))
-    parser.add_argument("--period", default=datetime.now(timezone.utc).strftime("%Y-%m"))
+    parser = argparse.ArgumentParser(
+        description="execute-payroll-statutory-remittance-sars-labour-v1"
+    )
+    parser.add_argument(
+        "--correlation-id", default=os.getenv("CORRELATION_ID", str(uuid.uuid4()))
+    )
+    parser.add_argument(
+        "--period", default=datetime.now(timezone.utc).strftime("%Y-%m")
+    )
     parser.add_argument("--pack-index", default="")
     parser.add_argument(
         "--confirmation-phrase",
@@ -542,7 +629,8 @@ def main() -> int:
     parser.add_argument(
         "--fleet-250",
         action="store_true",
-        default=os.getenv("PAYROLL_STATUTORY_FLEET_250", "").lower() in ("1", "true", "yes"),
+        default=os.getenv("PAYROLL_STATUTORY_FLEET_250", "").lower()
+        in ("1", "true", "yes"),
         help="Aggregate statutory remittance for full 250-employee fleet (ZAR employees only)",
     )
     parser.add_argument(

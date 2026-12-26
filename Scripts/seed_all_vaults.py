@@ -180,7 +180,9 @@ def _load_external_vault_defs(seen_ids):
                     "name": reg.get("vaultName") or f"{vid} — {reg.get('bank', '')}",
                     "currency": currency,
                     "balance": balance,
-                    "type": _vault_type_value(reg.get("vaultType") or reg.get("vault_type")),
+                    "type": _vault_type_value(
+                        reg.get("vaultType") or reg.get("vault_type")
+                    ),
                     "owner": (reg.get("bank") or "korenet-registered")
                     .lower()
                     .replace(" ", "-"),

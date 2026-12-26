@@ -13,11 +13,15 @@ LIFE_ALLOW_AMBER=true (audit-only mode).
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import ssl
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -76,9 +80,24 @@ def bootstrap_life_ladder_env(env: Dict[str, str]) -> None:
         str(Path(repo_root) / "deployments" / "sovereign_evidence"),
     )
     env.setdefault("KORENET_API_BASE", "https://api.korenet.cloud")
+
+    # Windows repair (2026-12-22): os.environ normalises keys to uppercase on
+    # Windows, so dict(os.environ) contains "FLEET__GOVERNANCEPROBEKEY" and a
+    # case-sensitive .get("Fleet__GovernanceProbeKey") misses — the probe key
+    # silently collapsed to the non-matching default and the governance
+    # dry-run read HTTP 403 even when the caller had exported the correct key.
+    def _ci_get(key: str) -> str:
+        if key in env:
+            return env[key]
+        upper = key.upper()
+        for k, v in env.items():
+            if k.upper() == upper:
+                return v
+        return ""
+
     probe_key = (
-        env.get("Fleet__GovernanceProbeKey")
-        or env.get("GOVERNANCE_PROBE_KEY")
+        _ci_get("Fleet__GovernanceProbeKey")
+        or _ci_get("GOVERNANCE_PROBE_KEY")
         or "sovereign-fleet-readiness"
     )
     env.setdefault("Fleet__GovernanceProbeKey", probe_key)
@@ -487,6 +506,12 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     probe_key = env.get("Fleet__GovernanceProbeKey") or env.get(
         "GOVERNANCE_PROBE_KEY", "sovereign-fleet-readiness"
     )
+    if probe_key == "sovereign-fleet-readiness":
+        # Windows case-normalisation guard: re-resolve case-insensitively.
+        for k, v in env.items():
+            if k.upper() in ("FLEET__GOVERNANCEPROBEKEY", "GOVERNANCE_PROBE_KEY") and v:
+                probe_key = v
+                break
     corr = env.get("LIFE_PROBE_CORRELATION_ID", "life-ladder-probe")
 
     in_cluster = env.get(
@@ -502,15 +527,43 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     if tls_meta.get("mtls_error"):
         findings.append(f"Governance mTLS: {tls_meta['mtls_error']}")
 
+    gov_headers = {
+        "Content-Type": "application/json",
+        "X-Governance-Probe": probe_key,
+        "X-Correlation-Id": corr,
+    }
+    gov_body = b"{}"
+    # LICK HMAC auth: the API auth middleware accepts standalone LICK
+    # (x-lick-sig/x-lick-ts) as an admin principal. The governance dry-run is
+    # not in PUBLIC_PREFIXES, so the probe must authenticate or it reads HTTP
+    # 401 even when fleet governance is healthy. Signing contract matches
+    # Common.Fabric.Security.LickHmac: canonical_json(body) + "\n" + ts.
+    lick_raw = ""
+    for alias in _LICK_ENV_ALIASES:
+        lick_raw = (env.get(alias) or "").strip()
+        if lick_raw:
+            break
+    if lick_raw:
+        try:
+            key_bytes = base64.b64decode(lick_raw, validate=True)
+        except Exception:
+            key_bytes = lick_raw.encode("utf-8")
+        canonical = json.dumps({}, separators=(",", ":"), ensure_ascii=False)
+        stamp = str(int(time.time()))
+        sig = hmac.new(
+            key_bytes, f"{canonical}\n{stamp}".encode("utf-8"), hashlib.sha256
+        ).hexdigest().lower()
+        gov_headers["x-lick-ts"] = stamp
+        gov_headers["x-lick-sig"] = sig
+        metrics["governance_lick_signed"] = True
+    else:
+        metrics["governance_lick_signed"] = False
+
     code, body, detail = _http_json(
         url,
         method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "X-Governance-Probe": probe_key,
-            "X-Correlation-Id": corr,
-        },
-        body=b"{}",
+        headers=gov_headers,
+        body=gov_body,
         ssl_context=tls_ctx,
     )
     metrics["governance_http_code"] = code
@@ -536,6 +589,104 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
                 governance_soft_fail = True
         if active == 0 and len(agents) > 0:
             findings.append(f"All {len(agents)} fleet agents inactive (no heartbeats)")
+
+    heartbeat_url = env.get(
+        "FLEET_HEARTBEAT_SNAPSHOT_URL",
+        f"{api_base}/api/v1/fleet/agents/heartbeats",
+    )
+    hb_headers = {"X-Correlation-Id": corr, "Accept": "application/json"}
+    lick_key_raw = (env.get("LICK_HMAC_KEY") or "").strip()
+    if lick_key_raw:
+        raw = lick_key_raw[2:] if lick_key_raw.startswith("0x") else lick_key_raw
+        try:
+            lick_key = bytes.fromhex(raw)
+        except ValueError:
+            lick_key = lick_key_raw.encode("utf-8")
+        lick_ts = str(int(time.time()))
+        canonical = "\n" + lick_ts
+        hb_headers["x-lick-sig"] = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
+        hb_headers["x-lick-ts"] = lick_ts
+        hb_headers["x-lick-agent"] = "life-ladder-probe"
+    hb_code, hb_body, hb_detail = _http_json(
+        heartbeat_url,
+        headers=hb_headers,
+        timeout=float(env.get("LIFE_HEARTBEAT_TIMEOUT_SEC", "15")),
+        ssl_context=tls_ctx,
+    )
+    metrics["heartbeat_http_code"] = hb_code
+    metrics["heartbeat_detail"] = hb_detail[:300] if hb_detail else ""
+    heartbeat_agents = hb_body.get("agents") if isinstance(hb_body, dict) else []
+    if not isinstance(heartbeat_agents, list):
+        heartbeat_agents = []
+
+    now_utc = datetime.now(timezone.utc)
+    stale_after = float(env.get("LIFE_HEARTBEAT_STALE_SECONDS", "1800"))
+    fresh_classes: List[str] = []
+    for row in heartbeat_agents:
+        if not isinstance(row, dict):
+            continue
+        cls = str(row.get("livenessClass") or "").lower()
+        if cls not in {"agent-reported", "roster-swept", "unverified"}:
+            source = str(row.get("source") or "").lower()
+            if source.startswith("roster-sweep:") or source in {"msteams-notification", "roster-sweep", "fleet-seed", "seed"}:
+                cls = "roster-swept"
+            elif source.startswith("unverified:"):
+                cls = "unverified"
+            elif source:
+                cls = "agent-reported"
+            else:
+                cls = "none"
+        age_seconds = row.get("ageSeconds")
+        if age_seconds is None:
+            raw_ts = row.get("lastHeartbeat")
+            try:
+                parsed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00")) if raw_ts else None
+                if parsed is not None:
+                    if parsed.tzinfo is None:
+                        parsed = parsed.replace(tzinfo=timezone.utc)
+                    age_seconds = (now_utc - parsed).total_seconds()
+            except (TypeError, ValueError):
+                age_seconds = None
+        try:
+            is_fresh = age_seconds is not None and float(age_seconds) <= stale_after
+        except (TypeError, ValueError):
+            is_fresh = False
+        if is_fresh:
+            fresh_classes.append(cls)
+
+    registered_total = int(metrics.get("fleet_agents_total") or 0)
+    if registered_total <= 0:
+        registered_total = len(heartbeat_agents)
+    self_reported = sum(1 for cls in fresh_classes if cls == "agent-reported")
+    roster_swept = sum(1 for cls in fresh_classes if cls == "roster-swept")
+    unverified = sum(1 for cls in fresh_classes if cls == "unverified")
+    threshold = float(env.get("LIFE_SELF_REPORT_THRESHOLD", "0.8"))
+    self_ratio = self_reported / max(registered_total, 1)
+
+    communication_green = hb_code == 200 and (self_reported + roster_swept) > 0
+    agents_green = registered_total > 0 and self_ratio >= threshold
+    registry_green = code == 200 and registered_total > 0
+    metrics["plane_communication_status"] = "GREEN" if communication_green else "RED"
+    metrics["plane_agents_status"] = "GREEN" if agents_green else "RED"
+    metrics["plane_registry_status"] = "GREEN" if registry_green else "RED"
+    metrics["fleet_self_reported_count"] = self_reported
+    metrics["fleet_roster_swept_count"] = roster_swept
+    metrics["fleet_unverified_count"] = unverified
+    metrics["fleet_self_report_ratio"] = self_ratio
+    metrics["fleet_self_report_threshold"] = threshold
+    metrics["life_finality_green"] = communication_green and agents_green and registry_green
+
+    if hb_code != 200:
+        findings.append(f"Heartbeat snapshot HTTP {hb_code}")
+    if not communication_green:
+        findings.append("plane.communication RED: no fresh heartbeat delivery evidence")
+    if not agents_green:
+        findings.append(
+            f"plane.agents RED: self-reported agents {self_reported}/{registered_total} "
+            f"below threshold {threshold:.0%}"
+        )
+    if not registry_green:
+        findings.append("plane.registry RED: governance registry unreachable or empty")
 
     evidence_root = Path(evidence_dir(env))
     payroll_root = evidence_root / "emergency_payroll"
@@ -563,7 +714,8 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
 
     min_settled = int(env.get("LIFE_MIN_RECENT_SETTLED", "1"))
     if settled_recent < min_settled and not _env_bool(env, "LIFE_SKIP_PAYROLL_FINALITY", False):
-        vis_path = Path(env.get("VISIBILITY_SETTLEMENTS_PATH", "")) or (
+        vis_env = (env.get("VISIBILITY_SETTLEMENTS_PATH") or "").strip()
+        vis_path = Path(vis_env) if vis_env else (
             Path(env.get("REPO_ROOT", ".")) / "config/portal/visibility_settlements.json"
         )
         if vis_path.is_file():

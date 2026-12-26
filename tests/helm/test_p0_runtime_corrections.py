@@ -245,9 +245,9 @@ def test_bob_mcp_http_transport_fail_closed_entra_source_and_config_are_present(
     assert "app.use('/mcp', createEntraAuth())" in index_source
     assert "jwks fetch failed" in auth_source
     assert "audience mismatch" in auth_source
-    assert "https://login.microsoftonline.com/${tenantId}/v2.0" in auth_source
-    assert "audienceMatches(payload.aud)" in auth_source
-    assert "payload.sub" in auth_source
+    assert "https://sts.windows.net/${tenantId}/" in auth_source
+    assert "api://${audience}" in auth_source
+    assert "payload.appid" in auth_source
     assert config["data"]["ENTRA_TENANT_ID"] == "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     assert config["data"]["ENTRA_AUDIENCE"] == "b145aae8-d696-45db-b2f3-edb06cf75c32"
 
@@ -277,3 +277,39 @@ def test_bob_readiness_certificate_is_dedicated_gateway_owned_g3_client_cert():
     assert "client auth" in spec["usages"]
     assert "server auth" not in spec["usages"]
     assert spec["privateKey"]["rotationPolicy"] == "Always"
+
+
+def test_runbook_executor_codifies_bob_rollout_mtls_binding():
+    manifest = ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "deployment.yaml"
+    docs = [
+        doc for doc in yaml.safe_load_all(manifest.read_text(encoding="utf-8")) if doc
+    ]
+    deployment = next(doc for doc in docs if doc.get("kind") == "Deployment")
+    template_spec = deployment["spec"]["template"]["spec"]
+    container = next(
+        item
+        for item in template_spec["containers"]
+        if item["name"] == "mcp-runbook-executor"
+    )
+    env = {item["name"]: item for item in container["env"]}
+    mounts = {item["name"]: item for item in container["volumeMounts"]}
+    volumes = {item["name"]: item for item in template_spec["volumes"]}
+
+    assert (
+        env["BOB_ROLLOUT_CLIENT_CERT_FILE"]["value"] == "/mnt/bob-rollout-mtls/tls.crt"
+    )
+    assert (
+        env["BOB_ROLLOUT_CLIENT_KEY_FILE"]["value"] == "/mnt/bob-rollout-mtls/tls.key"
+    )
+    assert env["RUNBOOK_ENABLE_BOB_EXECUTOR_KEYVAULT_MOUNT"]["value"] == "true"
+    assert env["BOB_ROLLOUT_CA_FILE"]["value"] == "/mnt/bob-rollout-mtls/ca.crt"
+    assert mounts["bob-rollout-mtls"]["mountPath"] == "/mnt/bob-rollout-mtls"
+    assert mounts["bob-rollout-mtls"]["readOnly"] is True
+    secret = volumes["bob-rollout-mtls"]["secret"]
+    assert secret["secretName"] == "github-actions-runbook-ci-mtls"
+    assert secret["defaultMode"] == 288
+    assert [(item["key"], item["path"]) for item in secret["items"]] == [
+        ("tls.crt", "tls.crt"),
+        ("tls.key", "tls.key"),
+        ("ca.crt", "ca.crt"),
+    ]

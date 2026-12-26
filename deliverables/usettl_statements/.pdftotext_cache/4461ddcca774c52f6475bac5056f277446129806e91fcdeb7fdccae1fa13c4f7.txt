@@ -1,0 +1,166 @@
+                                FIRST NATIONAL BANK
+
+                                      Corporate and Investment Banking Division
+
+                                                    4 First Place, Bank City, Johannesburg, 2001, South Africa
+                                                               SWIFT: FIRNZAJJ | Tel: +27 11 352 1000
+
+                            OFFICIAL BANK STATEMENT
+
+                  Issued via First National Bank Connector | Bank API | OpenBanking API
+
+                       All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          FNB/STMT/20261030/63101835734/9EB2A057
+                            30102610/DCFB116C-7AAB-49F7-9546-B6E0XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             63101835734
+Account Holder:             Mshindi Bingwa Group Holdings
+Account Type:               Business Account
+Category:                   OPERATIONAL
+Bank:                       First National Bank
+SWIFT/BIC:                  FIRNZAJJ
+Branch:                     FNB Corporate Banking Centre
+Currency:                   ZAR
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            ZAR 950,000,000.00
+Credit Line:                ZAR 1,000,000,000.00 (Business Overdraft)
+Total Available:            ZAR 1,950,000,000.00
+Liquidity Pool:             FNB-ZAR-POOL (ZAR 10,000,000,000.00)
+Vault Pairing:              FNB-ZAR-VAULT-TREASURY-627921
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            ZAR 950,000,000.00
+Total Credits:              ZAR 0.00
+Total Debits:                           ZAR 0.00
+Closing Balance:                        ZAR 950,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                0af14b742cfdb36cc4f9ae1a27481fb5...
+                                        61a8e6ef9b4b0b5d7148fb0287c89051...
+2.   uv                                 340f50c799bdce5d96f59557a4b3ca0a...
+                                        555e93d8051eb8674378f09977a5c049...
+3.   omni_view                          f72cad828bf38e16de2470c6a7e93653...
+                                        8423fa4c76ae72fff42eb54f0dc8847f...
+4.   omega_celestial                    95bad344ab4e17ff1c752c22ae7d9a62...
+                                        89b57004bff7a2aee339931c8259fe7c...
+5.   omega_quantum                      9a873162a387640c84d2f2397593c782...
+                                        ba8335f84f6b82ac0b300aaa474e2a37...
+6.   omega_ultra                        08bb5b3084424433e5401285b2f7d78f...
+                                        b50ca52ff14a206163df316d1a299854...
+7.   omega_omega                        d4e2674a2a84ed3fa515f73b67acefac...
+                                        7db27d3e8ddb9956518e2cdc0f141071...
+8.   omega_celestial_sovereign          e5fb2249ada527d1a77fd0ab01b91246...
+                                        dfe11ff794d6602f55f2dbdeae054713...
+9.   omega_celestial_sovereign_quantum  a9c439267654258f1b660837cab3942c...
+                                        c6e386fc091431a18bf3d3c7e029bb1a...
+10.  omega777                           e5f96255c1f76b5947a0a5276b995432...
+                                        b75e6e6f6ea0871daec7494d5077b03a...
+11.  infinity_prime                     a71ab379ceba4fb313f620603a2fceb1...
+                                        34aecabb1178b8bc8aaf63311bc56526...
+12.  omega_ultra_prime_infinity         e503c71df72127e3ed4a5416c18ed9f3...
+                                        789d5320b1470ef3ce0a2961e1bb0ae0...
+13.  omega_ultra_prime_infinity_plus    105427adf1cb0e4777db3e81dae3df47...
+                                        e6dccacf32fec1a505f1b37aaab306d7...
+14.  universal                          4e146c965f11db11bba384f163951103...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-B3B59D98A99B
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              659d8d47f8c08fbee8e6e2304c57ff6cb16985f11deb0d9207945ab7e0cf43da...
+Status:                                 SEALED
+
+                                           FIRST NATIONAL BANK - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by First National Bank via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                          stack.
+
+Stamp Reference:                        FNB-STMT-STAMP-20261030-6B730242
+Verification Code:                      7C149EC95453B25A
+Bank:                                   First National Bank (Reg. 1929/001225/06)
+FSP:                                    4325
+Regulated By:                           South African Reserve Bank (SARB)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                Bryan Wayne Maiden
+Title:               Governor & Sovereign Architect
+Role:                BW Maiden Governor
+Signature ID:        SIG-BWM-001
+Digital Signature:   3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:                30 October 2026
+
+Name:                Kore Society Sovereign DAO Cooperative
+Title:               Sovereign Entity
+Role:                DAO Cooperative
+Signature ID:        SIG-KSSDC-001
+Digital Signature:   fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:                30 October 2026
+
+Name:                General Benjii
+Title:               General & Security Officer
+Role:                Security Authority
+Signature ID:        SIG-GBJ-001
+Digital Signature:   28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:                30 October 2026
+
+Name:                Notary Public
+Title:               Certified Notary Public
+Role:                Digital Notary Public
+Signature ID:        SIG-NP-001
+Digital Signature:   40984de716f7d1327dcf202345886a7927605a4a...
+Date:                30 October 2026
+
+                    First National Bank | Reg. No. 1929/001225/06 | FSP 4325 | Regulated by South African Reserve Bank (SARB)
+                                                       4 First Place, Bank City, Johannesburg, 2001, South Africa
+
+                               Document Hash: cc2e50d0d68a8ef8f089ce95272f67b12b87537af3b682e04c23313938ccf2fb

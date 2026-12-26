@@ -612,7 +612,6 @@
     ],
     "vaultReserveOracle": {
      "address": "0x3990Ca63906F1b0772e6eAd3d4713bbC241bc488",
-     "deployBlock": null,
      "txHash": "0x2c0be86b3616c8b1427c7deb858f5cd5a660a08c7d74fc76f95065e238aaceba",
      "note": "corrects earlier misattribution; verified 11KB code on-chain"
     }

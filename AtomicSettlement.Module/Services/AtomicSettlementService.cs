@@ -22,13 +22,16 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     private readonly string _koreChainEndpoint;
     private readonly GrpcChannel? _grpcChannel;
     private readonly ServiceTokenIssuer _serviceTokenIssuer;
+    private readonly BankSidePresettlementService? _bankSide;
 
     public AtomicSettlementService(ILogger<AtomicSettlementService> logger, IAuditTrail auditTrail, IStructuredLogger structuredLogger,
-        IConfiguration configuration, IHttpClientFactory httpClientFactory)
+        IConfiguration configuration, IHttpClientFactory httpClientFactory,
+        BankSidePresettlementService? bankSide = null)
     {
         _logger = logger; _auditTrail = auditTrail; _structuredLogger = structuredLogger;
         _configuration = configuration; _httpClient = httpClientFactory.CreateClient("AtomicSettlementService");
         _serviceTokenIssuer = new ServiceTokenIssuer(configuration, "atomic-settlement-canonical", Array.Empty<string>());
+        _bankSide = bankSide;
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
         _koreChainEndpoint = configuration["KoreChain:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/korechain";
         var grpcEndpoint = configuration["FabricData:GrpcEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_GRPC_ENDPOINT") ?? "https://fabric.korenet.cloud:443";
@@ -131,8 +134,48 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     {
         _logger.LogInformation("AtomicSettlement: Multi-leg settlement {SrcChain}->{DstChain} with {LegCount} legs", request.SourceChain, request.DestinationChain, request.Legs.Count);
         var settlementId = GenerateKoreId("ASTL"); var legsPayload = request.Legs.Select(l => new { from = l.FromAddress, to = l.ToAddress, amount = l.Amount, currency = l.Currency, chain = l.Chain }).ToList();
+
+        // Bank-side settlement contract: every settlement is presettled from
+        // the infinity facility onto the bank's own ledger BEFORE the on-chain
+        // leg initiates. A presettlement failure is fail-closed — the atomic
+        // settlement does not proceed unpresettled. If initiation then fails,
+        // the presettlement is released (best-effort; DLT presettlements are
+        // never auto-reversed).
+        var presettled = false;
+        if (_bankSide is not null)
+        {
+            var totalAmount = request.Legs.Sum(l => l.Amount);
+            var currency = request.Legs.FirstOrDefault()?.Currency ?? string.Empty;
+            await _bankSide.PresettleAsync(
+                settlementId, settlementId, $"atomic-settlement-{settlementId}",
+                totalAmount, currency, null, null, ct);
+            presettled = true;
+            await _auditTrail.LogAsync("AtomicSettlementPresettled", new
+            {
+                settlementId,
+                sourceChain = request.SourceChain,
+                destinationChain = request.DestinationChain,
+                legCount = request.Legs.Count,
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         var payload = new { operation = "initiate_atomic_settlement", settlement_id = settlementId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, legs = legsPayload, lick_signature = request.LickSignature };
         var response = await PostSignedAsync($"{_koreChainEndpoint}/settlement/initiate", payload, ct);
+        if (!response.IsSuccessStatusCode && presettled && _bankSide is not null)
+        {
+            try
+            {
+                await _bankSide.ReleasePresettlementAsync(
+                    settlementId, settlementId, $"atomic-settlement-{settlementId}",
+                    request.Legs.Sum(l => l.Amount),
+                    request.Legs.FirstOrDefault()?.Currency ?? string.Empty, null, ct);
+            }
+            catch (Exception releaseEx)
+            {
+                _logger.LogWarning(releaseEx, "presettlement release failed for {SettlementId} — treasury must reconcile manually", settlementId);
+            }
+        }
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         // FAIL-CLOSED: never synthesize a transaction hash. If KoreChain did not return one, the
@@ -141,6 +184,20 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
         if (string.IsNullOrWhiteSpace(txHash))
         {
             _logger.LogError("AtomicSettlement.Initiated for {SettlementId} returned no transaction_hash from KoreChain; failing closed", settlementId);
+            if (presettled && _bankSide is not null)
+            {
+                try
+                {
+                    await _bankSide.ReleasePresettlementAsync(
+                        settlementId, settlementId, $"atomic-settlement-{settlementId}",
+                        request.Legs.Sum(l => l.Amount),
+                        request.Legs.FirstOrDefault()?.Currency ?? string.Empty, null, ct);
+                }
+                catch (Exception releaseEx)
+                {
+                    _logger.LogWarning(releaseEx, "presettlement release failed for {SettlementId} — treasury must reconcile manually", settlementId);
+                }
+            }
             return new SettlementResult(false, settlementId, "Failed", null, null, DateTime.UtcNow,
                 "KoreChain response did not include a transaction_hash; cannot confirm on-chain atomic settlement initiation.");
         }
@@ -278,24 +335,19 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
         WriteIndented = false,
     };
 
-    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
 
-    // LICK validation canonicalizes the received body and verifies HMAC over
-    // canonical + "\n" + timestamp. Signing only the timestamp (as the previous
-    // shared-header implementation did) fails validation on every bodied POST.
-    // Each request is therefore signed individually over its own canonical body.
+    // Cluster-internal canonical calls authenticate with the short-lived service JWT only.
+    // x-lick-* headers are deliberately not attached: the LICK middleware hard-fails any
+    // request carrying a signature it cannot validate (even when a valid bearer is present),
+    // so a LICK/key mismatch on these loopback calls produces a spurious 401 despite valid
+    // service credentials. The bearer token is the authoritative credential here.
     private HttpRequestMessage CreateSignedRequest(HttpMethod method, string url, object? payload)
     {
         var json = payload is null ? string.Empty : JsonSerializer.Serialize(payload, SignedJsonOptions);
-        var canonical = LickHmac.Canonicalize(json);
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var sig = ComputeLickSignature(canonical + "\n" + ts);
         var request = new HttpRequestMessage(method, url);
         if (payload is not null)
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
-        request.Headers.Add("x-lick-ts", ts);
-        request.Headers.Add("x-lick-sig", sig);
         request.Headers.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
         try
         {
@@ -303,7 +355,7 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogWarning("Service token unavailable for canonical settlement call; proceeding LICK-only: {Reason}", ex.Message);
+            _logger.LogWarning("Service token unavailable for canonical settlement call; proceeding without bearer: {Reason}", ex.Message);
         }
         return request;
     }

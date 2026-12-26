@@ -51,6 +51,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
@@ -111,7 +112,7 @@ PNR_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://golive.korenet.cloud").rs
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 # in-cluster fastapi service (rail dispatcher + samos submit live here)
 INFRA_BASE = os.environ.get(
-    "KORENET_INFRA_URL", "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000"
+    "KORENET_INFRA_URL", "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000"
 ).rstrip("/")
 
 

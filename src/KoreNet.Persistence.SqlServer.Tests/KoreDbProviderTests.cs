@@ -2,6 +2,7 @@ using KoreNet.Common.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace KoreNet.Persistence.SqlServer.Tests;
@@ -15,7 +16,8 @@ public sealed class KoreDbProviderTests : IDisposable
         "KORENET_SQL_CONNECTION_STRING", "AZURE_SQL_CONNECTION_STRING",
         "FABRIC_SQL_CONNECTION_STRING", "SQLSERVER_CONNECTION_STRING",
         "KORENET_PG_CONNECTION_STRING", "FABRIC_DB_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING", "KORENET_SQL_MAX_POOL_SIZE"
+        "AZURE_POSTGRESQL_CONNECTION_STRING", "KORENET_SQL_MAX_POOL_SIZE",
+        "ConnectionStrings__FabricDb", "ConnectionStrings__FabricSqlDb"
     ];
 
     private const string SqlConnection = "Server=localhost;Database=ModelOnly;Integrated Security=true;Encrypt=true";
@@ -120,6 +122,42 @@ public sealed class KoreDbProviderTests : IDisposable
     public void PoolCapLeavesDeclaredOrForeignStringsUnchanged(string connectionString)
     {
         Assert.Equal(connectionString, KoreDb.ApplySqlPoolCap(connectionString));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Host=legacy;Database=legacy;Username=legacy")]
+    [InlineData("Server=localhost;Database=WrongDatabase;Integrated Security=true")]
+    public void FabricRegistrationUsesDedicatedSqlServerConnection(string? legacyConnection)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:FabricSqlDb"] = SqlConnection,
+                ["ConnectionStrings:FabricDb"] = legacyConnection
+            }).Build();
+        var services = new ServiceCollection();
+        Fabric.Data.DependencyInjection.AddFabricData(services, configuration);
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var options = scope.ServiceProvider.GetRequiredService<DbContextOptions<Fabric.Data.Data.FabricDbContext>>();
+        var extension = Microsoft.EntityFrameworkCore.Infrastructure.RelationalOptionsExtension.Extract(options);
+        Assert.Equal("ModelOnly", new SqlConnectionStringBuilder(extension.ConnectionString).InitialCatalog);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Host=legacy;Database=legacy;Username=legacy")]
+    public void FabricRegistrationFailsClosedWithoutSqlServerConnection(string? connection)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["ConnectionStrings:FabricDb"] = connection }).Build();
+        var services = new ServiceCollection();
+        Fabric.Data.DependencyInjection.AddFabricData(services, configuration);
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        Assert.Throws<InvalidOperationException>(() =>
+            scope.ServiceProvider.GetRequiredService<DbContextOptions<Fabric.Data.Data.FabricDbContext>>());
     }
 
     [Fact]

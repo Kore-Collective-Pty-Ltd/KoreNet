@@ -47,7 +47,7 @@ def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
         "purpose": "superadmin",
         "role": "superadmin",
         "roles": "superadmin,vault.read,vault.write,accounts.read,accounts.write,transfers.read,transfers.write,cards.read,cards.write,korepulse.read,koreid.read,ai.read,monitoring.read,orchestration.read,koredoctor.read,koredoctor.write,bankbridge.read,bankbridge.write,treasury.read,treasury.write,escrow.read,escrow.write,settlement.read,settlement.write,compliance.read,compliance.write,admin.full",
-        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
+        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access,payment:create,payment:read,settlement:execute,settlement:read,onboard:create,onboard:read,topology:manage,swift:read,swift:rma:write,swift:rma:read,monitor:read,alert:acknowledge,alert:resolve,audit:read,audit:export,user:manage,nexus:admin",
         "vault_access": ["*"],
         "blockchain_mode": "PRODUCTION",
         "bridge_access": True,

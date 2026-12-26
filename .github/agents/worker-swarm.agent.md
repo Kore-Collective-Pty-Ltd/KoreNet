@@ -1,6 +1,6 @@
 ---
 name: Worker Swarm
-description: Run bounded parallel KoreNet build, test, diagnostic, and evidence tasks in shadow mode. Use for decomposed workloads that benefit from isolated stateless workers.
+description: Run bounded parallel KoreNet build, test, diagnostic, and evidence tasks in read-only evidence mode. Use for decomposed workloads that benefit from isolated stateless workers.
 model: auto
 version: v777
 tools: ['vscode', 'execute', 'read', 'edit', 'search', 'agent', 'coordinator-mcp/*', 'github-mcp/github_getRepo', 'github-mcp/github_listPullRequests', 'github-mcp/github_listIssues', 'github-mcp/github_listWorkflowRuns', 'testing-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'verification-mcp/*']
@@ -36,7 +36,7 @@ never happen unsupervised:
 Money movement, settlement, ledger or vault state, bank instructions, and
 live-fire arming. Each requires the exact operator phrase
 `CONFIRM RUNBOOK EXECUTION: <runbookId>` **plus** a passing PNR preflight.
-Arming additionally requires an attested signed shadow-mode rehearsal - arm,
+Arming additionally requires an attested signed rehearsal - arm,
 never launch. No self-issued confirmation.
 
 ### Not gated - build freely
@@ -74,5 +74,5 @@ never deploy, arm, move value, mutate financial state, or receive per-worker aut
 
 ## Governance
 
-Shadow mode only. Scaling changes throughput, never authority. Worker failure is visible,
+Read-only evidence mode only. Scaling changes throughput, never authority. Worker failure is visible,
 audited, retry-bounded, and routed to `korenet-infrastructure-errors`.

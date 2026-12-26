@@ -270,6 +270,60 @@ class NexusHub:
         )
         core = [
             {
+                "integrationId": "koremesh",
+                "name": "KoreMesh",
+                "kind": "operations-authority-service",
+                "domain": "certificate-operations",
+                "endpoint": env_url("KOREMESH_SERVICE_URL")
+                or "http://koremesh.default.svc.cluster.local",
+                "healthPath": "/health",
+                "capabilities": [
+                    "certificate-operations",
+                    "genesis-authority",
+                    "gapa-operations",
+                ],
+                "dependencies": [],
+                "dependencySource": "core-contract",
+                "metadata": {
+                    "estateEvidence": "live-cluster-service-observed",
+                    "memoryPlane": False,
+                    "note": (
+                        "Certificate/genesis operations authority — not a memory "
+                        "plane. Removed from the fan-out plane map 2026-12-19; "
+                        "catalog entry retained because fleet integrations "
+                        "declare service-level dependencies on it."
+                    ),
+                },
+                "source": "nexus-core",
+            },
+            {
+                "integrationId": "globalmesh",
+                "name": "GlobalMesh",
+                "kind": "operations-authority-service",
+                "domain": "certificate-operations",
+                "endpoint": env_url("GLOBALMESH_SERVICE_URL")
+                or "http://globalmesh.default.svc.cluster.local",
+                "healthPath": "/health",
+                "capabilities": [
+                    "certificate-operations",
+                    "genesis-authority",
+                    "bitcoin-validation",
+                ],
+                "dependencies": [],
+                "dependencySource": "core-contract",
+                "metadata": {
+                    "estateEvidence": "live-cluster-service-observed",
+                    "memoryPlane": False,
+                    "note": (
+                        "Certificate/genesis operations authority — not a memory "
+                        "plane. Removed from the fan-out plane map 2026-12-19; "
+                        "catalog entry retained because fleet integrations "
+                        "declare service-level dependencies on it."
+                    ),
+                },
+                "source": "nexus-core",
+            },
+            {
                 "integrationId": "korenet-api",
                 "name": "KoreNet API",
                 "kind": "core-service",

@@ -64,7 +64,7 @@ var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or KORENET_SQL_CONNECTION_STRING.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: npgsqlOptions =>
     {
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
         npgsqlOptions.EnableRetryOnFailure(3);

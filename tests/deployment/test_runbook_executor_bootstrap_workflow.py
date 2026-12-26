@@ -210,10 +210,14 @@ def test_globalpipelines_rollout_rbac_scopes_existing_object_mutation():
             rule
             for rule in role["rules"]
             if resource in rule.get("resources", [])
-            and any(verb in rule.get("verbs", []) for verb in ("patch", "update", "delete"))
+            and any(
+                verb in rule.get("verbs", []) for verb in ("patch", "update", "delete")
+            )
         ]
         assert mutation_rules
-        assert all(rule.get("resourceNames") == [resource_name] for rule in mutation_rules)
+        assert all(
+            rule.get("resourceNames") == [resource_name] for rule in mutation_rules
+        )
 
     assert any(
         rule.get("resources") == ["deployments"] and rule.get("verbs") == ["create"]

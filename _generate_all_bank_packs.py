@@ -75,7 +75,7 @@ BANKS = {
 BANK_PAYMENTS = {
     "FNB": [
         ("FNB-P001","2025-08-15","BW Maiden (Personal)","Kore Collective Pty Ltd","ABSA Treasury 4110296083","5,000,000","ZAR","ABSA → FNB Treasury Transfer"),
-        ("FNB-P002","2025-09-01","Kore Collective Pty Ltd","StdBank SBZAZAJJ","Standard Bank 421058796","950,000,000","ZAR","StdBank → FNB Domestic EFT"),
+        ("FNB-P002","2025-09-01","Kore Collective Pty Ltd","StdBank SBZAZAJJ","Standard Bank REMOVED-PENDING-REONBOARDING","950,000,000","ZAR","StdBank → FNB Domestic EFT"),
         ("FNB-P003","2025-10-01","Kore Collective Pty Ltd","Various corridors","Sovereign Stack","500,000,000","ZAR","Sovereign Stack Treasury Accumulation"),
         ("FNB-P004","2025-11-12","Kore Collective Pty Ltd","ABSA Treasury","ABSA 4110296083","50,000,000","ZAR","ABSA → FNB E2E Mqwayi"),
         ("FNB-P005","2025-12-01","Kore Collective Pty Ltd","KoreNet GFO-777","Sovereign Stack","10,000,000,000","ZAR","GFO-777 FNB Treasury 10B"),
