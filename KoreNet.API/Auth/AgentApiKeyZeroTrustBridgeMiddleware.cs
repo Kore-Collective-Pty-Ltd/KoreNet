@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using KoreNet.API.Authorization;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Auth;

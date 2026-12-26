@@ -562,6 +562,12 @@ namespace Common.Fabric.Security
             var lastAuthTime = context.User?.Claims
                 .FirstOrDefault(c => c.Type == "auth_time")
                 ?.Value;
+            if (string.IsNullOrEmpty(lastAuthTime) && isAppOnlyMachinePrincipal)
+            {
+                lastAuthTime = context.User?.Claims
+                    .FirstOrDefault(c => c.Type == "iat")
+                    ?.Value;
+            }
 
             if (string.IsNullOrEmpty(lastAuthTime))
             {
@@ -591,6 +597,17 @@ namespace Common.Fabric.Security
             }
 
             return true;
+        }
+
+        private static bool IsAppOnlyMachinePrincipal(ClaimsPrincipal? user)
+        {
+            if (user?.Identity?.IsAuthenticated != true)
+                return false;
+            if (user.HasClaim("idtyp", "app"))
+                return true;
+            var hasClientCredentialIdentity = user.Claims.Any(c => c.Type == "appid" || c.Type == "azp");
+            var hasDelegatedScopes = user.Claims.Any(c => c.Type == "scp");
+            return hasClientCredentialIdentity && !hasDelegatedScopes;
         }
 
         private bool IsHighRiskOperation(HttpContext context)
