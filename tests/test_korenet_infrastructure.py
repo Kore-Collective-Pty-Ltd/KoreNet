@@ -4259,13 +4259,13 @@ class TestAzureSqlPersistenceLayer:
         )
 
         params = _parse_connection_string(
-            "host=myserver.postgres.database.azure.com;port=5432;dbname=korenet;user=admin;password=secret;sslmode=require"
+            "host=myserver.database.windows.net;port=1433;dbname=korenet;user=admin;password=secret;encrypt=true"
         )
-        assert params["host"] == "myserver.postgres.database.azure.com"
-        assert params["port"] == "5432"
+        assert params["host"] == "myserver.database.windows.net"
+        assert params["port"] == "1433"
         assert params["dbname"] == "korenet"
         assert params["user"] == "admin"
-        assert params["sslmode"] == "require"
+        assert params["encrypt"] == "true"
 
     def test_parse_connection_string_uri(self):
         """Test PostgreSQL URI connection string parsing."""

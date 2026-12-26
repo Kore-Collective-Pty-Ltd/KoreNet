@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+"""Repair GFO-36 UETR visibility + persistence index for four payments.
+
+- Registers UV (RailSync) for UETRs missing from visibility (Pappas, Groth).
+- Re-applies GFO visibility-repair (LICK-signed).
+- Backfills PostgreSQL `transactions` + sync ledgers when KORENET_SQL_CONNECTION_STRING is set.
+- Re-runs production probes (delegates to verify script).
+
+correlationId: SOV-GFO36-KORE-COLLECTIVE-20260521
+"""
+from __future__ import annotations
 import pathlib as _sqle_plib
 import sys as _sqle_sys
 
@@ -12,17 +22,6 @@ from _sql_env import sql_connection_string as _sql_connstr
 from _sql_env import sql_errors as _sql_errors
 from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
-# -*- coding: utf-8 -*-
-"""Repair GFO-36 UETR visibility + persistence index for four payments.
-
-- Registers UV (RailSync) for UETRs missing from visibility (Pappas, Groth).
-- Re-applies GFO visibility-repair (LICK-signed).
-- Backfills PostgreSQL `transactions` + sync ledgers when KORENET_SQL_CONNECTION_STRING is set.
-- Re-runs production probes (delegates to verify script).
-
-correlationId: SOV-GFO36-KORE-COLLECTIVE-20260521
-"""
-from __future__ import annotations
 
 import json
 import os
