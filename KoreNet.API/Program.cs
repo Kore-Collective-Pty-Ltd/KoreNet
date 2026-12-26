@@ -2734,7 +2734,8 @@ builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService>(sp =>
     Func<string, string?> resolver = signerId =>
     {
         var agent = registry?.Agents.FirstOrDefault(a =>
-            string.Equals(a.AgentId, signerId, StringComparison.OrdinalIgnoreCase));
+            string.Equals(a.AgentId, signerId, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(a.ShortName, signerId, StringComparison.OrdinalIgnoreCase));
         return agent is null ? null : $"fleet-{agent.ShortName}-lick-hmac-key";
     };
     var eventHub = sp.GetService<global::Common.Fabric.Messaging.IKoreEventHubPublisher>();
