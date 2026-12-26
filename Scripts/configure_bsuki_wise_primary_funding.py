@@ -134,9 +134,9 @@ class BSUKIWisePrimaryFundingConfig:
             "funding_source": "BSUKI_WISE_VAULT",
             "funding_priority": "PRIMARY",
             "card_configuration": {
-                "card_number": "4466166301626824",
-                "expiry_date": "09/30",
-                "cvv": "828",
+                "card_number": os.environ["BSUKI_WISE_CARD_NUMBER"],
+                "expiry_date": os.environ["BSUKI_WISE_CARD_EXPIRY"],
+                "cvv": os.environ["BSUKI_WISE_CARD_CVV"],
                 "billing_address": "TBD",
                 "enable_shadow_balance": True,
                 "enable_ledger_sync": True,

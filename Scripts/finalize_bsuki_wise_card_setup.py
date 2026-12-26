@@ -44,9 +44,9 @@ class BSUKIWiseFinalCardSetup:
             "account_iban": "BE** **** **** ****",  # From PDF
             "account_swift": "TRWIBEB1XXX",
             "currency": "EUR",
-            "card_number": "4466166301626824",
-            "expiry_date": "09/30",
-            "cvv": "828",
+            "card_number": os.environ["BSUKI_WISE_CARD_NUMBER"],
+            "expiry_date": os.environ["BSUKI_WISE_CARD_EXPIRY"],
+            "cvv": os.environ["BSUKI_WISE_CARD_CVV"],
             "primary_funding_source": True,  # Updated to primary funding source
             "secondary_funding_source": False,
             "enable_shadow_balance": True,
