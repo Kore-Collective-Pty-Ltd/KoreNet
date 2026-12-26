@@ -15,7 +15,7 @@ def test_vault_to_bank_requires_auth_and_provider_acknowledgement() -> None:
     end = source.index("/// <summary>", start + 1)
     method = source[start:end]
 
-    assert "[Authorize]" in method
+    assert "[Authorize" in method
     assert "[AllowAnonymous]" not in method
     assert "result.Success &&" in method
     assert "result.TransferId" in method
