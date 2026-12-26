@@ -125,7 +125,7 @@ public class OmegaCertificationTests
     }
 
     [Fact]
-    public void The_catalogue_seed_covers_all_seventy_seven_entries()
+    public void The_catalogue_seed_covers_all_ninety_four_entries()
     {
         var catalogue = OmegaSeedProfiles.BuildCatalogue();
         var canonical = OmegaCapabilityCatalogue.All();
@@ -977,6 +977,7 @@ public class OmegaCertificationTests
         // machine-marked as probe-owned rather than external evidence.
         var expectedRoot = OmegaEvidenceRoot.Compute([digest]);
         var assessments = await db.OmegaDimensionAssessments.ToListAsync();
+        var expectedRoot = OmegaEvidenceRoot.Compute([digest]);
         assessments.Should().HaveCount(2);
         assessments.Should().OnlyContain(a =>
             a.Outcome == OmegaOutcome.Pass
