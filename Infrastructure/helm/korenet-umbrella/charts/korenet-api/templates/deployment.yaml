@@ -145,6 +145,16 @@ spec:
               value: {{ .Values.zeroTrust.enabled | quote }}
             - name: Fleet__ManifestsRoot
               value: "/app/MSTeamsNotification.Module/TeamsAgentManifests"
+            - name: Fleet__HeartbeatStore
+              value: {{ (.Values.fleet.heartbeatStore | default "Redis") | quote }}
+            - name: Fleet__HeartbeatConsumer__Enabled
+              value: {{ .Values.fleet.heartbeatConsumer.enabled | quote }}
+            - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
+              value: {{ (.Values.fleet.heartbeatConsumer.serviceBusNamespaceFqdn | default "korenet-servicebus.servicebus.windows.net") | quote }}
+            - name: Fleet__HeartbeatConsumer__HeartbeatTopic
+              value: {{ (.Values.fleet.heartbeatConsumer.heartbeatTopic | default "sentinel-events") | quote }}
+            - name: Fleet__HeartbeatConsumer__SubscriptionName
+              value: {{ (.Values.fleet.heartbeatConsumer.subscriptionName | default "korenet-fleet-heartbeat-consumer") | quote }}
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:

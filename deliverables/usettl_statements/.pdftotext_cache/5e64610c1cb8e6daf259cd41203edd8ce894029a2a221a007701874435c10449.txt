@@ -1,0 +1,116 @@
+             JPMORGAN CHASE BANK, N.A.
+
+                          Corporate and Investment Banking Division
+
+                                           383 Madison Avenue, New York, NY 10179, United States
+                                                     SWIFT: CHASUS33 | Tel: +1 212 270 6000
+
+         OFFICIAL ACCOUNT CONFIRMATION
+
+Issued via JPMorgan Chase Bank, N.A. Connector | Bank API | OpenBanking API
+
+              All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          JPMORGAN/CONF/20261030/JPM-GBP-NOSTRO-001/F070CAD1
+                            30102612/0BB199B2-A733-45E0-91C4-611CXX
+      Document Reference:   30 October 2026 at 10:04:23 UTC
+      KoreID:               Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT CONFIRMATION
+
+Account Number:             JPM-GBP-NOSTRO-001
+Account Holder:             Kore Collective Pty Ltd - GBP Nostro
+Account Type:               Nostro (GBP Correspondent)
+Category:                   TREASURY
+Bank:                       JPMorgan Chase Bank, N.A.
+SWIFT/BIC:                  CHASUS33
+Branch Code:                021000021
+Branch:                     JPMorgan Chase Corporate Treasury
+Currency:                   GBP
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+Relationship Manager:       Dean Fuentes
+Bank Officer:               Catherine Walsh
+
+2. CONFIRMED BALANCE & FACILITY
+
+Confirmed Balance:          GBP 5,000,000,000.00
+Credit Line:                GBP 15,000,000,000.00 (Nostro Correspondent Facility)
+Total Available:            GBP 20,000,000,000.00
+Liquidity Pool:             JPM-GBP-POOL (GBP 30,000,000,000.00)
+Vault Pairing:              JPMORGAN-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+
+3. BANK-FACING EDGE RETRIEVAL CONFIRMATION
+
+Bank API:                   https://api.korenet.cloud/api/v1/jpmorgan/accounts/JPM-GBP-NOSTRO-001
+OpenBanking API:            https://api.korenet.cloud/api/open-banking/accounts/JPM-GBP-NOSTRO-001
+CoreLedger API:       https://api.korenet.cloud/api/v1/coreledger/jpmorgan/accounts/JPM-GBP-NOSTRO-001
+Authentication:       LICK HMAC-SHA256 (All 27 Variants) + JWT Bearer
+UV Visibility:        ALL 17 MODES ACTIVE
+OmniVision:           ALL 11 SCOPES ACTIVE
+Modifiers:            ALL 16 ACTIVE
+Response Status:      200 OK - BANK VERIFIED
+
+4. AUTHENTICATION EVIDENCE
+
+Sovereign Seal ID:    SOV-AUTH-1A43EFF6EB8B
+Seal Hash:            dee5eb2cf2cf914cc8f43362b867bb44632180e5fef8d5b4090e07cae7d2eded...
+Multi-Signature:      True (2-of-2)
+mTLS Certificate ID:  MTLS-SA-B059A957179F
+mTLS Fingerprint:     ead2e3b828500a0508e2a91a34ad57b7d0aad58b1f6651a4...
+Handshake ID:         SQQH-F91D1E2037584D1E
+Handshake Status:     COMPLETE
+
+                                     JPMORGAN CHASE BANK, N.A. - OFFICIAL BANK-ISSUED STAMP
+
+This account confirmation has been officially stamped and verified by JPMorgan Chase Bank, N.A. via the Bank Connector, Bank API, and OpenBanking API with full
+                                                                                                authentication stack.
+
+Stamp Reference:      JPMORGAN-CONF-STAMP-20261030-36E27BAF
+Verification Code:    B460117609B8325D
+Bank:                 JPMorgan Chase Bank, N.A. (Reg. OCC-Charter-8)
+FSP:                  N/A
+Regulated By:         Office of the Comptroller of the Currency (OCC)
+Date:                 30 October 2026
+Time:                 10:04:23 UTC
+
+                      BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:                 Bryan Wayne Maiden
+Title:                Governor & Sovereign Architect
+Role:                 BW Maiden Governor
+Signature ID:         SIG-BWM-001
+Digital Signature:    d1e13d1096aaaf0d8f488b3490c0bcff07daa879...
+Date:                 30 October 2026
+
+Name:                 Kore Society Sovereign DAO Cooperative
+Title:                Sovereign Entity
+Role:                 DAO Cooperative
+Signature ID:         SIG-KSSDC-001
+Digital Signature:    47da40fb4b94ee35507a538fadb34a8371b42970...
+Date:                 30 October 2026
+
+Name:                 General Benjii
+Title:                General & Security Officer
+Role:                 Security Authority
+Signature ID:         SIG-GBJ-001
+Digital Signature:    dd3acf74a076e4b78443c15febd2a324fbb0d6b4...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  fe7ae50250dfe345dc2df06ca385b698984544bc...
+Date:               30 October 2026
+
+                    JPMorgan Chase Bank, N.A. | Reg. No. OCC-Charter-8 | FSP N/A | Regulated by Office of the Comptroller of the Currency (OCC)
+                                                                   383 Madison Avenue, New York, NY 10179, United States
+
+                                          Document Hash: e8e28e1e101e9aa4ded197d73ef5daacd4568e47fd11b8080f733364a6cc1861

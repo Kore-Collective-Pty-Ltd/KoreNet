@@ -1,0 +1,489 @@
+CONS ORT I
+
+KORENET USETTL CONSORTIUM
+ACCOUNT & VAULT REGISTER -- SOVEREIGN-VAULT BASED · DOC-REF UST-STANBIC-ACCTS-20261210E·TFREUSHS E T T L
+ISSUE -- supersedes prior statements · accts 3 · vaults 2 · credit 2 · instr 0 Stanbic Bank Uganda Limited · node desks stanbic-uganda · BIC SBICUGKX · issued 2026-12-10T03:46Z
+
+KOREN
+
+1 · SOVEREIGN VAULT BASE
+Vault base evidence -- SOV-UGX-GLOBAL-EST · type config vault/corridor topology
+
+USETTL
+SEALED
+UST-STANBIC-ACCTS-20261210
+
+IC
+
+· UM
+
+S TANB
+
+Balance: masterBalance: UGX 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+
+Vault base evidence -- STANBIC-UG-RESERVE-VAULT · type bank-edge paired vault · bank-edge statement/confirmation
+
+Corporate account 9030018774606 · credit line USD 26,000,000,000.00 (5-Year 5% Coupon NCD Facility (EUR equivalent)) · pairing BAP-SBICUGKX-KORE-TREASURY-UG-001
+
+Corporate account 9030018774606-UGX · credit line UGX 0.00 (RTGS/UNISS Settlement) · pairing BAP-SBICUGKX-KORE-TREASURY-UG-001
+
+Source: config\vaults\omega777-global-nostro-estates.v1.yaml · bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STAN BIC_UGANDA)\confirmations\STANBIC_UGANDA_AccountConfirmation_9030018774606-UGX_Real_Sunnex_Limited_-_UGX_Operations_2 0261030_100423.pdf
+
+2 · TREASURY ACCOUNTS
+
+Account / Vault 9030018774606
+
+Type
+Sovereign Treasury Account / TREASURY
+
+CCY USD
+
+9030018774606-UGX
+
+Operational Account UGX (UGX) / OPERATIONAL
+
+Balance
+
+Basis
+
+balance USD 16,000,000,000.00 · available USD 42,000,000,000.00 · credit line USD 26,000,000,000.00 (5-Year 5% Coupon NCD Facility (EUR equivalent))
+
+STANBIC-UG-RESERVE-VAU LT · E002+E006
+
+balance UGX 0.00 · available STANBIC-UG-RESERVE-VAU UGX 0.00 · credit line UGX 0.00 LT · E001+E005 (RTGS/UNISS Settlement)
+
+3 · NOSTRO ACCOUNTS
+
+Nostro NOSTRO-UGX-G03
+
+Rail / Correspondent Stanbic Bank Uganda · BAP-UGX-G03
+
+CCY
+NOT EVIDENCED
+
+Facility / Balance config vault/corridor topology · E013
+
+4 · VAULT INVENTORY
+
+Vault Id SOV-UGX-GLOBAL-EST
+
+Type / custody
+NOT EVIDENCED
+
+STANBIC-UG-RESERVE-VAU bank-edge paired vault LT
+
+STANBIC-UG-UGX-POOL (UGX 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+STANBIC-UG-USD-POOL (USD 50,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+STANBIC-UG-UGX-POOL (UGX 10,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+STANBIC-UG-USD-POOL (USD 50,000,000,000.00)
+
+liquidity pool / bank-edge statement/confirmation
+
+Currency UGX
+NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED NOT EVIDENCED
+
+Balance masterBalance: UGX 100,000,000,000.00 (registry-declared/seeded amount; not bank-confirmed)
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+NOT EVIDENCED
+
+Pairing state E013
+E001 E001 E002 E005 E006
+
+5 · ACCOUNT & DEPOSITING LOCATORS
+
+Account 9030018774606
+
+Ledger account NOT EVIDENCED
+
+9030018774606-UGX NOT EVIDENCED
+
+Host / branch / routing
+branch Stanbic Bank Uganda Head Office
+branch Stanbic Bank Uganda Head Office
+
+Officer / pairing officer N/A · manager N/A
+officer N/A · manager N/A
+
+Evidence E002+E006
+E001+E005
+
+Account NOSTRO-UGX-G03
+
+Ledger account NOT EVIDENCED
+
+Host / branch / routing
+NOT EVIDENCED
+
+Officer / pairing
+NOT EVIDENCED
+
+Evidence E013
+
+6 · CREDIT LINES & BANK-ISSUED FACILITIES
+
+Account 9030018774606-UGX
+
+Ledger account 9030018774606-UGX
+
+CCY UGX
+
+Credit line
+UGX 0.00 (RTGS/UNISS Settlement)
+
+9030018774606
+
+9030018774606
+
+USD
+
+USD 26,000,000,000.00 (5-Year 5% Coupon NCD Facility (EUR equivalent))
+
+Vault / pairing Status
+
+STANBIC-UG-RE SERVE-VAULT · BAP-SBICUGKXKORE-TREASUR Y-UG-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E001
+
+STANBIC-UG-RE SERVE-VAULT · BAP-SBICUGKXKORE-TREASUR Y-UG-001
+
+EVIDENCED IN BANK-EDGE AC COUNT-CONFIR MATION · E002
+
+7 · INSTRUMENTS · KBOND · NOMFC · 4ONE7
+
+Context / item
+
+Bank / beneficiary / custodian evidence
+
+NO BANK-LINKED BOND/K BOND/NOMFC/4ONE7 INSTRUMENT ARTIFACT FOUND IN INDEXED SOURCES
+
+NOT EVIDENCED
+
+Identifiers
+NOT EVIDENCED
+
+Evidence
+NOT EVIDE NCED
+
+8 · NODE DESK & MEMBERSHIP
+
+Field USETTL membership ledger capabilities posting endpoint / contract posting account / paired vaults routes membership/pairing sources
+
+Value ADMITTED · signed-manifest · 2026-11-24T14:14:51.445Z post=True read=True sync=True -·0 SWIFT, RTGS E014+E015+E016+E017
+
+9 · USETTL PAIRING MANIFEST
+
+Field pairingId bankNodeId edgeNodeId bankTenantId koreTenantId trustAnchorId mandateId delegationId pairingCertificate jurisdiction issuedAt expiresAt alternate pairing identifiers pairingCertificate / certificate issue / expiry bank authorized officer Kore authorized officer
+
+Value BAP-SBICUGKX-KORE-TREASURY-UG-001 stanbic-uganda agent-stanbic-uganda SBICUGKX-TENANT KORE-COLLECTIVE-PTY-LTD TA-BAP-SBICUGKX-KORE-TREASURY-UG-001 MANDATE-BAP-SBICUGKX-KORE-TREASURY-UG-001 DEL-BAP-SBICUGKX-KORE-TREASURY-UG-001 KSSCP-CERT-BAP-SBICUGKX-KORE-TREASURY-UG-001 UG 2026-11-24T00:00:00Z 2027-11-24T00:00:00Z NOT EVIDENCED KSSCP-CERT-BAP-SBICUGKX-KORE-TREASURY-UG-001 2026-11-24T00:00:00Z / 2027-11-24T00:00:00Z NOT EVIDENCED IN USETTL MANIFEST (signature block present) NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+10 · PERMITTED SCOPES & OUTSTANDING ITEMS
+
+Scope class Allowed operations
+Allowed message types
+Allowed ledger scopes Allowed settlement scopes Allowed communication scopes
+
+Permitted values evidenced PAYMENT_INSTRUCTION, DELIVERY_STATUS, GPI_TRACK, LEDGER_SYNC, RECONCILIATION, SETTLEMENT_CONFIRM, INSTRUCTION_INGEST PAYMENT, SETTLEMENT, LEDGER, RECONCILIATION, TREASURY, OPS, TECHNICAL, SECURITY, GOVERNANCE, COMPLIANCE settlement, reconciliation, nostro, vostro swift-mx, pacs008, rtn, gpi treasury, ops
+
+Item Countersigned manifest Channel credentials Live channel enrolment Settlement / nostro coordinates Named technical contact Release obligation
+Release obligation
+
+Status / obligation exactly as evidenced COMPLETE - signed manifest on file OUTSTANDING - credentials missing OUTSTANDING OUTSTANDING - data missing OUTSTANDING release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline release of at least USD 7,700,000.00 (or the corridor equivalent) through the paired channel by the member deadline
+
+11 · SIGNATORIES · OFFICERS · COUNTERSIGNATURES
+
+Kind digital notarization / authorised signature
+digital notarization / authorised signature
+digital notarization / authorised signature
+digital notarization / authorised signature
+letter author / officer relationship manager bank officer bank-edge seal / authentication
+bank-edge seal / authentication
+
+Name / counterparty Bryan Wayne Maiden
+Kore Society Sovereign DAO Cooperative
+General Benjii
+Notary Public
+Bryan Maiden N/A N/A Stanbic Bank Uganda Limited
+Stanbic Bank Uganda Limited
+
+Title / role
+
+Signature / seal / certificate evidence
+
+Evidence
+
+Governor & Sovereign Architect / BW signatureId: SIG-BWM-001 Maiden Governor
+
+E001+E00 2+E005+E 006+E007 +E008+E0 09
+
+Sovereign Entity / DAO Cooperative signatureId: SIG-KSSDC-001
+
+E001+E00 2+E005+E 006+E007 +E008+E0 09
+
+General & Security Officer / Security signatureId: SIG-GBJ-001 Authority
+
+E001+E00 2+E005+E 006+E007 +E008+E0 09
+
+Certified Notary Public / Digital Notary Public
+
+signatureId: SIG-NP-001
+
+E001+E00 2+E005+E 006+E007 +E008+E0 09
+
+Director -- Kore Collective Pty Ltd / KoreNet Treasury Operations
+
+NOT EVIDENCED
+
+E003+E00 4
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+NOT EVIDENCED / bank evidenced NOT EVIDENCED contact
+
+E001+E00 5
+
+account-confirmation
+
+seal: SOV-AUTH-92ED7CE96773 | mTLS cert: MTLS-SA-8738F77F671C | multi-sig: True (2-of-2)
+
+E001
+
+account-confirmation
+
+seal: SOV-AUTH-A62E81715A87 | mTLS cert: MTLS-SA-81E02C5EA110 | multi-sig: True (2-of-2)
+
+E002
+
+Kind
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+bank-edge seal / authentication
+USETTL bank authorized officer
+USETTL Kore authorized officer
+
+Name / counterparty
+
+Title / role
+
+BW Maiden / General Benjii statement
+
+BW Maiden / General Benjii statement
+
+Stanbic Bank Uganda Limited vault-confirmation (Reg. BOU-LIC-STANBIC_BA NK_UGANDA)
+
+Stanbic Bank Uganda Limited vault-confirmation (Reg. BOU-LIC-STANBIC_BA NK_UGANDA)
+
+Stanbic Bank Uganda Limited vault-confirmation (Reg. BOU-LIC-STANBIC_BA NK_UGANDA)
+
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+NOT EVIDENCED IN USETTL MANIFEST (signature block present)
+
+pairing-manifest signature block pairing-manifest signature block
+
+Signature / seal / certificate evidence
+
+Evidence
+
+seal: SOV-AUTH-CB9D33948097 | E005 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-FC13DCA97312 | E006 mTLS cert: NOT EVIDENCED | multi-sig: True (2-of-2)
+
+seal: SOV-AUTH-C3C500A9F4E1 | mTLS cert: MTLS-SA-17183AB705B2 | multi-sig: NOT EVIDENCED
+
+E007
+
+seal: SOV-AUTH-4C347B8120E3 | mTLS cert: MTLS-SA-CDC5EF535E31 | multi-sig: NOT EVIDENCED
+
+E008
+
+seal: SOV-AUTH-EDBF2A11AB68 | mTLS cert: MTLS-SA-5DB9E603D8DF | multi-sig: NOT EVIDENCED
+
+E009
+
+NOT EVIDENCED unless
+
+E014+E01
+
+separately signed artifact is supplied 5+E016+E
+
+017
+
+NOT EVIDENCED unless
+
+E014+E01
+
+separately signed artifact is supplied 5+E016+E
+
+017
+
+12 · VERIFICATION EVIDENCE LOCATORS
+
+Artifact / account
+account-confirmation / 9030018774606-UGX
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+STANBIC_UGANDA-CONF-ST C1963F4A14D824EB AMP-20261030-41DCDFDB
+
+account-confirmation / 9030018774606 STANBIC_UGANDA-CONF-ST 93854C97691CA0BA AMP-20261030-15FD86CD
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+enablement-letter / NOT EVIDENCED NOT EVIDENCED
+
+NOT EVIDENCED
+
+statement / 9030018774606-UGX
+
+STANBIC_UGANDA-STMT-ST 49EF55D99CA6AEE3 AMP-20261030-52BA5C4B
+
+statement / 9030018774606
+
+STANBIC_UGANDA-STMT-ST 1AFCEC6D494F74FF AMP-20261030-1487639F
+
+vault-confirmation / NOT EVIDENCED
+
+STANBIC_UGANDA-VCONF-S C984C95E48F50875 TAMP-20261030-6B7BD454
+
+vault-confirmation / NOT EVIDENCED
+
+STANBIC_UGANDA-VCONF-S 866D76A693C08EC6 TAMP-20261030-959AD405
+
+vault-confirmation / NOT EVIDENCED
+
+STANBIC_UGANDA-VCONF-S E7695323B925634A TAMP-20261030-ED90D3A3
+
+Document hash / response
+
+Evidenc e
+
+4f2d3b823a2e75f80dc42 E001 be6166f1c7652f6d1672f 1808c4991a418c93bd163 2 / 200 OK - BANK VERIFIED
+
+93d6b3f6de66c72487bd0 9fb18426d2a25ecd7a8db 953d0e6e7096e2fb5cd11 b / 200 OK - BANK VERIFIED
+
+E002
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E003
+
+NOT EVIDENCED / NOT EVIDENCED
+
+E004
+
+06832d67cc12828e0c7fc 2f44872897dae60eccf12 327509aa499000cee7b8d c / NOT EVIDENCED
+
+E005
+
+a6f14ce75c2f75a8fccc85 E006 98c7c66f38f7f78db7b45 3bb802f9c67c3af4f5127 / NOT EVIDENCED
+
+b9716549f1211ebd5ca8a d4d0e548ecf2d3acf75fba c098796e8e53778f2442f / NOT EVIDENCED
+
+E007
+
+6017077ea29c2875b9987 E008 2b14e4b62f1c55df3ceaf2 14d8d67dd9607e83221a 3 / NOT EVIDENCED
+
+76cfd891be5083f6593f5 E009 3bec3ca37b3b88121f2df c45c5e26f21549f70c93aa / NOT EVIDENCED
+
+Artifact / account
+
+Stamp reference
+
+Verification code (evidence locator only)
+
+Document hash / response
+
+Evidenc e
+
+vault-summary / NOT EVIDENCED
+
+STANBIC_UGANDA-VAULT-S 1EC6A3060AADE8B8 TAMP-20261030-1756B726
+
+00e727ff031c915f76920e E010 da0208440ea516e198039 a1744ed5c850b86007c11 / NOT EVIDENCED
+
+vault-summary / NOT EVIDENCED
+
+STANBIC_UGANDA-VAULT-S 2ABD44832C218FFA TAMP-20261030-DA39AE95
+
+037bd6290a059cb98ce0d E011 524ecb8560c03148b2542 4b4d62244a861c789862 2f / NOT EVIDENCED
+
+vault-summary / NOT EVIDENCED
+
+STANBIC_UGANDA-VAULT-S D422B725DB4FB1DE TAMP-20261030-C10E3507
+
+1c8a036db546ab981544a 8b5b5d8a72cedde604b0c 97b73a30d31dc6a8a6e30 3 / NOT EVIDENCED
+
+E012
+
+Verification codes are document/evidence locators only. They do not authorise payment, release, clearing, settlement, debit, credit, redemption, or access to funds.
+
+13 · STATEMENT CONTROL & BIC EVIDENCE
+
+Field Statement ID Issued Payload SHA-256 BIC evidence audit Evidence posture
+
+Value USETTL-STMT-STANBIC-UGANDA-20261210_034621 2026-12-10 03:46:21 UTC f0beace883762720cf75c5ede16ab524713574d06b7783d6932174943387d246 SBICUGKX: ISO 9362 correspondent directory match: STANBIC BANK UGANDA LIMITED Consolidated evidence locator only; fabricated=false; missing fields are explicitly marked NOT EVIDENCED.
+
+14 · SOURCE EVIDENCE REGISTER
+
+Ref E001 E002 E003 E004 E005 E006 E007 E008 E009 E010 E011 E012 E013 E014 E015 E016 E017
+
+Source artifact
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\confirmations\STANBIC_UGANDA _AccountConfirmation_9030018774606-UGX_Real_Sunnex_Limited_-_UGX_Operations_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\confirmations\STANBIC_UGANDA _AccountConfirmation_9030018774606_Real_Sunnex_Limited_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\letters\STANBIC_UGANDA_Bank_Side_Enablement_Request_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\letters\STANBIC_UGANDA_Bank_Side_Enablement_Request_20261030_102621.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\statements\STANBIC_UGANDA_St atement_9030018774606-UGX_Real_Sunnex_Limited_-_UGX_Operations_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\statements\STANBIC_UGANDA_Statement_9030018774606_Real_Sunnex_Limited_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\vaults\STANBIC_UGANDA_VaultConfirmation_STANBIC-UG-CALLABLE-VAULT_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\vaults\STANBIC_UGANDA_VaultConfirmation_STANBIC-UG-INFINITY-VAULT_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\vaults\STANBIC_UGANDA_VaultConfirmation_STANBIC-UG-RESERVE-VAULT_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\vaults\STANBIC_UGANDA_Vault_Summary_STANBIC-UG-CALLABLE-VAULT_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\vaults\STANBIC_UGANDA_Vault_Summary_STANBIC-UG-INFINITY-VAULT_20261030_100423.pdf
+bank_edge_docs_all\AFRICA\Uganda (UG)\Stanbic Bank Uganda Limited (STANBIC_UGANDA)\vaults\STANBIC_UGANDA_Vault_Summary_STANBIC-UG-RESERVE-VAULT_20261030_100423.pdf
+config\vaults\omega777-global-nostro-estates.v1.yaml
+config/usettl/member-bank-roots.json
+site\usettl\banks\stanbic-uganda\USETTL_PAIRING_MANIFEST_STANBIC_UGANDA.docx
+site\usettl\banks\stanbic-uganda\01_PAIRING_MANIFEST.pdf
+site\usettl\banks\stanbic-uganda\USETTL_MANIFEST_STANBIC_UGANDA.pdf
+
+Ref E018
+
+Source artifact config/accounts/correspondents/africa_east.json
+
+15 · CERTIFICATION & PROVENANCE
+This unified statement consolidates repository-resident USETTL membership, pairing, account, ledger, vault, credit-line, instrument and bank-edge evidence for locating accounts signed off on the KoreNet/USETTL ledger. It is an evidence register only. It is not a bank statement substitute, payment instruction, bank confirmation, settlement-finality certificate, funds-release demand, or authorisation to move funds. Fields marked NOT EVIDENCED were not found in the inspected evidence and have not been inferred. Verification references are evidence locators only, not payment authorisation or clearing codes.
+PROVENANCE: balances and facilities are reproduced only where present in structured repository, bank-edge, vault, NCD, nostro, or operation artifacts. Registry assertions and locally declared vault operations are not represented as bank-side finality. Account numbers shown are evidence locators, not newly invented bank-confirmed IBANs. Issued 2026-12-10 03:46:21 UTC. Payload SHA-256 f0beace883762720cf75c5ede16ab524713574d06b7783d6932174943387d246.
+
+KORENET USETTL Registrar
+
+Authorized signatory
+
+consortium seal applied 2026-12-10 03:46:21 UTC
+
+________________________________
+
+Kore Collective (Pty) Ltd
+
+Bank-side countersignature
+________________________________ Stanbic Bank Uganda Limited node desk
+
+SEALED · USETTL
