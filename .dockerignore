@@ -364,6 +364,8 @@ ABN_AMRO_KORENET_BRANDED/**
 !KoreNet.Governance/**
 !Directory.Build.props
 !Directory.Build.targets
+!config/onboarding/usettl-five-institution-prepared-pairings.v1.json
+!config/onboarding/usettl-control-plane-bank-terms.v1.json
 
 # --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
 # above re-ignore these directories; dockerignore is last-match-wins) ---
@@ -429,8 +431,6 @@ Sentinel/Mobile/
 !services/usettl-control-plane/
 !services/usettl-control-plane/**
 !config/onboarding/
-!config/onboarding/usettl-five-institution-prepared-pairings.v1.json
-!config/onboarding/usettl-control-plane-bank-terms.v1.json
 !Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 !Scripts/execute_emergency_payroll_dispatch.py
 !Scripts/execute_korenet_go_live_prod_001.py

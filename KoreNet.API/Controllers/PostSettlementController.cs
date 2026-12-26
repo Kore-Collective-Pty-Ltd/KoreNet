@@ -15,6 +15,7 @@ using Microsoft.Extensions.Configuration;
 using KoreNet.Common.Enums;
 using global::Common.Fabric.Services;
 using Fabric.Data.Data;
+using Fabric.Data.Gates;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
@@ -93,6 +94,9 @@ namespace KoreNet.API.Controllers
         private async Task<(Fabric.Data.Entities.SettlementTransactionEntity? record, bool created)> UpsertSettlementRecordAsync(
             string? paymentKey, Action<Fabric.Data.Entities.SettlementTransactionEntity> mutate, CancellationToken ct)
         {
+            // Latch-bound per write: this method persists a SettlementTransactions row,
+            // and a write that cannot consult the latch cannot be stopped.
+            await AutonomyLatch.RequireAutonomyAsync(_dbContext, "post_settlement_upsert_record", ct);
             if (string.IsNullOrWhiteSpace(paymentKey)) return (null, false);
             var record = await _dbContext.SettlementTransactions
                 .Where(t => t.PaymentId == paymentKey || t.Uetr == paymentKey)
