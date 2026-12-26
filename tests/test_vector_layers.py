@@ -348,10 +348,7 @@ def test_mesh_promote_nonexistent_raises():
 
 def test_mesh_batch_store():
     mesh = vm.VectorMesh(clock=lambda: FIXED)
-    items = [
-        {"kore_id": _kid(), "payload": {"i": i}}
-        for i in range(5)
-    ]
+    items = [{"kore_id": _kid(), "payload": {"i": i}} for i in range(5)]
     items[2]["kore_id"] = "invalid-id"  # force one quarantine
     records = mesh.batch_store(items)
     assert len(records) == 5
@@ -437,7 +434,9 @@ def test_mesh_search_hybrid_metric():
     a = _kid()
     mesh.store(a, {"text": "quantum sovereign treasury"}, vector=[1.0, 0.0])
     mesh.store(_kid(), {"text": "irrelevant content here"}, vector=[0.0, 1.0])
-    hits = mesh.search(query_text="treasury sovereign", query_vector=[1.0, 0.0], metric="hybrid", k=2)
+    hits = mesh.search(
+        query_text="treasury sovereign", query_vector=[1.0, 0.0], metric="hybrid", k=2
+    )
     assert hits[0][0].kore_id == a
 
 
@@ -517,7 +516,6 @@ def test_mesh_stats_namespace_breakdown():
     assert s["namespaces"]["ns-1"]["total"] == 3
     assert s["namespaces"]["ns-1"]["quarantined"] == 1
     assert s["namespaces"]["ns-2"]["total"] == 1
-
 
 
 def test_mesh_search_excludes_unverified():

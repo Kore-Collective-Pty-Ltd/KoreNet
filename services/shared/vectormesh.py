@@ -58,7 +58,13 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tupl
 
 import koreid
 
-__all__ = ["MeshRecord", "MeshTombstone", "VectorMesh", "NamespacedMesh", "MeshSnapshot"]
+__all__ = [
+    "MeshRecord",
+    "MeshTombstone",
+    "VectorMesh",
+    "NamespacedMesh",
+    "MeshSnapshot",
+]
 
 
 Verifier = Callable[[str, Any], bool]
@@ -110,7 +116,9 @@ def _tf(tokens: List[str]) -> Dict[str, float]:
     return {t: ((k1 + 1) * c) / (k1 + c) for t, c in freq.items()}
 
 
-def _bm25_score(q_tokens: List[str], doc_tfs: Dict[str, float], idf: Dict[str, float]) -> float:
+def _bm25_score(
+    q_tokens: List[str], doc_tfs: Dict[str, float], idf: Dict[str, float]
+) -> float:
     return sum(idf.get(t, 0.0) * doc_tfs.get(t, 0.0) for t in set(q_tokens))
 
 
@@ -129,6 +137,7 @@ def _payload_hash(payload: Any) -> str:
 
 # ── data structures ────────────────────────────────────────────────────────────
 
+
 @dataclass
 class MeshRecord:
     kore_id: str
@@ -140,8 +149,8 @@ class MeshRecord:
     updated_at: Optional[datetime] = None
     payload_hash: str = ""
     namespace: str = "default"
-    chain_block_hash: Optional[str] = None   # CHAIN_ANCHOR_OPTIONAL
-    attestation_tag: Optional[str] = None    # SOVEREIGN_ATTESTATION
+    chain_block_hash: Optional[str] = None  # CHAIN_ANCHOR_OPTIONAL
+    attestation_tag: Optional[str] = None  # SOVEREIGN_ATTESTATION
     record_id: str = field(default_factory=lambda: str(uuid.uuid4()))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -153,7 +162,11 @@ class MeshRecord:
             "verified": self.verified,
             "reason": self.reason,
             "stored_at": self.stored_at.astimezone(timezone.utc).isoformat(),
-            "updated_at": self.updated_at.astimezone(timezone.utc).isoformat() if self.updated_at else None,
+            "updated_at": (
+                self.updated_at.astimezone(timezone.utc).isoformat()
+                if self.updated_at
+                else None
+            ),
             "payload_hash": self.payload_hash,
             "namespace": self.namespace,
             "chain_block_hash": self.chain_block_hash,
@@ -187,6 +200,7 @@ class MeshRecord:
 @dataclass
 class MeshTombstone:
     """Immutable eviction record (EVICT_WITH_AUDIT)."""
+
     record_id: str
     kore_id: str
     namespace: str
@@ -221,6 +235,7 @@ class MeshTombstone:
 
 # ── main class ─────────────────────────────────────────────────────────────────
 
+
 class VectorMesh:
     """Quantum Sovereign VectorMesh — full in-process reference implementation.
 
@@ -249,7 +264,7 @@ class VectorMesh:
         self._rid_index: Dict[str, MeshRecord] = {}
         self._tombstones: List[MeshTombstone] = []
         self._evicted_rids: set = set()
-        self._df: Dict[str, int] = {}   # IDF corpus (word -> doc count)
+        self._df: Dict[str, int] = {}  # IDF corpus (word -> doc count)
         self._doc_count: int = 0
 
     # ── internal ───────────────────────────────────────────────────────────────
@@ -275,8 +290,7 @@ class VectorMesh:
     def _idf(self) -> Dict[str, float]:
         N = max(self._doc_count, 1)
         return {
-            w: math.log((N - df + 0.5) / (df + 0.5) + 1)
-            for w, df in self._df.items()
+            w: math.log((N - df + 0.5) / (df + 0.5) + 1) for w, df in self._df.items()
         }
 
     def _index_idf(self, payload: Any) -> None:
@@ -337,7 +351,12 @@ class VectorMesh:
         """Atomic multi-record ingest. Each item: {kore_id, payload, vector?}.
         All items are stored; a failure in one does not block others."""
         return [
-            self.store(item["kore_id"], item["payload"], item.get("vector"), namespace=namespace)
+            self.store(
+                item["kore_id"],
+                item["payload"],
+                item.get("vector"),
+                namespace=namespace,
+            )
             for item in items
         ]
 
@@ -386,7 +405,9 @@ class VectorMesh:
         self._index_idf(payload)
         return rec
 
-    def evict(self, kore_id: str, *, reason: str = "sovereignty-request") -> MeshTombstone:
+    def evict(
+        self, kore_id: str, *, reason: str = "sovereignty-request"
+    ) -> MeshTombstone:
         """Evict a record (GDPR / data-sovereignty removal).
 
         The payload is removed from all retrieval surfaces. An immutable tombstone
@@ -395,7 +416,11 @@ class VectorMesh:
         """
         rec = self._index.get(kore_id)
         if rec is None:
-            found = [r for r in self._records if r.kore_id == kore_id and r.record_id not in self._evicted_rids]
+            found = [
+                r
+                for r in self._records
+                if r.kore_id == kore_id and r.record_id not in self._evicted_rids
+            ]
             if not found:
                 raise KeyError(f"No record with kore_id={kore_id!r}")
             rec = found[-1]
@@ -422,7 +447,11 @@ class VectorMesh:
         """
         quarantine_rec = None
         for r in reversed(self._records):
-            if r.kore_id == kore_id and not r.verified and r.record_id not in self._evicted_rids:
+            if (
+                r.kore_id == kore_id
+                and not r.verified
+                and r.record_id not in self._evicted_rids
+            ):
                 quarantine_rec = r
                 break
         if quarantine_rec is None:
@@ -454,7 +483,11 @@ class VectorMesh:
 
     def training_set(self) -> List[MeshRecord]:
         """Only verified records (TRAIN_ONLY_KOREID_VALID + BLOCK_UNVERIFIED_DATA)."""
-        return [r for r in self._records if r.verified and r.record_id not in self._evicted_rids]
+        return [
+            r
+            for r in self._records
+            if r.verified and r.record_id not in self._evicted_rids
+        ]
 
     def quarantined(self) -> List[MeshRecord]:
         """Records blocked from training/trusted retrieval and why.
@@ -531,7 +564,9 @@ class VectorMesh:
 
         scored: List[Tuple[MeshRecord, float]] = []
         for r in pool:
-            if kind is not None and not (isinstance(r.payload, dict) and r.payload.get("kind") == kind):
+            if kind is not None and not (
+                isinstance(r.payload, dict) and r.payload.get("kind") == kind
+            ):
                 continue
             if metric == "cosine":
                 score = _cosine(query_vector or [], r.vector or [])
@@ -542,7 +577,11 @@ class VectorMesh:
             elif metric == "jaccard":
                 score = _jaccard(query_text or "", _text_of(r.payload))
             elif metric == "hybrid":
-                v = _cosine(query_vector or [], r.vector or []) if (query_vector and r.vector) else 0.0
+                v = (
+                    _cosine(query_vector or [], r.vector or [])
+                    if (query_vector and r.vector)
+                    else 0.0
+                )
                 raw = _bm25_score(q_tokens, _tf(_tokens(_text_of(r.payload))), idf)
                 t = min(raw / 5.0, 1.0) if raw > 0 else 0.0
                 score = 0.6 * v + 0.4 * t
@@ -550,7 +589,9 @@ class VectorMesh:
                 if query_vector is not None and r.vector:
                     score = _cosine(query_vector, r.vector)
                 elif query_text is not None:
-                    score = _bm25_score(q_tokens, _tf(_tokens(_text_of(r.payload))), idf)
+                    score = _bm25_score(
+                        q_tokens, _tf(_tokens(_text_of(r.payload))), idf
+                    )
                 else:
                     score = 0.0
             scored.append((r, score))
@@ -596,7 +637,9 @@ class VectorMesh:
     def restore(self, snap: Dict[str, Any]) -> None:
         """Restore from snapshot (idempotent: clears and re-hydrates)."""
         self._records = [MeshRecord.from_dict(d) for d in snap.get("records", [])]
-        self._tombstones = [MeshTombstone.from_dict(d) for d in snap.get("tombstones", [])]
+        self._tombstones = [
+            MeshTombstone.from_dict(d) for d in snap.get("tombstones", [])
+        ]
         self._evicted_rids = set(snap.get("evicted_rids", []))
         self._df = snap.get("df", {})
         self._doc_count = snap.get("doc_count", 0)
@@ -620,6 +663,7 @@ class VectorMesh:
 
 # ── namespace proxy ────────────────────────────────────────────────────────────
 
+
 class NamespacedMesh:
     """A namespace-scoped view over a VectorMesh (NAMESPACE_ISOLATION).
 
@@ -630,7 +674,9 @@ class NamespacedMesh:
         self._mesh = mesh
         self._ns = namespace
 
-    def store(self, kore_id: str, payload: Any, vector: Optional[Sequence[float]] = None) -> MeshRecord:
+    def store(
+        self, kore_id: str, payload: Any, vector: Optional[Sequence[float]] = None
+    ) -> MeshRecord:
         return self._mesh.store(kore_id, payload, vector, namespace=self._ns)
 
     def batch_store(self, items: List[Dict[str, Any]]) -> List[MeshRecord]:
@@ -640,10 +686,14 @@ class NamespacedMesh:
         rec = self._mesh.get(kore_id)
         return rec if (rec and rec.namespace == self._ns) else None
 
-    def update(self, kore_id: str, payload: Any, vector: Optional[Sequence[float]] = None) -> MeshRecord:
+    def update(
+        self, kore_id: str, payload: Any, vector: Optional[Sequence[float]] = None
+    ) -> MeshRecord:
         return self._mesh.update(kore_id, payload, vector)
 
-    def evict(self, kore_id: str, *, reason: str = "sovereignty-request") -> MeshTombstone:
+    def evict(
+        self, kore_id: str, *, reason: str = "sovereignty-request"
+    ) -> MeshTombstone:
         return self._mesh.evict(kore_id, reason=reason)
 
     def promote(self, kore_id: str, *, reviewer: str = "manual-review") -> MeshRecord:
@@ -663,7 +713,12 @@ class NamespacedMesh:
 
     def stats(self) -> Dict[str, Any]:
         s = self._mesh.stats()
-        return {"namespace": self._ns, **s["namespaces"].get(self._ns, {"total": 0, "verified": 0, "quarantined": 0})}
+        return {
+            "namespace": self._ns,
+            **s["namespaces"].get(
+                self._ns, {"total": 0, "verified": 0, "quarantined": 0}
+            ),
+        }
 
 
 # ── type alias ─────────────────────────────────────────────────────────────────
