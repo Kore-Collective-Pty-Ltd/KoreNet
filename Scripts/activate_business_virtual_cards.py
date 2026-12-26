@@ -247,8 +247,7 @@ def activate_business_card(cardholder_name, index):
         return {
             "success": True,
             "cardId": card_id,
-            "cardNumber": card_number,
-            "cvv": cvv,
+            "cardNumber": f"{card_number[:6]}******{card_number[-4:]}",
             "expiryDate": expiry_date,
             "accountHolder": cardholder_name,
             "accountNumber": CORPORATE_ACCOUNT_NUMBER,
