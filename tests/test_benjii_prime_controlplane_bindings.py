@@ -108,6 +108,10 @@ def test_benjii_autonomy_policy_is_bounded_and_machine_readable(
         ("monitor settlement health", "read", "read"),
         ("dispatch", None, "dispatch"),
         ("dispatch", "shadow", "shadow"),
+        ("dispatch", "sandbox", "sandbox"),
+        ("sandbox probe", "read", "sandbox"),
+        ("simulate route", "read", "shadow"),
+        ("deploy service", "sandbox", "commit"),
         ("dispatch", "commit", "commit"),
         ("dispatch", "arm", "arm"),
         ("unknown action", None, "shadow"),
@@ -152,6 +156,28 @@ def test_orchestration_keeps_sensitive_steps_proposal_only(client_and_app) -> No
         assert step["autoExecutable"] is False
         assert step["status"] == "PROPOSED_AWAITING_CONFIRMATION"
         assert step["pnrPreflightRequired"] is True
+
+
+def test_orchestration_separates_live_dispatch_from_nonproduction(client_and_app) -> None:
+    client, _bpa = client_and_app
+    response = client.post("/api/v1/prime/orchestrate", json={
+        "objective": "Classification regression",
+        "steps": [
+            {"action": "dispatch", "agent": "ops"},
+            {"action": "dispatch", "kind": "shadow"},
+            {"action": "sandbox probe"},
+            {"action": "unknown action"},
+        ],
+    })
+    assert response.status_code == 200
+    plan = response.json()["plan"]
+    assert plan[0]["kind"] == "dispatch"
+    assert plan[0]["status"] == "AUTO_EXECUTABLE_LIVE"
+    assert plan[0]["autoExecutable"] is True
+    assert [step["kind"] for step in plan[1:]] == ["shadow", "sandbox", "shadow"]
+    for step in plan[1:]:
+        assert step["status"] == "NON_PRODUCTION_ONLY"
+        assert step["autoExecutable"] is False
 
 
 def test_service_index_is_honest_and_read_only(client_and_app) -> None:
