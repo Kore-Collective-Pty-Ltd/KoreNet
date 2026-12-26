@@ -13,7 +13,8 @@ Doctrine:
   surface as the service — it cannot execute funding, settlement or any
   financial action. ``proposals()`` returns gated runbook drafts; execution
   stays behind the runbook gate + confirmation phrase.
-- **Fail-open reads.** Transport/HTTP errors return ``None`` (or ``[]`` for
+- **Settlement handoff** raises on missing identity, TLS or policy failures.
+- **Other reads.** Transport/HTTP errors return ``None`` (or ``[]`` for
   list surfaces) so an ops-plane outage never breaks a caller — the same
   posture as ``presence_client`` / ``korenet_prime_client``.
 - **Identity when provisioned.** When ``KORENET_FLEET_JWT`` is set the client
@@ -25,6 +26,9 @@ Doctrine:
 
 from __future__ import annotations
 
+import http.client
+import re
+import ssl
 import hashlib
 import hmac
 import json
@@ -45,6 +49,14 @@ def _lick_key(agent_id: str) -> Optional[str]:
         if v:
             return v
     return os.getenv("KORENET_LICK_HMAC_KEY") or None
+
+
+def fleet_tls_context() -> ssl.SSLContext:
+    """Use the workload's current CA and client certificate on each new connection."""
+    ctx = ssl.create_default_context(cafile=os.environ["KORENET_FLEET_CA_FILE"])
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+    ctx.load_cert_chain(os.environ["KORENET_FLEET_CERT_FILE"], os.environ["KORENET_FLEET_KEY_FILE"])
+    return ctx
 
 
 class TreasuryOpsClient:
@@ -139,6 +151,56 @@ class TreasuryOpsClient:
             return None
 
     # --------------------------------------------------------------- surface
+
+    def settlement_handoff(self, reference: str, *, mode: str = "unified",
+                           correlation_id: str, policy_revision: str) -> Dict[str, Any]:
+        """Verify an exact route over fleet mTLS. No submission or fallback.
+
+        The caller supplies an existing STL reference. Keep it out of query
+        logs and use it as the mandate-bound Node Desk reference on handoff.
+        """
+        if mode not in ("unified", "slt") or not re.fullmatch(r"STL-[A-Za-z0-9][A-Za-z0-9._-]{0,155}", reference):
+            raise ValueError("INVALID_SETTLEMENT_SELECTOR")
+        if not re.fullmatch(r"[0-9a-f]{12}", policy_revision):
+            raise ValueError("INVALID_POLICY_REVISION")
+        correlation = str(uuid.UUID(correlation_id))
+        tenant = str(uuid.UUID(os.environ["KORENET_TENANT_ID"]))
+        if not self.jwt_token or not self.lick_key or not self.agent_id or self.agent_id == "fleet-agent":
+            raise ValueError("FLEET_IDENTITY_REQUIRED")
+        # Operator-configured origin only. Do not use the TOS base URL or follow redirects.
+        origin = urllib.parse.urlsplit(os.environ["KORENET_NATIVE_ROUTE_ORIGIN"])
+        if (origin.scheme != "https" or not origin.hostname or origin.username is not None
+                or origin.path not in ("", "/") or origin.query or origin.fragment):
+            raise ValueError("INVALID_NATIVE_ROUTE_ORIGIN")
+        context = fleet_tls_context()
+        headers = {
+            **self._sign(b""), "Authorization": f"Bearer {self.jwt_token}",
+            "X-Tenant-Id": tenant, "X-Correlation-ID": correlation, "Accept": "application/json",
+        }
+        query = urllib.parse.urlencode({"rail": "USETTL", "mode": mode, "policyRevision": policy_revision})
+        conn = http.client.HTTPSConnection(origin.hostname, origin.port, context=context, timeout=self.timeout)
+        try:
+            conn.request("GET", "/api/unified-settlement/native-route?" + query, headers=headers)
+            response = conn.getresponse()
+            if response.status != 200 or response.headers.get_content_type() != "application/json":
+                raise RuntimeError(f"NATIVE_ROUTE_UNAVAILABLE_{response.status}")
+            raw = response.read(16385)
+            if len(raw) > 16384:
+                raise ValueError("NATIVE_ROUTE_TOO_LARGE")
+            data = json.loads(raw)
+        finally:
+            conn.close()
+        expected = {"network": "USETTL", "pipeline": "UNIVERSAL_SETTLEMENT",
+                    "engine": "UNIFIED_SETTLEMENT", "mode": mode}
+        if (not isinstance(data, dict) or data.get("combination") != expected
+                or data.get("revision") != policy_revision or data.get("scope") != "MEMBER_LEDGER_ONLY"
+                or data.get("state") != "NODE_DESK_HANDOFF_REQUIRED"
+                or data.get("nextTool") != "nodedesk.crossing_create"
+                or data.get("submitted") is not False or data.get("settled") is not False):
+            raise ValueError("NATIVE_ROUTE_MISMATCH")
+        return {"reference": reference, "settlementMode": mode, "policyRevision": policy_revision,
+                "correlationId": correlation, "state": "NODE_DESK_HANDOFF_REQUIRED",
+                "scope": "MEMBER_LEDGER_ONLY", "submitted": False, "settled": False}
 
     def health(self) -> Optional[Dict[str, Any]]:
         return self._request("GET", "/health")

@@ -79,3 +79,19 @@ test('revocation, expiry of the snapshot or missing mount stops the next step', 
   assert.equal(passportStatus().authorization, 'BLOCKED');
   assert.throws(() => run(caller), /UNAVAILABLE/);
 });
+
+test('SLT requires its own reference-bound grant at every stage', t => {
+  const { caller, claims, write } = fixture(t);
+  const item = { ...subject, reference: 'STL-case-1' };
+  const slt = nativeCrossingArgs({ settlementMode: 'slt' });
+  const check = op => callerContext.run(caller, () => requireDeskPassport(op, slt, item));
+  write({ grants: claims.grants.map(g => ({ ...g, reference: item.reference })) });
+  assert.throws(() => check('crossing_create'), /MANDATE/);
+  write({ grants: claims.grants.map(g => ({ ...g, mode: 'slt', reference: item.reference })) });
+  for (const op of ['crossing_create', 'reservation_create', 'crossing_match', 'crossing_settle', 'settlement_register']) {
+    assert.doesNotThrow(() => check(op));
+  }
+  assert.throws(() => run(caller, 'crossing_create', item), /MANDATE/);
+  item.reference = 'STL-other';
+  assert.throws(() => check('crossing_create'), /MANDATE/);
+});

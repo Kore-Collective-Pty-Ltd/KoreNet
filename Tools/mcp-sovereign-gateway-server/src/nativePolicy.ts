@@ -89,3 +89,24 @@ export function nativeCrossingArgs(args: Record<string, unknown>): Record<string
   }
   return { ...args, ...combination, settlementMode: combination.mode, policyRevision: revision };
 }
+
+// Use the existing mandate-bound reference. Never mint a second settlement
+// identifier or reinterpret an STL reference as proof of posting.
+export function stlTracking(reference: string) {
+  if (!/^STL-/i.test(reference)) return {};
+  if (!/^STL-[A-Za-z0-9][A-Za-z0-9._-]{0,155}$/.test(reference)) {
+    throw new Error('INVALID_STL_REFERENCE');
+  }
+  return { settlementReference: reference };
+}
+
+// A transition often carries just a crossing reference. Authorize it against
+// the stored mode, not the default. Never discard an explicit conflicting mode.
+export function pinnedTransition(args: Record<string, unknown>, crossing: Record<string, unknown>) {
+  if (!crossing.policyRevision || !crossing.settlementMode) throw new Error('NODEDESK_UNPINNED_CROSSING');
+  const stored = nativeCrossingArgs(crossing);
+  const requested = nativeCrossingArgs(args.mode === undefined && args.settlementMode === undefined
+    ? { ...args, settlementMode: stored.settlementMode } : args);
+  if (requested.settlementMode !== stored.settlementMode) throw new Error('NATIVE_MODE_CONFLICT');
+  return stored;
+}
