@@ -88,9 +88,13 @@ def test_subchart_condition_override_may_resolve_in_umbrella_values(
     tmp_path: Path,
 ) -> None:
     chart_root = Path("Infrastructure/helm/korenet-umbrella")
-    subchart_values = tmp_path / chart_root / "charts" / "banking-module" / "values.yaml"
+    subchart_values = (
+        tmp_path / chart_root / "charts" / "banking-module" / "values.yaml"
+    )
     subchart_values.parent.mkdir(parents=True)
-    subchart_values.write_text(yaml.safe_dump({"image": {"tag": "old"}}), encoding="utf-8")
+    subchart_values.write_text(
+        yaml.safe_dump({"image": {"tag": "old"}}), encoding="utf-8"
+    )
     umbrella_values = tmp_path / chart_root / "values.yaml"
     umbrella_values.write_text(
         yaml.safe_dump({"banking-module": {"enabled": False}}), encoding="utf-8"
@@ -114,7 +118,10 @@ def test_subchart_condition_override_may_resolve_in_umbrella_values(
                                 "targetRevision": "a" * 40,
                                 "helm": {
                                     "parameters": [
-                                        {"name": "banking-module.enabled", "value": "false"}
+                                        {
+                                            "name": "banking-module.enabled",
+                                            "value": "false",
+                                        }
                                     ]
                                 },
                             }
