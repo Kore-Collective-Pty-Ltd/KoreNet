@@ -1787,7 +1787,7 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
   } catch (e) {
     delivery['agentMail'] = { written: false, error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus ?? null };
   }
-  // Leg 2 — governance record: SHADOW orchestration plan (never executes).
+  // Leg 2 — governance record: message-dispatch plan (does not execute the payload).
   const body = {
     objective: `Dispatch to fleet agent "${agent}": ${message}`,
     steps: [{ action: 'dispatch', agent, params: { message, replyTo: CHATGPT_KOREID || 'chatgpt-sovereign-connector', correlationId: corrId } }],
@@ -1798,7 +1798,7 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
     delivery['orchestrate'] = { httpStatus: result.httpStatus, plan: (result.payload as Record<string, unknown>)?.['planId'] ?? null };
     return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries', 'DELEGATED_DISPATCH',
-      'agent-mail envelope written for the named agent + SHADOW orchestration plan recorded — replies return via agents.inbox',
+      'agent-mail envelope written for the named agent + message-dispatch orchestration plan recorded — replies return via agents.inbox',
       { dispatchedTo: agent, replyChannel: 'agents.inbox', correlationId: corrId, delivery, ...((result.payload ?? {}) as Record<string, unknown>) });
   } catch (e) {
     const err = e as Error & { httpStatus?: number; payload?: unknown };
@@ -1908,7 +1908,7 @@ async function agentsPresence(corrId: string): Promise<unknown> {
   if ((out['gbcc-health'] as Record<string, unknown>)?.['reachable']) present.push('general-benjii-commandcenter');
   if (gatewayConfigured() && !(out['korenet-api-mesh'] as Record<string, unknown>)?.['error']) present.push('korenet-api-mesh');
   const topo = out['fleet-topology'] as Record<string, unknown> | undefined;
-  if (topo && !topo['error'] && Number(topo['httpStatus'] ?? 0) < 500) present.push('fleet-topology');
+  if (topo && !topo['error'] && Number(topo['httpStatus'] ?? 0) >= 200 && Number(topo['httpStatus'] ?? 0) < 300) present.push('fleet-topology');
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'presence-probe', 'ALLOW_READ', 'live liveness probes across orchestrator + commandcenter + mesh', {
     present,
     connectorIdentity: { koreId: CHATGPT_KOREID || null, authority: 'superadmin', tier: 'quantum-sovereign' },
@@ -4010,7 +4010,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'korenet.mcp_tools': { desc: 'List the real tools a fleet MCP server exposes (live tools/list)', props: { server: { type: 'string', description: 'Fleet server key, e.g. settlement, payments, bank, ull, eventbus, memory, knowledge-graph, github' } }, required: ['server'] },
   'agents.discover': { desc: 'Fleet topology/agent registry snapshot — live mesh status', props: {} },
   'agents.memory_search': { desc: 'Semantic search over KoreNet durable memory (VectorMesh replica)', props: { query: { type: 'string' }, limit: { type: 'integer', default: 10 } }, required: ['query'] },
-  'agents.ask': { desc: 'STATE-CHANGING — dispatch a question/instruction to a named fleet agent. Writes a real agent-mail envelope (agents read GET /api/v1/memory/agent-mail/changes) plus a SHADOW orchestration plan; replies return via agents.inbox. Requires exact confirm: "CONFIRM FLEET AGENT DISPATCH: <agent>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { agent: { type: 'string' }, message: { type: 'string' }, confirm: { type: 'string' }, correlationId: { type: 'string' } }, required: ['agent', 'message'] },
+  'agents.ask': { desc: 'STATE-CHANGING — dispatch a question/instruction to a named fleet agent. Writes a real agent-mail envelope (agents read GET /api/v1/memory/agent-mail/changes) plus a message-dispatch orchestration plan; replies return via agents.inbox. Requires exact confirm: "CONFIRM FLEET AGENT DISPATCH: <agent>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { agent: { type: 'string' }, message: { type: 'string' }, confirm: { type: 'string' }, correlationId: { type: 'string' } }, required: ['agent', 'message'] },
   'agents.inbox': { desc: 'Bidirectional return channel — agent-mail envelopes addressed back to this connector or matching a dispatch correlationId', props: { correlationId: { type: 'string' }, limit: { type: 'integer' }, verifiedOnly: { type: 'boolean' } } },
   'agents.reply': { desc: 'STATE-CHANGING — post a reply into the agent-mail mailbox addressed to a KoreID/connector/agent. Requires exact confirm: "CONFIRM FLEET AGENT REPLY: <to>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { to: { type: 'string' }, message: { type: 'string' }, inReplyTo: { type: 'string' }, asAgent: { type: 'string' }, confirm: { type: 'string' }, correlationId: { type: 'string' } }, required: ['to', 'message'] },
   'agents.presence': { desc: 'Live presence across Benjii Prime, GBCC, fleet mesh and Teams relay state', props: {} },
