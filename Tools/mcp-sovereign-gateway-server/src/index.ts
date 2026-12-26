@@ -1841,7 +1841,12 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
   if (filterCorrId !== undefined && !z.string().uuid().safeParse(filterCorrId).success) throw new Error('Invalid inbox correlation');
   const changes = await benjiiDelegateGet(`/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, corrId);
   const payload = (changes.payload ?? {}) as Record<string, unknown>;
-  const raw = Array.isArray(payload['changes']) ? payload['changes'] as unknown[] : [];
+  if (!Array.isArray(payload['changes'])) {
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, 'RECIPIENT_CONTRACT_REQUIRED',
+      'Upstream mailbox response lacks a valid changes array; delivery cannot be verified',
+      { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
+  }
+  const raw = payload['changes'] as unknown[];
   let messages = raw.filter((c) => {
     if (agentMailRecipient(c) === null) return false;
     if (!filterCorrId) return true;
