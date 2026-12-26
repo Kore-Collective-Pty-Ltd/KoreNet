@@ -359,3 +359,50 @@ InvalidSignature fleet-wide (40-pod random sample of post-16:00 pods: 0 hits).
 3. The WI migration is already partially live and WORKING where configured
    (korenet-namespace default SA is federated to wi-10); the migration program
    is therefore an alignment+coverage exercise, not a greenfield build.
+
+
+### Fleet-wide remediation wave (2026-12-26, completed)
+
+The initial 56-deployment restart wave was proven insufficient: indirect secret
+references hid most consumers. Full fleet scan (2,165 pre-rotation pods across
+5 namespaces, `InvalidSignature` detection) found ~447 actively bleeding pods,
+including settlement-critical services (universal-settlement, settlement-module,
+settlement-clearing, payments-sa, treasury-sa, paymentreconciliation, koreid,
+validation-gate, korenet-fx, sentinel-live-monitor). Every bleeding deployment
+was rolling-restarted in controlled waves — 25 + 54 + 77 + 2 + 42 restarts,
+zero failures. universal-settlement verified 8/8 converged with zero
+InvalidSignature post-restart; settlement-clearing, treasury-sa, validation-gate,
+koreid likewise converged.
+
+Residual caveat (honest): detection was error-log-based. SAS consumers that
+only publish/consume sporadically may be broken-but-silent if their pods still
+predate the rotation. Any pre-rotation pod that still carries the dead primary
+key in frozen env will fail on its next SAS use. The durable fix remains the
+WI migration; the tactical safeguard is to restart any pre-rotation pod that
+shows SB errors, or preemptively.
+
+
+### Escalation to fleet-wide rolling restart (2026-12-26, final posture)
+
+Error-window scanning proved non-convergent: noisy services pushed
+`InvalidSignature` lines beyond log-tail limits, and sporadic emitters fell
+between scan windows (447 → 45 → 110 across successive passes). Worse, the
+Python-SDK bank agents fail with `com.microsoft:auth-failed` / TokenAuthFailure
+— a completely different error signature invisible to the .NET-oriented scans
+(sn-bank-za-fnb: 96 auth failures in 30 minutes, continuous retry loop).
+
+Decision: wholesale rolling restart of EVERY deployment with pre-rotation pods,
+since every such pod carries frozen env with the dead primary key and is either
+broken now or will break on its next SAS reconnect. Bank agents and ledger-sync
+workers included after the Python-SDK discovery.
+
+Scale: 346 (korenet) + 572 (default) + 3 edge + bank-agent/ledger-sync wave —
+approximately 1,000 deployment rolling restarts total, fired in controlled
+waves of 10-12 with zero failures. Rolling restart is zero-downtime for
+multi-replica services; single-replica services experienced seconds-scale
+interruption, justified because the affected services were already broken.
+
+Root cause synthesis: pod env is frozen at creation. Pods created before the
+secret rewrite carry the PRIMARY key; containers restarting inside those pods
+re-read the same dead key. WI-configured components were never affected —
+validating the WI migration as the correct durable direction.
