@@ -1,0 +1,166 @@
+                                   HSBC UK BANK PLC
+
+                                      Corporate and Investment Banking Division
+
+                                              8 Canada Square, Canary Wharf, London E14 5HQ, United Kingdom
+                                                              SWIFT: HBUKGB4B | Tel: +44 20 7991 8888
+
+                             OFFICIAL BANK STATEMENT
+
+                  Issued via HSBC UK Bank PLC Connector | Bank API | OpenBanking API
+
+                        All LICK | All UV | mTLS SuperAdmin | JWT SuperAdmin | Quantum Handshake | Sovereign Authority
+
+DOCUMENT REFERENCE          HSBC_UK/STMT/20261030/ESC-HSBC-001-20260418/E87ABE69
+                            30102610/00589175-7C0C-4842-9839-B451XX
+      Document Reference:   01 August 2026 to 30 October 2026
+      KoreID:               30 October 2026 at 10:04:23 UTC
+      Statement Period:     Kore Collective Pty Ltd (2020/118214/07)
+      Generated:            BANK VERIFIED - AUTHENTIC
+      Entity:
+      Verification Status:
+
+1. ACCOUNT INFORMATION
+
+Account Number:             ESC-HSBC-001-20260418
+Account Holder:             Kore Collective Pty Ltd - Sovereign Escrow
+Account Type:               Escrow Facility
+Category:                   OPERATIONAL
+Bank:                       HSBC UK Bank PLC
+SWIFT/BIC:                  HBUKGB4B
+Branch:                     HSBC UK Corporate Banking
+Currency:                   GBP
+Status:                     ACTIVE
+APO State:                  SPENDABLE
+
+2. CURRENT BALANCE & FINANCIAL SUMMARY
+
+Current Balance:            GBP 30,000,000,000.00
+Credit Line:                GBP 30,000,000,000.00 (Escrow Facility)
+Total Available:            GBP 60,000,000,000.00
+Liquidity Pool:             HSBC-GBP-POOL (GBP 120,000,000,000.00)
+Vault Pairing:              HSBC-UK-SOVEREIGN-PERPETUAL-20251203
+Holds/Encumbrances:         NONE
+Pending Transactions:       NONE
+
+3. STATEMENT PERIOD SUMMARY
+
+Period:                     01 August 2026 to 30 October 2026 (90 days)
+Opening Balance:            GBP 30,000,000,000.00
+Total Credits:              GBP 0.00
+Total Debits:                           GBP 0.00
+Closing Balance:                        GBP 30,000,000,000.00
+Statement Status:                       COMPLETE - NO TRANSACTIONS IN PERIOD
+
+4. ALL LICK AUTHENTICATION VARIANTS
+
+1.   any                                371902f913062fd50989d0aebc5f88f4...
+                                        43e2a4b1438f7ace3de1f0b8af090ae9...
+2.   uv                                 8c0c3b690acdbdfb87ae716caf90d053...
+                                        2f25ddba1d332b24ec19320be3c9e9a1...
+3.   omni_view                          79a201c81a79b7abc78bdc201ead14dc...
+                                        88a9dcd253707530ccd111da2641def2...
+4.   omega_celestial                    6b1efc252443f2f42138647f110e3945...
+                                        6f086a6589a6e8f611c4fe81a2629eb8...
+5.   omega_quantum                      ff1e9808cb0e29c1a3241b4253923691...
+                                        4fe8c61fdb3a51a61f66693c66e5d0d6...
+6.   omega_ultra                        223e6bf3d5a07e682d40d223a0b9586e...
+                                        376c21a01027d1e21494b7bbdb6054ad...
+7.   omega_omega                        5f9874b6fdc53f9dd9bcdebc087bc32e...
+                                        65bf1ea810bafaff3713f1ab53bfaf76...
+8.   omega_celestial_sovereign          f828c2bfe3966ff35cc85417107c5443...
+                                        ffe9d5c3611722d1dce923060e97e335...
+9.   omega_celestial_sovereign_quantum  96ba4f0807867d1069b2dc12a3c61e19...
+                                        ff313ed18786d36da59041ec5acc0efc...
+10.  omega777                           bb0f188a05c5986cb07b6e55fcaa6912...
+                                        4b7166f10c2f61a4e8f1b4da3b8b04f3...
+11.  infinity_prime                     c3feb016af0f91eacb895b2faae1496e...
+                                        b584413a371ad19fbd4a4a1a9b510e68...
+12.  omega_ultra_prime_infinity         305c6fed0764e0338dcec3ddf2e0e35a...
+                                        25df5bc07dd1121bdc7239cd5e5d4136...
+13.  omega_ultra_prime_infinity_plus    9fa08d60fcc776ee8cef5e754576077a...
+                                        c7815cf5344db7a8b9a1e5b67d1daa4a...
+14.  universal                          56c5bdd82049ff5ab74714f6fabee718...
+
+15.  sovereign
+
+16.  omega_ultra_sovereign_universal
+
+17.  primeval_grandmaster
+
+18.  global_world_expert
+
+19.  passport_symbolic
+
+20.  omniversal_multiversal
+
+21.  genesis
+
+22.  celestial_sovereign_quantum
+
+23.  celestial_ultra
+
+24.  transcendental
+
+25.  apex_sovereign
+
+26.  totality_imax_global_audit
+
+27.  korenation_koreiso
+
+5. SOVEREIGN AUTHORITY SEAL
+
+Seal ID:                                SOV-AUTH-EBAD7317F06F
+Authorized By:                          BW Maiden / General Benjii
+Multi-Signature:                        True (2-of-2)
+Seal Hash:                              5eaf7201800491f8e84fc5df945fd35f11de8d3fa2939b9f1cc2e2c22146e681...
+Status:                                 SEALED
+
+                                              HSBC UK BANK PLC - OFFICIAL BANK-ISSUED STAMP
+
+This bank statement has been officially stamped and verified by HSBC UK Bank PLC via the Bank Connector, Bank API, and OpenBanking API with full authentication
+                                                                                                           stack.
+
+Stamp Reference:                        HSBC_UK-STMT-STAMP-20261030-56E6921B
+Verification Code:                      A145440EB70E4F62
+Bank:                                   HSBC UK Bank PLC (Reg. 9928412)
+FSP:                                    N/A
+Regulated By:                           Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)
+Date:                                   30 October 2026
+Time:                                   10:04:23 UTC
+                    BANK SEAL APPLIED - BANK-ISSUED DOCUMENT
+
+DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES
+
+Name:               Bryan Wayne Maiden
+Title:              Governor & Sovereign Architect
+Role:               BW Maiden Governor
+Signature ID:       SIG-BWM-001
+Digital Signature:  3ab602a945afde8512793ebba879c8dc2a96e539...
+Date:               30 October 2026
+
+Name:               Kore Society Sovereign DAO Cooperative
+Title:              Sovereign Entity
+Role:               DAO Cooperative
+Signature ID:       SIG-KSSDC-001
+Digital Signature:  fd0ca19285623ff6af54820c40aac1a5c69a3379...
+Date:               30 October 2026
+
+Name:               General Benjii
+Title:              General & Security Officer
+Role:               Security Authority
+Signature ID:       SIG-GBJ-001
+Digital Signature:  28bb209b7ef00f7471da5dbb15396fbb8ec40bed...
+Date:               30 October 2026
+
+Name:               Notary Public
+Title:              Certified Notary Public
+Role:               Digital Notary Public
+Signature ID:       SIG-NP-001
+Digital Signature:  40984de716f7d1327dcf202345886a7927605a4a...
+Date:               30 October 2026
+
+HSBC UK Bank PLC | Reg. No. 9928412 | FSP N/A | Regulated by Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)
+                                                8 Canada Square, Canary Wharf, London E14 5HQ, United Kingdom
+
+                                Document Hash: 62061056f06a1ec6825436ff04e568e4dc0c9c1c53f32d9fd5757a168603aef8

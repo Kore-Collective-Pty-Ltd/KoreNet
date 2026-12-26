@@ -1,4 +1,4 @@
-"""Project the FNB Agent.Node PG connection string from Key Vault into the cluster.
+"""Project the FNB Agent.Node SQL connection string from Key Vault into the cluster.
 
 The value is read from Key Vault and written straight into the Kubernetes Secret.
 It is never printed, echoed to a shell, passed as a visible argument, or written
@@ -18,11 +18,11 @@ import subprocess
 import sys
 
 KEY_VAULT = "koreconfigsa"
-KV_SECRET = "FNB-AGENT-PG-CONNECTION-STRING"
+KV_SECRET = "FNB-AGENT-SQL-CONNECTION-STRING"
 CLUSTER = "aks-korenet-banks-southafricanorth"
 NAMESPACE = "korenet"
 K8S_SECRET = "fnb-agent-node-secrets"
-K8S_KEY = "pgConnectionString"
+K8S_KEY = "sqlConnectionString"
 
 
 def _az(args: list) -> str:
@@ -70,9 +70,15 @@ def main() -> int:
             "tsv",
         ]
     )
-    if not value.startswith("postgresql://"):
+    _low = value.lower()
+    if not (
+        "server=" in _low
+        or "data source=" in _low
+        or _low.startswith("driver=")
+        or _low.startswith("dsn=")
+    ):
         print(
-            "FAILED: Key Vault value is not a PostgreSQL connection string",
+            "FAILED: Key Vault value is not a SQL Server connection string",
             file=sys.stderr,
         )
         return 1

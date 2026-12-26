@@ -13,82 +13,6 @@
 # federated identity already holds KoreNetProd grants) — no secrets inlined.
 # OMEGAPRIME_REQUIRE_MSSQL=1 fails the pod closed if durable persistence is
 # unreachable — that is the independence guarantee.
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: omegaprime
-  namespace: default
-  labels:
-    app: omegaprime
-    component: api
-spec:
-  replicas: 1
-  strategy:
-    type: Recreate
-  selector:
-    matchLabels:
-      app: omegaprime
-      component: api
-  template:
-    metadata:
-      labels:
-        app: omegaprime
-        component: api
-        azure.workload.identity/use: "true"
-    spec:
-      serviceAccountName: azuresql-host-sa
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        fsGroup: 1000
-        seccompProfile:
-          type: RuntimeDefault
-      containers:
-        - name: omegaprime
-          image: korenetsacr.azurecr.io/omegaprime:0.2.3
-          imagePullPolicy: Always
-          ports:
-            - containerPort: 8080
-              name: http
-              protocol: TCP
-          env:
-            - name: OMEGAPRIME_REQUIRE_MSSQL
-              value: "1"
-            - name: OMEGAPRIME_SQL_SERVER
-              value: "korenet-sql-san-prod.database.windows.net"
-            - name: OMEGAPRIME_SQL_DATABASE
-              value: "KoreNetProd"
-            - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: ""   # set to enable the Service Bus event sink
-            - name: OMEGAPRIME_EVENT_TOPIC
-              value: "omegaprime-events"
-            - name: FLEET_AGENT_KEY
-              value: "omegaprime"
-            - name: FLEET_AGENT_ID
-              value: "omegaprime"
-            - name: FLEET_AGENT_DISPLAY_NAME
-              value: "OmegaPrime"
-            - name: FLEET_API_BASE_URL
-              value: "http://fastapi:8080"
-            - name: Fleet__ServiceBusNamespaceFqdn
-              value: "korenet-servicebus-premium.servicebus.windows.net"
-            - name: KORE_LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-                  optional: true
-          readinessProbe:
-            httpGet: { path: /health, port: http }
-            initialDelaySeconds: 5
-            periodSeconds: 10
-          livenessProbe:
-            httpGet: { path: /health, port: http }
-            initialDelaySeconds: 15
-            periodSeconds: 20
-          resources:
-            requests: { cpu: "100m", memory: "192Mi" }
-            limits: { cpu: "500m", memory: "512Mi" }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -123,7 +47,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: worker
-          image: korenetsacr.azurecr.io/omegaprime:0.2.3
+          image: korenetsacr.azurecr.io/omegaprime@sha256:34bb273cd573474a46b84dc01c506280b81a95ecf0e1bc44a36a5336045e90fb
           imagePullPolicy: Always
           command: ["python", "worker.py", "--lease-seconds", "120",
                     "--poll-seconds", "5"]

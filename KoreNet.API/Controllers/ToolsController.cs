@@ -22,7 +22,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("tools")]
-    [Authorize(Policy = "MachineOrUser")]
+    [Authorize(Policy = "WebhookSignedOrMachine")]
     public class ToolsController : ControllerBase
     {
         private static readonly Regex SafeTopic = new(

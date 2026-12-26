@@ -1,0 +1,58 @@
+{
+  "mode": "Wave",
+  "executedAtUtc": "2026-11-30T13:12:29.5634627Z",
+  "results": [
+    {
+      "key": "akskoreneet/default/Deployment/morgan-stanley-agent-node",
+      "repos": [
+        "bank-agent-node"
+      ],
+      "bank": false,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bank-agent-node=korenetsacr.azurecr.io/bank-agent-node:1.4.3-statement-evidence-fix"
+    },
+    {
+      "key": "aks-korenet-banks-southafricanorth/bank-ithlzajj/Deployment/ithala-agent-node",
+      "repos": [
+        "bank-agent-node"
+      ],
+      "bank": true,
+      "replicas": 1,
+      "readyBefore": 1,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bank-agent-node=korenetsacr.azurecr.io/bank-agent-node:1.1.9"
+    },
+    {
+      "key": "aks-korenet-banks-southafricanorth/bank-gridzajj/Deployment/korenet-edge-bank-server",
+      "repos": [
+        "mcp/bank"
+      ],
+      "bank": true,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "bank-server=korenetsacr.azurecr.io/mcp/bank@sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b"
+    },
+    {
+      "key": "aks-korenet-banks-southafricanorth/bank-gridzajj/Deployment/korenet-edge",
+      "repos": [
+        "korenet-edge"
+      ],
+      "bank": true,
+      "replicas": 2,
+      "readyBefore": 2,
+      "status": "UPDATED",
+      "detail": null,
+      "logs": null,
+      "previous": "edge-node=korenetsacr.azurecr.io/korenet-edge@sha256:b6c6c07dc6b51df6882c7f3af04cf3f48b3eb40fcd4ff7edf96d390e7333a3a1"
+    }
+  ]
+}

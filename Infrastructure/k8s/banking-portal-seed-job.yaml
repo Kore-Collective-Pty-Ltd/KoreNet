@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: banking-portal-seed
+  namespace: default
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: sqlcmd
+          image: mcr.microsoft.com/mssql-tools:latest
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              conn="$DATABASE_URL"
+              SRV=$(echo "$conn" | sed -n 's/.*Server=tcp:\([^;,]*\)[;,]\{0,1\}\([0-9]*\).*/\1,\2/p' | sed 's/,$//')
+              DB=$(echo "$conn" | sed -n 's/.*Database=\([^;]*\).*/\1/p' | tr -d ' ')
+              USR=$(echo "$conn" | sed -n 's/.*User Id=\([^;]*\).*/\1/p' | tr -d ' ')
+              USR=${USR:-$(echo "$conn" | sed -n 's/.*Username=\([^;]*\).*/\1/p' | tr -d ' ')}
+              PWD=$(echo "$conn" | sed -n 's/.*Password=\([^;]*\).*/\1/p' | sed 's/^ *//')
+              sqlcmd -S "$SRV" -d "$DB" -U "$USR" -P "$PWD" -C -b -i /seed/seed.sql
+              echo "banking portal seed applied"
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
+          volumeMounts:
+            - name: seed
+              mountPath: /seed
+              readOnly: true
+      volumes:
+        - name: seed
+          configMap:
+            name: banking-portal-seed-sql

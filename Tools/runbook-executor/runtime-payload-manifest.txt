@@ -3271,6 +3271,7 @@ Scripts/generate_genesis_block07_certificate.py|Scripts/generate_genesis_block07
 Scripts/generate_genesis_block07_issuance_certificate.py|Scripts/generate_genesis_block07_issuance_certificate.py
 Scripts/generate_genuine_hsbc_account_confirmation.py|Scripts/generate_genuine_hsbc_account_confirmation.py
 Scripts/generate_github_issues_from_triage.py|Scripts/generate_github_issues_from_triage.py
+Scripts/generate_global_bank_handover_matrix.py|Scripts/generate_global_bank_handover_matrix.py
 Scripts/generate_global_topology_atlas.py|Scripts/generate_global_topology_atlas.py
 Scripts/generate_governance_guide_pdfs.py|Scripts/generate_governance_guide_pdfs.py
 Scripts/generate_grant_and_technical_docs.py|Scripts/generate_grant_and_technical_docs.py
@@ -3613,6 +3614,7 @@ Scripts/rb_executor_graph_authorization_bootstrap_001.py|Scripts/rb_executor_gra
 Scripts/rb_executor_graph_user_read_bootstrap_001.py|Scripts/rb_executor_graph_user_read_bootstrap_001.py
 Scripts/rb_executor_servicebus_authorization_bootstrap_001.py|Scripts/rb_executor_servicebus_authorization_bootstrap_001.py
 Scripts/rb_fleet_image_convergence_777_001.py|Scripts/rb_fleet_image_convergence_777_001.py
+Scripts/rb_fleet_life_wave2_rollout_001.py|Scripts/rb_fleet_life_wave2_rollout_001.py
 Scripts/rb_fnb_account_onboard_001.py|Scripts/rb_fnb_account_onboard_001.py
 Scripts/rb_fnb_edge_deploy_001.py|Scripts/rb_fnb_edge_deploy_001.py
 Scripts/rb_fnb_kore_collective_account_pair_sync_001.py|Scripts/rb_fnb_kore_collective_account_pair_sync_001.py
@@ -3658,6 +3660,7 @@ Scripts/rb_korebank_site_rollout_001.py|Scripts/rb_korebank_site_rollout_001.py
 Scripts/rb_korebridge_image_readiness_001.py|Scripts/rb_korebridge_image_readiness_001.py
 Scripts/rb_korechain_contract_registry_001.py|Scripts/rb_korechain_contract_registry_001.py
 Scripts/rb_korechain_evidence_archive_001.py|Scripts/rb_korechain_evidence_archive_001.py
+Scripts/rb_korechain_ingress_http_repair_001.py|Scripts/rb_korechain_ingress_http_repair_001.py
 Scripts/rb_koreid_tenant_issue_001.py|Scripts/rb_koreid_tenant_issue_001.py
 Scripts/rb_koreid_workforce_issue_001.py|Scripts/rb_koreid_workforce_issue_001.py
 Scripts/rb_korekyc_entra_registration_001.py|Scripts/rb_korekyc_entra_registration_001.py
@@ -3776,6 +3779,7 @@ Scripts/rb_tyganpay_tenant_onboard_001.py|Scripts/rb_tyganpay_tenant_onboard_001
 Scripts/rb_tygenpay_tenant_onboard_001.py|Scripts/rb_tygenpay_tenant_onboard_001.py
 Scripts/rb_unified_memory_brain_convergence_001.py|Scripts/rb_unified_memory_brain_convergence_001.py
 Scripts/rb_unified_orch_live_enable_001.py|Scripts/rb_unified_orch_live_enable_001.py
+Scripts/rb_unified_orch_live_enable_001.py|Scripts/rb_unified_orch_live_enable_001.py
 Scripts/rb_vault_attribute_confirmed_credit_001.py|Scripts/rb_vault_attribute_confirmed_credit_001.py
 Scripts/rb_vault_canonical_import_001.py|Scripts/rb_vault_canonical_import_001.py
 Scripts/rb_vault_ownership_backfill_001.py|Scripts/rb_vault_ownership_backfill_001.py
@@ -3784,6 +3788,7 @@ Scripts/rb_vault_seed_journal_backfill_001.py|Scripts/rb_vault_seed_journal_back
 Scripts/rb_verify_ingress_duplicate_cleanup_001.py|Scripts/rb_verify_ingress_duplicate_cleanup_001.py
 Scripts/rb_vz_mtls_cert_reissue_001.py|Scripts/rb_vz_mtls_cert_reissue_001.py
 Scripts/rb_watchdog_route_repair_001.py|Scripts/rb_watchdog_route_repair_001.py
+Scripts/rb_workload_identity_env_realign_001.py|Scripts/rb_workload_identity_env_realign_001.py
 Scripts/rb_zar_batch_rail_dispatch_001.py|Scripts/rb_zar_batch_rail_dispatch_001.py
 Scripts/rebuild_agent_grants_from_main.py|Scripts/rebuild_agent_grants_from_main.py
 Scripts/reconcile_emergency_payroll_run.py|Scripts/reconcile_emergency_payroll_run.py
@@ -4230,6 +4235,7 @@ config/runbooks/RB-GENESIS-MASTER-SEQUENCE-001.yaml|config/runbooks/RB-GENESIS-M
 config/runbooks/RB-GENESIS-RECONCILE-BANK-001.yaml|config/runbooks/RB-GENESIS-RECONCILE-BANK-001.yaml
 config/runbooks/RB-GLOBALPIPELINES-IMAGE-BUILD-001.yaml|config/runbooks/RB-GLOBALPIPELINES-IMAGE-BUILD-001.yaml
 config/runbooks/RB-GLOBALPIPELINES-ROLLOUT-001.yaml|config/runbooks/RB-GLOBALPIPELINES-ROLLOUT-001.yaml
+config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml|config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml
 config/runbooks/RB-HEALTH-RESTART-001.yaml|config/runbooks/RB-HEALTH-RESTART-001.yaml
 config/runbooks/RB-IBUTHO-LEG2D-RECONCILE-001.yaml|config/runbooks/RB-IBUTHO-LEG2D-RECONCILE-001.yaml
 config/runbooks/RB-IBUTHO-TAIL-R1B-001.yaml|config/runbooks/RB-IBUTHO-TAIL-R1B-001.yaml
@@ -4269,6 +4275,7 @@ config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml|config/runbooks/RB-KOREBR
 config/runbooks/RB-KORECHAIN-CONTRACT-REGISTRY-001.yaml|config/runbooks/RB-KORECHAIN-CONTRACT-REGISTRY-001.yaml
 config/runbooks/RB-KORECHAIN-EVIDENCE-ARCHIVE-001.yaml|config/runbooks/RB-KORECHAIN-EVIDENCE-ARCHIVE-001.yaml
 config/runbooks/RB-KORECHAIN-GENESIS-RESET-001.yaml|config/runbooks/RB-KORECHAIN-GENESIS-RESET-001.yaml
+config/runbooks/RB-KORECHAIN-INGRESS-HTTP-REPAIR-001.yaml|config/runbooks/RB-KORECHAIN-INGRESS-HTTP-REPAIR-001.yaml
 config/runbooks/RB-KORECHAIN-MONETARY-REDEPLOY-001.yaml|config/runbooks/RB-KORECHAIN-MONETARY-REDEPLOY-001.yaml
 config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml|config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml
 config/runbooks/RB-KORENET-API-GRAPH-SECRET-REFERENCES-REPAIR-001.yaml|config/runbooks/RB-KORENET-API-GRAPH-SECRET-REFERENCES-REPAIR-001.yaml
@@ -4445,6 +4452,7 @@ config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml|config/runbooks/RB-WATCHDOG-ROLLOUT
 config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml|config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
 config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml|config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
 config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml|config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml
+config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml|config/runbooks/RB-WORKLOAD-IDENTITY-ENV-REALIGN-001.yaml
 config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml|config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml
 config/runbooks/rb-abnamro-sandbox-test-001.yaml|config/runbooks/rb-abnamro-sandbox-test-001.yaml
 config/runbooks/rb-abnamro-swift-initiate-001.yaml|config/runbooks/rb-abnamro-swift-initiate-001.yaml
@@ -4664,6 +4672,8 @@ db/azure-sql/030_bridge_arena_ledgerlive.sql|db/azure-sql/030_bridge_arena_ledge
 db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql|db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql
 deploy/k8s/bofa-prologis-edge.yaml|deploy/k8s/bofa-prologis-edge.yaml
 deploy/k8s/globalpipelines/deployment.yaml|deploy/k8s/globalpipelines/deployment.yaml
+deploy/k8s/livinci-orchestrator.yaml|deploy/k8s/livinci-orchestrator.yaml
+deploy/k8s/qsm-relay.yaml|deploy/k8s/qsm-relay.yaml
 deploy/k8s/korenet-platform.yaml|deploy/k8s/korenet-platform.yaml
 deploy/k8s/korenet-vip-cloud-ingress.yaml|deploy/k8s/korenet-vip-cloud-ingress.yaml
 deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml|deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml
@@ -4846,6 +4856,18 @@ release/korenet-777/artifacts/payroll-777-workflow.json|release/korenet-777/arti
 release/korenet-777/artifacts/treasury-777-workflow.json|release/korenet-777/artifacts/treasury-777-workflow.json
 release/korenet-777/deploy-targets.json|release/korenet-777/deploy-targets.json
 release/korenet-777/manifest.json|release/korenet-777/manifest.json
+retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py|retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py
+retired/pg-scripts/rb_bank_vault_create_001.py|retired/pg-scripts/rb_bank_vault_create_001.py
+retired/pg-scripts/rb_crm_payroll_koreid_backfill_001.py|retired/pg-scripts/rb_crm_payroll_koreid_backfill_001.py
+retired/pg-scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py|retired/pg-scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
+retired/pg-scripts/rb_fnb_duplicate_pairing_retire_001.py|retired/pg-scripts/rb_fnb_duplicate_pairing_retire_001.py
+retired/pg-scripts/rb_koreid_registry_migrate_001.py|retired/pg-scripts/rb_koreid_registry_migrate_001.py
+retired/pg-scripts/rb_onboarding_backfill_purge_001.py|retired/pg-scripts/rb_onboarding_backfill_purge_001.py
+retired/pg-scripts/rb_pg_to_sql_migration_001.py|retired/pg-scripts/rb_pg_to_sql_migration_001.py
+retired/pg-scripts/rb_restore_vault_array_notnull.py|retired/pg-scripts/rb_restore_vault_array_notnull.py
+retired/pg-scripts/rb_settlement_dual_rail_supersession_001.py|retired/pg-scripts/rb_settlement_dual_rail_supersession_001.py
+retired/pg-scripts/rb_settlement_identity_repair_001.py|retired/pg-scripts/rb_settlement_identity_repair_001.py
+retired/pg-scripts/rb_settlement_supersession_001.py|retired/pg-scripts/rb_settlement_supersession_001.py
 runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py|runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py
 runbooks/RB-CFO-EMERGENCY-FAMILY-001.py|runbooks/RB-CFO-EMERGENCY-FAMILY-001.py
 runbooks/RB-CRYPTO-TRANSFER-001.py|runbooks/RB-CRYPTO-TRANSFER-001.py

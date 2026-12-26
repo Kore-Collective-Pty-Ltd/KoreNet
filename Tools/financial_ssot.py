@@ -85,7 +85,7 @@ def _connection_string() -> str:
             "Azure SQL SSOT required. Set KORENET_SQL_CONNECTION_STRING or ensure "
             "kubectl access to korenet-secrets (key sql-connection-string)."
         )
-    return resolved
+    return _ensure_prod_database(resolved)
 
 
 def _resolve_connection_string() -> str:
@@ -156,6 +156,54 @@ def connect(database: Optional[str] = None) -> Generator[Any, None, None]:
         raise
     finally:
         conn.close()
+
+
+_SCHEMA_DDL = """
+IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'crm')
+    EXEC (N'CREATE SCHEMA crm');
+IF OBJECT_ID(N'crm.financial_ssot', 'U') IS NULL
+CREATE TABLE crm.financial_ssot (
+    id                  uniqueidentifier NOT NULL CONSTRAINT DF_financial_ssot_id DEFAULT newid() PRIMARY KEY,
+    record_id           nvarchar(200) NOT NULL,
+    record_type         nvarchar(50)  NOT NULL,
+    category            nvarchar(50)  NOT NULL CONSTRAINT DF_financial_ssot_cat DEFAULT 'instrument',
+    name                nvarchar(400),
+    issuer              nvarchar(400),
+    holder              nvarchar(400),
+    currency            char(3)       CONSTRAINT DF_financial_ssot_ccy DEFAULT 'USD',
+    amount              numeric(24, 4),
+    face_value          numeric(24, 4),
+    isin                nvarchar(20),
+    cusip               nvarchar(20),
+    instrument_kore_id  nvarchar(100),
+    uetr                nvarchar(36),
+    status              nvarchar(30)  CONSTRAINT DF_financial_ssot_status DEFAULT 'ACTIVE',
+    issue_date          date,
+    maturity_date       date,
+    sector              nvarchar(100),
+    country             nvarchar(100),
+    source_system       nvarchar(100) NOT NULL,
+    source_path         nvarchar(500),
+    metadata            nvarchar(max) CONSTRAINT DF_financial_ssot_meta DEFAULT '{}'
+                        CHECK (ISJSON(metadata) = 1),
+    ssot_effective_from date NOT NULL CONSTRAINT DF_financial_ssot_eff DEFAULT CAST(getdate() AS date),
+    imported_at         datetimeoffset CONSTRAINT DF_financial_ssot_imp DEFAULT sysdatetimeoffset(),
+    updated_at          datetimeoffset CONSTRAINT DF_financial_ssot_upd DEFAULT sysdatetimeoffset(),
+    CONSTRAINT financial_ssot_uq UNIQUE (record_id, source_system)
+);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_record_type_idx'
+    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
+    CREATE INDEX financial_ssot_record_type_idx ON crm.financial_ssot (record_type);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_isin_idx'
+    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
+    CREATE INDEX financial_ssot_isin_idx ON crm.financial_ssot (isin) WHERE isin IS NOT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_category_idx'
+    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
+    CREATE INDEX financial_ssot_category_idx ON crm.financial_ssot (category);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_source_idx'
+    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
+    CREATE INDEX financial_ssot_source_idx ON crm.financial_ssot (source_system);
+"""
 
 
 def ensure_schema() -> None:

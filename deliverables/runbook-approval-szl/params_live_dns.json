@@ -1,0 +1,14 @@
+{
+ "image": "korenetsacr.azurecr.io/korenet-api@sha256:4daf4e6197413092e9012de0d25117972730157242c941a7be763bb399b87cc3",
+ "rollbackImage": "korenetsacr.azurecr.io/korenet-api@sha256:185beac80ec4a594807d57f47e359ad53b6e62696f8f7cb2bc166ecc4a6aee41",
+ "rollbackOnFailure": true,
+ "execute": true,
+ "executionIntentObject": {
+  "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+  "requestedAction": "DEPLOY_DEFAULT_KORENET_API",
+  "verificationOnly": false,
+  "intent": "Health-gated rollout of korenet-api 77.7.67-finality-vale carrying WS1.1/WS1.3/WS3 changes; auto-rollback on failure",
+  "requestedBy": "Bryan Maiden",
+  "correlationId": "9453ad0b-2350-4e9d-82ad-3ed2b9104e0f"
+ }
+}
