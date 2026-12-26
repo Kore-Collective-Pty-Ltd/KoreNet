@@ -1,0 +1,2130 @@
+{
+  "generatedAt": "2026-12-26T07:13:31.854823+00:00",
+  "scope": "korenet-api primary-image consumers, main cluster",
+  "provenance": {
+    "korenetsacr.azurecr.io/korenet-api:20261224-main-lickfix1": "pipeline build-korenet-api-dc13.yml, manual dispatch, tag input; contains per-agent LICK validator repair; VALIDATED canonical for central API surfaces",
+    "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a": "umbrella base image; verified live under korenet-api repo; pinned base for adopted workloads",
+    "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a": "same digest, digest-only form"
+  },
+  "images": {
+    "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a": {
+      "consumerCount": 199,
+      "totalReplicas": 364,
+      "consumers": [
+        {
+          "workload": "default/admin-backend",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/bank-onboarding-enhanced",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/bitcoin-node",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "Recreate"
+        },
+        {
+          "workload": "default/blockchainswiftbridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/bonds",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/bridge-bsc-polygon",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/bridge-tron-eth",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/btc",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/certifications",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/community-projects-tax",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/compliance",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/configmap-governance",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/corridor",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/deploy-job",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/diamond-certification",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/digitalbridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/emirates-islamic-bank-module",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/energy-credits",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/etherscan",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/fiatbridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/flashloan",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/form-43-101",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/frontliners",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/fux-token",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/gadget",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/gfv-tokens",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/globalpassport",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/gold-tourism",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/grafana-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/grandmaster",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/green-bonds",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/help-token",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/iot-rfid-tracking",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/itt",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/itt-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/jurist",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/keymanagement",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/keymanager",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/kip",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/kore-jpm-gateway-v2",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/kore-jpm-regulator-hologram",
+          "class": "bank-connector",
+          "replicas": 3,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/kore-jpm-visibility-godmode",
+          "class": "bank-connector",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korechain-rpc-kore",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/koredex",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korefleet",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korehq-backend",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-akskoreneet-koredoctor",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-api-client",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-fx",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-workflow-job",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korepayx",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/ledger-truth-grpc",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/onekore",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/orchestration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/payments",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/paystack",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/physical-storage-network",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/rail-maturity-scoring",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/reconciliation",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/regulatory",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/rememberme",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/reporting-platform",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/revolut",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/rpc",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/rrr",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/sahara",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/satellite-feed",
+          "class": "base-dependent",
+          "replicas": 20,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/satellite-verification",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/sentinel-chat",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/sentinel-ledger-finality",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/sentinel-live-monitor",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/unify",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/uv",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/vale",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/vault-execution-grpc",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/vaults",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/verify-module-verify",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/workflow-job",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/ws-rpc",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "koreid-deals/koreid-deals",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet-bridges/koreid",
+          "class": "bank-connector",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/acquisition-bond",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "Recreate"
+        },
+        {
+          "workload": "korenet/bank-onboarding-enhanced",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/blockchain-monitor",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/kore-jpm-simulator-multiverse",
+          "class": "bank-connector",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korecard",
+          "class": "base-dependent",
+          "replicas": 7,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korechain-validators",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-admin",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-afri-commodity-nexus",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-afri-token",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-alie",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-apikoremesh",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-approvals",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-azureeventgrid-integration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-balkc-ledger",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-banks",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bankserv-sa",
+          "class": "settlement-critical",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-benjii-allocation",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-benjii-commandcenter",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-binance",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bitcoin-service",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bitcoinservice",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-blockchainswiftbridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bonds",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-ethereum-node",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-fiatbridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-flashloan",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-flashloan-service",
+          "class": "base-dependent",
+          "replicas": 0,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-flashmint",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-form-43-101",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-frontliners",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-fux-token",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-fx",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-gfv-tokens",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-glcontrol-sa",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-global-restriction-revocation",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-global-sync",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-globalmesh",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-globalmesh-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-globalpassport",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-gold-tourism",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-governance",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-governance-audit",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-governance-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-governance-governance",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-grafana-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-green-bonds",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-help-token",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-hummingbird",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-iot-rfid-tracking",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-itt",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-jurist",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-kcsa",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-keymanagement",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-kip",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-kore-orch",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-kore-reconcile",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korecardgateway",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korechain-orchestration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korecrm",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koredex",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koredoctor",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koreexchange",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korefleet",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koreguard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koreid",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-quest",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-rails",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-reconciliation-cron",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-rememberme",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-revolut",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-risk-engine",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-rrr",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sa-payment-visibility",
+          "class": "base-dependent",
+          "replicas": 6,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sahara",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-satellite-feed",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-security",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-security-enforcement",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sentinel-ledger-finality",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sentinel-persona",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-settlement-authority",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-settlement-clearing",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-shadow-balancing",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-signalr-integration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-skr-issuance",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-smart-contract-deployment",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-smartcity",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-smartcontract",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sniffsniff",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sovereign-escrow",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sovereignbridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-spot-commodity-exchange",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-stablecoin",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-supersonic",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-sustainable-gold",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-teams-integration",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-teams-teams-integration",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-threat-defense",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-toggle-management",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-token-launch",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-tokenization",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-topology",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-transaction-gate",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-treasury-sa",
+          "class": "settlement-critical",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-ucc",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-ufg",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-unified-account-view",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-unify",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-usa",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-uv",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-vale",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/sentinelcli",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/settlements-dashboard",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/sn-core-omega-endstate",
+          "class": "base-dependent",
+          "replicas": 3,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/sre-monitoring",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/tenant-identity",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/tenant-provisioning",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "koresafe-wallets/vale-network-integration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a": {
+      "consumerCount": 125,
+      "totalReplicas": 238,
+      "consumers": [
+        {
+          "workload": "default/korenet-razorpay",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-rrr",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-spot-commodity-exchange",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-superadmin-http",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-topology",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-transaction-gate",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/module-registry",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/morrison",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/msteams",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/nodes",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/nomfc-community",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/nostro",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/nts",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/omnibridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/settlement-module-settlement",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/shadow-balancing",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/skr-issuance",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/smartcity",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/spot-commodity-exchange",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/sre-monitoring",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/stripe-injector",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/sustainable-gold",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/tenant-provisioning",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/testnet-rpc",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/toggle",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/topology-topology",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/transaction-gate-transaction-gate",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/uma-grpc",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet-umbrella/rrr-ecosystem-service",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet-umbrella/sahara-sands-service",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/compliance-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/configmap-governance",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/cqo",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/credit-reconciler",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/credit-settlement",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/frontend-server",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/gbcc",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/genesis-reconcile",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/grandmaster",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/jpm-primeval-source",
+          "class": "bank-connector",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bridge-deployment",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bridge-eth-btc",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bridge-tron-eth",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-bullion-backed-carbon",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-carbon-credits",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-cardprocessor",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-cardtokenvault",
+          "class": "settlement-critical",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-cases",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-certifications",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-chain-deployment",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-channel-sa",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-clearing-sa",
+          "class": "settlement-critical",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-community-projects-tax",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-compliance-policy",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-compliance-sa",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-deploy-job",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-devinai-integration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-diamond-certification",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-digitalbridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-emirates-islamic-bank-module",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-energy-credits",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korenet-api-client",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koreone-card-issuance",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koreops",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korepay",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korepayx",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korerouter",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koresettlement",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koresshdelivery",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-koretunnel",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korevalues",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korevault-credit-reconciliation",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korevault-ledger",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "Recreate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korevault-master",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korevaultdao",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-kraken",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-ledger-core",
+          "class": "settlement-critical",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-ledger-layers",
+          "class": "settlement-critical",
+          "replicas": 30,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-mesh",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-morrison",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-nft",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-node-management",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-nomfc-community",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-nostro-management",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-nvidiaaifoundry-integration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-okx",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-omnibridge",
+          "class": "bank-connector",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-omnifinal-mx",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-onekore",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-payblockx",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-payment-diagnostics",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-paymentreconciliation",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-payments",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-payments-sa",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-paystack",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-physical-storage-network",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-playbook-service",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-quantum-handshake",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-validation-gate",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-vip-portal",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-visibility-engine-sa",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-workflow-job",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-data",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-ledger",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-umbrella-atomic-settlement",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-umbrella-korenet-msteams",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-umbrella-morrison",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-umbrella-uma",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/koreswiftnet",
+          "class": "base-dependent",
+          "replicas": 5,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/kors-golive-svc",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/ledger-dashboard",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/module-registry",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/onboarding-portal",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/one-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/orchestration",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/rail-maturity-scoring",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/rails-provisioning",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/regulatory-gateway",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/reporting-platform",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/satellite-verification",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/sentinel-chat",
+          "class": "base-dependent",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/sentinel-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/sentinel-ledger-finality",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/sentinel-live-monitor",
+          "class": "base-dependent",
+          "replicas": 10,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/vale",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:20261225-h2honly-3900fb624db": {
+      "consumerCount": 2,
+      "totalReplicas": 5,
+      "consumers": [
+        {
+          "workload": "korenet/korenet-api",
+          "class": "central-api",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/universal-settlement",
+          "class": "settlement-critical",
+          "replicas": 3,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api@sha256:266e05da90cd03fc0c3d28773854ed240c163dabeede940a42b7b6f2fe2cd64f": {
+      "consumerCount": 4,
+      "totalReplicas": 4,
+      "consumers": [
+        {
+          "workload": "default/korenet-korenet-api-client",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-api-abnamro",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "Recreate"
+        },
+        {
+          "workload": "korenet/korenet-api-client",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-api-ecb-regulatory",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "Recreate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api@sha256:ec0975efbac2fdfe838d6c999b9207531ab9add700e2058f0a489bdb6954b10c": {
+      "consumerCount": 2,
+      "totalReplicas": 3,
+      "consumers": [
+        {
+          "workload": "default/korenet-api",
+          "class": "central-api",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "default/korenet-korenet-api",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "Recreate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:20261224-main-lickfix1": {
+      "consumerCount": 1,
+      "totalReplicas": 2,
+      "consumers": [
+        {
+          "workload": "default/universal-settlement",
+          "class": "settlement-critical",
+          "replicas": 2,
+          "strategy": "Recreate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:500a5cd463150922cc661fd39f44c02139c5bd9925153754f8f026562688bc92": {
+      "consumerCount": 2,
+      "totalReplicas": 2,
+      "consumers": [
+        {
+          "workload": "korenet/korenet-akskoreneet-cardcorrespondence",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korevirtualcardmanager",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:20261225-main-omega777b": {
+      "consumerCount": 1,
+      "totalReplicas": 2,
+      "consumers": [
+        {
+          "workload": "korenet/korenet-akskoreneet-korenet-api",
+          "class": "central-api",
+          "replicas": 2,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:20261201-282d5a977e": {
+      "consumerCount": 2,
+      "totalReplicas": 2,
+      "consumers": [
+        {
+          "workload": "korenet/korenet-akskoreneet-korevault-api",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        },
+        {
+          "workload": "korenet/korenet-akskoreneet-korevault-worker",
+          "class": "settlement-critical",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:77.7.8-sbusfix-20261221": {
+      "consumerCount": 1,
+      "totalReplicas": 1,
+      "consumers": [
+        {
+          "workload": "korenet/itt-dashboard",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:20261122-853bffc4f7": {
+      "consumerCount": 1,
+      "totalReplicas": 1,
+      "consumers": [
+        {
+          "workload": "korenet/korenet-akskoreneet-corridor-management",
+          "class": "base-dependent",
+          "replicas": 1,
+          "strategy": "RollingUpdate"
+        }
+      ]
+    },
+    "korenetsacr.azurecr.io/korenet-api:20261221-sweeperfix": {
+      "consumerCount": 1,
+      "totalReplicas": 1,
+      "consumers": [
+        {
+          "workload": "korenet/korenet-umbrella-korenet-api",
+          "class": "central-api",
+          "replicas": 1,
+          "strategy": "Recreate"
+        }
+      ]
+    }
+  },
+  "policy": "see Scripts/validate_image_refs.py + .github/workflows/image-hygiene-guard.yml"
+}

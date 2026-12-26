@@ -158,6 +158,10 @@ EXACT_NON_PERSISTENCE_LINES = {
         "Tools/runbook-executor/Dockerfile.merged",
         "    && node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
     ),
+    (
+        "build-stage-edge/korenet_infrastructure/persistence/sync_ledger_schema.py",
+        '    "postgres.database.azure.com",',
+    ),
 }
 
 # Exact retirement-only statements; never exempt an entire workload or file.

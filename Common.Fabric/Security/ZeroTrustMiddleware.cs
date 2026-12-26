@@ -449,7 +449,8 @@ namespace Common.Fabric.Security
             var isMachinePrincipal = context.User.Claims.Any(c =>
                 c.Type == "auth_method" &&
                 (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"
-                 || c.Value == "webhook-signature" || c.Value == "portal-session"));
+                 || c.Value == "webhook-signature" || c.Value == "portal-session")) ||
+                IsAppOnlyMachinePrincipal(context.User);
             if (!hasMFA && !isMachinePrincipal && IsHighRiskOperation(context))
             {
                 await _security.LogSecurityEventAsync(
@@ -561,9 +562,6 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            // Entra app-only machine tokens carry no interactive auth_time —
-            // the token expiry is the continuous proof. Unexpired machine
-            // credentials pass; expired ones are denied explicitly.
             var isAppOnlyMachinePrincipal = IsAppOnlyMachinePrincipal(context.User);
             if (isAppOnlyMachinePrincipal)
             {

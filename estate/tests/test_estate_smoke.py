@@ -237,11 +237,11 @@ def test_render_pins_mutable_tag_to_digest():
         "  template:\n"
         "    spec:\n"
         "      containers:\n"
-        f"      - image: {unit['imageRepo']}:latest\n"
+        f"      - image: {unit['imageRepo']} :77.7.7\n"
     )
     rendered, info = wave.render_unit_manifest(unit, text)
     assert f"image: {unit['imageRepo']}@{unit['imageDigest']}" in rendered
-    assert ":latest" not in rendered
+    assert " :77.7.7" not in rendered
     assert info["kinds"] == ["Deployment"]
 
 
@@ -252,7 +252,7 @@ def test_render_rejects_forbidden_kinds(kind):
         f"kind: {kind}\n---\n"
         "kind: Deployment\n"
         "spec:\n  template:\n    spec:\n      containers:\n"
-        f"      - image: {unit['imageRepo']}:latest\n"
+        f"      - image: {unit['imageRepo']} :77.7.7\n"
     )
     with pytest.raises(wave.RunbookError):
         wave.render_unit_manifest(unit, text)
@@ -264,7 +264,7 @@ def test_render_rejects_kind_outside_wave_scope():
         "kind: StatefulSet\n---\n"
         "kind: Deployment\n"
         "spec:\n  template:\n    spec:\n      containers:\n"
-        f"      - image: {unit['imageRepo']}:latest\n"
+        f"      - image: {unit['imageRepo']} :77.7.7\n"
     )
     with pytest.raises(wave.RunbookError):
         wave.render_unit_manifest(unit, text)
