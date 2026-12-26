@@ -252,8 +252,8 @@ class FabricBinding:
             return {"ok": False, "correlationId": cid, "error": str(exc)}
 
     # Upsert (MERGE) against the orchestration-evidence mirror table. The
-    # execution plane wires only ``sql.execute`` — legacy entity operations such
-    # as ``upsert`` are not implemented upstream — so mirror persistence routes
+    # execution plane wires only ``sql.execute`` Â— legacy entity operations such
+    # as ``upsert`` are not implemented upstream Â— so mirror persistence routes
     # a single parameterized MERGE through ``fabric.sqlExecute``. Parameters are
     # positional ``$1..$N`` per the execution-plane contract. DDL never passes
     # this path; the table is provisioned out-of-band.
@@ -305,6 +305,47 @@ class FabricBinding:
             if required:
                 raise
             return {"ok": False, "correlationId": cid, "error": str(exc)}
+
+
+
+    def write_delivery_receipt(
+        self, principal_hash: str, message_hash: str, recipient: str,
+        correlation_id: str,
+    ) -> Dict[str, Any]:
+        """Insert an immutable receipt; never treat transport success as delivery proof."""
+        import hashlib
+        import re
+        if any(not re.fullmatch(r"[0-9a-f]{64}", h) for h in (principal_hash, message_hash)):
+            raise ValueError("Expected canonical SHA-256 hex digests")
+        if not recipient or len(recipient) > 256 or recipient in ("*", "fleet"):
+            raise ValueError("Explicit recipient required")
+        if not correlation_id or len(correlation_id) > 128:
+            raise ValueError("Invalid correlation identifier")
+        receipt_id = hashlib.sha256(json.dumps(
+            [principal_hash, message_hash, recipient, correlation_id],
+            ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")).hexdigest()
+        sql = (
+            "MERGE fabric.agent_mail_delivery_receipts WITH (HOLDLOCK) AS target "
+            "USING (SELECT CONVERT(binary(32), $1, 2) AS ReceiptId) AS src "
+            "ON target.ReceiptId = src.ReceiptId "
+            "WHEN NOT MATCHED THEN INSERT "
+            "(ReceiptId, PrincipalHash, MessageHash, Recipient, CorrelationId) "
+            "VALUES (src.ReceiptId, CONVERT(binary(32), $2, 2), "
+            "CONVERT(binary(32), $3, 2), $4, $5);"
+        )
+        proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:receipt:{receipt_id}"))
+        with self._session_lock:
+            result = self._rpc("fabric.sqlExecute", {
+                "sql": sql,
+                "parameters": [receipt_id, principal_hash, message_hash, recipient, correlation_id],
+                "agentId": self.source,
+                "correlationId": proxy_cid,
+            }, correlation_id)
+        # The deployed SQL result contract must be independently verified before
+        # an ACK endpoint can interpret this response as durable receipt proof.
+        return {"receiptId": receipt_id, "status": "WRITE_RESPONSE_UNVERIFIED",
+                "result": result}
 
 
 def _text_of(result: Dict[str, Any]) -> str:
