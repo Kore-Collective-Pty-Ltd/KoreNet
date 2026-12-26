@@ -188,7 +188,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: sql-connection-string
-          {{- end }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
