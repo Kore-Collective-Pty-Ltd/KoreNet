@@ -269,8 +269,21 @@ Material GitOps hazards discovered:
 > live under the korenet-api repo, 125 deployments); ~170 legacy `korenet/api`
 > references rewritten across charts, rendered manifests, desired-state JSON and
 > deploy scripts. Historical docs/receipts/evidence deliberately untouched.
-> Remaining Phase 0 items: canonical image manifest build-out (action 1),
-> CI/admission policy (action 5), owner enumeration (action 6).
+> **Phase 0 continued 2026-12-26 (second pass):**
+> - Canonical manifest generated: `config/images/canonical-korenet-api-manifest.json`
+>   via `Scripts/generate_image_manifest.py` — 341 consumers classified
+>   (11 central-api, 22 bank-connector, 34 settlement-critical, 274 base-dependent).
+>   This doubles as the per-workload owner/criticality enumeration (action 6).
+> - CI admission policy live: `Scripts/validate_image_refs.py` +
+>   `.github/workflows/image-hygiene-guard.yml` — blocks legacy repo, floating
+>   tags, bare refs, contradictory tag@sha256 pairs. Baseline run is CLEAN after
+>   fixing 40 residual violations (mssql 2022-latest, sql-latest, korenet:latest,
+>   six `:latest` estate imageRefs, relayer/onboarding registry typos).
+> - `korenet/korenet-umbrella-korenet-api` advanced to `20261224-main-lickfix1`
+>   (rolled out clean). LICK runtime components verified on purpose-built pinned
+>   images — Phase 1 central-API inventory is now fully on the fixed lineage.
+> Phase 0 actions 1/5/6 delivered; remaining open Phase 0 risk is only
+> accidental-reconciliation blast radius (freeze/diff-gate auto-sync stands).
 
 **Objective:** stop mutable/unknown references and make GitOps incapable of rolling the estate backwards before any broad restart is attempted.
 

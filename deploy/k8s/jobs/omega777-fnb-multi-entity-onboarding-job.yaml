@@ -11,7 +11,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: onboarding
-          image: koreneet.azurecr.io/korenet-infrastructure-fastapi:latest
+          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:a9642e015bde
           imagePullPolicy: Always
           command:
             - /bin/sh

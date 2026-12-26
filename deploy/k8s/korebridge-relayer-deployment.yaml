@@ -31,7 +31,7 @@ spec:
         runAsUser: 10001
       containers:
         - name: relayer
-          image: korenetacr.azurecr.io/korebridge-relayer:latest
+          image: korenetsacr.azurecr.io/korebridge-relayer:77.7.7
           imagePullPolicy: IfNotPresent
           env:
             # Non-sensitive corridor config.
