@@ -233,7 +233,6 @@ $scriptFiles = @(
     "Scripts/rb_audit_topic_capacity_repair_001.py",
     "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
-    "Scripts/rb_fleet_life_wave2_rollout_001.py",
     "Scripts/rb_tier_one_trading_image_build_001.py",
     "Scripts/rb_korepulse_image_build_001.py",
     "Scripts/rb_korepulse_rollout_001.py",
@@ -430,10 +429,6 @@ Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
-Copy-RepoPath "deploy/k8s/livinci-orchestrator.yaml"
-Copy-RepoPath "deploy/k8s/qsm-relay.yaml"
-Copy-RepoPath "services/teams-inbound-responder/k8s/deployment.yaml"
-Copy-RepoPath "config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-korevaults" -Recurse
 Copy-RepoPath "services/koretreasury/k8s.yaml"
 Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
