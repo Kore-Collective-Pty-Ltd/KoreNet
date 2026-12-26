@@ -1865,8 +1865,16 @@ def _classify_step(action: str, declared_kind: Optional[str]) -> str:
         k = declared_kind.strip().lower()
         if k in {"shadow", "sandbox", "commit", "arm"}:
             return k
-    if toks & {"sandbox", "mock", "dryrun", "simulation", "simulate", "rehearse", "shadow"} or "dry-run" in a:
-        return "sandbox" if toks & {"sandbox", "mock", "dryrun"} or "dry-run" in a else "shadow"
+    if (
+        toks
+        & {"sandbox", "mock", "dryrun", "simulation", "simulate", "rehearse", "shadow"}
+        or "dry-run" in a
+    ):
+        return (
+            "sandbox"
+            if toks & {"sandbox", "mock", "dryrun"} or "dry-run" in a
+            else "shadow"
+        )
     if declared_kind:
         k = declared_kind.strip().lower()
         if k == "read":
@@ -1894,7 +1902,9 @@ class OrchestrateStepIn(BaseModel):
     action: str
     domain: Optional[str] = None
     agent: Optional[str] = None
-    kind: Optional[str] = None  # read|shadow|sandbox|dispatch|commit|arm (auto-inferred if omitted)
+    kind: Optional[str] = (
+        None  # read|shadow|sandbox|dispatch|commit|arm (auto-inferred if omitted)
+    )
     params: Dict[str, Any] = Field(default_factory=dict)
 
 

@@ -158,17 +158,22 @@ def test_orchestration_keeps_sensitive_steps_proposal_only(client_and_app) -> No
         assert step["pnrPreflightRequired"] is True
 
 
-def test_orchestration_separates_live_dispatch_from_nonproduction(client_and_app) -> None:
+def test_orchestration_separates_live_dispatch_from_nonproduction(
+    client_and_app,
+) -> None:
     client, _bpa = client_and_app
-    response = client.post("/api/v1/prime/orchestrate", json={
-        "objective": "Classification regression",
-        "steps": [
-            {"action": "dispatch", "agent": "ops"},
-            {"action": "dispatch", "kind": "shadow"},
-            {"action": "sandbox probe"},
-            {"action": "unknown action"},
-        ],
-    })
+    response = client.post(
+        "/api/v1/prime/orchestrate",
+        json={
+            "objective": "Classification regression",
+            "steps": [
+                {"action": "dispatch", "agent": "ops"},
+                {"action": "dispatch", "kind": "shadow"},
+                {"action": "sandbox probe"},
+                {"action": "unknown action"},
+            ],
+        },
+    )
     assert response.status_code == 200
     plan = response.json()["plan"]
     assert plan[0]["kind"] == "dispatch"
