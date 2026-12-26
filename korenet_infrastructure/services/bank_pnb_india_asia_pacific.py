@@ -6,13 +6,19 @@
 Punjab National Bank — Asia-Pacific Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
+
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
-import uuid
+
 import datetime
-from datetime import timezone
+import uuid
 from dataclasses import dataclass, field
-from typing import List, Dict, Any
+from datetime import timezone
+from typing import Any, Dict, List
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 
 @dataclass
@@ -43,8 +49,9 @@ class PnbIndiaAsiaPacificService:
     def get_config(self) -> PnbIndiaAsiaPacificConfig:
         return self._config
 
-    def process_payment(self, *, amount: float, to_bic: str,
-                        currency: str = "INR") -> Dict[str, Any]:
+    def process_payment(
+        self, *, amount: float, to_bic: str, currency: str = "INR"
+    ) -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
             "from_bic": "PUNBINBB",
