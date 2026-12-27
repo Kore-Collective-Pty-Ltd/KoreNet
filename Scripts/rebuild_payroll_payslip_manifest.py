@@ -80,7 +80,6 @@ async def _build_profile(conn, employee_id: str) -> dict | None:
     emp = conn.fetchrow(
         "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
     )
-    emp = cur.fetchone()
     if not emp:
         return None
     emp_dict = dict(emp)

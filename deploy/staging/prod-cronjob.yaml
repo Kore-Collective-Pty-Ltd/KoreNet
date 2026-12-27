@@ -2111,6 +2111,9 @@ items:
       cluster: akskoreneetstage
     name: korenet-lick-autofix
     namespace: default
+    annotations:
+      korenet.cloud/retired: "ungated-financial-write"
+      korenet.cloud/retired-reason: "run_all.sh requeues settlements with no runbook gate; rebuild as a gated runbook"
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1

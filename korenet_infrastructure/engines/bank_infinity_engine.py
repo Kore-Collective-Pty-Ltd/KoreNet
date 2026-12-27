@@ -28,7 +28,9 @@ from __future__ import annotations
 
 import logging
 import os
-from dataclasses import dataclass, field
+import re
+import uuid
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -48,12 +50,17 @@ from korenet_infrastructure.engines.infinity_engine import (
     InfinityEngine,
     InfinityStatus,
 )
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict
 
 logger = logging.getLogger("KoreNet.BankInfinityEngine")
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_PAIRING_CONFIG = REPO / "config" / "vaults" / "sovereign-activated-corridor-vault-pairing.yaml"
-DEFAULT_PREFUND_REGISTRY = REPO / "config" / "prefunding" / "sa-infinity-prefunding.v1.yaml"
+DEFAULT_PAIRING_CONFIG = (
+    REPO / "config" / "vaults" / "sovereign-activated-corridor-vault-pairing.yaml"
+)
+DEFAULT_PREFUND_REGISTRY = (
+    REPO / "config" / "prefunding" / "sa-infinity-prefunding.v1.yaml"
+)
 
 
 @dataclass(frozen=True)
@@ -112,9 +119,51 @@ def _corridor_entries(
     return by_bic, by_vault
 
 
-def _prefund_entries(path: Path = DEFAULT_PREFUND_REGISTRY) -> Dict[str, Dict[str, Any]]:
+def _prefund_entries(
+    path: Path = DEFAULT_PREFUND_REGISTRY,
+) -> Dict[str, Dict[str, Any]]:
     data = _load_yaml(path)
-    return {e["prefund_id"]: e for e in (data.get("entries") or []) if e.get("prefund_id")}
+    return {
+        e["prefund_id"]: e for e in (data.get("entries") or []) if e.get("prefund_id")
+    }
+
+
+def _store_name(class_name: str) -> str:
+    return re.sub(r"(?<![A-Z])(?=[A-Z])", "_", class_name).lower()
+
+
+@dataclass
+class BankInfinityItem:
+    """Generic service-contract item carried by every Infinity bank engine."""
+
+    item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
+    name: str = ""
+    category: str = ""
+    description: str = "Infinity pre-settlement engine item"
+    value: float = 0.0
+    priority: int = 1
+    status: str = "ACTIVE"
+    metadata: Dict[str, Any] = field(default_factory=dict)
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+    updated_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "item_id": self.item_id,
+            "name": self.name,
+            "category": self.category,
+            "description": self.description,
+            "value": self.value,
+            "priority": self.priority,
+            "status": self.status,
+            "metadata": self.metadata,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }
 
 
 class BankInfinityEngine:
@@ -139,9 +188,35 @@ class BankInfinityEngine:
         prefund_registry: Optional[Path] = None,
     ) -> None:
         self._engine = InfinityEngine()
-        self._corridors, self._corridors_by_vault = _corridor_entries(corridor_config or DEFAULT_PAIRING_CONFIG)
+        self._corridors, self._corridors_by_vault = _corridor_entries(
+            corridor_config or DEFAULT_PAIRING_CONFIG
+        )
         self._prefunds = _prefund_entries(prefund_registry or DEFAULT_PREFUND_REGISTRY)
         self._evaluations: List[Dict[str, Any]] = []
+        self._items = ScaffoldPersistedDict(
+            _store_name(type(self).__name__), BankInfinityItem, id_field="item_id"
+        )
+        self._initialized_at = datetime.now(timezone.utc).isoformat()
+        self._operation_count = 0
+
+    def create(self, **kwargs: Any) -> BankInfinityItem:
+        valid_fields = {f.name for f in fields(BankInfinityItem)} - {
+            "item_id",
+            "created_at",
+            "updated_at",
+        }
+        item = BankInfinityItem(
+            **{k: v for k, v in kwargs.items() if k in valid_fields}
+        )
+        self._items[item.item_id] = item
+        self._operation_count += 1
+        return item
+
+    def get(self, item_id: str) -> Optional[BankInfinityItem]:
+        return self._items.get(item_id)
+
+    def list_all(self) -> List[BankInfinityItem]:
+        return list(self._items.values())
 
     def _check(
         self,
@@ -170,7 +245,11 @@ class BankInfinityEngine:
         live = live_signals or {}
         profile = self.profile
 
-        if (os.getenv(INFINITY_DISABLE_ENV) or "").strip().lower() in ("1", "true", "yes"):
+        if (os.getenv(INFINITY_DISABLE_ENV) or "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+        ):
             result = {
                 "status": INFINITY_BYPASSED,
                 "ready": False,
@@ -205,7 +284,11 @@ class BankInfinityEngine:
             return result
 
         corridor = self._corridors.get(profile.bic.upper())
-        if corridor and profile.corridor_vault_id and corridor.get("vault_id") != profile.corridor_vault_id:
+        if (
+            corridor
+            and profile.corridor_vault_id
+            and corridor.get("vault_id") != profile.corridor_vault_id
+        ):
             # BIC collision (e.g. RMB shares FIRNZAJJ routing) — re-resolve by vault id.
             corridor = self._corridors_by_vault.get(profile.corridor_vault_id)
         prefund = self._prefunds.get(profile.prefund_id)
@@ -215,90 +298,150 @@ class BankInfinityEngine:
         #    a live probe may confirm sufficiency.
         pool_ok = bool(corridor and corridor.get("liquidity_pool_id"))
         if live.get("liquidity_ok") is True:
-            checks.append(self._check(
-                "liquidity_availability", True, "live-verified",
-                "Live liquidity probe sufficient",
-            ))
+            checks.append(
+                self._check(
+                    "liquidity_availability",
+                    True,
+                    "live-verified",
+                    "Live liquidity probe sufficient",
+                )
+            )
         elif pool_ok:
-            checks.append(self._check(
-                "liquidity_availability", True, "config-declared",
-                f"Liquidity pool declared: {corridor['liquidity_pool_id']} (not live-verified)",
-            ))
+            checks.append(
+                self._check(
+                    "liquidity_availability",
+                    True,
+                    "config-declared",
+                    f"Liquidity pool declared: {corridor['liquidity_pool_id']} (not live-verified)",
+                )
+            )
         else:
-            checks.append(self._check(
-                "liquidity_availability", False, "unverified",
-                "No liquidity pool declared for corridor",
-            ))
+            checks.append(
+                self._check(
+                    "liquidity_availability",
+                    False,
+                    "unverified",
+                    "No liquidity pool declared for corridor",
+                )
+            )
 
         # 2. Corridor readiness — committed pairing entry, non-stub.
         if corridor and not corridor.get("stub_status") and not profile.stub_status:
-            checks.append(self._check(
-                "corridor_readiness", True, "config-declared",
-                f"Corridor pairing active: {corridor.get('vault_id')}",
-            ))
+            checks.append(
+                self._check(
+                    "corridor_readiness",
+                    True,
+                    "config-declared",
+                    f"Corridor pairing active: {corridor.get('vault_id')}",
+                )
+            )
         elif corridor:
-            checks.append(self._check(
-                "corridor_readiness", False, "config-declared",
-                "Corridor entry is a stub pending onboarding",
-            ))
+            checks.append(
+                self._check(
+                    "corridor_readiness",
+                    False,
+                    "config-declared",
+                    "Corridor entry is a stub pending onboarding",
+                )
+            )
         else:
-            checks.append(self._check(
-                "corridor_readiness", False, "unverified",
-                f"No corridor pairing entry for {profile.bic}",
-            ))
+            checks.append(
+                self._check(
+                    "corridor_readiness",
+                    False,
+                    "unverified",
+                    f"No corridor pairing entry for {profile.bic}",
+                )
+            )
 
         # 3. Rail availability — only a live agent-node signal counts.
         if live.get("service_bus_connected") is True:
-            checks.append(self._check(
-                "rail_availability", True, "live-verified",
-                f"Agent-node connected on subscription {profile.rail_subscription}",
-            ))
+            checks.append(
+                self._check(
+                    "rail_availability",
+                    True,
+                    "live-verified",
+                    f"Agent-node connected on subscription {profile.rail_subscription}",
+                )
+            )
         elif live.get("service_bus_connected") is False:
-            checks.append(self._check(
-                "rail_availability", False, "live-verified",
-                "Agent-node reports serviceBusConnected:false",
-            ))
+            checks.append(
+                self._check(
+                    "rail_availability",
+                    False,
+                    "live-verified",
+                    "Agent-node reports serviceBusConnected:false",
+                )
+            )
         else:
-            checks.append(self._check(
-                "rail_availability", False, "unverified",
-                f"No live rail signal (subscription {profile.rail_subscription} declared only)",
-            ))
+            checks.append(
+                self._check(
+                    "rail_availability",
+                    False,
+                    "unverified",
+                    f"No live rail signal (subscription {profile.rail_subscription} declared only)",
+                )
+            )
 
         # 4. Nostro sufficiency — pairing nostro_ref declared; live can upgrade.
         nostro_declared = bool(corridor and corridor.get("nostro_ref"))
         if live.get("nostro_ok") is True:
-            checks.append(self._check(
-                "nostro_sufficiency", True, "live-verified",
-                "Live nostro balance probe sufficient",
-            ))
+            checks.append(
+                self._check(
+                    "nostro_sufficiency",
+                    True,
+                    "live-verified",
+                    "Live nostro balance probe sufficient",
+                )
+            )
         elif nostro_declared:
-            checks.append(self._check(
-                "nostro_sufficiency", True, "config-declared",
-                f"Nostro declared: {corridor['nostro_ref']} (balance not live-verified)",
-            ))
+            checks.append(
+                self._check(
+                    "nostro_sufficiency",
+                    True,
+                    "config-declared",
+                    f"Nostro declared: {corridor['nostro_ref']} (balance not live-verified)",
+                )
+            )
         else:
-            checks.append(self._check(
-                "nostro_sufficiency", False, "unverified",
-                "No nostro reference declared",
-            ))
+            checks.append(
+                self._check(
+                    "nostro_sufficiency",
+                    False,
+                    "unverified",
+                    "No nostro reference declared",
+                )
+            )
 
         # 5. Prefunding — only BANK_CONFIRMED satisfies.
         if prefund and prefund.get("status") == "BANK_CONFIRMED":
-            checks.append(self._check(
-                "prefunding_status", True, "live-verified",
-                f"Prefunding bank-confirmed: {profile.prefund_id}",
-            ))
+            checks.append(
+                self._check(
+                    "prefunding_status",
+                    True,
+                    "live-verified",
+                    f"Prefunding bank-confirmed: {profile.prefund_id}",
+                )
+            )
         elif prefund:
             status = prefund.get("status", "UNKNOWN")
-            checks.append(self._check(
-                "prefunding_status", False, "config-declared",
-                f"Prefunding {status}: {profile.prefund_id} (bank-confirmed required)",
-            ))
+            checks.append(
+                self._check(
+                    "prefunding_status",
+                    False,
+                    "config-declared",
+                    f"Prefunding {status}: {profile.prefund_id} (bank-confirmed required)",
+                )
+            )
         else:
-            checks.append(self._check(
-                "prefunding_status", False, "unverified",
-                f"No prefunding registry entry for {profile.prefund_id}",
-            ))
+            checks.append(
+                self._check(
+                    "prefunding_status",
+                    False,
+                    "unverified",
+                    f"No prefunding registry entry for {profile.prefund_id}",
+                )
+            )
 
         passed = sum(1 for c in checks if c["passed"])
         if passed == len(checks):
@@ -340,6 +483,10 @@ class BankInfinityEngine:
 
     def get_dashboard(self) -> Dict[str, Any]:
         latest = self._evaluations[-1] if self._evaluations else None
+        items = list(self._items.values())
+        status_breakdown: Dict[str, int] = {}
+        for i in items:
+            status_breakdown[i.status] = status_breakdown.get(i.status, 0) + 1
         return {
             "service": type(self).__name__,
             "bank": self.profile.bank_name,
@@ -348,4 +495,9 @@ class BankInfinityEngine:
             "evaluations": len(self._evaluations),
             "latest_status": latest["status"] if latest else "NOT_EVALUATED",
             "latest_blocking": latest["blocking"] if latest else [],
+            "total": len(items),
+            "operation_count": self._operation_count,
+            "initialized_at": self._initialized_at,
+            "items": [i.to_dict() for i in items],
+            "status_breakdown": status_breakdown,
         }

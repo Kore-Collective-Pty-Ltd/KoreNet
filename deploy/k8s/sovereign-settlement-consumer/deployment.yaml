@@ -17,6 +17,83 @@
 #       secret (or via Workload Identity), then:
 #         kubectl apply -f deploy/k8s/sovereign-settlement-consumer/deployment.yaml
 # =====================================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: sovereign-settlement-consumer
+  namespace: default
+  labels:
+    app: sovereign-settlement-consumer
+    app.kubernetes.io/name: sovereign-settlement-consumer
+    app.kubernetes.io/part-of: korenet-sovereign-crypto
+spec:
+  # Single replica: the in-memory Inbox/ReplayJournal are per-process. Scale-out
+  # requires a shared persistent store implementing the same contract first.
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: sovereign-settlement-consumer
+  template:
+    metadata:
+      labels:
+        app: sovereign-settlement-consumer
+        azure.workload.identity/use: "true"
+    spec:
+      restartPolicy: Always
+      serviceAccountName: mcp-eventbus-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sovereign-settlement-consumer
+          # Reuses the FastAPI infra image (ships korenet_infrastructure + azure-servicebus).
+          # Pin to the tag carrying the consumer (>= main commit that merged it).
+          image: "korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:d01b2017e461@sha256:4259c1b232f101847c671ab9e18d1dea1219d5889b022530c5403c3fb97ac645"
+          imagePullPolicy: Always
+          command:
+            ["python", "-m", "korenet_infrastructure.sovereign_crypto_core.settlement_event_consumer"]
+          env:
+            - name: SETTLEMENT_EVENTS_TOPIC
+              value: "korenet-settlement-events"
+            - name: SETTLEMENT_EVENTS_SUBSCRIPTION
+              value: "sovereign-settlement-consumer"
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-bus-secrets
+                  key: SERVICE_BUS_CONNECTION_STRING
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

@@ -102,7 +102,7 @@
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
   "eventId": "aa7f3e74-117b-5c95-8bdd-5d5a421839f5",
-  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "eventTimeUtc": "2026-12-26T18:36:00Z",
   "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
   "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
   "idempotencyKey": "e878647846087a8f0ef68d031ef10a56c20111c408041af1646dfce77b4947e2"

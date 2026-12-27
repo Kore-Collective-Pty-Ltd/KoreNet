@@ -59,7 +59,9 @@ KNOWN_SPOOF_FILES: dict[str, int] = {
     # remediation record of what the responder patch applied — records the
     # estate, does not cause it (sibling of the rendered/ entry above)
     # umbrella chart rendered output — generated artifact recording the estate
-    # at render time, not a deployment input
+    # at render time, not a deployment input; the CQO container carries the
+    # chart's own honest-503 not_implemented responder
+    "Infrastructure/helm/korenet-umbrella/rendered.yaml": 1,
 }
 
 PYTHON_RESPONDER_B64 = (

@@ -34,7 +34,7 @@ LEFT JOIN settlement_transactions st
     ON st.vault_id = v."Id"
     AND st.created_at >= NOW() - INTERVAL '365 days'
     AND st.status = 'SETTLED'
-    AND st.gl_posted = true
+    AND TRUE = st.gl_posted
 GROUP BY v."Id", v."VaultName", v."Currency", v."Balance"
 HAVING ABS(v."Balance" - COALESCE(SUM(st.amount), 0)) > 0.01
 ORDER BY ABS(v."Balance" - COALESCE(SUM(st.amount), 0)) DESC;
@@ -53,7 +53,7 @@ WITH all_transactions AS (
         created_at AS transaction_date
     FROM settlement_transactions
     WHERE status = 'SETTLED'
-      AND gl_posted = true
+      AND TRUE = gl_posted
       AND created_at >= NOW() - INTERVAL '365 days'
 
     UNION ALL

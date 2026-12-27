@@ -240,6 +240,13 @@ export STAGING_WORKLOAD_IDENTITY_CLIENT_ID="$WI_CLIENT_ID"
 echo "=== 7. Fill the korenet-secrets 88-key surface (real endpoints + placeholders) ==="
 python deploy/staging/fill-korenet-secrets.py
 
+# Ensure the canonical Azure SQL keys in korenet-secrets are authoritative after
+# the filler merges its broader key surface. The patch body is passed via a
+# process-substitution file so the value is not exposed in the process list.
+SQL_CS_B64="$(printf '%s' "$SQL_CS" | base64 | tr -d '
+')"
+kubectl --context "$CTX" patch secret korenet-secrets -n "$NS" --type=merge   --patch-file <(printf '{"data":{"sql-connection-string":"%s","KORENET_SQL_CONNECTION_STRING":"%s"}}'     "$SQL_CS_B64" "$SQL_CS_B64")
+
 echo "=== 7b. Purge copied production backing endpoints and repair secret drift ==="
 python deploy/staging/remediate-backing-secret-drift.py
 

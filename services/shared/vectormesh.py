@@ -456,6 +456,19 @@ class VectorMesh:
                 break
         if quarantine_rec is None:
             raise KeyError(f"No quarantined record with kore_id={kore_id!r}")
+        verified, reason = self._verify(kore_id, quarantine_rec.payload)
+        if not verified:
+            raise ValueError(f"Promotion verification failed: {reason}")
+        if quarantine_rec.payload_hash != _payload_hash(quarantine_rec.payload):
+            raise ValueError("Promotion payload hash mismatch")
+        existing = self._index.get(kore_id)
+        if existing is not None:
+            if (
+                existing.namespace != quarantine_rec.namespace
+                or existing.payload_hash != quarantine_rec.payload_hash
+            ):
+                raise ValueError("Promotion conflicts with existing verified record")
+            return existing
         now = self._clock().astimezone(timezone.utc)
         promoted = MeshRecord(
             kore_id=kore_id,
@@ -468,7 +481,7 @@ class VectorMesh:
             payload_hash=quarantine_rec.payload_hash,
             namespace=quarantine_rec.namespace,
             chain_block_hash=quarantine_rec.chain_block_hash,
-            attestation_tag=f"promoted-by:{reviewer}",
+            attestation_tag=self._attest(kore_id, quarantine_rec.payload_hash),
         )
         self._records.append(promoted)
         self._rid_index[promoted.record_id] = promoted
