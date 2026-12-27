@@ -89,6 +89,7 @@ tools:
   vale.requirements: READ
   settlement.posting_requirements: READ
   agents.inbound_requirements: READ
+  payments.initiate: WORKFLOW_INITIATION  # Approval request only, no financial execution
   payments.metrics: READ
   payments.overview: READ
   vaults.overview: READ

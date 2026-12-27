@@ -17,6 +17,7 @@ import json
 import logging
 import os
 from pathlib import Path
+from uuid import UUID
 
 import chatgpt_policy
 import delegated_workiq
@@ -453,6 +454,32 @@ async def delegated_workiq_call(message, assertion, oid, corr_id):
     return {"jsonrpc": "2.0", "id": message.get("id"), "result": result}
 
 
+async def payment_gateway_token(assertion: str) -> str:
+    """Obtain a user-bound token for the gateway only, with no app-only fallback."""
+    gateway = UUID(os.environ.get("PAYMENT_GATEWAY_CLIENT_ID", ""))
+    secret = obo_secret()
+    if not secret or not UPSTREAM.startswith("https://"):
+        raise ValueError("Payment delegation unavailable")
+    async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
+        response = await client.post(
+            f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+            data={
+                "client_id": CLIENT_ID,
+                "client_secret": secret,
+                "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                "requested_token_use": "on_behalf_of",
+                "assertion": assertion,
+                "scope": f"api://{gateway}/KoreNet.Write",
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+        token = data.get("access_token") if isinstance(data, dict) else None
+        if not isinstance(token, str) or not token:
+            raise ValueError("Missing payment delegation")
+        return token
+
+
 async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
     async with httpx.AsyncClient(timeout=60.0) as client:
         return await client.request(method, UPSTREAM, content=body, headers=headers)
@@ -495,6 +522,7 @@ async def mcp_proxy(request: Request):
         "azp": claims.get("azp"),
     }
     body = await request.body()
+    upstream_token = UPSTREAM_TOKEN
 
     if request.method == "POST":
         try:
@@ -546,6 +574,19 @@ async def mcp_proxy(request: Request):
                 message = chatgpt_policy.with_correlation(message, msg_corr)
                 corr_id = msg_corr
             forwarded.append(message)
+        if any(
+            msg.get("method") == "tools/call"
+            and msg["params"]["name"] == "payments.initiate"
+            for msg in forwarded
+        ):
+            # Never forward payment requests with the installation bearer.
+            if isinstance(payload, list) or not subject["oid"] or "id" not in payload:
+                return _json(400, {"error": "Single user-bound request required", "correlationId": corr_id})
+            try:
+                upstream_token = await payment_gateway_token(token)
+            except (ValueError, httpx.HTTPError, OSError):
+                audit("payment.delegation.denied", corr_id)
+                return _json(403, {"error": "Payment delegation unavailable", "correlationId": corr_id})
         delegated = [
             msg
             for msg in forwarded
@@ -580,7 +621,7 @@ async def mcp_proxy(request: Request):
         ).encode()
 
     headers = {
-        "Authorization": f"Bearer {UPSTREAM_TOKEN}",
+        "Authorization": f"Bearer {upstream_token}",
         "Content-Type": request.headers.get("content-type", "application/json"),
         "Accept": request.headers.get("accept", "application/json, text/event-stream"),
         "X-Correlation-Id": corr_id,

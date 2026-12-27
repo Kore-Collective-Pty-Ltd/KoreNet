@@ -51,6 +51,7 @@ import { createSessionfulMcpHandler } from './hubSessions.js';
 import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
+import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import { callerContext, passportStatus, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
 import {
@@ -1690,7 +1691,7 @@ async function nodeDeskSovereignStatus(corrId: string): Promise<unknown> {
 }
 
 async function nodeDeskSovereignCall(corrId: string, toolName: string, toolArgs: Record<string, unknown>): Promise<unknown> {
-  if (!REST_TOOLS.includes(toolName)) {
+  if (toolName === 'payments.initiate' || !REST_TOOLS.includes(toolName)) {
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk→sovereign', toolName, 'UNKNOWN_TOOL',
       'tool not on the sovereign surface — see nodedesk.status links or GET /tools', { toolName });
   }
@@ -2199,6 +2200,15 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return tool('governance.mqsga_requirements', corrId, () => omegaReadDispatch('governance.mqsga_requirements', args, corrId));
     }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.initiate',
+    initiationDescription,
+    initiationShape,
+    async (args: Record<string, unknown>) =>
+      paymentApprovalDispatch(args, typeof args.correlationId === 'string' ? args.correlationId : uuidv4())
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -3467,7 +3477,7 @@ function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextF
   const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
   if (token && ENTRA_TENANT_ID) {
     entraTokenClaims(token)
-      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJsonRpc(res)))
+      .then(claims => (claims ? withPaymentAssertion(token, () => callerContext.run(callerIdentityFromClaims(claims), next)) : unauthorizedJsonRpc(res)))
       .catch(() => unauthorizedJsonRpc(res));
     return;
   }
@@ -3587,8 +3597,18 @@ async function omegaReadDispatch(name: string, args: Record<string, unknown>, co
   }
 }
 
+async function paymentApprovalDispatch(args: Record<string, unknown>, corrId: string) {
+  return tool('payments.initiate', corrId, async () => {
+    const result = await initiatePayment(args, callerContext.getStore(), corrId);
+    return toolResult(corrId, result.replayed ? 'LOCAL_IMPLEMENTATION' : 'AUTHORIZED_DELEGATE',
+      result.replayed ? 'payment-approval-journal' : 'korenet-api', approvalPath, 'APPROVAL_REQUEST_ONLY',
+      'Initial pending approval receipt only. No bank instruction, reservation or settlement.', result);
+  });
+}
+
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'payments.initiate': return paymentApprovalDispatch(args, corrId);
     case 'cards.health':
     case 'atomic.metrics':
     case 'atomic.health':
@@ -3829,7 +3849,7 @@ const REST_TOOLS = [
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
-  'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
+  'payments.initiate', 'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
   'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
   'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.reply', 'agents.presence',
@@ -4051,6 +4071,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'settlement.posting_requirements': { desc: 'Requirements for rail settlement and authenticated beneficiary posting.', props: {} },
   'agents.inbound_requirements': { desc: 'Durable recipient-bound message ingestion acceptance requirements.', props: {} },
   'payments.metrics': { desc: 'Read approved payments.metrics operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'payments.initiate': initiationSpec,
   'payments.overview': { desc: 'Read approved payments.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
   'vaults.overview': { desc: 'Read approved vaults.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
   'vaults.status': { desc: 'Read approved vaults.status operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
@@ -4242,7 +4263,7 @@ function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunc
   const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
   if (token && ENTRA_TENANT_ID) {
     entraTokenClaims(token)
-      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJson(res)))
+      .then(claims => (claims ? withPaymentAssertion(token, () => callerContext.run(callerIdentityFromClaims(claims), next)) : unauthorizedJson(res)))
       .catch(() => unauthorizedJson(res));
     return;
   }

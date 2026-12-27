@@ -119,7 +119,8 @@ namespace KoreNet.API.Services
 
             var approvalRequest = new ApprovalRequest
             {
-                PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                RequestId = Guid.NewGuid().ToString(),
+                PaymentId = $"ID-{Guid.NewGuid():N}",
                 PaymentType = "bank_transfer",
                 Amount = request.Amount,
                 Currency = request.Currency,
