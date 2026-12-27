@@ -51,6 +51,7 @@ import { createSessionfulMcpHandler } from './hubSessions.js';
 import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
+import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import { callerContext, passportStatus, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
 import {
@@ -506,12 +507,13 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 }
 
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
-  log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
+  const topic = errorCode === 'PAYMENTS_INITIATE_FAILED' ? 'korenet-payment-errors' : ERROR_TOPIC;
+  log(correlationId, 'HIGH', message, { errorCode, topic, context });
   if (!serviceBusClient) return;
-  const sender = serviceBusClient.createSender(ERROR_TOPIC);
+  const sender = serviceBusClient.createSender(topic);
   try {
     await sender.sendMessages({
-      body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context },
+      body: { correlationId, topic, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: topic === ERROR_TOPIC ? 'infrastructure' : 'payment' }, context },
       contentType: 'application/json',
       correlationId,
       applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
@@ -1690,7 +1692,7 @@ async function nodeDeskSovereignStatus(corrId: string): Promise<unknown> {
 }
 
 async function nodeDeskSovereignCall(corrId: string, toolName: string, toolArgs: Record<string, unknown>): Promise<unknown> {
-  if (!REST_TOOLS.includes(toolName)) {
+  if (toolName === 'payments.initiate' || !REST_TOOLS.includes(toolName)) {
     return toolResult(corrId, 'UNAVAILABLE', 'node-desk→sovereign', toolName, 'UNKNOWN_TOOL',
       'tool not on the sovereign surface — see nodedesk.status links or GET /tools', { toolName });
   }
@@ -2199,6 +2201,15 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return tool('governance.mqsga_requirements', corrId, () => omegaReadDispatch('governance.mqsga_requirements', args, corrId));
     }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.initiate',
+    initiationDescription,
+    initiationShape,
+    async (args: Record<string, unknown>) =>
+      paymentApprovalDispatch(args, typeof args.correlationId === 'string' ? args.correlationId : uuidv4())
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -3467,7 +3478,7 @@ function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextF
   const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
   if (token && ENTRA_TENANT_ID) {
     entraTokenClaims(token)
-      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJsonRpc(res)))
+      .then(claims => (claims ? withPaymentAssertion(token, () => callerContext.run(callerIdentityFromClaims(claims), next)) : unauthorizedJsonRpc(res)))
       .catch(() => unauthorizedJsonRpc(res));
     return;
   }
@@ -3587,8 +3598,18 @@ async function omegaReadDispatch(name: string, args: Record<string, unknown>, co
   }
 }
 
+async function paymentApprovalDispatch(args: Record<string, unknown>, corrId: string) {
+  return tool('payments.initiate', corrId, async () => {
+    const result = await initiatePayment(args, callerContext.getStore(), corrId);
+    return toolResult(corrId, result.replayed ? 'LOCAL_IMPLEMENTATION' : 'AUTHORIZED_DELEGATE',
+      result.replayed ? 'payment-approval-journal' : 'korenet-api', approvalPath, 'APPROVAL_REQUEST_ONLY',
+      'Initial pending approval receipt only. No bank instruction, reservation or settlement.', result);
+  });
+}
+
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'payments.initiate': return paymentApprovalDispatch(args, corrId);
     case 'cards.health':
     case 'atomic.metrics':
     case 'atomic.health':
@@ -3829,7 +3850,7 @@ const REST_TOOLS = [
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
-  'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
+  'payments.initiate', 'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
   'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
   'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.reply', 'agents.presence',
@@ -4051,6 +4072,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'settlement.posting_requirements': { desc: 'Requirements for rail settlement and authenticated beneficiary posting.', props: {} },
   'agents.inbound_requirements': { desc: 'Durable recipient-bound message ingestion acceptance requirements.', props: {} },
   'payments.metrics': { desc: 'Read approved payments.metrics operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'payments.initiate': initiationSpec,
   'payments.overview': { desc: 'Read approved payments.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
   'vaults.overview': { desc: 'Read approved vaults.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
   'vaults.status': { desc: 'Read approved vaults.status operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
@@ -4242,7 +4264,7 @@ function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunc
   const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
   if (token && ENTRA_TENANT_ID) {
     entraTokenClaims(token)
-      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJson(res)))
+      .then(claims => (claims ? withPaymentAssertion(token, () => callerContext.run(callerIdentityFromClaims(claims), next)) : unauthorizedJson(res)))
       .catch(() => unauthorizedJson(res));
     return;
   }
@@ -4317,7 +4339,7 @@ function requestCorrelationId(req: ExpressRequest): string {
 
 app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
   const corrId = requestCorrelationId(req);
-  const name = req.params.name;
+  const name = req.params.name === 'payments_initiate' ? 'payments.initiate' : req.params.name;
   if (!REST_TOOLS.includes(name)) {
     return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
   }
@@ -4330,7 +4352,8 @@ app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
 });
 app.post('/tool', restAuthGuard, express.json(), async (req, res) => {
   const corrId = requestCorrelationId(req);
-  const { name, arguments: args } = req.body ?? {};
+  const { name: requestedName, arguments: args } = req.body ?? {};
+  const name = requestedName === 'payments_initiate' ? 'payments.initiate' : requestedName;
   if (typeof name !== 'string' || !REST_TOOLS.includes(name)) {
     return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
   }

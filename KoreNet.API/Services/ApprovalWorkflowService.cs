@@ -22,6 +22,8 @@ namespace KoreNet.API.Services
         private readonly IDistributedCache _cache;
         private readonly ILogger<ApprovalWorkflowService> _logger;
         private readonly byte[]? _integrityKey;
+        private readonly StackExchange.Redis.IDatabase? _approvalIndex;
+        private const string BankIndex = "korenet:approval:index:bank-pending:v1";
 
         private static readonly JsonSerializerOptions _jsonOpts =
             new() { PropertyNameCaseInsensitive = true };
@@ -88,12 +90,14 @@ namespace KoreNet.API.Services
             IMessageBus messageBus,
             IDistributedCache cache,
             ILogger<ApprovalWorkflowService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            StackExchange.Redis.IConnectionMultiplexer? redis = null)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _messageBus = messageBus;
             _cache = cache;
+            _approvalIndex = redis?.GetDatabase();
             _logger = logger;
 
             var configured = configuration["Approvals:RecordIntegrityKey"] ?? configuration["LICK:HmacKey"];
@@ -112,14 +116,19 @@ namespace KoreNet.API.Services
         public async Task<ApprovalRequest> InitiatePaymentApprovalAsync(PaymentInitiationRequest request, string initiatedBy)
         {
             var rule = await GetApplicableRuleAsync(request);
-            if (rule == null)
+            if (rule == null || rule.RequiredApprovalCount < 1 ||
+                rule.RequiredApprovers == null || rule.ExpirationHours <= 0 ||
+                rule.RequiredApprovalCount > rule.RequiredApprovers
+                    .Where(a => !string.IsNullOrWhiteSpace(a)).Select(a => a.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase).Count())
                 throw new ApprovalRuleRequiredException(
                     "APPROVAL_RULE_REQUIRED: no delegated-authority rule covers this payment; "
                     + "an approval cannot be issued without one.");
 
             var approvalRequest = new ApprovalRequest
             {
-                PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                RequestId = Guid.NewGuid().ToString(),
+                PaymentId = $"ID-{Guid.NewGuid():N}",
                 PaymentType = "bank_transfer",
                 Amount = request.Amount,
                 Currency = request.Currency,
@@ -722,7 +731,24 @@ namespace KoreNet.API.Services
         private async Task SetRequestAsync(ApprovalRequest request)
         {
             var key = $"approval:request:{request.RequestId}";
-            await _cache.SetStringAsync(key, Protect(JsonSerializer.Serialize(request)), RequestTtlOptions);
+            var record = Protect(JsonSerializer.Serialize(request));
+            if (_approvalIndex != null && request.PaymentType == "bank_transfer" &&
+                request.Status == ApprovalStatus.Pending)
+            {
+                // Publish the protected record last. An interrupted index write can
+                // leave only an inert pointer, never an unindexed pending approval.
+                // ZADD adds one independent member without a read/modify/write race.
+                var now = DateTimeOffset.UtcNow;
+                await _approvalIndex.SortedSetRemoveRangeByScoreAsync(
+                    BankIndex, double.NegativeInfinity, now.ToUnixTimeSeconds());
+                await _approvalIndex.SortedSetAddAsync(
+                    BankIndex, request.RequestId, now.AddHours(49).ToUnixTimeSeconds());
+                await _cache.SetStringAsync($"approval:index:payment:{request.PaymentId}",
+                    request.RequestId, RequestTtlOptions);
+                await _cache.SetStringAsync(key, record, RequestTtlOptions);
+                return;
+            }
+            await _cache.SetStringAsync(key, record, RequestTtlOptions);
 
             // Payment-keyed index (survives status transitions, unlike the pending index) so the
             // per-payment force-settle gate can find the approval by PaymentId once it is Approved.
@@ -814,13 +840,20 @@ namespace KoreNet.API.Services
         private async Task<List<ApprovalRequest>> GetAllPendingRequestsAsync()
         {
             var indexJson = await _cache.GetStringAsync("approval:index:pending");
-            if (indexJson == null) return new List<ApprovalRequest>();
-            var ids = JsonSerializer.Deserialize<List<string>>(indexJson, _jsonOpts) ?? new List<string>();
+            var ids = new HashSet<string>(
+                JsonSerializer.Deserialize<List<string>>(indexJson ?? "[]", _jsonOpts) ?? new List<string>(),
+                StringComparer.Ordinal);
+            if (_approvalIndex != null)
+            {
+                var members = await _approvalIndex.SortedSetRangeByScoreAsync(
+                    BankIndex, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                foreach (var member in members) ids.Add(member.ToString());
+            }
             var results = new List<ApprovalRequest>();
             foreach (var id in ids)
             {
                 var req = await GetRequestAsync(id);
-                if (req != null) results.Add(req);
+                if (req?.Status == ApprovalStatus.Pending) results.Add(req);
             }
             return results;
         }
