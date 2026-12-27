@@ -26,12 +26,16 @@ def _sovereign(headers: Dict[str, str]) -> bool:
 
 
 def _gl_post(headers: Dict[str, str]) -> bool:
-    return _truthy(headers.get("X-GFO-GL-POST", "")) or _truthy(
-        os.environ.get("GFO_GL_POST", "")
-    ) or _truthy(os.environ.get("GLPOST", ""))
+    return (
+        _truthy(headers.get("X-GFO-GL-POST", ""))
+        or _truthy(os.environ.get("GFO_GL_POST", ""))
+        or _truthy(os.environ.get("GLPOST", ""))
+    )
 
 
-def _parse_pacs008(payload: Dict[str, Any]) -> Optional[Tuple[str, str, float, str, str, str, str]]:
+def _parse_pacs008(
+    payload: Dict[str, Any]
+) -> Optional[Tuple[str, str, float, str, str, str, str]]:
     try:
         cdt = payload["FIToFICstmrCdtTrf"]["CdtTrfTxInf"]
         pmt = cdt["PmtId"]
@@ -182,7 +186,9 @@ class Handler(BaseHTTPRequestHandler):
                     gl_posted=gl_posted,
                 )
             except Exception as exc:
-                self._json_response(500, {"error": "settlement_persist_failed", "detail": str(exc)})
+                self._json_response(
+                    500, {"error": "settlement_persist_failed", "detail": str(exc)}
+                )
                 return
             self._json_response(
                 200,
@@ -205,7 +211,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
-        if path.startswith("/morgan_stanley/citiconnect/v1/payments/") and path.endswith("/status"):
+        if path.startswith(
+            "/morgan_stanley/citiconnect/v1/payments/"
+        ) and path.endswith("/status"):
             parts = path.strip("/").split("/")
             payment_id = parts[-2] if len(parts) >= 2 else ""
             self._json_response(

@@ -101,7 +101,7 @@ class FabricBinding:
             for line in raw.splitlines():
                 line = line.strip()
                 if line.startswith("data:"):
-                    data = line[len("data:"):].strip()
+                    data = line[len("data:") :].strip()
                     if not data or data == "[DONE]":
                         continue
                     try:
@@ -124,12 +124,16 @@ class FabricBinding:
         ]
         if cert or key:
             if not cert or not key or not self.url.startswith("https://"):
-                raise FabricBindingError("Fabric proxy mTLS requires HTTPS and both client credential files")
+                raise FabricBindingError(
+                    "Fabric proxy mTLS requires HTTPS and both client credential files"
+                )
             try:
                 context = ssl.create_default_context()
                 context.load_cert_chain(cert, key)
             except (OSError, ValueError) as exc:
-                raise FabricBindingError("Fabric proxy client certificate or key could not be loaded") from exc
+                raise FabricBindingError(
+                    "Fabric proxy client certificate or key could not be loaded"
+                ) from exc
             handlers.append(urllib.request.HTTPSHandler(context=context))
         self._opener = urllib.request.build_opener(*handlers)
         init = {
@@ -147,9 +151,13 @@ class FabricBinding:
                 sid = resp.headers.get("Mcp-Session-Id")
                 envelope = self._parse_body(resp)
             result = envelope.get("result") if isinstance(envelope, dict) else None
-            version = result.get("protocolVersion") if isinstance(result, dict) else None
+            version = (
+                result.get("protocolVersion") if isinstance(result, dict) else None
+            )
             if not sid or not isinstance(version, str) or not version:
-                raise FabricBindingError("fabric-proxy returned an incomplete MCP initialize response")
+                raise FabricBindingError(
+                    "fabric-proxy returned an incomplete MCP initialize response"
+                )
             self._session_id = sid
             self._protocol_version = version
             with self._raw_post(
@@ -160,7 +168,9 @@ class FabricBinding:
         except (urllib.error.URLError, OSError, ValueError) as exc:
             self._session_id = None
             self._protocol_version = None
-            raise FabricBindingError(f"fabric-proxy MCP handshake failed: {exc}") from exc
+            raise FabricBindingError(
+                f"fabric-proxy MCP handshake failed: {exc}"
+            ) from exc
 
     def _rpc(
         self, tool: str, arguments: Dict[str, Any], correlation_id: str
@@ -199,7 +209,9 @@ class FabricBinding:
                     f"fabric-proxy HTTP {exc.code}: {exc.reason}"
                 ) from exc
             except (urllib.error.URLError, OSError, ValueError) as exc:
-                raise FabricBindingError(f"fabric-proxy MCP call failed: {exc}") from exc
+                raise FabricBindingError(
+                    f"fabric-proxy MCP call failed: {exc}"
+                ) from exc
 
         if not isinstance(envelope, dict):
             raise FabricBindingError("fabric-proxy returned no JSON-RPC envelope")
@@ -234,7 +246,9 @@ class FabricBinding:
         except ValueError:
             # Prime also generates COR-... IDs. Keep the original trace header
             # and supply a stable UUID to the proxy's tool schema.
-            proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}"))
+            proxy_cid = str(
+                uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}")
+            )
         args = {
             "operation": operation,
             "entityId": entity,
@@ -285,7 +299,9 @@ class FabricBinding:
         try:
             proxy_cid = str(uuid.UUID(cid))
         except ValueError:
-            proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}"))
+            proxy_cid = str(
+                uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}")
+            )
         args = {
             "sql": self._MIRROR_SQL,
             "parameters": [
