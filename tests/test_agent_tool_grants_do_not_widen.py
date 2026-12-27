@@ -191,6 +191,37 @@ def test_explicit_non_gated_graph_tool_does_not_grant_subscription_writes(
     assert run_against() == 0
 
 
+@pytest.mark.parametrize("tool", ["fabric_query", "fabric_health"])
+def test_verified_fabric_read_grants_resolve(fleet, run_against, tool):
+    hub = json.loads(fleet["HUB"].read_text(encoding="utf-8"))
+    hub["servers"]["fabric-proxy-mcp"] = {"type": "http"}
+    fleet["HUB"].write_text(json.dumps(hub), encoding="utf-8")
+    fleet["manifest"]("morrison", ["read", f"fabric-proxy-mcp/{tool}"])
+    assert run_against() == 0
+
+
+@pytest.mark.parametrize(
+    "tool",
+    [
+        "fabric_execute",
+        "fabric_confirmRoute",
+        "fabric_sqlExecute",
+        "fabric_repair",
+        "fabric.execute",
+        "unknown_tool",
+    ],
+)
+def test_fabric_write_and_unverified_explicit_grants_remain_rejected(
+    fleet, run_against, capsys, tool
+):
+    hub = json.loads(fleet["HUB"].read_text(encoding="utf-8"))
+    hub["servers"]["fabric-proxy-mcp"] = {"type": "http"}
+    fleet["HUB"].write_text(json.dumps(hub), encoding="utf-8")
+    fleet["manifest"]("morrison", ["read", f"fabric-proxy-mcp/{tool}"])
+    assert run_against() == 1
+    assert "unknown explicit tool grant" in capsys.readouterr().out
+
+
 def test_explicit_subscription_write_still_requires_authorisation(fleet, run_against):
     fleet["manifest"]("morrison", ["read", "graph-mcp/msgraph_subscribeToChannel"])
     assert run_against() == 1
