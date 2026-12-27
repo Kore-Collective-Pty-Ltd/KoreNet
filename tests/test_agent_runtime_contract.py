@@ -41,7 +41,9 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
     assert runtime["productionCount"] == 56
     assert runtime["candidateCount"] == 34 == len(candidates)
     assert set(records) == manifests
-    assert {slug for slug, record in records.items() if record["lifecycle"] == "candidate"} == set(candidates)
+    assert {
+        slug for slug, record in records.items() if record["lifecycle"] == "candidate"
+    } == set(candidates)
     assert {
         "builder-agent",
         "deployer-agent",
