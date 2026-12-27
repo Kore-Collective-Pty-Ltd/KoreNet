@@ -31,10 +31,18 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
         for path in (REPO / ".github" / "agents").glob("*.agent.md")
     }
 
+    contract = yaml.safe_load(
+        (REPO / "config" / "fleet" / "agent-runtime-contract.v1.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    candidates = {item["slug"]: item for item in contract["candidateAgents"]}
+    assert len(candidates) == len(contract["candidateAgents"])
     assert runtime["productionCount"] == 56
-    assert runtime["candidateCount"] == 15
+    assert runtime["candidateCount"] == 34 == len(candidates)
     assert set(records) == manifests
-    for slug in {
+    assert {slug for slug, record in records.items() if record["lifecycle"] == "candidate"} == set(candidates)
+    assert {
         "builder-agent",
         "deployer-agent",
         "worker-swarm",
@@ -44,7 +52,13 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
         "efg-lu-bank",
         "efg-lu-edge",
         "efg-lu-rail",
-    }:
+        "standardbank-za-bank",
+        "standardbank-za-edge",
+        "standardbank-za-rail",
+    } <= set(candidates)
+    for slug, candidate in candidates.items():
+        assert candidate["identityProvisioned"] is False
+        assert "agentId" not in candidate
         assert records[slug]["lifecycle"] == "candidate"
         assert records[slug]["identityRegistered"] is False
         assert records[slug]["governanceEmbedded"] is True
