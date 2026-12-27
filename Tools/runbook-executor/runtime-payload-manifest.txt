@@ -3614,7 +3614,6 @@ Scripts/rb_executor_graph_authorization_bootstrap_001.py|Scripts/rb_executor_gra
 Scripts/rb_executor_graph_user_read_bootstrap_001.py|Scripts/rb_executor_graph_user_read_bootstrap_001.py
 Scripts/rb_executor_servicebus_authorization_bootstrap_001.py|Scripts/rb_executor_servicebus_authorization_bootstrap_001.py
 Scripts/rb_fleet_image_convergence_777_001.py|Scripts/rb_fleet_image_convergence_777_001.py
-Scripts/rb_fleet_life_wave2_rollout_001.py|Scripts/rb_fleet_life_wave2_rollout_001.py
 Scripts/rb_fnb_account_onboard_001.py|Scripts/rb_fnb_account_onboard_001.py
 Scripts/rb_fnb_edge_deploy_001.py|Scripts/rb_fnb_edge_deploy_001.py
 Scripts/rb_fnb_kore_collective_account_pair_sync_001.py|Scripts/rb_fnb_kore_collective_account_pair_sync_001.py
@@ -4069,7 +4068,6 @@ Tools/runbook-executor/public/thorium/style.css|public/thorium/style.css
 Tools/runbook-executor/runtime/dc10-writer-interlock.mssql.sql|runtime/dc10-writer-interlock.mssql.sql
 Tools/runbook-executor/runtime/executor-persistence.mssql.sql|runtime/executor-persistence.mssql.sql
 Tools/runbook-executor/runtime/executor-persistence.sqlserver.sql|runtime/executor-persistence.sqlserver.sql
-Tools/runbook-executor/runtime/executor-persistence.sql|runtime/executor-persistence.sql
 Tools/runbook-executor/runtime/python-package/gates-init.py|korenet_infrastructure/gates/__init__.py
 Tools/runbook-executor/runtime/python-package/middleware-init.py|korenet_infrastructure/middleware/__init__.py
 Tools/runbook-executor/runtime/python-package/services-init.py|korenet_infrastructure/services/__init__.py
@@ -4235,7 +4233,6 @@ config/runbooks/RB-GENESIS-MASTER-SEQUENCE-001.yaml|config/runbooks/RB-GENESIS-M
 config/runbooks/RB-GENESIS-RECONCILE-BANK-001.yaml|config/runbooks/RB-GENESIS-RECONCILE-BANK-001.yaml
 config/runbooks/RB-GLOBALPIPELINES-IMAGE-BUILD-001.yaml|config/runbooks/RB-GLOBALPIPELINES-IMAGE-BUILD-001.yaml
 config/runbooks/RB-GLOBALPIPELINES-ROLLOUT-001.yaml|config/runbooks/RB-GLOBALPIPELINES-ROLLOUT-001.yaml
-config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml|config/runbooks/RB-FLEET-LIFE-WAVE2-ROLLOUT-001.yaml
 config/runbooks/RB-HEALTH-RESTART-001.yaml|config/runbooks/RB-HEALTH-RESTART-001.yaml
 config/runbooks/RB-IBUTHO-LEG2D-RECONCILE-001.yaml|config/runbooks/RB-IBUTHO-LEG2D-RECONCILE-001.yaml
 config/runbooks/RB-IBUTHO-TAIL-R1B-001.yaml|config/runbooks/RB-IBUTHO-TAIL-R1B-001.yaml
@@ -4672,8 +4669,6 @@ db/azure-sql/030_bridge_arena_ledgerlive.sql|db/azure-sql/030_bridge_arena_ledge
 db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql|db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql
 deploy/k8s/bofa-prologis-edge.yaml|deploy/k8s/bofa-prologis-edge.yaml
 deploy/k8s/globalpipelines/deployment.yaml|deploy/k8s/globalpipelines/deployment.yaml
-deploy/k8s/livinci-orchestrator.yaml|deploy/k8s/livinci-orchestrator.yaml
-deploy/k8s/qsm-relay.yaml|deploy/k8s/qsm-relay.yaml
 deploy/k8s/korenet-platform.yaml|deploy/k8s/korenet-platform.yaml
 deploy/k8s/korenet-vip-cloud-ingress.yaml|deploy/k8s/korenet-vip-cloud-ingress.yaml
 deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml|deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml

@@ -120,11 +120,6 @@ def generate_virtual_card_number():
     return card_without_check + str(check_digit)
 
 
-def generate_cvv():
-    """Generate a random 3-digit CVV"""
-    return f"{random.randint(0, 999):03d}"
-
-
 def generate_expiry_date():
     """Generate card expiry date (3 years from now)"""
     expiry = datetime.now() + timedelta(days=365 * 3)
@@ -146,7 +141,7 @@ def create_personal_premiere_account(account_holder):
     iban = f"GB{check_digits}HBUK{SORT_CODE}{account_number}"
 
     card_number = generate_virtual_card_number()
-    cvv = generate_cvv()
+    cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
     expiry_date = generate_expiry_date()
 
     formatted_card = (
@@ -156,7 +151,6 @@ def create_personal_premiere_account(account_holder):
     print(f"\n✓ Account Number: {formatted_account}")
     print(f"✓ IBAN: {iban}")
     print(f"✓ Virtual Card: {formatted_card}")
-    print(f"✓ CVV: {cvv}")
     print(f"✓ Expiry: {expiry_date}")
 
     account_config = {
@@ -288,7 +282,7 @@ def main():
         print(f"  Account: {result['accountNumber']}")
         print(f"  IBAN: {result['iban']}")
         print(f"  Card: {result['cardNumberFormatted']}")
-        print(f"  CVV: {result['cvv']} | Expiry: {result['expiryDate']}")
+        print(f"  Expiry: {result['expiryDate']}")
         print(f"  Credit Line: {result['creditLine']}")
         print(f"  Balance: {result['balance']}")
 

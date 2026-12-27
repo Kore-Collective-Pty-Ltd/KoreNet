@@ -319,6 +319,12 @@ Rollback guidance: capture the exact pre-change image, revision and replica stat
 
 ### Phase 2 — Settlement-critical alignment
 
+> **Status 2026-12-26: EXECUTED — 28/28 rolled out clean.** Evidence:
+> `docs/evidence/image-hygiene-phase2-settlement-2026-12-26.json`. All four waves
+> (observability, workers, facades/modules, authority/clearing) on
+> `20261224-main-lickfix1`. Exclusions per program: universal-settlement already
+> ahead; ledger-layers/cardtokenvault deferred to Phase 3 high-replica wave.
+
 **Objective:** align settlement services only after central validation is stable and settlement-specific evidence confirms compatibility.
 
 Strict inventory: 29 settlement-critical Deployments / 41 replicas. `default/universal-settlement` (2 replicas, `Recreate`) and `korenet/universal-settlement` (3 replicas) use `20261221-sweeperfix`; settlement authority/clearing and several settlement modules use the `77.7.7` API base; many other settlement services already use purpose-built digest-pinned images.

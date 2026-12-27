@@ -131,7 +131,7 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | SN-BANK-SK-CSOB | ČSOB | MultiCash channel credentials and statement evidence |
 | SN-BANK-LU-EFG | EFG Bank | SWIFT channel and statement evidence |
 | SN-BANK-BH-SGBD | Singapore Gulf Bank | SWIFT channel and statement evidence |
-| SN-CORE-KOREMESH | KoreNet platform engineering | KoreMesh connector evidence is repo-only; needs a live-verified readiness signal before full connector status |
+| SN-CORE-KOREMESH | Kore Collective platform | Complete the KoreMesh connector implementation — wiring is partial (topologyRead only); end-to-end connector path not yet implemented |
 | SN-CORE-OMEGA-ENDSTATE | KoreNet platform engineering | Omega capabilities not certified (0/94); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) / original Kore.ai operator | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) | Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file |
@@ -186,7 +186,7 @@ External operator and bank claims need independent source receipts.
 | SN-TREASURY-KOREVAULTS | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Settlement | none |
 | SN-SETTLE-PCF | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Settlement | none |
 | SN-CORE-OMEGAPRIME | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | none |
-| SN-CORE-KOREMESH | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | KoreNet platform engineering |
+| SN-CORE-KOREMESH | KORENET_INTERNAL | Audit, Data, Discovery, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | Kore Collective platform |
 | SN-CORE-OMEGA-ENDSTATE | KORENET_INTERNAL | Audit, Data, Enrollment, Events, Governance, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | none | KoreNet platform engineering |
 | SN-AI-BENJII-PRIME | KORENET_INTERNAL | AI, Audit, Data, Enrollment, Events, Governance, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Federation | none |
 | SN-AI-BENJII-MIRROR | KORENET_INTERNAL | AI, Audit, Data, Enrollment, Events, Governance, Memory, Networking, Observability, Omega, Production, Resilience, Security, Services, Trust | Federation | none |

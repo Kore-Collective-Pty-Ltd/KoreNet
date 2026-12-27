@@ -1,8 +1,8 @@
 # Sentinel Module
 
-**Version:** 7.7.7  
-**Framework:** .NET 9.0  
-**Author:** Kore Collective (Pty) Ltd  
+**Version:** 7.7.7
+**Framework:** .NET 9.0
+**Author:** Kore Collective (Pty) Ltd
 **Registration:** 2020/118214/07
 
 ## Overview
@@ -54,7 +54,7 @@ CREATED → SUBMITTED → BANK_ACCEPTED → IN_CLEARING → CREDITED → FINAL
 
 ### 1. Evidence Ingestion Pipeline
 
-**REST Endpoint:** `POST /api/sentinel/observations`  
+**REST Endpoint:** `POST /api/sentinel/observations`
 **gRPC Service:** `IngestObservation`
 
 Features:

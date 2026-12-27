@@ -129,14 +129,13 @@ def test_banking_portal_seed_checker_stays_read_only() -> None:
     rel = "Infrastructure/k8s/banking-portal-seed-check-job.yaml"
     job = _get(rel, "Job", "banking-portal-seed-check", "default")
     script = "\n".join(job["spec"]["template"]["spec"]["containers"][0]["command"])
-    # PG-retirement (epic #7978) ported the checker from psql to sqlcmd; accept
-    # either read form — the contract is SELECT-only, not the client binary.
-    queries = re.findall(r'psql -tAc "(.*)"', script)
-    queries += [
-        q.split(";", 1)[-1]
-        for q in re.findall(r'sqlcmd[^\n]*?-Q "(.*?)"', script)
+    raw_queries = re.findall(r'psql -tAc "(.*)"', script)
+    raw_queries += re.findall(r'sqlcmd .*? -Q "(.*?)"', script)
+    queries = [
+        q.split(";", 1)[1].strip() if q.upper().startswith("SET NOCOUNT ON;") else q
+        for q in raw_queries
     ]
-    assert queries, "checker no longer issues the expected read queries"
+    assert queries, "checker no longer issues the expected SQL reads"
     for q in queries:
         assert q.lstrip().upper().startswith("SELECT"), q
         assert not _WRITE_SQL.search(q), q

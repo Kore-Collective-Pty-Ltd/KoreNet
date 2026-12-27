@@ -1,7 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
-  "description": "MCP tool integration manifest for 42 production KoreNet fleet agents (see infra/agent-registry/agents.yaml)",
+  "description": "MCP tool integration manifest for registered KoreNet fleet agents (see infra/agent-registry/agents.yaml)",
+  "sharedCore": {
+    "applyToAgents": "all",
+    "registry": "KoreNet.API/fleet-liveness-registry.json",
+    "settlementHandoff": "config/fleet/hybrid-shared-contract.option3.yaml#sharedCore.settlementHandoff",
+    "transport": {
+      "applyTo": "remote-mcp",
+      "minimumTlsVersion": "v1_3",
+      "clientCertRequired": true,
+      "verifyHostname": true,
+      "followRedirects": false,
+      "identitySource": "workload-identity"
+    }
+  },
   "mcpServers": {
     "korenet-mcp": {
       "url": "https://mcp-korenet.korenet.cloud/mcp",

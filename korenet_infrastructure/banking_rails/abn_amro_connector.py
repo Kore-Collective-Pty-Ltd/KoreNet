@@ -604,14 +604,12 @@ class ABNAmroConnector(InternationalConnector):
         AMRO Business Account Payment API (sandbox-verified 2026-12-16: HTTP 201
         with bank-assigned paymentId)."""
         now = datetime.now(timezone.utc)
-        msg_id = request.idempotency_key or request.uetr
-        if not msg_id:
+        if not (request.uetr or "").strip():
             raise ValueError(
-                "ABN AMRO pain.001 requires a caller-issued identifier "
-                "(idempotency_key or uetr); generating one downstream breaks "
-                "the UETR propagation contract"
+                "abn_amro_uetr_required: downstream connectors require the "
+                "caller-supplied UETR; end-to-end identity is never fabricated"
             )
-        msg_id = msg_id[:35]
+        msg_id = (request.idempotency_key or request.uetr)[:35]
         e2e = (request.payment_reference or request.uetr or msg_id)[:35]
         amount = _money_str(request.amount)
         ccy = (request.currency or "EUR").upper()

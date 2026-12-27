@@ -102,7 +102,7 @@ FINDINGS = {
         "OAuth call to openbanking.standardbank.co.za/as/token.oauth2 is "
         "rejected at the bank edge with Cloudflare error 1010 before auth is "
         "evaluated — server-to-server traffic is bot-blocked. "
-        "identity.standardbank.co.za and api.standardbank.co.za do not resolve; "
+        "identity.standardbank.co.za and api.standardbank.co.za do not resolve; "  # NXDOMAIN/unreachable record; bank-endpoint-guard: documentation-only
         "the live host is openbanking.standardbank.co.za."
     ),
     "FIRNZAJJ": (
@@ -119,18 +119,18 @@ FINDINGS = {
         "path in our configuration is wrong; staged credentials are placeholders."
     ),
     "CABLZAJJ": (
-        "api.capitecbank.co.za does not resolve (NXDOMAIN). All CAPITEC-H2H-* "
+        "api.capitecbank.co.za does not resolve (NXDOMAIN). All CAPITEC-H2H-* "  # NXDOMAIN/unreachable record; bank-endpoint-guard: documentation-only
         "secrets are REPLACE_ME placeholders; CAPITEC-H2H-API-BASE-URL is "
         "PENDING_BANK_SUPPLIED_ENDPOINT. Per docs/banking-rails/"
         "capitec-settlement-provisioning.md the rail is software-ready but NOT "
         "bank-authorized."
     ),
     "CBZAZAJJ": (
-        "api.tymebank.co.za does not resolve (NXDOMAIN); no live API endpoint "
+        "api.tymebank.co.za does not resolve (NXDOMAIN); no live API endpoint "  # NXDOMAIN/unreachable record; bank-endpoint-guard: documentation-only
         "reachable for credential testing."
     ),
     "ZERMZAJJ": (
-        "api.bankzero.co.za does not resolve (NXDOMAIN); no live API endpoint "
+        "api.bankzero.co.za does not resolve (NXDOMAIN); no live API endpoint "  # NXDOMAIN/unreachable record; bank-endpoint-guard: documentation-only
         "reachable for credential testing."
     ),
     "SANLZAJJ": (

@@ -356,13 +356,6 @@ def generate_card_number(bank_code: str, card_type: str) -> str:
     return f"{card_without_check}{check_digit}"
 
 
-def generate_cvv(card_number: str) -> str:
-    """Generate CVV for card"""
-    seed = f"CVV-{card_number}-2026"
-    hash_val = hashlib.sha256(seed.encode()).hexdigest()
-    return str(int(hash_val[:3], 16) % 900 + 100)
-
-
 def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
     """Create sovereign treasury for a bank"""
     treasury_id = f"{datetime.now(timezone.utc).strftime('%m%d%y%H')}/{uuid.uuid4().hex[:8].upper()}"
@@ -394,7 +387,7 @@ def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
     cards = []
     for card_type in KOREONE_CONFIG["card_types"]:
         card_number = generate_card_number(bank_code, card_type)
-        cvv = generate_cvv(card_number)
+        cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
 
         card = {
             "card_id": str(uuid.uuid4()),
@@ -626,7 +619,7 @@ def main():
         print("\n  Cards:")
         for card in treasury["cards"]:
             print(
-                f"    {card['card_type']}: {card['card_number']} (CVV: {card['cvv']}, Exp: {card['expiry']})"
+                f"    {card['card_type']}: {card['card_number'][:6]}******{card['card_number'][-4:]} (Exp: {card['expiry']})"
             )
 
     return results

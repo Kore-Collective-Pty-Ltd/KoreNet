@@ -16,9 +16,6 @@ using System.Text;
 using System.Text.Json;
 namespace KoreNet.API.Services
 {
-    public sealed record TruthGuardConflictSweep(
-        int Scanned, int ReviewCandidates, IReadOnlyList<string> ReviewCandidateIds,
-        int GenuineConflicts, int NoDecision, int Clean);
 
     public class TreasuryTransferService : ITreasuryTransferService
     {

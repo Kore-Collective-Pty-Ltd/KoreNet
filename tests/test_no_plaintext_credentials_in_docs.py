@@ -171,6 +171,10 @@ FIXTURE_ALLOWLIST: dict[tuple[str, str], str] = {
         "password-conn-string",
     ): "test fixture (synthetic value)",
     (
+        "estate/tests/test_estate_audit_sql_azure.py",
+        "password-conn-string",
+    ): "test fixture (synthetic value)",
+    (
         "Tools/runbook-executor/runtime/RedisVerifier.Tests/VerifierTests.cs",
         "redis-password",
     ): "test fixture (synthetic value)",

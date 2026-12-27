@@ -14,10 +14,6 @@ Integrity rules (non-negotiable):
   KMIRROR leg. Customer visibility requires independent Standard Bank confirmation.
 """
 
-from __future__ import annotations
-
-
-
 import json
 import os
 import sys

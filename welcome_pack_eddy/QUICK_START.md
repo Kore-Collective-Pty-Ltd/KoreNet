@@ -161,23 +161,23 @@ def korenet_request(endpoint, method: :get, body: nil, use_cert: false)
   uri = URI("#{BASE_URL}#{endpoint}")
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = true
-  
+
   if use_cert
     http.cert = OpenSSL::X509::Certificate.new(File.read('certificates/eddy-korenet-client.crt'))
     http.key = OpenSSL::PKey::RSA.new(File.read('certificates/eddy-korenet-client.key'))
   end
-  
+
   request = case method
   when :get
     Net::HTTP::Get.new(uri.request_uri)
   when :post
     Net::HTTP::Post.new(uri.request_uri)
   end
-  
+
   request['Authorization'] = "Bearer #{EDDY_JWT_TOKEN}"
   request['Content-Type'] = 'application/json'
   request.body = body.to_json if body
-  
+
   response = http.request(request)
   JSON.parse(response.body)
 end

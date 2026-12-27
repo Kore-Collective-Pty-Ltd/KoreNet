@@ -401,8 +401,7 @@ def create_personal_premiere_account(holder_info, index):
             "bankOfficer": officer,
             "virtualCard": {
                 "cardId": card_id,
-                "cardNumber": card_number,
-                "cvv": cvv,
+                "cardNumber": f"{card_number[:6]}******{card_number[-4:]}",
                 "expiryDate": expiry_date,
                 "dailyLimit": 10_000_000.00,
                 "monthlyLimit": 10_000_000.00

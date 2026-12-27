@@ -33,6 +33,12 @@ jobs:
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
 
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup             /usr/share/swift /usr/local/share/powershell /usr/share/dotnet             /usr/local/graalvm "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune -af || true
+          df -h /
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'

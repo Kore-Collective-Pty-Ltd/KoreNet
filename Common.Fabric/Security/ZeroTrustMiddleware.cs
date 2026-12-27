@@ -442,13 +442,15 @@ namespace Common.Fabric.Security
             }
 
             var hasMFA = context.User.Claims.Any(c => c.Type == "mfa_verified" && c.Value == "true");
-            // Machine callers (ServiceAuth service keys, LICK HMAC, agent API key)
-            // cannot perform interactive MFA — the per-service credential is the
-            // strong-auth factor. Exempt them from the MFA leg; they remain bound
-            // by their scheme-scoped authorization policies downstream.
+            // Machine callers (ServiceAuth service keys, LICK HMAC, webhook
+            // signatures, portal sessions) cannot perform interactive MFA — the
+            // per-service credential is the strong-auth factor. Exempt them from
+            // the MFA leg; they remain bound by their scheme-scoped authorization
+            // policies downstream. AgentApiKey is handled only for endpoints that
+            // opt into its scheme above.
             var isMachinePrincipal = context.User.Claims.Any(c =>
                 c.Type == "auth_method" &&
-                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"
+                (c.Value == "service-key" || c.Value == "lick-hmac"
                  || c.Value == "webhook-signature" || c.Value == "portal-session")) ||
                 IsAppOnlyMachinePrincipal(context.User);
             if (!hasMFA && !isMachinePrincipal && IsHighRiskOperation(context))
@@ -547,21 +549,6 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            // Machine principals (ServiceAuth service keys, LICK HMAC, agent API
-            // key) authenticate per-request — there is no session and no
-            // auth_time claim. The credential itself is the continuous proof;
-            // exempt them from session-age evaluation so removing the
-            // Program.cs money-path UseWhen exclusions does not 401 every
-            // service-to-service call.
-            var isMachinePrincipal = context.User?.Claims?.Any(c =>
-                c.Type == "auth_method" &&
-                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"
-                 || c.Value == "webhook-signature" || c.Value == "portal-session")) ?? false;
-            if (isMachinePrincipal)
-            {
-                return true;
-            }
-
             var isAppOnlyMachinePrincipal = IsAppOnlyMachinePrincipal(context.User);
             if (isAppOnlyMachinePrincipal)
             {
@@ -584,6 +571,23 @@ namespace Common.Fabric.Security
                     return false;
                 }
             }
+
+            // Machine principals (ServiceAuth service keys, LICK HMAC, webhook
+            // signatures, portal sessions) authenticate per-request — there is no
+            // session and no auth_time claim. The credential itself is the
+            // continuous proof; exempt them from session-age evaluation so removing
+            // the Program.cs money-path UseWhen exclusions does not 401 every
+            // service-to-service call. AgentApiKey is handled only for endpoints
+            // that opt into its scheme above.
+            var isMachinePrincipal = context.User?.Claims?.Any(c =>
+                c.Type == "auth_method" &&
+                (c.Value == "service-key" || c.Value == "lick-hmac"
+                 || c.Value == "webhook-signature" || c.Value == "portal-session")) ?? false;
+            if (isMachinePrincipal)
+            {
+                return true;
+            }
+
 
             var lastAuthTime = context.User?.Claims
                 .FirstOrDefault(c => c.Type == "auth_time")

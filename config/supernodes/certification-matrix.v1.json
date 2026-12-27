@@ -3612,8 +3612,8 @@
     },
     {
       "node": "SN-CORE-KOREMESH",
-      "owner": "KoreNet platform engineering",
-      "requirement": "KoreMesh connector evidence is repo-only; needs a live-verified readiness signal before full connector status"
+      "owner": "Kore Collective platform",
+      "requirement": "Complete the KoreMesh connector implementation — wiring is partial (topologyRead only); end-to-end connector path not yet implemented"
     },
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
@@ -4530,7 +4530,7 @@
         ],
         "independentEvidenceDimensions": [],
         "blockerOwners": [
-          "KoreNet platform engineering"
+          "Kore Collective platform"
         ],
         "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
       },

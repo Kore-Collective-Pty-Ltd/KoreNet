@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SERVICE = ROOT / "KoreNet.API" / "Services" / "OvexBitcoinService.cs"
 OVEX = ROOT / "KoreNet.API" / "Controllers" / "OvexController.cs"
@@ -17,7 +16,9 @@ def test_ovex_service_has_no_synthetic_provider_fallbacks() -> None:
     assert "OVEX account balance was not acknowledged" in source
     assert "CultureInfo.InvariantCulture" in source
     assert "price > 0" in source
-    assert source.index("External withdrawal requires confirmed order-fill evidence") < source.index("PlaceOvexBuyOrderAsync(amountBtc")
+    assert source.index(
+        "External withdrawal requires confirmed order-fill evidence"
+    ) < source.index("PlaceOvexBuyOrderAsync(amountBtc")
 
 
 def test_purchase_units_and_acknowledgements_are_explicit() -> None:

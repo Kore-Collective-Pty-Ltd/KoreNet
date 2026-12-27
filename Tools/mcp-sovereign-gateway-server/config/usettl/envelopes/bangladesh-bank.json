@@ -80,7 +80,7 @@
     },
     {
       "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
-      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
+      "sha256": "c302f07849b3bffad99fd980129d5c4b35f6b3447a4fffccfa2dba6c5e8cae54",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=bangladesh-bank-agent-node]"
     }
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "6b747eb8-e2c6-5a25-9f44-ac6b79db685a",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "3d874f67744366e3f55a4fe2779992969d8147754af7e8e180d7d4e5ca73b9b6"
+  "eventId": "c57e2fd2-9043-5305-b4ea-7620d1e82d0a",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "012bab5eaa4612fb9294c68cbbcd6e6ee93a7d1e9af3d6dd11b20573f07dd57a"
 }

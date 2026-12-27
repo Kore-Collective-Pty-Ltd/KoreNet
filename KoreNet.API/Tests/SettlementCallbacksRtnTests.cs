@@ -946,6 +946,9 @@ namespace KoreNet.API.Tests
             public string? LastBankId { get; private set; }
             public string? BeneficiaryCreditRecordedFor { get; private set; }
             public int BeneficiaryCreditRecords { get; private set; }
+            public Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
+                Microsoft.Extensions.Configuration.IConfiguration configuration,
+                int batchSize = 200, CancellationToken ct = default) => throw new NotImplementedException();
         }
         private sealed class StubEscrowSettlement : IEscrowSettlementService
         {
@@ -978,7 +981,6 @@ namespace KoreNet.API.Tests
             public Task<global::KoreNet.API.Models.SignOffResult> ExecuteSignOffAsync(global::KoreNet.API.Models.SignOffRequest request, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<global::KoreNet.API.Models.OwnerBulkReleaseResult> ExecuteOwnerReleaseAllAsync(DateTime? asOf, string? signerDisplayName, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<global::KoreNet.API.Models.EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default) => throw new NotImplementedException();
-            public Task<global::KoreNet.API.Models.OwnerBulkReleaseResult> ExecuteOwnerReleaseAllAsync(DateTime? asOf, string? signerDisplayName, CancellationToken ct = default) => throw new NotImplementedException();
         }
         private sealed class RecordingAudit : IAuditTrail
         {

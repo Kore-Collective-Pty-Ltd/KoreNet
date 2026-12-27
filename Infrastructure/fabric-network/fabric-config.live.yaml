@@ -1,0 +1,107 @@
+apiVersion: v1
+data:
+  configtx.yaml: |
+    Organizations:
+      - &OrdererOrg
+        Name: OrdererMSP
+        ID: OrdererMSP
+        MSPDir: /shared/crypto-config/ordererOrganizations/example.com/msp
+        Policies:
+          Readers: { Type: Signature, Rule: "OR('OrdererMSP.member')" }
+          Writers: { Type: Signature, Rule: "OR('OrdererMSP.member')" }
+          Admins: { Type: Signature, Rule: "OR('OrdererMSP.admin')" }
+        OrdererEndpoints: [ "orderer.example.com:7050" ]
+      - &Org1
+        Name: Org1MSP
+        ID: Org1MSP
+        MSPDir: /shared/crypto-config/peerOrganizations/org1.example.com/msp
+        Policies:
+          Readers: { Type: Signature, Rule: "OR('Org1MSP.admin','Org1MSP.peer','Org1MSP.client')" }
+          Writers: { Type: Signature, Rule: "OR('Org1MSP.admin','Org1MSP.client')" }
+          Admins: { Type: Signature, Rule: "OR('Org1MSP.admin')" }
+          Endorsement: { Type: Signature, Rule: "OR('Org1MSP.peer')" }
+        AnchorPeers:
+          - { Host: peer0.org1.example.com, Port: 7051 }
+    Capabilities:
+      Channel: { V2_0: true }
+      Orderer: { V2_0: true }
+      Application: { V2_5: true }
+    Channel:
+      Policies:
+        Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+        Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+        Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+      Capabilities: { V2_0: true }
+    Orderer:
+      OrdererType: etcdraft
+      BatchTimeout: 2s
+      BatchSize:
+        MaxMessageCount: 500
+        AbsoluteMaxBytes: 10 MB
+        PreferredMaxBytes: 2 MB
+      EtcdRaft:
+        Consenters:
+          - Host: orderer.example.com
+            Port: 7050
+            ClientTLSCert: /shared/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+            ServerTLSCert: /shared/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+      Policies:
+        Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+        Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+        Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+        BlockValidation: { Type: ImplicitMeta, Rule: "ANY Writers" }
+      Capabilities: { V2_0: true }
+    Application:
+      Organizations:
+      Policies:
+        Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+        Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+        Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+        LifecycleEndorsement: { Type: ImplicitMeta, Rule: "MAJORITY Endorsement" }
+        Endorsement: { Type: ImplicitMeta, Rule: "MAJORITY Endorsement" }
+      Capabilities: { V2_5: true }
+    Profiles:
+      OmegaChannelGenesis:
+        Consortium: OmegaConsortium
+        Orderer:
+          OrdererType: etcdraft
+          BatchTimeout: 2s
+          BatchSize:
+            MaxMessageCount: 500
+            AbsoluteMaxBytes: 10 MB
+            PreferredMaxBytes: 2 MB
+          EtcdRaft:
+            Consenters:
+              - Host: orderer.example.com
+                Port: 7050
+                ClientTLSCert: /shared/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+                ServerTLSCert: /shared/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+          Policies:
+            Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+            Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+            Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+            BlockValidation: { Type: ImplicitMeta, Rule: "ANY Writers" }
+          Capabilities: { V2_0: true }
+          Organizations: [ *OrdererOrg ]
+        Application:
+          Organizations: [ *Org1 ]
+          Policies:
+            Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+            Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+            Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+            LifecycleEndorsement: { Type: ImplicitMeta, Rule: "MAJORITY Endorsement" }
+            Endorsement: { Type: ImplicitMeta, Rule: "MAJORITY Endorsement" }
+          Capabilities: { V2_5: true }
+        Policies:
+          Readers: { Type: ImplicitMeta, Rule: "ANY Readers" }
+          Writers: { Type: ImplicitMeta, Rule: "ANY Writers" }
+          Admins: { Type: ImplicitMeta, Rule: "MAJORITY Admins" }
+        Capabilities: { V2_0: true }
+  crypto-config.yaml: "OrdererOrgs:\r\n  - Name: Orderer\r\n    Domain: example.com\r\n
+    \   Specs:\r\n      - Hostname: orderer\r\nPeerOrgs:\r\n  - Name: Org1\r\n    Domain:
+    org1.example.com\r\n    EnableNodeOUs: true\r\n    Template:\r\n      Count: 1\r\n
+    \   Users:\r\n      Count: 1\r\n"
+kind: ConfigMap
+metadata:
+  name: fabric-config
+  namespace: fabric-test

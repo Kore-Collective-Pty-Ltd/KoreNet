@@ -792,7 +792,7 @@ def generate_comprehensive_welcome_pack(account_info, output_dir):
 
     print("[2/9] Generating virtual card back image...")
     card_back_path = os.path.join(person_dir, f"{safe_name}_card_back.png")
-    generate_card_back_image(account_info.get("cvv", "000"), card_back_path)
+    generate_card_back_image("***", card_back_path)
     documents.append(card_back_path)
 
     print("[3/9] Generating relationship manager business card...")

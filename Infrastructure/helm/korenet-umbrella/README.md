@@ -238,7 +238,7 @@ curl https://hooks.korenet.cloud/health
    ```bash
    # Get external IP
    kubectl get service ingress-nginx-controller -n ingress-nginx
-   
+
    # Configure DNS records to point to the external IP
    # api.korenet.cloud    A/CNAME    <EXTERNAL_IP>
    # hooks.korenet.cloud  A/CNAME    <EXTERNAL_IP>

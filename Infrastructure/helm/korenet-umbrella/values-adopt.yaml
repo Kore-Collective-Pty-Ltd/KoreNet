@@ -9703,7 +9703,7 @@ gfv-tokens:
 globalmesh:
   enabled: true
   ingress:
-    enabled: true
+    enabled: false
     hosts:
       - host: globalmesh.korenet.cloud
         paths:

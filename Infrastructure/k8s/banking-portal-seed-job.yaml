@@ -5,7 +5,7 @@ metadata:
   namespace: default
   annotations:
     korenet.cloud/retired: "ungated-financial-write"
-    korenet.cloud/retired-reason: "seeds banking-portal rows with no runbook gate; rebuild as a gated runbook"
+    korenet.cloud/retired-reason: "Seeds banking-portal ledger/account data with no runbook gate; rebuild as a gated runbook."
 spec:
   suspend: true
   ttlSecondsAfterFinished: 300

@@ -26,7 +26,7 @@ test('resolve canonical names and preserve the existing input', () => {
 test('reject cross-role, unknown, disabled and stale requests', () => {
   reset();
   for (const args of [{ network: 'unified' }, { rail: 'SWIFT' }, { pipeline: 'USETTL' },
-    { settlementMode: 'slt' }, { mode: 'dlt-broadcast' }, { mode: 'slt', settlementMode: 'unified' },
+    { settlementMode: 'stl' }, { mode: 'dlt-broadcast' }, { mode: 'slt', settlementMode: 'unified' },
     { policyRevision: 'old' }]) assert.throws(() => nativeCrossingArgs(args));
   reset(doc => { doc.definitions[1].enabled = false; });
   assert.throws(() => nativeCrossingArgs({}), /DISABLED/);
@@ -35,7 +35,7 @@ test('reject cross-role, unknown, disabled and stale requests', () => {
   assert.throws(() => nativeCrossingArgs({}), /DENIED/);
 });
 test('a mode needs its own exact tuple', () => {
-  reset(doc => { doc.allowedCombinations[0].mode = 'slt'; });
+  reset(doc => { doc.allowedCombinations = [doc.allowedCombinations[1]]; });
   assert.equal(nativeCrossingArgs({ mode: 'slt' }).settlementMode, 'slt');
   assert.throws(() => nativeCrossingArgs({}), /DENIED/);
 });
@@ -49,5 +49,23 @@ test('missing, malformed, duplicate or privilege-bearing policy fails closed', (
   ]) {
     reset(mutate);
     assert.throws(() => nativeCrossingArgs({}), /INVALID/);
+  }
+});
+
+test('preserve SLT for reference-only transitions and reject drift', () => {
+  const { pinnedTransition, stlTracking } = require(
+    process.env.TEST_NATIVE_TYPESCRIPT ? '../src/nativePolicy.ts' : '../dist/nativePolicy.js'
+  );
+  reset();
+  const selected = nativeCrossingArgs({ mode: 'SLT' });
+  const saved = { settlementMode: selected.settlementMode, policyRevision: selected.policyRevision };
+  assert.equal(pinnedTransition({}, saved).settlementMode, 'slt');
+  assert.throws(() => pinnedTransition({ mode: 'unified' }, saved), /MODE_CONFLICT/);
+  assert.throws(() => pinnedTransition({ policyRevision: 'stale' }, saved), /REVISION/);
+  assert.throws(() => pinnedTransition({}, { ...saved, policyRevision: undefined }), /UNPINNED/);
+  assert.deepEqual(stlTracking('NDX-test'), {});
+  assert.deepEqual(stlTracking('STL-Test-123'), { settlementReference: 'STL-Test-123' });
+  for (const bad of ['STL-', 'STL-../item', 'STL-abc\n', 'stl-1', 'STL-' + '1'.repeat(157)]) {
+    assert.throws(() => stlTracking(bad), /INVALID_STL/);
   }
 });
