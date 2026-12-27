@@ -320,7 +320,7 @@ def test_mesh_promote_quarantined():
     assert promoted.verified is True
     assert "promoted" in promoted.reason
     assert len(mesh.training_set()) == 1
-    assert "promoted-by:admin@korenet.cloud" in promoted.attestation_tag
+    assert promoted.reason == "promoted:admin@korenet.cloud"
 
 
 def test_mesh_promote_supersedes_quarantine_count():
