@@ -79,6 +79,10 @@ tools:
   finality.overview: READ
   ledger.truth: READ
   cards.health: READ
+  cards.issuers.list: READ_SENSITIVE
+  cards.binSponsors.list: READ_SENSITIVE
+  cards.associations.list: READ_SENSITIVE
+  cards.processors.list: READ_SENSITIVE
   atomic.metrics: READ
   atomic.health: READ
   nodedesk.management: READ
