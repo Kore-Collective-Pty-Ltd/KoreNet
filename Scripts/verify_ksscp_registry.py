@@ -1,4 +1,5 @@
 """Read-only, scoped check of an independently attested KSSCP export before and after binding."""
+
 import argparse
 import base64
 import hashlib
@@ -28,9 +29,22 @@ def fetch(context, namespace, kind, name):
     # Never log stdout/stderr. No list, mutation, shell, or ambient context fallback.
     try:
         result = subprocess.run(
-            ["kubectl", "--context", context, "--namespace", namespace,
-             "--request-timeout=15s", "get", kind, name, "-o", "json"],
-            check=True, capture_output=True, timeout=25,
+            [
+                "kubectl",
+                "--context",
+                context,
+                "--namespace",
+                namespace,
+                "--request-timeout=15s",
+                "get",
+                kind,
+                name,
+                "-o",
+                "json",
+            ],
+            check=True,
+            capture_output=True,
+            timeout=25,
         )
         obj = json.loads(result.stdout)
         meta = obj["metadata"]
@@ -56,15 +70,25 @@ def validate_secret(obj, digest):
     if hashlib.sha256(raw).hexdigest() != digest:
         raise Blocked("PUBLISHER_DIGEST_MISMATCH")
     try:
-        snapshot = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                              parse_constant=reject_constant)
+        snapshot = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=unique_object,
+            parse_constant=reject_constant,
+        )
         config = ROOT / "config" / "onboarding"
-        pairings = json.loads((config / "usettl-five-institution-prepared-pairings.v1.json").read_bytes())
-        terms = json.loads((config / "usettl-control-plane-bank-terms.v1.json").read_bytes())
+        pairings = json.loads(
+            (config / "usettl-five-institution-prepared-pairings.v1.json").read_bytes()
+        )
+        terms = json.loads(
+            (config / "usettl-control-plane-bank-terms.v1.json").read_bytes()
+        )
         USETTLControlPlane(pairings, terms, snapshot)
         rows = snapshot["members"]
-        if any(not row["name"].strip() or any(len(row[k].strip()) > 128
-               for k in ("institutionId", "pairingId")) for row in rows):
+        if any(
+            not row["name"].strip()
+            or any(len(row[k].strip()) > 128 for k in ("institutionId", "pairingId"))
+            for row in rows
+        ):
             raise Blocked("INVALID_MEMBER")
         return {"rows": len(rows), "active": sum(r["status"] == "ACTIVE" for r in rows)}
     except (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError):
@@ -89,22 +113,34 @@ def validate_binding(obj):
         env = one(container["env"], "NODE_DESK_USETTL_MEMBER_REGISTRY_PATH")
         mount = one(container["volumeMounts"], "ksscp-members")
         secret = one(spec["volumes"], "ksscp-members")["secret"]
-        if (env.get("value") != MOUNT + "/" + KEY or mount.get("mountPath") != MOUNT
-                or mount.get("readOnly") is not True or "subPath" in mount or "subPathExpr" in mount
-                or secret.get("secretName") != SECRET or secret.get("optional", False) is not False
-                or [(x["key"], x["path"]) for x in secret["items"]] != [(KEY, KEY)]):
+        if (
+            env.get("value") != MOUNT + "/" + KEY
+            or mount.get("mountPath") != MOUNT
+            or mount.get("readOnly") is not True
+            or "subPath" in mount
+            or "subPathExpr" in mount
+            or secret.get("secretName") != SECRET
+            or secret.get("optional", False) is not False
+            or [(x["key"], x["path"]) for x in secret["items"]] != [(KEY, KEY)]
+        ):
             raise Blocked("UNSAFE_BINDING")
     except (KeyError, TypeError, AttributeError):
         raise Blocked("BINDING_INVALID") from None
 
 
 def verify(context, digest, check_binding):
-    if not context.strip() or context.startswith("-") or not re.fullmatch("[0-9a-f]{64}", digest):
+    if (
+        not context.strip()
+        or context.startswith("-")
+        or not re.fullmatch("[0-9a-f]{64}", digest)
+    ):
         raise Blocked("CONTEXT_AND_ATTESTED_SHA256_REQUIRED")
     result = {}
     for namespace in (SOURCE, TARGET):
         try:
-            result[namespace] = validate_secret(fetch(context, namespace, "secret", SECRET), digest)
+            result[namespace] = validate_secret(
+                fetch(context, namespace, "secret", SECRET), digest
+            )
         except Blocked as exc:
             result[namespace] = {"blocked": str(exc)}
     if check_binding:
@@ -114,16 +150,27 @@ def verify(context, digest, check_binding):
         except Blocked as exc:
             result["deployment"] = {"blocked": str(exc)}
     ok = all("blocked" not in item for item in result.values())
-    return {"checks": result, "status": "MATCH" if ok else "BLOCKED",
-            "bindingChecked": check_binding, "bankRuntimeVerified": False}
+    return {
+        "checks": result,
+        "status": "MATCH" if ok else "BLOCKED",
+        "bindingChecked": check_binding,
+        "bankRuntimeVerified": False,
+    }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--context", required=True)
-    parser.add_argument("--publisher-sha256", required=True,
-                        help="Exact members.json digest from an independently authenticated publisher receipt")
-    parser.add_argument("--check-binding", action="store_true", help="Also inspect the live Deployment spec")
+    parser.add_argument(
+        "--publisher-sha256",
+        required=True,
+        help="Exact members.json digest from an independently authenticated publisher receipt",
+    )
+    parser.add_argument(
+        "--check-binding",
+        action="store_true",
+        help="Also inspect the live Deployment spec",
+    )
     args = parser.parse_args()
     try:
         report = verify(args.context, args.publisher_sha256, args.check_binding)
