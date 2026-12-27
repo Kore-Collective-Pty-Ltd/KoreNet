@@ -147,11 +147,6 @@ EF_PROJECTS = [
         "context": "EscrowDbContext",
     },
     {
-        "id": "efcore-fabricdbcontext",
-        "rel_path": "Fabric.Data/Fabric.Data.csproj",
-        "context": "FabricDbContext",
-    },
-    {
         "id": "efcore-korenetdbcontext",
         "rel_path": "KoreNet.API/KoreNet.API.csproj",
         "context": "KoreNetDbContext",
@@ -290,10 +285,12 @@ EF_PROJECTS = [
 
 # Directories holding EF migrations that intentionally have no entry above.
 EF_PROJECTS_EXEMPT = {
-    # Fabric.Data is intentionally NOT exempt: the December 2026 model-resync
-    # repair migration (20261221053000_FabricModelResyncRepair) converged the EF
-    # model with production schema additively (37 creates, zero drops), so the
-    # runner is once again the correct vehicle for Fabric migration application.
+    # Fabric.Data drift is real production schema/history divergence, not a
+    # warning to suppress — its migrations are owned by the dedicated
+    # remediation program documented in
+    # docs/architecture/fabric-dbcontext-drift-remediation.md and must never be
+    # bulk-applied by this runner.
+    "Fabric.Data",
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",

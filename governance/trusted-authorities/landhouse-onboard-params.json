@@ -1,0 +1,23 @@
+{
+  "vaultId": "FNB-ZAR-VAULT-LANDHOUSE-629070",
+  "vaultName": "FNB ZAR Landhouse Agricultural",
+  "ownerId": "LANDHOUSE-AGRICULTURAL-PTY-LTD",
+  "accountNumber": "62907062442",
+  "accountHolder": "Landhouse Agricultural Pty Ltd",
+  "koreId": null,
+  "issueOwnerIdentity": true,
+  "bankName": "First National Bank",
+  "swiftCode": "FIRNZAJJ",
+  "currency": "ZAR",
+  "jurisdiction": "SARB",
+  "role": "BENEFICIARY",
+  "pairingId": "PAIR-FNB-LANDHOUSE-62907062442",
+  "linkId": "LINK-FNB-LANDHOUSE-62907062442",
+  "accountNumberSha256": "b0b3361f19d313d07e5c77fb5667cb3b6611d23771f18bdad9b59f8710e844ae",
+  "execute": true,
+  "executionIntentObject": {
+    "runbookId": "RB-FNB-ACCOUNT-ONBOARD-001",
+    "requestedAction": "CREATE_VAULT_AND_ONBOARD_FNB_ACCOUNT",
+    "verificationOnly": false
+  }
+}

@@ -5658,12 +5658,11 @@ items:
                 name: korenet-secrets
           - name: ConnectionStrings__AzureBlob
             value: DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
-          - name: POSTGRES_PASSWORD
-            valueFrom: {secretKeyRef: {name: korenet-secrets, key: postgres-password}}
-          - name: POSTGRES_HOST
-            value: korenetprog.postgres.database.azure.com
-          - name: POSTGRES_USER
-            value: bryanadmin
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: AzureServiceBus__ConnectionString
             valueFrom:
               secretKeyRef:
@@ -10187,12 +10186,11 @@ items:
                 name: controlcenter-frontend-db-connstrings
           - name: ConnectionStrings__AzureBlob
             value: DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
-          - name: POSTGRES_PASSWORD
-            valueFrom: {secretKeyRef: {name: korenet-secrets, key: postgres-password}}
-          - name: POSTGRES_HOST
-            value: korenetprog.postgres.database.azure.com
-          - name: POSTGRES_USER
-            value: bryanadmin
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: OTEL_EXPORTER_OTLP_ENDPOINT
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -50478,38 +50476,11 @@ items:
       spec:
         containers:
         - env:
-          - name: PGHOST
+          - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: host
-                name: nostro-pg-creds
-          - name: PGPORT
-            valueFrom:
-              secretKeyRef:
-                key: port
-                name: nostro-pg-creds
-          - name: PGDATABASE
-            valueFrom:
-              secretKeyRef:
-                key: database
-                name: nostro-pg-creds
-          - name: PGUSER
-            valueFrom:
-              secretKeyRef:
-                key: username
-                name: nostro-pg-creds
-          - name: PGPASSWORD
-            valueFrom:
-              secretKeyRef:
-                key: password
-                name: nostro-pg-creds
-          - name: PGSSLMODE
-            value: require
-          - name: DATABASE_URL
-            valueFrom:
-              secretKeyRef:
-                key: url
-                name: nostro-pg-creds
+                key: sql-connection-string
+                name: korenet-secrets
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
           envFrom:
