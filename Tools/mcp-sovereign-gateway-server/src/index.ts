@@ -1,3 +1,5 @@
+import { operatorPayment } from './paymentExecution.js';
+import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls } from './fleetBindings';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -4313,6 +4315,27 @@ function requestCorrelationId(req: ExpressRequest): string {
     : undefined;
   const raw = String(req.header('x-korenet-correlationid') ?? bodyCorrelation ?? '').trim();
   return /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(raw) ? raw : uuidv4();
+}
+
+// Separate delegated operator surface. Never advertise through MCP, /tool or the ChatGPT policy.
+for (const action of ['prepare', 'execute'] as const) {
+  app.post('/operator/v1/payments/' + action, restAuthGuard, express.json({ limit: '16kb' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const result = await operatorPayment(action, req.body, callerContext.getStore(), {
+        crossings: nodeDeskCrossings, registrations: nodeDeskSettlementRegistrations,
+        reservations: nodeDeskReservations, members: loadUsettlMembers, invokeOnce: invokePaymentOnce,
+      });
+      res.status(result.status === 'RECONCILE_REQUIRED' ? 502 : action === 'prepare' ? 200 : 202).json(result);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : '';
+      const safe = ['OPERATOR_REQUIRED', 'CROSSING_INELIGIBLE', 'REGISTRATION_REQUIRED', 'RESERVATION_REQUIRED',
+        'RESERVATION_MISMATCH', 'PAIRING_NOT_VERIFIED', 'BENEFICIARY_BANK_MISMATCH', 'APPROVAL_MISMATCH'];
+      res.status(code === 'OPERATOR_REQUIRED' ? 403 : 422).json({
+        status: 'BLOCKED', reason: safe.includes(code) ? code : 'PAYMENT_PREFLIGHT_FAILED',
+      });
+    }
+  });
 }
 
 app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
