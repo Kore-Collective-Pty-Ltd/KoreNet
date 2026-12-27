@@ -191,6 +191,10 @@ FIXTURE_ALLOWLIST: dict[tuple[str, str], str] = {
         "password-literal",
     ): "test fixture (synthetic value)",
     (
+        "ksec.json",
+        "password-literal",
+    ): "already-scrubbed secret dump: every key carries the same uniform placeholder token (no live value)",
+    (
         "ksec2.json",
         "password-literal",
     ): "already-scrubbed secret dump: every key carries the same uniform placeholder token (no live value)",
