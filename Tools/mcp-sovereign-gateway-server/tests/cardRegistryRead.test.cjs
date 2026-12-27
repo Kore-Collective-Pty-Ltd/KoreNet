@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { CARD_REGISTRY_TOOLS, requireCardRegistryRead, projectCardRegistryResponse, readCardRegistry } = require('../src/cardRegistryRead.ts');
+const { CARD_REGISTRY_TOOLS, requireCardRegistryRead, projectCardRegistryResponse, readCardRegistry } = require('../dist/cardRegistryRead.js');
 
 const result = rows => ({rows,rowCount:rows.length,truncated:false,correlationId:'11111111-2222-3333-4444-555555555555'});
 const issuer = {issuer:'Example Issuer',network:'MasterCard',status:'REGISTERED',recordCount:'1'};
