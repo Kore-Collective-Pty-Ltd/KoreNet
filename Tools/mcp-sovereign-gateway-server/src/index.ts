@@ -1,4 +1,5 @@
 import { fleetMcpUrls } from './fleetBindings';
+import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
  *
@@ -815,10 +816,8 @@ function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
     const bic = String(member['bic'] ?? '').trim().toUpperCase();
     if (bic && !byBic.has(bic)) byBic.set(bic, String(member.bankNodeId));
   }
-  for (const raw of rows) {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
-    const row = raw as Record<string, unknown>;
-    if (row['status'] !== 'ACTIVE') continue;
+  // Validate every row before admitting any active member into the projection.
+  for (const row of validateKsscpMemberRows(rows)) {
     const institutionId = requiredString(row['institutionId'], 'KSSCP member institutionId', 128);
     const pairingId = requiredString(row['pairingId'], 'KSSCP member pairingId', 128);
     const bic = optionalString(row['bic'] ?? row['candidateBic'], 'KSSCP member bic', 32)?.toUpperCase();
