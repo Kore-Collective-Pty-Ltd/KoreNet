@@ -132,8 +132,15 @@ namespace KoreNet.API.Services
                         break;
                 }
             }
-            var result = new TruthGuardConflictSweep(
-                transfers.Count, reviewIds.Count, reviewIds, conflicts, noDecision, clean);
+            var result = new TruthGuardConflictSweep
+            {
+                Scanned = transfers.Count,
+                ReviewCandidates = reviewIds.Count,
+                GenuineConflicts = conflicts,
+                NoDecision = noDecision,
+                Clean = clean,
+            };
+            result.ReviewCandidateIds.AddRange(reviewIds);
             await _auditTrail.LogAsync("TruthGuardDlqSweep", new
             {
                 result.Scanned, result.ReviewCandidates, result.GenuineConflicts,
