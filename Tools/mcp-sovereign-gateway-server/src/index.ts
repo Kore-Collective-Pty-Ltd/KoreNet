@@ -1878,9 +1878,20 @@ async function agentsReply(corrId: string, to: string, message: string, inReplyT
 async function agentsInbox(corrId: string, filterCorrId: string | undefined, limit: number | undefined, verifiedOnly: boolean | undefined): Promise<unknown> {
   if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 100)) throw new Error('Invalid inbox limit');
   if (filterCorrId !== undefined && !z.string().uuid().safeParse(filterCorrId).success) throw new Error('Invalid inbox correlation');
-  const changes = await benjiiDelegateGet(`/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, corrId);
+  const endpoint = '/api/v1/agent-mail/inbox';
+  if (!questConfigured()) {
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'RECIPIENT_CONTRACT_REQUIRED',
+      'Signed mailbox identity is not configured',
+      { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
+  }
+  const changes = await benjiiDelegateGet(endpoint + (filterCorrId ? '?correlation_id=' + encodeURIComponent(filterCorrId) : ''), corrId);
   const payload = (changes.payload ?? {}) as Record<string, unknown>;
-  const raw = Array.isArray(payload['changes']) ? payload['changes'] as unknown[] : [];
+  if (payload['recipientBound'] !== true || !Array.isArray(payload['changes'])) {
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'RECIPIENT_CONTRACT_REQUIRED',
+      'Upstream mailbox response lacks a valid changes array; delivery cannot be verified',
+      { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
+  }
+  const raw = payload['changes'] as unknown[];
   let messages = raw.filter((c) => {
     if (agentMailRecipient(c) === null) return false;
     if (!filterCorrId) return true;
@@ -1908,6 +1919,8 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
       status: 'OK',
       messages: page,
       count: page.length,
+      completeness: 'UNKNOWN',
+      senderVerification: payload['senderVerification'] ?? 'UNVERIFIED',
       totalMatching: messages.length,
       cursor: payload['cursor'] ?? null,
       connectorAddresses: [...connectorAddrs()],
