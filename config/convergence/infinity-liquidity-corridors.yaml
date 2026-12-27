@@ -79,4 +79,3 @@ scaffoldReclassification:
     no validation code paths exist.
   disposition: implement real bank-specific readiness wiring as a future engineering
     program; until then these engines are excluded from verification scope.
-
