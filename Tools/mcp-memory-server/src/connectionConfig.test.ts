@@ -4,12 +4,12 @@ const OPTS = { appName: 'mcp-test', requestTimeoutMs: 15000, poolMax: 5 };
 
 describe('connectionConfigFromString', () => {
   it('rejects retired PostgreSQL URIs without echoing the secret', () => {
-    const uri = 'postgresql://svc:do-not-echo@example.test/fabric?sslmode=require';
+    const uri = 'postgresql://svc:dummy-do-not-echo@example.test/fabric?sslmode=require';
     expect(() => connectionConfigFromString(uri, OPTS)).toThrow('PostgreSQL connection URIs are retired');
     try {
       connectionConfigFromString(uri, OPTS);
     } catch (err) {
-      expect(String(err)).not.toContain('do-not-echo');
+      expect(String(err)).not.toContain('dummy-do-not-echo');
     }
   });
 
@@ -52,12 +52,12 @@ describe('connectionConfigFromString', () => {
   });
 
   it('maps Active Directory Service Principal and requires a tenant', () => {
-    const cs = 'Server=example.database.windows.net;Database=db;Authentication=Active Directory Service Principal;User Id=app-id;Password=app-secret';
+    const cs = 'Server=example.database.windows.net;Database=db;Authentication=Active Directory Service Principal;User Id=app-id;Password=dummy-service-principal';
     expect(() => connectionConfigFromString(cs, OPTS)).toThrow('AZURE_TENANT_ID is required');
     expect(connectionConfigFromString(cs, { ...OPTS, tenantId: 'tenant' })).toMatchObject({
       authentication: {
         type: 'azure-active-directory-service-principal-secret',
-        options: { clientId: 'app-id', clientSecret: 'app-secret', tenantId: 'tenant' },
+        options: { clientId: 'app-id', clientSecret: 'dummy-service-principal', tenantId: 'tenant' },
       },
     });
   });
@@ -70,10 +70,10 @@ describe('connectionConfigFromString', () => {
   });
 
   it('rejects missing required fields without echoing the secret', () => {
-    expect(() => connectionConfigFromString('Server=example.test;Password=do-not-echo', OPTS)).toThrow(
+    expect(() => connectionConfigFromString('Server=example.test;Password=dummy-do-not-echo', OPTS)).toThrow(
       'missing required fields: database',
     );
-    expect(() => connectionConfigFromString('Server=example.test;Database=db;Password=do-not-echo', OPTS)).toThrow(
+    expect(() => connectionConfigFromString('Server=example.test;Database=db;Password=dummy-do-not-echo', OPTS)).toThrow(
       'missing required fields: user id',
     );
   });
