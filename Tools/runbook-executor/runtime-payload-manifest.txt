@@ -4916,7 +4916,6 @@ services/shared/benjii_eventbus.py|services/shared/benjii_eventbus.py
 services/shared/benjii_runtime_domain.py|services/shared/benjii_runtime_domain.py
 services/shared/omegafinal_product_fabric.v1.json|services/shared/omegafinal_product_fabric.v1.json
 services/swift-gpi-oracle/k8s.yaml|services/swift-gpi-oracle/k8s.yaml
-services/teams-inbound-responder/k8s/deployment.yaml|services/teams-inbound-responder/k8s/deployment.yaml
 symbolic/core/koreid_display_service.py|symbolic/core/koreid_display_service.py
 Infrastructure/edge-nodes/configs/sbs_eswatini.yaml|Infrastructure/edge-nodes/configs/sbs_eswatini.yaml
 Infrastructure/edge-nodes/configs/cbe_eswatini.yaml|Infrastructure/edge-nodes/configs/cbe_eswatini.yaml
