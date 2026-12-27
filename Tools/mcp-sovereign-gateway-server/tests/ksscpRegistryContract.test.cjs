@@ -85,3 +85,56 @@ test('KSSCP gateway integration: configured duplicate export never returns a reg
   });
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('KSSCP rejects non-string identifiers before BIC or node matching', () => {
+  for (const key of ['bic', 'candidateBic', 'bankNodeId']) {
+    assert.throws(() => validateKsscpMemberRows([row({ [key]: ['fixture'] })]), /identity field/);
+  }
+});
+
+test('KSSCP reload handles rotation, revocation, ambiguity and untrusted root metadata', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ksscp-rotation-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const exportPath = path.join(dir, 'members.json');
+  const roots = ['first', 'second'].map(bankNodeId => ({
+    bankNodeId, bic: 'TSTBZAJJ', ksscpStatus: 'ACTIVE', ksscpPairingId: 'stale', ksscpMemberRegistry: true,
+  }));
+  fs.writeFileSync(path.join(dir, 'member-bank-roots.json'), JSON.stringify({ members: roots }));
+  const script = `
+    const assert = require('node:assert/strict');
+    const fs = require('node:fs');
+    const { loadUsettlRegistry } = require(${JSON.stringify(path.resolve(__dirname, '../dist/index.js'))});
+    const file = process.env.NODE_DESK_USETTL_MEMBER_REGISTRY_PATH;
+    const entry = ${JSON.stringify(row({ bankNodeId: 'first', bic: 'TSTBZAJJ' }))};
+    const rotate = (members, changes = {}) => {
+      fs.writeFileSync(file + '.new', JSON.stringify({
+        schemaVersion: '1.0.0', source: 'KSSCP_TRUST_REGISTRY_EXPORT', members,
+        issuedAt: new Date(Date.now() - 60000).toISOString(),
+        expiresAt: new Date(Date.now() + 60000).toISOString(), ...changes,
+      }));
+      fs.renameSync(file + '.new', file);
+      return loadUsettlRegistry().members;
+    };
+    const initial = rotate([entry]);
+    assert.equal(initial.get('first').ksscpPairingId, entry.pairingId);
+    assert.equal(initial.get('second').ksscpMemberRegistry, undefined);
+    const revoked = rotate([{ ...entry, status: 'REVOKED' }]).get('first');
+    assert.equal(revoked.ksscpMemberRegistry, undefined);
+    assert.equal(revoked.ksscpPairingId, undefined);
+    assert.equal(revoked.ksscpStatus, undefined);
+    assert.throws(() => rotate([{ ...entry, bankNodeId: undefined }]), /Ambiguous KSSCP BIC/);
+    assert.throws(() => rotate([{ ...entry, bic: 'OTHRZAJJ' }]), /Conflicting KSSCP node BIC/);
+    const other = { ...entry, bankNodeId: ' FIRST ', pairingId: 'second-pairing' };
+    for (const rows of [[other, entry], [entry, other]]) {
+      assert.throws(() => rotate(rows), /Ambiguous KSSCP node pairing/);
+    }
+    assert.throws(() => rotate([entry], { issuedAt: new Date(Date.now()-60000).toISOString().slice(0,-1) }), /malformed/);
+    fs.unlinkSync(file);
+    assert.throws(() => loadUsettlRegistry(), /unavailable/);
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], {
+    encoding: 'utf8', env: { ...process.env, NODE_DESK_USETTL_DIR: dir,
+      NODE_DESK_REGISTRY_DIR: path.join(dir, 'pairings'), NODE_DESK_USETTL_MEMBER_REGISTRY_PATH: exportPath },
+  });
+  assert.equal(result.status, 0, result.stderr);
+});

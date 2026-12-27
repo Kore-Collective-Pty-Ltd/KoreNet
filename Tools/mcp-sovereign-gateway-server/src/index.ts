@@ -798,12 +798,22 @@ function normalizeBankNodeId(value: unknown): string {
 }
 
 function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
+  // Static roots and envelopes may outlive a revocation. Only this read of
+  // the mounted export may give a node KSSCP discovery status.
+  for (const member of members.values()) {
+    delete member['ksscpMemberRegistry'];
+    delete member['ksscpPairingId'];
+    delete member['ksscpStatus'];
+  }
   if (!NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH) return;
   if (!existsSync(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH)) throw new Error('Configured KSSCP member registry is unavailable');
   const registry = readUsettlJson(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH);
   const rows = Array.isArray(registry?.['members']) ? registry['members'] as unknown[] : undefined;
-  const issuedAt = Date.parse(String(registry?.['issuedAt'] ?? ''));
-  const expiresAt = Date.parse(String(registry?.['expiresAt'] ?? ''));
+  // Match the control plane's requirement for an explicit time zone.
+  const timestamp = (value: unknown): number => typeof value === 'string'
+    && /T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(value.trim()) ? Date.parse(value) : NaN;
+  const issuedAt = timestamp(registry?.['issuedAt']);
+  const expiresAt = timestamp(registry?.['expiresAt']);
   const now = Date.now();
   if (registry?.['schemaVersion'] !== '1.0.0'
     || registry?.['source'] !== 'KSSCP_TRUST_REGISTRY_EXPORT'
@@ -812,9 +822,12 @@ function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
     throw new Error('Configured KSSCP member registry is stale, malformed or not a trust-registry export');
   }
   const byBic = new Map<string, string>();
+  const ambiguous = new Set<string>();
+  const projected = new Set<string>();
   for (const member of members.values()) {
     const bic = String(member['bic'] ?? '').trim().toUpperCase();
-    if (bic && !byBic.has(bic)) byBic.set(bic, String(member.bankNodeId));
+    if (bic && byBic.has(bic)) ambiguous.add(bic);
+    else if (bic) byBic.set(bic, member.bankNodeId);
   }
   // Validate every row before admitting any active member into the projection.
   for (const row of validateKsscpMemberRows(rows)) {
@@ -822,9 +835,15 @@ function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
     const pairingId = requiredString(row['pairingId'], 'KSSCP member pairingId', 128);
     const bic = optionalString(row['bic'] ?? row['candidateBic'], 'KSSCP member bic', 32)?.toUpperCase();
     const explicitNodeId = normalizeBankNodeId(row['bankNodeId']);
+    if (!explicitNodeId && bic && ambiguous.has(bic)) throw new Error('Ambiguous KSSCP BIC');
     const bankNodeId = explicitNodeId || (bic ? byBic.get(bic) : undefined) || normalizeBankNodeId(institutionId);
-    if (!bankNodeId) continue;
+    // The Node Desk projection has one pairing slot per node. Never let
+    // iteration order select which pairing wins.
+    if (projected.has(bankNodeId)) throw new Error('Ambiguous KSSCP node pairing');
+    projected.add(bankNodeId);
     const existing = members.get(bankNodeId) ?? { bankNodeId };
+    const existingBic = String(existing['bic'] ?? '').trim().toUpperCase();
+    if (bic && existingBic && existingBic !== bic) throw new Error('Conflicting KSSCP node BIC');
     members.set(bankNodeId, {
       ...existing,
       bankNodeId,

@@ -32,6 +32,11 @@ export function validateKsscpMemberRows(rows: unknown[]): Record<string, unknown
     if (typeof row['name'] !== 'string' || !row['name'].trim()) {
       throw new Error('KSSCP member name required');
     }
+    for (const field of ['bankNodeId', 'bic', 'candidateBic']) {
+      if (row[field] != null && typeof row[field] !== 'string') {
+        throw new Error('Invalid KSSCP member identity field');
+      }
+    }
     if (row['status'] === 'ACTIVE') {
       active.push({ ...row, institutionId, pairingId });
     }
