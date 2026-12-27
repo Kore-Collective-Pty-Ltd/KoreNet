@@ -4114,7 +4114,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 152,
+        "toolGrantCount": 150,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
