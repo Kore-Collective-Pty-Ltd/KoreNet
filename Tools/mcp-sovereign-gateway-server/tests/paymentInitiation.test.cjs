@@ -46,11 +46,12 @@ test('only the delegated approval endpoint receives the server-bound account pai
   assert.equal(result.dispatched, false);
   assert.doesNotMatch(JSON.stringify(result), /private-|delegated|inbound/);
   const [request] = requests;
-  assert.equal(request.url, 'https://approval.invalid/api/Approval/initiate-payment');
+  assert.equal(request.url, 'https://approval.invalid/api/Approval/delegated-initiation');
   assert.equal(request.headers.Authorization, 'Bearer delegated');
   assert.equal(request.redirect, 'error');
   const body = JSON.parse(request.body);
-  assert.equal(body.amount, '14.10');
+  assert.equal(body.amount, 14.10);
+  assert.ok(request.body.endsWith('"amount":14.10}'));
   assert.equal(body.debtorAccountId, 'private-source');
   assert.equal(body.creditorAccountId, 'private-destination');
   assert.equal(JSON.parse(body.remittanceInformation).requestedRoute, 'KORENET_API_V13');
@@ -115,4 +116,31 @@ test('concurrent attempts across store instances create at most one request', as
   const outcomes = await Promise.allSettled(Array.from({ length: 10 }, () => run()));
   assert.equal(requests.length, 1);
   assert.ok(outcomes.some(r => r.status === 'fulfilled' && !r.value.replayed));
+});
+
+test('revocation during delegated exchange prevents the POST', async t => {
+  const { run, requests, file } = fixture(t);
+  await assert.rejects(run({}, undefined, async () => {
+    fs.writeFileSync(file, '[]');
+    return 'delegated';
+  }), /MANDATE_UNAVAILABLE/);
+  assert.equal(requests.length, 0);
+});
+
+test('historical receipt remains caller-bound after mandate removal', async t => {
+  const { run, caller, requests, file } = fixture(t);
+  const prior = await run();
+  fs.writeFileSync(file, '[]');
+  assert.equal((await run()).requestId, prior.requestId);
+  caller.verifiedClaims.oid = randomUUID();
+  await assert.rejects(run(), /MANDATE_UNAVAILABLE/);
+  assert.equal(requests.length, 1);
+});
+
+test('large approved decimal stays exact on the wire', async t => {
+  const { run, binding, file, requests } = fixture(t);
+  const amount = '999999999999999.99';
+  fs.writeFileSync(file, JSON.stringify([{ ...binding, maxAmount: amount }]));
+  await run({ amount });
+  assert.ok(requests[0].body.endsWith('"amount":999999999999999.99}'));
 });

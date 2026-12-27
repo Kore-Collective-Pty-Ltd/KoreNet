@@ -507,12 +507,13 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 }
 
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
-  log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
+  const topic = errorCode === 'PAYMENTS_INITIATE_FAILED' ? 'korenet-payment-errors' : ERROR_TOPIC;
+  log(correlationId, 'HIGH', message, { errorCode, topic, context });
   if (!serviceBusClient) return;
-  const sender = serviceBusClient.createSender(ERROR_TOPIC);
+  const sender = serviceBusClient.createSender(topic);
   try {
     await sender.sendMessages({
-      body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context },
+      body: { correlationId, topic, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: topic === ERROR_TOPIC ? 'infrastructure' : 'payment' }, context },
       contentType: 'application/json',
       correlationId,
       applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
@@ -4338,7 +4339,7 @@ function requestCorrelationId(req: ExpressRequest): string {
 
 app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
   const corrId = requestCorrelationId(req);
-  const name = req.params.name;
+  const name = req.params.name === 'payments_initiate' ? 'payments.initiate' : req.params.name;
   if (!REST_TOOLS.includes(name)) {
     return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
   }
@@ -4351,7 +4352,8 @@ app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
 });
 app.post('/tool', restAuthGuard, express.json(), async (req, res) => {
   const corrId = requestCorrelationId(req);
-  const { name, arguments: args } = req.body ?? {};
+  const { name: requestedName, arguments: args } = req.body ?? {};
+  const name = requestedName === 'payments_initiate' ? 'payments.initiate' : requestedName;
   if (typeof name !== 'string' || !REST_TOOLS.includes(name)) {
     return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
   }

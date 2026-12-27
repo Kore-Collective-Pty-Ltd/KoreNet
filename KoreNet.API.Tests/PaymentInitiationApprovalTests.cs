@@ -24,6 +24,26 @@ public sealed class PaymentInitiationApprovalTests
             new ConfigurationBuilder().AddInMemoryCollection(
                 new Dictionary<string, string?> { ["Approvals:RecordIntegrityKey"] = "test-approval-integrity-key" }).Build());
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task InvalidQuorumCannotCreateAnApproval(int count)
+    {
+        var service = ApprovalService();
+        await service.CreateApprovalRuleAsync(new ApprovalRule
+        {
+            PaymentType = "bank_transfer", Currency = "ZAR",
+            RequiredApprovers = new[] { "checker", "CHECKER" }, RequiredApprovalCount = count
+        });
+        await Assert.ThrowsAsync<ApprovalRuleRequiredException>(() =>
+            service.InitiatePaymentApprovalAsync(new PaymentInitiationRequest
+            {
+                ConsentId = "demo", DebtorAccountId = "a", CreditorAccountId = "b",
+                Currency = "ZAR", Amount = 10m
+            }, "maker"));
+        Assert.Empty(await service.GetApprovalQueueAsync());
+    }
+
     [Fact]
     public async Task EachInitiationHasAnIndependentPendingApproval()
     {

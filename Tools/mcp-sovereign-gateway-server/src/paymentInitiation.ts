@@ -1,6 +1,7 @@
 import { OnBehalfOfCredential } from '@azure/identity';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
+import { openSync, closeSync, fsyncSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
@@ -45,7 +46,7 @@ const receipt = z.object({
 });
 const hash = (data: unknown) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const cents = (value: string) => BigInt(value.replace('.', ''));
-export const approvalPath = '/api/Approval/initiate-payment';
+export const approvalPath = '/api/Approval/delegated-initiation';
 
 async function delegatedToken(tenantId: string, userAssertionToken: string) {
   const clientId = uuid.parse(process.env.ENTRA_CLIENT_ID);
@@ -87,22 +88,8 @@ export async function initiatePayment(raw: unknown, caller: CallerIdentity | und
   if (!file || !directory || !origin || !/^https:\/\/[a-z0-9.-]+(:[0-9]{1,5})?$/.test(origin))
     return deny('CONFIGURATION_REQUIRED');
 
-  let binding: z.infer<typeof mandate>;
-  try {
-    const matches = z.array(mandate).parse(JSON.parse(await readFile(file, 'utf8')))
-      .filter(m => m.mandateId === mandateId && m.tenantId === tenantId && m.objectId === objectId);
-    if (matches.length !== 1) throw Error();
-    binding = matches[0];
-  } catch { return deny('MANDATE_UNAVAILABLE'); }
-  if (Date.parse(binding.expiresAt) <= Date.now() || !binding.routes.includes(route) ||
-      binding.currency !== currency || cents(value) > cents(binding.maxAmount) ||
-      binding.debtorAccountId === binding.creditorAccountId) return deny('OUTSIDE_MANDATE');
-
-  const { consentId, debtorAccountId, creditorAccountId } = binding;
-  const body = { consentId, debtorAccountId, creditorAccountId, amount: value, currency, reference,
-    remittanceInformation: JSON.stringify({ requestedRoute: route, requestedSettlement: settlement, mandateId }) };
-  const key = hash(['payments.initiate', tenantId, idempotencyKey.toLowerCase()]);
-  const digest = hash([objectId, body]);
+  const key = hash(['payments.initiate', tenantId, objectId, idempotencyKey.toLowerCase()]);
+  const digest = hash([mandateId, value, currency, route, settlement, reference]);
   const store = new NodeDeskCrossingStore(directory);
   let existing;
   try { existing = store.get(key); } catch { return deny('JOURNAL_UNAVAILABLE'); }
@@ -113,19 +100,46 @@ export async function initiatePayment(raw: unknown, caller: CallerIdentity | und
     return { ...cached.data, replayed: true, originalCorrelationId: existing.correlationId, dispatched: false };
   }
 
+  async function currentMandate() {
+    try {
+      const rows = z.array(mandate).parse(JSON.parse(await readFile(file!, 'utf8')));
+      const matches = rows.filter(m =>
+        m.mandateId === mandateId && m.tenantId === tenantId && m.objectId === objectId);
+      if (matches.length !== 1) throw Error();
+      return matches[0];
+    } catch { return deny('MANDATE_UNAVAILABLE'); }
+  }
+  const binding = await currentMandate();
+  if (Date.parse(binding.expiresAt) <= Date.now() || !binding.routes.includes(route) ||
+      binding.currency !== currency || cents(value) > cents(binding.maxAmount) ||
+      binding.debtorAccountId === binding.creditorAccountId) return deny('OUTSIDE_MANDATE');
+
+  const { consentId, debtorAccountId, creditorAccountId } = binding;
+  const body = { consentId, debtorAccountId, creditorAccountId, amount: value, currency, reference,
+    remittanceInformation: JSON.stringify({ requestedRoute: route, requestedSettlement: settlement, mandateId }) };
   let token: string;
   try { token = await exchange(tenantId, assertion); } catch { return deny('DELEGATION_UNAVAILABLE'); }
+  // Token exchange may outlive the operator's mandate snapshot.
+  if (hash(await currentMandate()) !== hash(binding)) return deny('MANDATE_CHANGED');
   if (!token || Date.parse(binding.expiresAt) <= Date.now() || claims.exp <= Date.now() / 1000)
     return deny('AUTHORITY_EXPIRED');
+  function syncJournal() {
+    // NodeDeskCrossingStore fsyncs file contents. Persist its rename before
+    // sending the request or returning the receipt, including across replicas.
+    const fd = openSync(directory!, 'r');
+    try { fsyncSync(fd); } finally { closeSync(fd); }
+  }
   // Exclusive claim before POST. Ambiguous writes stay claimed even across restarts.
-  try { store.create(key, { reference: key, digest, correlationId }); }
+  try { store.create(key, { reference: key, digest, correlationId }); syncJournal(); }
   catch { return deny('CLAIM_FAILED_RECONCILE'); }
   try {
+    // Emit the validated decimal literal without a binary floating point conversion.
+    const { amount: decimal, ...fields } = body;
     const response = await post(origin + approvalPath, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json',
         'X-Correlation-Id': correlationId, 'Idempotency-Key': key },
-      body: JSON.stringify(body),
+      body: JSON.stringify(fields).slice(0, -1) + ',"amount":' + decimal + '}',
     });
     if (response.status !== 200) throw Error();
     const result = receipt.parse(await response.json());
@@ -134,6 +148,7 @@ export async function initiatePayment(raw: unknown, caller: CallerIdentity | und
       if (current.digest !== digest || current.receipt) throw Error();
       return { ...current, receipt: result };
     });
+    syncJournal();
     return { ...result, replayed: false, originalCorrelationId: correlationId, dispatched: false };
   } catch { return deny('RECONCILE_BEFORE_RETRY'); }
 }

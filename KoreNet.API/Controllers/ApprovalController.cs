@@ -66,6 +66,29 @@ namespace KoreNet.API.Controllers
 
         }
 
+        // Restrict delegated Entra authentication to this approval-only action.
+        // The original endpoint and all decision routes keep their existing scheme.
+        [HttpPost("delegated-initiation")]
+        [Authorize(AuthenticationSchemes = global::KoreNet.API.Authorization.NostroAuthorization.EntraScheme)]
+        public Task<IActionResult> InitiateDelegatedPayment(
+            [FromBody] PaymentInitiationRequest request,
+            [FromServices] IConfiguration configuration)
+        {
+            var audience = configuration["Approvals:Delegation:Audience"];
+            var scope = configuration["Approvals:Delegation:Scope"];
+            var client = User.FindFirst("azp")?.Value ?? User.FindFirst("appid")?.Value;
+            if (string.IsNullOrWhiteSpace(audience) || string.IsNullOrWhiteSpace(scope) ||
+                !Guid.TryParse(configuration["Approvals:Delegation:GatewayClientId"], out var gatewayId) ||
+                !Guid.TryParse(client, out var callerId) || callerId != gatewayId ||
+                !Guid.TryParse(User.FindFirst("oid")?.Value, out _) ||
+                !User.HasClaim("aud", audience) ||
+                !User.FindAll("scp").SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                    .Contains(scope, StringComparer.Ordinal))
+                return Task.FromResult<IActionResult>(StatusCode(403));
+
+            return InitiatePayment(request);
+        }
+
         /// <summary>
 
         /// Initiate Payment.
