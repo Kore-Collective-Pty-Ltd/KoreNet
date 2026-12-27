@@ -156,6 +156,10 @@ NON_GATED_EXPLICIT_TOOLS = {
     "mqsga-mcp": frozenset(
         {"mqsga_get_audit_status", "mqsga_get_certification_evidence"}
     ),
+    # Verified against the Fabric proxy tool registration and authenticated
+    # tools/list. Only the existing underscore-form read-only grants are known;
+    # execute, confirmRoute, sqlExecute and other tools remain unrecognised here.
+    "fabric-proxy-mcp": frozenset({"fabric_query", "fabric_health"}),
     "eventbus-mcp": frozenset({"eventbus_peek", "eventbus_publish"}),
     "graph-mcp": frozenset({"msgraph_listSubscriptions", "msgraph_postTeamsMessage"}),
     # Read-only operational-intelligence tools documented in AGENTS.md. Session
