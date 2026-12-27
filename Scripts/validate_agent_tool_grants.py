@@ -175,6 +175,9 @@ NON_GATED_EXPLICIT_TOOLS = {
             "github_listWorkflowRuns",
         }
     ),
+    # Read-only Azure SQL / Fabric Data queries; AGENTS.md documents the
+    # fabric-proxy-mcp surface as read-only and visible to all fleet agents.
+    "fabric-proxy-mcp": frozenset({"fabric_query", "fabric_health"}),
     "korenet-mcp": frozenset(
         {
             # READ: settlement, reconciliation, exception and SLA observability.

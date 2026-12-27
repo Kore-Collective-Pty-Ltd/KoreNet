@@ -138,6 +138,8 @@ class BankInfinityItem:
 
     item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
     name: str = ""
+    bank_name: str = ""
+    service_type: str = ""
     category: str = ""
     description: str = "Infinity pre-settlement engine item"
     value: float = 0.0
@@ -155,6 +157,8 @@ class BankInfinityItem:
         return {
             "item_id": self.item_id,
             "name": self.name,
+            "bank_name": self.bank_name,
+            "service_type": self.service_type,
             "category": self.category,
             "description": self.description,
             "value": self.value,
@@ -205,9 +209,10 @@ class BankInfinityEngine:
             "created_at",
             "updated_at",
         }
-        item = BankInfinityItem(
-            **{k: v for k, v in kwargs.items() if k in valid_fields}
-        )
+        filtered = {k: v for k, v in kwargs.items() if k in valid_fields}
+        filtered.setdefault("bank_name", self.profile.bank_name)
+        filtered.setdefault("service_type", "Infinity Engine")
+        item = BankInfinityItem(**filtered)
         self._items[item.item_id] = item
         self._operation_count += 1
         return item
