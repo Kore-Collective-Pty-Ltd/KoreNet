@@ -20,14 +20,6 @@ Scripts/execute_payment_bank_rails_orchestration_5x_parallel80.py::api.standardb
 Scripts/execute_payment_bank_rails_orchestration_5x_parallel80.py::api.tymebank.co.za
 Scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py::api.capitecbank.co.za
 Scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py::api.standardbank.co.za
-Scripts/gen_bank_channel_requirements_letters.py::api.bankzero.co.za
-Scripts/gen_bank_channel_requirements_letters.py::api.capitecbank.co.za
-Scripts/gen_bank_channel_requirements_letters.py::api.tymebank.co.za
-Scripts/gen_bank_credential_status_registers.py::api.bankzero.co.za
-Scripts/gen_bank_credential_status_registers.py::api.capitecbank.co.za
-Scripts/gen_bank_credential_status_registers.py::api.standardbank.co.za
-Scripts/gen_bank_credential_status_registers.py::api.tymebank.co.za
-Scripts/gen_bank_credential_status_registers.py::identity.standardbank.co.za
 Scripts/probe_bank_credentials_readonly.py::api.bankzero.co.za
 Scripts/probe_bank_credentials_readonly.py::api.capitecbank.co.za
 Scripts/probe_bank_credentials_readonly.py::api.tymebank.co.za
