@@ -90,6 +90,8 @@ spec:
               value: "true"
             - name: SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT
               value: "true"
+            - name: KORENET_RAIL_TRANSPORT
+              value: "agent-node"
             - name: GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED
               value: "false"
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
