@@ -1,5 +1,9 @@
 """Regression for descriptive Infinity service records; no readiness or bank authority changes."""
-from korenet_infrastructure.engines.bank_infinity_engine import BankInfinityEngine, BankProfile
+
+from korenet_infrastructure.engines.bank_infinity_engine import (
+    BankInfinityEngine,
+    BankProfile,
+)
 
 
 def test_created_item_reports_authoritative_service_profile():
@@ -17,7 +21,9 @@ def test_created_item_reports_authoritative_service_profile():
     engine._items = {}
     engine._operation_count = 0
     # The labels derive from the engine's configured profile, never caller data.
-    record = engine.create(name="fixture", bank_name="Other Bank", service_type="Other Service")
+    record = engine.create(
+        name="fixture", bank_name="Other Bank", service_type="Other Service"
+    )
     assert record.bank_name == "Fixture Bank"
     assert record.service_type == "Infinity Engine"
     assert record.to_dict()["bank_name"] == "Fixture Bank"
