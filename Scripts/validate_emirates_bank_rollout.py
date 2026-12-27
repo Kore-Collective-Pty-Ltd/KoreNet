@@ -12,7 +12,12 @@ def validate(repo_root: Path, require_live_inputs: bool) -> list[str]:
     pvc_path = repo_root / "Infrastructure" / "k8s" / "korenet-portal" / "pvc.yaml"
     catalog = yaml.safe_load(catalog_path.read_text(encoding="utf-8"))
     manifest_text = manifest_path.read_text(encoding="utf-8")
-    deployment = yaml.safe_load(manifest_text)
+    # deployment.yaml is a multi-document manifest (Deployment + PodDisruptionBudget);
+    # the contract under test is the Deployment document.
+    deployment = next(
+        (doc for doc in yaml.safe_load_all(manifest_text) if doc and doc.get("kind") == "Deployment"),
+        {},
+    )
     pvc = yaml.safe_load(pvc_path.read_text(encoding="utf-8"))
     errors: list[str] = []
 
