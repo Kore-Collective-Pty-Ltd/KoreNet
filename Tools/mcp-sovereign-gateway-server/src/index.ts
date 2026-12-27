@@ -66,6 +66,8 @@ import {
 } from './nodeDeskSettlement.js';
 import { nativeCrossingArgs, nativePolicyStatus, pinnedTransition, stlTracking } from './nativePolicy.js';
 import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage } from './agentMailbox.js';
+import { CARD_REGISTRY_TOOLS, readCardRegistry, requireCardRegistryRead, type CardRegistryTool } from './cardRegistryRead.js';
+import { extractMcpRead } from './managementRead.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -2390,6 +2392,50 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'cards.issuers.list',
+    CARD_REGISTRY_TOOLS['cards.issuers.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.issuers.list', corrId, () => cardRegistryDispatch('cards.issuers.list', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.binSponsors.list',
+    CARD_REGISTRY_TOOLS['cards.binSponsors.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.binSponsors.list', corrId, () => cardRegistryDispatch('cards.binSponsors.list', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.associations.list',
+    CARD_REGISTRY_TOOLS['cards.associations.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.associations.list', corrId, () => cardRegistryDispatch('cards.associations.list', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.processors.list',
+    CARD_REGISTRY_TOOLS['cards.processors.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.processors.list', corrId, () => cardRegistryDispatch('cards.processors.list', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'cards.health',
     'Liquidity card controller health only, never issuer status or available funds.',
     { correlationId: z.string().uuid().optional() },
@@ -3564,6 +3610,14 @@ async function managementValue(name: string, corrId: string): Promise<unknown> {
     default: return namedManagementRead(name,corrId,fleetMcpCall);
   }
 }
+async function cardRegistryDispatch(name: CardRegistryTool, corrId: string): Promise<unknown> {
+  requireCardRegistryRead(callerContext.getStore(), process.env.ENTRA_TENANT_ID);
+  const result = await readCardRegistry(name, corrId, async (sql, params, maxRows, correlationId) =>
+    extractMcpRead(await fleetMcpCall('sql', 'sql_query', { sql, params, maxRows, correlationId }, correlationId)));
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sql', name, 'ALLOW_READ',
+    'fixed programme-scoped metadata SELECT; no external authority or financial execution assertion', result);
+}
+
 async function managementDispatch(name: string, corrId: string): Promise<unknown> {
   return toolResult(corrId,'LOCAL_IMPLEMENTATION','management-read-surface',name,'ALLOW_READ',
     'fixed operational reads; minimal projection; no account-level or bank settlement assertion',await managementValue(name,corrId));
@@ -3589,6 +3643,11 @@ async function omegaReadDispatch(name: string, args: Record<string, unknown>, co
 
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'cards.issuers.list':
+    case 'cards.binSponsors.list':
+    case 'cards.associations.list':
+    case 'cards.processors.list':
+      return cardRegistryDispatch(name,corrId);
     case 'cards.health':
     case 'atomic.metrics':
     case 'atomic.health':
@@ -3828,6 +3887,10 @@ const REST_TOOLS = [
   'executor.readiness', 'executor.requirements',
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
+  'cards.issuers.list',
+  'cards.binSponsors.list',
+  'cards.associations.list',
+  'cards.processors.list',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
   'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
   'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
@@ -4039,6 +4102,10 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
   'finality.overview': { desc: 'Read cross-layer operational finality convergence; missing sources remain unavailable.', props: {} },
   'ledger.truth': { desc: 'Read ledger truth operational indicators.', props: {} },
+  'cards.issuers.list': { desc: 'List KoreOne programme-scoped internal issuer registrations; not signed authority.', props: {} },
+  'cards.binSponsors.list': { desc: 'List KoreOne masked BIN routing and credential candidates; not attested sponsorship.', props: {} },
+  'cards.associations.list': { desc: 'List KoreOne network registration evidence; not verified association membership.', props: {} },
+  'cards.processors.list': { desc: 'List KoreOne programme-scoped processor registrations; not certification.', props: {} },
   'cards.health': { desc: 'Liquidity card controller health only, never issuer status or available funds.', props: {} },
   'atomic.metrics': { desc: 'Atomic settlement operational metrics.', props: {} },
   'atomic.health': { desc: 'Atomic settlement module health.', props: {} },
