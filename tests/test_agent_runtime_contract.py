@@ -164,3 +164,20 @@ def test_deployer_manifest_has_no_direct_infrastructure_mutation_grants() -> Non
     assert "kubernetes/*" not in tools
     assert "azure-mcp/*" not in tools
     assert "execute" not in tools
+
+
+def test_princess_toadstool_has_only_owner_approved_graph_grants() -> None:
+    text = (REPO / ".github/agents" / "princess-toadstool.agent.md").read_text(
+        encoding="utf-8"
+    )
+    tools = set(yaml.safe_load(text.split("---", 2)[1])["tools"])
+    graph_grants = {
+        tool for tool in tools if tool == "graph-mcp" or tool.startswith("graph-mcp/")
+    }
+    assert graph_grants == {
+        "graph-mcp/msgraph_listSubscriptions",
+        "graph-mcp/msgraph_postTeamsMessage",
+    }
+    assert not any(
+        tool == "runbook-mcp" or tool.startswith("runbook-mcp/") for tool in tools
+    )
