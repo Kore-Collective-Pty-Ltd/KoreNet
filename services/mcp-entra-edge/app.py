@@ -581,12 +581,24 @@ async def mcp_proxy(request: Request):
         ):
             # Never forward payment requests with the installation bearer.
             if isinstance(payload, list) or not subject["oid"] or "id" not in payload:
-                return _json(400, {"error": "Single user-bound request required", "correlationId": corr_id})
+                return _json(
+                    400,
+                    {
+                        "error": "Single user-bound request required",
+                        "correlationId": corr_id,
+                    },
+                )
             try:
                 upstream_token = await payment_gateway_token(token)
             except (ValueError, httpx.HTTPError, OSError):
                 audit("payment.delegation.denied", corr_id)
-                return _json(403, {"error": "Payment delegation unavailable", "correlationId": corr_id})
+                return _json(
+                    403,
+                    {
+                        "error": "Payment delegation unavailable",
+                        "correlationId": corr_id,
+                    },
+                )
         delegated = [
             msg
             for msg in forwarded
