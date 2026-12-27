@@ -368,6 +368,14 @@ _QUEST_OPEN_PATHS = {
 @app.middleware("http")
 async def quest_middleware(request: Request, call_next):
     path = request.url.path
+    # Legacy namespace-wide mailbox reads cannot establish recipient authority.
+    # Keep writes on their existing governed path while clients migrate.
+    if path.rstrip("/").startswith("/api/v1/memory/agent-mail/") and (
+        request.method in ("GET", "HEAD") or path.rstrip("/").endswith("/search")
+    ):
+        return JSONResponse(
+            status_code=403, content={"error": "recipient_contract_required"}
+        )
     if not _QUEST_ENFORCE or path in _QUEST_OPEN_PATHS:
         return await call_next(request)
     body = await request.body()
@@ -1847,7 +1855,7 @@ _AUTONOMY_POLICY = {
 
 
 def _classify_step(action: str, declared_kind: Optional[str]) -> str:
-    """Classify a step: read|shadow (autonomous) vs commit|arm (gated).
+    """Classify a step: read|shadow|dispatch (autonomous) vs commit|arm (gated).
 
     Whole-word tokenization so domain nouns never trip a verb keyword
     (e.g. "settlement" must NOT match the commit verb "settle"). Precedence is
@@ -1863,8 +1871,26 @@ def _classify_step(action: str, declared_kind: Optional[str]) -> str:
         return "commit"
     if declared_kind:
         k = declared_kind.strip().lower()
-        if k in {"read", "shadow", "commit", "arm"}:
+        if k in {"shadow", "sandbox", "commit", "arm"}:
             return k
+    if (
+        toks
+        & {"sandbox", "mock", "dryrun", "simulation", "simulate", "rehearse", "shadow"}
+        or "dry-run" in a
+    ):
+        return (
+            "sandbox"
+            if toks & {"sandbox", "mock", "dryrun"} or "dry-run" in a
+            else "shadow"
+        )
+    if declared_kind:
+        k = declared_kind.strip().lower()
+        if k == "read":
+            return k
+    # A dispatch is a message-routing plan, not execution of its payload.
+    # Keep explicit shadow and all commit/arm gates above intact.
+    if a.strip() == "dispatch":
+        return "dispatch"
     if toks & _READ_VERBS:
         return "read"
     return "shadow"
@@ -1884,7 +1910,9 @@ class OrchestrateStepIn(BaseModel):
     action: str
     domain: Optional[str] = None
     agent: Optional[str] = None
-    kind: Optional[str] = None  # read|shadow|commit|arm (auto-inferred if omitted)
+    kind: Optional[str] = (
+        None  # read|shadow|sandbox|dispatch|commit|arm (auto-inferred if omitted)
+    )
     params: Dict[str, Any] = Field(default_factory=dict)
 
 
@@ -1938,6 +1966,9 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
                     "KORS.GoLive",
                 ]
                 step["note"] = "arm != launch; unattested live-fire is auto-rejected"
+        elif kind in {"shadow", "sandbox"}:
+            step["status"] = "NON_PRODUCTION_ONLY"
+            step["autoExecutable"] = False
         else:
             step["status"] = "AUTO_EXECUTABLE_LIVE"
             step["autoExecutable"] = True
@@ -2364,6 +2395,73 @@ def memory_search(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str,
             }
         )
     return {"results": results, "namespace": namespace, "query": query}
+
+
+@app.get("/api/v1/agent-mail/inbox")
+def authenticated_agent_inbox(
+    request: Request, correlation_id: Optional[str] = None
+) -> Dict[str, Any]:
+    """Read durable mailbox records only for an explicitly bound QUEST principal."""
+    ctx = getattr(request.state, "quest", None)
+    if not isinstance(ctx, dict):
+        raise HTTPException(status_code=401, detail="Validated QUEST identity required")
+    claims = ctx.get("claims") or {}
+    subject = claims.get("sub")
+    agent = ctx.get("agent_id")
+    if (
+        not isinstance(subject, str)
+        or not subject
+        or not isinstance(agent, str)
+        or not agent
+    ):
+        raise HTTPException(status_code=403, detail="Missing principal binding")
+    try:
+        bindings = json.loads(os.getenv("AGENT_MAIL_RECIPIENT_BINDINGS", "{}"))
+    except ValueError:
+        raise HTTPException(
+            status_code=503, detail="Invalid mailbox binding configuration"
+        )
+    binding = bindings.get(subject) if isinstance(bindings, dict) else None
+    if not isinstance(binding, dict) or binding.get("agent_id") != agent:
+        raise HTTPException(status_code=403, detail="Mailbox principal not provisioned")
+    recipients = binding.get("recipients")
+    if (
+        not isinstance(recipients, list)
+        or not recipients
+        or any(
+            not isinstance(x, str) or not x or x in ("*", "fleet") for x in recipients
+        )
+    ):
+        raise HTTPException(status_code=403, detail="Invalid mailbox recipient binding")
+    if _check_persistence() is not None:
+        raise HTTPException(status_code=503, detail="Durable mailbox unavailable")
+    changes = []
+    for record in sorted(_memory_records("agent-mail"), key=lambda r: r.stored_at):
+        payload = record.payload
+        value = payload.get("value")
+        if not isinstance(value, dict) or value.get("kind") != "agent-message":
+            continue
+        if value.get("to") not in recipients:
+            continue
+        if correlation_id and correlation_id not in (
+            value.get("correlationId"),
+            value.get("inReplyTo"),
+        ):
+            continue
+        # Historical envelopes contain self-asserted sender metadata, not authenticated sender proof.
+        changes.append(
+            {
+                "key": payload.get("key"),
+                "value": {**value, "verified": False},
+                "updatedAt": payload.get("updatedAt") or record.stored_at.isoformat(),
+            }
+        )
+    return {
+        "changes": changes,
+        "recipientBound": True,
+        "senderVerification": "UNVERIFIED",
+        "completeness": "UNKNOWN",
+    }
 
 
 @app.get("/api/v1/memory/{namespace}/changes")

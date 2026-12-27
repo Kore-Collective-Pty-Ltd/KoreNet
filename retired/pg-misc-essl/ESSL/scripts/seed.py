@@ -40,7 +40,7 @@ def main() -> None:
         json={
             "username": "admin",
             "email": "admin@essl.dev",
-            "password": "admin123",
+            "password": "<redacted:rotate>",
             "tenant_name": "essl-demo",
         },
     )
@@ -50,7 +50,7 @@ def main() -> None:
                 f"{API_URL}/auth/login",
                 json={
                     "username": "admin",
-                    "password": "admin123",
+                    "password": "<redacted:rotate>",
                 },
             )
         auth = r.json()

@@ -1,4 +1,8 @@
-import os, asyncio, asyncpg, urllib.parse as up
+import asyncio
+import os
+import urllib.parse as up
+
+import asyncpg
 
 raw = (
     os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
@@ -24,7 +28,12 @@ def to_url(r):
     pw = d.get("password") or d.get("pwd")
     host = d.get("host") or d.get("server")
     port = d.get("port", "5432")
-    return "postgresql://%s:%s@%s:%s/korenet_crm" % (up.quote(user), up.quote(pw), host, port)
+    return "postgresql://%s:<redacted:rotate>@%s:%s/korenet_crm" % (
+        up.quote(user),
+        up.quote(pw),
+        host,
+        port,
+    )
 
 
 async def main():

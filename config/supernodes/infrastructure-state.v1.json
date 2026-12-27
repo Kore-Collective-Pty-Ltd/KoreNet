@@ -1186,13 +1186,13 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "CONNECTOR_MISSING",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
       "waitingOn": {
         "owner": "Engineering",
-        "detail": "no connector exists"
+        "detail": "no observed workload, probe or bank data"
       },
       "onboarding": [
         {
@@ -1211,8 +1211,8 @@
         },
         {
           "stage": "PROVISIONING",
-          "result": "FAIL",
-          "detail": "no connector exists",
+          "result": "NOT_EVIDENCED",
+          "detail": "no observed workload, probe or bank data",
           "missing": [],
           "owner": "Engineering"
         },
@@ -1353,13 +1353,13 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "CONNECTOR_MISSING",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
       "waitingOn": {
         "owner": "Engineering",
-        "detail": "no connector exists"
+        "detail": "no observed workload, probe or bank data"
       },
       "onboarding": [
         {
@@ -1378,8 +1378,8 @@
         },
         {
           "stage": "PROVISIONING",
-          "result": "FAIL",
-          "detail": "no connector exists",
+          "result": "NOT_EVIDENCED",
+          "detail": "no observed workload, probe or bank data",
           "missing": [],
           "owner": "Engineering"
         },
@@ -1520,13 +1520,13 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "CONNECTOR_MISSING",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
       "waitingOn": {
         "owner": "Engineering",
-        "detail": "no connector exists"
+        "detail": "no observed workload, probe or bank data"
       },
       "onboarding": [
         {
@@ -1545,8 +1545,8 @@
         },
         {
           "stage": "PROVISIONING",
-          "result": "FAIL",
-          "detail": "no connector exists",
+          "result": "NOT_EVIDENCED",
+          "detail": "no observed workload, probe or bank data",
           "missing": [],
           "owner": "Engineering"
         },
@@ -1687,13 +1687,13 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "CONNECTOR_MISSING",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
       "waitingOn": {
         "owner": "Engineering",
-        "detail": "no connector exists"
+        "detail": "no observed workload, probe or bank data"
       },
       "onboarding": [
         {
@@ -1712,8 +1712,8 @@
         },
         {
           "stage": "PROVISIONING",
-          "result": "FAIL",
-          "detail": "no connector exists",
+          "result": "NOT_EVIDENCED",
+          "detail": "no observed workload, probe or bank data",
           "missing": [],
           "owner": "Engineering"
         },
@@ -1854,13 +1854,13 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "CONNECTOR_MISSING",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
       "waitingOn": {
         "owner": "Engineering",
-        "detail": "no connector exists"
+        "detail": "no observed workload, probe or bank data"
       },
       "onboarding": [
         {
@@ -1879,8 +1879,8 @@
         },
         {
           "stage": "PROVISIONING",
-          "result": "FAIL",
-          "detail": "no connector exists",
+          "result": "NOT_EVIDENCED",
+          "detail": "no observed workload, probe or bank data",
           "missing": [],
           "owner": "Engineering"
         },
@@ -3357,7 +3357,7 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "REPO_ONLY",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
@@ -3524,7 +3524,7 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "REPO_ONLY",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
@@ -3691,7 +3691,7 @@
       "class": "D",
       "category": "INSTITUTIONAL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "status": "REPO_ONLY",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",
@@ -5194,7 +5194,7 @@
       "class": "A",
       "category": "GLOBAL_SOVEREIGN",
       "hosting": "KORENET_HOSTED",
-      "status": "REPO_ONLY",
+      "status": "CONNECTOR_PARTIAL",
       "deployableByFactory": true,
       "currentStage": "CLASSIFICATION",
       "nextStage": "PROVISIONING",

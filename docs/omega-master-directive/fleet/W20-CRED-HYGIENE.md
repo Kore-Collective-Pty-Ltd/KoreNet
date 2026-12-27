@@ -62,7 +62,7 @@ been *executed* is not verifiable from the repo; owner must confirm.
 | S12 | Expired superadmin JWTs (same claim shape, `exp` 2025-08 → 2025-12) | `test_lick_bypass.py:10`, `test_new_production_token.py:173`, `test_nostro_transfer.py:179,232`, `test_pairing_auth.py:183`, `test_user_jwt_token.py:10`, `test_vale_wise_bridge_direct_token.py:172`, `test_vale_wise_bridge_final_jwt.py:284`, `test_vale_wise_bridge_new_jwt.py:284`, `test_vale_wise_bridge_with_user_token.py:284`, `test_jwt_in_api_pod.py:180,182`, `test_all_83_validators.py:16`, `test_both_jwt_approaches.py:177,179` | LOW (expired) — scrub anyway; they prove the signing keys were used to mint superadmin tokens offline. |
 | S13 | Wise API token UUID **`ace68b08-01ed-4878-9240-28b34bea2092`** | `fund_wise_card_100m_with_pdf.py:23`, `pair_wise_card_2b_vault.py:175` (`WISE_API_TOKEN` env default) | MEDIUM-HIGH — real-format provider credential committed. |
 | S14 | SQL Server AD service-principal password **`wVL8Q~…dadxJ`** (`User Id=806affba-91cf-427b-b5bd-2442e24b4961`) | `deploy/k8s/rendered/remediated-deployments.yaml:4253,4257,4956,5808` (non-`.py`, found incidentally) | **HIGH** — live-format AAD SP secret in a tracked deployment manifest. |
-| S15 | Misc committed secrets/passwords | `execute_100k_entry_to_entry_settlement.py:353` (S5); `generate_all_portal_credentials.py:87` `initial_password="KoreOne2024!"` + `_pipeline_repair_recon.py:40` `KORENET_NET_AUTH_PASSWORD` default `"KoreOne2024!"`; `execute_250b_usd_surety_bond_catherine_mcleod.py:371` `LICK_KEY` default `KORE-LICK-HMAC-KEY-DEFAULT`; `.acr-ctx/services/korekyc-register-sync/app.py:43` + `kapi-ctx*/…` `SECRET_KEY` default `kyc-register.json`; `korenet_mtls_config.py:839,843` mTLS secret *names* (not values — OK) | LOW-MEDIUM — weak/default credentials; rotate any that gate real endpoints. |
+| S15 | Misc committed secrets/passwords | `execute_100k_entry_to_entry_settlement.py:353` (S5); `generate_all_portal_credentials.py:87` `initial_password="<redacted:rotate>"` + `_pipeline_repair_recon.py:40` `KORENET_NET_AUTH_PASSWORD` default `"KoreOne2024!"`; `execute_250b_usd_surety_bond_catherine_mcleod.py:371` `LICK_KEY` default `KORE-LICK-HMAC-KEY-DEFAULT`; `.acr-ctx/services/korekyc-register-sync/app.py:43` + `kapi-ctx*/…` `SECRET_KEY` default `kyc-register.json`; `korenet_mtls_config.py:839,843` mTLS secret *names* (not values — OK) | LOW-MEDIUM — weak/default credentials; rotate any that gate real endpoints. |
 
 **Placeholder/dev-only (documented, no rotation needed):** `dev-token`,
 `production-token`, `fallback-token`, `AUTO_APPROVAL`, `default_token`
@@ -106,7 +106,7 @@ imported by services — but several were run against production).
 | `_repair_orchestrator_data.py:23` | conn string | S1 | |
 | `_run_all_orchestrators.py:28` | `KORENET_PG_CONNECTION_STRING` env **default** | S1 **unencoded** `S!exy!@%23` — malformed URI (`@`/`!` unescaped); credential still recoverable | `LICK_KEY` S9 default at :30 |
 | `execute_vault_pairings_direct.py:13-18` | psycopg2 kwargs | S2 `S!exy123!@#` | |
-| `execute_all_six_via_database.py:341` | `PG_PASSWORD = "S!exy123!@#"` | S2 | |
+| `execute_all_six_via_database.py:341` | `PG_PASSWORD = "<redacted:rotate>"` | S2 | |
 | `generate_comprehensive_deliverables.py:21` | `POSTGRES_PASS = "S!exy123!@#"` | S2 | |
 | `allocate_all_pairs_and_generate_bank_statements.py:19` | psycopg2 kwarg | S1 `S!exy!@#12345` | |
 | `generate_korenow_koreiso_summary_and_citibank_topology.py:33` | psycopg2 kwarg | S1 | |
@@ -148,13 +148,13 @@ Representative set (full families in §1):
 
 | File:line | Content |
 |---|---|
-| `deploy/staging/prod-configmap.yaml:3701-3703,3729` | `Password=S!exy!@#12345` ADO conn strings baked into ConfigMap JSON |
+| `deploy/staging/prod-configmap.yaml:3701-3703,3729` | `Password=<redacted:rotate> ADO conn strings baked into ConfigMap JSON |
 | `deploy/staging/prod-deploy.yaml:28402,41356`, `deploy/staging/prod-cronjob.yaml:2905` | `value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade` env literals |
 | `Infrastructure/helm/korenet-umbrella/rendered-clean.yaml:65941,81772,114649` | same JWT literal in rendered manifests |
 | `deploys_inv.json` (multiple) | same JWT literal in `last-applied-configuration` |
 | `deliverables/sovereign-certification/cron.json:4910` | same |
 | `deploy/k8s/rendered/remediated-deployments.yaml:4253,4257,4956,5808` | SQL SP password S14 |
-| `Infrastructure/blockchain/bitcoin-validator.conf:35-36`, `KoreNet.Blockchain/bitcoin.conf:1-2` | `rpcuser`/`rpcpassword=S!exy123!@#` |
+| `Infrastructure/blockchain/bitcoin-validator.conf:35-36`, `KoreNet.Blockchain/bitcoin.conf:1-2` | `rpcuser`/`rpcpassword=<redacted:rotate> |
 | `Infrastructure/bitcoin-node/*.yaml`, `Infrastructure/kubernetes/bitcoin-*.yaml`, `Infrastructure/helm/bitcoin-core/values.yaml`, `Infrastructure/monitoring/bitcoin-*.sh/py`, `Infrastructure/blockchain/*.yaml` | BTC RPC password `S!exy123!@#` family |
 | `*.Module/appsettings.json` (~15 modules: ApiKoreMesh, AzureAIFoundry, Extensions, GlobalMesh, Hummingbird, Integrations, KoreNation, Monitoring, One.KoreNet, QuantumHandshake, SmartContracts, Watchdog, KoreS2SIBAN, WCF-Integration/Modern-WCF) | `SecretKey` = S6/S7 JWT literals — **live-dispatch config** |
 | `Infrastructure/helm/korevault-fix-values.yaml:6` | `jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"` |
@@ -235,7 +235,7 @@ Representative set (full families in §1):
    `korenet` iss) — the existing `"S!exy" not in text` asserts cover only
    3 files.
 6. **Fix the `deploy/staging/prod-configmap.yaml` / rendered manifests**
-   — they bake `Password=S!exy!@#12345` and the JWT literal into
+   — they bake `Password=<redacted:rotate> and the JWT literal into
    ConfigMaps; replace with `secretKeyRef`/CSI Key Vault refs.
 7. **Bitcoin RPC**: rotate `rpcpassword` on all nodes (conf files +
    k8s env defaults committed), then scrub `bitcoin.conf`/yaml history.

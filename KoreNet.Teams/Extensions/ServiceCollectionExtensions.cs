@@ -111,13 +111,16 @@ public static class ServiceCollectionExtensions
     // while still letting the outbox drain wherever Service Bus is reachable.
     internal static bool ApprovalNotificationSinkIsConfigured(IConfiguration configuration)
     {
-        var connectionString = configuration["Teams:ApprovalNotifications:ConnectionString"]
-            ?? configuration["MessageBus:ServiceBusConnectionString"]
-            ?? configuration["SERVICEBUS_CONNECTION_STRING"];
-        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
-            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
-        return (!string.IsNullOrWhiteSpace(connectionString) && !IsUnresolvedPlaceholder(connectionString))
-            || (!string.IsNullOrWhiteSpace(namespaceFqdn) && !IsUnresolvedPlaceholder(namespaceFqdn));
+        return new[]
+        {
+            "Teams:ApprovalNotifications:ConnectionString",
+            "MessageBus:ServiceBusConnectionString",
+            "SERVICEBUS_CONNECTION_STRING",
+            "Teams:ApprovalNotifications:ServiceBusNamespace",
+            "SERVICE_BUS_NAMESPACE_FQDN",
+            "MessageBus:Namespace"
+        }.Any(key => !string.IsNullOrWhiteSpace(configuration[key])
+            && !IsUnresolvedPlaceholder(configuration[key]));
     }
 
     private static bool IsUnresolvedPlaceholder(string? value)

@@ -942,8 +942,14 @@ public sealed class M365ApprovalService : IM365ApprovalService
     private static string ComputeEventHash(Guid requestId, long sequence, string eventType,
         string? actorAadId, string? payloadJson, DateTime timestamp, string prevHash)
     {
+        // SQL datetime2 round-trips lose DateTime.Kind (read back as Unspecified), which
+        // drops the "Z" suffix the write-time Utc value carried in the round-trip format.
+        // Normalize to the write-time canonical form so persisted chains verify.
+        var canonicalTimestamp = (timestamp.Kind == DateTimeKind.Unspecified
+            ? DateTime.SpecifyKind(timestamp, DateTimeKind.Utc)
+            : timestamp.ToUniversalTime()).ToString("O");
         var canonical = string.Join('|', prevHash, requestId.ToString("N"), sequence,
-            eventType, actorAadId ?? "", payloadJson ?? "", timestamp.ToString("O"));
+            eventType, actorAadId ?? "", payloadJson ?? "", canonicalTimestamp);
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
     }
 
