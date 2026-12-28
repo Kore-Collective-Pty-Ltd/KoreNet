@@ -154,9 +154,51 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   }
 }
 
-async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
+// The REST post-settlement controller projects the internal ledger. Its
+// history/evidence stubs can emit a fresh paymentId and empty arrays even
+// for a nonexistent record. Require a binding and actual data before use.
+function projectSettlementRead(data: unknown, koreId: string, kind: 'status' | 'history' | 'evidence') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Invalid post-settlement response');
+  }
+  const record = data as Record<string, unknown>;
+  if (record.success !== true || record.koreId !== koreId) {
+    throw new Error('Post-settlement response not bound to the requested identifier');
+  }
+  if (record.found === false) return { success: true, found: false, koreId };
+  if (typeof record.paymentId !== 'string' || !record.paymentId.trim()) {
+    throw new Error('Missing post-settlement record identifier');
+  }
+  if (kind === 'status') {
+    if (record.found !== true || typeof record.glPosted !== 'boolean') {
+      throw new Error('Incomplete settlement status');
+    }
+    // Rail and freeze fields are constants in the current controller.
+    return {
+      success: true, found: true, koreId, paymentId: record.paymentId,
+      currentState: record.currentState, settled: record.settled, glPosted: record.glPosted,
+      amount: record.amount, currency: record.currency, uetr: record.uetr,
+      receiverInstitution: record.receiverInstitution, lastEvidenceAt: record.lastEvidenceAt,
+      visibilityState: record.glPosted ? 'INTERNAL_GL_POSTED' : 'INTERNAL_GL_PENDING',
+      bankCredit: 'UNVERIFIED', rail: null, isFrozen: null,
+    };
+  }
+  const fields = kind === 'history' ? ['transitions'] : ['bankAcks', 'settlements', 'visibilities'];
+  const groups = fields.map(key => record[key]);
+  if (!groups.every(Array.isArray) || !groups.flat().some(entry =>
+    entry && typeof entry === 'object' && !Array.isArray(entry) && Object.keys(entry).length > 0
+  )) {
+    throw new Error('Post-settlement records unavailable; evidence is unverified');
+  }
+  return record;
+}
+
+async function readTool(
+  tool: string, path: string, correlationId: string, context?: unknown,
+  project: (value: unknown) => unknown = value => value,
+) {
   try {
-    const data = await korenetGet(path, correlationId);
+    const data = project(await korenetGet(path, correlationId));
     log(correlationId, 'LOW', tool, context);
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
@@ -169,7 +211,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
 const UetrSchema = z.string().uuid('UETR must be a lowercase UUID with hyphens');
 
 
-function createMcpServer(): McpServer {
+export function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -186,8 +228,13 @@ function createMcpServer(): McpServer {
       if (!paymentId && !uetr) throw new Error('payments.getPaymentStatus requires paymentId or uetr');
       const path = uetr
         ? `/api/payments/search/uetr/${encodeURIComponent(uetr)}`
-        : `/api/PaymentExecution/status/${encodeURIComponent(paymentId!)}`;
-      return readTool('payments.getPaymentStatus', path, corrId, { paymentId, uetr });
+        : `/api/v1/payment/status/${encodeURIComponent(paymentId!)}`;
+      return readTool('payments.getPaymentStatus', path, corrId, { paymentId, uetr }, data => {
+        if (!uetr && (!data || typeof data !== 'object' || !('paymentId' in data) || data.paymentId !== paymentId)) {
+          throw new Error('Payment execution response not bound to the requested identifier');
+        }
+        return data;
+      });
     }
   );
 
@@ -279,11 +326,12 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'payments_getPostSettlementStatus',
-    'Read post-settlement payment state, posting visibility, freeze, and rerun posture by KoreID/payment ID. READ-ONLY.',
+    'Read internal settlement and GL status by KoreID/payment ID. Bank credit and freeze status remain unverified. READ-ONLY.',
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId });
+      return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId },
+        data => projectSettlementRead(data, koreId, 'status'));
     }
   );
 
@@ -305,7 +353,8 @@ function createMcpServer(): McpServer {
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId });
+      return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId },
+        data => projectSettlementRead(data, koreId, 'history'));
     }
   );
 
@@ -316,7 +365,8 @@ function createMcpServer(): McpServer {
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId });
+      return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId },
+        data => projectSettlementRead(data, koreId, 'evidence'));
     }
   );
 
@@ -529,7 +579,7 @@ async function main(): Promise<void> {
   log('startup', 'LOW', `${SERVICE_NAME} started`);
 }
 
-main().catch((err: unknown) => {
+if (require.main === module) main().catch((err: unknown) => {
   log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });
