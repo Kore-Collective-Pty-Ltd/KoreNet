@@ -526,6 +526,26 @@ async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
         return await client.request(method, UPSTREAM, content=body, headers=headers)
 
 
+def unstructured_upstream_failure(response: httpx.Response) -> bool:
+    """Distinguish a proxy/server failure from an MCP response with its own outcome."""
+    if not response.is_server_error:
+        return False
+    media = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if media == "text/event-stream" and response.content:
+        return False
+    try:
+        data = response.json()
+    except ValueError:
+        return True
+    messages = data if isinstance(data, list) else [data]
+    return not messages or not all(
+        isinstance(item, dict)
+        and item.get("jsonrpc") == "2.0"
+        and ("error" in item or "result" in item)
+        for item in messages
+    )
+
+
 @app.api_route("/mcp", methods=["GET", "POST", "DELETE"])
 async def mcp_proxy(request: Request):
     header_corr = request.headers.get("x-correlation-id")
@@ -687,18 +707,26 @@ async def mcp_proxy(request: Request):
         v = request.headers.get(h)
         if v:
             headers[h] = v
+    state = None
+    timed_out = False
     try:
         upstream = await forward(request.method, body, headers)
     except httpx.RequestError as exc:
-        # A timeout may occur after dispatch. Never retry or infer execution.
-        # Log only the error class, never its URL, request, credentials or body.
         timed_out = isinstance(exc, httpx.TimeoutException)
         state = "UPSTREAM_TIMEOUT" if timed_out else "UPSTREAM_UNAVAILABLE"
+        error_class = type(exc).__name__
+    else:
+        if request.method == "POST" and unstructured_upstream_failure(upstream):
+            state = f"UPSTREAM_HTTP_{upstream.status_code}"
+            error_class = "HTTPStatusError"
+    if state:
+        # A failure may occur after dispatch. Never retry or infer execution.
+        # Exclude raw error pages, request data and credentials from diagnostics.
         audit(
             "chatgpt.upstream.unavailable",
             corr_id,
             status=state,
-            errorClass=type(exc).__name__,
+            errorClass=error_class,
         )
         await report_transport_failure(corr_id, state)
         response_headers = {

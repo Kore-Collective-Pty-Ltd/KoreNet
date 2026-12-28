@@ -889,3 +889,73 @@ def test_graph_transport_failure_is_uncertain_and_never_replayed(edge, monkeypat
     assert "private" not in resp.text
     assert calls == [1]
     assert not upstream.calls
+
+
+@pytest.mark.parametrize("status", [500, 502, 503, 504])
+def test_unstructured_gateway_failure_preserves_read_correlation(edge, status):
+    module, _, client = edge
+    calls = []
+
+    async def fail(method, body, headers):
+        calls.append(json.loads(body))
+        return httpx.Response(status, text="internal diagnostic must not escape")
+
+    module.forward = fail
+    response = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=_call("treasury.reconciliation", {"correlationId": CORR}, msg_id=0),
+    )
+    assert len(calls) == 1
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    error = response.json()["error"]
+    assert response.json()["id"] == 0
+    assert error["code"] == -32001
+    assert error["data"] == {
+        "correlationId": CORR,
+        "outcome": "UNKNOWN",
+        "status": f"UPSTREAM_HTTP_{status}",
+    }
+    assert "internal diagnostic" not in response.text
+
+
+@pytest.mark.parametrize("status", [401, 403, 429])
+def test_auth_and_throttling_status_is_preserved(edge, status):
+    module, _, client = edge
+
+    async def deny(method, body, headers):
+        return httpx.Response(status, json={"error": "denied"})
+
+    module.forward = deny
+    response = client.post("/mcp", headers=AUTH, json=_call("treasury.reconciliation"))
+    assert response.status_code == status
+
+
+def test_gateway_rpc_failure_preserves_stage_and_outcome(edge):
+    module, _, client = edge
+    rpc = {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+            "code": -32603,
+            "message": "Internal MCP transport error",
+            "data": {
+                "stage": "REGISTER",
+                "outcome": "NOT_DISPATCHED",
+                "correlationId": CORR,
+            },
+        },
+    }
+
+    async def fail(method, body, headers):
+        return httpx.Response(500, json=rpc)
+
+    module.forward = fail
+    response = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=_call("treasury.reconciliation", {"correlationId": CORR}),
+    )
+    assert response.status_code == 500
+    assert response.json() == rpc
