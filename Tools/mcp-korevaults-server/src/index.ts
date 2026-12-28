@@ -174,7 +174,7 @@ function vaultPath(template: string, vaultId: string): string {
 async function httpGet(
   path: string,
   correlationId: string,
-  apiBase: string = API_BASES.manager,
+  apiBase: string = API_BASES.api,
 ): Promise<{ status: number; body: unknown }> {
   if (!SOURCE_ALLOWLIST.has(SOURCE_ID)) throw new Error(`Source '${SOURCE_ID}' is not allowlisted`);
   const url = `${apiBase}${path}`;
@@ -246,7 +246,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       return vaultTool('korevaults_listVaults', corrId, async () => {
-        const r = await httpGet(LIST_PATH, corrId);
+        const r = await httpGet(LIST_PATH, corrId, API_BASES.manager);
         return { correlationId: corrId, status: r.status, vaults: r.body };
       });
     }
@@ -259,7 +259,7 @@ function createMcpServer(): McpServer {
     async ({ vaultId, correlationId }: { vaultId: string; correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       return vaultTool('korevaults_getVault', corrId, async () => {
-        const r = await httpGet(vaultPath(DETAIL_PATH, vaultId), corrId);
+        const r = await httpGet(vaultPath(DETAIL_PATH, vaultId), corrId, API_BASES.manager);
         return { correlationId: corrId, status: r.status, vault: r.body };
       }, { vaultId });
     }
@@ -272,7 +272,7 @@ function createMcpServer(): McpServer {
     async ({ vaultId, correlationId }: { vaultId: string; correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       return vaultTool('korevaults_getBalance', corrId, async () => {
-        const r = await httpGet(vaultPath(BALANCE_PATH, vaultId), corrId, API_BASES.balance);
+        const r = await httpGet(vaultPath(BALANCE_PATH, vaultId), corrId);
         return { correlationId: corrId, status: r.status, balance: r.body };
       }, { vaultId });
     }
@@ -285,7 +285,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       return vaultTool('korevaults_getOverview', corrId, async () => {
-        const r = await httpGet(DASHBOARD_PATH, corrId);
+        const r = await httpGet(DASHBOARD_PATH, corrId, API_BASES.manager);
         return { correlationId: corrId, status: r.status, overview: r.body };
       });
     }

@@ -49,7 +49,7 @@ spec:
           env:
             - name: KORENET_API_URL
               value: https://api.korenet.cloud
-            # vault-manager and vault-operations routes are served by the FastAPI backend
+            # vault-manager routes are served by the FastAPI backend
             - name: KOREVAULTS_MANAGER_API_URL
               value: https://fastapi.korenet.cloud
             - name: KORENET_API_SCOPE
