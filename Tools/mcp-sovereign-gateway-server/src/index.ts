@@ -445,12 +445,16 @@ function questConfigured(): boolean {
 // notifications/initialized, call, done. One short-lived session per call.
 // ---------------------------------------------------------------------------
 
+// Short names callers use whose Service is deployed under a different name.
+const FLEET_SERVICE_ALIASES: Record<string, string> = { fabric: 'fabric-proxy', treasury: 'treasury-ops' };
+
 function fleetMcpUrls(server: string): string[] {
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
+  const service = FLEET_SERVICE_ALIASES[server] ?? server;
   const urls = [
     process.env[envKey],
-    `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`,
-    `http://mcp-${server}.default.svc.cluster.local:8080/mcp`,
+    `http://mcp-${service}.korenet-copilot.svc.cluster.local:8080/mcp`,
+    `http://mcp-${service}.default.svc.cluster.local:8080/mcp`,
   ];
   return urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, ''));
 }
