@@ -552,6 +552,7 @@ class CanonicalPayment:
     currency: Optional[str]
     uetr: Optional[str] = None
     end_to_end_id: Optional[str] = None
+    operation_id: Optional[str] = None
     requested_execution_date: Optional[str] = None  # ISO date (YYYY-MM-DD)
     charge_bearer: Optional[ChargeBearer] = None
     remittance_info: Optional[str] = None
@@ -565,6 +566,7 @@ class CanonicalPayment:
         return {
             "message_type": self.message_type.value,
             "message_id": self.message_id,
+            "operation_id": self.operation_id,
             "creation_datetime": self.creation_datetime.isoformat(),
             "debtor": self.debtor.as_dict(),
             "creditor": self.creditor.as_dict(),
@@ -619,6 +621,15 @@ class Iso20022Codec:
         message_id = _iso_text(
             str(raw.get("message_id", "")), field_name="message_id", max_len=35
         )
+        operation_id = (
+            _iso_text(
+                str(raw["operation_id"]),
+                field_name="operation_id",
+                max_len=35,
+            )
+            if raw.get("operation_id")
+            else None
+        )
         debtor = self._bene.build_party(raw.get("debtor") or {"name": "UNKNOWN DEBTOR"})
         creditor = self._bene.build_party(
             raw.get("creditor") or {"name": "UNKNOWN CREDITOR"}
@@ -655,6 +666,7 @@ class Iso20022Codec:
         payment = CanonicalPayment(
             message_type=mt,
             message_id=message_id,
+            operation_id=operation_id,
             creation_datetime=self._clock(),
             debtor=debtor,
             creditor=creditor,
@@ -727,6 +739,10 @@ class Iso20022Codec:
                     f"{p.message_type.value} requires a UETR "
                     "(UETR_GOVERNANCE_ENFORCEMENT)"
                 )
+            if not p.operation_id:
+                raise ValidationError(
+                    f"{p.message_type.value} requires an operation_id"
+                )
             if not p.end_to_end_id:
                 raise ValidationError(
                     f"{p.message_type.value} requires an end_to_end_id"
@@ -738,6 +754,10 @@ class Iso20022Codec:
                         "pacs.009 requires debtor and creditor agent BICs"
                     )
         if p.message_type.is_status:
+            if not p.operation_id:
+                raise ValidationError(
+                    f"{p.message_type.value} requires an operation_id"
+                )
             if not p.original_message_id:
                 raise ValidationError(
                     f"{p.message_type.value} requires original_message_id"
@@ -760,6 +780,8 @@ class Iso20022Codec:
                 raise UetrError(
                     "pacs.004 requires the original UETR (UETR_GOVERNANCE_ENFORCEMENT)"
                 )
+            if not p.operation_id:
+                raise ValidationError("pacs.004 requires an operation_id")
             if not p.original_message_id:
                 raise ValidationError("pacs.004 requires original_message_id")
             if not p.reason_code:
@@ -767,6 +789,8 @@ class Iso20022Codec:
         if p.message_type.is_cancellation:
             # camt.056 requests recall of a prior payment; no funds move in this
             # message, so it references the original by id + (UETR or E2E id).
+            if not p.operation_id:
+                raise ValidationError("camt.056 requires an operation_id")
             if not p.original_message_id:
                 raise ValidationError("camt.056 requires original_message_id")
             if not p.reason_code:
@@ -817,6 +841,7 @@ class Iso20022Codec:
                     "OrgnlGrpInfAndSts": {"OrgnlMsgId": p.original_message_id},
                     "TxInfAndSts": {
                         "OrgnlEndToEndId": p.end_to_end_id,
+                        "OperationId": p.operation_id,
                         "TxSts": p.status,
                         "StsRsnInf": (
                             {"Rsn": {"Cd": p.reason_code}} if p.reason_code else None
@@ -834,6 +859,7 @@ class Iso20022Codec:
                         "OrgnlGrpInf": {"OrgnlMsgId": p.original_message_id},
                         "OrgnlEndToEndId": p.end_to_end_id,
                         "OrgnlUETR": p.uetr,
+                        "OperationId": p.operation_id,
                         "RtrdInstdAmt": {"Ccy": p.currency, "value": str(p.amount)},
                         "RtrRsnInf": {"Rsn": {"Cd": p.reason_code}},
                     },
@@ -852,6 +878,7 @@ class Iso20022Codec:
                             "OrgnlGrpInf": {"OrgnlMsgId": p.original_message_id},
                             "OrgnlEndToEndId": p.end_to_end_id,
                             "OrgnlUETR": p.uetr,
+                            "OperationId": p.operation_id,
                             "CxlRsnInf": {"Rsn": {"Cd": p.reason_code}},
                         }
                     },
@@ -901,6 +928,8 @@ class Iso20022Codec:
             "Amt": {"InstdAmt": {"Ccy": p.currency, "value": str(p.amount)}},
             "Cdtr": p.creditor.as_dict(),
         }
+        if p.operation_id:
+            block["PmtId"]["OperationId"] = p.operation_id
         if p.charge_bearer:
             block["ChrgBr"] = p.charge_bearer.value
         if p.remittance_info:

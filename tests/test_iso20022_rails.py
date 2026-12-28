@@ -131,6 +131,7 @@ def test_pacs008_build_and_serialize():
         {
             "message_type": "pacs.008",
             "message_id": "MSG-1",
+            "operation_id": "776-26254-9594-4357-951A-56EE",
             "end_to_end_id": "E2E-1",
             "amount": "1000.00",
             "currency": "USD",
@@ -146,6 +147,7 @@ def test_pacs008_build_and_serialize():
     assert "FIToFICstmrCdtTrf" in doc
     tx = doc["FIToFICstmrCdtTrf"]["CdtTrfTxInf"][0]
     assert tx["PmtId"]["UETR"] == uetr
+    assert tx["PmtId"]["OperationId"] == "776-26254-9594-4357-951A-56EE"
     assert tx["Amt"]["InstdAmt"]["Ccy"] == "USD"
     assert e.codec.anchor(p).startswith("KID-ISO2-PAY-")
 
@@ -157,9 +159,27 @@ def test_value_bearing_requires_uetr():
             {
                 "message_type": "pacs.008",
                 "message_id": "MSG-2",
+                "operation_id": "OP-MSG-2",
                 "end_to_end_id": "E2E-2",
                 "amount": "10.00",
                 "currency": "USD",
+                "debtor": _debtor(),
+                "creditor": _creditor(),
+            }
+        )
+
+
+def test_value_bearing_requires_operation_id():
+    e = _engine(seed=False)
+    with pytest.raises(ValidationError, match="requires an operation_id"):
+        e.codec.build(
+            {
+                "message_type": "pacs.008",
+                "message_id": "MSG-OP-MISSING",
+                "end_to_end_id": "E2E-OP-MISSING",
+                "amount": "10.00",
+                "currency": "USD",
+                "uetr": UetrService.generate(),
                 "debtor": _debtor(),
                 "creditor": _creditor(),
             }
@@ -173,6 +193,7 @@ def test_pacs009_requires_both_agents():
             {
                 "message_type": "pacs.009",
                 "message_id": "M",
+                "operation_id": "OP-PACS009-M",
                 "end_to_end_id": "E",
                 "amount": "5",
                 "currency": "USD",
@@ -190,6 +211,7 @@ def test_status_report_requires_valid_status():
             {
                 "message_type": "pacs.002",
                 "message_id": "S1",
+                "operation_id": "OP-S1",
                 "original_message_id": "MSG-1",
                 "status": "NOPE",
                 "debtor": {"name": "A"},
@@ -200,6 +222,7 @@ def test_status_report_requires_valid_status():
         {
             "message_type": "pacs.002",
             "message_id": "S1",
+            "operation_id": "OP-S1",
             "original_message_id": "MSG-1",
             "status": "ACCC",
             "end_to_end_id": "E2E-1",
@@ -234,6 +257,7 @@ def test_pacs004_return_build_and_serialize():
         {
             "message_type": "pacs.004",
             "message_id": "RTN-1",
+            "operation_id": "OP-RTN-1",
             "original_message_id": "MSG-1",
             "end_to_end_id": "E2E-1",
             "amount": "1000.00",
@@ -259,6 +283,7 @@ def test_pacs004_requires_amount_uetr_original_and_reason():
     base = {
         "message_type": "pacs.004",
         "message_id": "RTN-2",
+        "operation_id": "OP-RTN-2",
         "original_message_id": "MSG-1",
         "amount": "10.00",
         "currency": "USD",
@@ -285,6 +310,7 @@ def test_camt056_cancellation_build_and_serialize():
         {
             "message_type": "camt.056",
             "message_id": "CXL-1",
+            "operation_id": "OP-CXL-1",
             "original_message_id": "MSG-1",
             "end_to_end_id": "E2E-1",
             "uetr": uetr,
@@ -481,6 +507,7 @@ def test_bank_api_prepare_initiation_no_transmit():
         {
             "message_type": "pacs.008",
             "message_id": "M9",
+            "operation_id": "OP-M9",
             "end_to_end_id": "E9",
             "amount": "10.00",
             "currency": "ZAR",
@@ -528,6 +555,7 @@ def test_bank_api_rejects_non_https_and_bad_capability():
         {
             "message_type": "pacs.008",
             "message_id": "M",
+            "operation_id": "OP-M",
             "end_to_end_id": "E",
             "amount": "1",
             "currency": "ZAR",
