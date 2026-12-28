@@ -422,17 +422,19 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Getting payment status for KoreId {KoreId}", koreId);
 
-                if (!Guid.TryParse(koreId, out var koreIdGuid))
+                if (!Guid.TryParseExact(koreId, "D", out var koreIdGuid) || koreIdGuid == Guid.Empty)
                 {
                     return BadRequest(new { error = "Invalid KoreId format" });
                 }
 
                 // Report only persisted state — never a fabricated INITIATED
                 // skeleton for an unknown payment.
-                var transaction = await _dbContext.SettlementTransactions
+                var matches = await _dbContext.SettlementTransactions.AsNoTracking()
                     .Where(t => t.PaymentId == koreId || t.Uetr == koreId)
-                    .OrderByDescending(t => t.CreatedAt)
-                    .FirstOrDefaultAsync(ct);
+                    .Take(2).ToListAsync(ct);
+                if (matches.Count > 1)
+                    return Conflict(new { error = "AMBIGUOUS_SETTLEMENT" });
+                var transaction = matches.SingleOrDefault();
 
                 if (transaction == null)
                 {
@@ -452,20 +454,21 @@ namespace KoreNet.API.Controllers
                     paymentId = transaction.Id.ToString(),
                     koreId = koreId,
                     currentState = transaction.Status,
-                    visibilityState = transaction.GlPosted ? "POSTED" : "PENDING",
-                    isFrozen = false,
+                    visibilityState = transaction.GlPosted ? "INTERNAL_GL_POSTED" : "INTERNAL_GL_PENDING",
+                    bankCredit = "UNVERIFIED",
+                    isFrozen = (bool?)null,
                     frozenAt = (DateTime?)null,
                     freezeReason = (string?)null,
-                    rail = "SWIFT",
-                    amount = transaction.Amount.ToString("F2"),
+                    rail = (string?)null,
+                    amount = transaction.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
                     currency = transaction.Currency,
-                    senderInstitution = "",
+                    senderInstitution = (string?)null,
                     receiverInstitution = transaction.BankName ?? "",
                     uetr = transaction.Uetr,
-                    fedwireRef = "",
+                    fedwireRef = (string?)null,
                     lastEvidenceAt = transaction.SettledAt,
                     slaDeadline = (DateTime?)null,
-                    escalationLevel = 0,
+                    escalationLevel = (int?)null,
                     settled = transaction.SettledAt.HasValue,
                     glPosted = transaction.GlPosted
                 });
@@ -473,7 +476,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting payment status for KoreId {KoreId}", koreId);
-                return StatusCode(500, new { error = "Failed to get payment status", details = ex.Message });
+                return StatusCode(500, new { error = "Failed to get payment status" });
             }
         }
         /// <summary>
@@ -694,16 +697,20 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "UETR is required for payment search" });
                 }
 
-                var uetrNormalized = uetr.Replace("-", "");
-                if (uetrNormalized.Length != 32 && uetr.Length != 36)
+                if ((!Guid.TryParseExact(uetr, "D", out var reference) &&
+                     !Guid.TryParseExact(uetr, "N", out reference)) || reference == Guid.Empty)
                 {
                     return BadRequest(new { error = "Invalid UETR format. Must be 32 or 36 characters." });
                 }
 
-                var transaction = await _dbContext.SettlementTransactions
-                    .Where(t => t.Uetr == uetr || t.Uetr == uetrNormalized)
-                    .OrderByDescending(t => t.CreatedAt)
-                    .FirstOrDefaultAsync(ct);
+                var canonical = reference.ToString("D");
+                var compact = reference.ToString("N");
+                var matches = await _dbContext.SettlementTransactions.AsNoTracking()
+                    .Where(t => t.Uetr == canonical || t.Uetr == compact || t.Uetr == uetr)
+                    .Take(2).ToListAsync(ct);
+                if (matches.Count > 1)
+                    return Conflict(new { error = "AMBIGUOUS_SETTLEMENT" });
+                var transaction = matches.SingleOrDefault();
 
                 if (transaction == null)
                 {
@@ -717,8 +724,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                // Report recorded state only — SETTLED requires bank/network
-                // evidence recorded on the transaction (SettledAt), never assumed.
+                // A ledger timestamp says nothing about bank visibility or spendability.
                 var isSettled = transaction.SettledAt.HasValue;
                 return Ok(new
                 {
@@ -728,9 +734,10 @@ namespace KoreNet.API.Controllers
                     paymentStatus = new
                     {
                         currentState = transaction.Status,
-                        visibilityState = transaction.GlPosted ? "POSTED" : "PENDING",
-                        customerVisible = true,
-                        fundsAvailable = isSettled,
+                        visibilityState = transaction.GlPosted ? "INTERNAL_GL_POSTED" : "INTERNAL_GL_PENDING",
+                        bankCredit = "UNVERIFIED",
+                        customerVisible = (bool?)null,
+                        fundsAvailable = (bool?)null,
                         settlementStatus = isSettled ? "SETTLED" : transaction.Status,
                         settledAt = transaction.SettledAt?.ToString("O")
                     },
@@ -740,82 +747,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error searching payment by UETR: {UETR}", uetr);
-                return StatusCode(500, new { error = "Failed to search payment by UETR", details = ex.Message });
-            }
-        }
-        /// <summary>
-        /// Get Payment History.
-        /// </summary>
-        /// <param name="koreId">The unique identifier.</param>
-        /// <param name="ct">The ct parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("{koreId}/history")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetPaymentHistory(string koreId, CancellationToken ct)
-        {
-            try
-            {
-                _logger.LogInformation("Getting payment history for KoreId {KoreId}", koreId);
-
-                if (!Guid.TryParse(koreId, out var koreIdGuid))
-                {
-                    return BadRequest(new { error = "Invalid KoreId format" });
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    paymentId = Guid.NewGuid().ToString(),
-                    koreId = koreId,
-                    transitions = new List<object>()
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting payment history for KoreId {KoreId}", koreId);
-                return StatusCode(500, new { error = "Failed to get payment history", details = ex.Message });
-            }
-        }
-        /// <summary>
-        /// Get Payment Evidences.
-        /// </summary>
-        /// <param name="koreId">The unique identifier.</param>
-        /// <param name="ct">The ct parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("{koreId}/evidences")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetPaymentEvidences(string koreId, CancellationToken ct)
-        {
-            try
-            {
-                _logger.LogInformation("Getting payment evidences for KoreId {KoreId}", koreId);
-
-                if (!Guid.TryParse(koreId, out var koreIdGuid))
-                {
-                    return BadRequest(new { error = "Invalid KoreId format" });
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    paymentId = Guid.NewGuid().ToString(),
-                    bankAcks = new List<object>(),
-                    settlements = new List<object>(),
-                    visibilities = new List<object>()
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting payment evidences for KoreId {KoreId}", koreId);
-                return StatusCode(500, new { error = "Failed to get payment evidences", details = ex.Message });
+                return StatusCode(500, new { error = "Failed to search payment by UETR" });
             }
         }
         /// <summary>
