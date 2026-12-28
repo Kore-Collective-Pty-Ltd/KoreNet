@@ -101,7 +101,7 @@ namespace KoreNet.API.Services.Gateway
 
             // ── Mesh (fleet topology + heartbeats served by this API) ────────
             new() { Key = "fleet-topology", Kind = SovereignSurfaceKind.Mesh, BaseUrlEnvVar = "MESH_TOPOLOGY_URL",
-                    DefaultBaseUrl = "http://127.0.0.1", StatusPath = "/api/v1/fleet/agents",
+                    DefaultBaseUrl = "http://127.0.0.1:8080", StatusPath = "/api/v1/fleet/agents",
                     Description = "Fleet topology + agent registry (mesh membership)." },
 
             // ── VectorMesh unified memory (via Benjii Prime backend) ─────────

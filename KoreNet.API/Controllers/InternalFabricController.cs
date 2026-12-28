@@ -62,10 +62,13 @@ public class InternalFabricController : ControllerBase
         if (request == null || string.IsNullOrWhiteSpace(request.Uetr))
             return BadRequest(new { success = false, error = "missing_uetr" });
 
-        var overrideArmed = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
-            || SovereignStackOverridePolicy.HasOverrideEnvironment();
+        var result = _queryService.Query(request.Uetr);
+        if (result.Found)
+            return Ok(result);
 
-        return Ok(_queryService.Query(request.Uetr, overrideArmed));
+        // Callers read a 2xx as "posted". 404 = no such route; 422 = the lookup could not be verified,
+        // which callers must not treat as proof that the payment is absent.
+        return result.RecordType == "fleet-route" ? NotFound(result) : UnprocessableEntity(result);
     }
 
     [HttpPost("fleet/route/confirm")]

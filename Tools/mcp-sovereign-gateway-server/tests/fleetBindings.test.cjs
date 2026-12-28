@@ -15,6 +15,12 @@ test('other existing service names retain their namespace candidates', () => {
   assert.equal(fleetMcpUrls('knowledge-graph', {})[0],
     'http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080/mcp');
 });
+test('short names resolve to the Service they are deployed as', () => {
+  assert.equal(fleetMcpUrls('fabric', {})[0],
+    'http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp');
+  assert.equal(fleetMcpUrls('treasury', {})[0],
+    'http://mcp-treasury-ops.korenet-copilot.svc.cluster.local:8080/mcp');
+});
 test('server names cannot inject URL syntax or another authority', () => {
   for (const name of ['runbook/../x', 'user@host', 'https://example.com', '', 'a'.repeat(61)])
     assert.throws(() => fleetMcpUrls(name, {}), /Invalid fleet MCP server name/);

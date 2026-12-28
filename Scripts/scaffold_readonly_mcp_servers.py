@@ -208,7 +208,7 @@ SERVICES: dict[str, dict] = {
     "reconciliation": {
         "desc": "Credit reconciliation observability (credit-sync status/verify, uncredited transactions)",
         "baseEnv": "RECONCILIATION_API_URL",
-        "baseDefault": "http://korevault-creditreconciliation.default.svc.cluster.local:8080",
+        "baseDefault": "http://korevault-credit-reconciliation.default.svc.cluster.local:80",
         "errorTopic": "korenet-settlement-errors",
         "category": "settlement",
         "tools": [
