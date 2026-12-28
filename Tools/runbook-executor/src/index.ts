@@ -368,6 +368,7 @@ import {
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
   KORENET_API_ROLLOUT_RUNBOOK_ID,
+  KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
   KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
   KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
@@ -7417,6 +7418,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Exact target default/korenet-api only. Image-only upgrade of the api.korenet.cloud YARP/FastAPI gateway. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster http://korenet-api.default.svc.cluster.local:8080/health/ready verification (Healthy), and automatic rollback. Never changes credentials, RBAC, replicas, or configuration.',
+  },
+  {
+    runbookId: KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreNet-Namespace API Immutable Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORENET_NS_API_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-NS-API-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet/korenet-api only (the Fabric proxy backend). Image-only upgrade. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster http://korenet-api.korenet.svc.cluster.local:8080/health/ready verification (Healthy), and automatic rollback. Never changes credentials, RBAC, replicas, or configuration.',
   },
   {
     runbookId: KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
@@ -17066,6 +17090,7 @@ function createMcpServer(): McpServer {
       || runbookId === WATCHDOG_ROLLOUT_RUNBOOK_ID
       || runbookId === WISE_PORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KORENET_API_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORENET_NS_API_ROLLOUT_RUNBOOK_ID
       || runbookId === KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = dispatchOmegaFinalRolloutRunbook(
