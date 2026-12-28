@@ -252,7 +252,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'fabric.query',
-    'Query the Fabric transaction store (read-only). Use ROUTE-{routeId} as uetr for fleet route delivery status.',
+    'Query fleet route delivery status (read-only) with ROUTE-{routeId} as uetr. Payment UETR lookups have no backing store and return UNVERIFIED.',
     { uetr: z.string().min(1), source: z.string().default(SERVICE_NAME), correlationId: z.string().uuid().optional() },
     async ({ uetr, source, correlationId }: { uetr: string; source: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();

@@ -69,6 +69,19 @@ public class GlobalAccountUnifiedViewSyncTests
         Assert.False((await service.GetGlobalEntitySummaryAsync("test-entity")).Success);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.UnprocessableEntity)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task UnverifiedTransactionNeverBecomesPostedUnderOverride(HttpStatusCode status)
+    {
+        using var client = new HttpClient(new Handler((_, _) => Task.FromResult(new HttpResponseMessage(status))))
+            { BaseAddress = new Uri("https://test.invalid") };
+        var result = await Create(client, true).QueryTransactionStoreAsync("b046d265-a69e-45c6-aeb2-e74106969b0d");
+        Assert.False(result.Found);
+        Assert.Equal("ERROR", result.CoreStatus);
+        Assert.Equal("ERROR", result.KoreStatus);
+    }
+
     [Fact]
     public async Task TransportFailureNeverBecomesSuccessfulUnderOverride()
     {
