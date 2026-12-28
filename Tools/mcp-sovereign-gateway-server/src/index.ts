@@ -3507,20 +3507,41 @@ async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): 
     res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
     return;
   }
-  const server = createMcpServer();
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-  res.on('close', () => {
-    void transport.close().catch(() => undefined);
-    void server.close().catch(() => undefined);
-  });
+  // Emit a safe stage and correlation even if registration fails before
+  // the SDK can bind a transport. Never replay a request after dispatch.
+  const supplied = req.body?.params?.arguments?.correlationId ?? req.header('x-correlation-id');
+  const parsed = z.string().uuid().safeParse(supplied);
+  const correlationId = parsed.success ? parsed.data : uuidv4();
+  res.set('X-Correlation-Id', correlationId);
+  let stage = 'REGISTER';
   try {
+    const server = createMcpServer();
+    res.once('close', () => { void server.close().catch(() => undefined); });
+    stage = 'CONNECT';
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    res.once('close', () => { void transport.close().catch(() => undefined); });
     await server.connect(transport);
+    stage = 'HANDLE';
+    await transport.handleRequest(req, res, req.body);
   } catch {
-    await transport.close().catch(() => undefined);
-    res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
-    return;
+    const errorCode = 'MCP_' + stage + '_FAILED';
+    void routeError(correlationId, errorCode, 'MCP transport failure').catch(() =>
+      log(correlationId, 'HIGH', 'MCP error routing unavailable', { errorCode }));
+    if (res.headersSent) {
+      if (!res.writableEnded) res.end();
+      return;
+    }
+    const id = req.body?.id;
+    if (typeof id !== 'string' && typeof id !== 'number') {
+      res.status(500).end();
+      return;
+    }
+    res.status(500).json({
+      jsonrpc: '2.0', id,
+      error: { code: -32603, message: 'Internal MCP transport error',
+        data: { correlationId, stage, outcome: stage === 'HANDLE' ? 'UNKNOWN' : 'NOT_DISPATCHED' } },
+    });
   }
-  await transport.handleRequest(req, res, req.body);
 }
 
 const app = express();
@@ -4392,6 +4413,7 @@ if (require.main === module) {
 }
 
 export {
+  createMcpServer,
   loadUsettlRegistry,
   requestCorrelationId,
   AGENT_MAIL_NAMESPACE,

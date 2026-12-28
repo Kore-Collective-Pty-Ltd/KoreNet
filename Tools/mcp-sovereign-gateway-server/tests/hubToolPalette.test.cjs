@@ -89,3 +89,50 @@ test('HTTP palette persists across requests and rejects another authenticated pr
   const noSession = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'test-principal': 'user-a' }, body: JSON.stringify({ jsonrpc: '2.0', id: 11, method: 'tools/list' }) });
   assert.equal(noSession.status, 400);
 });
+
+test('a failed server factory releases its only initialization slot', async () => {
+  let attempts = 0;
+  const handler = createSessionfulMcpHandler({
+    principal: () => 'test-principal',
+    maxSessions: 1,
+    createServer: () => { attempts++; throw new Error('fixture startup failure'); },
+  });
+  const req = { method: 'POST', header: () => undefined, body: { method: 'initialize' } };
+  const res = { status: () => { throw new Error('leaked session slot'); } };
+  await assert.rejects(handler(req, res), /fixture startup failure/);
+  await assert.rejects(handler(req, res), /fixture startup failure/);
+  assert.equal(attempts, 2);
+});
+
+test('failed connection is cleaned up and does not strand capacity', async () => {
+  let closed = 0;
+  const handler = createSessionfulMcpHandler({
+    principal: () => 'test-principal',
+    maxSessions: 1,
+    createServer: () => ({
+      connect: async () => { throw new Error('fixture connection failure'); },
+      close: async () => { closed++; },
+    }),
+  });
+  const req = { method: 'POST', header: () => undefined, body: { method: 'initialize' } };
+  const res = { status: () => { throw new Error('leaked session slot'); } };
+  await assert.rejects(handler(req, res), /fixture connection failure/);
+  await assert.rejects(handler(req, res), /fixture connection failure/);
+  assert.equal(closed, 2);
+});
+
+test('real gateway can register, list and call both diagnostic spellings offline', async t => {
+  const { createMcpServer } = require('../dist/index.js');
+  const client = await connect(t, createMcpServer());
+  const names = new Set((await client.listTools()).tools.map(tool => tool.name));
+  for (const name of ['korenet.discover', 'fabric.health', 'agents.discover', 'executor.readiness']) {
+    assert.ok(names.has(name), name);
+    assert.ok(names.has(name.replaceAll('.', '_')), name);
+  }
+  for (const name of ['executor.requirements', 'executor_requirements']) {
+    const correlationId = require('node:crypto').randomUUID();
+    const reply = await client.callTool({ name, arguments: { correlationId } });
+    assert.ok(!reply.isError);
+    assert.equal(parse(reply).provenance.correlationId, correlationId);
+  }
+});

@@ -45,20 +45,24 @@ export function createSessionfulMcpHandler(options: {
     }
     if (sessions.size + initializing >= max) { res.status(503).json({ error: 'Session capacity reached' }); return; }
     initializing++;
-    const server = options.createServer();
+    // Keep both synchronous constructors inside the capacity guard. A
+    // registration failure must not strand a slot until the pod restarts.
     let sessionId: string | undefined;
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: randomUUID,
-      onsessioninitialized: id => { sessionId = id; sessions.set(id, { server, transport, principal, lastSeen: Date.now() }); },
-    });
-    transport.onclose = () => { if (sessionId) sessions.delete(sessionId); void server.close().catch(() => undefined); };
+    let created: McpServer | undefined;
     try {
+      const server = options.createServer();
+      created = server;
+      const transport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: randomUUID,
+        onsessioninitialized: id => { sessionId = id; sessions.set(id, { server, transport, principal, lastSeen: Date.now() }); },
+      });
+      transport.onclose = () => { if (sessionId) sessions.delete(sessionId); void server.close().catch(() => undefined); };
       await server.connect(transport);
       await transport.handleRequest(req, res, req.body);
       if (!sessionId) await server.close();
     } catch (error) {
       if (sessionId) sessions.delete(sessionId);
-      await server.close();
+      await created?.close();
       throw error;
     } finally { initializing--; }
   };
