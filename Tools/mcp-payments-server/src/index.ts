@@ -19,11 +19,6 @@ import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 
-type StatefulMcpSession = {
-  principal: string;
-  server: McpServer;
-  transport: StreamableHTTPServerTransport;
-};
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-payments-server';
@@ -149,12 +144,20 @@ function projectSettlementRead(data: unknown, koreId: string, kind: 'status' | '
     if (record.found !== true || typeof record.glPosted !== 'boolean') {
       throw new Error('Incomplete settlement status');
     }
-    // Rail and freeze fields are constants in the current controller.
+    // A generic settlement bank may be the sender. Only trust an explicit
+    // receiver and a reference whose provenance the scoped API supplies.
+    const receiver = record.receiverInstitutionSource === 'PAYMENT_RECEIVER'
+      ? label.parse(record.receiverInstitution) : null;
+    const source = record.uetrSource;
+    const reference = source === 'PAYMENT' || source === 'LINKED_SETTLEMENT'
+      ? keyId.parse(record.uetr) : null;
     return {
       success: true, found: true, koreId, paymentId: record.paymentId,
       currentState: record.currentState, settled: null, glPosted: record.glPosted,
-      amount: record.amount, currency: record.currency, uetr: record.uetr,
-      receiverInstitution: record.receiverInstitution, internalSettledAt: record.internalSettledAt,
+      amount: record.amount, currency: record.currency, uetr: reference,
+      uetrSource: reference ? source : 'UNRECORDED',
+      receiverInstitution: receiver, receiverInstitutionSource: receiver ? 'PAYMENT_RECEIVER' : 'UNRECORDED',
+      internalSettledAt: record.internalSettledAt,
       visibilityState: record.glPosted ? 'INTERNAL_GL_POSTED' : 'INTERNAL_GL_PENDING',
       bankCredit: 'UNVERIFIED', rail: null, isFrozen: null,
     };
@@ -192,6 +195,8 @@ async function readTool(
       row = check.data.paymentId;
     }
     const data = project(await korenetGet(path, correlationId, token));
+    if (ids?.paymentId && data && typeof data === 'object' && 'settlementRowId' in data &&
+        data.settlementRowId !== row) throw new Error('Payment row changed during lookup');
     if (ids?.koreId && (!data || typeof data !== 'object' ||
         (!('found' in data && data.found === false) && (!('paymentId' in data) || data.paymentId !== row)))) {
       throw new Error('Payment row changed during lookup');
@@ -477,77 +482,30 @@ export function createMcpServer(): McpServer {
   return mcpServer;
 }
 
-function isInitializeRequestBody(body: unknown): boolean {
-  if (Array.isArray(body)) {
-    return body.some(isInitializeRequestBody);
-  }
-  if (body === null || typeof body !== 'object') {
-    return false;
-  }
-  return (body as { method?: unknown }).method === 'initialize';
-}
-
-async function handleMcpHttpRequest(
-  sessions: Map<string, StatefulMcpSession>,
-  req: Request,
-  res: Response
-): Promise<void> {
-  const principal = observer.getStore()?.principal;
-  if (!principal) { res.sendStatus(401); return; }
-  const sessionId = req.header('mcp-session-id');
-  let session: StatefulMcpSession | undefined;
-
-  if (sessionId) {
-    session = sessions.get(sessionId);
-    if (!session || session.principal !== principal) {
-      res.status(404).json({
-        jsonrpc: '2.0',
-        error: { code: -32001, message: 'Session not found' },
-        id: null,
-      });
-      return;
-    }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
-    const server = createMcpServer();
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => uuidv4(),
-      onsessioninitialized: (newSessionId) => {
-        sessions.set(newSessionId, { principal, server, transport });
-      },
-      onsessionclosed: (closedSessionId) => {
-        sessions.delete(closedSessionId);
-      },
-    });
-
-    transport.onclose = () => {
-      if (transport.sessionId) {
-        sessions.delete(transport.sessionId);
-      }
-    };
-
-    session = { principal, server, transport };
-    try {
-      await server.connect(transport);
-    } catch (connectErr: unknown) {
-      sessions.delete(transport.sessionId ?? '');
-      await transport.close().catch(() => undefined);
-      res.status(500).json({
-        jsonrpc: '2.0',
-        error: { code: -32603, message: 'Internal error: transport connect failed' },
-        id: null,
-      });
-      return;
-    }
-  } else {
-    res.status(400).json({
-      jsonrpc: '2.0',
-      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
-      id: null,
-    });
+// The gateway may initialize on one replica and call on another. The observer
+// holds no conversational state. Authenticate every request, never trust a
+// session ID as identity, and never retain a user's assertion across requests.
+export async function handleMcpHttpRequest(req: Request, res: Response): Promise<void> {
+  if (!observer.getStore()?.principal) { res.sendStatus(401); return; }
+  if (req.method !== 'POST') { res.set('Allow', 'POST').sendStatus(405); return; }
+  if (req.header('mcp-session-id')) {
+    res.status(409).json({ jsonrpc: '2.0', id: null,
+      error: { code: -32001, message: 'Legacy session expired. Reinitialize without a session ID.' } });
     return;
   }
-
-  await session.transport.handleRequest(req, res, req.body);
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined, enableJsonResponse: true,
+  });
+  res.once('close', () => { void server.close().catch(() => undefined); });
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } catch {
+    if (!res.headersSent) res.status(503).json({ jsonrpc: '2.0', id: null,
+      error: { code: -32603, message: 'Payment observer transport unavailable' } });
+    else res.end();
+  }
 }
 
 const app = express();
@@ -568,12 +526,11 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
         const caller = await authenticateObserver(req.header('authorization')).catch(() => null);
         if (!caller) { res.set('WWW-Authenticate', 'Bearer').sendStatus(401); return; }
-        await observer.run(caller, () => handleMcpHttpRequest(sessions, req, res));
+        await observer.run(caller, () => handleMcpHttpRequest(req, res));
       } catch (err: unknown) {
         next(err);
       }

@@ -217,5 +217,123 @@ public class PostSettlementReadTests : IDisposable
         Assert.IsType<ForbidResult>(await reader.SearchPaymentByUetr(row.Uetr!, default));
     }
 
+    [Fact]
+    public async Task EqualAmountsFromSameVaultRemainSeparateByPaymentKey()
+    {
+        var other = new PaymentEntity
+        {
+            Id = Guid.NewGuid(), KoreId = Guid.NewGuid(), UETR = Guid.NewGuid(),
+            SourceVaultId = payment.SourceVaultId, Currency = payment.Currency, Amount = payment.Amount
+        };
+        var second = new SettlementTransactionEntity
+        {
+            Id = Guid.NewGuid(), PaymentId = other.Id.ToString("D"), Uetr = other.UETR.ToString(),
+            VaultId = other.SourceVaultId, Amount = other.Amount, Currency = other.Currency,
+            Status = "PENDING", GlPosted = false, CreatedAt = DateTime.UtcNow
+        };
+        var acknowledgement = new BankAckEntity
+        {
+            Id = Guid.NewGuid(), PaymentId = other.Id, AckStatus = "PENDING"
+        };
+        db.AddRange(other, second, acknowledgement);
+        await db.SaveChangesAsync();
+        foreach (var (entry, ledger) in new[] { (payment, row), (other, second) })
+        {
+            var key = entry.KoreId.ToString("D");
+            var status = Body(await reader.GetPaymentStatus(key, default));
+            Assert.Equal(ledger.Id, status.GetProperty("paymentId").GetGuid());
+            Assert.Equal(ledger.Status, status.GetProperty("currentState").GetString());
+            var byReference = Body(await reader.SearchPaymentByUetr(entry.UETR!.Value.ToString("D"), default));
+            Assert.Equal(ledger.Id, byReference.GetProperty("paymentId").GetGuid());
+            var access = Body(await reader.CheckReadAccess(entry.Id.ToString("D"), default));
+            Assert.Equal(ledger.Id, access.GetProperty("paymentId").GetGuid());
+            var evidence = Body(await reader.GetPaymentEvidences(key, default));
+            var acks = evidence.GetProperty("bankAcks").EnumerateArray();
+            if (entry.Id == payment.Id) Assert.Empty(acks);
+            else Assert.Equal(acknowledgement.Id, Assert.Single(acks).GetProperty("id").GetGuid());
+        }
+        Assert.Equal(2, await db.SettlementTransactions.CountAsync());
+        Assert.False(db.ChangeTracker.HasChanges());
+    }
+
+    [Fact]
+    public async Task ReceiverAndUetrAreSourcedFromBoundPaymentEvenIfSettlementNamesSender()
+    {
+        payment.ReceiverInstitution = "Recorded Receiver";
+        row.BankName = "Sender Name";
+        row.Uetr = " ";
+        await db.SaveChangesAsync();
+        var status = Body(await reader.GetPaymentStatus(Key, default));
+        var legacy = Body(await reader.LegacyExecutionStatus(Key, default));
+        var execution = Body(await reader.ExecutionStatus(Key, default));
+        var query = Body(await reader.ExecutionQuery(Key, default));
+        foreach (var value in new[] { status, legacy, execution, query })
+        {
+            Assert.Equal("Recorded Receiver", value.GetProperty("receiverInstitution").GetString());
+            Assert.Equal("PAYMENT_RECEIVER", value.GetProperty("receiverInstitutionSource").GetString());
+            Assert.Equal(payment.UETR, value.GetProperty("uetr").GetGuid());
+            Assert.Equal("PAYMENT", value.GetProperty("uetrSource").GetString());
+            Assert.Equal("UNVERIFIED", value.GetProperty("bankCredit").GetString());
+        }
+        Assert.Equal(Key, execution.GetProperty("paymentId").GetString());
+        Assert.Equal(row.Id, execution.GetProperty("settlementRowId").GetGuid());
+        Assert.Equal(payment.CurrentState, execution.GetProperty("status").GetString());
+        Assert.Equal("UNVERIFIED", execution.GetProperty("executionStatus").GetString());
+    }
+
+    [Fact]
+    public async Task BlankReferencesDoNotBorrowSenderOrTrackingIdentifiers()
+    {
+        payment.ReceiverInstitution = " None ";
+        row.BankName = "Sender";
+        payment.UETR = null;
+        row.Uetr = null;
+        await db.SaveChangesAsync();
+        var status = Body(await reader.GetPaymentStatus(Key, default));
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("receiverInstitution").ValueKind);
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("uetr").ValueKind);
+        Assert.Equal("UNRECORDED", status.GetProperty("uetrSource").GetString());
+        row.Uetr = Key;
+        await db.SaveChangesAsync();
+        Assert.IsType<ConflictObjectResult>(await reader.ExecutionStatus(Key, default));
+    }
+
+    [Fact]
+    public async Task LinkedSettlementReferenceIsLabelledAndCannotBelongToAnotherPayment()
+    {
+        var reference = payment.UETR!.Value;
+        payment.UETR = null;
+        await db.SaveChangesAsync();
+        var status = Body(await reader.GetPaymentStatus(Key, default));
+        Assert.Equal(reference, status.GetProperty("uetr").GetGuid());
+        Assert.Equal("LINKED_SETTLEMENT", status.GetProperty("uetrSource").GetString());
+        db.Add(new PaymentEntity { Id = Guid.NewGuid(), KoreId = Guid.NewGuid(),
+            UETR = reference, SourceVaultId = payment.SourceVaultId });
+        await db.SaveChangesAsync();
+        Assert.IsType<ConflictObjectResult>(await reader.GetPaymentStatus(Key, default));
+    }
+
+    [Fact]
+    public async Task ExecutionAliasesRequireVaultEntitlement()
+    {
+        grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "fixture-vault", 17m, "ZAR", default))
+            .ReturnsAsync(false);
+        Assert.IsType<ForbidResult>(await reader.LegacyExecutionStatus(Key, default));
+        Assert.IsType<ForbidResult>(await reader.ExecutionStatus(Key, default));
+        Assert.IsType<ForbidResult>(await reader.ExecutionQuery(Key, default));
+    }
+
+    [Fact]
+    public async Task ProbeUnavailableWithoutWriteDependenciesIsNeverAHealthyResult()
+    {
+        var probe = new PaymentExecutionProbeController(NullLogger<PaymentExecutionProbeController>.Instance)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext
+                { RequestServices = Mock.Of<IServiceProvider>() } }
+        };
+        Assert.Equal(503, Assert.IsType<ObjectResult>(await probe.HealthCheck(default)).StatusCode);
+        Assert.Equal(503, Assert.IsType<ObjectResult>(await probe.Readiness(default)).StatusCode);
+    }
+
     public void Dispose() => db.Dispose();
 }

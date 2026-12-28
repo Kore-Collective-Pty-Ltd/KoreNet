@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using KoreNet.API.Services;
+using Microsoft.Extensions.DependencyInjection;
 using KoreNet.API.Messaging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +23,36 @@ public sealed class PostSettlementEvidenceReadController(
     ILogger<PostSettlementEvidenceReadController> logger)
     : ControllerBase
 {
-    private enum View { Access, History, Evidence, Status, Uetr }
+    private enum View { Access, History, Evidence, Status, Uetr, Execution }
+
+    // Keep the old GET spelling for rolling upgrades. No alias exists for a write.
+    [HttpGet("/api/PaymentExecution/status/{paymentId:guid}")]
+    public Task<IActionResult> LegacyExecutionStatus(string paymentId, CancellationToken ct) =>
+        Read(paymentId, View.Execution, ct);
+
+    [HttpGet("/api/v1/payment/status")]
+    public Task<IActionResult> ExecutionQuery([FromQuery] string paymentId, CancellationToken ct) =>
+        ExecutionStatus(paymentId, ct);
+
+    [HttpGet("/api/v1/payment/status/{paymentId}")]
+    public async Task<IActionResult> ExecutionStatus(string paymentId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(paymentId)) return BadRequest(new { error = "INVALID_PAYMENT_KEY" });
+        if (Guid.TryParse(paymentId, out _)) return await Read(paymentId, View.Execution, ct);
+
+        // Non-UUID transfer IDs retain their original handler and TransfersRead policy.
+        // Only those lookups need the transfer handler's execution dependencies.
+        var handler = HttpContext.RequestServices.GetRequiredService<KoreNet.API.Handlers.ITransferHandler>();
+        var status = await handler.GetTransferStatusAsync(paymentId);
+        if (!string.Equals(status.TransferId, paymentId, StringComparison.Ordinal))
+            return Conflict(new { error = "TRANSFER_ID_MISMATCH" });
+        return Ok(new
+        {
+            success = true, paymentId, status = status.Status, error = status.Error,
+            createdAt = status.CreatedAt, completedAt = status.CompletedAt,
+            service = "PaymentExecution", timestamp = DateTime.UtcNow
+        });
+    }
 
     [HttpGet("{koreId}/status")]
     public Task<IActionResult> GetPaymentStatus(string koreId, CancellationToken ct) =>
@@ -63,7 +93,8 @@ public sealed class PostSettlementEvidenceReadController(
             // the settlement row's primary key or an unregistered tracking ID.
             var payments = await db.Payments.AsNoTracking()
                 .Where(p => p.KoreId == key || p.Id == key || p.UETR == key)
-                .Select(p => new { p.Id, p.KoreId, p.UETR, p.SourceVaultId, p.Amount, p.Currency })
+                .Select(p => new { p.Id, p.KoreId, p.UETR, p.SourceVaultId, p.Amount, p.Currency,
+                    p.ReceiverInstitution, p.CurrentState, p.CreatedAt })
                 .Take(2).ToListAsync(ct);
             // Do not expose which lookup keys exist outside the caller's grant.
             if (payments.Count != 1) return Forbid();
@@ -81,15 +112,38 @@ public sealed class PostSettlementEvidenceReadController(
             var rows = await db.SettlementTransactions.AsNoTracking()
                 .Where(t => keys.Contains(t.PaymentId))
                 .Select(t => new { t.Id, t.PaymentId, t.Uetr, t.Amount, t.Currency, t.VaultId,
-                    t.Status, t.GlPosted, t.SettledAt, t.BankName })
+                    t.Status, t.GlPosted, t.SettledAt })
                 .Take(2).ToListAsync(ct);
             if (rows.Count != 1) return Conflict(new { error = "SETTLEMENT_LINK_UNVERIFIED" });
             var row = rows[0];
             if (row.Id == Guid.Empty || !TryKey(row.PaymentId, out var externalId)
                 || (externalId != p.KoreId && externalId != p.Id)
-                || (row.Uetr != null && (!TryKey(row.Uetr, out var uetr) || uetr != p.UETR))
                 || row.Amount != p.Amount || row.Currency != p.Currency || row.VaultId != p.SourceVaultId)
                 return Conflict(new { error = "SETTLEMENT_LINK_UNVERIFIED" });
+
+            // UETR is a distinct external reference. Do not manufacture one from a
+            // payment, tracking or settlement ID, or let an invalid value mask a mismatch.
+            Guid? uetr = p.UETR;
+            if (!string.IsNullOrWhiteSpace(row.Uetr))
+            {
+                if (!TryKey(row.Uetr.Trim(), out var recorded) || (uetr.HasValue && recorded != uetr))
+                    return Conflict(new { error = "UETR_CONFLICT" });
+                uetr = recorded;
+            }
+            if (uetr is Guid reference && (reference == Guid.Empty || reference == p.Id ||
+                reference == p.KoreId || reference == row.Id ||
+                await db.Payments.AsNoTracking().AnyAsync(other => other.Id != p.Id && other.UETR == reference, ct)))
+                return Conflict(new { error = "UETR_CONFLICT" });
+
+            // A generic settlement bank may be the sender. Use only the explicit receiver.
+            var receiver = p.ReceiverInstitution?.Trim();
+            string? receiverInstitution = receiver?.ToUpperInvariant() switch
+            {
+                null or "" or "NONE" or "NULL" or "UNKNOWN" or "N/A" => null,
+                _ => receiver
+            };
+            var receiverInstitutionSource = receiverInstitution == null ? "UNRECORDED" : "PAYMENT_RECEIVER";
+            var uetrSource = p.UETR.HasValue ? "PAYMENT" : uetr.HasValue ? "LINKED_SETTLEMENT" : "UNRECORDED";
 
             // Match the status endpoint's paymentId. Child tables use the
             // payment primary key, not the settlement row ID.
@@ -98,6 +152,16 @@ public sealed class PostSettlementEvidenceReadController(
                 return Ok(new { success = true, koreId, paymentId, allowed = true });
             // A settlement timestamp and a GL posting record internal activity only.
             var visibilityState = row.GlPosted ? "INTERNAL_GL_POSTED" : "INTERNAL_GL_PENDING";
+            if (view == View.Execution)
+                return Ok(new
+                {
+                    success = true, paymentId = koreId, settlementRowId = row.Id,
+                    status = p.CurrentState, statusSource = "PAYMENT_REGISTER", createdAt = p.CreatedAt,
+                    ledgerStatus = row.Status, glPosted = row.GlPosted, visibilityState,
+                    executionStatus = "UNVERIFIED", bankCredit = "UNVERIFIED",
+                    receiverInstitution, receiverInstitutionSource, uetr, uetrSource,
+                    service = "PaymentExecution", timestamp = DateTime.UtcNow
+                });
             if (view == View.Status)
                 return Ok(new
                 {
@@ -106,12 +170,12 @@ public sealed class PostSettlementEvidenceReadController(
                     internalSettledAt = row.SettledAt, glPosted = row.GlPosted,
                     isFrozen = (bool?)null, rail = (string?)null,
                     amount = row.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
-                    currency = row.Currency, receiverInstitution = row.BankName, uetr = p.UETR
+                    currency = row.Currency, receiverInstitution, receiverInstitutionSource, uetr, uetrSource
                 });
             if (view == View.Uetr)
                 return Ok(new
                 {
-                    success = true, found = true, paymentId, uetr = koreId,
+                    success = true, found = true, paymentId, uetr = koreId, uetrSource, receiverInstitution, receiverInstitutionSource,
                     paymentStatus = new
                     {
                         currentState = row.Status, visibilityState, bankCredit = "UNVERIFIED",

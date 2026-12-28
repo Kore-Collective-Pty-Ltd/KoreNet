@@ -183,3 +183,76 @@ test('missing or malformed observer credentials fail before a token exchange', a
     }
   }
 });
+
+test('explicit receiver and reference are kept separate from an untyped bank', async () => {
+  const input = { success: true, found: true, glPosted: true, koreId, paymentId: rowId,
+    receiverInstitution: 'Fixture Receiver', uetr: correlationId };
+  const path = '/api/payments/' + koreId + '/status';
+  const unknown = await call('getPostSettlementStatus', { koreId }, path, input);
+  assert.equal(unknown.body.receiverInstitution, null);
+  assert.equal(unknown.body.uetr, null);
+  const bound = await call('getPostSettlementStatus', { koreId }, path, {
+    ...input, receiverInstitutionSource: 'PAYMENT_RECEIVER', uetrSource: 'LINKED_SETTLEMENT',
+  });
+  assert.equal(bound.body.receiverInstitution, input.receiverInstitution);
+  assert.equal(bound.body.uetr, correlationId);
+  assert.equal(bound.body.bankCredit, 'UNVERIFIED');
+});
+
+test('execution rejects a different settlement row behind the same payment ID', async () => {
+  const result = await call('getPaymentStatus', { paymentId: koreId }, '/api/v1/payment/status/' + koreId,
+    { success: true, paymentId: koreId, settlementRowId: correlationId, status: 'PENDING' });
+  assert.ok(result.failed);
+});
+
+test('two replicas serve one stateless initialization and call with isolated identities', async () => {
+  const express = require('express');
+  const { once } = require('node:events');
+  const { observer } = require('../dist/observerIdentity.js');
+  const { handleMcpHttpRequest } = require('../dist/index.js');
+  const replicas = [];
+  const seen = [];
+  const send = (port, method, params, identity = 'one', headers = {}) => originalFetch(
+    'http://127.0.0.1:' + port + '/mcp', {
+      method: 'POST', headers: { 'content-type': 'application/json',
+        accept: 'application/json, text/event-stream', 'x-fixture': identity, ...headers },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    });
+  global.fetch = async (url, opts) => {
+    seen.push(opts.headers.Authorization);
+    return Response.json(url.endsWith('/read-access')
+      ? { success: true, allowed: true, koreId, paymentId: rowId }
+      : { success: true, paymentId: koreId, settlementRowId: rowId, status: 'PENDING' });
+  };
+  try {
+    for (let i = 0; i < 2; i++) {
+      const app = express();
+      app.use(express.json());
+      app.post('/mcp', (req, res) => {
+        const principal = req.header('x-fixture');
+        if (!principal) return handleMcpHttpRequest(req, res);
+        return observer.run({ principal, apiToken: async () => principal }, () => handleMcpHttpRequest(req, res));
+      });
+      const replica = app.listen(0, '127.0.0.1');
+      replicas.push(replica);
+      await once(replica, 'listening');
+    }
+    const [a, b] = replicas.map(r => r.address().port);
+    const init = await send(a, 'initialize', { protocolVersion: '2024-11-05', capabilities: {},
+      clientInfo: { name: 'fixture', version: '1' } });
+    assert.equal(init.status, 200);
+    assert.equal(init.headers.get('mcp-session-id'), null);
+    assert.ok((await init.json()).result);
+    const params = { name: 'payments_getPaymentStatus', arguments: { paymentId: koreId } };
+    const result = await send(b, 'tools/call', params);
+    assert.equal(result.status, 200);
+    assert.equal(JSON.parse((await result.json()).result.content[0].text).paymentId, koreId);
+    assert.equal((await send(a, 'tools/call', params, 'two')).status, 200);
+    assert.equal((await send(a, 'tools/call', params, '')).status, 401);
+    assert.equal((await send(b, 'tools/call', params, 'one', { 'mcp-session-id': 'old' })).status, 409);
+    assert.deepEqual(seen, ['Bearer one', 'Bearer one', 'Bearer two', 'Bearer two']);
+  } finally {
+    global.fetch = originalFetch;
+    for (const r of replicas) { r.closeAllConnections(); r.close(); }
+  }
+});
