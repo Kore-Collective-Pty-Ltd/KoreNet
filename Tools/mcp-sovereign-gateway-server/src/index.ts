@@ -3498,6 +3498,42 @@ const handleHubSession = createSessionfulMcpHandler({
     return caller?.authenticationMethod === 'entra-oauth' ? caller.authenticatedPrincipal : undefined;
   },
 });
+// A transport error can affect a whole batch. Never invent replies to
+// notifications or to client responses. Do not copy exception text or args.
+export function transportFailure(body: unknown, correlationId: string, stage: string) {
+  const batch = Array.isArray(body);
+  const replies = (batch ? body : [body]).flatMap((entry: unknown) => {
+    if (!entry || typeof entry !== 'object') return [];
+    const rpc = entry as { method?: unknown; id?: unknown; params?: { arguments?: { correlationId?: unknown } } };
+    const id = rpc.id;
+    if (typeof rpc.method !== 'string' || (id !== null && typeof id !== 'string' && typeof id !== 'number')) return [];
+    const parsed = z.string().uuid().safeParse(rpc.params?.arguments?.correlationId);
+    const data = { correlationId: parsed.success ? parsed.data : correlationId,
+      stage, outcome: stage === 'HANDLE' ? 'UNKNOWN' : 'NOT_DISPATCHED' };
+    return [{ jsonrpc: '2.0', id, error: { code: -32603, message: 'Internal MCP transport error', data } }];
+  });
+  return replies.length ? (batch ? replies : replies[0]) : undefined;
+}
+
+export function endFailedMcpResponse(res: ExpressResponse, body: unknown, correlationId: string, stage: string): void {
+  if (res.writableEnded || res.destroyed) return;
+  const payload = transportFailure(body, correlationId, stage);
+  if (!res.headersSent) {
+    if (payload) res.status(500).json(payload);
+    else res.status(500).end();
+    return;
+  }
+  // A partially transmitted JSON body cannot be repaired. Abort it instead
+  // of ending it as a successful response. SSE permits a terminal event.
+  const type = String(res.getHeader('content-type') ?? '').split(';')[0].trim().toLowerCase();
+  if (type === 'text/event-stream' && payload) {
+    const errors = Array.isArray(payload) ? payload : [payload];
+    res.end('\n\n' + errors.map(error => 'event: message\ndata: ' + JSON.stringify(error) + '\n\n').join(''));
+  } else {
+    res.destroy();
+  }
+}
+
 async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
   if (process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true') {
     await handleHubSession(req, res);
@@ -3525,22 +3561,10 @@ async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): 
     await transport.handleRequest(req, res, req.body);
   } catch {
     const errorCode = 'MCP_' + stage + '_FAILED';
-    void routeError(correlationId, errorCode, 'MCP transport failure').catch(() =>
-      log(correlationId, 'HIGH', 'MCP error routing unavailable', { errorCode }));
-    if (res.headersSent) {
-      if (!res.writableEnded) res.end();
-      return;
-    }
-    const id = req.body?.id;
-    if (typeof id !== 'string' && typeof id !== 'number') {
-      res.status(500).end();
-      return;
-    }
-    res.status(500).json({
-      jsonrpc: '2.0', id,
-      error: { code: -32603, message: 'Internal MCP transport error',
-        data: { correlationId, stage, outcome: stage === 'HANDLE' ? 'UNKNOWN' : 'NOT_DISPATCHED' } },
-    });
+    const outcome = stage === 'HANDLE' ? 'UNKNOWN' : 'NOT_DISPATCHED';
+    void routeError(correlationId, errorCode, 'MCP transport failure', { stage, outcome }).catch(() =>
+      log(correlationId, 'HIGH', 'MCP error routing unavailable', { errorCode, outcome }));
+    endFailedMcpResponse(res, req.body, correlationId, stage);
   }
 }
 

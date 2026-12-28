@@ -838,3 +838,54 @@ def test_non_object_arguments_are_denied_before_forwarding(edge):
     resp = client.post("/mcp", headers=AUTH, json=bad)
     assert resp.json()["error"]["data"]["status"] == "DENIED_BY_POLICY"
     assert not upstream.calls
+
+
+@pytest.mark.parametrize("bus_down", [False, True])
+def test_edge_publishes_sanitized_transport_failure_once(edge, monkeypatch, bus_down):
+    module, _, client = edge
+    events = []
+    calls = []
+    namespace = "korenet-sbus-alias.servicebus.windows.net"
+    monkeypatch.setenv("SERVICE_BUS_NAMESPACE_FQDN", namespace)
+
+    async def publish(host, event):
+        events.append((host, event))
+        if bus_down:
+            raise RuntimeError("private bus detail")
+
+    async def fail(*args):
+        calls.append(1)
+        raise httpx.ReadTimeout("private transport detail")
+
+    monkeypatch.setattr(module, "send_infrastructure_event", publish)
+    monkeypatch.setattr(module, "forward", fail)
+    msg = _call("fabric_health", {"correlationId": CORR})
+    resp = client.post("/mcp", headers=AUTH, json=msg)
+    assert calls == [1]
+    assert len(events) == 1
+    assert events[0][0] == namespace
+    assert events[0][1]["correlationId"] == CORR
+    assert events[0][1]["error"]["code"] == "UPSTREAM_TIMEOUT"
+    assert "private" not in json.dumps(events) + resp.text
+    assert resp.json()["error"]["data"]["outcome"] == "UNKNOWN"
+
+
+def test_graph_transport_failure_is_uncertain_and_never_replayed(edge, monkeypatch):
+    module, upstream, client = edge
+    monkeypatch.setattr(module, "obo_secret", lambda: "fixture")
+    monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
+    calls = []
+
+    async def unavailable(*args):
+        calls.append(1)
+        raise httpx.ConnectError("private transport detail")
+
+    monkeypatch.setattr(module, "delegated_graph_token", unavailable)
+    msg = _call("m365_onedrive_drive", {"correlationId": CORR})
+    resp = client.post("/mcp", headers=AUTH, json=msg)
+    info = json.loads(resp.json()["result"]["content"][0]["text"])
+    assert info["correlationId"] == CORR
+    assert info["outcome"] == "UNKNOWN"
+    assert "private" not in resp.text
+    assert calls == [1]
+    assert not upstream.calls

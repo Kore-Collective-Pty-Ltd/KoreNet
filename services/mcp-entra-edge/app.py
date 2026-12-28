@@ -13,6 +13,7 @@ forwarded. Every policy decision is logged as a structured audit event with a
 correlationId, which is also passed upstream.
 """
 
+import asyncio
 import json
 import logging
 import os
@@ -111,6 +112,42 @@ def audit(event: str, corr_id: str, **fields) -> None:
             separators=(",", ":"),
         )
     )
+
+
+async def send_infrastructure_event(namespace: str, event: dict) -> None:
+    # Only the pod identity may publish. Never forward a caller or gateway token.
+    from azure.identity.aio import WorkloadIdentityCredential
+
+    async with WorkloadIdentityCredential() as credential:
+        token = await credential.get_token("https://servicebus.azure.net/.default")
+    async with httpx.AsyncClient(timeout=3, follow_redirects=False) as client:
+        response = await client.post(
+            f"https://{namespace}/korenet-infrastructure-errors/messages",
+            headers={"Authorization": f"Bearer {token.token}"},
+            json=event,
+        )
+        response.raise_for_status()
+
+
+async def report_transport_failure(corr_id: str, state: str) -> None:
+    namespace = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN")
+    if namespace != "korenet-sbus-alias.servicebus.windows.net":
+        audit("chatgpt.error_route.unconfigured", corr_id)
+        return
+    event = {
+        "source": "mcp-entra-edge",
+        "correlationId": corr_id,
+        "severity": "HIGH",
+        "error": {"category": "infrastructure", "code": state},
+        "outcome": "UNKNOWN",
+    }
+    try:
+        await asyncio.wait_for(send_infrastructure_event(namespace, event), timeout=5)
+    except Exception as exc:
+        # Preserve the original response even if the telemetry service is down.
+        audit("chatgpt.error_route.failed", corr_id, errorClass=type(exc).__name__)
+    else:
+        audit("chatgpt.error_route.published", corr_id)
 
 
 @app.get("/health")
@@ -399,6 +436,7 @@ async def delegated_workiq_call(message, assertion, oid, corr_id):
     args = message["params"].get("arguments", {}).get("args", {})
     result = {"isError": True, "content": []}
     state = "DELEGATED_GRAPH_UNAVAILABLE"
+    failure_details = {}
     secret = obo_secret()
     try:
         method, path, params, body = delegated_workiq.graph_request(name, args, oid)
@@ -442,12 +480,15 @@ async def delegated_workiq_call(message, assertion, oid, corr_id):
         if exc.response.status_code in (401, 403):
             state = "DELEGATED_CONSENT_OR_ACCESS_REQUIRED"
     except httpx.HTTPError:
-        pass
+        failure_details["outcome"] = "UNKNOWN"
+        await report_transport_failure(corr_id, state)
     if result["isError"]:
         result["content"] = [
             {
                 "type": "text",
-                "text": json.dumps({"status": state, "correlationId": corr_id}),
+                "text": json.dumps(
+                    {"status": state, "correlationId": corr_id, **failure_details}
+                ),
             }
         ]
     audit("identity.workiq.read", corr_id, tool=name, status=state, oid=oid)
@@ -659,6 +700,7 @@ async def mcp_proxy(request: Request):
             status=state,
             errorClass=type(exc).__name__,
         )
+        await report_transport_failure(corr_id, state)
         response_headers = {
             "X-Correlation-Id": corr_id,
             "Cache-Control": "no-store",
