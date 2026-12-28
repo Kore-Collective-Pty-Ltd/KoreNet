@@ -33,7 +33,6 @@ KNOWN_CHART_SOURCES = {
     # Generated `helm template` output that Scripts/rb_globalpipelines_rollout_001.py
     # applies directly; it re-stamps whatever the flagged chart sources carry until
     # those sources get per-workload identities.
-    "Infrastructure/helm/korenet-umbrella/rendered.yaml",
 }
 
 # Captured live state, not a source of truth. Present because the cluster is in this
