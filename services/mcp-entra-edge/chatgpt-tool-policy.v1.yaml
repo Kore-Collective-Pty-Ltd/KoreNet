@@ -71,6 +71,7 @@ tiers:
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
   korenet.discover: READ
+  korenet_discover: READ  # exact compliant gateway alias; same read-only contract
   executor.readiness: READ
   executor.requirements: READ
   sentinel.health: READ
@@ -114,6 +115,7 @@ tools:
   omega.probe: READ
   governance.mqsga_requirements: READ
   korenet.system_status: READ
+  korenet_system_status: READ  # exact compliant gateway alias; same read-only contract
   korenet.service_health: READ
   agents.discover: READ
   treasury.transaction_status: READ
@@ -205,6 +207,7 @@ tools:
   fabric.execute: FINANCIAL_EXECUTION
   fabric.query: READ
   fabric.health: READ
+  fabric_health: READ  # exact compliant gateway alias; same read-only contract
   fabric.repair: READ
   # --- Microsoft 365 read surface (Work IQ fleet servers via gateway) ---
   # Structural lists are READ; anything returning message/file/search content
@@ -229,3 +232,4 @@ tools:
   m365.copilot_used: READ_SENSITIVE
   m365.copilot_trending: READ_SENSITIVE
   m365.copilot_shared: READ_SENSITIVE
+
