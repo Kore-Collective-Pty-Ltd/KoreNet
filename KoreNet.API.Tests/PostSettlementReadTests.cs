@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using KoreNet.API.Messaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
@@ -21,6 +21,7 @@ public class PostSettlementReadTests : IDisposable
     private readonly FabricDbContext db = new(new DbContextOptionsBuilder<FabricDbContext>()
         .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
     private readonly Mock<IVaultEntitlementStore> grants = new(MockBehavior.Strict);
+    private readonly Mock<IEventPublisher> events = new();
     private readonly PaymentEntity payment = new()
     {
         Id = Guid.NewGuid(), KoreId = Guid.NewGuid(), SourceVaultId = "fixture-vault",
@@ -42,7 +43,7 @@ public class PostSettlementReadTests : IDisposable
         db.SaveChanges();
         grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "fixture-vault", 17m, "ZAR", default))
             .ReturnsAsync(true);
-        reader = new(db, grants.Object, NullLogger<PostSettlementEvidenceReadController>.Instance)
+        reader = new(db, grants.Object, events.Object, NullLogger<PostSettlementEvidenceReadController>.Instance)
         {
             ControllerContext = new ControllerContext
             {
@@ -56,9 +57,6 @@ public class PostSettlementReadTests : IDisposable
             }
         };
     }
-
-    private PostSettlementController Status() => new(NullLogger<PostSettlementController>.Instance,
-        new ConfigurationBuilder().Build(), null!, null!, null!, db);
 
     private static JsonElement Body(IActionResult result) => JsonSerializer.SerializeToElement(
         Assert.IsType<OkObjectResult>(result).Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
@@ -75,7 +73,7 @@ public class PostSettlementReadTests : IDisposable
         await db.SaveChangesAsync();
         var evidence = Body(await reader.GetPaymentEvidences(Key, default));
         var history = Body(await reader.GetPaymentHistory(Key, default));
-        var status = Body(await Status().GetPaymentStatus(Key, default));
+        var status = Body(await reader.GetPaymentStatus(Key, default));
         foreach (var value in new[] { evidence, history, status })
         {
             Assert.Equal(row.Id, value.GetProperty("paymentId").GetGuid());
@@ -103,11 +101,13 @@ public class PostSettlementReadTests : IDisposable
     [Fact]
     public async Task LedgerPostingDoesNotConfirmAvailabilityOrRail()
     {
-        var status = Body(await Status().GetPaymentStatus(Key, default));
+        var status = Body(await reader.GetPaymentStatus(Key, default));
         Assert.Equal("INTERNAL_GL_POSTED", status.GetProperty("visibilityState").GetString());
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("settled").ValueKind);
         Assert.Equal(JsonValueKind.Null, status.GetProperty("rail").ValueKind);
         Assert.Equal(JsonValueKind.Null, status.GetProperty("isFrozen").ValueKind);
-        var uetr = Body(await Status().SearchPaymentByUetr(row.Uetr!, default)).GetProperty("paymentStatus");
+        var uetr = Body(await reader.SearchPaymentByUetr(row.Uetr!, default)).GetProperty("paymentStatus");
+        Assert.Equal("UNVERIFIED", uetr.GetProperty("settlementStatus").GetString());
         Assert.Equal(JsonValueKind.Null, uetr.GetProperty("customerVisible").ValueKind);
         Assert.Equal(JsonValueKind.Null, uetr.GetProperty("fundsAvailable").ValueKind);
     }
@@ -119,8 +119,8 @@ public class PostSettlementReadTests : IDisposable
             Uetr = row.Uetr, Status = "PENDING", CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
         Assert.IsType<ConflictObjectResult>(await reader.GetPaymentHistory(Key, default));
-        Assert.IsType<ConflictObjectResult>(await Status().GetPaymentStatus(Key, default));
-        Assert.IsType<ConflictObjectResult>(await Status().SearchPaymentByUetr(row.Uetr!, default));
+        Assert.IsType<ConflictObjectResult>(await reader.GetPaymentStatus(Key, default));
+        Assert.IsType<ConflictObjectResult>(await reader.SearchPaymentByUetr(row.Uetr!, default));
     }
 
     [Theory]
@@ -161,8 +161,8 @@ public class PostSettlementReadTests : IDisposable
     [Fact]
     public async Task InvalidOrAmbiguousIdentifiersDoNotReturnRecords()
     {
-        Assert.IsType<BadRequestObjectResult>(await Status().SearchPaymentByUetr(new string('x', 36), default));
-        Assert.IsType<BadRequestObjectResult>(await Status().GetPaymentStatus(Guid.Empty.ToString(), default));
+        Assert.IsType<BadRequestObjectResult>(await reader.SearchPaymentByUetr(new string('x', 36), default));
+        Assert.IsType<BadRequestObjectResult>(await reader.GetPaymentStatus(Guid.Empty.ToString(), default));
         db.Add(new PaymentEntity { Id = payment.KoreId, KoreId = Guid.NewGuid(), SourceVaultId = "fixture-vault" });
         await db.SaveChangesAsync();
         Assert.IsType<ForbidResult>(await reader.GetPaymentEvidences(Key, default));
@@ -175,7 +175,46 @@ public class PostSettlementReadTests : IDisposable
             .ThrowsAsync(new InvalidOperationException("sensitive-internal-info"));
         var result = Assert.IsType<ObjectResult>(await reader.GetPaymentHistory(Key, default));
         Assert.Equal(503, result.StatusCode);
+        events.Verify(e => e.PublishAsync("korenet-payment-errors", It.IsAny<object>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.DoesNotContain("sensitive-internal-info", JsonSerializer.Serialize(events.Invocations.Single().Arguments[1]));
         Assert.DoesNotContain("sensitive-internal-info", JsonSerializer.Serialize(result.Value));
+    }
+
+    [Fact]
+    public async Task ScopedAccessRequiresTheSameGrantAndLedgerBinding()
+    {
+        var result = Body(await reader.CheckReadAccess(Key, default));
+        Assert.True(result.GetProperty("allowed").GetBoolean());
+        Assert.Equal(row.Id, result.GetProperty("paymentId").GetGuid());
+        Assert.Equal(Key, result.GetProperty("koreId").GetString());
+        row.Amount += 1m;
+        await db.SaveChangesAsync();
+        Assert.IsType<ConflictObjectResult>(await reader.CheckReadAccess(Key, default));
+        reader.HttpContext.User = new ClaimsPrincipal();
+        Assert.IsType<ForbidResult>(await reader.CheckReadAccess(Key, default));
+    }
+
+    [Fact]
+    public async Task PaymentAliasesAndCompactUetrResolveToOneBoundSettlement()
+    {
+        row.Uetr = payment.UETR!.Value.ToString("N");
+        await db.SaveChangesAsync();
+        foreach (var alias in new[] { Key, payment.Id.ToString("D"), row.Uetr, payment.UETR.Value.ToString("D") })
+        {
+            var record = Body(await reader.GetPaymentEvidences(alias, default));
+            Assert.Equal(row.Id, record.GetProperty("paymentId").GetGuid());
+        }
+        Assert.Equal(row.Id, Body(await reader.SearchPaymentByUetr(row.Uetr, default)).GetProperty("paymentId").GetGuid());
+        Assert.IsType<ForbidResult>(await reader.SearchPaymentByUetr(Key, default));
+    }
+
+    [Fact]
+    public async Task StatusAndUetrRequireVaultAccessEvenForKnownKeys()
+    {
+        reader.HttpContext.User = new ClaimsPrincipal();
+        Assert.IsType<ForbidResult>(await reader.GetPaymentStatus(Key, default));
+        Assert.IsType<ForbidResult>(await reader.SearchPaymentByUetr(row.Uetr!, default));
     }
 
     public void Dispose() => db.Dispose();
