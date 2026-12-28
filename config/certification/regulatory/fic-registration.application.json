@@ -15,9 +15,10 @@
     "customerDueDiligencePolicy",
     "securityAndCompliance"
   ],
-  "state": "PORTAL_FORM_COMPLETE_AWAITING_OWNER_CAPTCHA_SUBMIT",
+  "state": "SUBMITTED_AWAITING_AUTHORITY_RESPONSE",
   "preparedAt": "2026-11-21",
   "submittedAt": null,
+  "submittedAtSource": "owner-reported 2026-12-28 (goAML captcha + final submit completed by owner; exact submit date and goAML reference not yet recorded)",
   "authorityReference": null,
   "registrationNumber": null,
   "required": true,

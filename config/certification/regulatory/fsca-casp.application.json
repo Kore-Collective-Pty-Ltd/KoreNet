@@ -7,8 +7,14 @@
   "country": "ZA",
   "governingManifest": "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json",
   "document": "docs/bank-onboarding/fsca-casp-licence-application-za.md",
-  "feedsGates": ["GATE-DLT-NETWORK-ALLOWLIST-FINALITY"],
-  "manifestSections": ["dlt", "customerDueDiligencePolicy", "securityAndCompliance"],
+  "feedsGates": [
+    "GATE-DLT-NETWORK-ALLOWLIST-FINALITY"
+  ],
+  "manifestSections": [
+    "dlt",
+    "customerDueDiligencePolicy",
+    "securityAndCompliance"
+  ],
   "state": "PREPARED_NOT_SUBMITTED",
   "preparedAt": "2026-11-21",
   "submittedAt": null,
@@ -18,5 +24,6 @@
   "requiredWhen": "DLT_OR_CUSTODY_SERVICES_OFFERED_TO_CLIENTS",
   "blockingEnablement": false,
   "blockingCondition": "REQUIRED_BEFORE_CLIENT_FACING_DLT_SERVICES",
-  "secretsInRecordProhibited": true
+  "secretsInRecordProhibited": true,
+  "notes": "2026-12-28: owner instructed submission. Not submittable: FSCA licensing is portal-only and 12 required items (category, services, auditor, fit-and-proper, RE1/RE5, CO mandate, org structure, business plan, financials, PI cover, custody model, custody terms) are unanswered in the repo. Gap pack: deliverables/regulatory-submissions-2026-12-28/fsca-casp-portal-pack.md"
 }
