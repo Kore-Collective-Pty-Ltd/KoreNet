@@ -682,3 +682,99 @@ def test_workiq_redacts_download_links(edge):
     module, _, _ = edge
     value = {"value": [{"@microsoft.graph.downloadUrl": "private", "name": "x"}]}
     assert module.delegated_workiq.redact_links(value) == {"value": [{"name": "x"}]}
+
+
+
+@pytest.mark.parametrize(
+    "name,canonical",
+    [
+        ("korenet_discover", "korenet.discover"),
+        ("korenet_system_status", "korenet.system_status"),
+        ("fabric_health", "fabric.health"),
+    ],
+)
+def test_compliant_diagnostic_alias_matches_read_contract(edge, name, canonical):
+    module, upstream, client = edge
+    assert module.POLICY.tier_of(name) == module.POLICY.tier_of(canonical) == "READ"
+    response = client.post("/mcp", headers=AUTH, json=_call(name))
+    assert response.status_code == 200
+    assert len(upstream.calls) == 1
+    assert json.loads(upstream.calls[0]["body"])["params"]["name"] == name
+
+
+@pytest.mark.parametrize("name", ["payments_initiate", "fabric_execute", "m365_teams_list"])
+def test_other_underscore_aliases_are_not_implicitly_enabled(edge, name):
+    _, upstream, client = edge
+    resp = client.post("/mcp", headers=AUTH, json=_call(name))
+    assert resp.json()["error"]["data"]["status"] == "DENIED_BY_POLICY"
+    assert upstream.calls == []
+
+
+def test_read_aliases_filter_tools_list_without_exposing_write_aliases(edge):
+    _, upstream, client = edge
+    upstream.body = {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+            "tools": [
+                {"name": "korenet_discover"},
+                {"name": "fabric_health"},
+                {"name": "fabric_execute"},
+            ]
+        },
+    }
+    resp = client.post(
+        "/mcp", headers=AUTH, json={"jsonrpc": "2.0", "id": 7, "method": "tools/list"}
+    )
+    assert [t["name"] for t in resp.json()["result"]["tools"]] == [
+        "korenet_discover",
+        "fabric_health",
+    ]
+
+
+@pytest.mark.parametrize(
+    "kind,state",
+    [(httpx.ConnectError, "UPSTREAM_UNAVAILABLE"), (httpx.ReadTimeout, "UPSTREAM_TIMEOUT")],
+)
+def test_upstream_transport_error_is_correlated_and_not_retried(edge, kind, state):
+    module, _, client = edge
+    calls = []
+
+    async def fail(method, body, headers):
+        calls.append(body)
+        raise kind("synthetic secret-shaped diagnostic")
+
+    module.forward = fail
+    resp = client.post(
+        "/mcp", headers={**AUTH, "x-correlation-id": CORR}, json=_call("korenet_discover")
+    )
+    assert resp.status_code == 200
+    assert resp.json()["id"] == 7
+    assert resp.json()["error"]["data"] == {
+        "status": state,
+        "correlationId": CORR,
+        "outcome": "UNKNOWN",
+    }
+    assert "synthetic secret" not in resp.text
+    assert resp.headers["x-correlation-id"] == CORR
+    assert len(calls) == 1
+
+
+def test_transport_error_batch_preserves_ids_and_skips_notification(edge):
+    module, _, client = edge
+
+    async def fail(method, body, headers):
+        raise httpx.ConnectError("synthetic")
+
+    module.forward = fail
+    resp = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=[
+            _call("korenet_discover", msg_id=7),
+            _call("fabric_health", msg_id=8),
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        ],
+    )
+    assert [obj["id"] for obj in resp.json()] == [7, 8]
+    assert all(obj["error"]["data"]["outcome"] == "UNKNOWN" for obj in resp.json())
