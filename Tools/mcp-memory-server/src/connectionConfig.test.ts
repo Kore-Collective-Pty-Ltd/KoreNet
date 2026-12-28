@@ -70,12 +70,21 @@ describe('connectionConfigFromString', () => {
   });
 
   it('rejects missing required fields without echoing the secret', () => {
-    expect(() => connectionConfigFromString('Server=example.test;Password=dummy-do-not-echo', OPTS)).toThrow(
-      'missing required fields: database',
-    );
-    expect(() => connectionConfigFromString('Server=example.test;Database=db;Password=dummy-do-not-echo', OPTS)).toThrow(
-      'missing required fields: user id',
-    );
+    const marker = 'dummy-do-not-echo';
+    for (const [connection, missing] of [
+      ['Server=example.test;Password=dummy-do-not-echo', 'database'],
+      ['Server=example.test;Database=db;Password=dummy-do-not-echo', 'user id'],
+    ] as const) {
+      let failure: unknown;
+      try {
+        connectionConfigFromString(connection, OPTS);
+      } catch (error) {
+        failure = error;
+      }
+      expect(failure).toBeInstanceOf(Error);
+      expect(String(failure)).toContain('missing required fields: ' + missing);
+      expect(String(failure)).not.toContain(marker);
+    }
   });
 
   it('rejects malformed ports and unsupported auth modes', () => {

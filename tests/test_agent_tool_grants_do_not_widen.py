@@ -191,13 +191,24 @@ def test_explicit_non_gated_graph_tool_does_not_grant_subscription_writes(
     assert run_against() == 0
 
 
-@pytest.mark.parametrize("tool", ["fabric_query", "fabric_health"])
-def test_verified_fabric_read_grants_resolve(fleet, run_against, tool):
+@pytest.mark.parametrize(
+    "tool,expected",
+    [
+        ("fabric-proxy-mcp/fabric_health", 0),
+        ("fabric-proxy-mcp/fabric_query", 1),
+        ("fabric-proxy-mcp/*", 1),
+        ("fabric-proxy-mcp", 1),
+    ],
+)
+def test_fabric_grants_cannot_expand(fleet, run_against, tool, expected, monkeypatch):
     hub = json.loads(fleet["HUB"].read_text(encoding="utf-8"))
     hub["servers"]["fabric-proxy-mcp"] = {"type": "http"}
     fleet["HUB"].write_text(json.dumps(hub), encoding="utf-8")
-    fleet["manifest"]("morrison", ["read", f"fabric-proxy-mcp/{tool}"])
-    assert run_against() == 0
+    fleet["manifest"]("morrison", ["read", tool])
+    # Use a synthetic fleet with no historical grants.
+    empty = {key: frozenset() for key in grants.FABRIC_GRANT_CEILING}
+    monkeypatch.setattr(grants, "FABRIC_GRANT_CEILING", empty)
+    assert run_against() == expected
 
 
 @pytest.mark.parametrize(

@@ -86,3 +86,15 @@ def test_known_references_are_not_stale() -> None:
         "These entries no longer reference the shared identity. Remove them so the "
         "list keeps shrinking:\n  " + "\n  ".join(stale)
     )
+
+
+def test_rendered_rollout_is_scanned_without_an_exception(tmp_path, monkeypatch):
+    root = tmp_path / "Infrastructure"
+    artifact = root / "helm/korenet-umbrella/rendered.yaml"
+    artifact.parent.mkdir(parents=True)
+    artifact.write_text(SHARED_CLIENT_ID, encoding="utf-8")
+    monkeypatch.setattr(__name__ + ".REPO_ROOT", tmp_path)
+    monkeypatch.setattr(__name__ + ".SEARCH_ROOTS", (root,))
+    relative = artifact.relative_to(tmp_path).as_posix()
+    assert relative in _referencing_files()
+    assert relative not in KNOWN_REFERENCES
