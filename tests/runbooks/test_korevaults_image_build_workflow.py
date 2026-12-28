@@ -42,6 +42,7 @@ def test_workflow_is_build_only_and_pins_current_main() -> None:
     assert "actions/checkout@11d5960a326750d5838078e36cf38b85af677262" in text
     assert "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020" in text
     assert "azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6" in text
+    assert text.index("azure/use-kubelogin@") < text.index("kubelogin convert-kubeconfig")
     assert "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02" in text
 
 
