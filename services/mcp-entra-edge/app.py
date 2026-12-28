@@ -642,7 +642,54 @@ async def mcp_proxy(request: Request):
         v = request.headers.get(h)
         if v:
             headers[h] = v
-    upstream = await forward(request.method, body, headers)
+    try:
+        upstream = await forward(request.method, body, headers)
+    except httpx.RequestError as exc:
+        # A timeout may occur after dispatch. Never retry or infer execution.
+        # Log only the error class, never its URL, request, credentials or body.
+        timed_out = isinstance(exc, httpx.TimeoutException)
+        state = "UPSTREAM_TIMEOUT" if timed_out else "UPSTREAM_UNAVAILABLE"
+        audit(
+            "chatgpt.upstream.unavailable",
+            corr_id,
+            status=state,
+            errorClass=type(exc).__name__,
+        )
+        response_headers = {
+            "X-Correlation-Id": corr_id,
+            "Cache-Control": "no-store",
+        }
+        if request.method == "POST":
+            # Preserve each request's ID, not notifications or client responses.
+            errors = [
+                {
+                    "jsonrpc": "2.0",
+                    "id": msg["id"],
+                    "error": {
+                        "code": -32001,
+                        "message": "Sovereign gateway transport unavailable",
+                        "data": {
+                            "status": state,
+                            "correlationId": chatgpt_policy.correlation_id(
+                                msg, corr_id
+                            ),
+                            "outcome": "UNKNOWN",
+                        },
+                    },
+                }
+                for msg in forwarded
+                if "id" in msg and "method" in msg
+            ]
+            if errors:
+                return Response(
+                    json.dumps(errors if isinstance(payload, list) else errors[0]),
+                    status_code=200,
+                    media_type="application/json",
+                    headers=response_headers,
+                )
+        return Response(
+            status_code=504 if timed_out else 502, headers=response_headers
+        )
     log.info("proxied %s /mcp -> upstream %s", request.method, upstream.status_code)
 
     content = upstream.content
@@ -674,3 +721,4 @@ async def mcp_proxy(request: Request):
     return Response(
         content=content, status_code=upstream.status_code, headers=resp_headers
     )
+
