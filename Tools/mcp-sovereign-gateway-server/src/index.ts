@@ -2686,7 +2686,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'treasury.transaction_status',
-    'Look up a transaction in the Fabric transaction store by UETR (or ROUTE-{routeId}). Read-only; internal state is never presented as bank-side finality.',
+    'Look up fleet route status by ROUTE-{routeId}. Payment UETR lookups have no backing store and return UNVERIFIED (use treasury.finality_status). Read-only.',
     { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
@@ -3137,7 +3137,7 @@ function createMcpServer(): McpServer {
     { name: 'development.pull_requests', desc: 'List pull requests (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listPullRequests' },
     { name: 'development.issues', desc: 'List issues (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listIssues' },
     { name: 'development.workflow_runs', desc: 'List CI workflow runs (read). Args: {repo?, workflow?}.', server: 'github', tool: 'github_listWorkflowRuns' },
-    { name: 'fabric.query', desc: 'Query the Fabric transaction store (read-only). Args: {uetr} — ROUTE-{routeId} works for fleet routes.', server: 'fabric-proxy', tool: 'fabric_query' },
+    { name: 'fabric.query', desc: 'Query fleet route status (read-only). Args: {uetr} as ROUTE-{routeId}; payment UETRs return UNVERIFIED.', server: 'fabric-proxy', tool: 'fabric_query' },
     { name: 'fabric.health', desc: 'Deep health of the Fabric write gate: front proxy + back KoreNet API FabricDb (read-only).', server: 'fabric-proxy', tool: 'fabric_health' },
     { name: 'fabric.repair', desc: 'Diagnose a Fabric-gate fault and PROPOSE a remediation (propose-only; never executes).', server: 'fabric-proxy', tool: 'fabric_repair' },
     // --- Microsoft 365 read surface (Work IQ fleet servers, app-level Graph) ---
@@ -4154,7 +4154,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'memory.write': { desc: 'STATE-CHANGING — write a knowledge record into the shared memory plane. Requires exact confirm: "CONFIRM FLEET MEMORY WRITE: <namespace>/<key>"; call once without confirm to receive the required phrase', props: { content: {}, kind: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } }, namespace: { type: 'string' }, key: { type: 'string' }, confirm: { type: 'string' } }, required: ['content'] },
   'memory.shared': { desc: 'Unified knowledge read across the shared memory plane (VectorMesh + Benjii mesh + shared-memory entries), per-source evidence', props: { query: { type: 'string' }, limit: { type: 'integer' }, namespace: { type: 'string' } } },
   'teams.notify': { desc: 'STATE-CHANGING — post a message to the fleet Teams channel via the real webhook relay. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, channel: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
-  'treasury.transaction_status': { desc: 'Look up a payment/settlement transaction by UETR in the fabric store', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
+  'treasury.transaction_status': { desc: 'Fabric lookup by UETR; no store backs payment UETRs, so they return UNVERIFIED (use treasury.finality_status)', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
   'treasury.finality_status': { desc: 'Look up canonical KoreNet PaymentFinality state by UETR; external bank evidence is classified separately', props: { uetr: { type: 'string', format: 'uuid', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
   'governance.pnr_status': { desc: 'PNR (payments-and-release) go-live readiness/governance status', props: {} },
   'benjii.identify': { desc: 'Canonical identity record for Benjii Prime — the AUTHORIZED_DELEGATE (NOT the original Global General Benjii)', props: {} },
@@ -4217,7 +4217,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'development.pull_requests': { desc: 'List pull requests', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
   'development.issues': { desc: 'List GitHub issues', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
   'development.workflow_runs': { desc: 'List CI workflow runs', props: {} },
-  'fabric.query': { desc: 'Query the Fabric transaction store by UETR (read-only). Pass upstream args inside args, e.g. {"args":{"uetr":"..."}} — ROUTE-{routeId} works for fleet routes', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_query arguments, e.g. {"uetr":"..."}' } } },
+  'fabric.query': { desc: 'Query fleet route status (read-only); payment UETRs return UNVERIFIED. Pass upstream args inside args, e.g. {"args":{"uetr":"ROUTE-..."}}', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_query arguments, e.g. {"uetr":"ROUTE-..."}' } } },
   'fabric.health': { desc: 'Deep health of the Fabric write gate (read-only)', props: { args: { type: 'object', additionalProperties: true } } },
   'fabric.repair': { desc: 'Diagnose a Fabric-gate fault and propose a remediation (propose-only, never executes)', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_repair arguments (fault description/diagnostics)' } } },
   'fabric.execute': { desc: 'STATE-CHANGING — execute a Fabric-gated write through the mandatory proxy. Requires runbookId plus exact confirm: "CONFIRM RUNBOOK EXECUTION: <runbookId>"; PNR/kill-switch stay enforced downstream', props: { operation: { type: 'string' }, entityId: { type: 'string' }, payload: { type: 'object', additionalProperties: true }, agentId: { type: 'string' }, runbookId: { type: 'string' }, confirm: { type: 'string' } }, required: ['operation', 'entityId', 'runbookId'] },
