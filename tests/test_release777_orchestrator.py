@@ -702,7 +702,8 @@ def test_release777_real_registries_register_evidence_backed_targets():
 def test_release777_card_route_returns_validated_contract(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_ADMIN_PASSWORD", "test-admin-password")
     monkeypatch.setenv("KORENET_JWT_SECRET", "test-jwt-secret")
-    key = base64.b64encode(b"test-release777-lick-key").decode()
+    # Fleet signatures are single-use; isolate the synthetic key per test.
+    key = base64.b64encode(os.urandom(32)).decode()
     monkeypatch.setenv("KORE_LICK_HMAC_KEY", key)
 
     app = create_app(
@@ -738,7 +739,8 @@ def test_sas_card_route_returns_validated_card_and_matrix_metadata(
 ):
     monkeypatch.setenv("KORENET_ADMIN_PASSWORD", "test-admin-password")
     monkeypatch.setenv("KORENET_JWT_SECRET", "test-jwt-secret")
-    key = base64.b64encode(b"test-release777-lick-key").decode()
+    # Fleet signatures are single-use; isolate the synthetic key per test.
+    key = base64.b64encode(os.urandom(32)).decode()
     monkeypatch.setenv("KORE_LICK_HMAC_KEY", key)
 
     app = create_app(
@@ -751,17 +753,18 @@ def test_sas_card_route_returns_validated_card_and_matrix_metadata(
         base64.b64decode(key), ("\n" + timestamp).encode(), hashlib.sha256
     ).hexdigest()
 
+    headers = {
+        "x-lick-sig": signature,
+        "x-lick-ts": timestamp,
+        "x-lick-variant": "test",
+    }
+    route = "/api/korenet/orchestrator/release777/sas/card"
     with TestClient(app) as client:
-        response = client.get(
-            "/api/korenet/orchestrator/release777/sas/card",
-            headers={
-                "x-lick-sig": signature,
-                "x-lick-ts": timestamp,
-                "x-lick-variant": "test",
-            },
-        )
+        response = client.get(route, headers=headers)
+        replay = client.get(route, headers=headers)
 
     assert response.status_code == 200
+    assert replay.status_code == 401
     body = response.json()
     assert body["eventType"] == "release777.sas.card.loaded"
     assert body["matrixId"] == "korenet.sas.evidencepac.receipt-dependencies"

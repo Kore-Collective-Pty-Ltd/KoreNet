@@ -3498,6 +3498,42 @@ const handleHubSession = createSessionfulMcpHandler({
     return caller?.authenticationMethod === 'entra-oauth' ? caller.authenticatedPrincipal : undefined;
   },
 });
+// A transport error can affect a whole batch. Never invent replies to
+// notifications or to client responses. Do not copy exception text or args.
+export function transportFailure(body: unknown, correlationId: string, stage: string) {
+  const batch = Array.isArray(body);
+  const replies = (batch ? body : [body]).flatMap((entry: unknown) => {
+    if (!entry || typeof entry !== 'object') return [];
+    const rpc = entry as { method?: unknown; id?: unknown; params?: { arguments?: { correlationId?: unknown } } };
+    const id = rpc.id;
+    if (typeof rpc.method !== 'string' || (id !== null && typeof id !== 'string' && typeof id !== 'number')) return [];
+    const parsed = z.string().uuid().safeParse(rpc.params?.arguments?.correlationId);
+    const data = { correlationId: parsed.success ? parsed.data : correlationId,
+      stage, outcome: stage === 'HANDLE' ? 'UNKNOWN' : 'NOT_DISPATCHED' };
+    return [{ jsonrpc: '2.0', id, error: { code: -32603, message: 'Internal MCP transport error', data } }];
+  });
+  return replies.length ? (batch ? replies : replies[0]) : undefined;
+}
+
+export function endFailedMcpResponse(res: ExpressResponse, body: unknown, correlationId: string, stage: string): void {
+  if (res.writableEnded || res.destroyed) return;
+  const payload = transportFailure(body, correlationId, stage);
+  if (!res.headersSent) {
+    if (payload) res.status(500).json(payload);
+    else res.status(500).end();
+    return;
+  }
+  // A partially transmitted JSON body cannot be repaired. Abort it instead
+  // of ending it as a successful response. SSE permits a terminal event.
+  const type = String(res.getHeader('content-type') ?? '').split(';')[0].trim().toLowerCase();
+  if (type === 'text/event-stream' && payload) {
+    const errors = Array.isArray(payload) ? payload : [payload];
+    res.end('\n\n' + errors.map(error => 'event: message\ndata: ' + JSON.stringify(error) + '\n\n').join(''));
+  } else {
+    res.destroy();
+  }
+}
+
 async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
   if (process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true') {
     await handleHubSession(req, res);
@@ -3507,20 +3543,29 @@ async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): 
     res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
     return;
   }
-  const server = createMcpServer();
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-  res.on('close', () => {
-    void transport.close().catch(() => undefined);
-    void server.close().catch(() => undefined);
-  });
+  // Emit a safe stage and correlation even if registration fails before
+  // the SDK can bind a transport. Never replay a request after dispatch.
+  const supplied = req.body?.params?.arguments?.correlationId ?? req.header('x-correlation-id');
+  const parsed = z.string().uuid().safeParse(supplied);
+  const correlationId = parsed.success ? parsed.data : uuidv4();
+  res.set('X-Correlation-Id', correlationId);
+  let stage = 'REGISTER';
   try {
+    const server = createMcpServer();
+    res.once('close', () => { void server.close().catch(() => undefined); });
+    stage = 'CONNECT';
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    res.once('close', () => { void transport.close().catch(() => undefined); });
     await server.connect(transport);
+    stage = 'HANDLE';
+    await transport.handleRequest(req, res, req.body);
   } catch {
-    await transport.close().catch(() => undefined);
-    res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
-    return;
+    const errorCode = 'MCP_' + stage + '_FAILED';
+    const outcome = stage === 'HANDLE' ? 'UNKNOWN' : 'NOT_DISPATCHED';
+    void routeError(correlationId, errorCode, 'MCP transport failure', { stage, outcome }).catch(() =>
+      log(correlationId, 'HIGH', 'MCP error routing unavailable', { errorCode, outcome }));
+    endFailedMcpResponse(res, req.body, correlationId, stage);
   }
-  await transport.handleRequest(req, res, req.body);
 }
 
 const app = express();
@@ -4392,6 +4437,7 @@ if (require.main === module) {
 }
 
 export {
+  createMcpServer,
   loadUsettlRegistry,
   requestCorrelationId,
   AGENT_MAIL_NAMESPACE,
