@@ -180,7 +180,11 @@ def test_older_policy_without_review_tier_retains_default_denial(tmp_path):
         raw["tools"] = {k: v for k, v in raw["tools"].items() if v != "REVIEW_REQUIRED"}
 
     policy = chatgpt_policy.load_policy(_write(tmp_path, remove_review_tier))
-    for name in ("fixture.pending_review", "nodedesk.crossing_evidence", "nodedesk.ledger_sync"):
+    for name in (
+        "fixture.pending_review",
+        "nodedesk.crossing_evidence",
+        "nodedesk.ledger_sync",
+    ):
         assert policy.tier_of(name) == chatgpt_policy.UNCLASSIFIED
         assert not policy.decide(_call(name)).allowed
 
@@ -684,7 +688,6 @@ def test_workiq_redacts_download_links(edge):
     assert module.delegated_workiq.redact_links(value) == {"value": [{"name": "x"}]}
 
 
-
 @pytest.mark.parametrize(
     "name,canonical",
     [
@@ -702,7 +705,9 @@ def test_compliant_diagnostic_alias_matches_read_contract(edge, name, canonical)
     assert json.loads(upstream.calls[0]["body"])["params"]["name"] == name
 
 
-@pytest.mark.parametrize("name", ["payments_initiate", "fabric_execute", "m365_teams_list"])
+@pytest.mark.parametrize(
+    "name", ["payments_initiate", "fabric_execute", "m365_teams_list"]
+)
 def test_other_underscore_aliases_are_not_implicitly_enabled(edge, name):
     _, upstream, client = edge
     resp = client.post("/mcp", headers=AUTH, json=_call(name))
@@ -734,7 +739,10 @@ def test_read_aliases_filter_tools_list_without_exposing_write_aliases(edge):
 
 @pytest.mark.parametrize(
     "kind,state",
-    [(httpx.ConnectError, "UPSTREAM_UNAVAILABLE"), (httpx.ReadTimeout, "UPSTREAM_TIMEOUT")],
+    [
+        (httpx.ConnectError, "UPSTREAM_UNAVAILABLE"),
+        (httpx.ReadTimeout, "UPSTREAM_TIMEOUT"),
+    ],
 )
 def test_upstream_transport_error_is_correlated_and_not_retried(edge, kind, state):
     module, _, client = edge
@@ -746,7 +754,9 @@ def test_upstream_transport_error_is_correlated_and_not_retried(edge, kind, stat
 
     module.forward = fail
     resp = client.post(
-        "/mcp", headers={**AUTH, "x-correlation-id": CORR}, json=_call("korenet_discover")
+        "/mcp",
+        headers={**AUTH, "x-correlation-id": CORR},
+        json=_call("korenet_discover"),
     )
     assert resp.status_code == 200
     assert resp.json()["id"] == 7
@@ -778,3 +788,53 @@ def test_transport_error_batch_preserves_ids_and_skips_notification(edge):
     )
     assert [obj["id"] for obj in resp.json()] == [7, 8]
     assert all(obj["error"]["data"]["outcome"] == "UNKNOWN" for obj in resp.json())
+
+
+def test_diagnostic_aliases_follow_canonical_tiers(edge):
+    module, _, _ = edge
+    raw = yaml.safe_load(POLICY_FILE.read_text(encoding="utf-8"))
+    names = raw["diagnosticAliases"]
+    assert len(names) == 33
+    for name in names:
+        alias = name.replace(".", "_")
+        assert module.POLICY.tier_of(alias) == raw["tools"][name]
+        assert module.POLICY.decide(_call(alias)).allowed
+    for denied in ("korenet_mcp_tools", "agents_ask", "memory_write", "fabric_execute"):
+        assert not module.POLICY.decide(_call(denied)).allowed
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["korenet.mcp_call", "payments.initiate", "fabric.execute", "unknown.tool"],
+)
+def test_diagnostic_alias_cannot_promote_non_read_contract(tmp_path, name):
+    def add_alias(raw):
+        raw["diagnosticAliases"].append(name)
+
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(_write(tmp_path, add_alias))
+
+
+def test_delegated_alias_never_uses_installation_bearer(edge, monkeypatch):
+    module, upstream, client = edge
+    seen = []
+
+    async def delegated(message, assertion, oid, corr_id):
+        seen.append((message["params"]["name"], oid))
+        return {"jsonrpc": "2.0", "id": message["id"], "result": {"content": []}}
+
+    monkeypatch.setattr(module, "delegated_workiq_call", delegated)
+    call = _call("m365_onedrive_drive")
+    assert client.post("/mcp", headers=AUTH, json=call).status_code == 200
+    mixed = [call, _call("fabric_health", msg_id=8)]
+    assert client.post("/mcp", headers=AUTH, json=mixed).status_code == 400
+    assert seen == [("m365.onedrive_drive", "user")]
+    assert not upstream.calls
+
+
+def test_non_object_arguments_are_denied_before_forwarding(edge):
+    _, upstream, client = edge
+    bad = _call("agents_discover", args="invalid")
+    resp = client.post("/mcp", headers=AUTH, json=bad)
+    assert resp.json()["error"]["data"]["status"] == "DENIED_BY_POLICY"
+    assert not upstream.calls

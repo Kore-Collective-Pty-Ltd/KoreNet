@@ -572,6 +572,10 @@ async def mcp_proxy(request: Request):
                 return _json(200, chatgpt_policy.denial(message, decision, msg_corr))
             if decision.tool:
                 message = chatgpt_policy.with_correlation(message, msg_corr)
+                # Both spellings must use caller-bound Graph delegation below.
+                # Never route a Microsoft alias to the installation bearer.
+                if decision.tool.startswith("m365_"):
+                    message["params"]["name"] = decision.tool.replace("_", ".", 1)
                 corr_id = msg_corr
             forwarded.append(message)
         if any(
@@ -687,9 +691,7 @@ async def mcp_proxy(request: Request):
                     media_type="application/json",
                     headers=response_headers,
                 )
-        return Response(
-            status_code=504 if timed_out else 502, headers=response_headers
-        )
+        return Response(status_code=504 if timed_out else 502, headers=response_headers)
     log.info("proxied %s /mcp -> upstream %s", request.method, upstream.status_code)
 
     content = upstream.content
@@ -721,4 +723,3 @@ async def mcp_proxy(request: Request):
     return Response(
         content=content, status_code=upstream.status_code, headers=resp_headers
     )
-
