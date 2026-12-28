@@ -62,6 +62,37 @@ async function delegatedToken(tenantId: string, userAssertionToken: string) {
   return result.token;
 }
 
+// Exchange the verified caller assertion only for the configured read-only
+// Payments MCP resource. Never send an inbound gateway bearer to the fleet.
+export async function observerAuthorization(caller: CallerIdentity | undefined, url: string) {
+  const c = caller?.verifiedClaims;
+  const assertion = assertions.getStore();
+  const target = process.env.FLEET_MCP_PAYMENTS_URL?.replace(/\/+$/, '');
+  const client = uuid.parse(process.env.ENTRA_CLIENT_ID);
+  const audience = uuid.parse(process.env.PAYMENTS_MCP_CLIENT_ID);
+  const file = process.env.AZURE_FEDERATED_TOKEN_FILE;
+  const now = Math.floor(Date.now() / 1000);
+  if (!target || target !== url || !/^https:\/\/[a-z0-9.-]+(:[0-9]+)?\/mcp$/i.test(target) ||
+      client === audience || !file || !assertion || caller?.authenticationMethod !== 'entra-oauth' ||
+      !c || c.idtyp === 'app' || !uuid.safeParse(c.oid).success ||
+      typeof c.tid !== 'string' || !uuid.safeParse(c.tid).success || c.tid !== process.env.ENTRA_TENANT_ID ||
+      typeof c.scp !== 'string' || !c.scp.split(' ').includes('KoreNet.Read') ||
+      typeof c.exp !== 'number' || c.exp <= now ||
+      (c.nbf !== undefined && (typeof c.nbf !== 'number' || c.nbf > now))) {
+    throw Error('Payments observer delegation unavailable');
+  }
+  try {
+    const credential = new OnBehalfOfCredential({
+      tenantId: c.tid, clientId: client, userAssertionToken: assertion,
+      getAssertion: async () => (await readFile(file, 'utf8')).trim(),
+    });
+    const token = await credential.getToken('api://' + audience + '/Payments.Read',
+      { abortSignal: AbortSignal.timeout(8000) });
+    if (!token?.token) throw Error();
+    return 'Bearer ' + token.token;
+  } catch { throw Error('Payments observer delegation unavailable'); }
+}
+
 function deny(code: string): never { throw new Error('PAYMENT_' + code); }
 
 // Only call this after the transport verifies the Entra token. The authority file
