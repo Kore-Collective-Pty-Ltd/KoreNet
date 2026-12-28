@@ -49,11 +49,16 @@ spec:
           env:
             - name: KORENET_API_URL
               value: https://api.korenet.cloud
+            # vault-manager and vault-operations routes are served by the FastAPI backend
+            - name: KOREVAULTS_MANAGER_API_URL
+              value: https://fastapi.korenet.cloud
             - name: KORENET_API_SCOPE
               value: api://korenet-api/.default
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: korenet-sbus-alias.servicebus.windows.net
             - name: KORENET_SOURCE_ID
+              value: mcp-korevaults-server
+            - name: KORENET_SOURCE_ALLOWLIST
               value: mcp-korevaults-server
             - name: KORENET_CLIENT_CERT_FILE
               value: /var/run/secrets/korenet-mtls/tls.crt
