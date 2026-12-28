@@ -47,6 +47,56 @@ Mission: restore production gateway agent delivery, fleet discovery, and Fabric 
 - ArgoCD apps: `kip-korechain` OutOfSync/Healthy; `korenet-akskoreneet` OutOfSync/Degraded.
 - Deploy gate: agents must never `kubectl set image` directly — golive-orchestration runbook path only.
 
+## Executor restoration (captured 2026-12-28)
+
+Context verified: subscription `5ebb02ce-71f3-409b-91d3-e33bd7352b03`, tenant `c44685be-fd01-4433-a3b6-c46d3e11b82c`, AKS `akskoreneet` (`korenetprod`). No payment or settlement action was taken.
+
+Deployed with `Scripts/deploy/deploy_runbook_executor.py` (Lease `runbook-executor-deploy-lock`, holder annotation `bryan@korenet.cloud:39c7a791`), on the owner's instruction.
+
+| Item | Observed |
+|---|---|
+| Source | PR #9815, `5248506d2720b0dc0809060e64f5d342aa3cc47d`; build run `52334206696` |
+| New digest | `sha256:6309efcd95fcc4928e2c12572b5192b7e7d1fd5d5545419445ad062921216ea2` |
+| Previous digest (rollback) | `sha256:3b5bddbc2ace41c03510223a2c07b046f90f10c033ddd5f56b0defa931707e15` (commit `6c6d7b557d3`, an ancestor of the new source) |
+| Generation / observed | 1793 / 1793 |
+| Desired / updated / ready / available | 6 / 6 / 6 / 6; 0 restarts |
+| Service routing | 6 ready endpoints |
+| Workload Identity | ServiceAccount `mcp-runbook-executor-sa`; token volume and `AZURE_CLIENT_ID`/`AZURE_TENANT_ID`/`AZURE_FEDERATED_TOKEN_FILE` injected |
+| Readiness | in-cluster `/readyz` (API-server service proxy) returns `ready` |
+| mTLS | ingress `auth-tls-verify-client: on`; request without client certificate gets HTTP 400. Positive client-certificate handshake NOT verified |
+
+Observations:
+
+- The deployer exited `2`: its 600s rollout watch expired at 4/6 updated (one node took 4m51s to pull the image). The rollout then completed. The deployer released the Lease while the rollout was still progressing.
+- New pods log one `executor-persistence` readiness `deadline-exceeded` at cold start and verify the persistence schema about 3s later.
+- `RB-PHASE0-EXECUTOR-BRINGUP-001` was NOT attested: it requires a numeric `rolloutWorkflowRunId`, and the canonical deployer is not a workflow run. No ID was substituted.
+- Runbook registration list was not queried from the running executor.
+
+## Gateway rollout proposal (NOT executed)
+
+`RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001` parameters:
+
+```json
+{
+  "image": "korenetsacr.azurecr.io/mcp/sovereign-gateway@sha256:8bf5ad628eb248e07caeddef053ffc16235f62a02a6dd61a42317a183c3a7230",
+  "rollbackImage": "korenetsacr.azurecr.io/mcp/sovereign-gateway@sha256:00070a3e88899e73b60e29f425f3f0881f23faee43067228831e63015670fa3e",
+  "sourceCommit": "5248506d2720b0dc0809060e64f5d342aa3cc47d",
+  "rollbackOnFailure": true,
+  "execute": true,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001",
+    "requestedAction": "ROLLOUT_MCP_SOVEREIGN_GATEWAY",
+    "verificationOnly": false,
+    "movesMoney": false
+  }
+}
+```
+
+- Rollback digest is running on both Ready gateway pods (2/2, generation 91).
+- Requires the operator phrase `CONFIRM RUNBOOK EXECUTION: RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001`, a signed approval envelope and PNR preflight. Phrases recorded in incident comments are not reused.
+- PNR 2026-12-28: armed, kill-switch clear. `pnr_getGoLiveStatus` also reports `shadowAttestationValid=false` (LICK signature verification failed); needs owner review.
+- Post-rollout checks (MCP discovery, Entra, Fabric, fleet discovery, signing, Treasury reconciliation, `/readyz`) are outstanding.
+
 ## Known blockers / dependencies
 
 - korenet-api deploy gated on main pytest suite green → #9792 + remaining test repairs.
