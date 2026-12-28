@@ -5,9 +5,10 @@
  * approves, reverses, refunds, releases, or retries payments.
  */
 
+import { authenticateObserver, observer, observerReady } from './observerIdentity.js';
 import { DefaultAzureCredential } from '@azure/identity';
 import { ServiceBusClient } from '@azure/service-bus';
-import { createHmac } from 'node:crypto';
+
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -19,6 +20,7 @@ import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
+  principal: string;
   server: McpServer;
   transport: StreamableHTTPServerTransport;
 };
@@ -26,60 +28,24 @@ type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-payments-server';
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
-const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-payment-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-const credential = new DefaultAzureCredential();
-const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
-
-// Preferred token path (same contract as mcp-settlement-server): a pre-issued
-// KoreNet bearer (KORENET_API_BEARER) or a short-lived HS256 observability
-// token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).
-// Using it avoids the cross-tenant Entra dependency (api://korenet-api) that is
-// unavailable to the mcp-korenet-sa workload identity. Falls back to Workload
-// Identity (DefaultAzureCredential) when neither is set.
-const KORENET_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
-const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
-const KORENET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
-const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
-const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-payments-observability';
-
-function base64Url(input: string | Buffer): string {
-  return Buffer.from(input).toString('base64url');
-}
-
-function mintKorenetJwt(secret: string): string {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = base64Url(
-    JSON.stringify({
-      sub: KORENET_JWT_SUBJECT,
-      iss: KORENET_JWT_ISSUER,
-      aud: KORENET_JWT_AUDIENCE,
-      role: 'observer',
-      iat: now,
-      nbf: now,
-      exp: now + 300,
-    }),
-  );
-  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
-  return `${header}.${payload}.${signature}`;
-}
+const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN
+  ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, new DefaultAzureCredential()) : undefined;
 
 async function getBearerToken(): Promise<string> {
-  if (KORENET_API_BEARER) {
-    return KORENET_API_BEARER;
+  const caller = observer.getStore();
+  if (caller) {
+    try { return await caller.apiToken(); }
+    catch { throw new Error('Delegated API read unavailable'); }
   }
-  if (KORENET_JWT_SECRET) {
-    return mintKorenetJwt(KORENET_JWT_SECRET);
+  // HTTP never falls back to an installation token or locally minted permissions.
+  if (process.env.MCP_HTTP_ENABLED !== 'true' && process.env.KORENET_API_BEARER) {
+    return process.env.KORENET_API_BEARER;
   }
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) {
-    throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  }
-  return tokenResponse.token;
+  throw new Error('Authorized payment observer required');
 }
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
@@ -121,12 +87,12 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
 }
 
-async function korenetGet(path: string, correlationId: string): Promise<unknown> {
+async function korenetGet(path: string, correlationId: string, token?: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) {
     throw new Error('KORENET_API_BASE_URL env var is required');
   }
 
-  const token = await getBearerToken();
+  token ??= await getBearerToken();
 
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
@@ -154,9 +120,86 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   }
 }
 
-async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
+const keyId = z.string().uuid().refine(s => s !== '00000000-0000-0000-0000-000000000000');
+const label = z.string().trim().min(1);
+const time = z.string().datetime({ offset: true, local: true });
+const evidenceFields = {
+  transitions: z.object({ id: keyId, fromState: label, toState: label, at: time }),
+  bankAcks: z.object({ id: keyId, bankRole: label, ackStatus: label, ackAt: time, messageType: label.nullish() }),
+  settlements: z.object({ id: keyId, clearingSystem: label, status: label, confirmedAt: time }),
+  visibilities: z.object({ id: keyId, isCustomerVisible: z.boolean(), availableBalanceIndicated: z.boolean(), lastCheckedAt: time }),
+};
+
+// The REST post-settlement controller projects the internal ledger. Its
+// history/evidence stubs can emit a fresh paymentId and empty arrays even
+// for a nonexistent record. Require a binding and actual data before use.
+function projectSettlementRead(data: unknown, koreId: string, kind: 'status' | 'history' | 'evidence') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Invalid post-settlement response');
+  }
+  const record = data as Record<string, unknown>;
+  if (record.success !== true || record.koreId !== koreId) {
+    throw new Error('Post-settlement response not bound to the requested identifier');
+  }
+  if (record.found === false) return { success: true, found: false, koreId };
+  if (!keyId.safeParse(record.paymentId).success) {
+    throw new Error('Missing post-settlement record identifier');
+  }
+  if (kind === 'status') {
+    if (record.found !== true || typeof record.glPosted !== 'boolean') {
+      throw new Error('Incomplete settlement status');
+    }
+    // Rail and freeze fields are constants in the current controller.
+    return {
+      success: true, found: true, koreId, paymentId: record.paymentId,
+      currentState: record.currentState, settled: null, glPosted: record.glPosted,
+      amount: record.amount, currency: record.currency, uetr: record.uetr,
+      receiverInstitution: record.receiverInstitution, internalSettledAt: record.internalSettledAt,
+      visibilityState: record.glPosted ? 'INTERNAL_GL_POSTED' : 'INTERNAL_GL_PENDING',
+      bankCredit: 'UNVERIFIED', rail: null, isFrozen: null,
+    };
+  }
+  const fields: (keyof typeof evidenceFields)[] = kind === 'history'
+    ? ['transitions'] : ['bankAcks', 'settlements', 'visibilities'];
+  const output: Record<string, unknown> = { success: true, koreId, paymentId: record.paymentId, bankCredit: 'UNVERIFIED' };
+  let count = 0;
+  for (const name of fields) {
+    const parsed = z.array(evidenceFields[name]).max(100).safeParse(record[name]);
+    if (!parsed.success) throw new Error('Invalid post-settlement records');
+    output[name] = parsed.data;
+    count += parsed.data.length;
+  }
+  if (!count) throw new Error('Post-settlement records unavailable; evidence is unverified');
+  return output;
+}
+
+async function readTool(
+  tool: string, path: string, correlationId: string, context?: unknown,
+  project: (value: unknown) => unknown = value => value,
+) {
   try {
-    const data = await korenetGet(path, correlationId);
+    // Check the requested key with the same caller and API token before reading it.
+    // The REST service validates TransfersRead, tenant, vault and settlement linkage.
+    const ids = context as { paymentId?: string; uetr?: string; koreId?: string } | undefined;
+    const key = ids?.uetr ?? ids?.paymentId ?? ids?.koreId;
+    const token = await getBearerToken();
+    let row: string | undefined;
+    if (key !== undefined) {
+      if (!keyId.safeParse(key).success) throw new Error('A registered payment UUID or UETR is required');
+      const access = await korenetGet('/api/payments/' + encodeURIComponent(key) + '/read-access', correlationId, token);
+      const check = z.object({ success: z.literal(true), allowed: z.literal(true), koreId: z.literal(key), paymentId: keyId }).safeParse(access);
+      if (!check.success) throw new Error('Payment scope unverified');
+      row = check.data.paymentId;
+    }
+    const data = project(await korenetGet(path, correlationId, token));
+    if (ids?.koreId && (!data || typeof data !== 'object' ||
+        (!('found' in data && data.found === false) && (!('paymentId' in data) || data.paymentId !== row)))) {
+      throw new Error('Payment row changed during lookup');
+    }
+    if (ids?.uetr && (!data || typeof data !== 'object' || !('uetr' in data) || data.uetr !== ids.uetr ||
+        !('paymentId' in data) || data.paymentId !== row)) {
+      throw new Error('UETR response not bound to the requested identifier');
+    }
     log(correlationId, 'LOW', tool, context);
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
@@ -169,7 +212,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
 const UetrSchema = z.string().uuid('UETR must be a lowercase UUID with hyphens');
 
 
-function createMcpServer(): McpServer {
+export function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -183,11 +226,16 @@ function createMcpServer(): McpServer {
     },
     async ({ paymentId, uetr, correlationId }: { paymentId?: string; uetr?: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      if (!paymentId && !uetr) throw new Error('payments.getPaymentStatus requires paymentId or uetr');
+      if (Boolean(paymentId) === Boolean(uetr)) throw new Error('Provide exactly one paymentId or uetr');
       const path = uetr
         ? `/api/payments/search/uetr/${encodeURIComponent(uetr)}`
-        : `/api/PaymentExecution/status/${encodeURIComponent(paymentId!)}`;
-      return readTool('payments.getPaymentStatus', path, corrId, { paymentId, uetr });
+        : `/api/v1/payment/status/${encodeURIComponent(paymentId!)}`;
+      return readTool('payments.getPaymentStatus', path, corrId, { paymentId, uetr }, data => {
+        if (!uetr && (!data || typeof data !== 'object' || !('paymentId' in data) || data.paymentId !== paymentId)) {
+          throw new Error('Payment execution response not bound to the requested identifier');
+        }
+        return data;
+      });
     }
   );
 
@@ -279,11 +327,12 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'payments_getPostSettlementStatus',
-    'Read post-settlement payment state, posting visibility, freeze, and rerun posture by KoreID/payment ID. READ-ONLY.',
+    'Read internal settlement and GL status by KoreID/payment ID. Bank credit and freeze status remain unverified. READ-ONLY.',
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId });
+      return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId },
+        data => projectSettlementRead(data, koreId, 'status'));
     }
   );
 
@@ -305,7 +354,8 @@ function createMcpServer(): McpServer {
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId });
+      return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId },
+        data => projectSettlementRead(data, koreId, 'history'));
     }
   );
 
@@ -316,7 +366,8 @@ function createMcpServer(): McpServer {
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId });
+      return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId },
+        data => projectSettlementRead(data, koreId, 'evidence'));
     }
   );
 
@@ -441,12 +492,14 @@ async function handleMcpHttpRequest(
   req: Request,
   res: Response
 ): Promise<void> {
+  const principal = observer.getStore()?.principal;
+  if (!principal) { res.sendStatus(401); return; }
   const sessionId = req.header('mcp-session-id');
   let session: StatefulMcpSession | undefined;
 
   if (sessionId) {
     session = sessions.get(sessionId);
-    if (!session) {
+    if (!session || session.principal !== principal) {
       res.status(404).json({
         jsonrpc: '2.0',
         error: { code: -32001, message: 'Session not found' },
@@ -459,7 +512,7 @@ async function handleMcpHttpRequest(
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => uuidv4(),
       onsessioninitialized: (newSessionId) => {
-        sessions.set(newSessionId, { server, transport });
+        sessions.set(newSessionId, { principal, server, transport });
       },
       onsessionclosed: (closedSessionId) => {
         sessions.delete(closedSessionId);
@@ -472,7 +525,7 @@ async function handleMcpHttpRequest(
       }
     };
 
-    session = { server, transport };
+    session = { principal, server, transport };
     try {
       await server.connect(transport);
     } catch (connectErr: unknown) {
@@ -504,6 +557,9 @@ app.get(['/health', '/healthz'], (_req, res) => {
 });
 
 app.get('/readyz', (_req, res) => {
+  if (process.env.MCP_HTTP_ENABLED === 'true' && !observerReady()) {
+    return res.status(503).json({ status: 'not ready', reason: 'Delegated observer binding required' });
+  }
   if (!KORENET_API_BASE_URL) return res.status(503).json({ status: 'not ready', reason: 'KORENET_API_BASE_URL not set' });
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
 });
@@ -515,7 +571,9 @@ async function main(): Promise<void> {
     const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
-        await handleMcpHttpRequest(sessions, req, res);
+        const caller = await authenticateObserver(req.header('authorization')).catch(() => null);
+        if (!caller) { res.set('WWW-Authenticate', 'Bearer').sendStatus(401); return; }
+        await observer.run(caller, () => handleMcpHttpRequest(sessions, req, res));
       } catch (err: unknown) {
         next(err);
       }
@@ -529,7 +587,7 @@ async function main(): Promise<void> {
   log('startup', 'LOW', `${SERVICE_NAME} started`);
 }
 
-main().catch((err: unknown) => {
+if (require.main === module) main().catch((err: unknown) => {
   log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

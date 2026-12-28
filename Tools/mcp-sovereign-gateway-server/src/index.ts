@@ -51,7 +51,7 @@ import { createSessionfulMcpHandler } from './hubSessions.js';
 import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
-import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, withPaymentAssertion } from './paymentInitiation.js';
+import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, observerAuthorization, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import { callerContext, passportStatus, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
 import {
@@ -455,8 +455,8 @@ function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
 }
 
-async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Promise<{ payload: unknown; sessionId?: string }> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...chatGptIdentityHeaders(Buffer.from(JSON.stringify(body))) };
+async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string): Promise<{ payload: unknown; sessionId?: string }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(authorization ? { Authorization: authorization } : chatGptIdentityHeaders(Buffer.from(JSON.stringify(body)))) };
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
@@ -470,15 +470,16 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Pro
 
 async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
   url = url ?? fleetMcpUrl(server);
+  const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : undefined;
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
-  });
+  }, undefined, auth);
   const sid = init.sessionId;
   // Stateless servers return no session id — they take calls directly
   // without notifications/initialized (e.g. mcp-vectormesh).
-  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
-  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid);
+  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth);
+  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth);
   return result.payload;
 }
 
