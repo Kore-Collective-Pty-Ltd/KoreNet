@@ -29,7 +29,7 @@ export async function goLiveRead(name:ReadName,args:unknown,correlationId:string
     const verdict=z.enum(['READY','NOT-READY','UNKNOWN']).parse(raw.verdict);
     const ready=z.boolean().parse(raw.ready);
     if(ready!==(verdict==='READY')||(ready&&(raw.armed!==true||raw.killSwitchArmed!==false)))throw new Error('Inconsistent GO LIVE readiness');
-    return {...evidence,ready,verdict,armed:raw.armed===true,killSwitchArmed:typeof raw.killSwitchArmed==='boolean'?raw.killSwitchArmed:null,
+    return {...evidence,ready,verdict,armed:typeof raw.armed==='boolean'?raw.armed:null,killSwitchArmed:typeof raw.killSwitchArmed==='boolean'?raw.killSwitchArmed:null,
       pnrState:typeof raw.pnrState==='string'&&/^[A-Za-z_-]{1,32}$/.test(raw.pnrState)?raw.pnrState:null};
   }
   if(name==='golive.rollout_health'){
