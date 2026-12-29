@@ -63,7 +63,7 @@ export function goLiveExecutionRequirements() {
 export function entraProvisioningRequirements() {
   return {classification:'ADMINISTRATION_HANDOFF_ONLY',tenantId:'c44685be-fd01-4433-a3b6-c46d3e11b82c',
     resourceAppId:'b145aae8-d696-45db-b2f3-edb06cf75c32',delegatedScope:'KoreNet.Execute',
-    appRole:'KoreNet.Bob.Execute',definitionTool:'Scripts/Provision-GatewayExecutionDefinitions.ps1',
+    appRole:'KoreNet.Bob.Execute',definitionTool:'Scripts/provision_gateway_execution_definitions.py',
     required:['independent delegated Entra administrator','verified resource app object ID','reviewed scope and role definitions',
       'specific edge OBO consent','dedicated workload app-role assignment','exact operator grant','separate workload federation and mTLS'],
     currentGrant:'NOT_VERIFIED',selfProvisioning:'PROHIBITED',mutationAttempted:false};
