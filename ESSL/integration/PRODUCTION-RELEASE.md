@@ -22,9 +22,16 @@ not as a route for real payments or autonomous model promotion.
 1. Reconcile the reviewed PR heads with main. Pass all required CI including
    Python, native producer, disposable SQL, container smoke and gateway
    builds. Obtain independent model, retention and deployment assessment.
-2. Build and publish reviewed images through approved registry workflows.
-   Record source SHA, target registry digest, SBOM/scan and provenance.
-   CI-local image IDs are not registry digests and must not be promoted as such.
+2. After reviewed merge and repository-wide CI, an authorized operator dispatches
+   `.github/workflows/essl-kalef-integration.yml` on `main` with `source_commit`
+   equal to the intended exact main SHA. All three dedicated jobs must pass.
+   That workflow archives the smoke-tested images, checks source SHA, image IDs
+   and checksums, and uses existing Azure federation to publish only candidate
+   SHA/run-tagged images to `korenetsacr.azurecr.io/essl-producer` and `/kalef`.
+   Retrieve `essl-production-candidates` for ACR digest readback, source SHA and
+   migration hash. This is publication only, not a production deployment or
+   independent release approval. Require a separate SBOM/scan and provenance
+   review. CI-local image IDs are not registry digests.
 3. Verify actual cluster/namespace/workload ownership and Ready-pod rollback
    image digests against authenticated live resource readback. The existing
    GO LIVE deployment status endpoint returned HTTP 404 for `kalef` and
