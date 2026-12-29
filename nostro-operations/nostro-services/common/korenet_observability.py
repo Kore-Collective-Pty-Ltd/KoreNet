@@ -250,15 +250,23 @@ def _publish_servicebus(event) -> bool:
     try:
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
+        # The correlation ID identifies a whole reconciliation cycle, not a
+        # single event. The domain topic declares duplicate detection, so using
+        # the correlation ID as MessageId can suppress later events in that cycle.
+        # Hash the exact serialized envelope: distinct events get distinct IDs,
+        # and resending the same immutable envelope keeps its deduplication ID.
+        body = json.dumps(event, default=str)
+        message_id = hashlib.sha256(body.encode("utf-8")).hexdigest()
         with ServiceBusClient.from_connection_string(
             SERVICEBUS_CONNECTION_STRING
         ) as client:
             with client.get_topic_sender(EVENTBUS_TOPIC) as sender:
                 sender.send_messages(
                     ServiceBusMessage(
-                        json.dumps(event, default=str),
+                        body,
                         content_type="application/json",
-                        message_id=event["correlationId"],
+                        message_id=message_id,
+                        correlation_id=event["correlationId"],
                         subject=event["eventType"],
                     )
                 )
