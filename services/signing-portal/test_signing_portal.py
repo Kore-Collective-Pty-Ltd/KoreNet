@@ -456,7 +456,7 @@ def test_quorum_projection_requires_verified_votes(client, monkeypatch):
     request_doc = {"requestId": "q-test", "runbookId": "RB-TEST",
                    "quorumPolicy": {"quorumSize": 1},
                    "canonicalPayloadFields": ["requestId", "runbookId"],
-                   "authorizedSigners": [{"signerId": "me", "publicKey": "invalid"}]}
+                   "authorizedSigners": [{"signerId": "me", "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}]}
     env = portal.STORE.create_envelope(subject="Projected review", payload=json.dumps({
         "kind": "QUORUM_REQUEST_PROJECTION", "request": request_doc}),
         created_by={"email": "creator@korenet.cloud"},
@@ -478,6 +478,8 @@ def test_workflow_approval_card_remains_recipient_bound(client, monkeypatch):
     inbox = client.get("/?tab=inbox").data
     assert b"assigned-approval" in inbox
     assert b"Open authoritative approval workflow" in inbox
+    assert b"https://controlcenter.korenet.cloud/approvals-console" in inbox
+    assert b'href="https://approvals.korenet.cloud/"' not in inbox
     assert calls == ["signer@korenet.cloud"]
     assert b"assigned-approval" not in client.get("/?tab=complete").data
     assert calls == ["signer@korenet.cloud", "signer@korenet.cloud"]
@@ -552,3 +554,60 @@ def test_privileged_attestation_requires_exact_legacy_payload_and_parties(store)
     assert result["status"] == env["status"]
     assert result["signers"] == env["signers"]
     assert store.verify_audit_chain(env["id"])["ok"] is True
+
+def test_approval_workflow_invalid_config_fails_closed(client, monkeypatch):
+    import app as portal
+    _login(client)
+    monkeypatch.setenv("APPROVAL_WORKFLOW_URL", "https://approvals.korenet.cloud/")
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", lambda user: [])
+    body = client.get("/").data
+    assert b"Approval workflow link unavailable" in body
+    assert b'href="https://approvals.korenet.cloud/"' not in body
+
+
+@pytest.mark.parametrize("unsupported", ["missing-fields", "RS256", "rsa-key"])
+def test_projector_rejects_unsupported_request_before_publishing(tmp_path, unsupported):
+    import json
+    from project_quorum_request import build_spec, STORE_SNIPPET
+    from quorum_request_validation import validate_projection_spec
+    doc = {"requestId": "q-test", "runbookId": "RB-TEST",
+           "canonicalPayloadFields": ["requestId", "runbookId"],
+           "quorumPolicy": {"quorumSize": 1, "signatureScheme": "Ed25519-over-canonical-request"},
+           "authorizedSigners": [{"signerId": "guy", "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}]}
+    path = tmp_path / "request.json"
+    path.write_text(json.dumps(doc))
+    spec = build_spec(path)
+    validate_projection_spec(spec)
+    if unsupported == "missing-fields":
+        doc.pop("canonicalPayloadFields")
+    elif unsupported == "RS256":
+        doc["quorumPolicy"]["signatureScheme"] = "RS256"
+    else:
+        doc["authorizedSigners"][0]["publicKey"] = "QUJD"
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError):
+        build_spec(path)
+    payload = json.loads(spec["payload"])
+    payload["request"] = doc
+    spec["payload"] = json.dumps(payload)
+    with pytest.raises(ValueError):
+        validate_projection_spec(spec)
+    assert STORE_SNIPPET.index("validate_projection_spec(spec)") < STORE_SNIPPET.index("store = EnvelopeStore()")
+
+
+def test_explicit_rs256_projection_is_pending_not_signable(client, monkeypatch):
+    import json
+    import app as portal
+    _login(client)
+    monkeypatch.setattr(portal.quorum_sign, "EMAIL_TO_SIGNER", {"signer@korenet.cloud": "me"})
+    doc = {"requestId": "rsa-test", "runbookId": "RB-TEST",
+           "canonicalPayloadFields": ["requestId", "runbookId"],
+           "quorumPolicy": {"quorumSize": 1, "signatureScheme": "RS256"},
+           "authorizedSigners": [{"signerId": "me", "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}]}
+    env = portal.STORE.create_envelope(subject="Unsupported RSA", payload=json.dumps({
+          "kind": "QUORUM_REQUEST_PROJECTION", "request": doc}),
+          created_by={"email": "signer@korenet.cloud"},
+          signers=[{"email": "signer@korenet.cloud"}], trusted_quorum_projection=True)
+    assert b"Unsupported RSA" not in client.get("/?tab=inbox").data
+    assert b"Unsupported RSA" in client.get("/?tab=pending").data
+    assert b"Quorum source verification required" in client.get(f"/envelope/{env['id']}").data

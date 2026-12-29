@@ -26,7 +26,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import re
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -52,6 +51,7 @@ if _shared not in sys.path:
 import escrow_signoff  # noqa: E402
 import signing_mcp  # noqa: E402
 import quorum_sign  # noqa: E402
+from quorum_request_validation import validate_request  # noqa: E402
 from signing_store import (  # noqa: E402
     EnvelopeStore,
     StoreError,
@@ -159,28 +159,12 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
     if not (env.get("trustedQuorumPayloadSha256") == digest == env.get("payloadSha256")):
         return unavailable
     request_doc = payload_obj.get("request")
-    if not isinstance(request_doc, dict):
+    try:
+        required, authorized = validate_request(request_doc)
+    except ValueError:
         return unavailable
-    request_id = request_doc.get("requestId")
-    signers = request_doc.get("authorizedSigners")
-    policy = request_doc.get("quorumPolicy")
-    fields = request_doc.get("canonicalPayloadFields")
-    signatures = request_doc.get("signatures", [])
-    if (not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", request_id)
-            or not isinstance(request_doc.get("runbookId"), str)
-            or not isinstance(fields, list) or not fields
-            or not all(isinstance(k, str) and k for k in fields)
-            or not isinstance(signers, list) or not signers
-            or not all(isinstance(s, dict) and isinstance(s.get("signerId"), str)
-                       and isinstance(s.get("publicKey"), str) for s in signers)
-            or not isinstance(policy, dict)
-            or not isinstance(signatures, list)):
-        return unavailable
-    authorized = {s["signerId"] for s in signers}
-    required = policy.get("quorumSize")
-    if (type(required) is not int or not 1 <= required <= len(authorized)
-            or len(authorized) != len(signers)):
-        return unavailable
+    request_id = request_doc["requestId"]
+    signers = request_doc["authorizedSigners"]
     signer_id = quorum_sign.EMAIL_TO_SIGNER.get(user["email"])
     registry = quorum_sign.registry_read(request_id)
     if (not isinstance(registry, dict) or not isinstance(registry.get("signatures"), list)):
@@ -428,7 +412,16 @@ _BASE = """
 """
 
 
+def _approval_workflow_url() -> str:
+    # The old approvals hostname rewrites to this signing portal. Only the
+    # verified AdminPortal workflow route is supported; no arbitrary redirects.
+    route = "https://controlcenter.korenet.cloud/approvals-console"
+    configured = os.environ.get("APPROVAL_WORKFLOW_URL", route)
+    return route if configured == route else ""
+
+
 def _page(title: str, body: str, **ctx) -> str:
+    ctx.setdefault("approval_workflow_url", _approval_workflow_url())
     return render_template_string(
         _BASE,
         title=title,
@@ -486,7 +479,7 @@ _DASHBOARD_BODY = """
 <tr><td>{{ approval.requestId }}</td><td>{{ approval.paymentType or 'Workflow' }}</td><td>{{ approval.createdAt or 'Unknown' }}</td></tr>
 {% endfor %}</table>
 {% else %}<div class="empty">No workflow approvals returned for your authenticated identity.</div>{% endif %}
-<p><a class="btn small" href="https://approvals.korenet.cloud/">Open authoritative approval workflow</a></p>
+{% if approval_workflow_url %}<p><a class="btn small" href="{{ approval_workflow_url }}">Open authoritative approval workflow</a></p>{% else %}<p class="hint">Approval workflow link unavailable: contact the owning service.</p>{% endif %}
 <div class="hint">The workflow service enforces the actual vote entitlement, maker-checker and signature requirements. Portal envelope signatures do not approve these requests.</div>
 </div>
 {% endif %}
@@ -644,7 +637,7 @@ _ENVELOPE_BODY = """
 {% endif %}
 
 {% if quorum %}
-<div class="card"><p>Quorum decline, withdrawal or replacement must be actioned through the authoritative request workflow; an envelope action cannot revoke quorum votes.</p><a class="btn small" href="https://approvals.korenet.cloud/">Open authoritative approval workflow</a></div>
+<div class="card"><p>Quorum decline, withdrawal or replacement must be actioned through the authoritative request workflow; an envelope action cannot revoke quorum votes.</p><p class="hint">Contact the authoritative runbook request publisher; this portal cannot revoke a quorum vote.</p></div>
 {% endif %}
 {% if is_creator and env.status == 'sent' and not quorum %}
 <div class="card">

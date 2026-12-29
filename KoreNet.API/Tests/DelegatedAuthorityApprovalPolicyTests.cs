@@ -17,6 +17,60 @@ public sealed class DelegatedAuthorityApprovalPolicyTests
         return System.Text.Json.JsonSerializer.Serialize(new { Payload = payload, Mac = mac });
     }
 
+    [Fact]
+    public void Inbox_IdentifiesExistingEmailRosterWithoutGrantingVoteAuthority()
+    {
+        var principal = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+            new System.Security.Claims.Claim[]
+            {
+                new("sub", "object-123"),
+                new("email", "sarah@korenet.cloud"),
+                new("name", "Untrusted display name")
+            }, "validated-test"));
+        var (ids, roles) = KoreNet.API.Controllers.ApprovalController.ResolvePendingApprovalReader(principal);
+        Assert.Equal(new[] { "object-123", "sarah@korenet.cloud" }, ids);
+        Assert.Contains("release.conditional", roles);
+        Assert.DoesNotContain("release.execute", roles);
+        Assert.DoesNotContain("superadmin", roles);
+        Assert.Empty(principal.FindAll(System.Security.Claims.ClaimTypes.Role));
+    }
+
+    [Fact]
+    public void Inbox_ExcludesUnauthenticatedAndAmbiguousEmailRoleMapping()
+    {
+        var claims = new System.Security.Claims.Claim[]
+        {
+            new("sub", "object-123"),
+            new("email", "sarah@korenet.cloud"),
+            new(System.Security.Claims.ClaimTypes.Email, "other@example.test")
+        };
+        var anonymous = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(claims));
+        Assert.Empty(KoreNet.API.Controllers.ApprovalController.ResolvePendingApprovalReader(anonymous).Identities);
+        var authenticated = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(claims, "validated-test"));
+        var (ids, roles) = KoreNet.API.Controllers.ApprovalController.ResolvePendingApprovalReader(authenticated);
+        Assert.Equal(new[] { "object-123" }, ids);
+        Assert.Empty(roles);
+    }
+
+    [Fact]
+    public void Inbox_DeduplicatesAssignmentsAndExcludesMakerAndPriorVoterAliases()
+    {
+        static KoreNet.API.Models.ApprovalRequest Pending(string id, string maker) => new()
+        {
+            RequestId = id,
+            InitiatedBy = maker,
+            Status = KoreNet.API.Models.ApprovalStatus.Pending,
+            Votes = []
+        };
+        var valid = Pending("assigned", "different@example.test");
+        var prior = Pending("prior", "different@example.test");
+        prior.Votes = [new KoreNet.API.Models.ApprovalVote { VoterId = "OWNER@example.test" }];
+        var result = KoreNet.API.Controllers.ApprovalController.FilterPendingApprovalInbox(
+            new[] { valid, valid, prior, Pending("maker", "object-123") },
+            new[] { "object-123", "owner@example.test" });
+        Assert.Equal("assigned", Assert.Single(result).RequestId);
+    }
+
     [Theory]
     [InlineData("checker@example.test")]
     [InlineData("CHECKER@example.test")]
