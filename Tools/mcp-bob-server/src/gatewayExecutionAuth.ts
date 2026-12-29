@@ -1,0 +1,17 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+export const gatewayExecutionContext = new AsyncLocalStorage<boolean>();
+
+// Only the separately provisioned gateway workload service principal may call
+// the new gateway-specific executor. The readiness identity cannot qualify.
+// Existing non-gateway Bob operations retain their existing authorization.
+const guid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export function gatewayExecutionCaller(claims:unknown,env:NodeJS.ProcessEnv=process.env,now=Math.floor(Date.now()/1000)):boolean {
+  if(env.BOB_GATEWAY_EXECUTION_ENABLED!=='true'||!guid(env.BOB_GATEWAY_EXECUTION_CLIENT_ID)||
+     !guid(env.BOB_GATEWAY_EXECUTION_PRINCIPAL_OID) || !claims || typeof claims!=='object' || Array.isArray(claims))return false;
+  const c=claims as Record<string,unknown>;
+  return (c.azp??c.appid)===env.BOB_GATEWAY_EXECUTION_CLIENT_ID &&
+    c.oid===env.BOB_GATEWAY_EXECUTION_PRINCIPAL_OID &&
+    typeof c.exp==='number'&&c.exp>now &&
+    (c.nbf===undefined||(typeof c.nbf==='number'&&c.nbf<=now)) &&
+    c.scp===undefined && Array.isArray(c.roles)&&c.roles.includes('KoreNet.Bob.Execute');
+}
