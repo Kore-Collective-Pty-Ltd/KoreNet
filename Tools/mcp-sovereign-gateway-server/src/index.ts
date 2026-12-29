@@ -1923,7 +1923,11 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
         senderVerification: 'UNVERIFIED', requestedCorrelationId: filterCorrId ?? null });
   }
   const cap = limit ?? 20;
-  const page = messages.slice(-cap);
+  const page = messages.slice(-cap).map((entry) => {
+    const record = entry as Record<string, unknown>;
+    const value = (record['value'] ?? {}) as Record<string, unknown>;
+    return { ...record, value: { ...value, verified: false } };
+  });
   // Do not reconcile the durable mailbox from this historical feed. A valid
   // recipient read is not proof of sender identity, acknowledgement, or reply.
   return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', endpoint, 'ALLOW_READ',
