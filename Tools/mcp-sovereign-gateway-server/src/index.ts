@@ -51,7 +51,7 @@ import { createSessionfulMcpHandler } from './hubSessions.js';
 import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { executeGovernedOperation, executionRequestSchema } from './executorExecute.js';
-import { goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
+import { withGoLiveDiscovery, goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, observerAuthorization, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
@@ -457,10 +457,10 @@ function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
 }
 
-async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string): Promise<{ payload: unknown; sessionId?: string }> {
+async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(authorization ? { Authorization: authorization } : chatGptIdentityHeaders(Buffer.from(JSON.stringify(body)))) };
   if (sessionId) headers['mcp-session-id'] = sessionId;
-  const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
+  const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: signal ?? AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
   if (!res.ok) throw new Error(`fleet MCP HTTP ${res.status}`);
   // SSE framing: take the last "data:" line, else raw JSON.
@@ -470,18 +470,18 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, auth
   return { payload, sessionId: res.headers.get('mcp-session-id') ?? undefined };
 }
 
-async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
+async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string, signal?: AbortSignal): Promise<unknown> {
   url = url ?? fleetMcpUrl(server);
   const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : undefined;
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
-  }, undefined, auth);
+  }, undefined, auth, signal);
   const sid = init.sessionId;
   // Stateless servers return no session id — they take calls directly
   // without notifications/initialized (e.g. mcp-vectormesh).
-  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth);
-  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth);
+  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth, signal);
+  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth, signal);
   return result.payload;
 }
 
@@ -573,6 +573,14 @@ async function gatewayRequest(method: 'GET' | 'POST', path: string, body: unknow
   } catch {
     return { raw: text };
   }
+}
+
+async function discoverGateway(correlationId: string) {
+  const catalogue = await gatewayRequest('GET', '/api/v1/mcp', null, correlationId);
+  const observed = await withGoLiveDiscovery(catalogue, correlationId, signal =>
+    fleetMcpCallOnce('golive', 'tools/list', {}, correlationId, undefined, signal));
+  return toolResult(correlationId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ',
+    'API catalogue and separate GO LIVE tool discovery. No execution or health assertion.', observed);
 }
 
 function toolResult(correlationId: string, classification: OriginClassification, sourceSystem: string, endpoint: string, policyDecision: string, verificationBasis: string, payload: unknown) {
@@ -2143,10 +2151,7 @@ function createMcpServer(): McpServer {
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('korenet.discover', corrId, async () => {
-        const catalog = await gatewayRequest('GET', '/api/v1/mcp', null, corrId);
-        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response', catalog);
-      });
+      return tool('korenet.discover', corrId, () => discoverGateway(corrId));
     }
   );
 
@@ -3788,8 +3793,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'governance.mqsga_requirements':
       return omegaReadDispatch(name, args, corrId);
     case 'korenet.discover':
-      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response',
-        await gatewayRequest('GET', '/api/v1/mcp', null, corrId));
+      return discoverGateway(corrId);
     case 'korenet.system_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/controlplane', 'ALLOW_READ', 'gateway catalogue response',
         await gatewayRequest('GET', '/api/v1/controlplane', null, corrId));
