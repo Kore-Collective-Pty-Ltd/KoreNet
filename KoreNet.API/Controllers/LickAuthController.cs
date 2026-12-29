@@ -1550,7 +1550,7 @@ namespace KoreNet.API.Controllers
         public string SignerId { get; set; } = string.Empty;
         public string? Payload { get; set; }
         public string? Signature { get; set; }
-    
+
 
 
 
