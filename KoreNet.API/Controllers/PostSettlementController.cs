@@ -859,39 +859,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-        /// <summary>
-        /// Health.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
-        /// <summary>
-        /// Readiness.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-        /// <summary>
-        /// Metrics.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PostSettlement");
 
 }
 
