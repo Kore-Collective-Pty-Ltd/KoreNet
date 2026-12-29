@@ -115,8 +115,9 @@ async function sendToBob(execution:ExecutionRequest) {
   const [cert,key,ca,readCert]=await Promise.all([
     file('KORENET_BOB_EXECUTE_CERT_FILE'),file('KORENET_BOB_EXECUTE_KEY_FILE'),file('KORENET_BOB_EXECUTE_CA_FILE'),file('KORENET_BOB_READ_CERT_FILE')
   ]);
-  const leaf=new X509Certificate(cert);
-  if(leaf.fingerprint256===new X509Certificate(readCert).fingerprint256 ||
+  const leaf=new X509Certificate(cert),readLeaf=new X509Certificate(readCert);
+  if(leaf.fingerprint256===readLeaf.fingerprint256 ||
+     leaf.publicKey.export({type:'spki',format:'der'}).equals(readLeaf.publicKey.export({type:'spki',format:'der'})) ||
      !leaf.checkPrivateKey(createPrivateKey(key)) || Date.parse(leaf.validFrom)>Date.now() || Date.parse(leaf.validTo)<=Date.now())
     throw new Error('Separate valid execution certificate required');
   const credential=new WorkloadIdentityCredential({tenantId:TENANT,clientId,tokenFilePath});
@@ -155,7 +156,7 @@ async function sendToBob(execution:ExecutionRequest) {
     await rpc('notifications/initialized',{},30000,true);
     // Recheck expiry after initialization. Downstream consumes the nonce durably;
     // never retry or classify a transport failure after submission as rejection.
-    if(Date.parse(execution.approvalEnvelope.expiresAt)<=Date.now())throw new Error('Approval expired before submission');
+    if(Date.parse(execution.approvalEnvelope.expiresAt)<=Date.now() || !gatewayAccessModes().execute.scopePresent)throw new Error('Approval or delegated identity expired before submission');
     submitted=true;
     const outcome=await rpc('tools/call',{name:'bob_executeGatewayOperations',arguments:{tenantId:TENANT,request:execution}},3750000);
     if(outcome.isError===true||!Array.isArray(outcome.content)||outcome.content.length!==1)throw new Error('Bob outcome unavailable');
