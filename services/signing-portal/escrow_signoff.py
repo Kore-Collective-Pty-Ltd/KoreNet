@@ -261,3 +261,26 @@ def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str,
     if "Legal_Signer" in legs and treasury_signed and signed_by_me(item.get("treasurySignerName")):
         legs.remove("Legal_Signer")
     return legs
+
+
+def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
+    """Use ApprovalController.GetPendingApprovals, which scopes by caller ID.
+    Never substitute a global queue or report a retrieval failure as zero.
+    """
+    if not configured() or not user.get("email"):
+        return None
+    try:
+        response = _request("GET", "/api/Approval/pending", user)
+        if response.status_code != 200:
+            log.warning("per-user workflow approval queue HTTP %s", response.status_code)
+            return None
+        doc = response.json()
+        if not isinstance(doc, dict) or doc.get("success") is not True:
+            return None
+        rows = doc.get("approvals")
+        if not isinstance(rows, list) or not all(isinstance(row, dict) and row.get("requestId") for row in rows):
+            return None
+        return rows
+    except Exception as exc:
+        log.warning("per-user workflow approval queue failed: %s", type(exc).__name__)
+        return None

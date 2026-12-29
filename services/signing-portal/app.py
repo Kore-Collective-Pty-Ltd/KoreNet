@@ -419,7 +419,7 @@ def _pill(status: str) -> str:
 
 _DASHBOARD_BODY = """
 <div class="kpi-strip">
-    <div class="kpi-item"><div class="kv warn">{{ counts.inbox }}</div><div class="kl">Awaiting my signature</div></div>
+    <div class="kpi-item"><div class="kv warn">{{ counts.inbox }}</div><div class="kl">Awaiting my signature or approval</div></div>
     <div class="kpi-item"><div class="kv">{{ counts.pending }}</div><div class="kl">Pending</div></div>
     <div class="kpi-item"><div class="kv">{{ counts.complete }}</div><div class="kl">Complete · history</div></div>
 </div>
@@ -429,6 +429,7 @@ _DASHBOARD_BODY = """
     {% endfor %}
 </nav>
 {% if escrow_error %}<div class="flash err">Escrow queue unavailable: {{ escrow_error }}. Counts exclude unavailable escrow records.</div>{% endif %}
+{% if workflow_error %}<div class="flash err">Per-user workflow approval queue unavailable. Counts exclude that source.</div>{% endif %}
 {% if tab == 'pending' %}
 <div class="card"><h2>Pending review</h2><p>Review individual items, record your own authorized signature, or void an envelope you created with a reason. The owning service enforces signer authority and release gates. Fully signed escrows remain here until their recorded workflow reaches a terminal state.</p>{% if escrow_role == 'Owner_Signer' %}<p><b>Owner review enabled:</b> your authenticated owner designation is recognized by the escrow API. Review individual pending items; each signature remains subject to server-side authorization.</p>{% endif %}</div>
 {% elif tab == 'complete' %}
@@ -452,6 +453,19 @@ _DASHBOARD_BODY = """
     {% elif tab == 'inbox' %}<div class="empty">Nothing awaiting your envelope signature.</div>
     {% else %}<div class="empty">No envelopes in this view.</div>{% endif %}
 </div>
+{% if tab != 'complete' %}
+<div class="card"><h2>Workflow approvals for you</h2>
+{% if workflow_error %}<div class="empty">Current approvals could not be retrieved. Open the authoritative workflow to review.</div>
+{% elif workflow_approvals %}
+<table><tr><th>Request</th><th>Type</th><th>Created</th></tr>
+{% for approval in workflow_approvals %}
+<tr><td>{{ approval.requestId }}</td><td>{{ approval.paymentType or 'Workflow' }}</td><td>{{ approval.createdAt or 'Unknown' }}</td></tr>
+{% endfor %}</table>
+{% else %}<div class="empty">No workflow approvals returned for your authenticated identity.</div>{% endif %}
+<p><a class="btn small" href="https://approvals.korenet.cloud/">Open authoritative approval workflow</a></p>
+<div class="hint">The workflow service enforces the actual vote entitlement, maker-checker and signature requirements. Portal envelope signatures do not approve these requests.</div>
+</div>
+{% endif %}
 """
 
 
@@ -644,7 +658,7 @@ _ESCROW_DASH_BODY = """
         </tr>
         {% endfor %}
     </table>
-    {% if not escrow_role %}
+    {% if not escrow_role and tab != 'complete' %}
     <div class="hint" style="margin-top:10px">Your account is not on the escrow signer roster — items are visible read-only. Signing requires a roster designation (Treasury / Legal / dual).</div>
     {% endif %}
     {% else %}
@@ -791,6 +805,10 @@ def dashboard():
     envelopes = _envelope_queues(user)
     escrow_queue = escrow_signoff.fetch_queue(user)
     escrows = escrow_signoff.split_queue(escrow_queue, user)
+    workflow = escrow_signoff.fetch_pending_approvals(user)
+    counts = {key: len(envelopes[key]) + len(escrows[key]) for key in envelopes}
+    for key in ("inbox", "pending"):
+        counts[key] += len(workflow or [])
     escrow_error = None
     if escrow_queue is None and escrow_signoff.configured():
         escrow_error = "queue request failed"
@@ -800,7 +818,9 @@ def dashboard():
         "Dashboard",
         _DASHBOARD_BODY + _ESCROW_DASH_BODY,
         tab=tab,
-        counts={key: len(envelopes[key]) + len(escrows[key]) for key in envelopes},
+        counts=counts,
+        workflow_approvals=workflow or [],
+        workflow_error=workflow is None,
         envelopes=envelopes[tab],
         pill=_pill,
         escrow_items=escrows[tab],

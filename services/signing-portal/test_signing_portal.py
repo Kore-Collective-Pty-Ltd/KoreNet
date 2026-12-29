@@ -464,3 +464,28 @@ def test_quorum_projection_requires_verified_votes(client, monkeypatch):
     assert b"Projected review" not in client.get("/?tab=complete").data
     assert client.post(f"/envelope/{env['id']}/sign",
                        data={"typed_signature": "Not quorum", "payload_sha256": env["payloadSha256"]}).status_code == 409
+
+
+def test_workflow_approval_card_remains_recipient_bound(client, monkeypatch):
+    import app as portal
+    _login(client)
+    calls = []
+    def pending(user):
+        calls.append(user["email"])
+        return [{"requestId": "assigned-approval", "paymentType": "Review"}]
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", pending)
+    inbox = client.get("/?tab=inbox").data
+    assert b"assigned-approval" in inbox
+    assert b"Open authoritative approval workflow" in inbox
+    assert calls == ["signer@korenet.cloud"]
+    assert b"assigned-approval" not in client.get("/?tab=complete").data
+    assert calls == ["signer@korenet.cloud", "signer@korenet.cloud"]
+
+
+def test_workflow_approval_read_failure_is_not_zero(client, monkeypatch):
+    import app as portal
+    _login(client)
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", lambda user: None)
+    body = client.get("/").data
+    assert b"Per-user workflow approval queue unavailable" in body
+    assert b"No workflow approvals returned" not in body
