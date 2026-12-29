@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
@@ -67,6 +69,40 @@ public sealed class PostSettlementEvidenceReadController(
     private static bool TryKey(string value, out Guid key) =>
         (Guid.TryParseExact(value, "D", out key) || Guid.TryParseExact(value, "N", out key)) && key != Guid.Empty;
 
+    // PaymentOpsController records the canonical atomic result's OperationId as
+    // atomicSettlementId. Require the writer's KoreId binding in addition to the
+    // payment, vault, amount and currency checks below. Never parse free text.
+    private static string? ReadOperation(string? metadata, Guid koreId)
+    {
+        if (string.IsNullOrWhiteSpace(metadata) || metadata.Length > 16384) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(metadata, new JsonDocumentOptions { MaxDepth = 16 });
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object ||
+                !root.TryGetProperty("koreId", out var owner) || owner.ValueKind != JsonValueKind.String ||
+                !TryKey(owner.GetString()!, out var bound) || bound != koreId ||
+                !root.TryGetProperty("atomicSettlementId", out var id) || id.ValueKind != JsonValueKind.String)
+                return null;
+            var value = id.GetString()!;
+            if (!Regex.IsMatch(value, @"\AASTL-[0-9]{17,18}-[0-9a-f]{8}\z")) return null;
+            var names = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var field in root.EnumerateObject())
+            {
+                if (!names.Add(field.Name)) return null;
+                var name = field.Name.Replace("_", "").ToLowerInvariant();
+                if ((name is "operationid" or "operationsid" or "canonicaloperationid") &&
+                    (field.Value.ValueKind != JsonValueKind.String || field.Value.GetString() != value))
+                    return null;
+                if ((name is "runid" or "trackingid" or "correlationid") &&
+                    field.Value.ValueKind == JsonValueKind.String && field.Value.GetString() == value)
+                    return null;
+            }
+            return value;
+        }
+        catch (JsonException) { return null; }
+    }
+
     [HttpGet("{koreId}/read-access")]
     [HttpGet("/api/v1/payment/observer/{koreId}/read-access")]
     public Task<IActionResult> CheckReadAccess(string koreId, CancellationToken ct) =>
@@ -99,7 +135,7 @@ public sealed class PostSettlementEvidenceReadController(
             var payments = await db.Payments.AsNoTracking()
                 .Where(p => p.KoreId == key || p.Id == key || p.UETR == key)
                 .Select(p => new { p.Id, p.KoreId, p.UETR, p.SourceVaultId, p.Amount, p.Currency,
-                    p.ReceiverInstitution, p.CurrentState, p.CreatedAt })
+                    p.Rail, p.ReceiverInstitution, p.CurrentState, p.CreatedAt })
                 .Take(2).ToListAsync(ct);
             // Do not expose which lookup keys exist outside the caller's grant.
             if (payments.Count != 1) return Forbid();
@@ -117,7 +153,7 @@ public sealed class PostSettlementEvidenceReadController(
             var rows = await db.SettlementTransactions.AsNoTracking()
                 .Where(t => keys.Contains(t.PaymentId))
                 .Select(t => new { t.Id, t.PaymentId, t.Uetr, t.Amount, t.Currency, t.VaultId,
-                    t.Status, t.GlPosted, t.SettledAt })
+                    t.Metadata, t.Status, t.GlPosted, t.SettledAt })
                 .Take(2).ToListAsync(ct);
             if (rows.Count != 1) return Conflict(new { error = "SETTLEMENT_LINK_UNVERIFIED" });
             var row = rows[0];
@@ -155,6 +191,24 @@ public sealed class PostSettlementEvidenceReadController(
             var paymentId = row.Id;
             if (view == View.Access)
                 return Ok(new { success = true, koreId, paymentId, allowed = true });
+            var operationId = ReadOperation(row.Metadata, p.KoreId);
+            var operationIdSource = operationId == null ? "UNVERIFIED" : "LINKED_ATOMIC_SETTLEMENT";
+            // The register defaults Rail to SWIFT. Only an explicit non-SWIFT rail
+            // can select the internal reference in the display slot.
+            var rail = p.Rail?.Trim().ToUpperInvariant() switch
+            {
+                "INTERNAL" or "BOOK_TRANSFER" or "DLT" or "USETTL" or "UNIVERSAL_SETTLEMENT"
+                    or "UNIFIED_SETTLEMENT" or "FEDNOW" or "ACH" or "SEPA" or "SAMOS"
+                    or "PAYSHAP" or "FEDWIRE" => p.Rail.Trim().ToUpperInvariant(),
+                _ => null
+            };
+            var fallback = !uetr.HasValue && rail != null && operationId != null;
+            var displayReference = new
+            {
+                label = fallback ? "Operations ID" : "UETR",
+                value = fallback ? operationId : uetr?.ToString("D")
+            };
+
             // A settlement timestamp and a GL posting record internal activity only.
             var visibilityState = row.GlPosted ? "INTERNAL_GL_POSTED" : "INTERNAL_GL_PENDING";
             if (view == View.Execution)
@@ -165,6 +219,7 @@ public sealed class PostSettlementEvidenceReadController(
                     ledgerStatus = row.Status, glPosted = row.GlPosted, visibilityState,
                     executionStatus = "UNVERIFIED", bankCredit = "UNVERIFIED",
                     receiverInstitution, receiverInstitutionSource, uetr, uetrSource,
+                    operationId, operationIdSource, rail, displayReference,
                     service = "PaymentExecution", timestamp = DateTime.UtcNow
                 });
             if (view == View.Status)
@@ -173,7 +228,7 @@ public sealed class PostSettlementEvidenceReadController(
                     success = true, found = true, paymentId, koreId, currentState = row.Status,
                     visibilityState, bankCredit = "UNVERIFIED", settled = (bool?)null,
                     internalSettledAt = row.SettledAt, glPosted = row.GlPosted,
-                    isFrozen = (bool?)null, rail = (string?)null,
+                    isFrozen = (bool?)null, rail, operationId, operationIdSource, displayReference,
                     amount = row.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
                     currency = row.Currency, receiverInstitution, receiverInstitutionSource, uetr, uetrSource
                 });
@@ -181,6 +236,7 @@ public sealed class PostSettlementEvidenceReadController(
                 return Ok(new
                 {
                     success = true, found = true, paymentId, uetr = koreId, uetrSource, receiverInstitution, receiverInstitutionSource,
+                    operationId, operationIdSource, rail, displayReference,
                     paymentStatus = new
                     {
                         currentState = row.Status, visibilityState, bankCredit = "UNVERIFIED",
@@ -194,7 +250,7 @@ public sealed class PostSettlementEvidenceReadController(
                     .Where(t => t.PaymentId == p.Id)
                     .OrderByDescending(t => t.At).ThenByDescending(t => t.Id).Take(100)
                     .Select(t => new { t.Id, t.FromState, t.ToState, t.At }).ToListAsync(ct);
-                return Ok(new { success = true, paymentId, koreId, transitions, limit = 100 });
+                return Ok(new { success = true, paymentId, koreId, operationId, operationIdSource, transitions, limit = 100 });
             }
 
             var bankAcks = await db.BankAcks.AsNoTracking().Where(a => a.PaymentId == p.Id)
@@ -207,7 +263,7 @@ public sealed class PostSettlementEvidenceReadController(
                 .OrderByDescending(v => v.LastCheckedAt).ThenByDescending(v => v.Id).Take(100)
                 .Select(v => new { v.Id, v.IsCustomerVisible, v.AvailableBalanceIndicated, v.LastCheckedAt })
                 .ToListAsync(ct);
-            return Ok(new { success = true, paymentId, koreId, bankAcks, settlements, visibilities,
+            return Ok(new { success = true, paymentId, koreId, operationId, operationIdSource, bankAcks, settlements, visibilities,
                 limitPerCollection = 100, bankCredit = "UNVERIFIED" });
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }

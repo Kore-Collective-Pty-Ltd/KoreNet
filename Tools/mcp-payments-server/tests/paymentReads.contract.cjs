@@ -104,8 +104,8 @@ test('empty history with an echoed lookup key is still unverified', async () => 
   assert.ok(failed);
 });
 
-test('bound evidence containing a record passes through unchanged', async () => {
-  const data = { success: true, koreId, paymentId: rowId, bankCredit: 'UNVERIFIED', bankAcks: [{ id: correlationId, bankRole: 'RECEIVER', ackStatus: 'PENDING', ackAt: '2026-01-01T10:00:00Z' }], settlements: [], visibilities: [] };
+test('bound evidence keeps explicit operation provenance', async () => {
+  const data = { success: true, koreId, paymentId: rowId, bankCredit: 'UNVERIFIED', operationId: null, operationIdSource: 'UNVERIFIED', bankAcks: [{ id: correlationId, bankRole: 'RECEIVER', ackStatus: 'PENDING', ackAt: '2026-01-01T10:00:00Z' }], settlements: [], visibilities: [] };
   const result = await call('getPostSettlementEvidence', { koreId }, '/api/v1/payment/observer/' + koreId + '/evidences', data);
   assert.deepEqual(result, { failed: false, body: data });
 });
@@ -254,5 +254,33 @@ test('two replicas serve one stateless initialization and call with isolated ide
   } finally {
     global.fetch = originalFetch;
     for (const r of replicas) { r.closeAllConnections(); r.close(); }
+  }
+});
+
+test('keep the Operations ID even with a UETR, without ever populating the wire field', async () => {
+  const operationId = 'ASTL-202610162319350000-1234abcd';
+  const data = { success: true, found: true, glPosted: true, koreId, paymentId: rowId,
+    operationId, operationIdSource: 'LINKED_ATOMIC_SETTLEMENT', rail: 'DLT',
+    uetr: null, uetrSource: 'UNRECORDED' };
+  const status = async changes => (await call('getPostSettlementStatus', { koreId },
+    '/api/v1/payment/observer/' + koreId + '/status', { ...data, ...changes })).body;
+  const internal = await status({});
+  assert.equal(internal.uetr, null);
+  assert.deepEqual(internal.displayReference, { label: 'Operations ID', value: operationId });
+  for (const rail of ['SWIFT', 'UNKNOWN', null, 'DLT']) {
+    const withUetr = await status({ rail, uetr: correlationId, uetrSource: 'PAYMENT' });
+    assert.equal(withUetr.operationId, operationId);
+    assert.deepEqual(withUetr.displayReference, { label: 'UETR', value: correlationId });
+    if (rail !== 'DLT') {
+      const missing = await status({ rail });
+      assert.equal(missing.operationId, operationId);
+      assert.deepEqual(missing.displayReference, { label: 'UETR', value: null });
+    }
+  }
+  for (const changes of [{ operationIdSource: null }, { operationId: koreId }, { runId: operationId },
+    { trackingId: operationId }, { operationId: operationId + '-run' }]) {
+    const result = await status(changes);
+    assert.equal(result.operationId, null);
+    assert.equal(result.displayReference.value, null);
   }
 });
