@@ -153,6 +153,12 @@ def load_policy(path: Path) -> Policy:
         if not isinstance(tool, str) or not isinstance(tier, str) or tier not in tiers:
             raise PolicyError(f"tool {tool} has unknown tier {tier!r}")
 
+    # Operational execution is a dedicated exact tool contract, never a generic tier.
+    if "executor.execute" in tools and tools["executor.execute"] != "OPERATIONAL_EXECUTION":
+        raise PolicyError("executor.execute requires its dedicated operational tier")
+    if any(tier == "OPERATIONAL_EXECUTION" and tool != "executor.execute" for tool, tier in tools.items()):
+        raise PolicyError("operational execution tier accepts only executor.execute")
+
     aliases = raw.get("diagnosticAliases", [])
     if not isinstance(aliases, list):
         raise PolicyError("diagnosticAliases must be a list")
