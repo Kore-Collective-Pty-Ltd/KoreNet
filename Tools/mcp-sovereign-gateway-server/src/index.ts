@@ -1889,7 +1889,17 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
       'Signed mailbox identity is not configured',
       { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
   }
-  const changes = await benjiiDelegateGet(endpoint + (filterCorrId ? '?correlation_id=' + encodeURIComponent(filterCorrId) : ''), corrId);
+  let changes: Awaited<ReturnType<typeof benjiiDelegateGet>>;
+  try {
+    changes = await benjiiDelegateGet(endpoint + (filterCorrId ? '?correlation_id=' + encodeURIComponent(filterCorrId) : ''), corrId);
+  } catch (e) {
+    const status = (e as { httpStatus?: unknown } | null)?.httpStatus;
+    const httpStatus = typeof status === 'number' && Number.isInteger(status) && status >= 400 && status <= 599 ? status : null;
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'INBOX_UPSTREAM_UNAVAILABLE',
+      'Signed recipient-bound mailbox request failed; delivery cannot be verified',
+      { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN',
+        requestedCorrelationId: filterCorrId ?? null, upstreamHttpStatus: httpStatus });
+  }
   const payload = (changes.payload ?? {}) as Record<string, unknown>;
   if (payload['recipientBound'] !== true || !Array.isArray(payload['changes'])) {
     return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'RECIPIENT_CONTRACT_REQUIRED',
