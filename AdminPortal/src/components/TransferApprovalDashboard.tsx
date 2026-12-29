@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { approvalQueuePath, isExactQueueResponse, matchesHandoff, parseApprovalHandoff } from './approvalHandoff';
 
 interface TransferApprovalDashboardProps {
   user: {
@@ -48,7 +50,9 @@ interface ApprovalApiResponse {
 }
 
 export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps> = ({ user, token, onUserAction }) => {
-  const exactRequestId = new URLSearchParams(window.location.search).get('requestId');
+  const { search } = useLocation();
+  const handoff = useMemo(() => parseApprovalHandoff(search), [search]);
+  const exactRequestId = handoff.kind === 'exact' ? handoff.requestId : null;
   const [statusFilter, setStatusFilter] = useState<'ALL' | ApprovalStatus>('ALL');
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -66,9 +70,7 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
       const apiBase = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
       try {
-        const path = exactRequestId === null
-          ? '/api/v1/approvals/queue?limit=100'
-          : '/api/v1/approvals/assigned?requestId=' + encodeURIComponent(exactRequestId);
+        const path = approvalQueuePath(handoff);
         const response = await fetch(apiBase + path, {
           signal: controller.signal,
           headers: {
@@ -83,8 +85,7 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
         }
 
         const items = await response.json() as ApprovalApiResponse[];
-        if (!Array.isArray(items) || (exactRequestId !== null &&
-            (items.length !== 1 || items[0].id !== exactRequestId || items[0].requestId !== exactRequestId))) {
+        if (!isExactQueueResponse(items, handoff)) {
           throw new Error('The exact approval request could not be verified.');
         }
         const mapped = items.map(item => ({
@@ -118,26 +119,25 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
       active = false;
       controller.abort();
     };
-  }, [token, exactRequestId]);
+  }, [token, handoff, exactRequestId]);
 
-  const filteredRequests = useMemo(() => {
-    return statusFilter === 'ALL'
-      ? requests
-      : requests.filter(request => request.status === statusFilter);
-  }, [requests, statusFilter]);
+  const visibleRequests = useMemo(() => requests.filter(request => matchesHandoff(request.id, handoff)), [requests, handoff]);
+  const filteredRequests = useMemo(() => statusFilter === 'ALL'
+    ? visibleRequests
+    : visibleRequests.filter(request => request.status === statusFilter), [visibleRequests, statusFilter]);
 
   const selectedRequest = filteredRequests.find(request => request.id === selectedId &&
     (exactRequestId === null || request.id === exactRequestId)) ?? null;
 
   const metrics = useMemo(() => ({
-    pending: requests.filter(request => request.status === 'PENDING_CHECKER').length,
-    blocked: requests.filter(request => request.status === 'BLOCKED').length,
-    approved: requests.filter(request => request.status === 'APPROVED_FOR_RELEASE').length,
-    rejected: requests.filter(request => request.status === 'REJECTED').length,
-  }), [requests]);
+    pending: visibleRequests.filter(request => request.status === 'PENDING_CHECKER').length,
+    blocked: visibleRequests.filter(request => request.status === 'BLOCKED').length,
+    approved: visibleRequests.filter(request => request.status === 'APPROVED_FOR_RELEASE').length,
+    rejected: visibleRequests.filter(request => request.status === 'REJECTED').length,
+  }), [visibleRequests]);
 
   const applyAction = async (requestId: string, action: 'approve' | 'reject') => {
-    if (exactRequestId !== null && requestId !== exactRequestId) {
+    if (!matchesHandoff(requestId, handoff)) {
       setError('Exact request mismatch; no decision submitted.');
       return;
     }
