@@ -17,20 +17,26 @@
 # feed the paypack document, not this certificate.
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from decimal import Decimal
-from pathlib import Path
 import hashlib
 import os
 import re
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
 from uuid import UUID
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
-
+from reportlab.platypus import (
+    Image,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 
 def _safe_hash(seed: str) -> str:
@@ -46,33 +52,75 @@ def _reference_rows(tx: dict, payment_status: dict | None) -> list[list[str]]:
     fallback = False
     if payment_status is not None:
         status = payment_status
-        if (status.get("success") is not True or status.get("found") is not True
-                or not tx.get("kore_id") or status.get("koreId") != tx["kore_id"]
-                or not tx.get("settlement_row_id") or status.get("paymentId") != tx["settlement_row_id"]
-                or not tx.get("currency") or status.get("currency") != tx["currency"]
-                or Decimal(str(status["amount"])) != Decimal(str(tx["amount"]))):
+        if (
+            status.get("success") is not True
+            or status.get("found") is not True
+            or not tx.get("kore_id")
+            or status.get("koreId") != tx["kore_id"]
+            or not tx.get("settlement_row_id")
+            or status.get("paymentId") != tx["settlement_row_id"]
+            or not tx.get("currency")
+            or status.get("currency") != tx["currency"]
+            or Decimal(str(status["amount"])) != Decimal(str(tx["amount"]))
+        ):
             raise ValueError("Settlement record does not match certificate transaction")
         recorded = status.get("uetr")
         if recorded:
             if status.get("uetrSource") not in {"PAYMENT", "LINKED_SETTLEMENT"} or (
-                    raw and UUID(raw) != UUID(recorded)):
+                raw and UUID(raw) != UUID(recorded)
+            ):
                 raise ValueError("Conflicting UETR evidence")
             raw = recorded
         elif raw:
             raise ValueError("UETR absent from linked record")
         candidate = status.get("operationId")
-        if (status.get("operationIdSource") == "LINKED_ATOMIC_SETTLEMENT"
-                and isinstance(candidate, str) and re.fullmatch(r"ASTL-[0-9]{17,18}-[0-9a-f]{8}", candidate)
-                and candidate not in (tx.get(k) for k in ("run_id", "exec_id", "tracking_id", "correlation_id"))):
+        if (
+            status.get("operationIdSource") == "LINKED_ATOMIC_SETTLEMENT"
+            and isinstance(candidate, str)
+            and re.fullmatch(r"ASTL-[0-9]{17,18}-[0-9a-f]{8}", candidate)
+            and candidate
+            not in (
+                tx.get(k)
+                for k in ("run_id", "exec_id", "tracking_id", "correlation_id")
+            )
+        ):
             operation = candidate
-        fallback = (not raw and operation is not None and status.get("uetrSource") == "UNRECORDED"
-                    and status.get("rail") in {"INTERNAL", "BOOK_TRANSFER", "DLT", "USETTL",
-                        "UNIVERSAL_SETTLEMENT", "UNIFIED_SETTLEMENT", "FEDNOW", "ACH", "SEPA",
-                        "SAMOS", "PAYSHAP", "FEDWIRE"}
-                    and status.get("displayReference") == {"label": "Operations ID", "value": operation})
-    if raw and (UUID(raw).version != 4 or any(
+        fallback = (
+            not raw
+            and operation is not None
+            and status.get("uetrSource") == "UNRECORDED"
+            and status.get("rail")
+            in {
+                "INTERNAL",
+                "BOOK_TRANSFER",
+                "DLT",
+                "USETTL",
+                "UNIVERSAL_SETTLEMENT",
+                "UNIFIED_SETTLEMENT",
+                "FEDNOW",
+                "ACH",
+                "SEPA",
+                "SAMOS",
+                "PAYSHAP",
+                "FEDWIRE",
+            }
+            and status.get("displayReference")
+            == {"label": "Operations ID", "value": operation}
+        )
+    if raw and (
+        UUID(raw).version != 4
+        or any(
             str(tx.get(k)).lower().replace("-", "") == UUID(raw).hex
-            for k in ("kore_id", "settlement_row_id", "run_id", "exec_id", "tracking_id", "correlation_id"))):
+            for k in (
+                "kore_id",
+                "settlement_row_id",
+                "run_id",
+                "exec_id",
+                "tracking_id",
+                "correlation_id",
+            )
+        )
+    ):
         raise ValueError("Invalid or reused UETR")
     operation_row = ["Operations ID", operation or "Unverified"]
     if fallback:
@@ -80,17 +128,36 @@ def _reference_rows(tx: dict, payment_status: dict | None) -> list[list[str]]:
     return [["UETR", str(UUID(raw)) if raw else "Unverified"], operation_row]
 
 
-def generate_finality_certificate_pdf(tx: dict, output_dir: Path, *, payment_status: dict | None = None) -> Path:
+def generate_finality_certificate_pdf(
+    tx: dict, output_dir: Path, *, payment_status: dict | None = None
+) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     file_name = f"FINALITY_SETTLEMENT_CERTIFICATE_{tx['runbook_id']}_{ts}.pdf"
     output_path = output_dir / file_name
 
-    doc = SimpleDocTemplate(str(output_path), pagesize=A4, topMargin=36, bottomMargin=36,
-                            leftMargin=48, rightMargin=48)
+    doc = SimpleDocTemplate(
+        str(output_path),
+        pagesize=A4,
+        topMargin=36,
+        bottomMargin=36,
+        leftMargin=48,
+        rightMargin=48,
+    )
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="TitleCenter", parent=styles["Title"], alignment=1, textColor=colors.HexColor("#0B3A53")))
-    styles.add(ParagraphStyle(name="Head", parent=styles["Heading2"], textColor=colors.HexColor("#0B3A53")))
+    styles.add(
+        ParagraphStyle(
+            name="TitleCenter",
+            parent=styles["Title"],
+            alignment=1,
+            textColor=colors.HexColor("#0B3A53"),
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Head", parent=styles["Heading2"], textColor=colors.HexColor("#0B3A53")
+        )
+    )
 
     story = []
 
@@ -102,8 +169,15 @@ def generate_finality_certificate_pdf(tx: dict, output_dir: Path, *, payment_sta
         story.append(Image(str(banner), width=6.8 * inch, height=1.0 * inch))
         story.append(Spacer(1, 0.15 * inch))
 
-    story.append(Paragraph("KORENATION FINALITY SETTLEMENT CERTIFICATE", styles["TitleCenter"]))
-    story.append(Paragraph("Sovereign Stack v7.7.7 | OMEGA ULTRA / omega777 / GODMODE / ETERNAL / LIFE / GENESIS / SATOSHI", styles["BodyText"]))
+    story.append(
+        Paragraph("KORENATION FINALITY SETTLEMENT CERTIFICATE", styles["TitleCenter"])
+    )
+    story.append(
+        Paragraph(
+            "Sovereign Stack v7.7.7 | OMEGA ULTRA / omega777 / GODMODE / ETERNAL / LIFE / GENESIS / SATOSHI",
+            styles["BodyText"],
+        )
+    )
     story.append(Spacer(1, 0.2 * inch))
 
     cert_rows = [
@@ -184,7 +258,9 @@ def generate_finality_certificate_pdf(tx: dict, output_dir: Path, *, payment_sta
         story.append(Image(str(seal), width=1.2 * inch, height=1.2 * inch))
 
     story.append(Spacer(1, 0.2 * inch))
-    story.append(Paragraph("Internal record. Electronic signature unverified.", styles["Italic"]))
+    story.append(
+        Paragraph("Internal record. Electronic signature unverified.", styles["Italic"])
+    )
 
     doc.build(story)
     return output_path
@@ -220,21 +296,18 @@ def main() -> None:
         "value_date": now.strftime("%Y-%m-%d"),
         "settlement_type": "T+0 IMMEDIATE INTERNAL BOOK TRANSFER",
         "purpose": "Internal treasury journal transfer",
-
         "originator_name": "KORE COLLECTIVE PTY LTD",
         "originator_account": "STANDARD-BANK-TREASURY",
         "originator_bank": "STANDARD BANK",
         "originator_swift": "SBZAZAJJ",
         "originator_branch": "051001",
         "originator_color": "#003366",
-
         "beneficiary_name": "BW Maiden",
         "beneficiary_account": "10277185279",
         "beneficiary_bank": "Standard Bank",
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "beneficiary_account_type": "Cheque",
-
         "escrow_id": f"ESC-{date_tag}-{h[28:40].upper()}",
         "release_id": f"REL-{date_tag}-{h[40:52].upper()}",
         "certificate_hash": hashlib.md5(seed.encode("utf-8")).hexdigest(),
@@ -248,18 +321,23 @@ def main() -> None:
         # W24: was a hardcoded "STANDARD-BANK-BOOK-TRANSFER-ACK" literal — a
         # fabricated bank ack reference. Env-derived only; absent env the
         # honest floor is emitted (no ack evidence exists for sample data).
-        "bank_ack": os.environ.get(
-            "BANK_ACK_REFERENCE", "UNVERIFIED-NOT-EVIDENCED"
-        ),
+        "bank_ack": os.environ.get("BANK_ACK_REFERENCE", "UNVERIFIED-NOT-EVIDENCED"),
         "transfer_track_ok": "UNVERIFIED",
         # W24: timeline stages are template/sample progression — no transfer
         # actually ran, so "OK" asserted false completion. Honest floor.
         "tracker_timeline": [
             {"at": now.isoformat(), "stage": "INITIATED", "status": "UNVERIFIED"},
-            {"at": now.isoformat(), "stage": "POSTED_TO_LEDGER", "status": "UNVERIFIED"},
-            {"at": now.isoformat(), "stage": "FINALITY_CONFIRMED", "status": "UNVERIFIED"},
+            {
+                "at": now.isoformat(),
+                "stage": "POSTED_TO_LEDGER",
+                "status": "UNVERIFIED",
+            },
+            {
+                "at": now.isoformat(),
+                "stage": "FINALITY_CONFIRMED",
+                "status": "UNVERIFIED",
+            },
         ],
-
         "runbook_id": runbook_id,
         "exec_id": exec_id,
         "correlation_id": correlation_id,
@@ -271,8 +349,12 @@ def main() -> None:
     }
 
     # override branding asset paths for local workspace
-    paypack.KORENATION_CREST_PATH = str(Path("assets/branding/korenation_crest.png").resolve())
-    paypack.KORENATION_SEAL_PATH = str(Path("assets/branding/korenation_seal.png").resolve())
+    paypack.KORENATION_CREST_PATH = str(
+        Path("assets/branding/korenation_crest.png").resolve()
+    )
+    paypack.KORENATION_SEAL_PATH = str(
+        Path("assets/branding/korenation_seal.png").resolve()
+    )
     stamp = Path("assets/branding/kore_collective_stamp.png").resolve()
     paypack.KORE_STAMP_PATH = str(stamp)
 
