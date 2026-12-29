@@ -60,7 +60,7 @@ export function gatewayAccessModes(caller: CallerIdentity | undefined = callerCo
     read: { scope: 'KoreNet.Read', scopePresent: scopes.includes('KoreNet.Read'), resourceEntitlement: 'PER_OPERATION' },
     write: { scope: 'KoreNet.Write', scopePresent: scopes.includes('KoreNet.Write'), resourceEntitlement: 'PER_OPERATION' },
     execute: { proposedScope: 'KoreNet.Execute', scopePresent: scopes.includes('KoreNet.Execute'),
-      state: 'NOT_ENABLED', resourceEntitlement: 'NOT_VERIFIED', signedApprovalRequired: true,
+      state: process.env.KORENET_BOB_EXECUTE_ENABLED==='true' && process.env.KORENET_EXECUTE_SCOPE_REGISTERED==='true' ? 'CONFIGURED_NOT_VERIFIED' : 'NOT_ENABLED', resourceEntitlement: 'NOT_VERIFIED', signedApprovalRequired: true,
       dedicatedExecutionBindingRequired: true, pnrPreflightRequired: true,
       readinessCredentialMayExecute: false },
   };
@@ -69,7 +69,7 @@ export function executorRequirements() {
   return {classification:'PRODUCTION_EXECUTOR_CONTRACT', endpoint:ENDPOINT.origin+ENDPOINT.pathname,
     tenant:TENANT, approvedOperationalRunbooks:RUNBOOKS, accessModes:gatewayAccessModes(),
     required:['verified delegated operator entitlement','approved gateway-owned mTLS credential binding','Bob executable registry receipt','signed approval for exact parameters/correlation/nonce','PNR preflight and independent release gates','authenticated outcome and audit reconciliation'],
-    financialExecution:'PROHIBITED_THROUGH_CHATGPT', directChatExecution:'NOT_ENABLED', executionAttempted:false};
+    financialExecution:'PROHIBITED_THROUGH_CHATGPT', directChatExecution:process.env.KORENET_BOB_EXECUTE_ENABLED==='true' && process.env.KORENET_EXECUTE_SCOPE_REGISTERED==='true' ? 'CONFIGURED_NOT_VERIFIED' : 'NOT_ENABLED', executionAttempted:false};
 }
 async function credential(name:string) {
   const file=process.env[name];
