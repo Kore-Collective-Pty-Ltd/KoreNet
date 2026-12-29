@@ -75,6 +75,7 @@ export async function withGoLiveDiscovery(catalogue: unknown, correlationId: str
   list: (signal: AbortSignal) => Promise<unknown>) {
   const data = z.object({ mcpServers: z.array(z.object({ server: z.string() }).passthrough()) })
     .passthrough().parse(catalogue);
+  if (data.error || data.success === false || data.isError === true) throw new Error('Gateway catalogue unavailable');
   const apiListed = data.mcpServers.some(entry => entry.server.toLowerCase() === 'golive');
   const info = { apiListed, source: 'golive/tools/list', executionVerified: false,
     localRequirements: 'golive.execution_requirements' };

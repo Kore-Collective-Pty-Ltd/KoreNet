@@ -1,4 +1,4 @@
-import { fleetMcpUrls } from './fleetBindings';
+import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
  *
@@ -576,7 +576,8 @@ async function gatewayRequest(method: 'GET' | 'POST', path: string, body: unknow
 }
 
 async function discoverGateway(correlationId: string) {
-  const catalogue = await gatewayRequest('GET', '/api/v1/mcp', null, correlationId);
+  const catalogue = withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, correlationId),
+    REST_FLEET['m365.onedrive_drive']?.server);
   // One stateless list. An older replica may reject it, in which case the
   // API catalogue remains intact and the observation is unverified.
   const observed = await withGoLiveDiscovery(catalogue, correlationId, async signal => {
@@ -587,7 +588,7 @@ async function discoverGateway(correlationId: string) {
     return reply.payload;
   });
   return toolResult(correlationId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ',
-    'API catalogue and separate GO LIVE tool discovery. No execution or health assertion.', observed);
+    'API catalogue, direct binding declarations and separate GO LIVE tool discovery. No execution or health assertion.', observed);
 }
 
 function toolResult(correlationId: string, classification: OriginClassification, sourceSystem: string, endpoint: string, policyDecision: string, verificationBasis: string, payload: unknown) {

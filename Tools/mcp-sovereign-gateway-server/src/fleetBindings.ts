@@ -25,3 +25,16 @@ export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.en
     server === 'payments' ? undefined : `http://mcp-${service}.default.svc.cluster.local:8080/mcp`];
   return [...new Set(urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, '')))];
 }
+
+// Direct sessions bypass the API invoke registry. This is metadata only.
+export function withDriveDiscovery(value: unknown, server?: string): unknown {
+  if (!server || !value || typeof value !== 'object') return value;
+  const data = value as Record<string, unknown>;
+  const rows = data.mcpServers;
+  if (!Array.isArray(rows) || data.error || data.success === false ||
+      rows.some(row => typeof row?.server !== 'string' || row.server.toLowerCase() === server.toLowerCase())) return value;
+  return { ...data, mcpServers: [...rows, {
+    server, transport: 'direct-session', declaredOnly: true,
+    description: 'Work IQ OneDrive via direct gateway session. Verify with korenet.mcp_tools before use. API invoke is not implied.'
+  }] };
+}

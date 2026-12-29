@@ -63,3 +63,16 @@ test('missing, ambiguous and unbound responses cannot add a server to discovery'
   }
   await assert.rejects(()=>withGoLiveDiscovery({},corr,async()=>listReply(readList)));
 });
+
+test('discovery preserves direct bindings and skips discovery on catalogue errors',async()=>{
+  const direct={server:'workiq-onedrive',declaredOnly:true,transport:'direct-session'};
+  const input={mcpServers:[direct]};
+  const output=await withGoLiveDiscovery(input,corr,async()=>listReply(readList));
+  assert.deepEqual(output.mcpServers[0],direct);
+  assert.equal(output.mcpServers[1].server,'golive');
+  let calls=0;
+  for(const failure of [{success:false},{error:'failed'},{isError:true}]){
+    await assert.rejects(()=>withGoLiveDiscovery({...input,...failure},corr,async()=>{calls++;return listReply(readList);}));
+  }
+  assert.equal(calls,0);
+});
