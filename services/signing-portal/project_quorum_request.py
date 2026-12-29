@@ -109,9 +109,15 @@ spec = json.load(sys.stdin)
 store = EnvelopeStore()
 existing = [e for e in store.list_envelopes() if e.get('subject') == spec['subject']]
 if existing:
+    from signing_store import payload_digest
+    expected = payload_digest(spec['payload'])
+    if any(e.get('payloadSha256') != expected for e in existing):
+        raise SystemExit('Existing projection differs: reconcile against the reviewed source; no overwrite')
+    if any(e.get('trustedQuorumPayloadSha256') != expected for e in existing):
+        raise SystemExit('Legacy projection lacks trusted publisher provenance: reconcile separately; no automatic trust')
     print('already projected:', existing[0]['id'])
 else:
-    env = store.create_envelope(**spec)
+    env = store.create_envelope(**spec, trusted_quorum_projection=True)
     print('created:', env['id'])
 """
 
@@ -124,7 +130,20 @@ def main() -> int:
         action="store_true",
         help="print the in-pod python snippet instead of the spec",
     )
+    ap.add_argument("--attest-existing-envelope", help="Exact existing envelope ID; emit the privileged, read-reviewed-source attestation snippet only")
     args = ap.parse_args()
+    if args.attest_existing_envelope:
+        if not args.emit_store_snippet:
+            ap.error("--attest-existing-envelope requires --emit-store-snippet")
+        # The privileged operator must separately supply the JSON spec generated
+        # from the independently reviewed request. Exact ID + payload + roster
+        # must match; no state, signature or approval is manufactured.
+        print("import json, sys")
+        print("sys.path.insert(0, '/app')")
+        print("from signing_store import EnvelopeStore")
+        print("spec = json.load(sys.stdin)")
+        print(f"EnvelopeStore().attest_trusted_quorum_projection(envelope_id={args.attest_existing_envelope!r}, reviewed_spec=spec)")
+        return 0
     if args.emit_store_snippet:
         print(STORE_SNIPPET)
         return 0

@@ -455,11 +455,12 @@ def test_quorum_projection_requires_verified_votes(client, monkeypatch):
         "signatures": [{"signerId": "me", "signatureB64": "not-a-signature"}]})
     request_doc = {"requestId": "q-test", "runbookId": "RB-TEST",
                    "quorumPolicy": {"quorumSize": 1},
+                   "canonicalPayloadFields": ["requestId", "runbookId"],
                    "authorizedSigners": [{"signerId": "me", "publicKey": "invalid"}]}
     env = portal.STORE.create_envelope(subject="Projected review", payload=json.dumps({
         "kind": "QUORUM_REQUEST_PROJECTION", "request": request_doc}),
         created_by={"email": "creator@korenet.cloud"},
-        signers=[{"email": "signer@korenet.cloud"}])
+        signers=[{"email": "signer@korenet.cloud"}], trusted_quorum_projection=True)
     assert b"Projected review" in client.get("/?tab=inbox").data
     assert b"Projected review" not in client.get("/?tab=complete").data
     assert client.post(f"/envelope/{env['id']}/sign",
@@ -489,3 +490,65 @@ def test_workflow_approval_read_failure_is_not_zero(client, monkeypatch):
     body = client.get("/").data
     assert b"Per-user workflow approval queue unavailable" in body
     assert b"No workflow approvals returned" not in body
+
+
+def test_untrusted_and_malformed_quorum_remain_pending_read_only(client):
+    import json
+    import app as portal
+    _login(client)
+    payload = json.dumps({"kind":"QUORUM_REQUEST_PROJECTION","request":{"authorizedSigners": "malformed"}})
+    creator = {"email": "signer@korenet.cloud"}
+    for trusted, subject in [(False, "Untrusted legacy"), (True, "Malformed trusted")]:
+        env = portal.STORE.create_envelope(subject=subject, payload=payload, created_by=creator,
+                  signers=[creator], trusted_quorum_projection=trusted)
+        detail = client.get(f"/envelope/{env['id']}")
+        assert detail.status_code == 200 and b"Quorum source verification required" in detail.data
+        assert client.post(f"/envelope/{env['id']}/void", data={"reason":"x"}).status_code == 409
+        assert client.post(f"/envelope/{env['id']}/decline", data={"reason":"x"}).status_code == 409
+        assert subject.encode() in client.get("/?tab=pending").data
+        assert subject.encode() not in client.get("/?tab=complete").data
+    assert client.post("/envelope/new", data={"subject": "Forgery", "payload": payload,
+              "signers":"signer@korenet.cloud"}).status_code == 400
+
+
+def test_verified_quorum_complete_cannot_be_voided_or_declined(client, monkeypatch):
+    import base64
+    import json
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    import app as portal
+    _login(client)
+    key = Ed25519PrivateKey.generate()
+    doc = {"requestId": "trusted-q", "runbookId": "RB-TEST",
+           "canonicalPayloadFields":["requestId","runbookId"],
+           "quorumPolicy":{"quorumSize":1},
+           "authorizedSigners":[{"signerId":"me","publicKey":base64.b64encode(key.public_key().public_bytes_raw()).decode()}]}
+    doc["signatures"] = [{"signerId":"me","signatureB64":base64.b64encode(key.sign(portal.quorum_sign.canonical_message(doc))).decode()}]
+    monkeypatch.setattr(portal.quorum_sign,"EMAIL_TO_SIGNER",{"signer@korenet.cloud":"me"})
+    monkeypatch.setattr(portal.quorum_sign,"registry_read",lambda request_id: {"signatures":[]})
+    creator = {"email":"signer@korenet.cloud"}
+    env = portal.STORE.create_envelope(subject="Verified Quorum", payload=json.dumps({
+           "kind":"QUORUM_REQUEST_PROJECTION","request":doc}), created_by=creator,
+           signers=[creator], trusted_quorum_projection=True)
+    assert b"Verified Quorum" in client.get("/?tab=complete").data
+    assert b"Verified Quorum" not in client.get("/?tab=pending").data
+    assert b"Void envelope" not in client.get(f"/envelope/{env['id']}").data
+    assert client.post(f"/envelope/{env['id']}/void",data={"reason":"x"}).status_code == 409
+    assert client.post(f"/envelope/{env['id']}/decline",data={"reason":"x"}).status_code == 409
+    assert portal.STORE.get(env["id"])["status"] == "sent"  # projection only; no mutation of source.
+
+
+def test_privileged_attestation_requires_exact_legacy_payload_and_parties(store):
+    from signing_store import StoreError
+    spec = {"subject":"Legacy quorum", "payload":"reviewed payload",
+            "created_by":{"email":"creator@korenet.cloud"},
+            "signers":[{"email":"signer@korenet.cloud"}]}
+    env = store.create_envelope(**spec)
+    with pytest.raises(StoreError):
+        store.attest_trusted_quorum_projection(envelope_id=env["id"],
+             reviewed_spec={**spec,"payload":"wrong payload"})
+    assert "trustedQuorumPayloadSha256" not in store.get(env["id"])
+    result = store.attest_trusted_quorum_projection(envelope_id=env["id"], reviewed_spec=spec)
+    assert result["trustedQuorumPayloadSha256"] == env["payloadSha256"]
+    assert result["status"] == env["status"]
+    assert result["signers"] == env["signers"]
+    assert store.verify_audit_chain(env["id"])["ok"] is True

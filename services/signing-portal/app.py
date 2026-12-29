@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -151,17 +152,39 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         return None
     if not isinstance(payload_obj, dict) or payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
         return None
-    request_doc = payload_obj.get("request") or {}
-    request_id = request_doc.get("requestId") or ""
-    if not request_id:
-        return None
-
+    unavailable = {"unverified": True, "canVote": False}
+    # Creator-authored JSON cannot confer runbook authority. Only an offline
+    # privileged projection binds this server-owned property to the payload.
+    digest = payload_digest(env.get("payload") or "")
+    if not (env.get("trustedQuorumPayloadSha256") == digest == env.get("payloadSha256")):
+        return unavailable
+    request_doc = payload_obj.get("request")
+    if not isinstance(request_doc, dict):
+        return unavailable
+    request_id = request_doc.get("requestId")
+    signers = request_doc.get("authorizedSigners")
+    policy = request_doc.get("quorumPolicy")
+    fields = request_doc.get("canonicalPayloadFields")
+    signatures = request_doc.get("signatures", [])
+    if (not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", request_id)
+            or not isinstance(request_doc.get("runbookId"), str)
+            or not isinstance(fields, list) or not fields
+            or not all(isinstance(k, str) and k for k in fields)
+            or not isinstance(signers, list) or not signers
+            or not all(isinstance(s, dict) and isinstance(s.get("signerId"), str)
+                       and isinstance(s.get("publicKey"), str) for s in signers)
+            or not isinstance(policy, dict)
+            or not isinstance(signatures, list)):
+        return unavailable
+    authorized = {s["signerId"] for s in signers}
+    required = policy.get("quorumSize")
+    if (type(required) is not int or not 1 <= required <= len(authorized)
+            or len(authorized) != len(signers)):
+        return unavailable
     signer_id = quorum_sign.EMAIL_TO_SIGNER.get(user["email"])
-    authorized = {
-        s.get("signerId")
-        for s in request_doc.get("authorizedSigners", [])
-    }
     registry = quorum_sign.registry_read(request_id)
+    if (not isinstance(registry, dict) or not isinstance(registry.get("signatures"), list)):
+        return unavailable
     # A signer ID alone is not evidence; count only verified signatures from
     # the authoritative request and its portal registry.
     portal_voted = {s.get("signerId") for s in registry.get("signatures", [])
@@ -173,15 +196,10 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
 
     id_to_email = {sid: email for email, sid in quorum_sign.EMAIL_TO_SIGNER.items()}
 
-    status = quorum_sign.quorum_status(request_doc)
-    # Overlay portal-minted votes so the UI reflects registry state.
-    status["signed"] = sorted(voted)
-    status["pending"] = [
-        s["signerId"]
-        for s in request_doc.get("authorizedSigners", [])
-        if s["signerId"] not in voted
-    ]
-    status["obtained"] = len(voted) >= status["required"]
+    status = {
+        "signed": sorted(voted), "pending": sorted(authorized - voted),
+        "required": required, "obtained": len(voted) >= required,
+    }
     signer_rows = [
         {
             "signerId": s["signerId"],
@@ -195,7 +213,7 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
 
     latest = None
     for s in registry.get("signatures", []):
-        if s.get("signerId") == signer_id and quorum_sign.verify_signature(request_doc, s):
+        if isinstance(s, dict) and s.get("signerId") == signer_id and quorum_sign.verify_signature(request_doc, s):
             latest = s
 
     return {
@@ -230,15 +248,21 @@ def _envelope_queues(user: dict) -> dict:
             state, actionable = status, False
         elif quorum is not None:
             # Generic envelope completion is not proof of authoritative quorum.
-            state = "completed" if quorum["status"]["obtained"] else "sent"
-            actionable = quorum["canVote"]
+            if quorum.get("unverified"):
+                state, actionable = "verification_required", False
+            else:
+                state = "completed" if quorum["status"]["obtained"] else "sent"
+                actionable = quorum["canVote"]
         else:
             state = status
             actionable = state == "sent" and _is_signer_pending(env, user["email"])
         row = {**env, "queueStatus": state, "actionable": actionable}
         row["progress"] = (
             f'{len(quorum["status"]["signed"])}/{quorum["status"]["required"]} verified quorum votes'
-            if quorum else f'{sum(s.get("status") == "signed" for s in env.get("signers", []))}/{len(env.get("signers", []))} signatures'
+            if quorum and not quorum.get("unverified") else (
+                "Trusted request source required" if quorum else
+                f'{sum(s.get("status") == "signed" for s in env.get("signers", []))}/{len(env.get("signers", []))} signatures'
+            )
         )
         if state in ("completed", "declined", "voided"):
             result["complete"].append(row)
@@ -519,7 +543,11 @@ _ENVELOPE_BODY = """
     </table>
 </div>
 
-{% if quorum %}
+{% if quorum and quorum.unverified %}
+<div class="card"><h2>Quorum source verification required</h2>
+<p>This projection is read-only until the authorized publisher reconciles the exact reviewed request payload. A portal envelope cannot itself establish quorum authority.</p>
+</div>
+{% elif quorum %}
 <div class="card">
     <h2>Sovereign quorum — {{ quorum.runbookId }}</h2>
     <div class="row">
@@ -615,7 +643,10 @@ _ENVELOPE_BODY = """
 </script>
 {% endif %}
 
-{% if is_creator and env.status == 'sent' %}
+{% if quorum %}
+<div class="card"><p>Quorum decline, withdrawal or replacement must be actioned through the authoritative request workflow; an envelope action cannot revoke quorum votes.</p><a class="btn small" href="https://approvals.korenet.cloud/">Open authoritative approval workflow</a></div>
+{% endif %}
+{% if is_creator and env.status == 'sent' and not quorum %}
 <div class="card">
     <form method="post" action="{{ url_for('void_envelope', envelope_id=env.id) }}" onsubmit="return confirm('Void this envelope? Signers will no longer be able to sign.')">
         <label>Reason for withdrawing this authorization request</label>
@@ -845,6 +876,14 @@ def new_envelope():
     ]
     signers = [{"email": e} for e in signer_emails]
 
+    try:
+        proposed = json.loads(payload)
+    except (ValueError, TypeError):
+        proposed = None
+    if isinstance(proposed, dict) and proposed.get("kind") == "QUORUM_REQUEST_PROJECTION":
+        flash("Quorum requests must be published by the authorized request projector.", "err")
+        return _page("New Envelope", _NEW_ENVELOPE_BODY, user=user), 400
+
     creator_sig = None
     typed = (request.form.get("creator_signature") or "").strip()
     if typed:
@@ -927,7 +966,7 @@ def quorum_sign_envelope(envelope_id: str):
     quorum = _quorum_context(env, user)
     if quorum is None:
         abort(404)
-    if not quorum["canVote"]:
+    if not quorum.get("canVote"):
         flash("You are not an eligible pending signer for this quorum request.", "err")
         return redirect(url_for("envelope_detail", envelope_id=envelope_id))
 
@@ -975,7 +1014,8 @@ def quorum_sign_envelope(envelope_id: str):
         except StoreError as exc:
             log.warning("envelope signature record failed: %s", exc)
 
-    obtained = _quorum_context(env, user)["status"]["obtained"]
+    result = _quorum_context(env, user)
+    obtained = bool(result and not result.get("unverified") and result["status"]["obtained"])
     flash(
         f"Quorum signature cast as {quorum['mySignerId']} "
         f"(signatureB64 recorded in portal registry). "
@@ -1042,6 +1082,13 @@ def sign_envelope(envelope_id: str):
 @app.route("/envelope/<envelope_id>/decline", methods=["POST"])
 def decline_envelope(envelope_id: str):
     user = _current_user()
+    env = STORE.get(envelope_id)
+    if env is None:
+        abort(404)
+    if not _is_party(env, user["email"]):
+        abort(403)
+    if _quorum_context(env, user) is not None:
+        abort(409)
     try:
         STORE.record_decline(
             envelope_id=envelope_id,
@@ -1058,6 +1105,13 @@ def decline_envelope(envelope_id: str):
 @app.route("/envelope/<envelope_id>/void", methods=["POST"])
 def void_envelope(envelope_id: str):
     user = _current_user()
+    env = STORE.get(envelope_id)
+    if env is None:
+        abort(404)
+    if not _is_party(env, user["email"]):
+        abort(403)
+    if _quorum_context(env, user) is not None:
+        abort(409)
     try:
         STORE.void_envelope(
             envelope_id=envelope_id,
