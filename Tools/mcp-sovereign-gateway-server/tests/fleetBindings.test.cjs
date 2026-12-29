@@ -32,3 +32,21 @@ test('payments uses the declared namespace without default fallback', () => {
   assert.deepEqual(fleetMcpUrls('payments', {FLEET_MCP_PAYMENTS_URL: url + '/'}), [url]);
   assert.deepEqual(fleetMcpUrls('payments', {FLEET_MCP_PAYMENTS_URL: 'http://example.invalid/mcp/'}), ['http://example.invalid/mcp', url]);
 });
+
+// Source declaration only: this does not confer downstream authentication.
+test('kalef resolves only to its declared canonical Service or explicit operator binding', () => {
+  const url = 'http://kalef.default.svc.cluster.local:8080/mcp';
+  assert.deepEqual(fleetMcpUrls('kalef', {}), [url]);
+  assert.deepEqual(fleetMcpUrls('kalef', {FLEET_MCP_KALEF_URL: url + '/'}), [url]);
+  assert.deepEqual(fleetMcpUrls('kalef', {FLEET_MCP_KALEF_URL: 'https://mcp-kalef.korenet.cloud/mcp'}), ['https://mcp-kalef.korenet.cloud/mcp']);
+});
+
+test('mqsga resolves only to its scoped audit path; K-ALEF override cannot redirect it', () => {
+  const audit = 'http://kalef.default.svc.cluster.local:8080/mqsga/mcp';
+  const learn = 'http://kalef.default.svc.cluster.local:8080/mcp';
+  assert.deepEqual(fleetMcpUrls('mqsga', {}), [audit]);
+  assert.deepEqual(fleetMcpUrls('mqsga', {FLEET_MCP_KALEF_URL: 'https://example.invalid/mcp'}), [audit]);
+  assert.deepEqual(fleetMcpUrls('mqsga', {FLEET_MCP_MQSGA_URL: audit + '/'}), [audit]);
+  assert.deepEqual(fleetMcpUrls('mqsga', {FLEET_MCP_MQSGA_URL: 'https://mcp-kalef.korenet.cloud/mqsga/mcp/'}), ['https://mcp-kalef.korenet.cloud/mqsga/mcp']);
+  assert.deepEqual(fleetMcpUrls('kalef', {FLEET_MCP_MQSGA_URL: 'https://example.invalid/mqsga/mcp'}), [learn]);
+});
