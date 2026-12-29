@@ -3667,7 +3667,7 @@ async function executionDispatch(input:unknown) {
   const corrId=request.correlationId;
   return tool('executor.execute',corrId,async()=>{
     const outcome=await executeGovernedOperation(request);
-    return toolResult(corrId,'AUTHORIZED_DELEGATE','bob','bob_executeGatewayOperations',
+    return toolResult(corrId,outcome.executionAttempted?'AUTHORIZED_DELEGATE':'LOCAL_IMPLEMENTATION','bob','bob_executeGatewayOperations',
       'SIGNED_OPERATIONAL_HANDOFF','Exact-scope execution request; completion requires independent audit readback',outcome);
   });
 }
@@ -4309,7 +4309,7 @@ function openApiDoc() {
               authorizationUrl: `${PUBLIC_BASE_URL}/oauth/authorize`,
               tokenUrl: `${PUBLIC_BASE_URL}/oauth/token`,
               refreshUrl: `${PUBLIC_BASE_URL}/oauth/token`,
-              scopes: { [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`api://${ENTRA_CLIENT_ID}/KoreNet.Write`]: 'Execute delegated KoreNet sovereign operations' },
+              scopes: { [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`api://${ENTRA_CLIENT_ID}/KoreNet.Write`]: 'Write delegated KoreNet operations', ...(process.env.KORENET_EXECUTE_SCOPE_REGISTERED === 'true' ? { [`api://${ENTRA_CLIENT_ID}/KoreNet.Execute`]: 'Request exact-scope governed operational execution' } : {}) },
             },
           },
         } : { type: 'http', scheme: 'bearer' },
@@ -4359,6 +4359,7 @@ if (ENTRA_CLIENT_ID && ENTRA_TENANT_ID) {
     publicBaseUrl: PUBLIC_BASE_URL,
     redirectUris: parseRedirectUris(process.env['OAUTH_REDIRECT_URIS']),
     tokenFile: process.env['AZURE_FEDERATED_TOKEN_FILE'],
+    executeScopeRegistered: process.env.KORENET_EXECUTE_SCOPE_REGISTERED === 'true',
     verifyAccessToken: entraTokenClaims,
     onFailure: (action, reason) => log(uuidv4(), 'HIGH', 'secretless OAuth failed', { action, reason }),
   }));
