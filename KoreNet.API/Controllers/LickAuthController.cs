@@ -1143,7 +1143,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("variants")]
+        [HttpGet("auth/variants")]
         [AllowAnonymous]
         public async Task<IActionResult> ListVariants()
         {
@@ -1197,7 +1197,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
+        [HttpGet("auth/health")]
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
@@ -1490,7 +1490,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
+        [HttpGet("auth/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
         {
@@ -1504,7 +1504,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("auth/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
         {
