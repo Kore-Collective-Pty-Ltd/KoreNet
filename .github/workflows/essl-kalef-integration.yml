@@ -86,3 +86,44 @@ jobs:
           sql -d KalefInboxTest < db/azure-sql/131_kalef_essl_worker.sql
           sql -d KalefInboxTest < db/azure-sql/131_kalef_essl_worker.sql
           sql -d KalefInboxTest < ESSL/integration/tests/kalef_sql_inbox_test.sql
+
+  container-build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ESSL/integration
+            ALIE.Module/Services
+            services/kalef
+            services/shared
+          persist-credentials: false
+      - name: Build isolated producer and canonical K-ALEF worker images (no push)
+        run: |
+          docker build -f ESSL/integration/Dockerfile -t essl-producer-ci .
+          docker build -f services/kalef/Dockerfile -t kalef-worker-ci services
+      - name: Verify all three computed exports and disabled-by-default worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          for engine in essl rce alie; do
+            docker run --rm --network none --read-only --cap-drop ALL \
+              essl-producer-ci --profile standalone --tenant synthetic-bank-lab \
+              --compartment za-banking --alie-driver /app/alie/AlieScenarioProducer \
+              "/app/ESSL/integration/examples/za-banking-${engine}-run.json" \
+              > "$RUNNER_TEMP/${engine}-paired.json"
+            PYTHONPATH=services/kalef python - "$RUNNER_TEMP/${engine}-paired.json" <<'PY'
+          import json, sys
+          from essl_artifacts import build_manifest
+          from essl_evaluation import Scope, evaluate
+          bundle = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert bundle["classification"] == "SIMULATED"
+          receipt = evaluate(build_manifest(bundle, Scope("standalone", "synthetic-bank-lab", "za-banking")), Scope("standalone", "synthetic-bank-lab", "za-banking"))
+          assert not receipt["productionPromotionAllowed"]
+          print(bundle["engine"], receipt["receiptDigest"])
+          PY
+          done
+          docker run --rm --network none --read-only --cap-drop ALL \
+            kalef-worker-ci python -c 'from essl_worker import configured_inbox; assert configured_inbox() is None'
+          docker image inspect --format '{{.Id}}' essl-producer-ci kalef-worker-ci
