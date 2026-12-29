@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { omegaCatalogue, compareCatalogue, summarizeEndstate, mqsgaRequirements, summarizeSovereignProfile, omegaLiveCatalogue } = require('../dist/omegaRead.js');
+const { omegaCatalogue, compareCatalogue, summarizeEndstate, mqsgaRequirements, summarizeSovereignProfile, omegaLiveCatalogue, omegaLights } = require('../dist/omegaRead.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../..');
@@ -124,4 +124,68 @@ test('OMEGA94 requirements are canonical; Supreme plan uses validated OmegaOmega
   assert.equal(campaign.releaseDecision,'NOT_ASSESSED');
   assert.equal(plan.dependencyDiscoveryComplete,false);
   assert.equal(plan.releaseDecision,'NOT_ASSESSED');
+});
+
+const { WorkloadIdentityCredential } = require('@azure/identity');
+const testAudience = 'api://11111111-1111-1111-1111-111111111111';
+function configureOmegaIdentity(t, audience = testAudience) {
+  const values = {
+    KORENET_OMEGA_PORTAL_READ_ENABLED: 'true',
+    KORENET_OMEGA_PORTAL_READ_ENTRA_AUDIENCE: audience,
+    AZURE_TENANT_ID: '22222222-2222-2222-2222-222222222222',
+    AZURE_CLIENT_ID: '33333333-3333-3333-3333-333333333333',
+    AZURE_FEDERATED_TOKEN_FILE: '/nonexistent/omega-test-token'
+  };
+  const original = Object.fromEntries(Object.keys(values).map(k => [k, process.env[k]]));
+  t.after(() => {
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  });
+  Object.assign(process.env, values);
+}
+test('opt-in workload identity is audience-bound and never forwarded to the separate API origin', async t => {
+  configureOmegaIdentity(t);
+  const token = t.mock.method(WorkloadIdentityCredential.prototype, 'getToken', async scope => {
+    assert.equal(scope, testAudience + '/.default');
+    return { token: 'synthetic-test-token', expiresOnTimestamp: Date.now() + 60000 };
+  });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.method, 'GET');
+    if (url === 'https://omega-portal.korenet.cloud/omega/catalogue') {
+      assert.equal(options.headers.Authorization, 'Bearer synthetic-test-token');
+      return new Response(JSON.stringify(upstream), { headers: {'content-type':'application/json'} });
+    }
+    assert.equal(url, 'https://api.korenet.cloud/health/sovereign-tier');
+    assert.equal(options.headers.Authorization, undefined);
+    return new Response(JSON.stringify(profilePayload()), { headers: {'content-type':'application/json'} });
+  });
+  assert.equal((await omegaLiveCatalogue('correlation')).matches, true);
+  assert.equal(token.mock.callCount(), 1);
+  assert.equal(fetchMock.mock.callCount(), 2);
+});
+test('invalid audience fails closed without outbound request', async t => {
+  configureOmegaIdentity(t, 'https://unverified.invalid');
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => { throw new Error('unexpected fetch'); });
+  await assert.rejects(omegaLights('correlation'), /verified Entra application audience binding/);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+test('identity acquisition errors are sanitized and do not fall back anonymously', async t => {
+  configureOmegaIdentity(t);
+  t.mock.method(WorkloadIdentityCredential.prototype, 'getToken', async () => { throw new Error('provider diagnostic'); });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => { throw new Error('unexpected fetch'); });
+  await assert.rejects(omegaLights('correlation'), { message: 'Omega portal workload identity token acquisition failed' });
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+test('authenticated 401 is not retried anonymously', async t => {
+  configureOmegaIdentity(t);
+  t.mock.method(WorkloadIdentityCredential.prototype, 'getToken', async () => ({ token: 'synthetic-test-token', expiresOnTimestamp: Date.now() + 60000 }));
+  const fetchMock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://omega-portal.korenet.cloud/omega/lights');
+    assert.equal(options.headers.Authorization, 'Bearer synthetic-test-token');
+    return new Response('unauthorized', {status:401});
+  });
+  await assert.rejects(omegaLights('correlation'), /Omega portal HTTP 401/);
+  assert.equal(fetchMock.mock.callCount(), 1);
 });
