@@ -78,7 +78,7 @@ spec:
           protocol: TCP
         env:
         - name: APPROVAL_WORKFLOW_URL
-          value: "https://controlcenter.korenet.cloud/approvals-inbox"
+          value: "https://admin.korenet.cloud/approvals-console"
         - name: SIGNING_STORE_PATH
           value: "/data/envelopes.json"
         # Optional sovereign-stamp upstream (mcp-sovereign-signing). Unset =

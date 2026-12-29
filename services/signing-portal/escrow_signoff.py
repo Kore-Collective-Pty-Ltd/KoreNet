@@ -278,9 +278,14 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any
         if not isinstance(doc, dict) or doc.get("success") is not True:
             return None
         rows = doc.get("approvals")
-        if not isinstance(rows, list) or not all(isinstance(row, dict) and row.get("requestId") for row in rows):
+        if not isinstance(rows, list) or not all(
+            isinstance(row, dict) and isinstance(row.get("requestId"), str)
+            and 0 < len(row["requestId"]) <= 200 and row["requestId"] == row["requestId"].strip()
+            for row in rows
+        ):
             return None
         return rows
     except Exception as exc:
         log.warning("per-user workflow approval queue failed: %s", type(exc).__name__)
         return None
+

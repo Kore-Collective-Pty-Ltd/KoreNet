@@ -413,9 +413,9 @@ _BASE = """
 
 
 def _approval_workflow_url() -> str:
-    # The old approvals hostname rewrites to this signing portal. Only the
-    # live-verified Ops Hub approvals inbox route is supported; no arbitrary redirects.
-    route = "https://controlcenter.korenet.cloud/approvals-inbox"
+    # Target the Admin Portal backed by KoreNet API /api/v1/approvals.
+    # The exact-request handoff never selects another approval or grants a vote.
+    route = "https://admin.korenet.cloud/approvals-console"
     configured = os.environ.get("APPROVAL_WORKFLOW_URL", route)
     return route if configured == route else ""
 
@@ -470,17 +470,17 @@ _DASHBOARD_BODY = """
     {% elif tab == 'inbox' %}<div class="empty">Nothing awaiting your envelope signature.</div>
     {% else %}<div class="empty">No envelopes in this view.</div>{% endif %}
 </div>
-{% if tab != 'complete' %}
-<div class="card"><h2>Workflow approvals for you</h2>
-{% if workflow_error %}<div class="empty">Current approvals could not be retrieved. Open the authoritative workflow to review.</div>
+{% if tab == 'pending' %}
+<div class="card"><h2>Workflow assignments · read-only discovery</h2>
+{% if workflow_error %}<div class="empty">Current assignments could not be retrieved. Contact the owning approval workflow.</div>
 {% elif workflow_approvals %}
-<table><tr><th>Request</th><th>Type</th><th>Created</th></tr>
+<table><tr><th>Request</th><th>Type</th><th>Created</th><th>Decision access</th></tr>
 {% for approval in workflow_approvals %}
-<tr><td>{{ approval.requestId }}</td><td>{{ approval.paymentType or 'Workflow' }}</td><td>{{ approval.createdAt or 'Unknown' }}</td></tr>
+<tr><td>{{ approval.requestId }}</td><td>{{ approval.paymentType or 'Workflow' }}</td><td>{{ approval.createdAt or 'Unknown' }}</td><td>{% if approval_workflow_url %}<a class="btn small" href="{{ approval_workflow_url }}?requestId={{ approval.requestId|urlencode }}">Check exact request in Admin Portal</a>{% else %}Contact owning service{% endif %}</td></tr>
 {% endfor %}</table>
 {% else %}<div class="empty">No workflow approvals returned for your authenticated identity.</div>{% endif %}
-{% if approval_workflow_url %}<p><a class="btn small" href="{{ approval_workflow_url }}">Open authoritative approval workflow</a></p>{% else %}<p class="hint">Approval workflow link unavailable: contact the owning service.</p>{% endif %}
-<div class="hint">The workflow service enforces the actual vote entitlement, maker-checker and signature requirements. Portal envelope signatures do not approve these requests.</div>
+{% if not approval_workflow_url %}<p class="hint">Approval workflow link unavailable: contact the owning service.</p>{% endif %}
+<div class="hint">Assignment discovery, including roster matches, does not establish vote authority. The exact-request Admin Portal handoff checks the current authenticated actor and claimed roles against the owning KoreNet API. If no authorized match exists, it shows no request; envelope signatures do not approve these records.</div>
 </div>
 {% endif %}
 """
@@ -831,8 +831,9 @@ def dashboard():
     escrows = escrow_signoff.split_queue(escrow_queue, user)
     workflow = escrow_signoff.fetch_pending_approvals(user)
     counts = {key: len(envelopes[key]) + len(escrows[key]) for key in envelopes}
-    for key in ("inbox", "pending"):
-        counts[key] += len(workflow or [])
+    # The signing portal cannot establish decision entitlement in a different
+    # authenticated workflow. Keep every discovered assignment in Pending only.
+    counts["pending"] += len(workflow or [])
     escrow_error = None
     if escrow_queue is None and escrow_signoff.configured():
         escrow_error = "queue request failed"

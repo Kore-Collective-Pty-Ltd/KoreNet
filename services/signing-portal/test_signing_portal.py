@@ -475,14 +475,20 @@ def test_workflow_approval_card_remains_recipient_bound(client, monkeypatch):
         calls.append(user["email"])
         return [{"requestId": "assigned-approval", "paymentType": "Review"}]
     monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", pending)
+    monkeypatch.delenv("APPROVAL_WORKFLOW_URL", raising=False)
     inbox = client.get("/?tab=inbox").data
-    assert b"assigned-approval" in inbox
-    assert b"Open authoritative approval workflow" in inbox
-    assert b"https://controlcenter.korenet.cloud/approvals-inbox" in inbox
-    assert b'href="https://approvals.korenet.cloud/"' not in inbox
-    assert calls == ["signer@korenet.cloud"]
+    assert b"assigned-approval" not in inbox
+    assert b"Inbox (0)" in inbox
+    pending_body = client.get("/?tab=pending").data
+    assert b"assigned-approval" in pending_body
+    assert b"Pending (1)" in pending_body
+    assert b"Workflow assignments" in pending_body
+    assert b"Check exact request in Admin Portal" in pending_body
+    assert b"https://admin.korenet.cloud/approvals-console?requestId=assigned-approval" in pending_body
+    assert b"controlcenter.korenet.cloud/approvals-inbox" not in pending_body
+    assert b"does not establish vote authority" in pending_body
     assert b"assigned-approval" not in client.get("/?tab=complete").data
-    assert calls == ["signer@korenet.cloud", "signer@korenet.cloud"]
+    assert calls == ["signer@korenet.cloud"] * 3
 
 
 def test_workflow_approval_read_failure_is_not_zero(client, monkeypatch):
@@ -560,7 +566,7 @@ def test_approval_workflow_invalid_config_fails_closed(client, monkeypatch):
     _login(client)
     monkeypatch.setenv("APPROVAL_WORKFLOW_URL", "https://approvals.korenet.cloud/")
     monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", lambda user: [])
-    body = client.get("/").data
+    body = client.get("/?tab=pending").data
     assert b"Approval workflow link unavailable" in body
     assert b'href="https://approvals.korenet.cloud/"' not in body
 
@@ -611,3 +617,16 @@ def test_explicit_rs256_projection_is_pending_not_signable(client, monkeypatch):
     assert b"Unsupported RSA" not in client.get("/?tab=inbox").data
     assert b"Unsupported RSA" in client.get("/?tab=pending").data
     assert b"Quorum source verification required" in client.get(f"/envelope/{env['id']}").data
+
+
+def test_workflow_discovery_rejects_malformed_request_identifiers(monkeypatch):
+    import escrow_signoff
+    from types import SimpleNamespace
+    monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
+    for value in [17, None, "", " leading", "trailing ", "x" * 201]:
+        monkeypatch.setattr(escrow_signoff, "_request", lambda *args: SimpleNamespace(
+            status_code=200, json=lambda: {"success": True, "approvals": [{"requestId": value}]}))
+        assert escrow_signoff.fetch_pending_approvals({"email": "signer@korenet.cloud"}) is None
+    monkeypatch.setattr(escrow_signoff, "_request", lambda *args: SimpleNamespace(
+        status_code=200, json=lambda: {"success": True, "approvals": [{"requestId": "valid-id"}]}))
+    assert escrow_signoff.fetch_pending_approvals({"email": "signer@korenet.cloud"}) == [{"requestId": "valid-id"}]
