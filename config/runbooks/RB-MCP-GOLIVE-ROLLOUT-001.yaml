@@ -1,0 +1,54 @@
+runbookId: RB-MCP-GOLIVE-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: Fixed-Target Go-Live MCP Image Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-GOLIVE-ROLLOUT-001"
+contract:
+  dryRunByDefault: true
+  movesMoney: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  killSwitchHonored: true
+fixedTarget:
+  namespace: korenet-copilot
+  deployment: mcp-golive
+  container: mcp-golive
+  repository: korenetsacr.azurecr.io/mcp/golive
+  origin: https://mcp-golive.korenet.cloud
+requiredParameters:
+  - image
+  - sourceSha
+  - verificationReceiptSha256
+  - expectedCurrentImage
+  - expectedDeploymentUid
+  - expectedGeneration
+  - executionIntentObject
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-MCP-GOLIVE-ROLLOUT-001
+  requestedAction: ROLLOUT_MCP_GOLIVE_IMAGE
+  movesMoney: false
+  setsCustomerVisible: true
+verification:
+  - immutableTargetAndRollbackImage
+  - approvalBindsSourceAndVerificationReceiptHashes
+  - deploymentUidResourceVersionGenerationAndImagePreconditions
+  - allReplicasReadyUpdatedAvailableAndObservedGenerationEqual
+  - publicLivenessAndReadiness
+  - sessionlessMcpInitializationAndToolDiscovery
+rollback:
+  strategy: atomic-image-only-restore-with-identity-and-generation-preconditions
+  timeoutSeconds: 300
+  concurrentChangePolicy: refuse-and-reconcile
+prohibitions:
+  - no other namespace, deployment, container, repository or origin
+  - no mutable target image
+  - no GitOps ownership bypass
+  - no rollout proposal, PNR, kill-switch or go-live state changes
+  - no RBAC, secret, PNR, kill-switch or approval policy changes
+deploymentStatus:
+  handlerPublished: false
+  productionRolloutExecuted: false
