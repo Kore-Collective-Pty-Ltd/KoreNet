@@ -37,7 +37,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Sending MT199 nudge for {KoreId} to {BeneficiarySwift}", 
+                _logger.LogInformation("Sending MT199 nudge for {KoreId} to {BeneficiarySwift}",
                     request.KoreId, request.BeneficiarySwift);
                 if (string.IsNullOrEmpty(request.KoreId))
                 {
