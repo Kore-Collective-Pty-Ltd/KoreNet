@@ -1,4 +1,4 @@
-import { fleetMcpUrls } from './fleetBindings';
+import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
  *
@@ -2144,8 +2144,8 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('korenet.discover', corrId, async () => {
-        const catalog = await gatewayRequest('GET', '/api/v1/mcp', null, corrId);
-        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response', catalog);
+        const catalog = withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, corrId), REST_FLEET['m365.onedrive_drive']?.server);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'API catalogue plus direct binding declarations', catalog);
       });
     }
   );
@@ -3788,8 +3788,8 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'governance.mqsga_requirements':
       return omegaReadDispatch(name, args, corrId);
     case 'korenet.discover':
-      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response',
-        await gatewayRequest('GET', '/api/v1/mcp', null, corrId));
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'API catalogue plus direct binding declarations',
+        withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, corrId), REST_FLEET['m365.onedrive_drive']?.server));
     case 'korenet.system_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/controlplane', 'ALLOW_READ', 'gateway catalogue response',
         await gatewayRequest('GET', '/api/v1/controlplane', null, corrId));
