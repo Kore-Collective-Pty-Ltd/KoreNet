@@ -959,3 +959,64 @@ def test_gateway_rpc_failure_preserves_stage_and_outcome(edge):
     )
     assert response.status_code == 500
     assert response.json() == rpc
+
+
+def test_executor_is_closed_by_default_and_never_uses_installation_bearer(edge):
+    module, upstream, client = edge
+    assert module.POLICY.tier_of("executor.execute") == "OPERATIONAL_EXECUTION"
+    response = client.post("/mcp", headers=AUTH, json=_call("executor.execute"))
+    assert response.json()["error"]["data"]["status"] == "DENIED_BY_POLICY"
+    assert not upstream.calls
+
+
+def test_executor_policy_cannot_be_reclassified(tmp_path):
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(_write(tmp_path, lambda raw: raw["tools"].update({"executor.execute": "WORKFLOW_INITIATION"})))
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(_write(tmp_path, lambda raw: raw["tools"].update({"fabric.execute": "OPERATIONAL_EXECUTION"})))
+
+
+def test_execution_delegation_preserves_signed_request_and_original_correlation(monkeypatch, tmp_path):
+    def opened(raw):
+        raw["tiers"]["OPERATIONAL_EXECUTION"]["exposed"] = True
+
+    module = _load_app(monkeypatch, _write(tmp_path, opened))
+    module.verify_token = lambda token: {"oid": "11111111-1111-4111-8111-111111111111", "tid": TENANT}
+    upstream = FakeUpstream()
+    module.forward = upstream
+    calls = []
+
+    async def delegated(assertion):
+        calls.append(assertion)
+        return "fixture-delegated-execution-token"
+
+    module.execution_gateway_token = delegated
+    client = TestClient(module.app)
+    msg = _call("executor.execute", {"request": {"correlationId": CORR, "approvalEnvelope": {"fixture": "immutable"}}})
+    response = client.post("/mcp", headers=AUTH, json=msg)
+    assert response.status_code == 200
+    assert calls == ["x.y.z"]
+    assert len(upstream.calls) == 1
+    sent = upstream.calls[0]
+    assert sent["headers"]["Authorization"] == "Bearer fixture-delegated-execution-token"
+    assert sent["headers"]["X-Correlation-Id"] == CORR
+    assert json.loads(sent["body"]) == msg
+    for payload in ([msg, _call("executor.readiness")], [msg], _call("executor.execute", {"request": {"correlationId": "invalid"}})):
+        assert client.post("/mcp", headers=AUTH, json=payload).status_code == 403
+    assert len(upstream.calls) == 1
+    assert len(calls) == 1
+
+
+def test_execution_delegation_disabled_fails_before_network(monkeypatch, tmp_path):
+    def opened(raw):
+        raw["tiers"]["OPERATIONAL_EXECUTION"]["exposed"] = True
+
+    module = _load_app(monkeypatch, _write(tmp_path, opened))
+    module.verify_token = lambda token: {"oid": "11111111-1111-4111-8111-111111111111", "tid": TENANT}
+    monkeypatch.delenv("CHATGPT_OPERATIONAL_EXECUTION_ENABLED", raising=False)
+    upstream = FakeUpstream()
+    module.forward = upstream
+    client = TestClient(module.app)
+    response = client.post("/mcp", headers=AUTH, json=_call("executor.execute", {"request": {"correlationId": CORR}}))
+    assert response.status_code == 403
+    assert not upstream.calls
