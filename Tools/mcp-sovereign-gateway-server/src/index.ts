@@ -50,6 +50,7 @@ import { prepareHubToolPalette } from './hubToolPalette.js';
 import { createSessionfulMcpHandler } from './hubSessions.js';
 import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
+import { executeGovernedOperation, executionRequestSchema } from './executorExecute.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, observerAuthorization, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
@@ -2600,6 +2601,14 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'executor.execute',
+    'Default-off, exact-scope non-financial operational runbook execution. Requires a verified delegated execution scope, server-owned exact entitlement and independent signed approval. No retries on uncertain outcome.',
+    { request: executionRequestSchema },
+    async ({request}: {request:z.infer<typeof executionRequestSchema>}) => executionDispatch(request)
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
     { correlationId: z.string().uuid().optional() },
@@ -3653,8 +3662,19 @@ async function paymentApprovalDispatch(args: Record<string, unknown>, corrId: st
   });
 }
 
+async function executionDispatch(input:unknown) {
+  const request=executionRequestSchema.parse(input);
+  const corrId=request.correlationId;
+  return tool('executor.execute',corrId,async()=>{
+    const outcome=await executeGovernedOperation(request);
+    return toolResult(corrId,'AUTHORIZED_DELEGATE','bob','bob_executeGatewayOperations',
+      'SIGNED_OPERATIONAL_HANDOFF','Exact-scope execution request; completion requires independent audit readback',outcome);
+  });
+}
+
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'executor.execute': return executionDispatch(args.request);
     case 'payments.initiate': return paymentApprovalDispatch(args, corrId);
     case 'cards.health':
     case 'atomic.metrics':
@@ -3892,7 +3912,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 };
 
 const REST_TOOLS = [
-  'executor.readiness', 'executor.requirements',
+  'executor.readiness', 'executor.requirements', 'executor.execute',
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
@@ -4101,6 +4121,7 @@ type ToolSpec = { desc: string; props: Record<string, unknown>; required?: strin
 const TOOL_SPECS: Record<string, ToolSpec> = {
   'executor.readiness': { desc: 'Query the real mTLS-protected Bob production executor readiness using a dedicated provisioned gateway credential; never execute.', props: {} },
   'executor.requirements': { desc: 'Describe the existing production executor authorization contract and supported operational runbooks; not a live approval.', props: {} },
+  'executor.execute': { desc: 'Default-off exact-scope non-financial signed operational execution; no retry on uncertain result.', props: { request: { type: 'object', additionalProperties: true } }, required: ['request'] },
   'sentinel.health': { desc: 'Read fixed Sentinel control-plane health with minimized operational fields; not a finality certificate.', props: {} },
   'sentinel.overview': { desc: 'Correlate Sentinel, finality, atomic, Node Desk and ledger operational observations; unavailable sources are explicit.', props: {} },
   'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
