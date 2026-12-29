@@ -15,7 +15,7 @@ import { executionSchema, executeOperations, operationsReadiness } from './execu
 import { writeAudit } from './repositoryAudit';
 import { auditIngress } from './ingressAudit';
 import { createEntraAuth, entraAuthEnabled } from './entraAuth';
-import { gatewayExecutionCaller, gatewayExecutionContext, isGatewayExecutionPrincipal } from './gatewayExecutionAuth';
+import { gatewayExecutionCaller, gatewayExecutionContext, isGatewayExecutionPrincipal, gatewayExecutionHttpAllowed } from './gatewayExecutionAuth';
 
 type ToolDefinition = {
   key: string;
@@ -521,7 +521,12 @@ async function main(): Promise<void> {
       try {
         const claims = (req as Request & { entra?: unknown }).entra;
         const gatewayAllowed = entraAuthEnabled() && gatewayExecutionCaller(claims);
-        await gatewayExecutionContext.run({allowed:gatewayAllowed,gatewayPrincipal:isGatewayExecutionPrincipal(claims)}, () => handleMcpHttpRequest(sessions, req, res));
+        const gatewayPrincipal = isGatewayExecutionPrincipal(claims);
+        if (!gatewayExecutionHttpAllowed(req.body,gatewayAllowed,gatewayPrincipal)) {
+          res.status(403).json({jsonrpc:'2.0',error:{code:-32001,message:'Execution identity not authorized'},id:null});
+          return;
+        }
+        await gatewayExecutionContext.run({allowed:gatewayAllowed,gatewayPrincipal}, () => handleMcpHttpRequest(sessions, req, res));
       } catch (error: unknown) { next(error); }
     });
     app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT} (MCP HTTP at /mcp)`, { tenantId: TENANT_ID, repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH }));
