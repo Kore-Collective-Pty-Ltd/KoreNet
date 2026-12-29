@@ -478,7 +478,7 @@ def test_workflow_approval_card_remains_recipient_bound(client, monkeypatch):
     inbox = client.get("/?tab=inbox").data
     assert b"assigned-approval" in inbox
     assert b"Open authoritative approval workflow" in inbox
-    assert b"https://controlcenter.korenet.cloud/approvals-console" in inbox
+    assert b"https://controlcenter.korenet.cloud/approvals-inbox" in inbox
     assert b'href="https://approvals.korenet.cloud/"' not in inbox
     assert calls == ["signer@korenet.cloud"]
     assert b"assigned-approval" not in client.get("/?tab=complete").data

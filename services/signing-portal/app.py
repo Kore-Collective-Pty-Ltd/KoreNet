@@ -414,8 +414,8 @@ _BASE = """
 
 def _approval_workflow_url() -> str:
     # The old approvals hostname rewrites to this signing portal. Only the
-    # verified AdminPortal workflow route is supported; no arbitrary redirects.
-    route = "https://controlcenter.korenet.cloud/approvals-console"
+    # live-verified Ops Hub approvals inbox route is supported; no arbitrary redirects.
+    route = "https://controlcenter.korenet.cloud/approvals-inbox"
     configured = os.environ.get("APPROVAL_WORKFLOW_URL", route)
     return route if configured == route else ""
 
