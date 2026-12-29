@@ -284,3 +284,48 @@ test('keep the Operations ID even with a UETR, without ever populating the wire 
     assert.equal(result.displayReference.value, null);
   }
 });
+
+async function runtime(component, endpoint, path, body, status = 200) {
+  const requests = [];
+  global.fetch = async (url, opts) => {
+    requests.push([url, opts.method, opts.headers['x-correlation-id']]);
+    return Response.json(body, { status });
+  };
+  const result = await client.callTool({
+    name: 'payments_getRuntimeEndpoint', arguments: { component, endpoint, correlationId },
+  });
+  assert.deepEqual(requests, [['https://fixture.invalid' + path, 'GET', correlationId]]);
+  return { failed: Boolean(result.isError), body: JSON.parse(result.content[0].text) };
+}
+
+test('each payment probe has a distinct case-insensitive route and a bound component', async () => {
+  const routes = new Set();
+  for (const [component, prefix, service] of [
+    ['payments', '/api/v1/payment/probes/payments/', 'Payments'],
+    ['postSettlement', '/api/v1/payment/probes/post-settlement/', 'PostSettlement'],
+    ['paymentExecution', '/api/v1/payment/', 'PaymentExecution'],
+  ]) {
+    for (const endpoint of ['health', 'readiness', 'metrics']) {
+      const data = endpoint === 'metrics' ? { service, healthy: true }
+        : { service, success: true, ready: endpoint === 'readiness', status: endpoint === 'health' ? 'healthy' : 'ready' };
+      const path = prefix + endpoint;
+      routes.add(path.toLowerCase());
+      assert.deepEqual(await runtime(component, endpoint, path, data), { failed: false, body: data });
+    }
+  }
+  assert.equal(routes.size, 9);
+});
+
+test('generic, mismatched, failed and not-ready probes never count as recovery', async () => {
+  const path = '/api/v1/payment/probes/post-settlement/readiness';
+  const valid = { service: 'PostSettlement', success: true, ready: true, status: 'ready' };
+  for (const body of [{}, 'OK', { ...valid, service: 'Payments' }, { ...valid, ready: false },
+    { ...valid, success: false }, { ...valid, status: 'unavailable' }]) {
+    assert.ok((await runtime('postSettlement', 'readiness', path, body)).failed);
+  }
+  for (const status of [401, 403, 404, 500, 503]) {
+    const result = await runtime('postSettlement', 'readiness', path, valid, status);
+    assert.ok(result.failed);
+    assert.ok(result.body.message.includes(String(status)));
+  }
+});

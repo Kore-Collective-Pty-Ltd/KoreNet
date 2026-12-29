@@ -332,7 +332,7 @@ export function createMcpServer(): McpServer {
       try {
         const [statusBreakdown, serviceMetrics, portfolioMetrics] = await Promise.all([
           korenetGet('/api/v1/payment-recovery/db-status-audit', corrId),
-          korenetGet('/api/Payments/metrics', corrId),
+          korenetGet('/api/v1/payment/probes/payments/metrics', corrId),
           includePortfolio ? korenetGet('/api/sa-reconciliation/metrics', corrId) : Promise.resolve(undefined),
         ]);
         const data = { statusBreakdown, serviceMetrics, ...(portfolioMetrics !== undefined ? { portfolioMetrics } : {}) };
@@ -438,9 +438,9 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       const paths: Record<string, Partial<Record<typeof endpoint, string>>> = {
         payments: {
-          health: '/api/Payments/health',
-          readiness: '/api/Payments/readiness',
-          metrics: '/api/Payments/metrics',
+          health: '/api/v1/payment/probes/payments/health',
+          readiness: '/api/v1/payment/probes/payments/readiness',
+          metrics: '/api/v1/payment/probes/payments/metrics',
           crossIntegrationStatus: '/api/Payments/cross-integration/status',
         },
         paymentExecution: {
@@ -450,9 +450,9 @@ export function createMcpServer(): McpServer {
           crossIntegrationStatus: '/api/v1/payment/cross-integration/status',
         },
         postSettlement: {
-          health: '/api/payments/health',
-          readiness: '/api/payments/readiness',
-          metrics: '/api/payments/metrics',
+          health: '/api/v1/payment/probes/post-settlement/health',
+          readiness: '/api/v1/payment/probes/post-settlement/readiness',
+          metrics: '/api/v1/payment/probes/post-settlement/metrics',
         },
         paymentOps: {
           metrics: '/api/payment-ops/metrics',
@@ -468,7 +468,24 @@ export function createMcpServer(): McpServer {
       };
       const path = paths[component][endpoint];
       if (!path) throw new Error(`payments.getRuntimeEndpoint does not expose ${component}.${endpoint}`);
-      return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint });
+      const services: Partial<Record<typeof component, string>> = {
+        payments: 'Payments', paymentExecution: 'PaymentExecution', postSettlement: 'PostSettlement',
+      };
+      const expected = services[component];
+      return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint }, value => {
+        if (!expected || endpoint === 'crossIntegrationStatus') return value;
+        // A generic HTTP 200, fallback page or another component's probe cannot establish readiness.
+        const service = z.literal(expected);
+        const schema = endpoint === 'metrics'
+          ? z.object({ service, healthy: z.literal(true) })
+          : endpoint === 'readiness'
+            ? z.object({ service, success: z.literal(true), ready: z.literal(true), status: z.literal('ready') })
+            : z.object({ service, success: z.literal(true), status: z.literal('healthy') });
+        if (!schema.safeParse(value).success) {
+          throw new Error('Unverified payment runtime response for ' + component + '.' + endpoint);
+        }
+        return value;
+      });
     }
   );
 
