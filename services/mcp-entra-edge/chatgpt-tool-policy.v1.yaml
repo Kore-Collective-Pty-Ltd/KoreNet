@@ -116,6 +116,11 @@ tools:
   executor.readiness: READ
   executor.requirements: READ
   executor.execute: OPERATIONAL_EXECUTION
+  golive.readiness: READ
+  golive.deployment_status: READ
+  golive.rollout_health: READ
+  golive.execution_requirements: READ
+  entra.provisioning_requirements: READ
   sentinel.health: READ
   sentinel.overview: READ
   finality.requirements: READ
