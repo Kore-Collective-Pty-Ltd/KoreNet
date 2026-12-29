@@ -51,6 +51,7 @@ import { createSessionfulMcpHandler } from './hubSessions.js';
 import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { executeGovernedOperation, executionRequestSchema } from './executorExecute.js';
+import { goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, observerAuthorization, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
@@ -2608,6 +2609,46 @@ function createMcpServer(): McpServer {
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('golive.readiness', 'Read real GO LIVE PNR readiness and kill-switch posture',
+    { correlationId: z.string().uuid().optional() },
+    async (args:Record<string,unknown>)=>{
+      const corrId=String(args.correlationId??uuidv4());
+      return tool('golive.readiness',corrId,()=>goLiveDispatch('golive.readiness',args,corrId));
+    });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('golive.deployment_status', 'Read GO LIVE deployment image and replica observations',
+    { correlationId: z.string().uuid().optional(), service: z.string().optional() },
+    async (args:Record<string,unknown>)=>{
+      const corrId=String(args.correlationId??uuidv4());
+      return tool('golive.deployment_status',corrId,()=>goLiveDispatch('golive.deployment_status',args,corrId));
+    });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('golive.rollout_health', 'Read exact service rollout health',
+    { correlationId: z.string().uuid().optional(), service: z.string() },
+    async (args:Record<string,unknown>)=>{
+      const corrId=String(args.correlationId??uuidv4());
+      return tool('golive.rollout_health',corrId,()=>goLiveDispatch('golive.rollout_health',args,corrId));
+    });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('golive.execution_requirements', 'Inspect governed non-financial production release contract; never execute',
+    { correlationId: z.string().uuid().optional() },
+    async (args:Record<string,unknown>)=>{
+      const corrId=String(args.correlationId??uuidv4());
+      return tool('golive.execution_requirements',corrId,()=>goLiveDispatch('golive.execution_requirements',args,corrId));
+    });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('entra.provisioning_requirements', 'Read independent Entra administration provisioning contract; no grants',
+    { correlationId: z.string().uuid().optional() },
+    async (args:Record<string,unknown>)=>{
+      const corrId=String(args.correlationId??uuidv4());
+      return tool('entra.provisioning_requirements',corrId,()=>goLiveDispatch('entra.provisioning_requirements',args,corrId));
+    });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
@@ -3672,8 +3713,25 @@ async function executionDispatch(input:unknown) {
   });
 }
 
+async function goLiveDispatch(name:string,args:Record<string,unknown>,corrId:string) {
+  if(name==='entra.provisioning_requirements'||name==='golive.execution_requirements'){
+    const value=name==='entra.provisioning_requirements'?entraProvisioningRequirements():goLiveExecutionRequirements();
+    return toolResult(corrId,'LOCAL_IMPLEMENTATION','repository-contract',name,'ALLOW_READ','Requirements only; no grants or execution',value);
+  }
+  if(name!=='golive.readiness'&&name!=='golive.deployment_status'&&name!=='golive.rollout_health')throw new Error('Unknown GO LIVE tool');
+  const {correlationId:_corr,...params}=args;
+  const value=await goLiveRead(name,params,corrId,(operation,inputs,id)=>fleetMcpCallOnce('golive','tools/call',{name:operation,arguments:inputs},id));
+  return toolResult(corrId,'AUTHORIZED_DELEGATE','mcp-golive',name,'ALLOW_READ','Fixed read-only GO LIVE observation, not a release approval',value);
+}
+
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'golive.readiness':
+    case 'golive.deployment_status':
+    case 'golive.rollout_health':
+    case 'golive.execution_requirements':
+    case 'entra.provisioning_requirements':
+      return goLiveDispatch(name,args,corrId);
     case 'executor.execute': return executionDispatch(args.request);
     case 'payments.initiate': return paymentApprovalDispatch(args, corrId);
     case 'cards.health':
@@ -3913,6 +3971,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 
 const REST_TOOLS = [
   'executor.readiness', 'executor.requirements', 'executor.execute',
+  'golive.readiness', 'golive.deployment_status', 'golive.rollout_health', 'golive.execution_requirements', 'entra.provisioning_requirements',
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
@@ -4122,6 +4181,11 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'executor.readiness': { desc: 'Query the real mTLS-protected Bob production executor readiness using a dedicated provisioned gateway credential; never execute.', props: {} },
   'executor.requirements': { desc: 'Describe the existing production executor authorization contract and supported operational runbooks; not a live approval.', props: {} },
   'executor.execute': { desc: 'Default-off exact-scope non-financial signed operational execution; no retry on uncertain result.', props: { request: { type: 'object', additionalProperties: true } }, required: ['request'] },
+  'golive.readiness': { desc: 'Read real GO LIVE PNR readiness and kill-switch posture', props: {} },
+  'golive.deployment_status': { desc: 'Read GO LIVE deployment image and replica observations', props: { service: { type: 'string' } } },
+  'golive.rollout_health': { desc: 'Read exact service rollout health', props: { service: { type: 'string' } }, required: ['service'] },
+  'golive.execution_requirements': { desc: 'Inspect governed non-financial production release contract; never execute', props: {} },
+  'entra.provisioning_requirements': { desc: 'Read independent Entra administration provisioning contract; no grants', props: {} },
   'sentinel.health': { desc: 'Read fixed Sentinel control-plane health with minimized operational fields; not a finality certificate.', props: {} },
   'sentinel.overview': { desc: 'Correlate Sentinel, finality, atomic, Node Desk and ledger operational observations; unavailable sources are explicit.', props: {} },
   'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
