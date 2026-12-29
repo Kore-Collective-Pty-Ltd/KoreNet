@@ -74,4 +74,3 @@ GO LIVE read reported armed and kill-switch inactive; that is general
 readiness, not this release's PNR approval. K-ALEF and MQSGA MCP discovery
 reported DNS failures; independent assessment and production readback remain
 required. No runtime mutation, privilege grant, or rollout was submitted.
-

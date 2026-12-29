@@ -8,12 +8,13 @@ from unittest.mock import MagicMock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT.parents[1] / "services/kalef"))
 
-from scenario_runtime import run_scenario  # noqa: E402
 from essl_artifacts import _json, build_manifest  # noqa: E402
 from essl_bindings import EngineBinding  # noqa: E402
 from essl_evaluation import PROFILES, EvaluationError, Scope, evaluate  # noqa: E402
 from essl_worker import SqlInbox, process_one  # noqa: E402
+from scenario_runtime import run_scenario  # noqa: E402
 
 
 class ScenarioRuntimeTests(unittest.TestCase):
@@ -21,7 +22,9 @@ class ScenarioRuntimeTests(unittest.TestCase):
         self.scope = Scope("standalone", "synthetic-bank-lab", "za-banking")
 
     def request(self, engine):
-        return json.loads((ROOT / "examples" / f"za-banking-{engine.lower()}-run.json").read_text())
+        return json.loads(
+            (ROOT / "examples" / f"za-banking-{engine.lower()}-run.json").read_text()
+        )
 
     def assert_worker_path(self, bundle, scope):
         receipt = evaluate(build_manifest(bundle, scope), scope)
@@ -56,10 +59,15 @@ class ScenarioRuntimeTests(unittest.TestCase):
                 with self.subTest(engine=engine, profile=profile):
                     req = self.request(engine)
                     req["scope"]["profile"] = profile
-                    scope = Scope(profile, self.scope.tenant_id, self.scope.compartment_id)
+                    scope = Scope(
+                        profile, self.scope.tenant_id, self.scope.compartment_id
+                    )
                     bundle = run_scenario(req, scope)
                     self.assertEqual(bundle, run_scenario(req, scope))
-                    self.assertNotEqual(bundle["baseline"]["caseResults"], bundle["candidate"]["caseResults"])
+                    self.assertNotEqual(
+                        bundle["baseline"]["caseResults"],
+                        bundle["candidate"]["caseResults"],
+                    )
                     self.assert_worker_path(bundle, scope)
 
     def test_essl_cross_lane_propagation_and_context_digest(self):
@@ -70,10 +78,15 @@ class ScenarioRuntimeTests(unittest.TestCase):
         second = run_scenario(changed, self.scope)
         a = {r["caseId"]: r["metrics"] for r in first["baseline"]["caseResults"]}
         b = {r["caseId"]: r["metrics"] for r in second["baseline"]["caseResults"]}
-        self.assertNotEqual(a["outflow"]["environmental-stress"], b["outflow"]["environmental-stress"])
+        self.assertNotEqual(
+            a["outflow"]["environmental-stress"], b["outflow"]["environmental-stress"]
+        )
         changed = copy.deepcopy(req)
         changed["context"]["region"] = "NL"
-        self.assertNotEqual(first["scenarioVersion"], run_scenario(changed, self.scope)["scenarioVersion"])
+        self.assertNotEqual(
+            first["scenarioVersion"],
+            run_scenario(changed, self.scope)["scenarioVersion"],
+        )
 
     def test_fail_closed_for_scope_live_bad_features_and_budget(self):
         req = self.request("RCE")
@@ -101,7 +114,9 @@ class ScenarioRuntimeTests(unittest.TestCase):
         with self.assertRaises(EvaluationError):
             run_scenario(self.request("ALIE"), self.scope)
 
-    @unittest.skipUnless(os.getenv("ESSL_TEST_ALIE_DRIVER"), "native driver built in CI")
+    @unittest.skipUnless(
+        os.getenv("ESSL_TEST_ALIE_DRIVER"), "native driver built in CI"
+    )
     def test_native_alie_all_profiles(self):
         driver = Path(os.environ["ESSL_TEST_ALIE_DRIVER"])
         for profile in sorted(PROFILES):
@@ -110,8 +125,12 @@ class ScenarioRuntimeTests(unittest.TestCase):
             scope = Scope(profile, self.scope.tenant_id, self.scope.compartment_id)
             bundle = run_scenario(req, scope, alie_driver=driver)
             self.assertEqual(bundle, run_scenario(req, scope, alie_driver=driver))
-            baseline = {r["caseId"]: r["metrics"] for r in bundle["baseline"]["caseResults"]}
-            candidate = {r["caseId"]: r["metrics"] for r in bundle["candidate"]["caseResults"]}
+            baseline = {
+                r["caseId"]: r["metrics"] for r in bundle["baseline"]["caseResults"]
+            }
+            candidate = {
+                r["caseId"]: r["metrics"] for r in bundle["candidate"]["caseResults"]
+            }
             # Native ALIE formula: peak base 0.20 + 0.80 * 0.95 * 0.10.
             self.assertEqual(baseline["outflow"]["probability-peak"], "0.276")
             self.assertEqual(candidate["outflow"]["probability-peak"], "0.256")

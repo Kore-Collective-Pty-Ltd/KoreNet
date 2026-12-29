@@ -88,18 +88,23 @@ class WorkerTests(unittest.TestCase):
             {"bundle": _json({**self.bundle, "classification": "LIVE"})},
             {
                 "bundle": _json(
-                    {**self.bundle, "scope": {**self.bundle["scope"], "tenantId": "other"}}
+                    {
+                        **self.bundle,
+                        "scope": {**self.bundle["scope"], "tenantId": "other"},
+                    }
                 )
             },
         )
         for variant in variants:
-            with self.subTest(variant=variant), patch(
-                "essl_worker.record_neutral_review"
-            ) as bridge:
+            with (
+                self.subTest(variant=variant),
+                patch("essl_worker.record_neutral_review") as bridge,
+            ):
                 job = {**self.job(), **variant}
                 inbox = self.inbox(job)
                 inbox.finish.return_value = {
-                    "digest": job["digest"], "state": "DEAD_LETTER"
+                    "digest": job["digest"],
+                    "state": "DEAD_LETTER",
                 }
                 self.assertEqual(process_one(inbox)["status"], "DEAD_LETTER")
                 inbox.finish.assert_called_once_with(job, failure="INVALID_ARTIFACT")

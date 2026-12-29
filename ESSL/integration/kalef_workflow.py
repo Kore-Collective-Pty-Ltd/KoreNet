@@ -17,7 +17,10 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
-from kalef_evaluation import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services/kalef"))
+
+from essl_artifacts import _json, build_manifest  # noqa: E402
+from kalef_evaluation import (  # noqa: E402
     PROFILES,
     EvaluationError,
     Scope,
@@ -25,8 +28,6 @@ from kalef_evaluation import (
     evaluate,
     load_manifest,
 )
-
-from essl_artifacts import _json, build_manifest
 
 BRIDGE = Path(__file__).resolve().parents[2] / "services/kalef/essl_local_bridge.py"
 
@@ -96,7 +97,9 @@ class ReviewJournal:
             db.close()
 
     def _row(self, db, digest: str):
-        row = db.execute("SELECT * FROM evaluations WHERE digest=?", (digest,)).fetchone()
+        row = db.execute(
+            "SELECT * FROM evaluations WHERE digest=?", (digest,)
+        ).fetchone()
         if row is None:
             raise EvaluationError("unknown evaluation")
         # Recompute from stored artifacts; deny corrupt or altered receipt.

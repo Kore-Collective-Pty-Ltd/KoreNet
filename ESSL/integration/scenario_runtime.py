@@ -10,7 +10,7 @@ import argparse
 import json
 import subprocess
 import sys
-from decimal import Context, Decimal, ROUND_HALF_EVEN, localcontext
+from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services/kalef"))
@@ -138,9 +138,17 @@ def run_scenario(request, scope, *, alie_driver=None):
     _fields(
         request,
         {
-            "schema", "classification", "scope", "engine", "runId",
-            "scenarioVersion", "hypothesisRef", "context", "holdout",
-            "baseline", "candidate",
+            "schema",
+            "classification",
+            "scope",
+            "engine",
+            "runId",
+            "scenarioVersion",
+            "hypothesisRef",
+            "context",
+            "holdout",
+            "baseline",
+            "candidate",
         },
         "request",
     )
@@ -160,7 +168,10 @@ def run_scenario(request, scope, *, alie_driver=None):
     )
     for key, value in context.items():
         _identifier(value, key)
-    if not isinstance(request["holdout"], list) or not 1 <= len(request["holdout"]) <= MAX_CASES:
+    if (
+        not isinstance(request["holdout"], list)
+        or not 1 <= len(request["holdout"]) <= MAX_CASES
+    ):
         raise EvaluationError("invalid holdout count")
     with localcontext(Context(prec=40, rounding=ROUND_HALF_EVEN)):
         cases, seen, features = [], set(), {}
@@ -174,7 +185,12 @@ def run_scenario(request, scope, *, alie_driver=None):
             if engine == "RCE" and sum(values[lane + "Weight"] for lane in LANES) != 1:
                 raise EvaluationError("RCE goal weights must sum to one")
             features[case_id] = values
-            cases.append({"caseId": case_id, "features": {k: number(v) for k, v in values.items()}})
+            cases.append(
+                {
+                    "caseId": case_id,
+                    "features": {k: number(v) for k, v in values.items()},
+                }
+            )
         cases.sort(key=lambda case: case["caseId"])
         controls, versions = {}, {}
         for role in ("baseline", "candidate"):
@@ -184,9 +200,16 @@ def run_scenario(request, scope, *, alie_driver=None):
             if engine != "ALIE" and sum(values.values()) > 1:
                 raise EvaluationError("illustrative control budget exceeds one")
             controls[role] = values
-            versions[role] = MODEL[engine] + ":" + _hash(
-                {"version": arm["version"], "controls": {k: number(v) for k, v in values.items()}}
-            )[7:]
+            versions[role] = (
+                MODEL[engine]
+                + ":"
+                + _hash(
+                    {
+                        "version": arm["version"],
+                        "controls": {k: number(v) for k, v in values.items()},
+                    }
+                )[7:]
+            )
         if request["baseline"]["version"] == request["candidate"]["version"]:
             raise EvaluationError("distinct candidate and baseline versions required")
         if controls["baseline"] == controls["candidate"]:
@@ -196,7 +219,10 @@ def run_scenario(request, scope, *, alie_driver=None):
         else:
             rows = {
                 role: [
-                    {"caseId": case["caseId"], "metrics": metrics(engine, features[case["caseId"]], values)}
+                    {
+                        "caseId": case["caseId"],
+                        "metrics": metrics(engine, features[case["caseId"]], values),
+                    }
                     for case in cases
                 ]
                 for role, values in controls.items()
@@ -209,9 +235,16 @@ def run_scenario(request, scope, *, alie_driver=None):
             _fields(record, {"caseId", "metrics"}, role)
             unit_map(record["metrics"], METRICS[engine], "computed metrics")
     # Context and model version are anchored in the scenario version digest.
-    scenario = "scenario:" + _hash(
-        {"context": context, "version": request["scenarioVersion"], "model": MODEL[engine]}
-    )[7:]
+    scenario = (
+        "scenario:"
+        + _hash(
+            {
+                "context": context,
+                "version": request["scenarioVersion"],
+                "model": MODEL[engine],
+            }
+        )[7:]
+    )
     bundle = {
         "schema": BUNDLE_SCHEMA,
         "classification": "SIMULATED",
@@ -222,7 +255,11 @@ def run_scenario(request, scope, *, alie_driver=None):
         "hypothesisRef": request["hypothesisRef"],
         "holdout": cases,
         "policy": {
-            metric: {"direction": "lower", "maxRegression": "0.01", "minImprovement": "0.01"}
+            metric: {
+                "direction": "lower",
+                "maxRegression": "0.01",
+                "minImprovement": "0.01",
+            }
             for metric in METRICS[engine]
         },
         **{

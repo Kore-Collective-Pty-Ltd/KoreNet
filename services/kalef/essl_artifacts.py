@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from decimal import Context, Decimal, ROUND_HALF_EVEN, localcontext
+from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from typing import Any
 
 from essl_evaluation import (
@@ -195,4 +195,3 @@ def build_manifest(bundle: dict[str, Any], scope: Scope) -> dict[str, Any]:
         **artifacts,
         "metrics": metrics,
     }
-

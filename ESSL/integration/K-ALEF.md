@@ -269,4 +269,3 @@ runtime verification remain governed release steps. The native driver is
 a trusted executable supplied by the reviewed deployment, not by a
 scenario request. The reference producer does not use ALIE live telemetry
 or connect to the ALIE execution service.
-
