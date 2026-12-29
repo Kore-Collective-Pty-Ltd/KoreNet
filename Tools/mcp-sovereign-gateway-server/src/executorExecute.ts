@@ -180,7 +180,8 @@ async function sendToBob(execution:ExecutionRequest) {
   }
 }
 export async function executeGovernedOperation(input:unknown) {
-  if(process.env.KORENET_BOB_EXECUTE_ENABLED!=='true')throw new Error('Dedicated execution binding not enabled');
+  if(process.env.KORENET_BOB_EXECUTE_ENABLED!=='true'||process.env.KORENET_EXECUTE_SCOPE_REGISTERED!=='true')throw new Error('Dedicated execution binding not enabled');
+  if(!gatewayAccessModes().execute.scopePresent)throw new Error('Delegated execution scope required');
   const policy=JSON.parse((await file('KORENET_BOB_EXECUTE_POLICY_FILE')).toString('utf8'));
   const execution=validateExecutionRequest(input,callerContext.getStore(),policy);
   // No other Bob tool or URL, no forwarded caller bearer, no direct executor.
