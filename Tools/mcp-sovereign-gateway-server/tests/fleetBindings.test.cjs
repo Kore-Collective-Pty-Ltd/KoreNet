@@ -50,3 +50,19 @@ test('mqsga resolves only to its scoped audit path; K-ALEF override cannot redir
   assert.deepEqual(fleetMcpUrls('mqsga', {FLEET_MCP_MQSGA_URL: 'https://mcp-kalef.korenet.cloud/mqsga/mcp/'}), ['https://mcp-kalef.korenet.cloud/mqsga/mcp']);
   assert.deepEqual(fleetMcpUrls('kalef', {FLEET_MCP_MQSGA_URL: 'https://example.invalid/mqsga/mcp'}), [learn]);
 });
+
+test('direct OneDrive discovery preserves API routes, errors and metadata', () => {
+  const { withDriveDiscovery } = require('../dist/fleetBindings.js');
+  const server = 'workiq-onedrive';
+  const original = { timestamp: 'sample', mcpServers: [{ server: 'fabric-proxy' }] };
+  const result = withDriveDiscovery(original, server);
+  assert.equal(original.mcpServers.length, 1);
+  assert.equal(result.timestamp, original.timestamp);
+  assert.deepEqual(result.mcpServers.map(r => r.server), ['fabric-proxy', server]);
+  assert.equal(result.mcpServers[1].transport, 'direct-session');
+  assert.equal(result.mcpServers[1].declaredOnly, true);
+  assert.equal(withDriveDiscovery(result, server), result);
+  assert.equal(withDriveDiscovery(original), original);
+  for (const invalid of [null, {}, {error: 'denied', mcpServers: []}, {mcpServers:[null]}, {success:false,mcpServers:[]}])
+    assert.equal(withDriveDiscovery(invalid, server), invalid);
+});
