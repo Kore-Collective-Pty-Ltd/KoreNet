@@ -68,6 +68,7 @@ test('unverified historical ACK is readable but cannot reconcile durable state',
   assert.equal(r.status,'OK');
   assert.equal(r.count,1);
   assert.equal(r.senderVerification,'UNVERIFIED');
+  assert.equal(r.messages[0].value.verified,false);
   assert.equal(r.mailbox.reconciliationStatus,'AUTHENTICATED_RECEIPT_REQUIRED');
   assert.equal(r.mailbox.outboundForCorrelation.length,0);
 });
