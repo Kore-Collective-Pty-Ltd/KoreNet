@@ -64,6 +64,15 @@ public sealed class PaymentExecutionProbeController(ILogger<PaymentExecutionProb
     [HttpGet("probes/post-settlement/metrics")]
     public Task<IActionResult> PostSettlementMetrics(CancellationToken ct) => Probe("PostSettlement", ProbeKind.Metrics, ct);
 
+    [HttpGet("probes/mt199-nudge/health")]
+    public Task<IActionResult> NudgeHealth(CancellationToken ct) => Probe("MT199Nudge", ProbeKind.Health, ct);
+
+    [HttpGet("probes/mt199-nudge/readiness")]
+    public Task<IActionResult> NudgeReadiness(CancellationToken ct) => Probe("MT199Nudge", ProbeKind.Readiness, ct);
+
+    [HttpGet("probes/mt199-nudge/metrics")]
+    public Task<IActionResult> NudgeMetrics(CancellationToken ct) => Probe("MT199Nudge", ProbeKind.Metrics, ct);
+
     private async Task<IActionResult> Probe(string service, ProbeKind kind, CancellationToken ct)
     {
         try

@@ -14,20 +14,23 @@ public sealed class PaymentRuntimeProbeTests
 {
     private static readonly Type ProbeType = typeof(PaymentExecutionProbeController);
 
-    // Include both legacy controllers so a case-only duplicate cannot return unnoticed.
-    private static IEnumerable<(string Path, MethodInfo Action)> Routes()
+    // Inspect every API controller, including controllers with unrelated names sharing a prefix.
+    private static readonly (string Path, MethodInfo Action)[] Routes = FindRoutes().ToArray();
+
+    private static IEnumerable<(string Path, MethodInfo Action)> FindRoutes()
     {
-        foreach (var type in new[] { ProbeType, typeof(PaymentsController), typeof(PostSettlementController),
-                     typeof(PaymentExecutionController), typeof(PostSettlementEvidenceReadController) })
-        foreach (var prefix in type.GetCustomAttributes<RouteAttribute>())
+        foreach (var type in ProbeType.Assembly.GetTypes().Where(t =>
+                     !t.IsAbstract && typeof(ControllerBase).IsAssignableFrom(t)))
+        foreach (var prefix in type.GetCustomAttributes<RouteAttribute>().Select(a => a.Template).DefaultIfEmpty(""))
         foreach (var action in type.GetMethods(BindingFlags.Instance | BindingFlags.Public))
         foreach (var get in action.GetCustomAttributes<HttpGetAttribute>())
         {
             var route = get.Template ?? "";
             var path = route.StartsWith('/') || route.StartsWith("~/", StringComparison.Ordinal)
                 ? route.TrimStart('~', '/')
-                : prefix.Template.Replace("[controller]", type.Name[..^"Controller".Length]) + "/" + route;
-            yield return (path, action);
+                : prefix.Replace("[controller]", type.Name.EndsWith("Controller", StringComparison.Ordinal)
+                    ? type.Name[..^"Controller".Length] : type.Name) + "/" + route;
+            yield return (path.Trim('/'), action);
         }
     }
 
@@ -36,6 +39,7 @@ public sealed class PaymentRuntimeProbeTests
     [InlineData("api/v1/payment", "PaymentExecution", false)]
     [InlineData("api/v1/payment/probes/payments", "Payments", true)]
     [InlineData("api/v1/payment/probes/post-settlement", "PostSettlement", true)]
+    [InlineData("api/v1/payment/probes/mt199-nudge", "MT199Nudge", true)]
     public async Task EachProbeHasOneOwnerAndUsesTheRequestedService(string prefix, string service, bool secured)
     {
         var dependency = new Mock<ILiveDependencyHealthService>(MockBehavior.Strict);
@@ -51,7 +55,7 @@ public sealed class PaymentRuntimeProbeTests
         };
         foreach (var endpoint in new[] { "health", "readiness", "metrics" })
         {
-            var action = Assert.Single(Routes(), r =>
+            var action = Assert.Single(Routes, r =>
                 string.Equals(r.Path, prefix + "/" + endpoint, StringComparison.OrdinalIgnoreCase)).Action;
             Assert.Equal(ProbeType, action.DeclaringType);
             Assert.NotNull(ProbeType.GetCustomAttribute<AuthorizeAttribute>());
