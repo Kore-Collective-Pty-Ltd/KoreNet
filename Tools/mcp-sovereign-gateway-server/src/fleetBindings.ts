@@ -9,6 +9,13 @@ const SERVICE_ALIASES: Record<string, string> = {
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(server)) throw new Error('Invalid fleet MCP server name');
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
+  // K-ALEF is deployed as Service kalef in default (services/kalef/k8s.yaml),
+  // matching config/fleet/mcp-hub.json. Do not probe fabricated mcp-kalef
+  // Service names or alter downstream JWT/LICK checks.
+  if (server === 'kalef') {
+    const canonical = 'http://kalef.default.svc.cluster.local:8080/mcp';
+    return [(env[envKey] || canonical).replace(/\/+$/, '')];
+  }
   const service = Object.hasOwn(SERVICE_ALIASES, server) ? SERVICE_ALIASES[server] : server;
   const urls = [env[envKey],
     `http://mcp-${service}.korenet-copilot.svc.cluster.local:8080/mcp`,
