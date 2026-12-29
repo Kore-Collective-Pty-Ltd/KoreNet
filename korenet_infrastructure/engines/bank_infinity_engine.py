@@ -30,7 +30,7 @@ import logging
 import os
 import re
 import uuid
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -221,11 +221,23 @@ class BankInfinityEngine:
         self._operation_count += 1
         return item
 
+    def _with_profile_labels(self, item: BankInfinityItem) -> BankInfinityItem:
+        # Older persisted records lack the new descriptive fields. Project the
+        # configured label on reads without mutating storage or readiness data.
+        if item.bank_name and item.service_type:
+            return item
+        return replace(
+            item,
+            bank_name=item.bank_name or self.profile.bank_name,
+            service_type=item.service_type or "Infinity Engine",
+        )
+
     def get(self, item_id: str) -> Optional[BankInfinityItem]:
-        return self._items.get(item_id)
+        item = self._items.get(item_id)
+        return self._with_profile_labels(item) if item is not None else None
 
     def list_all(self) -> List[BankInfinityItem]:
-        return list(self._items.values())
+        return [self._with_profile_labels(item) for item in self._items.values()]
 
     def _check(
         self,
@@ -492,7 +504,7 @@ class BankInfinityEngine:
 
     def get_dashboard(self) -> Dict[str, Any]:
         latest = self._evaluations[-1] if self._evaluations else None
-        items = list(self._items.values())
+        items = self.list_all()
         status_breakdown: Dict[str, int] = {}
         for i in items:
             status_breakdown[i.status] = status_breakdown.get(i.status, 0) + 1

@@ -138,3 +138,51 @@ test('KSSCP reload handles rotation, revocation, ambiguity and untrusted root me
   });
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('KSSCP active export collisions require explicit node IDs; manifest fallback must be unique', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ksscp-bic-collision-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const exportPath = path.join(dir, 'members.json');
+  const pairingDir = path.join(dir, 'pairings');
+  fs.mkdirSync(pairingDir);
+  const script = `
+    const assert = require('node:assert/strict');
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const { loadUsettlRegistry } = require(${JSON.stringify(path.resolve(__dirname, '../dist/index.js'))});
+    const row = ${JSON.stringify(row({ bic: 'TSTBZAJJ' }))};
+    const other = { ...row, institutionId: 'other-fixture', pairingId: 'other-pairing' };
+    const write = (members) => fs.writeFileSync(process.env.NODE_DESK_USETTL_MEMBER_REGISTRY_PATH,
+      JSON.stringify({ schemaVersion: '1.0.0', source: 'KSSCP_TRUST_REGISTRY_EXPORT', members,
+        issuedAt: new Date(Date.now()-60000).toISOString(), expiresAt: new Date(Date.now()+60000).toISOString() }));
+    const manifest = (bankNodeId, pairingId) => ({ bankNodeId, pairingId, bankTenantId: 'TSTBZAJJ-TENANT',
+      revocationState: 'active', expiresAt: new Date(Date.now()+60000).toISOString() });
+    const saveManifest = (name, data) => fs.writeFileSync(path.join(process.env.NODE_DESK_REGISTRY_DIR, name), JSON.stringify(data));
+    saveManifest('fallback.json', manifest('unknown-node', 'fallback-pairing'));
+    for (const rows of [[row, other], [other, row], [{...row, bankNodeId: 'first'}, other],
+      [other, {...row, bankNodeId: 'first'}]]) {
+      write(rows);
+      assert.throws(() => loadUsettlRegistry(), /Ambiguous KSSCP BIC/);
+    }
+    write([row]);
+    assert.equal(loadUsettlRegistry().members.get('fixture-bank').pairingManifestPresent, true);
+    const explicit = [{...row, bankNodeId: 'first'}, {...other, bankNodeId: 'second'}];
+    for (const rows of [explicit, [...explicit].reverse()]) {
+      write(rows);
+      const snapshot = loadUsettlRegistry();
+      assert.equal(snapshot.pairingManifests.matchedManifests, 0);
+      assert.deepEqual(snapshot.pairingManifests.invalid, [{file: 'fallback.json', reason: 'ambiguous-bic-match'}]);
+      assert.equal(snapshot.members.get('first').pairingManifestPresent, false);
+      assert.equal(snapshot.members.get('second').pairingManifestPresent, false);
+    }
+    saveManifest('explicit.json', manifest('second', 'explicit-pairing'));
+    const result = loadUsettlRegistry();
+    assert.equal(result.members.get('second').pairingManifestPairingId, 'explicit-pairing');
+    assert.equal(result.members.get('first').pairingManifestPresent, false);
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], {
+    encoding: 'utf8', env: { ...process.env, NODE_DESK_USETTL_DIR: dir,
+      NODE_DESK_REGISTRY_DIR: pairingDir, NODE_DESK_USETTL_MEMBER_REGISTRY_PATH: exportPath },
+  });
+  assert.equal(result.status, 0, result.stderr);
+});

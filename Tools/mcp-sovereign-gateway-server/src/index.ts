@@ -830,12 +830,22 @@ function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
     else if (bic) byBic.set(bic, member.bankNodeId);
   }
   // Validate every row before admitting any active member into the projection.
-  for (const row of validateKsscpMemberRows(rows)) {
+  // Two active export rows sharing a BIC require explicit node IDs; never
+  // let a BIC-only lookup choose between distinct institutions.
+  const activeRows = validateKsscpMemberRows(rows);
+  const exportBicCounts = new Map<string, number>();
+  for (const row of activeRows) {
+    const bic = optionalString(row['bic'] ?? row['candidateBic'], 'KSSCP member bic', 32)?.toUpperCase();
+    if (bic) exportBicCounts.set(bic, (exportBicCounts.get(bic) ?? 0) + 1);
+  }
+  for (const row of activeRows) {
     const institutionId = requiredString(row['institutionId'], 'KSSCP member institutionId', 128);
     const pairingId = requiredString(row['pairingId'], 'KSSCP member pairingId', 128);
     const bic = optionalString(row['bic'] ?? row['candidateBic'], 'KSSCP member bic', 32)?.toUpperCase();
     const explicitNodeId = normalizeBankNodeId(row['bankNodeId']);
-    if (!explicitNodeId && bic && ambiguous.has(bic)) throw new Error('Ambiguous KSSCP BIC');
+    if (!explicitNodeId && bic && (ambiguous.has(bic) || (exportBicCounts.get(bic) ?? 0) > 1)) {
+      throw new Error('Ambiguous KSSCP BIC');
+    }
     const bankNodeId = explicitNodeId || (bic ? byBic.get(bic) : undefined) || normalizeBankNodeId(institutionId);
     // The Node Desk projection has one pairing slot per node. Never let
     // iteration order select which pairing wins.
@@ -886,11 +896,6 @@ function bicFromPairingManifest(manifest: Record<string, unknown>): string | und
 
 function loadUsettlRegistry(): UsettlRegistrySnapshot {
   const members = new Map<string, UsettlMember>();
-  const bicToMember = new Map<string, string>();
-  const rememberBic = (bankNodeId: string, bic: unknown): void => {
-    const normalized = String(bic ?? '').trim().toUpperCase();
-    if (/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(normalized) && !bicToMember.has(normalized)) bicToMember.set(normalized, bankNodeId);
-  };
   const memberRootsPath = join(NODE_DESK_USETTL_DIR, 'member-bank-roots.json');
   const memberRoots = existsSync(memberRootsPath) ? readUsettlJson(memberRootsPath) : undefined;
   const rootMembers = Array.isArray(memberRoots?.['members']) ? memberRoots['members'] as unknown[] : [];
@@ -905,7 +910,6 @@ function loadUsettlRegistry(): UsettlRegistrySnapshot {
       registryEvidence: 'member-bank-roots',
       pairingManifestPresent: false,
     });
-    rememberBic(bankNodeId, member['bic']);
   }
 
   const envelopesDir = join(NODE_DESK_USETTL_DIR, 'envelopes');
@@ -931,12 +935,19 @@ function loadUsettlRegistry(): UsettlRegistrySnapshot {
         memberEnvelopeEvidenceState: envelope?.['evidenceState'] ?? null,
         pairingManifestPresent: existing['pairingManifestPresent'] === true || pairing?.['present'] === true,
       });
-      rememberBic(bankNodeId, member['bic']);
     }
   }
 
   loadKsscpMemberRows(members);
-  for (const [bankNodeId, member] of members) rememberBic(bankNodeId, member['bic']);
+  // Index the completed projection, not intermediate root/envelope aliases.
+  const bicToMembers = new Map<string, Set<string>>();
+  for (const [bankNodeId, member] of members) {
+    const bic = String(member['bic'] ?? '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(bic)) continue;
+    const nodes = bicToMembers.get(bic) ?? new Set<string>();
+    nodes.add(bankNodeId);
+    bicToMembers.set(bic, nodes);
+  }
 
   const pairingStats = {
     files: 0,
@@ -971,9 +982,14 @@ function loadUsettlRegistry(): UsettlRegistrySnapshot {
         continue;
       }
       const bic = bicFromPairingManifest(manifest);
+      const bicCandidates = bic ? bicToMembers.get(bic) : undefined;
+      if (!members.has(declaredBankNodeId) && bicCandidates && bicCandidates.size > 1) {
+        pairingStats.invalid.push({ file, reason: 'ambiguous-bic-match' });
+        continue;
+      }
       const canonicalBankNodeId = members.has(declaredBankNodeId)
         ? declaredBankNodeId
-        : (bic ? bicToMember.get(bic) : undefined);
+        : (bicCandidates?.size === 1 ? [...bicCandidates][0] : undefined);
       const existing = canonicalBankNodeId ? members.get(canonicalBankNodeId) : undefined;
       if (!existing || !canonicalBankNodeId) {
         // A pairing manifest is pairing/runtime evidence, not standalone proof of
