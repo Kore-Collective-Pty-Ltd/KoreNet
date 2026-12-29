@@ -2,11 +2,12 @@
 
 Campaign #9817, workstream #9835, integration PR #9814.
 
-This first implementation slice provides a dependency-free, deterministic
-benchmark evaluator for ESSL, ALIE and RCE. It produces a local, simulated,
-non-executing K-ALEF review receipt. It does **not** replace
-`services/kalef/`, create a worker, submit feedback, train models, certify
-outcomes, or deploy candidates.
+This integration provides a dependency-free, deterministic benchmark
+evaluator plus a durable local artifact/review journal for ESSL, ALIE and
+RCE. A separately reviewed artifact can be recorded through the canonical
+K-ALEF registry and feedback pipeline in an isolated ephemeral instance.
+It does **not** replace `services/kalef/`, connect to a live worker, submit
+external feedback, train models, certify outcomes, or deploy candidates.
 
 ## Run locally
 
@@ -72,9 +73,68 @@ external submission and production promotion explicitly false. No positive
 financial reinforcement, approval, independent certification, or bank
 settlement evidence is generated.
 
-## Remaining M10 work
+## Durable local artifact-to-feedback workflow
 
-- Wire actual ESSL, ALIE and RCE run artifacts into the manifest producer.
+The new paired artifact contract uses schema
+`essl/kalef-paired-artifacts/v1`. It accepts a bounded list of explicitly
+synthetic holdout case IDs and numeric features, a metric policy, and
+baseline/candidate versioned per-case results. The engine outputs must both
+cover exactly the same case set and metric policy. Dataset and evidence
+digests are computed from canonicalized features and results rather than
+supplied as asserted hashes. Metric means are rounded to eight decimal
+places (half-even). A second `guard:` metric for each measure evaluates
+the worst paired case, so a favorable mean cannot hide a severe
+individual regression. Holdout independence and source identity remain
+unverified.
+
+The example `examples/kalef-paired-artifacts.json` contains authored
+synthetic ALIE outputs, not a live bank balance, actual ALIE telemetry,
+or a claim of source-engine execution. The contract also accepts ESSL and
+RCE artifacts; their actual engine producers are separate prerequisites.
+
+The workflow uses only the local journal and an explicit local review
+decision. Each journal is bound to exactly one profile, tenant and
+compartment; a reused path with another scope is rejected. Ingestion is
+idempotent; approved or rejected decisions are terminal; successful
+recording is replay-safe; a failed bridge leaves the approved checkpoint
+recoverable. Stored artifact receipts are recomputed on read before any
+review action. The local file and its directory are trusted resources and
+must be protected by the deployment's operating-system identity.
+
+```sh
+python -m pip install pydantic==2.10.4
+BASE="--journal /tmp/essl-review-demo.sqlite --profile standalone --tenant synthetic-bank-lab --compartment za-banking"
+RESULT=$(python ESSL/integration/kalef_workflow.py $BASE ingest \
+  ESSL/integration/examples/kalef-paired-artifacts.json)
+printf '%s\n' "$RESULT"
+# Inspect the result before recording an explicit local review:
+DIGEST=$(printf '%s\n' "$RESULT" | python -c \
+  'import json,sys; print(json.load(sys.stdin)["receipt"]["receiptDigest"])')
+python ESSL/integration/kalef_workflow.py $BASE review "$DIGEST" \
+  --reviewer local-operator --decision APPROVE_LOCAL_REVIEW
+python ESSL/integration/kalef_workflow.py $BASE record "$DIGEST"
+python ESSL/integration/kalef_workflow.py $BASE status
+python -m unittest discover -s ESSL/integration/tests -p 'test_kalef*.py' -v
+```
+
+Recording invokes `services/kalef/essl_local_bridge.py` in a separate local
+process, using the real AgentRegistry, FeedbackSubmitRequest and
+FeedbackPipeline with a fresh MemoryStore and non-network event collector.
+The bridge verifies receipt digest/classification, derives a synthetic
+local agent identity and accepts only the canonical neutral
+REQUIRES_REVIEW draft. It never reports a verified outcome, calls an
+improvement/release pipeline, uses Azure SQL, connects to Service Bus or
+changes live agent permissions. Its feedback instance is ephemeral; the
+SQLite journal alone provides durable local history. Operator review is a
+locally recorded decision, not authenticated approval or independent
+certification. Do not send these artifacts to global K-ALEF without a
+separately authorized, tenant-bound and independently verified service
+interface.
+
+## Remaining M10 work for managed/live integration
+
+- Wire actual ESSL, ALIE and RCE run artifacts into the paired artifact producer
+  after their runtime model contracts and M01/M02/M09 services are available.
 - Verify authenticated K-ALEF service/worker discovery; implement approved
   transport, persistence, and receipt reconciliation with independently
   verified source provenance and scoped identities.
