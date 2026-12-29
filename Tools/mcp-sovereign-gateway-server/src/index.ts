@@ -68,7 +68,7 @@ import {
   validateFinancialCrossing,
 } from './nodeDeskSettlement.js';
 import { nativeCrossingArgs, nativePolicyStatus, pinnedTransition, stlTracking } from './nativePolicy.js';
-import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage } from './agentMailbox.js';
+import { upsertAgentMailMessage } from './agentMailbox.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -1907,46 +1907,42 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
       { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
   }
   const raw = payload['changes'] as unknown[];
-  let messages = raw.filter((c) => {
+  const messages = raw.filter((c) => {
     if (agentMailRecipient(c) === null) return false;
     if (!filterCorrId) return true;
     const v = ((c as Record<string, unknown>)['value'] ?? {}) as Record<string, unknown>;
     return v['correlationId'] === filterCorrId || v['inReplyTo'] === filterCorrId;
   });
+  // This endpoint currently returns historical envelopes with self-asserted
+  // senders, not authenticated delivery receipts. A message's own verified
+  // field cannot establish sender authority or authorize a durable ACK.
   if (verifiedOnly === true) {
-    messages = messages.filter((c) => (((c as Record<string, unknown>)['value'] ?? {}) as Record<string, unknown>)['verified'] === true);
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'AUTHENTICATED_RECEIPT_REQUIRED',
+      'Recipient binding is available but authenticated sender receipts are not',
+      { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN',
+        senderVerification: 'UNVERIFIED', requestedCorrelationId: filterCorrId ?? null });
   }
   const cap = limit ?? 20;
   const page = messages.slice(-cap);
-  // Reconcile the durable mailbox against observed feed traffic: agent acks
-  // (kind 'agent-ack' or ack:true) and replies referencing a dispatch
-  // correlationId transition the outbound record to ACKED/RESPONDED.
-  const reconciled = agentMailboxPersisted(() => reconcileAgentMailbox(agentMailboxStore, raw));
-  const mailboxSummary = reconciled.persisted && reconciled.value
-    ? agentMailboxSummary(reconciled.value.outbound, reconciled.value.inboundCount)
-    : { persisted: false };
-  const outboundForCorr = filterCorrId && reconciled.value
-    ? reconciled.value.outbound.filter(r => r.correlationId === filterCorrId || r.inReplyTo === filterCorrId)
-    : [];
-  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, 'ALLOW_READ',
-    'recipient-bound agent-mail read via the shared-memory change feed + durable mailbox delivery state',
+  // Do not reconcile the durable mailbox from this historical feed. A valid
+  // recipient read is not proof of sender identity, acknowledgement, or reply.
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', endpoint, 'ALLOW_READ',
+    'recipient-bound historical mailbox read; authenticated sender receipts required for delivery reconciliation',
     {
       status: 'OK',
       messages: page,
       count: page.length,
       completeness: 'UNKNOWN',
-      senderVerification: payload['senderVerification'] ?? 'UNVERIFIED',
+      senderVerification: 'UNVERIFIED',
       totalMatching: messages.length,
       cursor: payload['cursor'] ?? null,
       connectorAddresses: [...connectorAddrs()],
       replyChannel: { write: 'agents.reply (or POST /api/v1/memory/agent-mail/entries)', read: 'agents.inbox' },
       mailbox: {
-        ...mailboxSummary,
-        outboundForCorrelation: outboundForCorr.map(r => ({
-          messageId: r.messageId, to: r.to, state: r.state, attempts: r.attempts,
-          deadLettered: r.deadLettered, ackedAtUtc: r.ackedAtUtc, respondedAtUtc: r.respondedAtUtc,
-        })),
-        ackConvention: 'recipient agents acknowledge by writing an agent-mail entry with kind "agent-ack" or ack:true and inReplyTo/correlationId set to the dispatch correlationId',
+        persisted: false,
+        reconciliationStatus: 'AUTHENTICATED_RECEIPT_REQUIRED',
+        outboundForCorrelation: [],
+        ackConvention: 'An authenticated recipient-bound delivery receipt is required before ACKED or RESPONDED may be asserted',
       },
     });
 }
