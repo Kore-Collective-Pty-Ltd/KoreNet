@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { createPrivateKey, X509Certificate, createHash } from 'node:crypto';
 import { randomUUID } from 'node:crypto';
 import { WorkloadIdentityCredential } from '@azure/identity';
+import { callerContext, type CallerIdentity } from './nodeDeskPassport.js';
 
 // Only the deployed Bob ingress, never direct cluster access or user URLs.
 const ENDPOINT = new URL('https://mcp-bob.korenet.cloud/mcp');
@@ -43,9 +44,30 @@ export function summarizeExecutorReadiness(value: unknown, corrId: string) {
     runbooks, pnrPreflightVerified:false, signedApprovalStillRequired:true, userExecutionEntitlement:'NOT_VERIFIED',
     executionAttempted:false, responseDigest:createHash('sha256').update(JSON.stringify(value)).digest('hex')};
 }
+// Only a verified delegated request can report OAuth scope presence. Scope
+// presence is not resource entitlement, an approval or an execution grant.
+export function gatewayAccessModes(caller: CallerIdentity | undefined = callerContext.getStore(), now = Math.floor(Date.now()/1000)) {
+  const claims = caller?.verifiedClaims;
+  const uuid = (v: unknown) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  const delegated = caller?.authenticationMethod === 'entra-oauth' && claims?.tid === TENANT &&
+    uuid(claims.oid) && uuid(claims.azp ?? claims.appid) &&
+    typeof claims.exp === 'number' && claims.exp > now &&
+    (claims.nbf === undefined || (typeof claims.nbf === 'number' && claims.nbf <= now)) &&
+    typeof claims.scp === 'string';
+  const scopes = delegated ? (claims!.scp as string).split(/\s+/) : [];
+  return {
+    delegatedIdentityVerified: Boolean(delegated),
+    read: { scope: 'KoreNet.Read', scopePresent: scopes.includes('KoreNet.Read'), resourceEntitlement: 'PER_OPERATION' },
+    write: { scope: 'KoreNet.Write', scopePresent: scopes.includes('KoreNet.Write'), resourceEntitlement: 'PER_OPERATION' },
+    execute: { proposedScope: 'KoreNet.Execute', scopePresent: scopes.includes('KoreNet.Execute'),
+      state: 'NOT_ENABLED', resourceEntitlement: 'NOT_VERIFIED', signedApprovalRequired: true,
+      dedicatedExecutionBindingRequired: true, pnrPreflightRequired: true,
+      readinessCredentialMayExecute: false },
+  };
+}
 export function executorRequirements() {
   return {classification:'PRODUCTION_EXECUTOR_CONTRACT', endpoint:ENDPOINT.origin+ENDPOINT.pathname,
-    tenant:TENANT, approvedOperationalRunbooks:RUNBOOKS,
+    tenant:TENANT, approvedOperationalRunbooks:RUNBOOKS, accessModes:gatewayAccessModes(),
     required:['verified delegated operator entitlement','approved gateway-owned mTLS credential binding','Bob executable registry receipt','signed approval for exact parameters/correlation/nonce','PNR preflight and independent release gates','authenticated outcome and audit reconciliation'],
     financialExecution:'PROHIBITED_THROUGH_CHATGPT', directChatExecution:'NOT_ENABLED', executionAttempted:false};
 }
