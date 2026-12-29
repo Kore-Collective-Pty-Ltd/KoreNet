@@ -243,6 +243,7 @@ def test_cli_missing_registry_fails_closed(tmp_path, record):
         == 3
     )
 
+
 @pytest.mark.parametrize(
     "endpoint",
     [
