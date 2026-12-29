@@ -1,0 +1,31 @@
+name: ESSL K-ALEF offline integration
+
+on:
+  pull_request:
+    paths:
+      - 'ESSL/integration/**'
+      - '.github/workflows/essl-kalef-integration.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'ESSL/integration/**'
+      - '.github/workflows/essl-kalef-integration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ESSL/integration
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline K-ALEF evaluation tests
+        run: python -m unittest discover -s ESSL/integration/tests -p 'test_kalef_evaluation.py' -v
