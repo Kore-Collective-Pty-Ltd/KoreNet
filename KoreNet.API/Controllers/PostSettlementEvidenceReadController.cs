@@ -173,7 +173,7 @@ public sealed class PostSettlementEvidenceReadController(
                 rows.Add(new {
                     id = candidate.Id, paymentId = key.ToString("D"),
                     uetr = item.GetProperty("uetr"), status = currentState,
-                    amount = item.GetProperty("amount"), currency = item.GetProperty("currency"),
+                    amount = item.GetProperty("exactAmount"), currency = item.GetProperty("currency"),
                     glPosted = item.GetProperty("glPosted"), createdAt = candidate.CreatedAt,
                     stuckMinutes = (int)(now - candidate.CreatedAt).TotalMinutes,
                     bankCredit = "UNVERIFIED", canRetry = false
@@ -307,6 +307,7 @@ public sealed class PostSettlementEvidenceReadController(
                     internalSettledAt = row.SettledAt, glPosted = row.GlPosted,
                     isFrozen = (bool?)null, rail, operationId, operationIdSource, displayReference,
                     amount = row.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
+                    exactAmount = row.Amount.ToString("G", System.Globalization.CultureInfo.InvariantCulture),
                     currency = row.Currency, receiverInstitution, receiverInstitutionSource, uetr, uetrSource
                 });
             if (view == View.Uetr)
