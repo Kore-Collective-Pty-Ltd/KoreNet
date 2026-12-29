@@ -363,3 +363,104 @@ def test_api_scopes(client):
     assert sent["count"] == 1
     mine = client.get("/api/envelopes").get_json()
     assert mine["count"] == 1
+
+
+# Queue remediation: source statuses, actor scope, owner role and history.
+def test_signing_queue_tabs_and_owner_eligibility(client, monkeypatch):
+    import app as portal
+    _login(client, email="owner@korenet.cloud", name="Owner")
+    def item(key, status, treasury=False, legal=False, **extra):
+        return {"escrowId": key, "purpose": key, "finalStatus": status,
+                "treasurySigned": treasury, "legalSigned": legal,
+                "fullySigned": treasury and legal, **extra}
+    stale = item("terminal-row", "AWAITING_SIGNATURE")
+    terminal = item("terminal-row", "SETTLED", True, True)
+    ready = item("unsigned-row", "AWAITING_SIGNATURE")
+    signed = item("signed-not-final", "PENDING_DISPATCH", True, True)
+    mine = item("other-leg-needed", "AWAITING_SIGNATURE", True,
+                treasurySignerName="Owner <owner@korenet.cloud>")
+    queue = {"callerRole": "Owner_Signer", "callerSignerId": "owner@korenet.cloud",
+             "callerIsOwner": True, "settlements": [stale, ready, signed, mine],
+             "outbox": [terminal, item("outbox-stale", "PENDING_DISPATCH", True)]}
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+    inbox = client.get("/?tab=inbox").data
+    assert b"unsigned-row" in inbox
+    assert b"signed-not-final" not in inbox
+    assert b"terminal-row" not in inbox
+    assert b"other-leg-needed" not in inbox
+    pending = client.get("/?tab=pending").data
+    assert b"signed-not-final" in pending and b"other-leg-needed" in pending
+    assert b"terminal-row" not in pending and b"outbox-stale" not in pending
+    complete = client.get("/?tab=complete").data
+    assert b"terminal-row" in complete and b"signed-not-final" not in complete
+    called = []
+    def sign_off(*args):
+        called.append(args)
+        return {"ok": True, "error": None, "result": {}}
+    monkeypatch.setattr(portal.escrow_signoff, "sign_off", sign_off)
+    response = client.post("/escrow/terminal-row/sign", data={"leg":"Treasury_Signer"})
+    assert response.status_code == 302 and not called
+    assert b"Sign Treasury leg" not in client.get("/escrow/terminal-row").data
+    assert b"Sign Treasury leg" in client.get("/escrow/unsigned-row").data
+    assert b"Owner review enabled" in pending
+    assert client.post("/escrow/unsigned-row/sign", data={"leg":"Treasury_Signer"}).status_code == 302
+    assert called[0][1:] == ("unsigned-row", "Treasury_Signer")
+    assert called[0][0]["email"] == "owner@korenet.cloud"
+
+
+def test_complete_history_only_visible_to_parties(client):
+    import app as portal
+    _login(client, email="owner@korenet.cloud")
+    for subject, creator in [("private unrelated", "unrelated@korenet.cloud"),
+                              ("my old item", "owner@korenet.cloud")]:
+        env = portal.STORE.create_envelope(subject=subject, payload="record",
+                  created_by={"email": creator, "name": creator},
+                  signers=[{"email": "other@korenet.cloud", "name": "Other"}])
+        portal.STORE.void_envelope(envelope_id=env["id"], actor_email=creator, reason="withdrawn")
+    history = client.get("/?tab=complete")
+    assert history.status_code == 200
+    assert b"my old item" in history.data and b"private unrelated" not in history.data
+    assert b"my old item" not in client.get("/?tab=pending").data
+    assert client.get("/api/envelopes?scope=complete").get_json()["count"] == 1
+
+
+def test_queue_unavailable_does_not_claim_empty(client, monkeypatch):
+    import app as portal
+    _login(client)
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: None)
+    monkeypatch.setattr(portal.escrow_signoff, "configured", lambda: True)
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert b"Counts exclude unavailable escrow records" in resp.data
+
+
+def test_unknown_signature_flags_and_terminal_rows_fail_closed():
+    import escrow_signoff as escrow
+    assert escrow.eligible_legs({"finalStatus": "SETTLED", "treasurySigned": False,
+                                 "legalSigned": False}, "Owner_Signer", "Owner") == []
+    assert escrow.eligible_legs({"finalStatus": "PENDING"}, "Owner_Signer", "Owner") == []
+    assert escrow.eligible_legs({"treasurySigned": False, "legalSigned": False},
+                                 "Owner_Signer", "Owner") == ["Treasury_Signer","Legal_Signer"]
+    assert escrow.eligible_legs({"treasurySigned": False, "legalSigned": True,
+           "legalSignerName": "Owner <owner@korenet.cloud>"}, "Owner_Signer", "Owner",
+           "owner@korenet.cloud") == []
+
+
+def test_quorum_projection_requires_verified_votes(client, monkeypatch):
+    import json
+    import app as portal
+    _login(client)
+    monkeypatch.setattr(portal.quorum_sign, "EMAIL_TO_SIGNER", {"signer@korenet.cloud": "me"})
+    monkeypatch.setattr(portal.quorum_sign, "registry_read", lambda request_id: {
+        "signatures": [{"signerId": "me", "signatureB64": "not-a-signature"}]})
+    request_doc = {"requestId": "q-test", "runbookId": "RB-TEST",
+                   "quorumPolicy": {"quorumSize": 1},
+                   "authorizedSigners": [{"signerId": "me", "publicKey": "invalid"}]}
+    env = portal.STORE.create_envelope(subject="Projected review", payload=json.dumps({
+        "kind": "QUORUM_REQUEST_PROJECTION", "request": request_doc}),
+        created_by={"email": "creator@korenet.cloud"},
+        signers=[{"email": "signer@korenet.cloud"}])
+    assert b"Projected review" in client.get("/?tab=inbox").data
+    assert b"Projected review" not in client.get("/?tab=complete").data
+    assert client.post(f"/envelope/{env['id']}/sign",
+                       data={"typed_signature": "Not quorum", "payload_sha256": env["payloadSha256"]}).status_code == 409

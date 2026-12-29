@@ -187,27 +187,77 @@ def caller_role(queue: Optional[Dict[str, Any]]) -> Optional[str]:
     return queue.get("callerRole")
 
 
-def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str) -> List[str]:
+# Keep this vocabulary aligned with EscrowStatusController.GetSignOffQueue.
+# These are upstream record statuses, not proof of external bank finality.
+TERMINAL_STATUSES = frozenset({"SETTLED", "ROLLED_BACK", "ROLLBACK_COMPLETE", "FAILED_ROLLED_BACK"})
+
+
+def terminal(item: Dict[str, Any]) -> bool:
+    return str(item.get("finalStatus") or "").strip().upper() in TERMINAL_STATUSES
+
+
+def split_queue(queue: Optional[Dict[str, Any]], user: Dict[str, Any]) -> Dict[str, list]:
+    """A read-only projection; never mutate or delete upstream records."""
+    result = {"inbox": [], "pending": [], "complete": []}
+    if not queue:
+        return result
+    # Outbox includes partial signatures; only terminal records are history.
+    active = queue.get("pending")
+    if active is None:
+        active = queue.get("settlements") or []
+    by_id = {}
+    # A terminal observation wins over a stale active row with the same ID.
+    history = [item for item in [*(queue.get("outbox") or []), *(queue.get("completed") or [])]
+               if isinstance(item, dict) and terminal(item)]
+    for item in [*active, *history]:
+        if not isinstance(item, dict) or not item.get("escrowId"):
+            continue
+        key = item["escrowId"]
+        old = by_id.get(key)
+        if old is None or (terminal(item) and not terminal(old)):
+            by_id[key] = item
+    role = caller_role(queue)
+    signer_id = queue.get("callerSignerId")
+    for item in by_id.values():
+        if terminal(item):
+            result["complete"].append(item)
+        else:
+            result["pending"].append(item)
+            if eligible_legs(item, role, user.get("name") or "", signer_id):
+                result["inbox"].append(item)
+    return result
+
+
+def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str,
+                  signer_id: Optional[str] = None) -> List[str]:
     """Legs this caller may attempt, mirroring the API's roster rules.
 
     The API remains the enforcement point — this only shapes the UI so signers
     are not offered legs that would be rejected (wrong designation, already
     signed, or same-person second leg).
     """
+    if terminal(item) or item.get("fullySigned") is True:
+        return []
     legs: List[str] = []
-    treasury_signed = bool(item.get("treasurySigned"))
-    legal_signed = bool(item.get("legalSigned"))
-    if not treasury_signed and role in ("Dual_Signer", "Treasury_Signer"):
+    if not isinstance(item.get("treasurySigned"), bool) or not isinstance(item.get("legalSigned"), bool):
+        return []
+    treasury_signed = item["treasurySigned"]
+    legal_signed = item["legalSigned"]
+    if not treasury_signed and role in ("Owner_Signer", "Dual_Signer", "Treasury_Signer"):
         legs.append("Treasury_Signer")
-    if not legal_signed and role in ("Dual_Signer", "Legal_Signer"):
+    if not legal_signed and role in ("Owner_Signer", "Dual_Signer", "Legal_Signer"):
         legs.append("Legal_Signer")
     # Same-person second leg is rejected server-side; hide it client-side too.
     name = (user_name or "").strip().lower()
-    if name:
-        if "Treasury_Signer" in legs and legal_signed and \
-                (item.get("legalSignerName") or "").strip().lower() == name:
-            legs.remove("Treasury_Signer")
-        if "Legal_Signer" in legs and treasury_signed and \
-                (item.get("treasurySignerName") or "").strip().lower() == name:
-            legs.remove("Legal_Signer")
+    signer_id = (signer_id or "").strip().lower()
+
+    def signed_by_me(recorded: str) -> bool:
+        value = (recorded or "").strip().lower()
+        return bool((name and value == name) or
+                    (signer_id and (value == signer_id or f"<{signer_id}>" in value)))
+
+    if "Treasury_Signer" in legs and legal_signed and signed_by_me(item.get("legalSignerName")):
+        legs.remove("Treasury_Signer")
+    if "Legal_Signer" in legs and treasury_signed and signed_by_me(item.get("treasurySignerName")):
+        legs.remove("Legal_Signer")
     return legs

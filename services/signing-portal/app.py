@@ -136,13 +136,20 @@ def _is_signer_pending(env: dict, email: str) -> bool:
     )
 
 
+def _is_party(env: dict, email: str) -> bool:
+    return bool(email) and (
+        (env.get("createdBy") or {}).get("email", "").lower() == email
+        or any(s.get("email", "").lower() == email for s in env.get("signers", []))
+    )
+
+
 def _quorum_context(env: dict, user: dict) -> Optional[dict]:
     """If this envelope is a quorum-request projection, return signing context."""
     try:
         payload_obj = json.loads(env.get("payload") or "{}")
     except (ValueError, TypeError):
         return None
-    if payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
+    if not isinstance(payload_obj, dict) or payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
         return None
     request_doc = payload_obj.get("request") or {}
     request_id = request_doc.get("requestId") or ""
@@ -155,9 +162,12 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         for s in request_doc.get("authorizedSigners", [])
     }
     registry = quorum_sign.registry_read(request_id)
-    portal_voted = {s.get("signerId") for s in registry.get("signatures", [])}
-    # Merge signatures already committed in the request file itself.
-    file_voted = {s.get("signerId") for s in request_doc.get("signatures", [])}
+    # A signer ID alone is not evidence; count only verified signatures from
+    # the authoritative request and its portal registry.
+    portal_voted = {s.get("signerId") for s in registry.get("signatures", [])
+                    if quorum_sign.verify_signature(request_doc, s)}
+    file_voted = {s.get("signerId") for s in request_doc.get("signatures", [])
+                  if quorum_sign.verify_signature(request_doc, s)}
     voted = portal_voted | file_voted
     via_portal = portal_voted
 
@@ -185,7 +195,7 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
 
     latest = None
     for s in registry.get("signatures", []):
-        if s.get("signerId") == signer_id:
+        if s.get("signerId") == signer_id and quorum_sign.verify_signature(request_doc, s):
             latest = s
 
     return {
@@ -201,8 +211,42 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
             signer_id
             and signer_id in authorized
             and signer_id not in voted
+            and not status["obtained"]
+            and env.get("status") in ("sent", "completed")
+            and _is_party(env, user["email"])
         ),
     }
+
+
+def _envelope_queues(user: dict) -> dict:
+    """Inbox is actionable; Pending includes every open item in party scope."""
+    result = {"inbox": [], "pending": [], "complete": []}
+    for env in STORE.list_envelopes():
+        if not _is_party(env, user["email"]):
+            continue
+        status = env.get("status")
+        quorum = _quorum_context(env, user)
+        if status in ("declined", "voided"):
+            state, actionable = status, False
+        elif quorum is not None:
+            # Generic envelope completion is not proof of authoritative quorum.
+            state = "completed" if quorum["status"]["obtained"] else "sent"
+            actionable = quorum["canVote"]
+        else:
+            state = status
+            actionable = state == "sent" and _is_signer_pending(env, user["email"])
+        row = {**env, "queueStatus": state, "actionable": actionable}
+        row["progress"] = (
+            f'{len(quorum["status"]["signed"])}/{quorum["status"]["required"]} verified quorum votes'
+            if quorum else f'{sum(s.get("status") == "signed" for s in env.get("signers", []))}/{len(env.get("signers", []))} signatures'
+        )
+        if state in ("completed", "declined", "voided"):
+            result["complete"].append(row)
+        else:
+            result["pending"].append(row)
+            if actionable:
+                result["inbox"].append(row)
+    return result
 
 
 def _build_signature(*, envelope: dict, user: dict, method: str, value: str) -> dict:
@@ -375,66 +419,38 @@ def _pill(status: str) -> str:
 
 _DASHBOARD_BODY = """
 <div class="kpi-strip">
-    <div class="kpi-item"><div class="kv warn">{{ outstanding|length }}</div><div class="kl">Awaiting my signature</div></div>
-    <div class="kpi-item"><div class="kv">{{ mine_open }}</div><div class="kl">Sent by me · open</div></div>
-    <div class="kpi-item"><div class="kv">{{ completed }}</div><div class="kl">Completed</div></div>
-    <div class="kpi-item"><div class="kv">{{ total }}</div><div class="kl">Total envelopes</div></div>
+    <div class="kpi-item"><div class="kv warn">{{ counts.inbox }}</div><div class="kl">Awaiting my signature</div></div>
+    <div class="kpi-item"><div class="kv">{{ counts.pending }}</div><div class="kl">Pending</div></div>
+    <div class="kpi-item"><div class="kv">{{ counts.complete }}</div><div class="kl">Complete · history</div></div>
 </div>
-
+<nav aria-label="Signing queue" style="display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+    {% for key, label in [('inbox','Inbox'),('pending','Pending'),('complete','Complete')] %}
+    <a class="btn {{ 'primary' if tab == key else '' }}" {% if tab == key %}aria-current="page"{% endif %} href="{{ url_for('dashboard', tab=key) }}">{{ label }} ({{ counts[key] }})</a>
+    {% endfor %}
+</nav>
+{% if escrow_error %}<div class="flash err">Escrow queue unavailable: {{ escrow_error }}. Counts exclude unavailable escrow records.</div>{% endif %}
+{% if tab == 'pending' %}
+<div class="card"><h2>Pending review</h2><p>Review individual items, record your own authorized signature, or void an envelope you created with a reason. The owning service enforces signer authority and release gates. Fully signed escrows remain here until their recorded workflow reaches a terminal state.</p>{% if escrow_role == 'Owner_Signer' %}<p><b>Owner review enabled:</b> your authenticated owner designation is recognized by the escrow API. Review individual pending items; each signature remains subject to server-side authorization.</p>{% endif %}</div>
+{% elif tab == 'complete' %}
+<div class="card"><h2>Complete · read-only history</h2><p>Completed, declined, voided and terminal escrow records are retained for audit. Escrow status is the source system's recorded status, not independent bank-settlement evidence. History includes records returned to your authenticated account.</p></div>
+{% endif %}
 <div class="card">
-    <h2>Outstanding approvals for you <span class="count">({{ outstanding|length }})</span></h2>
-    {% if outstanding %}
+    <h2>{{ 'Outstanding approvals for you' if tab == 'inbox' else ('Open envelopes' if tab == 'pending' else 'Envelope history') }}</h2>
+    {% if envelopes %}
     <table>
-        <tr><th>Subject</th><th>From</th><th>Created</th><th>Signers</th><th></th></tr>
-        {% for e in outstanding %}
+        <tr><th>Subject</th><th>From</th><th>Created</th><th>Status</th><th>Progress</th><th></th></tr>
+        {% for e in envelopes %}
         <tr>
             <td><a class="env-link" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ e.subject }}</a></td>
             <td>{{ e.createdBy.name or e.createdBy.email }}</td>
             <td>{{ e.createdAt[:19].replace('T',' ') }} UTC</td>
-            <td>{{ e.signers | selectattr('status','equalto','signed') | list | length }}/{{ e.signers|length }} signed</td>
-            <td><a class="btn primary small" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">Review &amp; Sign</a></td>
+            <td>{{ e.queueStatus }}</td><td>{{ e.progress }}</td>
+            <td><a class="btn {{ 'primary' if e.actionable else '' }} small" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ 'Review & Sign' if e.actionable else 'View / review' }}</a></td>
         </tr>
         {% endfor %}
     </table>
-    {% else %}
-    <div class="empty">Nothing awaiting your signature.</div>
-    {% endif %}
-</div>
-
-<div class="card">
-    <h2>Envelopes you sent <span class="count">({{ sent|length }})</span></h2>
-    {% if sent %}
-    <table>
-        <tr><th>Subject</th><th>Status</th><th>Progress</th><th>Created</th><th></th></tr>
-        {% for e in sent %}
-        <tr>
-            <td><a class="env-link" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ e.subject }}</a></td>
-            <td>{{ pill(e.status) }}</td>
-            <td>{{ e.signers | selectattr('status','equalto','signed') | list | length }}/{{ e.signers|length }}</td>
-            <td>{{ e.createdAt[:19].replace('T',' ') }} UTC</td>
-            <td><a class="btn small" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">Open</a></td>
-        </tr>
-        {% endfor %}
-    </table>
-    {% else %}
-    <div class="empty">You haven't sent any envelopes yet. <a class="env-link" href="{{ url_for('new_envelope') }}">Create one</a>.</div>
-    {% endif %}
-</div>
-
-<div class="card">
-    <h2>Recently completed</h2>
-    {% if done %}
-    <table>
-        <tr><th>Subject</th><th>Status</th><th>Completed</th></tr>
-        {% for e in done %}
-        <tr>
-            <td><a class="env-link" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ e.subject }}</a></td>
-            <td>{{ pill(e.status) }}</td>
-            <td>{{ (e.completedAt or e.createdAt)[:19].replace('T',' ') }} UTC</td>
-        </tr>
-        {% endfor %}
-    </table>
-    {% else %}<div class="empty">No completed envelopes.</div>{% endif %}
+    {% elif tab == 'inbox' %}<div class="empty">Nothing awaiting your envelope signature.</div>
+    {% else %}<div class="empty">No envelopes in this view.</div>{% endif %}
 </div>
 """
 
@@ -588,6 +604,8 @@ _ENVELOPE_BODY = """
 {% if is_creator and env.status == 'sent' %}
 <div class="card">
     <form method="post" action="{{ url_for('void_envelope', envelope_id=env.id) }}" onsubmit="return confirm('Void this envelope? Signers will no longer be able to sign.')">
+        <label>Reason for withdrawing this authorization request</label>
+        <input type="text" name="reason" required maxlength="500" placeholder="Reason">
         <button class="btn danger small">Void envelope</button>
     </form>
 </div>
@@ -607,12 +625,12 @@ _ENVELOPE_BODY = """
 
 _ESCROW_DASH_BODY = """
 <div class="card">
-    <h2>Escrow settlements awaiting signature <span class="count">({{ escrow_items|length }})</span></h2>
+    <h2>{{ 'Escrows needing your signature' if tab == 'inbox' else ('Escrow workflows pending' if tab == 'pending' else 'Terminal escrow record history') }} <span class="count">({{ escrow_items|length }})</span></h2>
     {% if escrow_error %}
     <div class="empty">Escrow sign-off queue unavailable: {{ escrow_error }}. Signing actions are disabled until the KoreNet API is reachable.</div>
     {% elif escrow_items %}
     <table>
-        <tr><th>Purpose</th><th>Amount</th><th>Beneficiary</th><th>Treasury leg</th><th>Legal leg</th><th>Initiated</th><th></th></tr>
+        <tr><th>Purpose</th><th>Amount</th><th>Beneficiary</th><th>Treasury leg</th><th>Legal leg</th><th>Workflow status</th><th>Initiated</th><th></th></tr>
         {% for e in escrow_items %}
         <tr>
             <td>{{ e.purpose or '—' }}<div class="hint" style="word-break:break-all">{{ e.escrowId[:18] }}…</div></td>
@@ -620,8 +638,9 @@ _ESCROW_DASH_BODY = """
             <td>{{ e.beneficiaryAccountName or '—' }}<div class="hint">{{ e.beneficiaryBankName or '' }}</div></td>
             <td>{% if e.treasurySigned %}<span style="color:#00ff88">signed{% if e.treasurySignerName %} · {{ e.treasurySignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
             <td>{% if e.legalSigned %}<span style="color:#00ff88">signed{% if e.legalSignerName %} · {{ e.legalSignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
+            <td>{{ e.finalStatus or 'Unknown' }}{% if e.treasurySigned and e.legalSigned and tab != 'complete' %}<div class="hint">Signatures recorded; workflow not terminal</div>{% endif %}</td>
             <td>{{ (e.initiatedAt or '')[:19].replace('T',' ') }} UTC</td>
-            <td><a class="btn primary small" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">Review &amp; Sign</a></td>
+            <td><a class="btn small {{ 'primary' if tab == 'inbox' else '' }}" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">{{ 'Review & Sign' if tab == 'inbox' else ('Owner review' if tab == 'pending' and escrow_role == 'Owner_Signer' else 'View / review') }}</a></td>
         </tr>
         {% endfor %}
     </table>
@@ -629,7 +648,7 @@ _ESCROW_DASH_BODY = """
     <div class="hint" style="margin-top:10px">Your account is not on the escrow signer roster — items are visible read-only. Signing requires a roster designation (Treasury / Legal / dual).</div>
     {% endif %}
     {% else %}
-    <div class="empty">No escrow settlements awaiting signature.</div>
+    <div class="empty">No escrow records in this view.</div>
     {% endif %}
 </div>
 """
@@ -637,7 +656,7 @@ _ESCROW_DASH_BODY = """
 
 _ESCROW_DETAIL_BODY = """
 <div class="card">
-    <h2>Escrow settlement &nbsp; {{ pill('pending') if not done else pill('completed') }}</h2>
+    <h2>Escrow settlement &nbsp; {{ item.finalStatus or ('Signatures recorded' if done else 'Pending review') }}</h2>
     <div class="row">
         <div><label>Escrow ID</label><div style="font-size:12px;word-break:break-all">{{ item.escrowId }}</div></div>
         <div><label>Purpose</label><div style="font-size:13px">{{ item.purpose or '—' }}</div></div>
@@ -675,9 +694,8 @@ _ESCROW_DETAIL_BODY = """
 
 {% if not in_queue %}
 <div class="card"><div class="empty">
-    This escrow is no longer awaiting signature — final status:
-    <b>{{ item.finalStatus or 'unknown' }}</b>. Signatures below are recorded;
-    bank-leg dispatch proceeds separately.
+    This escrow is not currently actionable in the sign-off queue. Recorded status:
+    <b>{{ item.finalStatus or 'unknown' }}</b>. Bank-leg evidence is separate.
 </div></div>
 {% endif %}
 
@@ -767,28 +785,25 @@ def health_ready():
 @app.route("/")
 def dashboard():
     user = _current_user()
-    outstanding = STORE.outstanding_for(user["email"])
-    sent = STORE.created_by(user["email"])
-    all_envs = STORE.list_envelopes()
-    done = [e for e in all_envs if e.get("status") == "completed"][:10]
+    tab = request.args.get("tab", "inbox")
+    if tab not in ("inbox", "pending", "complete"):
+        abort(400)
+    envelopes = _envelope_queues(user)
     escrow_queue = escrow_signoff.fetch_queue(user)
-    escrow_items = list((escrow_queue or {}).get("settlements") or [])
+    escrows = escrow_signoff.split_queue(escrow_queue, user)
     escrow_error = None
     if escrow_queue is None and escrow_signoff.configured():
         escrow_error = "queue request failed"
-    elif not escrow_signoff.configured():
+    elif escrow_queue is None:
         escrow_error = "KORENET_JWT_SECRET not configured"
     return _page(
         "Dashboard",
         _DASHBOARD_BODY + _ESCROW_DASH_BODY,
-        outstanding=outstanding,
-        sent=sent,
-        done=done,
-        mine_open=len([e for e in sent if e.get("status") == "sent"]),
-        completed=len([e for e in all_envs if e.get("status") == "completed"]),
-        total=len(all_envs),
+        tab=tab,
+        counts={key: len(envelopes[key]) + len(escrows[key]) for key in envelopes},
+        envelopes=envelopes[tab],
         pill=_pill,
-        escrow_items=escrow_items,
+        escrow_items=escrows[tab],
         escrow_role=escrow_signoff.caller_role(escrow_queue),
         escrow_error=escrow_error,
     )
@@ -853,9 +868,7 @@ def envelope_detail(envelope_id: str):
     if env is None:
         abort(404)
     is_creator = (env.get("createdBy") or {}).get("email", "").lower() == user["email"]
-    is_party = is_creator or any(
-        s["email"].lower() == user["email"] for s in env.get("signers", [])
-    )
+    is_party = _is_party(env, user["email"])
     if not is_party:
         abort(403)
     try:
@@ -871,7 +884,7 @@ def envelope_detail(envelope_id: str):
         pill=_pill,
         chain=chain,
         quorum=quorum,
-        can_sign=env.get("status") == "sent" and _is_signer_pending(env, user["email"]),
+        can_sign=quorum is None and env.get("status") == "sent" and _is_signer_pending(env, user["email"]),
         is_creator=is_creator,
     )
 
@@ -889,6 +902,8 @@ def quorum_sign_envelope(envelope_id: str):
     env = STORE.get(envelope_id)
     if env is None:
         abort(404)
+    if not _is_party(env, user["email"]):
+        abort(403)
     quorum = _quorum_context(env, user)
     if quorum is None:
         abort(404)
@@ -940,10 +955,7 @@ def quorum_sign_envelope(envelope_id: str):
         except StoreError as exc:
             log.warning("envelope signature record failed: %s", exc)
 
-    reg = quorum_sign.registry_read(quorum["requestId"])
-    obtained = len({s.get("signerId") for s in reg.get("signatures", [])}) >= int(
-        (payload_obj.get("request") or {}).get("quorumPolicy", {}).get("quorumSize", 3)
-    )
+    obtained = _quorum_context(env, user)["status"]["obtained"]
     flash(
         f"Quorum signature cast as {quorum['mySignerId']} "
         f"(signatureB64 recorded in portal registry). "
@@ -960,6 +972,11 @@ def sign_envelope(envelope_id: str):
     if env is None:
         abort(404)
 
+    if not _is_party(env, user["email"]):
+        abort(403)
+    if (_quorum_context(env, user) is not None or env.get("status") != "sent"
+            or not _is_signer_pending(env, user["email"])):
+        abort(409)
     drawn = (request.form.get("drawn_signature") or "").strip()
     typed = (request.form.get("typed_signature") or "").strip()
     if drawn:
@@ -1041,7 +1058,8 @@ def void_envelope(envelope_id: str):
 def _escrow_item(escrow_id: str, user: dict):
     """Locate an escrow in the sign-off queue. Returns (item, queue) or (None, queue)."""
     queue = escrow_signoff.fetch_queue(user)
-    for item in (queue or {}).get("settlements") or []:
+    groups = escrow_signoff.split_queue(queue, user)
+    for item in groups["complete"] + groups["pending"]:
         if item.get("escrowId") == escrow_id:
             return item, queue
     return None, queue
@@ -1051,7 +1069,7 @@ def _escrow_item(escrow_id: str, user: dict):
 def escrow_detail(escrow_id: str):
     user = _current_user()
     item, queue = _escrow_item(escrow_id, user)
-    in_queue = item is not None
+    in_queue = item is not None and not escrow_signoff.terminal(item)
     if item is None:
         # Fully-signed / completed escrows leave the sign-off queue — fall back
         # to the settlement status endpoint so the page still renders instead
@@ -1063,7 +1081,7 @@ def escrow_detail(escrow_id: str):
         abort(404)
     role = escrow_signoff.caller_role(queue)
     legs = (
-        escrow_signoff.eligible_legs(item, role, user.get("name") or "")
+        escrow_signoff.eligible_legs(item, role, user.get("name") or "", (queue or {}).get("callerSignerId"))
         if in_queue
         else []
     )
@@ -1089,7 +1107,7 @@ def escrow_sign(escrow_id: str):
     if item is None:
         abort(404)
     role = escrow_signoff.caller_role(queue)
-    allowed = escrow_signoff.eligible_legs(item, role, user.get("name") or "")
+    allowed = escrow_signoff.eligible_legs(item, role, user.get("name") or "", (queue or {}).get("callerSignerId"))
     if leg not in allowed:
         flash(
             "That leg is not available for you to sign — check your roster "
@@ -1115,8 +1133,8 @@ def escrow_sign(escrow_id: str):
 def api_envelopes():
     user = _current_user()
     scope = request.args.get("scope", "mine")
-    if scope == "outstanding":
-        envs = STORE.outstanding_for(user["email"])
+    if scope in ("outstanding", "inbox", "pending", "complete"):
+        envs = _envelope_queues(user)["inbox" if scope == "outstanding" else scope]
     elif scope == "sent":
         envs = STORE.created_by(user["email"])
     else:
