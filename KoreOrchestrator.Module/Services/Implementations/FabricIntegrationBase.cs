@@ -62,7 +62,7 @@ public abstract class FabricIntegrationBase
         _grpcChannel = GrpcChannel.ForAddress(fabricGrpcEndpoint);
 
         // Initialize Azure Service Bus client
-        if (!string.IsNullOrWhiteSpace(serviceBusConnectionString) && 
+        if (!string.IsNullOrWhiteSpace(serviceBusConnectionString) &&
             !serviceBusConnectionString.StartsWith("amqp://"))
         {
             try
@@ -103,7 +103,7 @@ public abstract class FabricIntegrationBase
     protected async Task<bool> PublishEventAsync<T>(string eventType, T payload, CancellationToken ct = default)
     {
         var correlationId = Guid.NewGuid().ToString("N");
-        
+
         // Try Azure Service Bus first
         if (_serviceBusClient != null)
         {
@@ -116,7 +116,7 @@ public abstract class FabricIntegrationBase
                 _logger.LogWarning(sbEx, "Azure Service Bus publish failed for {ServiceName}, falling back to Redis", _serviceName);
             }
         }
-        
+
         // Fallback to Redis
         try
         {
@@ -125,7 +125,7 @@ public abstract class FabricIntegrationBase
         catch (Exception redisEx)
         {
             _logger.LogWarning(redisEx, "Redis publish failed for {ServiceName}, falling back to gRPC", _serviceName);
-            
+
             try
             {
                 return await PublishViaGrpcAsync(eventType, payload, correlationId, ct);
@@ -144,7 +144,7 @@ public abstract class FabricIntegrationBase
             throw new InvalidOperationException("Azure Service Bus client not initialized"); // Production: operation guard
 
         var topicName = $"korenet-{_serviceName.ToLower()}";
-        
+
         await using var sender = _serviceBusClient.CreateSender(topicName);
 
         var envelope = new
@@ -243,7 +243,7 @@ public abstract class FabricIntegrationBase
                 _logger.LogWarning(sbEx, "Azure Service Bus subscribe failed for {ServiceName}, falling back to Redis", _serviceName);
             }
         }
-        
+
         // Fallback to Redis
         try
         {
@@ -252,7 +252,7 @@ public abstract class FabricIntegrationBase
         catch (Exception redisEx)
         {
             _logger.LogWarning(redisEx, "Redis subscribe failed for {ServiceName}, falling back to gRPC", _serviceName);
-            
+
             try
             {
                 return await SubscribeViaGrpcAsync<T>(eventType, timeout, ct);
@@ -276,7 +276,7 @@ public abstract class FabricIntegrationBase
         await using var receiver = _serviceBusClient.CreateReceiver(topicName, subscriptionName);
 
         var message = await receiver.ReceiveMessageAsync(timeout, ct);
-        
+
         if (message != null)
         {
             var body = message.Body.ToString();
@@ -312,12 +312,12 @@ public abstract class FabricIntegrationBase
 
         using var timeoutCts = new CancellationTokenSource(timeout);
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
-        
+
         linkedCts.Token.Register(() => tcs.TrySetCanceled());
 
         var result = await tcs.Task;
         await subscriber.UnsubscribeAsync(channel);
-        
+
         return result;
     }
 
