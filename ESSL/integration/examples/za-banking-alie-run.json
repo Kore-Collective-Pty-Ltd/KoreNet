@@ -1,0 +1,51 @@
+{
+  "schema": "essl/scenario-run/v1",
+  "classification": "SIMULATED",
+  "scope": {
+    "profile": "standalone",
+    "tenantId": "synthetic-bank-lab",
+    "compartmentId": "za-banking"
+  },
+  "context": {
+    "region": "ZA",
+    "industry": "banking",
+    "goal": "resilience",
+    "product": "payment-rails"
+  },
+  "scenarioVersion": "za-bank-resilience-v1",
+  "hypothesisRef": "buffer-continuity-hypothesis-v1",
+  "baseline": {
+    "version": "baseline-v1",
+    "controls": {
+      "volatilityMitigation": "0.05"
+    }
+  },
+  "candidate": {
+    "version": "candidate-v2",
+    "controls": {
+      "volatilityMitigation": "0.30"
+    }
+  },
+  "engine": "ALIE",
+  "runId": "za-bank-alie-computed-v1",
+  "holdout": [
+    {
+      "caseId": "outflow",
+      "features": {
+        "volatility": "0.8"
+      }
+    },
+    {
+      "caseId": "infrastructure",
+      "features": {
+        "volatility": "0.8"
+      }
+    },
+    {
+      "caseId": "operational",
+      "features": {
+        "volatility": "0.85"
+      }
+    }
+  ]
+}

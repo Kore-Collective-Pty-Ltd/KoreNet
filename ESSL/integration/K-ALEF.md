@@ -217,3 +217,56 @@ or live engine delivery. Actual ESSL simulation/scoring, ALIE simulation
 export and RCE runtime producers still require source wiring. The SQL
 fixture must never be run on production.
 
+
+## Computed simulation source bindings
+
+`scenario_runtime.py` turns a strictly scoped `essl/scenario-run/v1`
+request into the existing paired-artifact contract. Input context carries
+region, industry, goal and product identifiers; the context and model
+version are bound into the scenario digest. Both arms use the same
+holdout; version hashes include each arm's normalized controls. No
+source can supply precomputed outputs through this runtime.
+
+- **ESSL:** six deterministic cascade rounds across financial,
+  environmental and enterprise lanes with fixed, illustrative cross-lane
+  coefficients and a normalized control budget.
+- **RCE:** goal gaps after the same cascade, with normalized goal weights
+  and explicit hypothetical intervention allocations. This is a new
+  reference scenario/goal engine, not an assertion of institutional,
+  geopolitical, or legal outcomes.
+- **ALIE:** the native .NET driver builds directly against
+  `ALIE.Module/Services/ScenarioRiskMath.cs`, extracted without changing the
+  existing predictive service arithmetic. It evaluates the six existing
+  scenario base probabilities and hypothetical volatility mitigation.
+  The numerical outputs are model scores, not empirical probabilities,
+  verified liquidity, or actual settlement activity. ALIE requires the
+  compiled driver; there is no Python substitute.
+
+The fixed model assumptions and thresholds are illustrative and not
+calibrated. Results are SIMULATED and do not independently establish
+holdout provenance, producer identity, model fitness, or business validity.
+Run in an isolated lab (not a payment execution path).
+
+```sh
+# Repository root; generate the ALIE binary for the offline lab.
+dotnet build ESSL/integration/alie-producer/AlieScenarioProducer.csproj \
+  -c Release -o /tmp/alie-producer
+# Generate computed, validated source output using an example.
+python ESSL/integration/scenario_runtime.py \
+  --profile standalone --tenant synthetic-bank-lab --compartment za-banking \
+  ESSL/integration/examples/za-banking-essl-run.json > /tmp/essl-paired.json
+# ALIE requires --alie-driver /tmp/alie-producer/AlieScenarioProducer.
+# RCE uses ESSL/integration/examples/za-banking-rce-run.json.
+# For an authorized scoped producer identity only, submit the exact output:
+python services/kalef/essl_bindings.py --engine ESSL --profile standalone \
+  --tenant synthetic-bank-lab --compartment za-banking submit /tmp/essl-paired.json
+```
+
+The producer remains a bounded one-shot job; production scheduling,
+dedicated per-scope identities, permissions, managed SQL migration, source
+artifact storage/retention, independently reviewed policy, deployment and
+runtime verification remain governed release steps. The native driver is
+a trusted executable supplied by the reviewed deployment, not by a
+scenario request. The reference producer does not use ALIE live telemetry
+or connect to the ALIE execution service.
+
