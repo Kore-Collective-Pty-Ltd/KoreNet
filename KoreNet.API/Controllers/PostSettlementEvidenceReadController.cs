@@ -118,6 +118,83 @@ public sealed class PostSettlementEvidenceReadController(
     public Task<IActionResult> GetPaymentEvidences(string koreId, CancellationToken ct) =>
         Read(koreId, View.Evidence, ct);
 
+    private static readonly string[] RecoveryTerminalStates =
+    {
+        "SETTLED", "SETTLED_CONFIRMED", "FINAL_SETTLED", "FAILED", "REVERSED",
+        "CANCELLED", "CANCELED", "REJECTED", "RETURNED", "REFUNDED", "COMPLETED", "SUPERSEDED"
+    };
+
+    // An observer's delegated read scope must never expose the legacy unscoped
+    // recovery controller. Reuse the same registered-payment, vault entitlement
+    // and unique-ledger-link checks as the status/evidence GETs.
+    [HttpGet("/api/v1/payment/observer/recovery/pending")]
+    public async Task<IActionResult> GetRecoveryPending(
+        [FromQuery] int olderThanMinutes = 30, [FromQuery] int limit = 100,
+        [FromQuery] string? status = null, CancellationToken ct = default)
+    {
+        if (olderThanMinutes < 1 || olderThanMinutes > 10080 ||
+            limit < 1 || limit > 200 || status?.Length > 50)
+            return BadRequest(new { error = "INVALID_RECOVERY_FILTER" });
+        var tenant = User.FindFirst("tenant")?.Value ?? User.FindFirst("tenantId")?.Value;
+        var caller = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.Identity?.Name;
+        if (User.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(tenant)
+            || string.IsNullOrWhiteSpace(caller)) return Forbid();
+
+        var now = DateTime.UtcNow;
+        var cutoff = now.AddMinutes(-olderThanMinutes);
+        try
+        {
+            var query = db.SettlementTransactions.AsNoTracking()
+                .Where(t => t.CreatedAt < cutoff && !RecoveryTerminalStates.Contains(t.Status.ToUpper()));
+            if (!string.IsNullOrWhiteSpace(status)) query = query.Where(t => t.Status == status);
+            // Bounded discovery only; never imply that inaccessible/legacy rows
+            // were included or that the result is a complete estate inventory.
+            var candidates = await query.OrderByDescending(t => t.Amount)
+                .ThenByDescending(t => t.CreatedAt).ThenBy(t => t.Id).Take(200)
+                .Select(t => new { t.Id, t.PaymentId, t.CreatedAt }).ToListAsync(ct);
+            var rows = new System.Collections.Generic.List<object>();
+            var seen = new System.Collections.Generic.HashSet<Guid>();
+            foreach (var candidate in candidates)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (rows.Count >= limit) break;
+                if (!TryKey(candidate.PaymentId, out var key) || !seen.Add(key)) continue;
+                var read = await Read(key.ToString("D"), View.Status, ct);
+                // Do not hide an entitlement or database outage behind an empty list.
+                if (read is ObjectResult failure && failure.StatusCode >= 500) return failure;
+                if (read is not OkObjectResult ok) continue;
+                var item = JsonSerializer.SerializeToElement(ok.Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                var currentState = item.GetProperty("currentState").GetString();
+                if (item.GetProperty("paymentId").GetGuid() != candidate.Id ||
+                    string.IsNullOrWhiteSpace(currentState) ||
+                    RecoveryTerminalStates.Contains(currentState.ToUpperInvariant()) ||
+                    (!string.IsNullOrWhiteSpace(status) && !string.Equals(currentState, status, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                rows.Add(new {
+                    id = candidate.Id, paymentId = key.ToString("D"),
+                    uetr = item.GetProperty("uetr"), status = currentState,
+                    amount = item.GetProperty("amount"), currency = item.GetProperty("currency"),
+                    glPosted = item.GetProperty("glPosted"), createdAt = candidate.CreatedAt,
+                    stuckMinutes = (int)(now - candidate.CreatedAt).TotalMinutes,
+                    bankCredit = "UNVERIFIED", canRetry = false
+                });
+            }
+            return Ok(new {
+                success = true, source = "FABRIC_AZURE_SQL_SCOPED",
+                coverage = "BOUNDED_REGISTERED_SCOPE", stuckPayments = rows,
+                returnedCount = rows.Count, limit, olderThanMinutes,
+                statusFilter = status, retrievedAt = now
+            });
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            logger.LogError("Recovery observation failed {CorrelationId} {Type}",
+                HttpContext.TraceIdentifier, ex.GetType().Name);
+            return StatusCode(503, new { error = "PAYMENT_RECOVERY_READ_UNAVAILABLE", correlationId = HttpContext.TraceIdentifier });
+        }
+    }
+
     private async Task<IActionResult> Read(string koreId, View view, CancellationToken ct)
     {
         if (!TryKey(koreId, out var key))
