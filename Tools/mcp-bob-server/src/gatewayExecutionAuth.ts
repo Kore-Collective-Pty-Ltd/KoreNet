@@ -21,3 +21,14 @@ export function isGatewayExecutionPrincipal(claims:unknown,env:NodeJS.ProcessEnv
   const c=claims as Record<string,unknown>;
   return (c.azp??c.appid)===env.BOB_GATEWAY_EXECUTION_CLIENT_ID;
 }
+
+export function gatewayExecutionHttpAllowed(body:unknown,allowed:boolean,gatewayPrincipal:boolean):boolean {
+  if(Array.isArray(body))return body.every(x=>gatewayExecutionHttpAllowed(x,allowed,gatewayPrincipal));
+  if(!body||typeof body!=='object')return true;
+  const frame=body as Record<string,unknown>;
+  if(frame.method!=='tools/call'||!frame.params||typeof frame.params!=='object')return true;
+  const name=(frame.params as Record<string,unknown>).name;
+  if(name==='bob_executeGatewayOperations')return allowed;
+  if(name==='bob_executeOperations'&&gatewayPrincipal)return false;
+  return true;
+}
