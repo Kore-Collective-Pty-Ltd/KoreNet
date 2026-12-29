@@ -470,18 +470,18 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, auth
   return { payload, sessionId: res.headers.get('mcp-session-id') ?? undefined };
 }
 
-async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string, signal?: AbortSignal): Promise<unknown> {
+async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
   url = url ?? fleetMcpUrl(server);
   const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : undefined;
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
-  }, undefined, auth, signal);
+  }, undefined, auth);
   const sid = init.sessionId;
   // Stateless servers return no session id — they take calls directly
   // without notifications/initialized (e.g. mcp-vectormesh).
-  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth, signal);
-  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth, signal);
+  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth);
+  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth);
   return result.payload;
 }
 
@@ -577,8 +577,15 @@ async function gatewayRequest(method: 'GET' | 'POST', path: string, body: unknow
 
 async function discoverGateway(correlationId: string) {
   const catalogue = await gatewayRequest('GET', '/api/v1/mcp', null, correlationId);
-  const observed = await withGoLiveDiscovery(catalogue, correlationId, signal =>
-    fleetMcpCallOnce('golive', 'tools/list', {}, correlationId, undefined, signal));
+  // One stateless list. An older replica may reject it, in which case the
+  // API catalogue remains intact and the observation is unverified.
+  const observed = await withGoLiveDiscovery(catalogue, correlationId, async signal => {
+    const reply = await fleetJsonRpc(fleetMcpUrl('golive'), {
+      jsonrpc: '2.0', id: correlationId, method: 'tools/list', params: {},
+    }, undefined, undefined, signal);
+    if (reply.sessionId) throw new Error('Unexpected discovery session');
+    return reply.payload;
+  });
   return toolResult(correlationId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ',
     'API catalogue and separate GO LIVE tool discovery. No execution or health assertion.', observed);
 }

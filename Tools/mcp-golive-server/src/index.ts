@@ -685,13 +685,31 @@ function isInitializeRequestBody(body: unknown): boolean {
   return (body as { method?: unknown }).method === 'initialize';
 }
 
-async function handleMcpHttpRequest(
+export async function handleMcpHttpRequest(
   sessions: Map<string, StatefulMcpSession>,
   req: Request,
   res: Response
 ): Promise<void> {
   const sessionId = req.header('mcp-session-id');
   let session: StatefulMcpSession | undefined;
+
+  // A single discovery read must not create a replica-local session.
+  // Reject batches, notifications and tool calls on this narrow path.
+  if (!sessionId && req.method === 'POST' && !Array.isArray(req.body) &&
+      req.body?.jsonrpc === '2.0' && req.body.method === 'tools/list' &&
+      typeof req.body.id === 'string' && req.body.id.length > 0 && req.body.id.length <= 128) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined, enableJsonResponse: true,
+    });
+    try {
+      await server.connect(transport);
+      await transport.handleRequest(req, res, req.body);
+    } finally {
+      await server.close();
+    }
+    return;
+  }
 
   if (sessionId) {
     session = sessions.get(sessionId);
@@ -851,7 +869,7 @@ async function main(): Promise<void> {
   log('startup', 'LOW', 'mcp-golive-server started (fail-closed)');
 }
 
-main().catch((err: unknown) => {
+if (require.main === module) main().catch((err: unknown) => {
   log('startup', 'CRITICAL', `Fatal: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });
