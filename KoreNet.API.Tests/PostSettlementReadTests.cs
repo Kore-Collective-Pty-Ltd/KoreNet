@@ -335,5 +335,60 @@ public class PostSettlementReadTests : IDisposable
         Assert.Equal(503, Assert.IsType<ObjectResult>(await probe.Readiness(default)).StatusCode);
     }
 
+    private const string Operation = "ASTL-202610162319350000-1234abcd";
+
+    [Theory]
+    [InlineData("INTERNAL", false, "Operations ID")]
+    [InlineData("DLT", true, "UETR")]
+    [InlineData("SWIFT", true, "UETR")]
+    [InlineData("SWIFT", false, "UETR")]
+    [InlineData("UNKNOWN", false, "UETR")]
+    public async Task OperationIsIndependentOfRailAndUetr(string rail, bool hasUetr, string expected)
+    {
+        payment.Rail = rail;
+        if (!hasUetr) { payment.UETR = null; row.Uetr = null; }
+        row.Metadata = JsonSerializer.Serialize(new { koreId = Key, atomicSettlementId = Operation,
+            runId = "run-fixture", destinationAccount = "private-value" });
+        await db.SaveChangesAsync();
+        var results = new System.Collections.Generic.List<IActionResult> { await reader.GetPaymentStatus(Key, default),
+            await reader.ExecutionStatus(Key, default) };
+        if (hasUetr) results.Add(await reader.SearchPaymentByUetr(row.Uetr!, default));
+        foreach (var result in results)
+        {
+            var body = Body(result);
+            Assert.Equal(Operation, body.GetProperty("operationId").GetString());
+            Assert.Equal("LINKED_ATOMIC_SETTLEMENT", body.GetProperty("operationIdSource").GetString());
+            Assert.Equal(row.Uetr, body.GetProperty("uetr").GetString());
+            var display = body.GetProperty("displayReference");
+            Assert.Equal(expected, display.GetProperty("label").GetString());
+            Assert.Equal(expected == "UETR" ? row.Uetr : Operation, display.GetProperty("value").GetString());
+            Assert.DoesNotContain("private-value", body.ToString());
+            Assert.DoesNotContain("run-fixture", body.ToString());
+        }
+        Assert.IsType<BadRequestObjectResult>(await reader.SearchPaymentByUetr(Operation, default));
+    }
+
+    [Theory]
+    [InlineData("garbage")]
+    [InlineData("[]")]
+    [InlineData("{\"koreId\":\"KEY\",\"runId\":\"OP\",\"trackingId\":\"OP\"}")]
+    [InlineData("{\"koreId\":\"OTHER\",\"atomicSettlementId\":\"OP\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"KEY\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"OP\",\"runId\":\"OP\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"OP\",\"operationId\":\"different\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"OP\",\"atomicSettlementId\":\"OP\"}")]
+    public async Task UnboundOrAmbiguousIdsNeverFillEitherField(string metadata)
+    {
+        payment.Rail = "INTERNAL";
+        payment.UETR = null;
+        row.Uetr = null;
+        row.Metadata = metadata.Replace("KEY", Key).Replace("OTHER", Guid.NewGuid().ToString()).Replace("OP", Operation);
+        await db.SaveChangesAsync();
+        var status = Body(await reader.GetPaymentStatus(Key, default));
+        Assert.Null(status.GetProperty("operationId").GetString());
+        Assert.Equal("UNVERIFIED", status.GetProperty("operationIdSource").GetString());
+        Assert.Null(status.GetProperty("displayReference").GetProperty("value").GetString());
+    }
+
     public void Dispose() => db.Dispose();
 }

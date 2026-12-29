@@ -128,6 +128,17 @@ const evidenceFields = {
 // The REST post-settlement controller projects the internal ledger. Its
 // history/evidence stubs can emit a fresh paymentId and empty arrays even
 // for a nonexistent record. Require a binding and actual data before use.
+const nonSwiftRail = z.enum(['INTERNAL', 'BOOK_TRANSFER', 'DLT', 'USETTL', 'UNIVERSAL_SETTLEMENT',
+  'UNIFIED_SETTLEMENT', 'FEDNOW', 'ACH', 'SEPA', 'SAMOS', 'PAYSHAP', 'FEDWIRE']);
+
+function operationFields(record: Record<string, unknown>) {
+  const value = record.operationId;
+  const operationId = record.operationIdSource === 'LINKED_ATOMIC_SETTLEMENT' &&
+    typeof value === 'string' && /^ASTL-[0-9]{17,18}-[0-9a-f]{8}$/.test(value) &&
+    value !== record.runId && value !== record.trackingId && value !== record.correlationId ? value : null;
+  return { operationId, operationIdSource: operationId ? 'LINKED_ATOMIC_SETTLEMENT' : 'UNVERIFIED' };
+}
+
 function projectSettlementRead(data: unknown, koreId: string, kind: 'status' | 'history' | 'evidence') {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error('Invalid post-settlement response');
@@ -151,6 +162,12 @@ function projectSettlementRead(data: unknown, koreId: string, kind: 'status' | '
     const source = record.uetrSource;
     const reference = source === 'PAYMENT' || source === 'LINKED_SETTLEMENT'
       ? keyId.parse(record.uetr) : null;
+    const operation = operationFields(record);
+    const parsedRail = nonSwiftRail.safeParse(record.rail);
+    const rail = parsedRail.success ? parsedRail.data : null;
+    const displayReference = rail && operation.operationId && source === 'UNRECORDED' && record.uetr == null
+      ? { label: 'Operations ID', value: operation.operationId }
+      : { label: 'UETR', value: reference };
     return {
       success: true, found: true, koreId, paymentId: record.paymentId,
       currentState: record.currentState, settled: null, glPosted: record.glPosted,
@@ -159,12 +176,12 @@ function projectSettlementRead(data: unknown, koreId: string, kind: 'status' | '
       receiverInstitution: receiver, receiverInstitutionSource: receiver ? 'PAYMENT_RECEIVER' : 'UNRECORDED',
       internalSettledAt: record.internalSettledAt,
       visibilityState: record.glPosted ? 'INTERNAL_GL_POSTED' : 'INTERNAL_GL_PENDING',
-      bankCredit: 'UNVERIFIED', rail: null, isFrozen: null,
+      bankCredit: 'UNVERIFIED', rail, isFrozen: null, ...operation, displayReference,
     };
   }
   const fields: (keyof typeof evidenceFields)[] = kind === 'history'
     ? ['transitions'] : ['bankAcks', 'settlements', 'visibilities'];
-  const output: Record<string, unknown> = { success: true, koreId, paymentId: record.paymentId, bankCredit: 'UNVERIFIED' };
+  const output: Record<string, unknown> = { success: true, koreId, paymentId: record.paymentId, bankCredit: 'UNVERIFIED', ...operationFields(record) };
   let count = 0;
   for (const name of fields) {
     const parsed = z.array(evidenceFields[name]).max(100).safeParse(record[name]);
