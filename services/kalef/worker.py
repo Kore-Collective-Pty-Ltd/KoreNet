@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 
 import db as dbmod
 import store as storemod
+from essl_worker import configured_inbox, process_one
 from events import EventPublisher, new_correlation_id
 from knowledge import KnowledgeEngine, MemoryGovernor
 from predictive import PredictiveEngine
@@ -77,6 +78,7 @@ def main() -> None:
     dbmod.require_satisfied()
     store = storemod.get_store()
     publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
+    inbox = configured_inbox()
     _log.info(json.dumps({
         "service": SERVICE, "version": VERSION,
         "backend": type(store).__name__, "sleep": SLEEP,
@@ -91,6 +93,20 @@ def main() -> None:
                 "service": SERVICE, "error": str(exc),
                 "msg": "sweep failed; retrying next cycle",
             }))
+        if inbox is not None:
+            try:
+                # One bounded claim per maintenance cycle; no raw artifacts in logs.
+                _log.info(json.dumps({"service": SERVICE, "essl": process_one(inbox)}))
+            except Exception:
+                _log.error(
+                    json.dumps(
+                        {
+                            "service": SERVICE,
+                            "essl": "TECHNICALLY_BLOCKED",
+                            "msg": "inbox unavailable or lease uncertain; reconcile next cycle",
+                        }
+                    )
+                )
         time.sleep(SLEEP)
 
 

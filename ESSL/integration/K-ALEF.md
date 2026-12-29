@@ -144,3 +144,76 @@ interface.
 
 The dedicated CI workflow runs the offline test suite. Local test success
 does not establish managed-profile, live-worker, or production readiness.
+
+## Managed worker inbox (M10, opt-in)
+
+The shared evaluator and artifact normalization now live in
+`services/kalef/essl_evaluation.py` and `essl_artifacts.py`; the local CLI
+continues to use the exact same code. The existing K-ALEF container includes
+the worker client and producer binding. No API route or MCP grant is added.
+
+| Source engine | Binding | Required source export |
+|---|---|---|
+| ESSL | `EngineBinding("ESSL", inbox)` | versioned baseline/candidate stress-case outputs |
+| ALIE | `EngineBinding("ALIE", inbox)` | versioned **simulation** liquidity evaluation outputs |
+| RCE | `EngineBinding("RCE", inbox)` | versioned baseline/candidate scenario metrics |
+
+The bindings accept only the paired-artifact JSON contract with the exact
+engine, profile, tenant and compartment. They do not convert live financial
+telemetry into synthetic evidence. Once source runtime export is implemented,
+a separately authorized service/job invokes the binding, not the public API
+and not a direct data-layer bypass from ALIE.Module. For example:
+
+```sh
+# Run under an approved SQL Workload Identity; this is an example, not a live action.
+python services/kalef/essl_bindings.py --engine ALIE --profile standalone \
+  --tenant synthetic-bank-lab --compartment za-banking submit \
+  ESSL/integration/examples/kalef-paired-artifacts.json
+# An independently bound reviewer uses the same scope and invokes:
+# ... review <receiptDigest> APPROVE_SIMULATION_REVIEW
+# A bound producer/reviewer/worker may use: ... status <receiptDigest>
+```
+
+The additive `db/azure-sql/131_kalef_essl_worker.sql` migration installs
+the inbox, identity-binding table, scoped stored procedures and append-only
+history. All operations are bound to the current **database principal SID**,
+not to caller-asserted identity. It installs no identity, entitlement, grant
+or production configuration. The DB owner must approve exact independent
+PRODUCER, REVIEWER and WORKER mappings per engine/profile/tenant/compartment,
+grant only the necessary procedure EXECUTE permissions, and verify that
+these principals have no direct table writes or broader impersonation rights.
+A producer cannot review its own artifact, and a worker cannot claim its own
+submission or review. Do not enable on a shared broad database principal.
+
+States: PENDING_REVIEW → READY → LEASED → RECORDED; a rejection is terminal.
+Two-minute database leases fence completion; expired leases are reclaimed,
+retryable failures use bounded backoff, and the fifth failed or abandoned
+attempt is dead-lettered. Invalid artifacts are dead-lettered immediately.
+The worker recomputes the receipt and verifies scope/engine/reviewer before
+calling the canonical K-ALEF neutral feedback pipeline with isolated
+MemoryStore. The SQL transaction persists the neutral preview and receipt;
+it does not persist a live global agent feedback row or grant reinforcement.
+Unknown completion is reconciled by digest, never blindly resubmitted.
+The immutable result and audit history are retained pending approved
+retention/purge policy; use synthetic, non-personal artifacts only.
+
+The existing K-ALEF worker invokes one inbox claim per maintenance cycle
+when `KALEF_ESSL_WORKER_ENABLED=1`, `KALEF_REQUIRE_MSSQL=1`, and exact
+`KALEF_ESSL_PROFILE`, `KALEF_ESSL_TENANT`, `KALEF_ESSL_COMPARTMENT`
+are configured. It uses explicit Azure Workload Identity with the existing
+SQL server/database settings; no connection-string override, credential
+fallback, new deployment, or privilege grant. Default is disabled.
+Enable only after approved migration, dedicated least-privilege identity,
+independent review workflow, verified producer integrations and rollback
+review. Disable the flag to stop new claims; an outstanding lease expires
+for later recovery. Preserve SQL history on rollback.
+
+The Python suite tests all twelve engine/profile paths, rejects invalid and
+cross-scope claims and tests indeterminate completion. Dedicated CI runs
+the migration twice and exercises principal isolation, review-before-claim,
+idempotency, expired lease recovery and stale-token rejection against a
+disposable SQL Server instance. This is not evidence of managed Azure SQL
+or live engine delivery. Actual ESSL simulation/scoring, ALIE simulation
+export and RCE runtime producers still require source wiring. The SQL
+fixture must never be run on production.
+

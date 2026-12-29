@@ -5,6 +5,7 @@ on:
     paths:
       - 'ESSL/integration/**'
       - 'services/kalef/**'
+      - 'db/azure-sql/131_kalef_essl_worker.sql'
       - '.github/workflows/essl-kalef-integration.yml'
   push:
     branches:
@@ -12,6 +13,7 @@ on:
     paths:
       - 'ESSL/integration/**'
       - 'services/kalef/**'
+      - 'db/azure-sql/131_kalef_essl_worker.sql'
       - '.github/workflows/essl-kalef-integration.yml'
 
 permissions:
@@ -27,6 +29,7 @@ jobs:
           sparse-checkout: |
             ESSL/integration
             services/kalef
+            db/azure-sql
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -35,3 +38,39 @@ jobs:
         run: python -m pip install pydantic==2.10.4
       - name: Run offline K-ALEF evaluation and integration tests
         run: python -m unittest discover -s ESSL/integration/tests -p 'test_kalef*.py' -v
+
+  sql-inbox-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ESSL/integration/tests
+            db/azure-sql
+          persist-credentials: false
+      - name: Exercise additive migration and lease fencing on disposable SQL Server
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 24)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          trap 'docker rm -f kalef-test-sql >/dev/null 2>&1 || true' EXIT
+          docker run -d --name kalef-test-sql -e ACCEPT_EULA=Y \
+            -e MSSQL_SA_PASSWORD -e MSSQL_PID=Developer \
+            mcr.microsoft.com/mssql/server:2022-latest
+          sql() {
+            docker exec -e SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" -i kalef-test-sql \
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b "$@"
+          }
+          ready=0
+          for i in $(seq 1 60); do
+            if sql -Q 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
+            sleep 3
+          done
+          test "$ready" = 1
+          sql -Q 'CREATE DATABASE KalefInboxTest'
+          sql -d KalefInboxTest < db/azure-sql/130_kalef.sql
+          sql -d KalefInboxTest < db/azure-sql/131_kalef_essl_worker.sql
+          sql -d KalefInboxTest < db/azure-sql/131_kalef_essl_worker.sql
+          sql -d KalefInboxTest < ESSL/integration/tests/kalef_sql_inbox_test.sql
