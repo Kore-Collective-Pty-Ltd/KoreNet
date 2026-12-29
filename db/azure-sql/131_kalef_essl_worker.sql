@@ -47,7 +47,8 @@ GO
 IF OBJECT_ID(N'kalef.essl_history', N'U') IS NULL
 CREATE TABLE kalef.essl_history (
     seq bigint IDENTITY PRIMARY KEY,
-    digest varchar(71) NOT NULL REFERENCES kalef.essl_jobs(digest),
+    digest varchar(71) COLLATE Latin1_General_100_BIN2 NOT NULL
+        REFERENCES kalef.essl_jobs(digest),
     action varchar(24) NOT NULL,
     actorSid varbinary(85) NOT NULL,
     attempt int NOT NULL,
