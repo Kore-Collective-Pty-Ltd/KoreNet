@@ -329,3 +329,26 @@ test('generic, mismatched, failed and not-ready probes never count as recovery',
     assert.ok(result.body.message.includes(String(status)));
   }
 });
+
+test('aggregate payment metrics use the same service and health checks as direct metrics', async () => {
+  for (const [payload, expectedFailure] of [
+    ['fallback page', true], [{}, true], [{ service: 'PostSettlement', healthy: true }, true],
+    [{ service: 'Payments', healthy: false }, true], [{ service: 'Payments', healthy: true }, false],
+  ]) {
+    const urls = [];
+    global.fetch = async (url, opts) => {
+      urls.push(url);
+      assert.equal(opts.method, 'GET');
+      assert.equal(opts.headers['x-correlation-id'], correlationId);
+      if (url.endsWith('/db-status-audit')) return Response.json({ counts: {} });
+      return typeof payload === 'string' ? new Response(payload) : Response.json(payload);
+    };
+    const result = await client.callTool({
+      name: 'payments_getPaymentMetrics', arguments: { includePortfolio: false, correlationId },
+    });
+    assert.deepEqual(urls.sort(), ['https://fixture.invalid/api/v1/payment-recovery/db-status-audit',
+      'https://fixture.invalid/api/v1/payment/probes/payments/metrics']);
+    assert.equal(Boolean(result.isError), expectedFailure);
+    if (!expectedFailure) assert.deepEqual(JSON.parse(result.content[0].text).serviceMetrics, payload);
+  }
+});

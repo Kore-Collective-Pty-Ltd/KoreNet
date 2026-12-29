@@ -115,6 +115,20 @@ async function korenetGet(path: string, correlationId: string, token?: string): 
   }
 }
 
+function verifiedRuntimeProbe(expected: string, endpoint: 'health' | 'readiness' | 'metrics', value: unknown) {
+  // A generic HTTP 200, fallback page or another component's probe cannot establish readiness.
+  const service = z.literal(expected);
+  const schema = endpoint === 'metrics'
+    ? z.object({ service, healthy: z.literal(true) })
+    : endpoint === 'readiness'
+      ? z.object({ service, success: z.literal(true), ready: z.literal(true), status: z.literal('ready') })
+      : z.object({ service, success: z.literal(true), status: z.literal('healthy') });
+  if (!schema.safeParse(value).success) {
+    throw new Error('Unverified payment runtime response for ' + expected + '.' + endpoint);
+  }
+  return value;
+}
+
 const keyId = z.string().uuid().refine(s => s !== '00000000-0000-0000-0000-000000000000');
 const label = z.string().trim().min(1);
 const time = z.string().datetime({ offset: true, local: true });
@@ -332,7 +346,8 @@ export function createMcpServer(): McpServer {
       try {
         const [statusBreakdown, serviceMetrics, portfolioMetrics] = await Promise.all([
           korenetGet('/api/v1/payment-recovery/db-status-audit', corrId),
-          korenetGet('/api/v1/payment/probes/payments/metrics', corrId),
+          korenetGet('/api/v1/payment/probes/payments/metrics', corrId)
+            .then(value => verifiedRuntimeProbe('Payments', 'metrics', value)),
           includePortfolio ? korenetGet('/api/sa-reconciliation/metrics', corrId) : Promise.resolve(undefined),
         ]);
         const data = { statusBreakdown, serviceMetrics, ...(portfolioMetrics !== undefined ? { portfolioMetrics } : {}) };
@@ -474,17 +489,7 @@ export function createMcpServer(): McpServer {
       const expected = services[component];
       return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint }, value => {
         if (!expected || endpoint === 'crossIntegrationStatus') return value;
-        // A generic HTTP 200, fallback page or another component's probe cannot establish readiness.
-        const service = z.literal(expected);
-        const schema = endpoint === 'metrics'
-          ? z.object({ service, healthy: z.literal(true) })
-          : endpoint === 'readiness'
-            ? z.object({ service, success: z.literal(true), ready: z.literal(true), status: z.literal('ready') })
-            : z.object({ service, success: z.literal(true), status: z.literal('healthy') });
-        if (!schema.safeParse(value).success) {
-          throw new Error('Unverified payment runtime response for ' + component + '.' + endpoint);
-        }
-        return value;
+        return verifiedRuntimeProbe(expected, endpoint, value);
       });
     }
   );
