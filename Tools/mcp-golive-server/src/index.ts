@@ -549,7 +549,7 @@ function createMcpServer(): McpServer {
           correlationId
         );
         const match =
-          result.deployments.find((d) => (d.service ?? d.name) === service) ?? result.deployments[0];
+          result.deployments.find((d) => (d.service ?? d.name) === service);
         if (!match) {
           throw new Error(`no deployment record returned for service '${service}' (fail-closed)`);
         }
