@@ -189,7 +189,9 @@ async function readTool(
     let row: string | undefined;
     if (key !== undefined) {
       if (!keyId.safeParse(key).success) throw new Error('A registered payment UUID or UETR is required');
-      const access = await korenetGet('/api/payments/' + encodeURIComponent(key) + '/read-access', correlationId, token);
+      // Use the same .NET ingress prefix as the status call. An unversioned
+      // preflight can hit the catch-all before the status request ever runs.
+      const access = await korenetGet('/api/v1/payment/observer/' + encodeURIComponent(key) + '/read-access', correlationId, token);
       const check = z.object({ success: z.literal(true), allowed: z.literal(true), koreId: z.literal(key), paymentId: keyId }).safeParse(access);
       if (!check.success) throw new Error('Payment scope unverified');
       row = check.data.paymentId;
@@ -233,7 +235,7 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       if (Boolean(paymentId) === Boolean(uetr)) throw new Error('Provide exactly one paymentId or uetr');
       const path = uetr
-        ? `/api/payments/search/uetr/${encodeURIComponent(uetr)}`
+        ? `/api/v1/payment/observer/search/uetr/${encodeURIComponent(uetr)}`
         : `/api/v1/payment/status/${encodeURIComponent(paymentId!)}`;
       return readTool('payments.getPaymentStatus', path, corrId, { paymentId, uetr }, data => {
         if (!uetr && (!data || typeof data !== 'object' || !('paymentId' in data) || data.paymentId !== paymentId)) {
@@ -336,7 +338,7 @@ export function createMcpServer(): McpServer {
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementStatus', `/api/payments/${encodeURIComponent(koreId)}/status`, corrId, { koreId },
+      return readTool('payments.getPostSettlementStatus', `/api/v1/payment/observer/${encodeURIComponent(koreId)}/status`, corrId, { koreId },
         data => projectSettlementRead(data, koreId, 'status'));
     }
   );
@@ -348,7 +350,7 @@ export function createMcpServer(): McpServer {
     { uetr: UetrSchema, correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.searchByUetr', `/api/payments/search/uetr/${encodeURIComponent(uetr)}`, corrId, { uetr });
+      return readTool('payments.searchByUetr', `/api/v1/payment/observer/search/uetr/${encodeURIComponent(uetr)}`, corrId, { uetr });
     }
   );
 
@@ -359,7 +361,7 @@ export function createMcpServer(): McpServer {
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementHistory', `/api/payments/${encodeURIComponent(koreId)}/history`, corrId, { koreId },
+      return readTool('payments.getPostSettlementHistory', `/api/v1/payment/observer/${encodeURIComponent(koreId)}/history`, corrId, { koreId },
         data => projectSettlementRead(data, koreId, 'history'));
     }
   );
@@ -371,7 +373,7 @@ export function createMcpServer(): McpServer {
     { koreId: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ koreId, correlationId }: { koreId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPostSettlementEvidence', `/api/payments/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId },
+      return readTool('payments.getPostSettlementEvidence', `/api/v1/payment/observer/${encodeURIComponent(koreId)}/evidences`, corrId, { koreId },
         data => projectSettlementRead(data, koreId, 'evidence'));
     }
   );

@@ -55,10 +55,12 @@ public sealed class PostSettlementEvidenceReadController(
     }
 
     [HttpGet("{koreId}/status")]
+    [HttpGet("/api/v1/payment/observer/{koreId}/status")]
     public Task<IActionResult> GetPaymentStatus(string koreId, CancellationToken ct) =>
         Read(koreId, View.Status, ct);
 
     [HttpGet("search/uetr/{uetr}")]
+    [HttpGet("/api/v1/payment/observer/search/uetr/{uetr}")]
     public Task<IActionResult> SearchPaymentByUetr(string uetr, CancellationToken ct) =>
         Read(uetr, View.Uetr, ct);
 
@@ -66,14 +68,17 @@ public sealed class PostSettlementEvidenceReadController(
         (Guid.TryParseExact(value, "D", out key) || Guid.TryParseExact(value, "N", out key)) && key != Guid.Empty;
 
     [HttpGet("{koreId}/read-access")]
+    [HttpGet("/api/v1/payment/observer/{koreId}/read-access")]
     public Task<IActionResult> CheckReadAccess(string koreId, CancellationToken ct) =>
         Read(koreId, View.Access, ct);
 
     [HttpGet("{koreId}/history")]
+    [HttpGet("/api/v1/payment/observer/{koreId}/history")]
     public Task<IActionResult> GetPaymentHistory(string koreId, CancellationToken ct) =>
         Read(koreId, View.History, ct);
 
     [HttpGet("{koreId}/evidences")]
+    [HttpGet("/api/v1/payment/observer/{koreId}/evidences")]
     public Task<IActionResult> GetPaymentEvidences(string koreId, CancellationToken ct) =>
         Read(koreId, View.Evidence, ct);
 
