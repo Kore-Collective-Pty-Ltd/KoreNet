@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Grpc.Net.Client;
 using Azure.Messaging.ServiceBus;
 using StackExchange.Redis;
@@ -19,6 +20,33 @@ public abstract class FabricIntegrationBase
     protected readonly IConnectionMultiplexer _redis;
     protected readonly string _serviceName;
     protected readonly string _serviceBusNamespace;
+
+    // Shared by every integration service in the process: one multiplexer per connection
+    // string, otherwise ~30 services each open their own connections to Azure Redis.
+    private static readonly ConcurrentDictionary<string, Lazy<IConnectionMultiplexer>> SharedRedis =
+        new(StringComparer.Ordinal);
+
+    private static IConnectionMultiplexer GetSharedRedis(string connectionString)
+    {
+        var shared = SharedRedis.GetOrAdd(connectionString, static cs => new Lazy<IConnectionMultiplexer>(() =>
+        {
+            var redisConfig = ConfigurationOptions.Parse(cs);
+            redisConfig.AbortOnConnectFail = false;
+            redisConfig.ConnectTimeout = 5000;
+            redisConfig.SyncTimeout = 5000;
+            return ConnectionMultiplexer.Connect(redisConfig);
+        }));
+
+        try
+        {
+            return shared.Value;
+        }
+        catch
+        {
+            SharedRedis.TryRemove(connectionString, out _);
+            throw;
+        }
+    }
 
     protected FabricIntegrationBase(
         string serviceName,
@@ -54,11 +82,7 @@ public abstract class FabricIntegrationBase
         {
             try
             {
-                var redisConfig = StackExchange.Redis.ConfigurationOptions.Parse(redisConnectionString);
-                redisConfig.AbortOnConnectFail = false;
-                redisConfig.ConnectTimeout = 5000;
-                redisConfig.SyncTimeout = 5000;
-                _redis = ConnectionMultiplexer.Connect(redisConfig);
+                _redis = GetSharedRedis(redisConnectionString);
             }
             catch (Exception ex)
             {
@@ -342,7 +366,6 @@ public abstract class FabricIntegrationBase
         if (disposing)
         {
             _serviceBusClient?.DisposeAsync().AsTask().Wait();
-            _redis?.Dispose();
             _grpcChannel?.Dispose();
         }
     }
