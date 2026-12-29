@@ -352,3 +352,28 @@ test('aggregate payment metrics use the same service and health checks as direct
     if (!expectedFailure) assert.deepEqual(JSON.parse(result.content[0].text).serviceMetrics, payload);
   }
 });
+
+test('global recovery observer uses the scoped Fabric route and cannot retry or fall back', async () => {
+  const payload = {success:true, source:'FABRIC_AZURE_SQL_SCOPED', coverage:'BOUNDED_REGISTERED_SCOPE',
+    stuckPayments:[{id:rowId,paymentId:koreId,uetr:null,status:'PENDING',amount:'17.123',
+      currency:'EUR',glPosted:false,createdAt:'2026-01-01T10:00:00Z',stuckMinutes:60,
+      bankCredit:'UNVERIFIED',canRetry:false}],returnedCount:1,limit:20,olderThanMinutes:1,
+    statusFilter:null,retrievedAt:'2026-01-01T11:00:00Z'};
+  for (const [tool, args] of [['getPendingPayments',{olderThanMinutes:1,limit:20}],['getPaymentHistory',{limit:20}]]) {
+    for (const [body, status, fails] of [[payload,200,false],[{},401,true],[{},403,true],[{},500,true],
+      [{...payload,coverage:'ALL'},200,true],[{...payload,returnedCount:2},200,true],
+      [{...payload,stuckPayments:[{...payload.stuckPayments[0],canRetry:true}]},200,true]]) {
+      const urls = [];
+      global.fetch = async (url, opts) => {
+        urls.push(url);
+        assert.equal(opts.method,'GET');
+        assert.equal(opts.headers['x-correlation-id'],correlationId);
+        return Response.json(body,{status});
+      };
+      const result = await client.callTool({name:'payments_'+tool,arguments:{...args,correlationId}});
+      assert.equal(Boolean(result.isError),fails);
+      assert.deepEqual(urls,['https://fixture.invalid/api/v1/payment/observer/recovery/pending?olderThanMinutes=1&limit=20']);
+      if (!fails) assert.deepEqual(JSON.parse(result.content[0].text),payload);
+    }
+  }
+});
