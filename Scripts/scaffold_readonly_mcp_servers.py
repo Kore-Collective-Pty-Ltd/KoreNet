@@ -269,7 +269,7 @@ SERVICES: dict[str, dict] = {
     "korebridge": {
         "desc": "KoreBridge observability (BTC/fiat bridge, cross-chain, Omega777, sovereign stack) — read-only",
         "baseEnv": "KOREBRIDGE_API_URL",
-        "baseDefault": "http://korebridge.default.svc.cluster.local:8080",
+        "baseDefault": "http://korenet-akskoreneet-korebridge.korenet.svc.cluster.local:8008",
         "errorTopic": "korenet-infrastructure-errors",
         "category": "infrastructure",
         "tools": [
