@@ -59,6 +59,61 @@ _FORBIDDEN_EVENT_KEYS = {
     "secret",
 }
 
+# Product names are different architectural roles, not new service identities.
+# Preserve the existing deployed routes, ACL, audit chain and configuration.
+_ARCHITECTURE_ALIASES = {
+    "korenexus": "nexus-hub",
+    "kore-nexus": "nexus-hub",
+    "nexus": "nexus-hub",
+    "nexus-hub": "nexus-hub",
+    "nexusfabric": "nexus-fabric",
+    "nexus-fabric": "nexus-fabric",
+}
+_ASSURANCE_PROFILE_NAMES = {"quantum-nexus-totality", "quantumnexustotality"}
+_PROTECTED_NEXUS_IDS = set(_ARCHITECTURE_ALIASES) | _ASSURANCE_PROFILE_NAMES
+
+# Reference only existing catalogue keys or located source modules. A source
+# module is not a catalogue registration, runtime endpoint or entitlement.
+_ARCHITECTURE_BINDINGS = (
+    ("routing", "korerouter", None),
+    ("certificate-operations", "koremesh", None),
+    ("market-observation", "koreoracle", None),
+    ("telemetry", "korepulse", None),
+    ("values", "korevalues", None),
+    ("identity", "koreid", None),
+    ("chain", "korechain", None),
+    ("vaults", "vaults", None),
+    ("payments", "payments", None),
+    ("settlement", "atomic-settlement", None),
+    ("next", "korenext", None),
+    ("orchestration", "koreorchestrator", "KoreOrchestrator.Module/Program.cs"),
+    ("quantum-security", "korequantum", "KoreQuantum.Module/Program.cs"),
+    ("omega777", "omega777", None),
+    ("omega111", "omega111", "korenet_infrastructure/orchestration/omega111_sentinel_supreme.py"),
+    ("fabric-write-gate", "mcp-fabric-proxy", None),
+    ("azure-sql-read", "mcp-sql", None),
+    ("gateway", "sovereign-gateway", None),
+    ("agent-federation", "benjii-twin-federation", None),
+    ("memory", "memory-mesh", None),
+    ("knowledge", "knowledge-graph", None),
+    ("audit-transport", "nexus-fabric", None),
+    ("integration-registry", "nexus-hub", None),
+    ("capability-graph", "omega-nexus", None),
+)
+
+
+def _architecture_name(value: str) -> str:
+    return value.strip().lower().replace(" ", "-")
+
+
+def _canonical_integration_id(value: str) -> str:
+    return _ARCHITECTURE_ALIASES.get(_architecture_name(value), value)
+
+
+def _protected_nexus_id(value: str) -> bool:
+    return _architecture_name(value) in _PROTECTED_NEXUS_IDS
+
+
 ProbeTransport = Callable[[str, float], Dict[str, Any]]
 
 
@@ -249,7 +304,8 @@ class NexusHub:
             planes.append(
                 {
                     "integrationId": plane["name"],
-                    "name": plane["name"].replace("-", " ").title(),
+                    "name": ("Nexus Fabric" if plane["name"] == "nexus-fabric" else plane["name"].replace("-", " ").title()),
+                    "aliases": ["nexusfabric"] if plane["name"] == "nexus-fabric" else [],
                     "kind": "mesh-plane",
                     "domain": "nexus-integration",
                     "endpoint": endpoint,
@@ -348,7 +404,8 @@ class NexusHub:
             },
             {
                 "integrationId": "nexus-hub",
-                "name": "NEXUS Hub",
+                "name": "KoreNexus",
+                "aliases": ["korenexus", "kore-nexus", "nexus"],
                 "kind": "integration-control-plane",
                 "domain": "nexus-integration",
                 "endpoint": env_url("NEXUS_HUB_URL"),
@@ -501,6 +558,8 @@ class NexusHub:
             item = dict(integration)
             item.setdefault("registrationState", "cataloged")
             integration_id = item["integrationId"]
+            if _protected_nexus_id(integration_id) and integration_id not in ("nexus-hub", "nexus-fabric"):
+                continue
             existing = merged.get(integration_id)
             if existing is None:
                 merged[integration_id] = item
@@ -524,11 +583,16 @@ class NexusHub:
             )
             merged[integration_id] = combined
         for integration_id, dynamic in self._registered_integrations().items():
+            if _protected_nexus_id(integration_id):
+                # The audit remains immutable; legacy alias/identity collisions
+                # cannot replace the existing hub or fabric runtime binding.
+                continue
             base = merged.get(integration_id, {})
             merged[integration_id] = {**base, **dynamic}
         return sorted(merged.values(), key=lambda item: item["integrationId"])
 
     def get(self, integration_id: str) -> Optional[Dict[str, Any]]:
+        integration_id = _canonical_integration_id(integration_id)
         for item in self.catalog():
             if item["integrationId"] == integration_id:
                 return item
@@ -544,7 +608,7 @@ class NexusHub:
         for node in nodes:
             node_id = node["integrationId"]
             for dep in node.get("dependencies") or []:
-                dep_id = str(dep)
+                dep_id = _canonical_integration_id(str(dep))
                 if dep_id in ids:
                     edges[node_id].append(dep_id)
                     edge_count += 1
@@ -598,6 +662,8 @@ class NexusHub:
         integration_id = str(payload.get("integrationId") or "").strip()
         if not _ID_RE.match(integration_id):
             return None, "invalid-integrationId"
+        if _protected_nexus_id(integration_id):
+            return None, "reserved-nexus-identity"
         name = str(payload.get("name") or integration_id).strip()
         kind = str(payload.get("kind") or "service").strip()
         endpoint = payload.get("endpoint")
@@ -610,6 +676,9 @@ class NexusHub:
             isinstance(d, str) for d in dependencies
         ):
             return None, "invalid-dependencies"
+        if any(_architecture_name(d) in _ASSURANCE_PROFILE_NAMES for d in dependencies):
+            return None, "assurance-profile-is-not-a-service"
+        dependencies = list(dict.fromkeys(_canonical_integration_id(d) for d in dependencies))
         capabilities = payload.get("capabilities") or []
         if not isinstance(capabilities, list):
             return None, "invalid-capabilities"
@@ -681,6 +750,7 @@ class NexusHub:
         integration = self.get(integration_id)
         if integration is None:
             raise KeyError(f"integration '{integration_id}' not found")
+        integration_id = integration["integrationId"]
         if not event_type or not str(event_type).strip():
             raise ValueError("missing-eventType")
         data = data or {}
@@ -742,6 +812,7 @@ class NexusHub:
         integration = self.get(integration_id)
         if integration is None:
             raise KeyError(f"integration '{integration_id}' not found")
+        integration_id = integration["integrationId"]
         url = self._probe_url(integration)
         if not url:
             return {
@@ -787,6 +858,62 @@ class NexusHub:
                 "provenance": self._provenance("UNAVAILABLE"),
             }
 
+    def architecture(self, catalog: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+        """Read-only architecture projection over the existing authoritative catalogue.
+
+        No upstream calls, registrations, authorization changes or execution.
+        Local catalogue/audit evidence must never be read as live estate readiness.
+        """
+        catalog = self.catalog() if catalog is None else catalog
+        by_id = {item["integrationId"]: item for item in catalog}
+        bindings = []
+        for role, integration_id, source_ref in _ARCHITECTURE_BINDINGS:
+            item = by_id.get(integration_id)
+            active = item is not None and item.get("registrationState") != "deregistered"
+            bindings.append({
+                "role": role,
+                "integrationId": integration_id,
+                "state": "CATALOGUED" if active else "SOURCE_DECLARED" if source_ref else "MISSING",
+                "sourceRef": source_ref,
+                "endpointConfigured": bool(item and item.get("endpoint")) if active else False,
+                "runtimeVerification": "NOT_VERIFIED",
+            })
+        conflicts = sorted(
+            key for key in self._registered_integrations() if _protected_nexus_id(key)
+        )
+        return {
+            "schema": "korenet.korenexus.architecture/v1",
+            "canonicalProduct": "KoreNexus",
+            "architecture": "Nexus",
+            "canonicalServiceId": "nexus-hub",
+            "registry": "existing-nexus-hub-catalog",
+            "aliases": dict(_ARCHITECTURE_ALIASES),
+            "fabric": {
+                "integrationId": "nexus-fabric",
+                "role": "SQGA audit receiver and cross-plane fan-out audit",
+                "writeGate": "mcp-fabric-proxy",
+                "dataRead": "mcp-sql",
+                "distinctFromHub": True,
+            },
+            "assurance": {
+                "profile": "Quantum Nexus Totality",
+                "standards": ["Omega111 Supreme Totality", "Omega777 Full Sovereign"],
+                "state": "NOT_VERIFIED",
+                "auditChain": self._nexus.verify_chain(),
+                "runtimeVerificationRequired": True,
+            },
+            "bindings": bindings,
+            "reservedIdentityConflicts": conflicts,
+            "inventoryError": self._inventory_error,
+            "governance": {
+                "authorizationBoundary": "nexus:admin",
+                "financialExecution": False,
+                "authorityMutation": False,
+                "newDeploymentRequired": False,
+            },
+            "provenance": self._provenance("INTERNAL_AUTHORITATIVE"),
+        }
+
     def overview(self) -> Dict[str, Any]:
         catalog = self.catalog()
         by_kind: Dict[str, int] = {}
@@ -799,6 +926,7 @@ class NexusHub:
         return {
             "service": SOURCE,
             "timestamp": _now_iso(),
+            "architecture": self.architecture(catalog),
             "catalog": {
                 "count": len(catalog),
                 "byKind": dict(sorted(by_kind.items())),
