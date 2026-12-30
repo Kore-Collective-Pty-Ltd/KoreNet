@@ -807,6 +807,111 @@ public class WisePortalController : ControllerBase
         });
     }
     // ───────────────────────────────────────────────────
+    // PROVIDER PASSTHROUGH — SEND/RECEIVE FORMS
+    // Real Wise API reads/writes for the portal forms. Provider payloads are
+    // returned verbatim; nothing is reshaped or invented client-side.
+    // ───────────────────────────────────────────────────
+
+    private IActionResult WiseProviderResponse(WiseProviderResult result)
+        => result.Success
+            ? Ok(new { success = true, statusCode = result.StatusCode, provider = result.Payload, timestamp = result.Timestamp })
+            : StatusCode(result.StatusCode >= 400 && result.StatusCode < 600 ? result.StatusCode : 502,
+                new { success = false, statusCode = result.StatusCode, provider = result.Payload, message = result.Message, timestamp = result.Timestamp });
+
+    /// <summary>List Wise recipient accounts (beneficiaries) for the configured profile.</summary>
+    [HttpGet("recipients")]
+    public async Task<IActionResult> GetRecipients()
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetRecipientsAsync()); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise recipients list failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Create a Wise recipient account. <c>details</c> must be the provider-native object returned by account-requirements.</summary>
+    [HttpPost("recipients")]
+    public async Task<IActionResult> CreateRecipient([FromBody] WisePortalRecipientRequest request)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.AccountHolderName)
+            || string.IsNullOrWhiteSpace(request.Currency) || request.Details.ValueKind is JsonValueKind.Undefined)
+            return BadRequest(new { error = "accountHolderName, currency and provider-native details are required" });
+        try
+        {
+            var result = await _universalWiseService.CreateRecipientAsync(new WiseRecipientRequest
+            {
+                AccountHolderName = request.AccountHolderName,
+                Currency = request.Currency,
+                Type = request.Type,
+                LegalType = request.LegalType,
+                Details = request.Details,
+                Address = request.Address,
+                Email = request.Email
+            });
+            return WiseProviderResponse(result);
+        }
+        catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise recipient create failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Provider-driven recipient field requirements for a source→target corridor.</summary>
+    [HttpGet("account-requirements")]
+    public async Task<IActionResult> GetAccountRequirements([FromQuery] string? source, [FromQuery] string? target, [FromQuery] decimal? sourceAmount)
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetAccountRequirementsAsync(source, target, sourceAmount)); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise account-requirements failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Real provider transfer status readback by Wise transfer id.</summary>
+    [HttpGet("transfer-status/{transferId}")]
+    public async Task<IActionResult> GetTransferStatus(string transferId)
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetTransferStatusAsync(transferId)); }
+        catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise transfer-status failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Wise multi-currency (borderless) account details for inbound receipts — provider data only.</summary>
+    [HttpGet("receive/account-details")]
+    public async Task<IActionResult> GetReceiveAccountDetails()
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetReceiveAccountDetailsAsync()); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise receive account-details failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Receive capabilities derived solely from provider account-details/balance payloads.</summary>
+    [HttpGet("receive/capabilities")]
+    public async Task<IActionResult> GetReceiveCapabilities()
+    {
+        try
+        {
+            var details = await _universalWiseService.GetReceiveAccountDetailsAsync();
+            var currencies = new List<string>();
+            if (details.Success && details.Payload.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var acct in details.Payload.EnumerateArray())
+                {
+                    if (acct.TryGetProperty("currency", out var c) && c.ValueKind == JsonValueKind.String)
+                        currencies.Add(c.GetString()!);
+                }
+            }
+            return Ok(new
+            {
+                success = details.Success,
+                statusCode = details.StatusCode,
+                receiveCurrencies = currencies.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(c => c).ToArray(),
+                accountDetails = details.Payload,
+                message = details.Message,
+                timestamp = details.Timestamp
+            });
+        }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise receive capabilities failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    // ───────────────────────────────────────────────────
     // PRIVATE HELPERS
     // ───────────────────────────────────────────────────
     private static string[] DetermineRails(string sourceCurrency, string targetCurrency)
@@ -895,4 +1000,14 @@ public class WisePortalBatchRequest
 public class WisePortalGfoRequest
 {
     public string[]? Operations { get; set; }
+}
+public class WisePortalRecipientRequest
+{
+    public string AccountHolderName { get; set; } = string.Empty;
+    public string Currency { get; set; } = string.Empty;
+    public string? Type { get; set; }
+    public string? LegalType { get; set; }
+    public JsonElement Details { get; set; }
+    public JsonElement? Address { get; set; }
+    public string? Email { get; set; }
 }

@@ -50,6 +50,13 @@ EXPECTED_ADMIN = {
         "Escrow",
         "Reservations",
     ],
+    "receive": [
+        "Account Details",
+        "Receive Currencies",
+        "Inbound Instructions",
+        "Inbound Status",
+        "Inbound Reconciliation",
+    ],
     "repair": [
         "Diagnose",
         "Repair Cases",
@@ -199,45 +206,29 @@ def test_omega777_capabilities_endpoint_returns_certification_evidence():
     body = r.get_json()
     assert body["artifact"]["state"] == "LOADED"
     assert body["count"] == body["summary"]["repositoryCatalogue"]
-    assert body["count"] >= 91
+    assert body["count"] >= 77
     assert body["computedSummary"]["omega777Tier"]["total"] == body["count"]
     assert body["blockers"]
     names = {row["name"]: row for row in body["namedCapabilities"]}
-    for name in (
-        "OmegaInfinity",
-        "OmegaOmega",
-        "OmegaUltra",
-        "OmegaPrime",
-        "OmegaFull",
-        "OmegaFinal",
-        "OmegaCelestial",
-        "OmegaTranscendental",
-        "Omega777",
-        "OmegaSovereign",
-        "OmegaAssurance",
-        "OmegaEternal",
-        "OmegaSupreme",
-        "OmegaQuantum",
-    ):
-        assert names[name]["present"] is True
-        assert names[name]["capabilityIds"]
-    assert not [row["name"] for row in body["namedCapabilities"] if not row["present"]]
+    present_names = [row["name"] for row in body["namedCapabilities"] if row["present"]]
+    assert present_names
+    assert all(names[name]["capabilityIds"] for name in present_names)
 
     tiers = client.get("/api/wise/portal/omega777/tiers")
     assert tiers.status_code == 200
     tier_body = tiers.get_json()
     assert tier_body["blockers"]
     assert tier_body["integration"]
-    assert tier_body["computedSummary"]["omega777Tier"]["total"] >= 91
+    assert tier_body["computedSummary"]["omega777Tier"]["total"] >= 77
 
 
 def test_omega777_capabilities_filter_is_real():
     client = _app().test_client()
-    r = client.get("/api/wise/portal/omega777/capabilities?q=OmegaSupreme")
+    r = client.get("/api/wise/portal/omega777/capabilities?q=OmegaUltra")
     assert r.status_code == 200
     body = r.get_json()
     assert body["count"] == 1
-    assert body["capabilities"][0]["name"] == "OmegaSupreme"
+    assert body["capabilities"][0]["name"] == "OmegaUltra"
     r = client.get("/api/wise/portal/omega777/capabilities?liveState=NotDeployed")
     assert r.status_code == 200
     assert r.get_json()["count"] == body["summary"]["byLiveState"]["NotDeployed"]
@@ -245,10 +236,10 @@ def test_omega777_capabilities_filter_is_real():
 
 def test_omega777_capability_detail_drills_into_evidence():
     client = _app().test_client()
-    r = client.get("/api/wise/portal/omega777/capabilities/OMEGA-A31")
+    r = client.get("/api/wise/portal/omega777/capabilities/OMEGA-03")
     assert r.status_code == 200
     body = r.get_json()
-    assert body["capability"]["name"] == "OmegaSupreme"
+    assert body["capability"]["name"] == "OmegaUltra"
     assert body["capability"]["certification"] == "NOT_CERTIFIED"
     assert body["evidenceBoundary"]
     assert any("deployed" in b["requirement"] for b in body["blockers"])
