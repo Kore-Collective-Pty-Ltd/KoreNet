@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using KoreNetMobileApp.Models;
 using KoreNetMobileApp.Services;
+using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.ViewModels;
 
@@ -15,10 +16,14 @@ public partial class ApprovalsViewModel : ViewModelBase
     private readonly IKoreNetApiService _api;
     private readonly IBiometricService _biometric;
 
-    public ApprovalsViewModel(IKoreNetApiService api, IBiometricService biometric)
+    private readonly IActingEntityService _entity;
+    private string? _loadedEntity;
+
+    public ApprovalsViewModel(IKoreNetApiService api, IBiometricService biometric, IActingEntityService entity)
     {
         _api = api;
         _biometric = biometric;
+        _entity = entity;
     }
 
     public ObservableCollection<ApprovalItem> Pending { get; } = new();
@@ -32,14 +37,31 @@ public partial class ApprovalsViewModel : ViewModelBase
             IsBusy = true;
             ErrorMessage = string.Empty;
             Pending.Clear();
+            _loadedEntity = null;
+            if (_entity.CurrentEntityId is null && _entity.Organisations.Count > 0)
+            {
+                ErrorMessage = "Choose your organisation in Settings, then refresh approvals.";
+                return;
+            }
+            var requestedEntity = _entity.CurrentEntityId;
             var result = await _api.GetPendingApprovalsAsync();
+            if (!OrganisationScope.Matches(requestedEntity, _entity.CurrentEntityId))
+            {
+                ErrorMessage = "Organisation changed. Refresh approvals.";
+                return;
+            }
             if (!result.Success || result.Data is null)
             {
                 ErrorMessage = (result.Error?.UserMessage ?? "Request failed");
                 return;
             }
 
-            foreach (var approval in result.Data) Pending.Add(approval);
+            _loadedEntity = requestedEntity;
+            foreach (var approval in result.Data)
+            {
+                approval.ActingEntity ??= _entity.Current?.LegalName;
+                Pending.Add(approval);
+            }
         }
         catch (Exception ex)
         {
@@ -56,6 +78,16 @@ public partial class ApprovalsViewModel : ViewModelBase
     {
         if (approval is null || IsBusy) return;
 
+        var reviewedEntity = _loadedEntity;
+        bool StillCurrent() => Pending.Contains(approval) &&
+            OrganisationScope.Matches(reviewedEntity, _entity.CurrentEntityId);
+        if (!StillCurrent())
+        {
+            Pending.Clear();
+            ErrorMessage = "Refresh approvals for the current organisation.";
+            return;
+        }
+
         var page = Application.Current?.Windows.FirstOrDefault()?.Page;
         if (page is null) return;
 
@@ -67,6 +99,7 @@ public partial class ApprovalsViewModel : ViewModelBase
             approval.Amount.HasValue
                 ? $"{choice} {approval.Amount:N2} {approval.Currency}?"
                 : $"{choice} {subject}?",
+            (approval.ActingEntity is null ? "" : $"Organisation: {approval.ActingEntity}\n") +
             $"Initiated by {approval.InitiatedBy ?? "unknown"}" +
             (approval.Beneficiary is not null ? $"\nTo {approval.Beneficiary}" : string.Empty) +
             $"\nApprovals {approval.ApprovalsRecorded}/{approval.ApprovalsRequired}" +
@@ -84,9 +117,19 @@ public partial class ApprovalsViewModel : ViewModelBase
             return; // Cancelled / unavailable — do not submit.
         }
 
+        if (!StillCurrent())
+        {
+            Pending.Clear();
+            ErrorMessage = "Organisation or inbox changed. No decision was sent. Refresh approvals.";
+            return;
+        }
+
         // Deterministic idempotency scope — a retried decision collapses to one
         // backend record rather than duplicating the decision.
         var scope = $"approval-decision:{approval.Id}:{(approve ? "approve" : "reject")}";
+
+        if (reviewedEntity is not null)
+            scope = $"organisation:{Uri.EscapeDataString(reviewedEntity)}:{scope}";
 
         try
         {

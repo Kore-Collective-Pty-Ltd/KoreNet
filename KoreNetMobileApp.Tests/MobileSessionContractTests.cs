@@ -82,4 +82,21 @@ public class MobileSessionContractTests
         Assert.Equal(OrganisationScope.Invalid, OrganisationScope.Validate([org, org]));
         Assert.Equal(OrganisationScope.Invalid, OrganisationScope.Validate([new OrganisationContext()]));
     }
+
+    [Fact]
+    public void TwoOrganisationsRequireSelectionAndNeverSubstituteEachOther()
+    {
+        var first = new OrganisationContext { Id = "org-1", LegalName = "First" };
+        var second = new OrganisationContext { Id = "org-2", LegalName = "Second" };
+        OrganisationContext[] both = [first, second];
+        Assert.Null(OrganisationScope.Validate(both));
+        Assert.Null(OrganisationScope.Restore(both, null));
+        Assert.Same(first, OrganisationScope.Restore(both, first.Id));
+        Assert.Same(second, OrganisationScope.Restore(both, second.Id));
+        Assert.Null(OrganisationScope.Restore([second], first.Id));
+        Assert.False(OrganisationScope.Matches(first.Id, second.Id));
+        Assert.False(OrganisationScope.Matches(first.Id, null));
+        Assert.False(OrganisationScope.Matches(null, second.Id));
+        Assert.True(OrganisationScope.Matches(first.Id, first.Id));
+    }
 }

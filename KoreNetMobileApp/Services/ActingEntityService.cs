@@ -88,26 +88,10 @@ public sealed class ActingEntityService : IActingEntityService
         }
         _organisations = result.Data!;
 
-        // Restore a persisted selection only if still entitled.
-        if (stored is not null)
-        {
-            var match = _organisations.FirstOrDefault(o => o.Id == stored);
-            if (match is not null)
-            {
-                CurrentEntityId = stored;
-                Current = match;
-            }
-            else
-            {
-                SecureStorage.Default.Remove(StorageKey);
-            }
-        }
-        if (Current is null && _organisations.Count == 1)
-        {
-            // Single-entity users default to it without being asked.
-            CurrentEntityId = _organisations[0].Id;
-            Current = _organisations[0];
-        }
+        Current = OrganisationScope.Restore(_organisations, stored);
+        CurrentEntityId = Current?.Id;
+        if (stored is not null && Current is null)
+            SecureStorage.Default.Remove(StorageKey);
 
         EntityChanged?.Invoke(this, EventArgs.Empty);
         return null;
