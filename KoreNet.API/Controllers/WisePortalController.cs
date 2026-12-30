@@ -1,4 +1,6 @@
 using KoreNet.API.Services.Wise;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
@@ -51,13 +53,15 @@ public class WisePortalController : ControllerBase
     private readonly IWiseBusinessService _wiseBusinessService;
     private readonly IUniversalWiseService _universalWiseService;
     private readonly IConfiguration _configuration;
+    private readonly FabricDbContext _db;
     public WisePortalController(
         ILogger<WisePortalController> logger,
         IAuditTrail auditTrail,
         IKoreIdService koreIdService,
         IWiseBusinessService wiseBusinessService,
         IUniversalWiseService universalWiseService,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        FabricDbContext db)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -65,6 +69,7 @@ public class WisePortalController : ControllerBase
         _wiseBusinessService = wiseBusinessService;
         _universalWiseService = universalWiseService;
         _configuration = configuration;
+        _db = db;
     }
     // ───────────────────────────────────────────────────
     // PORTAL INFO
@@ -909,6 +914,76 @@ public class WisePortalController : ControllerBase
         }
         catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
         catch (Exception ex) { _logger.LogError(ex, "Wise receive capabilities failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>
+    /// Funding-source surface for the portal send flow. Composes the vault
+    /// registry balances (VaultBalances available/reserved split) with the live
+    /// Wise profile balances. Every row carries an honest evidence block:
+    /// recorded balances are NOT bank-confirmed spendable funds — spendability
+    /// requires the LedgerFinality/ledger-confirmation path, which this read
+    /// does not substitute for.
+    /// </summary>
+    [HttpGet("funding-sources")]
+    public async Task<IActionResult> GetFundingSources()
+    {
+        try
+        {
+            var balances = await _db.VaultBalances.AsNoTracking()
+                .Join(_db.Vaults.AsNoTracking(),
+                    b => b.VaultId,
+                    v => v.Id,
+                    (b, v) => new { Balance = b, Vault = v })
+                .OrderBy(x => x.Vault.VaultName)
+                .Take(200)
+                .ToListAsync();
+
+            var vaultSources = balances.Select(x => new
+            {
+                kind = "VAULT",
+                vaultId = x.Vault.Id,
+                name = x.Vault.VaultName,
+                ownerId = x.Vault.OwnerId,
+                currency = x.Balance.Currency,
+                recordedBalance = x.Vault.Balance,
+                availableBalance = x.Balance.AvailableBalance,
+                reservedBalance = x.Balance.ReservedBalance,
+                locked = x.Vault.IsLocked,
+                custody = x.Vault.Custodian,
+                evidence = new
+                {
+                    bankConfirmed = false,
+                    spendableVerified = false,
+                    evidenceClass = "RECORDED_ONLY_NOT_BANK_CONFIRMED",
+                    spendabilityPath = "ledger/balance + LedgerFinality attestation",
+                    note = "Recorded vault balances are not spendable evidence. A funding selection must still pass settled + bank-confirmed checks before any transfer."
+                }
+            }).ToList();
+
+            WiseProviderResult wiseBalances;
+            try { wiseBalances = await _universalWiseService.GetBalancesAsync(); }
+            catch { wiseBalances = new WiseProviderResult { Success = false, StatusCode = 503, Message = "Wise balance read unavailable" }; }
+
+            return Ok(new
+            {
+                success = true,
+                timestamp = DateTime.UtcNow,
+                vaultSources,
+                wiseProfile = new
+                {
+                    success = wiseBalances.Success,
+                    statusCode = wiseBalances.StatusCode,
+                    balances = wiseBalances.Payload,
+                    message = wiseBalances.Message
+                },
+                fundingRule = "A source is spendable only when settled, bank-confirmed (inward confirmation matched) and authorised under the USETTL pairing manifest. Recorded balances alone never qualify."
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Wise funding-sources read failed");
+            return StatusCode(500, new { error = ex.Message });
+        }
     }
 
     // ───────────────────────────────────────────────────

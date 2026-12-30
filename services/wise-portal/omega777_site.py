@@ -1303,6 +1303,30 @@ function receiveCard(){
   return c;
 }
 
+function fundingSourcesCard(){
+  const c=el('div','card');
+  c.innerHTML='<h2>Funding sources — vault registry + Wise profile</h2>'+
+    '<p class="muted">Recorded vault balances and live Wise profile balances. Recorded balances are <b>not</b> spendable evidence — spendability requires settled + bank-confirmed + USETTL-authorised checks. Selection here stages intent only; no reservation or transfer is created.</p>'+
+    '<button id="fs-load" type="button">Load funding sources</button>'+
+    '<div id="fs-vaults"></div><div id="fs-wise"></div>';
+  c.querySelector('#fs-load').onclick=async()=>{
+    const v=c.querySelector('#fs-vaults'),w=c.querySelector('#fs-wise');
+    v.innerHTML='<div class="notice">Loading…</div>';w.innerHTML='';
+    const r=await fetchJSON('/api/wise/portal/funding-sources');
+    if(r.error||r.success===false){v.innerHTML='<div class="errorbox">'+esc(r.error||r.message||'unavailable')+'</div>';return}
+    const rows=(r.vaultSources||[]).map(x=>
+      '<tr><td class="mono">'+esc(x.vaultId)+'</td><td>'+esc(x.name||'—')+'</td><td>'+esc(x.currency)+'</td>'+
+      '<td>'+esc(x.availableBalance)+'</td><td>'+esc(x.reservedBalance)+'</td><td>'+esc(x.recordedBalance)+'</td>'+
+      '<td><span class="pill warn">'+esc(x.evidence.evidenceClass)+'</span></td></tr>').join('');
+    v.innerHTML='<h3>Vault sources ('+(r.vaultSources||[]).length+')</h3>'+
+      (rows?'<div class="table-wrap"><table class="cap-table"><thead><tr><th>Vault</th><th>Name</th><th>CCY</th><th>Available</th><th>Reserved</th><th>Recorded</th><th>Evidence</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="notice">No vault balances recorded.</div>')+
+      '<p class="muted">'+esc(r.fundingRule||'')+'</p>';
+    const wp=r.wiseProfile||{};
+    w.innerHTML='<h3>Wise profile balances</h3><pre class="raw">'+esc(JSON.stringify(wp.success?wp.balances:{success:wp.success,message:wp.message},null,2))+'</pre>';
+  };
+  return c;
+}
+
 async function renderSimple(c){
   const k=state.simple;
   if(k==='SEND'){
@@ -1387,6 +1411,7 @@ async function renderAdmin(c){
     c.appendChild(currencyControlCard());
     const fundingEndpoint={'Balances / Accounts':'/api/apex-elite/accounts','Funding Sources':'/api/apex-elite/bank-rails','Royal Vaults':'/api/apex-elite/vaults','Escrow':'/api/apex-elite/escrow','Reservations':'/api/apex-elite/payments'}[it];
     if(fundingEndpoint)c.appendChild(await apexLiveCard('Funding evidence — '+it,fundingEndpoint));
+    c.appendChild(fundingSourcesCard());
   }else if(g==='receive'){
     c.appendChild(card('Receive \u2014 '+it,
       el('p','muted','Inbound surface bound to the live Wise profile. Only provider-returned data is displayed; nothing is synthesised.')));
