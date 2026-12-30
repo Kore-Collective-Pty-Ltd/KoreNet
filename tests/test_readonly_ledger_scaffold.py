@@ -41,6 +41,9 @@ class LedgerScaffoldTest(unittest.TestCase):
             routes["ledger_getTruthState"],
             "/api/v1/financial-truth/settlement/truth-status",
         )
+        self.assertEqual(
+            routes["ledger_getReportingSnapshot"], "/api/v1/ledger/reporting/snapshot"
+        )
         self.assertFalse(
             any(route.startswith("/api/ledger-dashboard/") for route in routes.values())
         )

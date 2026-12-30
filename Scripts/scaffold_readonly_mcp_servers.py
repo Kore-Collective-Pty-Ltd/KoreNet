@@ -960,6 +960,12 @@ SERVICES: dict[str, dict] = {
                 [],
             ),
             (
+                "ledger_getReportingSnapshot",
+                "Read authenticated ledger pipeline counters. Unavailable if any counter query fails.",
+                "/api/v1/ledger/reporting/snapshot",
+                [],
+            ),
+            (
                 "ledger_getFinalityStatus",
                 "Get ledger finality summary over ledger_finality.transactions (settled, violations, unsigned, missing chain hash).",
                 "/api/v1/ledger/finality",
