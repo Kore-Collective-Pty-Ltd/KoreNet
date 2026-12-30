@@ -6,6 +6,7 @@ signed). The portal never invents provider data: upstream status codes and
 payloads are relayed verbatim so the UI can render real provider state,
 errors and disabled conditions.
 """
+
 from __future__ import annotations
 
 import sys
@@ -15,6 +16,7 @@ from flask import jsonify, request
 
 _shared = "shared"
 import os
+
 _cand = os.path.join(os.path.dirname(__file__), "shared")
 if not os.path.isdir(_cand):
     _cand = os.path.join(os.path.dirname(__file__), "..", "shared")
@@ -44,7 +46,9 @@ def register_wise_payments(app) -> None:
 
     @app.route(f"{PREFIX}/recipients", methods=["POST"])
     def _recipients_create():
-        return proxy_json("POST", _upstream("recipients"), request.get_json(silent=True) or {})
+        return proxy_json(
+            "POST", _upstream("recipients"), request.get_json(silent=True) or {}
+        )
 
     @app.route(f"{PREFIX}/account-requirements")
     def _account_requirements():
@@ -54,11 +58,15 @@ def register_wise_payments(app) -> None:
 
     @app.route(f"{PREFIX}/quote", methods=["POST"])
     def _quote():
-        return proxy_json("POST", _upstream("quote"), request.get_json(silent=True) or {})
+        return proxy_json(
+            "POST", _upstream("quote"), request.get_json(silent=True) or {}
+        )
 
     @app.route(f"{PREFIX}/transfer", methods=["POST"])
     def _transfer():
-        return proxy_json("POST", _upstream("transfer"), request.get_json(silent=True) or {})
+        return proxy_json(
+            "POST", _upstream("transfer"), request.get_json(silent=True) or {}
+        )
 
     @app.route(f"{PREFIX}/transfer-status/<transfer_id>")
     def _transfer_status(transfer_id: str):
