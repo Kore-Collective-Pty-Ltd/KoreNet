@@ -1,6 +1,6 @@
 {
   "schema": "korenet.bank-handover-matrix.v1",
-  "generatedAt": "2026-12-13T19:52:34.641275+00:00",
+  "generatedAt": "2026-12-30T06:07:24.204293+00:00",
   "generatedBy": "Scripts/generate_global_bank_handover_matrix.py",
   "sources": {
     "memberRoots": "config/usettl/member-bank-roots.json",
@@ -9,7 +9,7 @@
   },
   "counts": {
     "members": 74,
-    "withPairingManifest": 38,
+    "withPairingManifest": 37,
     "handoverReady": 0,
     "overridesApplied": 0
   },
@@ -1296,7 +1296,7 @@
       "bankName": "Jpmorgan",
       "jurisdiction": "US",
       "membership": "FOUNDING",
-      "edgeNodeId": "jpmorgan-agent-node",
+      "edgeNodeId": "",
       "edgeSlug": "jpmorgan",
       "routes": [
         "SWIFT",
@@ -1309,15 +1309,14 @@
         ],
         "transportSource": "default",
         "handoverReady": false,
-        "pairingId": "BAP-CHASUS33-KORE-TREASURY-US-001",
-        "revocationState": "Active",
+        "pairingId": "",
+        "revocationState": "",
         "bankChannelStatus": "",
         "credentialStatus": "",
         "bankRuntimeConnectivityVerified": false
       },
       "provenance": [
-        "member-bank-roots",
-        "pairing-manifests/jpmorgan.json"
+        "member-bank-roots"
       ]
     },
     {
