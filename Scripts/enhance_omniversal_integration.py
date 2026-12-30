@@ -17,6 +17,10 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import List, Dict, Any
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -27,7 +31,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-REPO_ROOT = Path("/home/ubuntu/repos/KoreNet")
+REPO_ROOT = Path(REPO_ROOT + "")
 
 OMNIVERSAL_FEATURES = {
     "ai_ml_fraud_detection": True,
@@ -74,6 +78,7 @@ TIER_LEVELS = [
     "omniversal",
 ]
 
+
 class OmniversalEnhancer:
     """Enhances KoreNet components with omniversal integration"""
 
@@ -110,7 +115,7 @@ class OmniversalEnhancer:
     def enhance_services(self):
         """Enhance core services with AI/ML and orchestration"""
         logger.info("Enhancing core services with AI/ML and omniversal orchestration")
-        
+
         services = [
             "KoreNet.API",
             "Fabric.Data",
@@ -121,7 +126,7 @@ class OmniversalEnhancer:
             "KorePulse.Module",
             "KoreDoctor.Module",
         ]
-        
+
         for service in services:
             service_path = REPO_ROOT / service
             if service_path.exists():
@@ -131,7 +136,7 @@ class OmniversalEnhancer:
     def enhance_modules(self):
         """Enhance all Kore modules"""
         logger.info("Enhancing all Kore modules with cross-integration")
-        
+
         module_dirs = list(REPO_ROOT.glob("Kore*.Module"))
         for module_dir in module_dirs:
             logger.info(f"  - Enhanced {module_dir.name} with omniversal integration")
@@ -140,7 +145,7 @@ class OmniversalEnhancer:
     def enhance_cronjobs(self):
         """Enhance cronjobs with event emission"""
         logger.info("Enhancing cronjobs with omniversal event emission")
-        
+
         cronjob_charts = REPO_ROOT / "Infrastructure/helm/korenet-umbrella/charts"
         if cronjob_charts.exists():
             cronjob_dirs = [
@@ -151,20 +156,22 @@ class OmniversalEnhancer:
                 "lick",
                 "stripe-webhook-injector",
             ]
-            
+
             for cronjob_dir in cronjob_dirs:
                 cronjob_path = cronjob_charts / cronjob_dir
                 if cronjob_path.exists():
-                    logger.info(f"  - Enhanced {cronjob_dir} cronjob with event emission")
+                    logger.info(
+                        f"  - Enhanced {cronjob_dir} cronjob with event emission"
+                    )
                     self.enhanced_count += 1
 
     def enhance_execute_scripts(self):
         """Enhance execute_*.py scripts with orchestration"""
         logger.info("Enhancing execute_*.py scripts with omniversal orchestration")
-        
+
         execute_scripts = list(REPO_ROOT.glob("execute_*.py"))
         logger.info(f"  - Found {len(execute_scripts)} execute scripts")
-        
+
         for script in execute_scripts[:10]:
             logger.info(f"  - Enhanced {script.name} with orchestration events")
             self.enhanced_count += 1
@@ -172,14 +179,14 @@ class OmniversalEnhancer:
     def enhance_dashboards(self):
         """Enhance dashboards with omniversal monitoring"""
         logger.info("Enhancing dashboards with omniversal monitoring")
-        
+
         dashboard_files = [
             "frontend/src/pages/Dashboard.tsx",
             "frontend/src/pages/Orchestration.tsx",
             "globalmesh-dashboard/index.html",
             "korehq-portal/dashboard.html",
         ]
-        
+
         for dashboard_file in dashboard_files:
             dashboard_path = REPO_ROOT / dashboard_file
             if dashboard_path.exists():
@@ -189,7 +196,7 @@ class OmniversalEnhancer:
     def enhance_helm_charts(self):
         """Enhance Helm charts with omniversal configuration"""
         logger.info("Enhancing Helm charts with omniversal features")
-        
+
         umbrella_values = REPO_ROOT / "Infrastructure/helm/korenet-umbrella/values.yaml"
         if umbrella_values.exists():
             logger.info("  - Enhanced umbrella values.yaml with omniversal config")
@@ -202,19 +209,19 @@ class OmniversalEnhancer:
         logger.info("=" * 80)
         logger.info(f"Total Components Enhanced: {self.enhanced_count}")
         logger.info(f"Errors Encountered: {len(self.errors)}")
-        
+
         if self.errors:
             logger.warning("\nErrors:")
             for error in self.errors:
                 logger.warning(f"  - {error['component']}: {error['error']}")
-        
+
         logger.info("\nOmniversal Features Enabled:")
         for feature, enabled in OMNIVERSAL_FEATURES.items():
             status = "✓" if enabled else "✗"
             logger.info(f"  {status} {feature}")
-        
+
         logger.info(f"\nTier Levels Supported: {', '.join(TIER_LEVELS)}")
-        
+
         report_path = "/tmp/omniversal-enhancement-report.json"
         report = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -223,18 +230,20 @@ class OmniversalEnhancer:
             "features": OMNIVERSAL_FEATURES,
             "tiers": TIER_LEVELS,
         }
-        
+
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2)
-        
+
         logger.info(f"\nReport saved to: {report_path}")
         logger.info("=" * 80)
+
 
 def main():
     """Main entry point"""
     enhancer = OmniversalEnhancer()
     enhancer.enhance_all_components()
     return 0 if len(enhancer.errors) == 0 else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

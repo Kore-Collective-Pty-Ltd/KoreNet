@@ -66,6 +66,10 @@ from payment_idempotency import (  # noqa: E402
     wire_idempotency_key,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -1069,7 +1073,9 @@ def execute_mx_message_dispatch(
             logger.error(error_msg)
             return {"success": False, "status": "FAILED", "error": error_msg}
     except DuplicateSubmission as exc:
-        error_msg = f"MX dispatch {leg_tag} already completed — refusing resubmit: {exc}"
+        error_msg = (
+            f"MX dispatch {leg_tag} already completed — refusing resubmit: {exc}"
+        )
         logger.error(error_msg)
         return {
             "success": False,
@@ -1214,9 +1220,7 @@ def execute_universal_settlement_with_escrow(
     # across the whole endpoint fallback loop — a definitive 4xx on one
     # endpoint is safe to retry on the next, but a timeout/5xx is
     # INDETERMINATE and aborts the leg.
-    _st_pid = (
-        f"citibank-ny-1b-bank-windhoek:{leg_tag.lower()}:universal-settlement"
-    )
+    _st_pid = f"citibank-ny-1b-bank-windhoek:{leg_tag.lower()}:universal-settlement"
     _st_inst = {
         "amount": str(amount),
         "currency": currency,
@@ -1403,8 +1407,7 @@ def execute_gfo_777_protocol(
         }
     except IndeterminateSubmission as exc:
         error_msg = (
-            f"GFO 777 {leg_tag} outcome UNKNOWN — reconcile before "
-            f"resubmit: {exc}"
+            f"GFO 777 {leg_tag} outcome UNKNOWN — reconcile before " f"resubmit: {exc}"
         )
         logger.error(error_msg)
         return {
@@ -2201,7 +2204,7 @@ def execute_leg(
         settlement_type,
         leg_tag,
     )
-    output_dir = f"/home/ubuntu/repos/KoreNet/output/paypack_{leg_tag}_{TIMESTAMP_TAG}"
+    output_dir = REPO_ROOT + f"/output/paypack_{leg_tag}_{TIMESTAMP_TAG}"
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     pdf_path = generate_final_pack_for_transaction(tx_data, output_dir)
     if not pdf_path:

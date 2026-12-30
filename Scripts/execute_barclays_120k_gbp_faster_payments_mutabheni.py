@@ -89,6 +89,10 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 logging.basicConfig(
@@ -413,11 +417,9 @@ LEDGER_SOURCES = [
 ]
 
 # Asset paths for stamps and crests
-KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
-KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
-KORE_STAMP_PATH = (
-    "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
-)
+KORENATION_CREST_PATH = REPO_ROOT + "/assets/korenation_crest.png"
+KORENATION_SEAL_PATH = REPO_ROOT + "/assets/korenation_seal.png"
+KORE_STAMP_PATH = REPO_ROOT + "/assets/kore_collective_stamp_signed_dated.png"
 
 # =============================================================================
 # DATA CLASSES
@@ -1608,9 +1610,7 @@ def generate_kip_pack_pdf_777(
 
     ull_data = [["Hub", "Region", "Endpoint", "Status"]]
     for hub in ULL_HUBS:
-        ull_data.append(
-            [hub["hub"], hub["region"], hub["endpoint"], "UNVERIFIED"]
-        )
+        ull_data.append([hub["hub"], hub["region"], hub["endpoint"], "UNVERIFIED"])
 
     ull_table = Table(ull_data, colWidths=[40 * mm, 25 * mm, 55 * mm, 30 * mm])
     ull_table.setStyle(
@@ -1889,7 +1889,10 @@ def execute_faster_payment(payment_number: int) -> FasterPaymentResult:
 
     # Step 5: Generate KIP Pack PDF 7.7.7
     logger.info("\n[STEP 5] KIP PACK PDF 7.7.7 GENERATION")
-    output_dir = f"/home/ubuntu/repos/KoreNet/payment_confirmations/barclays_120k_gbp_mutabheni_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+    output_dir = (
+        REPO_ROOT
+        + f"/payment_confirmations/barclays_120k_gbp_mutabheni_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+    )
 
     pdf_path = generate_kip_pack_pdf_777(
         payment_number=payment_number,

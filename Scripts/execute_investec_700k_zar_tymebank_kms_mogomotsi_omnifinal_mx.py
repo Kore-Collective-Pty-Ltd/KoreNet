@@ -107,6 +107,10 @@ from payment_idempotency import (  # noqa: E402
     wire_idempotency_key,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Suppress SSL warnings for self-signed Kore Collective Root CA
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -830,9 +834,7 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
     # hydration fallback loop — hydration moves the payment amount into the
     # nostro, so a duplicate here is a funding double-count. A definitive 4xx
     # is safe to retry on the next endpoint; timeout/5xx is INDETERMINATE.
-    _hyd_pid = (
-        "investec-700k-zar-tymebank-kms-mogomotsi:nostro-hydration"
-    )
+    _hyd_pid = "investec-700k-zar-tymebank-kms-mogomotsi:nostro-hydration"
     _hyd_inst = {
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
@@ -901,8 +903,7 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
             }
         except IndeterminateSubmission as exc:
             logger.error(
-                "Nostro hydration outcome UNKNOWN — reconcile before "
-                "resubmit: %s",
+                "Nostro hydration outcome UNKNOWN — reconcile before " "resubmit: %s",
                 exc,
             )
             return {
@@ -1127,9 +1128,7 @@ def execute_mx_message_dispatch(
             "error": error_msg,
         }
     except IndeterminateSubmission as exc:
-        error_msg = (
-            f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
-        )
+        error_msg = f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -1255,9 +1254,7 @@ def execute_universal_settlement(
     # Durable idempotency: ONE stable (payment_id, instruction_hash) across the
     # whole endpoint fallback loop — a definitive 4xx on one endpoint is safe
     # to retry on the next, but a timeout/5xx is INDETERMINATE and aborts.
-    _st_pid = (
-        "investec-700k-zar-tymebank-kms-mogomotsi:universal-settlement"
-    )
+    _st_pid = "investec-700k-zar-tymebank-kms-mogomotsi:universal-settlement"
     _st_inst = {
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
@@ -1316,9 +1313,7 @@ def execute_universal_settlement(
                 )
                 logger.warning(f"  {last_error}")
         except DuplicateSubmission as exc:
-            logger.error(
-                "Settlement already dispatched — refusing resubmit: %s", exc
-            )
+            logger.error("Settlement already dispatched — refusing resubmit: %s", exc)
             return {
                 "success": False,
                 "status": "DUPLICATE_BLOCKED",
@@ -1335,9 +1330,7 @@ def execute_universal_settlement(
                 "error": str(exc),
             }
         except PaymentConflict as exc:
-            logger.error(
-                "Settlement instruction conflict (fail-closed): %s", exc
-            )
+            logger.error("Settlement instruction conflict (fail-closed): %s", exc)
             return {
                 "success": False,
                 "status": "FAILED",
@@ -1535,9 +1528,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
                 "error": error_msg,
             }
     except DuplicateSubmission as exc:
-        error_msg = (
-            f"GFO crossing already executed — refusing resubmit: {exc}"
-        )
+        error_msg = f"GFO crossing already executed — refusing resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -1546,9 +1537,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
             "error": error_msg,
         }
     except IndeterminateSubmission as exc:
-        error_msg = (
-            f"GFO crossing outcome UNKNOWN — reconcile before resubmit: {exc}"
-        )
+        error_msg = f"GFO crossing outcome UNKNOWN — reconcile before resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -3349,7 +3338,7 @@ def main():
     logger.info("=" * 80)
 
     output_dir = Path(
-        "/home/ubuntu/repos/KoreNet/payment_confirmations"
+        REPO_ROOT + "/payment_confirmations"
         "/investec_700k_zar_tymebank_kms_mogomotsi_omnifinal_mx_t0"
     )
     output_dir.mkdir(parents=True, exist_ok=True)

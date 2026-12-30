@@ -82,6 +82,10 @@ from payment_idempotency import (  # noqa: E402
     wire_idempotency_key,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -98,10 +102,14 @@ LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
 
 if not JWT_SECRET:
     logger.error("JWT_SECRET environment variable is not set")
-    raise ValueError("JWT_SECRET environment variable must be set - no hardcoded fallbacks allowed")
+    raise ValueError(
+        "JWT_SECRET environment variable must be set - no hardcoded fallbacks allowed"
+    )
 if not LICK_HMAC_KEY:
     logger.error("KORE_LICK_HMAC_KEY environment variable is not set")
-    raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set - no hardcoded fallbacks allowed")
+    raise ValueError(
+        "KORE_LICK_HMAC_KEY environment variable must be set - no hardcoded fallbacks allowed"
+    )
 
 # W20-PAYLOAD-SPENDABLE: funds-state fields in dispatch payloads are operator
 # INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state), not
@@ -758,9 +766,7 @@ def execute_mx_message_dispatch(
             "error": error_msg,
         }
     except IndeterminateSubmission as exc:
-        error_msg = (
-            f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
-        )
+        error_msg = f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -922,9 +928,7 @@ def execute_universal_settlement(
                 )
                 logger.warning(f"  {last_error}")
         except DuplicateSubmission as exc:
-            logger.error(
-                "Settlement already dispatched — refusing resubmit: %s", exc
-            )
+            logger.error("Settlement already dispatched — refusing resubmit: %s", exc)
             return {
                 "success": False,
                 "status": "DUPLICATE_BLOCKED",
@@ -941,9 +945,7 @@ def execute_universal_settlement(
                 "error": str(exc),
             }
         except PaymentConflict as exc:
-            logger.error(
-                "Settlement instruction conflict (fail-closed): %s", exc
-            )
+            logger.error("Settlement instruction conflict (fail-closed): %s", exc)
             return {
                 "success": False,
                 "status": "FAILED",
@@ -1863,7 +1865,7 @@ def main():
     logger.info("=" * 80)
 
     output_dir = Path(
-        "/home/ubuntu/repos/KoreNet/payment_confirmations"
+        REPO_ROOT + "/payment_confirmations"
         "/barclays_49m_eur_valiant_geno_invest_omnifinal_mx_t0"
     )
     output_dir.mkdir(parents=True, exist_ok=True)

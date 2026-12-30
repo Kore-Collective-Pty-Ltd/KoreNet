@@ -45,6 +45,10 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 CORPORATE_ACCOUNT_NUMBER = "40-05-16-64704371"
 CORPORATE_IBAN = "GB78HBUK40051664704371"
@@ -845,9 +849,7 @@ def generate_welcome_pack(cardholder_data):
         generate_account_confirmation_letter(account_data, confirmation_path)
 
         safe_name = cardholder_data["name"].replace(" ", "_").replace(".", "")
-        zip_filename = (
-            f"/home/ubuntu/repos/KoreNet/output/{safe_name}_HSBC_Welcome_Pack.zip"
-        )
+        zip_filename = REPO_ROOT + f"/output/{safe_name}_HSBC_Welcome_Pack.zip"
         os.makedirs(os.path.dirname(zip_filename), exist_ok=True)
 
         print(f"8. Creating welcome pack ZIP...")

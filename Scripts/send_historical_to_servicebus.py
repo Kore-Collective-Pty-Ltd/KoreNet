@@ -8,6 +8,10 @@ import os
 import subprocess
 from datetime import datetime, timezone
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Get Service Bus connection string
 result = subprocess.run(
     [
@@ -39,7 +43,7 @@ print("SENDING HISTORICAL DATA TO AZURE SERVICE BUS")
 print("=" * 60)
 
 # Load migration summary
-with open("/home/ubuntu/repos/KoreNet/historical_migration_summary.json", "r") as f:
+with open(REPO_ROOT + "/historical_migration_summary.json", "r") as f:
     summary = json.load(f)
 
 print(f"Migration ID: {summary['migration_id']}")

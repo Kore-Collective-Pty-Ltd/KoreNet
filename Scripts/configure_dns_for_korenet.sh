@@ -3,6 +3,8 @@
 #
 #
 
+
+REPO_ROOT="${KORENET_REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd || echo .)}"
 set -euo pipefail
 
 RED='\033[0;31m'
@@ -155,7 +157,7 @@ if [ $FAIL_COUNT -eq 0 ]; then
     echo "  nslookup api.korenet.cloud"
     echo ""
     echo "Test gRPC connectivity with:"
-    echo "  cd /home/ubuntu/repos/KoreNet"
+    echo "  cd "$REPO_ROOT""
     echo "  python3 Scripts/verify_grpc_fabric_connectivity.py"
 else
     echo -e "${YELLOW}⚠ Some records failed to configure${NC}"

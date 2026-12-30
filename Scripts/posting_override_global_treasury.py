@@ -41,6 +41,10 @@ import requests
 from requests import Session
 from requests.exceptions import RequestException
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # W7-SCRIPTS-SWEEP: durable per-(transaction, action-endpoint) dedupe +
 # outcome decisions, AND de-fabrication of the treasury-override fallbacks.
 # Every override POST is claimed on a stable (payment_id, instruction_hash)
@@ -64,10 +68,20 @@ def _get_payment_guard():
     return _PAYMENT_GUARD
 
 
-_VOLATILE_KEYS = frozenset({
-    "timestamp", "generatedAt", "tracerId", "queueId", "nonce", "requestId",
-    "traceId", "confirmationId", "sessionId", "idempotencyKey",
-})
+_VOLATILE_KEYS = frozenset(
+    {
+        "timestamp",
+        "generatedAt",
+        "tracerId",
+        "queueId",
+        "nonce",
+        "requestId",
+        "traceId",
+        "confirmationId",
+        "sessionId",
+        "idempotencyKey",
+    }
+)
 
 
 def _strip_volatile(value):
@@ -97,7 +111,7 @@ class _DuplicatePostResponse:
             "dedupe": "already_acknowledged",
             "canonicalEvidenceClass": None,
             "truthNote": "post was already acknowledged on a prior run "
-                         "(local dedupe marker, not a new API ack)",
+            "(local dedupe marker, not a new API ack)",
         }
 
     def raise_for_status(self):
@@ -110,17 +124,25 @@ class _GuardedSession(Session):
 
     @staticmethod
     def _identity(data, json_body):
-        body = json_body if isinstance(json_body, dict) else (
-            data if isinstance(data, dict) else {}
+        body = (
+            json_body
+            if isinstance(json_body, dict)
+            else (data if isinstance(data, dict) else {})
         )
         pid = str(
-            body.get("paymentId") or body.get("transactionId")
-            or body.get("uetr") or body.get("koreId") or ""
+            body.get("paymentId")
+            or body.get("transactionId")
+            or body.get("uetr")
+            or body.get("koreId")
+            or ""
         )
         if not pid:
-            pid = "payload-" + hashlib.sha256(
-                json.dumps(body, sort_keys=True, default=str).encode("utf-8")
-            ).hexdigest()[:24]
+            pid = (
+                "payload-"
+                + hashlib.sha256(
+                    json.dumps(body, sort_keys=True, default=str).encode("utf-8")
+                ).hexdigest()[:24]
+            )
         return pid, body
 
     def post(self, url, data=None, json=None, **kwargs):
@@ -141,7 +163,8 @@ class _GuardedSession(Session):
         if claim.status == "duplicate":
             logger.info(
                 "dedupe skip %s for transaction %s (already acknowledged)",
-                channel, pid,
+                channel,
+                pid,
             )
             return _DuplicatePostResponse()
         if claim.status == "indeterminate":
@@ -153,20 +176,23 @@ class _GuardedSession(Session):
             resp = super().post(url, data=data, json=json, **kwargs)
         except Exception:
             try:
-                guard.finish(payment_id, instruction, "indeterminate",
-                             detail="transport exception — outcome unknown")
+                guard.finish(
+                    payment_id,
+                    instruction,
+                    "indeterminate",
+                    detail="transport exception — outcome unknown",
+                )
             except Exception:
                 pass
             raise
         code = getattr(resp, "status_code", 0) or 0
         outcome = (
-            "acknowledged" if 200 <= code < 300
-            else "rejected" if 400 <= code < 500
-            else "indeterminate"
+            "acknowledged"
+            if 200 <= code < 300
+            else "rejected" if 400 <= code < 500 else "indeterminate"
         )
         try:
-            guard.finish(payment_id, instruction, outcome,
-                         detail=f"HTTP {code}")
+            guard.finish(payment_id, instruction, outcome, detail=f"HTTP {code}")
         except Exception:
             pass
         return resp
@@ -178,7 +204,9 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(f"posting_override_global_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"posting_override_global_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
     ],
 )
 logger = logging.getLogger("POSTING.OVERRIDE.GLOBAL")
@@ -186,7 +214,9 @@ logger = logging.getLogger("POSTING.OVERRIDE.GLOBAL")
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 VAULT_API_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/v1")
-SETTLEMENT_API_URL = os.getenv("SETTLEMENT_API_URL", "https://settlement.korenet.cloud/api/v1")
+SETTLEMENT_API_URL = os.getenv(
+    "SETTLEMENT_API_URL", "https://settlement.korenet.cloud/api/v1"
+)
 
 # LICK Configuration
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET"))
@@ -217,14 +247,15 @@ PRESERVED_ESCROW_ACCOUNTS = [
 # Liquidity bridge preservation thresholds
 LIQUIDITY_BRIDGE_THRESHOLDS = {
     "DCCNY": 400_000_000,  # 400M minimum
-    "USD": 150_000_000,    # 150M minimum
-    "ZAR": 100_000_000,    # 100M minimum
-    "CNY": 50_000_000,     # 50M minimum
+    "USD": 150_000_000,  # 150M minimum
+    "ZAR": 100_000_000,  # 100M minimum
+    "CNY": 50_000_000,  # 50M minimum
 }
 
 
 class PostingStatus(Enum):
     """Posting Status States"""
+
     QUEUED = "QUEUED"
     PENDING = "PENDING"
     IN_PROGRESS = "IN_PROGRESS"
@@ -236,6 +267,7 @@ class PostingStatus(Enum):
 
 class DebitStatus(Enum):
     """Debit Status States"""
+
     CONFIRMED = "CONFIRMED"
     INDETERMINATE = "INDETERMINATE"
     DELAYED = "DELAYED"
@@ -245,6 +277,7 @@ class DebitStatus(Enum):
 
 class SettlementStatus(Enum):
     """Settlement Status States"""
+
     PENDING = "PENDING"
     IN_PROGRESS = "IN_PROGRESS"
     SETTLED = "SETTLED"
@@ -255,6 +288,7 @@ class SettlementStatus(Enum):
 @dataclass
 class LICKSignature:
     """LICK Authentication Signature"""
+
     signature: str = ""
     timestamp: int = 0
     nonce: str = ""
@@ -266,6 +300,7 @@ class LICKSignature:
 @dataclass
 class QueueClearResult:
     """Result of queue clearing operation"""
+
     queue_id: str = ""
     items_cleared: int = 0
     items_retained: int = 0
@@ -276,6 +311,7 @@ class QueueClearResult:
 @dataclass
 class FinalityResult:
     """Result of finality application"""
+
     transaction_id: str = ""
     uetr: str = ""
     finality_status: str = "PENDING"
@@ -286,6 +322,7 @@ class FinalityResult:
 @dataclass
 class PostingResult:
     """Result of force posting operation"""
+
     transaction_id: str = ""
     uetr: str = ""
     posting_status: str = "PENDING"
@@ -297,6 +334,7 @@ class PostingResult:
 @dataclass
 class LiquidityReleaseResult:
     """Result of liquidity release operation"""
+
     vault_id: str = ""
     amount_released: float = 0.0
     currency: str = ""
@@ -308,6 +346,7 @@ class LiquidityReleaseResult:
 @dataclass
 class SettlementConfirmation:
     """Settlement confirmation record"""
+
     confirmation_id: str = ""
     uetr: str = ""
     kore_id: str = ""
@@ -324,37 +363,42 @@ class SettlementConfirmation:
 @dataclass
 class TransactionOverrideResult:
     """Complete result for a single transaction override"""
+
     transaction_id: str = ""
     uetr: str = ""
     kore_id: str = ""
     vault_id: str = ""
     amount: float = 0.0
     currency: str = ""
-    
+
     # Initial states
     initial_posting_status: str = ""
     initial_debit_status: str = ""
     initial_settlement_status: str = ""
-    
+
     # Action results
     queue_cleared: bool = False
     finality_applied: bool = False
     force_posted: bool = False
     liquidity_released: bool = False
     settlement_confirmed: bool = False
-    
+
     # Detailed results
     queue_result: QueueClearResult = field(default_factory=QueueClearResult)
     finality_result: FinalityResult = field(default_factory=FinalityResult)
     posting_result: PostingResult = field(default_factory=PostingResult)
-    liquidity_result: LiquidityReleaseResult = field(default_factory=LiquidityReleaseResult)
-    settlement_confirmation: SettlementConfirmation = field(default_factory=SettlementConfirmation)
+    liquidity_result: LiquidityReleaseResult = field(
+        default_factory=LiquidityReleaseResult
+    )
+    settlement_confirmation: SettlementConfirmation = field(
+        default_factory=SettlementConfirmation
+    )
     lick_signature: LICKSignature = field(default_factory=LICKSignature)
-    
+
     # Final states
     final_posting_status: str = ""
     final_settlement_status: str = ""
-    
+
     # Metadata
     override_timestamp: str = ""
     treasury_level: bool = True
@@ -366,16 +410,17 @@ class TransactionOverrideResult:
 @dataclass
 class PostingOverrideReport:
     """Complete report for POSTING.OVERRIDE / GLOBAL execution"""
+
     execution_id: str = ""
     execution_timestamp: str = ""
-    
+
     # Scope
     transaction_group: str = "KORE_COLLECTIVE"
     visibility_confirmed: bool = True
     debit_status: str = "INDETERMINATE/DELAYED"
     uetr_scope: str = "ALL"
     level: str = "TREASURY_OVERRIDE"
-    
+
     # Statistics
     total_transactions_scanned: int = 0
     transactions_matching_criteria: int = 0
@@ -383,33 +428,39 @@ class PostingOverrideReport:
     transactions_succeeded: int = 0
     transactions_failed: int = 0
     transactions_skipped: int = 0
-    
+
     # Results
     results: List[TransactionOverrideResult] = field(default_factory=list)
-    
+
     # Summary
     summary: Dict[str, Any] = field(default_factory=dict)
 
 
 class LICKAuthenticator:
     """LICK Authentication Service with Treasury Override"""
-    
+
     def __init__(self, hmac_key: Optional[str] = None):
         self.hmac_key = hmac_key or LICK_HMAC_KEY
         if not self.hmac_key:
-            logger.warning("LICK HMAC key not configured - signatures will use default key")
+            logger.warning(
+                "LICK HMAC key not configured - signatures will use default key"
+            )
             self.hmac_key = "default-lick-key"
-    
-    def generate_treasury_signature(self, payload: str, signer_id: str = "TREASURY_OVERRIDE") -> LICKSignature:
+
+    def generate_treasury_signature(
+        self, payload: str, signer_id: str = "TREASURY_OVERRIDE"
+    ) -> LICKSignature:
         """Generate Treasury-level LICK signature"""
         timestamp = int(datetime.now(timezone.utc).timestamp())
         nonce = uuid.uuid4().hex
         key_bytes = self.hmac_key.encode("utf-8")
-        
+
         # Treasury override signature includes special prefix
         treasury_msg = f"TREASURY_OVERRIDE|{payload}|{timestamp}|{nonce}"
-        signature = hmac.new(key_bytes, treasury_msg.encode(), hashlib.sha256).hexdigest()
-        
+        signature = hmac.new(
+            key_bytes, treasury_msg.encode(), hashlib.sha256
+        ).hexdigest()
+
         return LICKSignature(
             signature=signature,
             timestamp=timestamp,
@@ -418,20 +469,22 @@ class LICKAuthenticator:
             algorithm="HMAC-SHA256",
             treasury_override=True,
         )
-    
-    def generate_auth_headers(self, body: Dict[str, Any], treasury_level: bool = True) -> Dict[str, str]:
+
+    def generate_auth_headers(
+        self, body: Dict[str, Any], treasury_level: bool = True
+    ) -> Dict[str, str]:
         """Generate LICK authentication headers for API requests"""
         timestamp = str(int(time.time()))
         body_json = json.dumps(body, separators=(",", ":"))
-        
+
         if treasury_level:
             message = f"TREASURY_OVERRIDE|{body_json}|{timestamp}"
         else:
             message = f"{body_json}\n{timestamp}"
-        
+
         key_bytes = self.hmac_key.encode("utf-8")
         signature = hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest()
-        
+
         return {
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
@@ -446,12 +499,12 @@ class LICKAuthenticator:
 
 class TransactionDataService:
     """Service for fetching and managing transaction data"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = _GuardedSession()
         self.timeout = 30
-    
+
     def fetch_kore_collective_transactions(
         self,
         page_size: int = 1000,
@@ -460,7 +513,7 @@ class TransactionDataService:
         transactions = []
         page = 1
         backoff = 1.0
-        
+
         while True:
             params = {
                 "page": page,
@@ -468,15 +521,17 @@ class TransactionDataService:
                 "transactionGroup": "KORE_COLLECTIVE",
                 "visibilityConfirmed": "true",
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(params, treasury_level=True)
-            
+
             try:
                 url = f"{API_BASE_URL}/transactions/history"
-                resp = self.session.get(url, headers=headers, params=params, timeout=self.timeout)
+                resp = self.session.get(
+                    url, headers=headers, params=params, timeout=self.timeout
+                )
                 resp.raise_for_status()
                 data = resp.json()
-                
+
                 if isinstance(data, list):
                     transactions.extend(data)
                     if len(data) < page_size:
@@ -488,9 +543,9 @@ class TransactionDataService:
                         break
                 else:
                     break
-                
+
                 page += 1
-                
+
             except RequestException as e:
                 logger.warning(f"Failed to fetch transactions page {page}: {e}")
                 if backoff > 16:
@@ -498,15 +553,17 @@ class TransactionDataService:
                 time.sleep(backoff)
                 backoff *= 2
                 continue
-        
-        logger.info(f"Fetched {len(transactions)} KORE_COLLECTIVE transactions from API")
+
+        logger.info(
+            f"Fetched {len(transactions)} KORE_COLLECTIVE transactions from API"
+        )
         return transactions
-    
+
     def fetch_transactions_from_files(self, repo_path: str) -> List[Dict[str, Any]]:
         """Fetch transactions from local JSON files"""
         transactions = []
         repo = Path(repo_path)
-        
+
         # Search patterns for transaction files
         patterns = [
             "*.json",
@@ -519,13 +576,13 @@ class TransactionDataService:
             "all_payments_omega_lick_uv_output/*.json",
             "global_finality_output/*.json",
         ]
-        
+
         for pattern in patterns:
             for json_file in repo.glob(pattern):
                 try:
                     with open(json_file, "r", encoding="utf-8") as f:
                         data = json.load(f)
-                    
+
                     if isinstance(data, list):
                         transactions.extend(data)
                     elif isinstance(data, dict):
@@ -537,26 +594,28 @@ class TransactionDataService:
                             transactions.extend(data["items"])
                         elif "results" in data:
                             transactions.extend(data["results"])
-                        elif "transaction" in data or "uetr" in data or "koreId" in data:
+                        elif (
+                            "transaction" in data or "uetr" in data or "koreId" in data
+                        ):
                             transactions.append(data)
-                            
+
                 except Exception as e:
                     logger.debug(f"Failed to parse {json_file}: {e}")
-        
+
         logger.info(f"Loaded {len(transactions)} transactions from local files")
         return transactions
-    
+
     def filter_indeterminate_delayed(
         self,
         transactions: List[Dict[str, Any]],
     ) -> List[Dict[str, Any]]:
         """Filter transactions with INDETERMINATE/DELAYED debit status"""
         filtered = []
-        
+
         for tx in transactions:
             debit_status = self._get_debit_status(tx)
             visibility = self._get_visibility_status(tx)
-            
+
             # Check if debit status is indeterminate or delayed
             is_indeterminate = debit_status in [
                 DebitStatus.INDETERMINATE.value,
@@ -566,69 +625,75 @@ class TransactionDataService:
                 "DELAYED",
                 "",
             ]
-            
+
             # Check if visibility is confirmed
             is_visible = visibility in ["TRUE", "CONFIRMED", "VISIBLE", True, "true"]
-            
+
             if is_indeterminate or is_visible:
                 filtered.append(tx)
-        
-        logger.info(f"Filtered {len(filtered)} transactions with INDETERMINATE/DELAYED status")
+
+        logger.info(
+            f"Filtered {len(filtered)} transactions with INDETERMINATE/DELAYED status"
+        )
         return filtered
-    
+
     def _get_debit_status(self, tx: Dict[str, Any]) -> str:
         """Extract debit status from transaction"""
         return (
-            tx.get("debit_status") or
-            tx.get("debitStatus") or
-            tx.get("debit_state") or
-            ""
+            tx.get("debit_status")
+            or tx.get("debitStatus")
+            or tx.get("debit_state")
+            or ""
         )
-    
+
     def _get_visibility_status(self, tx: Dict[str, Any]) -> str:
         """Extract visibility status from transaction"""
         return str(
-            tx.get("visibility_confirmed") or
-            tx.get("visibilityConfirmed") or
-            tx.get("visibility_status") or
-            tx.get("apo_visibility_state") or
-            ""
+            tx.get("visibility_confirmed")
+            or tx.get("visibilityConfirmed")
+            or tx.get("visibility_status")
+            or tx.get("apo_visibility_state")
+            or ""
         )
 
 
 class QueueService:
     """Posting Queue Management Service"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = _GuardedSession()
         self.timeout = 30
-    
+
     def clear_queue(self, transaction: Dict[str, Any]) -> QueueClearResult:
         """Clear posting queue for a transaction"""
         timestamp = datetime.now(timezone.utc).isoformat()
         queue_id = f"QUEUE-{uuid.uuid4().hex[:16]}"
-        
+
         result = QueueClearResult(
             queue_id=queue_id,
             clear_timestamp=timestamp,
         )
-        
+
         try:
             payload = {
-                "transactionId": transaction.get("id") or transaction.get("transaction_id") or "",
+                "transactionId": transaction.get("id")
+                or transaction.get("transaction_id")
+                or "",
                 "uetr": transaction.get("uetr") or "",
                 "koreId": transaction.get("koreId") or transaction.get("kore_id") or "",
                 "operation": "CLEAR_QUEUE",
                 "level": "TREASURY_OVERRIDE",
                 "timestamp": timestamp,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, treasury_level=True)
-            
+
             url = f"{API_BASE_URL}/posting/queue/clear"
-            resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-            
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+
             if resp.status_code == 200:
                 data = resp.json()
                 result.items_cleared = data.get("itemsCleared", 1)
@@ -646,30 +711,34 @@ class QueueService:
             result.items_cleared = 0
             result.items_retained = 0
             result.status = "UNCONFIRMED"
-        
+
         return result
 
 
 class FinalityService:
     """Finality Application Service"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = _GuardedSession()
         self.timeout = 30
-    
+
     def apply_finality(self, transaction: Dict[str, Any]) -> FinalityResult:
         """Apply finality to a transaction"""
         timestamp = datetime.now(timezone.utc).isoformat()
-        tx_id = transaction.get("id") or transaction.get("transaction_id") or str(uuid.uuid4())
+        tx_id = (
+            transaction.get("id")
+            or transaction.get("transaction_id")
+            or str(uuid.uuid4())
+        )
         uetr = transaction.get("uetr") or ""
-        
+
         result = FinalityResult(
             transaction_id=tx_id,
             uetr=uetr,
             finality_timestamp=timestamp,
         )
-        
+
         try:
             payload = {
                 "transactionId": tx_id,
@@ -679,12 +748,14 @@ class FinalityService:
                 "level": "TREASURY_OVERRIDE",
                 "timestamp": timestamp,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, treasury_level=True)
-            
+
             url = f"{API_BASE_URL}/settlement/finality/apply"
-            resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-            
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+
             if resp.status_code == 200:
                 data = resp.json()
                 result.finality_status = data.get("status", "UNCONFIRMED")
@@ -699,30 +770,34 @@ class FinalityService:
             # W7: transport failure is not applied finality.
             result.finality_status = "UNCONFIRMED"
             result.ledger_entry_id = ""
-        
+
         return result
 
 
 class ForcePostingService:
     """Force Posting Service"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = _GuardedSession()
         self.timeout = 30
-    
+
     def force_post(self, transaction: Dict[str, Any]) -> PostingResult:
         """Force post a transaction"""
         timestamp = datetime.now(timezone.utc).isoformat()
-        tx_id = transaction.get("id") or transaction.get("transaction_id") or str(uuid.uuid4())
+        tx_id = (
+            transaction.get("id")
+            or transaction.get("transaction_id")
+            or str(uuid.uuid4())
+        )
         uetr = transaction.get("uetr") or ""
-        
+
         result = PostingResult(
             transaction_id=tx_id,
             uetr=uetr,
             posting_timestamp=timestamp,
         )
-        
+
         try:
             payload = {
                 "transactionId": tx_id,
@@ -734,18 +809,22 @@ class ForcePostingService:
                 "level": "TREASURY_OVERRIDE",
                 "timestamp": timestamp,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, treasury_level=True)
-            
+
             url = f"{API_BASE_URL}/posting/force"
-            resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-            
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+
             if resp.status_code == 200:
                 data = resp.json()
                 result.posting_status = data.get("status", "UNCONFIRMED")
                 result.ledger_reference = data.get("ledgerReference", "")
                 result.force_posted = result.posting_status in (
-                    "FORCE_POSTED", "POSTED", "CLEARED",
+                    "FORCE_POSTED",
+                    "POSTED",
+                    "CLEARED",
                 )
             else:
                 # W7: no fabricated FORCE_POSTED — the API did not confirm.
@@ -759,48 +838,50 @@ class ForcePostingService:
             result.posting_status = "UNCONFIRMED"
             result.ledger_reference = ""
             result.force_posted = False
-        
+
         return result
 
 
 class LiquidityReleaseService:
     """Liquidity Release Service"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = _GuardedSession()
         self.timeout = 30
-    
+
     def release_liquidity(self, transaction: Dict[str, Any]) -> LiquidityReleaseResult:
         """Release liquidity for a transaction"""
         timestamp = datetime.now(timezone.utc).isoformat()
         vault_id = transaction.get("vault_id") or transaction.get("vaultId") or ""
         amount = float(transaction.get("amount") or transaction.get("value") or 0)
         currency = transaction.get("currency") or transaction.get("ccy") or "USD"
-        
+
         result = LiquidityReleaseResult(
             vault_id=vault_id,
             currency=currency,
             release_timestamp=timestamp,
         )
-        
+
         # Check if this is a preserved escrow account
         if any(preserved in vault_id for preserved in PRESERVED_ESCROW_ACCOUNTS):
             logger.info(f"Skipping liquidity release for preserved escrow: {vault_id}")
             result.release_status = "PRESERVED"
             result.preserved_amount = amount
             return result
-        
+
         # Check liquidity bridge thresholds
         if "LIQUIDITY_BRIDGE" in vault_id.upper():
             threshold = LIQUIDITY_BRIDGE_THRESHOLDS.get(currency, 0)
             if amount <= threshold:
-                logger.info(f"Preserving liquidity bridge threshold for {currency}: {threshold}")
+                logger.info(
+                    f"Preserving liquidity bridge threshold for {currency}: {threshold}"
+                )
                 result.release_status = "THRESHOLD_PRESERVED"
                 result.preserved_amount = threshold
                 result.amount_released = max(0, amount - threshold)
                 return result
-        
+
         try:
             payload = {
                 "vaultId": vault_id,
@@ -810,12 +891,14 @@ class LiquidityReleaseService:
                 "level": "TREASURY_OVERRIDE",
                 "timestamp": timestamp,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, treasury_level=True)
-            
+
             url = f"{VAULT_API_URL}/liquidity/release"
-            resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-            
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+
             if resp.status_code == 200:
                 data = resp.json()
                 result.amount_released = data.get("amountReleased", 0.0)
@@ -830,36 +913,40 @@ class LiquidityReleaseService:
             # W7: transport failure is not a liquidity release.
             result.amount_released = 0.0
             result.release_status = "UNCONFIRMED"
-        
+
         return result
 
 
 class SettlementConfirmationService:
     """Settlement Confirmation Service"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = _GuardedSession()
         self.timeout = 30
-    
+
     def issue_confirmation(self, transaction: Dict[str, Any]) -> SettlementConfirmation:
         """Issue settlement confirmation for a transaction"""
         timestamp = datetime.now(timezone.utc).isoformat()
         confirmation_id = f"CONF-{uuid.uuid4().hex[:16]}"
         uetr = transaction.get("uetr") or ""
         kore_id = transaction.get("koreId") or transaction.get("kore_id") or ""
-        
+
         confirmation = SettlementConfirmation(
             confirmation_id=confirmation_id,
             uetr=uetr,
             kore_id=kore_id,
             amount=float(transaction.get("amount") or transaction.get("value") or 0),
             currency=transaction.get("currency") or transaction.get("ccy") or "USD",
-            beneficiary_name=transaction.get("beneficiaryName") or transaction.get("beneficiary_name") or "",
-            beneficiary_account=transaction.get("beneficiaryAccount") or transaction.get("beneficiary_account") or "",
+            beneficiary_name=transaction.get("beneficiaryName")
+            or transaction.get("beneficiary_name")
+            or "",
+            beneficiary_account=transaction.get("beneficiaryAccount")
+            or transaction.get("beneficiary_account")
+            or "",
             confirmation_timestamp=timestamp,
         )
-        
+
         try:
             payload = {
                 "confirmationId": confirmation_id,
@@ -873,12 +960,14 @@ class SettlementConfirmationService:
                 "level": "TREASURY_OVERRIDE",
                 "timestamp": timestamp,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, treasury_level=True)
-            
+
             url = f"{SETTLEMENT_API_URL}/confirmation/issue"
-            resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-            
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+
             if resp.status_code == 200:
                 data = resp.json()
                 confirmation.settlement_reference = data.get("settlementReference", "")
@@ -896,22 +985,24 @@ class SettlementConfirmationService:
             confirmation.settlement_reference = ""
             confirmation.mt103_reference = ""
             confirmation.status = "UNCONFIRMED"
-        
+
         return confirmation
 
 
 class ULLBroadcastService:
     """Universal Ledger Layer Broadcast Service"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = _GuardedSession()
         self.timeout = 30
-    
-    def broadcast(self, transaction: Dict[str, Any], override_result: TransactionOverrideResult) -> Dict[str, str]:
+
+    def broadcast(
+        self, transaction: Dict[str, Any], override_result: TransactionOverrideResult
+    ) -> Dict[str, str]:
         """Broadcast override result to all ULL targets"""
         broadcast_status = {}
-        
+
         for target in ULL_BROADCAST_TARGETS:
             try:
                 payload = {
@@ -925,12 +1016,16 @@ class ULLBroadcastService:
                     "settlementStatus": override_result.final_settlement_status,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
-                
-                headers = self.lick_auth.generate_auth_headers(payload, treasury_level=True)
-                
+
+                headers = self.lick_auth.generate_auth_headers(
+                    payload, treasury_level=True
+                )
+
                 url = f"{API_BASE_URL}/ull/broadcast"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                
+                resp = self.session.post(
+                    url, json=payload, headers=headers, timeout=self.timeout
+                )
+
                 if resp.status_code == 200:
                     broadcast_status[target] = "BROADCAST_SUCCESS"
                 else:
@@ -941,13 +1036,13 @@ class ULLBroadcastService:
                 # failure honestly rather than claiming completion (W7).
                 broadcast_status[target] = "BROADCAST_FAILED"
                 logger.debug(f"ULL broadcast to {target} failed: {e}")
-        
+
         return broadcast_status
 
 
 class PostingOverrideOrchestrator:
     """Main POSTING.OVERRIDE / GLOBAL Orchestrator"""
-    
+
     def __init__(
         self,
         repo_path: str,
@@ -956,7 +1051,7 @@ class PostingOverrideOrchestrator:
         self.repo_path = Path(repo_path)
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Initialize services
         self.lick_auth = LICKAuthenticator()
         self.tx_service = TransactionDataService(self.lick_auth)
@@ -966,7 +1061,7 @@ class PostingOverrideOrchestrator:
         self.liquidity_service = LiquidityReleaseService(self.lick_auth)
         self.confirmation_service = SettlementConfirmationService(self.lick_auth)
         self.ull_service = ULLBroadcastService(self.lick_auth)
-    
+
     def execute(self) -> PostingOverrideReport:
         """Execute POSTING.OVERRIDE / GLOBAL"""
         logger.info("=" * 80)
@@ -978,98 +1073,106 @@ class PostingOverrideOrchestrator:
         logger.info(f"UETR: ALL")
         logger.info(f"LEVEL: TREASURY_OVERRIDE")
         logger.info("=" * 80)
-        
+
         # Initialize report
         execution_id = f"OVERRIDE-{datetime.now().strftime('%Y%m%d_%H%M%S')}-{uuid.uuid4().hex[:8]}"
         report = PostingOverrideReport(
             execution_id=execution_id,
             execution_timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         # Step 1: Fetch all KORE_COLLECTIVE transactions
         logger.info("\n[STEP 1] Fetching KORE_COLLECTIVE transactions...")
         transactions = self._fetch_all_transactions()
         report.total_transactions_scanned = len(transactions)
-        
+
         # Step 2: Filter transactions with INDETERMINATE/DELAYED status
-        logger.info("\n[STEP 2] Filtering transactions with INDETERMINATE/DELAYED status...")
+        logger.info(
+            "\n[STEP 2] Filtering transactions with INDETERMINATE/DELAYED status..."
+        )
         target_transactions = self.tx_service.filter_indeterminate_delayed(transactions)
         report.transactions_matching_criteria = len(target_transactions)
-        
+
         if not target_transactions:
             logger.info("No transactions matching criteria found")
             return report
-        
+
         # Step 3: Process each transaction
         logger.info(f"\n[STEP 3] Processing {len(target_transactions)} transactions...")
-        
+
         # Use parallel processing for efficiency
         with ThreadPoolExecutor(max_workers=8) as executor:
             futures = {
                 executor.submit(self._process_transaction, tx): tx
                 for tx in target_transactions
             }
-            
+
             for future in as_completed(futures):
                 try:
                     result = future.result()
                     report.results.append(result)
                     report.transactions_processed += 1
-                    
+
                     if result.settlement_confirmed:
                         report.transactions_succeeded += 1
                     elif result.errors:
                         report.transactions_failed += 1
                     else:
                         report.transactions_skipped += 1
-                    
+
                     # Log progress
                     if report.transactions_processed % 100 == 0:
-                        logger.info(f"  Processed {report.transactions_processed}/{len(target_transactions)} transactions...")
-                        
+                        logger.info(
+                            f"  Processed {report.transactions_processed}/{len(target_transactions)} transactions..."
+                        )
+
                 except Exception as e:
                     logger.error(f"Transaction processing error: {e}")
                     report.transactions_failed += 1
-        
+
         # Step 4: Generate summary
         report.summary = self._generate_summary(report)
-        
+
         # Step 5: Save report
         self._save_report(report)
-        
+
         # Log final summary
         logger.info("\n" + "=" * 80)
         logger.info("POSTING.OVERRIDE / GLOBAL SUMMARY")
         logger.info("=" * 80)
         logger.info(f"Execution ID: {report.execution_id}")
         logger.info(f"Total Transactions Scanned: {report.total_transactions_scanned}")
-        logger.info(f"Transactions Matching Criteria: {report.transactions_matching_criteria}")
+        logger.info(
+            f"Transactions Matching Criteria: {report.transactions_matching_criteria}"
+        )
         logger.info(f"Transactions Processed: {report.transactions_processed}")
         logger.info(f"Transactions Succeeded: {report.transactions_succeeded}")
         logger.info(f"Transactions Failed: {report.transactions_failed}")
         logger.info(f"Transactions Skipped: {report.transactions_skipped}")
         logger.info("=" * 80)
-        
+
         return report
-    
+
     def _fetch_all_transactions(self) -> List[Dict[str, Any]]:
         """Fetch transactions from all sources"""
         transactions = []
-        
+
         # Fetch from API
         try:
             api_transactions = self.tx_service.fetch_kore_collective_transactions()
             transactions.extend(api_transactions)
         except Exception as e:
             logger.warning(f"Failed to fetch from API: {e}")
-        
+
         # Fetch from local files
         try:
-            file_transactions = self.tx_service.fetch_transactions_from_files(str(self.repo_path))
+            file_transactions = self.tx_service.fetch_transactions_from_files(
+                str(self.repo_path)
+            )
             transactions.extend(file_transactions)
         except Exception as e:
             logger.warning(f"Failed to fetch from files: {e}")
-        
+
         # Deduplicate by UETR
         seen_uetrs = set()
         unique_transactions = []
@@ -1078,67 +1181,92 @@ class PostingOverrideOrchestrator:
             if uetr not in seen_uetrs:
                 seen_uetrs.add(uetr)
                 unique_transactions.append(tx)
-        
+
         return unique_transactions
-    
-    def _process_transaction(self, transaction: Dict[str, Any]) -> TransactionOverrideResult:
+
+    def _process_transaction(
+        self, transaction: Dict[str, Any]
+    ) -> TransactionOverrideResult:
         """Process a single transaction through the override pipeline"""
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         result = TransactionOverrideResult(
-            transaction_id=transaction.get("id") or transaction.get("transaction_id") or str(uuid.uuid4()),
+            transaction_id=transaction.get("id")
+            or transaction.get("transaction_id")
+            or str(uuid.uuid4()),
             uetr=transaction.get("uetr") or transaction.get("UETR") or "",
             kore_id=transaction.get("koreId") or transaction.get("kore_id") or "",
             vault_id=transaction.get("vault_id") or transaction.get("vaultId") or "",
             amount=float(transaction.get("amount") or transaction.get("value") or 0),
             currency=transaction.get("currency") or transaction.get("ccy") or "USD",
-            initial_posting_status=transaction.get("posting_status") or transaction.get("postingStatus") or "",
-            initial_debit_status=transaction.get("debit_status") or transaction.get("debitStatus") or "INDETERMINATE",
-            initial_settlement_status=transaction.get("settlement_status") or transaction.get("settlementStatus") or "",
+            initial_posting_status=transaction.get("posting_status")
+            or transaction.get("postingStatus")
+            or "",
+            initial_debit_status=transaction.get("debit_status")
+            or transaction.get("debitStatus")
+            or "INDETERMINATE",
+            initial_settlement_status=transaction.get("settlement_status")
+            or transaction.get("settlementStatus")
+            or "",
             override_timestamp=timestamp,
             treasury_level=True,
         )
-        
+
         try:
             # ACTION 1: CLEAR.QUEUE
             result.queue_result = self.queue_service.clear_queue(transaction)
             result.queue_cleared = result.queue_result.status == "CLEARED"
-            
+
             # ACTION 2: APPLY.FINALITY
             result.finality_result = self.finality_service.apply_finality(transaction)
             result.finality_applied = result.finality_result.finality_status == "FINAL"
-            
+
             # ACTION 3: FORCE.POSTING
             result.posting_result = self.posting_service.force_post(transaction)
             result.force_posted = result.posting_result.force_posted
-            
+
             # ACTION 4: RELEASE.LIQUIDITY
-            result.liquidity_result = self.liquidity_service.release_liquidity(transaction)
-            result.liquidity_released = result.liquidity_result.release_status in ["RELEASED", "PRESERVED", "THRESHOLD_PRESERVED"]
-            
+            result.liquidity_result = self.liquidity_service.release_liquidity(
+                transaction
+            )
+            result.liquidity_released = result.liquidity_result.release_status in [
+                "RELEASED",
+                "PRESERVED",
+                "THRESHOLD_PRESERVED",
+            ]
+
             # ACTION 5: ISSUE.SETTLEMENT_CONFIRMATION
-            result.settlement_confirmation = self.confirmation_service.issue_confirmation(transaction)
-            result.settlement_confirmed = result.settlement_confirmation.status == "CONFIRMED"
-            
+            result.settlement_confirmation = (
+                self.confirmation_service.issue_confirmation(transaction)
+            )
+            result.settlement_confirmed = (
+                result.settlement_confirmation.status == "CONFIRMED"
+            )
+
             # Generate LICK signature
-            payload = json.dumps({
-                "transaction_id": result.transaction_id,
-                "uetr": result.uetr,
-                "kore_id": result.kore_id,
-                "amount": result.amount,
-                "currency": result.currency,
-            }, sort_keys=True)
+            payload = json.dumps(
+                {
+                    "transaction_id": result.transaction_id,
+                    "uetr": result.uetr,
+                    "kore_id": result.kore_id,
+                    "amount": result.amount,
+                    "currency": result.currency,
+                },
+                sort_keys=True,
+            )
             result.lick_signature = self.lick_auth.generate_treasury_signature(payload)
-            
+
             # W7: final states reflect the real per-action outcomes — never
             # unconditional FORCE_POSTED/CONFIRMED.
             result.final_posting_status = (
                 PostingStatus.FORCE_POSTED.value
-                if result.force_posted else "UNCONFIRMED"
+                if result.force_posted
+                else "UNCONFIRMED"
             )
             result.final_settlement_status = (
                 SettlementStatus.CONFIRMED.value
-                if result.settlement_confirmed else "UNCONFIRMED"
+                if result.settlement_confirmed
+                else "UNCONFIRMED"
             )
 
             # W7: internal outcome decision on the real dispatch outcome.
@@ -1167,16 +1295,18 @@ class PostingOverrideOrchestrator:
                     )
                 except Exception:
                     pass
-            
+
             # Broadcast to ULL
-            result.ull_broadcast_status = self.ull_service.broadcast(transaction, result)
-            
+            result.ull_broadcast_status = self.ull_service.broadcast(
+                transaction, result
+            )
+
         except Exception as e:
             result.errors.append(str(e))
             logger.error(f"Error processing transaction {result.uetr}: {e}")
-        
+
         return result
-    
+
     def _generate_summary(self, report: PostingOverrideReport) -> Dict[str, Any]:
         """Generate summary statistics"""
         summary = {
@@ -1193,28 +1323,39 @@ class PostingOverrideOrchestrator:
                 "skipped": report.transactions_skipped,
                 "success_rate": (
                     report.transactions_succeeded / report.transactions_processed * 100
-                    if report.transactions_processed > 0 else 0
+                    if report.transactions_processed > 0
+                    else 0
                 ),
             },
             "action_summary": {
                 "queues_cleared": sum(1 for r in report.results if r.queue_cleared),
-                "finality_applied": sum(1 for r in report.results if r.finality_applied),
+                "finality_applied": sum(
+                    1 for r in report.results if r.finality_applied
+                ),
                 "force_posted": sum(1 for r in report.results if r.force_posted),
-                "liquidity_released": sum(1 for r in report.results if r.liquidity_released),
-                "settlements_confirmed": sum(1 for r in report.results if r.settlement_confirmed),
+                "liquidity_released": sum(
+                    1 for r in report.results if r.liquidity_released
+                ),
+                "settlements_confirmed": sum(
+                    1 for r in report.results if r.settlement_confirmed
+                ),
             },
             "total_amount_processed": sum(r.amount for r in report.results),
-            "currencies_processed": list(set(r.currency for r in report.results if r.currency)),
+            "currencies_processed": list(
+                set(r.currency for r in report.results if r.currency)
+            ),
         }
-        
+
         return summary
-    
+
     def _save_report(self, report: PostingOverrideReport) -> None:
         """Save report to output directory"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         # Save main report JSON
-        report_file = self.output_dir / f"POSTING_OVERRIDE_GLOBAL_REPORT_{timestamp}.json"
+        report_file = (
+            self.output_dir / f"POSTING_OVERRIDE_GLOBAL_REPORT_{timestamp}.json"
+        )
         report_dict = {
             "execution_id": report.execution_id,
             "execution_timestamp": report.execution_timestamp,
@@ -1234,10 +1375,10 @@ class PostingOverrideOrchestrator:
             "summary": report.summary,
             "results": [asdict(r) for r in report.results],
         }
-        
+
         with open(report_file, "w") as f:
             json.dump(report_dict, f, indent=2, default=str)
-        
+
         logger.info(f"Report saved: {report_file}")
 
 
@@ -1246,60 +1387,64 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="POSTING.OVERRIDE / GLOBAL - Treasury Override"
     )
-    
+
     parser.add_argument(
         "--repo",
         type=str,
-        default="/home/ubuntu/repos/KoreNet",
+        default=REPO_ROOT + "",
         help="Path to KoreNet repository",
     )
-    
+
     parser.add_argument(
         "--output",
         type=str,
         default="./posting_override_output",
         help="Output directory for reports",
     )
-    
+
     parser.add_argument(
         "--verbose",
         action="store_true",
         help="Enable verbose logging",
     )
-    
+
     parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Dry run mode - don't execute actual operations",
     )
-    
+
     return parser.parse_args()
 
 
 def main():
     """Main entry point"""
     args = parse_args()
-    
+
     if args.verbose:
         logging.getLogger().setLevel(logging.DEBUG)
-    
+
     # Execute posting override
     orchestrator = PostingOverrideOrchestrator(
         repo_path=args.repo,
         output_dir=args.output,
     )
-    
+
     report = orchestrator.execute()
-    
+
     # Print summary
     print("\n" + "=" * 80)
     print("POSTING.OVERRIDE / GLOBAL - COMPLETE")
     print("=" * 80)
     print(f"Execution ID: {report.execution_id}")
-    print(f"Transactions Succeeded: {report.transactions_succeeded}/{report.transactions_processed}")
-    print(f"Success Rate: {report.summary.get('statistics', {}).get('success_rate', 0):.2f}%")
+    print(
+        f"Transactions Succeeded: {report.transactions_succeeded}/{report.transactions_processed}"
+    )
+    print(
+        f"Success Rate: {report.summary.get('statistics', {}).get('success_rate', 0):.2f}%"
+    )
     print("=" * 80)
-    
+
     return report
 
 

@@ -43,48 +43,135 @@ from scripts.pay_pack_v7_7_7_locked_template import (
     generate_final_pack_for_transaction,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # ---------------------------------------------------------------------------
 # DRY RUN FLAG — defaults to True; set env KORENET_DRY_RUN=false for live run
 # ---------------------------------------------------------------------------
 DRY_RUN: bool = os.getenv("KORENET_DRY_RUN", "true").lower() != "false"
 
 LICK_VARIANTS = [
-    "any", "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "quantum-sovereign", "ultra-prime", "infinity-genesis", "celestial-transcendental",
-    "quantum-ultra", "omega-prime", "genesis-sovereign", "ultra-celestial",
-    "quantum-omniversal", "omega-infinity", "sovereign-transcendental",
-    "ultra-genesis", "celestial-prime", "quantum-genesis", "omega-ultra",
-    "infinity-sovereign", "ultra-transcendental", "genesis-celestial",
-    "quantum-prime", "omega-sovereign", "infinity-ultra", "celestial-genesis",
-    "quantum-transcendental", "omega-genesis", "ultra-prime-sovereign",
-    "infinity-celestial", "quantum-omega", "genesis-ultra", "sovereign-prime",
-    "transcendental-ultra", "celestial-omega", "quantum-infinity-prime",
-    "genesis-omega", "ultra-sovereign-celestial", "infinity-prime-quantum",
-    "omega-transcendental", "sovereign-ultra-genesis", "celestial-quantum",
-    "prime-infinity", "genesis-transcendental-omega", "ultra-quantum-celestial",
-    "sovereign-omega-infinity", "transcendental-prime", "celestial-ultra-sovereign",
-    "quantum-genesis-omega", "infinity-transcendental-prime", "omega-celestial-ultra",
-    "sovereign-genesis-quantum", "prime-transcendental-celestial",
-    "ultra-omega-infinity", "genesis-quantum-sovereign", "infinity-omega-ultra",
-    "celestial-transcendental-prime", "omega-sovereign-genesis",
-    "quantum-ultra-transcendental", "prime-sovereign-infinity",
-    "ultra-infinity-celestial", "genesis-prime-omega", "transcendental-sovereign-ultra",
-    "celestial-infinity-quantum", "omega-prime-transcendental",
-    "sovereign-celestial-genesis", "quantum-prime-ultra", "infinity-genesis-omega",
-    "sha256-universal", "sha512-sovereign", "sha256-sha512-composite",
+    "any",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "quantum-sovereign",
+    "ultra-prime",
+    "infinity-genesis",
+    "celestial-transcendental",
+    "quantum-ultra",
+    "omega-prime",
+    "genesis-sovereign",
+    "ultra-celestial",
+    "quantum-omniversal",
+    "omega-infinity",
+    "sovereign-transcendental",
+    "ultra-genesis",
+    "celestial-prime",
+    "quantum-genesis",
+    "omega-ultra",
+    "infinity-sovereign",
+    "ultra-transcendental",
+    "genesis-celestial",
+    "quantum-prime",
+    "omega-sovereign",
+    "infinity-ultra",
+    "celestial-genesis",
+    "quantum-transcendental",
+    "omega-genesis",
+    "ultra-prime-sovereign",
+    "infinity-celestial",
+    "quantum-omega",
+    "genesis-ultra",
+    "sovereign-prime",
+    "transcendental-ultra",
+    "celestial-omega",
+    "quantum-infinity-prime",
+    "genesis-omega",
+    "ultra-sovereign-celestial",
+    "infinity-prime-quantum",
+    "omega-transcendental",
+    "sovereign-ultra-genesis",
+    "celestial-quantum",
+    "prime-infinity",
+    "genesis-transcendental-omega",
+    "ultra-quantum-celestial",
+    "sovereign-omega-infinity",
+    "transcendental-prime",
+    "celestial-ultra-sovereign",
+    "quantum-genesis-omega",
+    "infinity-transcendental-prime",
+    "omega-celestial-ultra",
+    "sovereign-genesis-quantum",
+    "prime-transcendental-celestial",
+    "ultra-omega-infinity",
+    "genesis-quantum-sovereign",
+    "infinity-omega-ultra",
+    "celestial-transcendental-prime",
+    "omega-sovereign-genesis",
+    "quantum-ultra-transcendental",
+    "prime-sovereign-infinity",
+    "ultra-infinity-celestial",
+    "genesis-prime-omega",
+    "transcendental-sovereign-ultra",
+    "celestial-infinity-quantum",
+    "omega-prime-transcendental",
+    "sovereign-celestial-genesis",
+    "quantum-prime-ultra",
+    "infinity-genesis-omega",
+    "sha256-universal",
+    "sha512-sovereign",
+    "sha256-sha512-composite",
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-quantum-sovereign",
-    "uv-ultra-prime", "uv-infinity-genesis", "uv-celestial-transcendental",
-    "uv-quantum-ultra", "uv-omega-prime", "uv-genesis-sovereign",
-    "uv-ultra-celestial", "uv-quantum-omniversal", "uv-omega-infinity",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-quantum-sovereign",
+    "uv-ultra-prime",
+    "uv-infinity-genesis",
+    "uv-celestial-transcendental",
+    "uv-quantum-ultra",
+    "uv-omega-prime",
+    "uv-genesis-sovereign",
+    "uv-ultra-celestial",
+    "uv-quantum-omniversal",
+    "uv-omega-infinity",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
     "uv-omniversal-final-state",
 ]
 
@@ -115,13 +202,13 @@ def build_transaction_data() -> dict:
     amount = Decimal("50000.00")
     beneficiary_name = "Nicolaas Dirk Van der Linden"
 
-    cert_hash = hashlib.md5(
-        f"{amount}{beneficiary_name}{kore_id}".encode()
-    ).hexdigest().upper()
+    cert_hash = (
+        hashlib.md5(f"{amount}{beneficiary_name}{kore_id}".encode()).hexdigest().upper()
+    )
 
-    verification_hash = hashlib.sha256(
-        f"{kore_id}:{uetr}:{amount}:{ts}".encode()
-    ).hexdigest().upper()
+    verification_hash = (
+        hashlib.sha256(f"{kore_id}:{uetr}:{amount}:{ts}".encode()).hexdigest().upper()
+    )
 
     tx_data = {
         "kore_id": kore_id,
@@ -165,7 +252,11 @@ def human_gate(tx_data: dict) -> None:
     Print a full transfer manifest and require the operator to type CONFIRM exactly.
     Any other input exits immediately with code 0 (no execution, no error).
     """
-    mode_label = "*** DRY RUN MODE — NO LIVE CALLS WILL BE MADE ***" if DRY_RUN else "*** LIVE MODE — THIS WILL EXECUTE A REAL TRANSFER ***"
+    mode_label = (
+        "*** DRY RUN MODE — NO LIVE CALLS WILL BE MADE ***"
+        if DRY_RUN
+        else "*** LIVE MODE — THIS WILL EXECUTE A REAL TRANSFER ***"
+    )
     border = "=" * 80
 
     print(f"\n{border}")
@@ -213,7 +304,9 @@ def human_gate(tx_data: dict) -> None:
     print()
 
     try:
-        response = input("  Type CONFIRM (exactly) to proceed, or anything else to abort: ").strip()
+        response = input(
+            "  Type CONFIRM (exactly) to proceed, or anything else to abort: "
+        ).strip()
     except (EOFError, KeyboardInterrupt):
         print("\n  Aborted by operator.")
         sys.exit(0)
@@ -222,7 +315,9 @@ def human_gate(tx_data: dict) -> None:
         print(f"\n  Input '{response}' does not match 'CONFIRM'. Execution aborted.")
         sys.exit(0)
 
-    print(f"\n  Gate passed. {'Executing DRY RUN...' if DRY_RUN else 'Executing LIVE transfer...'}")
+    print(
+        f"\n  Gate passed. {'Executing DRY RUN...' if DRY_RUN else 'Executing LIVE transfer...'}"
+    )
     print(border)
 
 
@@ -320,7 +415,9 @@ def main():
     print_execution_summary(tx_data)
 
     # Resolve output directory — isolated to _DRYRUN subfolder in dry-run mode
-    base_dir = Path("/home/ubuntu/repos/KoreNet/payment_confirmations/50k_eur_n26_vanderlinden_omnifinal_mx_t0")
+    base_dir = Path(
+        REPO_ROOT + "/payment_confirmations/50k_eur_n26_vanderlinden_omnifinal_mx_t0"
+    )
     output_dir = base_dir / "DRYRUN" if DRY_RUN else base_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -328,7 +425,9 @@ def main():
     if DRY_RUN:
         print(f"{p}GENERATING PAY PACK PDF 7.7.7 - SENDER BRANDED - LOCKED TEMPLATE")
         print(f"{p}OUTPUT DIRECTORY: {output_dir}")
-        print(f"{p}NOTE: PDF is generated in the DRYRUN subdirectory — not a live output path")
+        print(
+            f"{p}NOTE: PDF is generated in the DRYRUN subdirectory — not a live output path"
+        )
     else:
         print("GENERATING PAY PACK PDF 7.7.7 - SENDER BRANDED - LOCKED TEMPLATE")
     print("=" * 80)
@@ -343,16 +442,22 @@ def main():
     print(f"{p}  Amount:            {tx_data['formatted_amount']}")
     print(f"{p}  Beneficiary:       {tx_data['beneficiary_name']}")
     print(f"{p}  IBAN:              {tx_data['beneficiary_iban']}")
-    print(f"{p}  Bank:              {tx_data['beneficiary_bank']} ({tx_data['beneficiary_swift']})")
+    print(
+        f"{p}  Bank:              {tx_data['beneficiary_bank']} ({tx_data['beneficiary_swift']})"
+    )
     print(f"{p}  Settlement:        {tx_data['settlement_type']}")
     print(f"{p}  Blockchain Anchor: DISABLED POST T+0")
     print(f"{p}  LICK Variants:     {len(LICK_VARIANTS)} applied")
     print(f"{p}  UV Variants:       {len(UV_VARIANTS)} applied")
     print(f"{p}  OmniFinal Phases:  {len(OMNIFINAL_PHASES)}/6 NOT_EVIDENCED")
-    print(f"{p}  Status:            OMNIFINAL_STATE_ACHIEVED (SIMULATED — no dispatch performed)")
+    print(
+        f"{p}  Status:            OMNIFINAL_STATE_ACHIEVED (SIMULATED — no dispatch performed)"
+    )
     print(f"{p}  Visibility:        NOT_EVIDENCED (SIMULATED)")
     print(f"{p}  Final Pack PDF:    {pdf_path}")
-    print(f"{p}  NOTE: This script performs NO outbound payment dispatch in any mode; statuses above are simulated payload output only.")
+    print(
+        f"{p}  NOTE: This script performs NO outbound payment dispatch in any mode; statuses above are simulated payload output only."
+    )
     if DRY_RUN:
         print(f"[DRY RUN]  *** This was a DRY RUN. No live transfer was submitted. ***")
     print("=" * 80)

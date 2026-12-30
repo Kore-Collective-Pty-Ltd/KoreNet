@@ -74,6 +74,10 @@ from payment_idempotency import (  # noqa: E402
     wire_idempotency_key,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -264,7 +268,14 @@ def generate_jwt_token():
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
-        "role": ["superadmin", "transfers.write", "transfers.read", "korevault.write", "korevault.read", "pdf.view"],
+        "role": [
+            "superadmin",
+            "transfers.write",
+            "transfers.read",
+            "korevault.write",
+            "korevault.read",
+            "pdf.view",
+        ],
         "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,vault:create,transfer:execute,blockchain:production,omniversal:orchestrate,escrow:execute,escrow:release,router:dispatch,swift:send,eft:execute,treasury:access,universal:settlement,mx:send,pacs008:generate,monitoring:read,monitoring:write,ledger:sync,ull:broadcast,lick:all,uv:all",
         "permissions": [
             "vault:create",
@@ -345,7 +356,9 @@ def csharp_canonicalize(json_str):
 def generate_lick_signature(payload_json_str, variant="universal"):
     key = LICK_HMAC_KEY
     if not key:
-        raise RuntimeError("KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded LICK fallback)")
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded LICK fallback)"
+        )
     timestamp = get_server_timestamp()
     canonical = csharp_canonicalize(payload_json_str)
     canonical_string = canonical + "\n" + timestamp
@@ -573,7 +586,9 @@ def execute_mx_message_dispatch(
         "approvedExecution": False,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal", skip_lick=True)
+    headers, body = make_api_headers_and_body(
+        kore_id, dispatch_payload, "mx-universal", skip_lick=True
+    )
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
 
@@ -631,9 +646,7 @@ def execute_mx_message_dispatch(
             "error": error_msg,
         }
     except IndeterminateSubmission as exc:
-        error_msg = (
-            f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
-        )
+        error_msg = f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -805,7 +818,9 @@ def execute_universal_settlement(
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def verify_node_desk_crossing(kore_id, uetr, primary_pid, secondary_pid, transaction_id):
+def verify_node_desk_crossing(
+    kore_id, uetr, primary_pid, secondary_pid, transaction_id
+):
     logger.info("  Verifying PASA rail node desk crossing status...")
 
     verify_payload = {
@@ -906,9 +921,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
         "IsSimulation": False,
     }
 
-    headers, body = make_api_headers_and_body(
-        kore_id, gfo_payload, "gfo-execute-full"
-    )
+    headers, body = make_api_headers_and_body(kore_id, gfo_payload, "gfo-execute-full")
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/execute-full"
 
     # Durable idempotency: GFO execute-full carries Amount/AccountNumber with
@@ -943,9 +956,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
             pasa_rail_status = result.get("pasaRailStatus", "UNKNOWN")
             completed_ops = result.get("completedOperations", 0)
             final_hash = result.get("finalCommitHash", "")
-            logger.info(
-                f"  GFO protocol completed: {completed_ops}/16 operations"
-            )
+            logger.info(f"  GFO protocol completed: {completed_ops}/16 operations")
             logger.info(f"  Node desk status: {node_desk_status}")
             logger.info(f"  PASA rail status: {pasa_rail_status}")
             logger.info(f"  Final commit hash: {final_hash[:32]}...")
@@ -1019,9 +1030,21 @@ def execute_visibility_repair(kore_id, uetr):
         if response.status_code in [200, 201]:
             result = response.json()
             vis_status = result.get("visibilityStatus", {})
-            apo_state = vis_status.get("apoState", "UNKNOWN") if isinstance(vis_status, dict) else str(vis_status)
-            node_desk = vis_status.get("nodeDeskStatus", "UNKNOWN") if isinstance(vis_status, dict) else "UNKNOWN"
-            pasa_rail = vis_status.get("pasaRailStatus", "UNKNOWN") if isinstance(vis_status, dict) else "UNKNOWN"
+            apo_state = (
+                vis_status.get("apoState", "UNKNOWN")
+                if isinstance(vis_status, dict)
+                else str(vis_status)
+            )
+            node_desk = (
+                vis_status.get("nodeDeskStatus", "UNKNOWN")
+                if isinstance(vis_status, dict)
+                else "UNKNOWN"
+            )
+            pasa_rail = (
+                vis_status.get("pasaRailStatus", "UNKNOWN")
+                if isinstance(vis_status, dict)
+                else "UNKNOWN"
+            )
             gfo_ops = result.get("gfoOperationsCompleted", 0)
             logger.info(f"  Visibility repair completed: APO={apo_state}")
             logger.info(f"  Node desk: {node_desk}, PASA rail: {pasa_rail}")
@@ -1046,7 +1069,9 @@ def execute_visibility_repair(kore_id, uetr):
         return {"success": False, "apo_state": "UNKNOWN", "error": error_msg}
 
 
-def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pid, secondary_pid):
+def execute_post_settlement_monitoring(
+    kore_id, uetr, transaction_id, primary_pid, secondary_pid
+):
     logger.info("=" * 80)
     logger.info("STEP 4: POST-SETTLEMENT MONITORING with LICK/UV variants")
     logger.info("=" * 80)
@@ -1090,14 +1115,18 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         if settle_confirm.get("success"):
             logger.info(f"  Settlement confirmed: {settle_confirm.get('status')}")
         else:
-            logger.warning(f"  Settlement confirmation: {settle_confirm.get('error', 'failed')}")
+            logger.warning(
+                f"  Settlement confirmation: {settle_confirm.get('error', 'failed')}"
+            )
 
         logger.info("  Step 4b: GFO 16-operation crossing protocol")
         gfo_result = execute_gfo_crossing_protocol(kore_id, uetr, primary_pid)
         if gfo_result.get("success"):
             node_desk_status = gfo_result.get("node_desk_status", "UNKNOWN")
             node_desk_crossed = node_desk_status == "FINAL"
-            logger.info(f"  GFO crossing: node_desk={node_desk_status}, crossed={node_desk_crossed}")
+            logger.info(
+                f"  GFO crossing: node_desk={node_desk_status}, crossed={node_desk_crossed}"
+            )
         else:
             logger.warning(f"  GFO crossing: {gfo_result.get('error', 'failed')}")
 
@@ -1106,7 +1135,9 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         if vis_result.get("success"):
             node_desk_status = vis_result.get("node_desk_status", node_desk_status)
             node_desk_crossed = node_desk_status == "FINAL"
-            logger.info(f"  Visibility repair: APO={vis_result.get('apo_state')}, node_desk={node_desk_status}")
+            logger.info(
+                f"  Visibility repair: APO={vis_result.get('apo_state')}, node_desk={node_desk_status}"
+            )
 
         node_desk_recheck = verify_node_desk_crossing(
             kore_id, uetr, primary_pid, secondary_pid, transaction_id
@@ -1119,7 +1150,9 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
                 f"  Re-verification endpoint returned error, using crossing confirmation result: "
                 f"node_desk={node_desk_status} crossed={node_desk_crossed}"
             )
-        logger.info(f"  Final node desk status: {node_desk_status} (crossed={node_desk_crossed})")
+        logger.info(
+            f"  Final node desk status: {node_desk_status} (crossed={node_desk_crossed})"
+        )
 
     if node_desk_crossed:
         visibility_state = "NOT_EVIDENCED"
@@ -1386,7 +1419,9 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "broadcastToAll": True,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, ull_payload, "ull-final-sync", skip_lick=True)
+    headers, body = make_api_headers_and_body(
+        kore_id, ull_payload, "ull-final-sync", skip_lick=True
+    )
     url = f"{API_BASE_URL}/ull/broadcast"
 
     try:
@@ -1409,7 +1444,16 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id, primary_pid=None, secondary_pid=None):
+def build_tx_data(
+    kore_id,
+    uetr,
+    trn,
+    message_id,
+    gfo_id,
+    kip_resync_id,
+    primary_pid=None,
+    secondary_pid=None,
+):
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%Y%m%d")
     return {
@@ -1556,12 +1600,21 @@ def main():
     logger.info("=" * 80)
 
     output_dir = Path(
-        "/home/ubuntu/repos/KoreNet/payment_confirmations"
+        REPO_ROOT + "/payment_confirmations"
         "/barclays_413m_eur_hsbc_pmg_omnifinal_mx_t0"
     )
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    tx_data = build_tx_data(kore_id, uetr, trn, mx_message_id, gfo_id, kip_resync_id, primary_pid, secondary_pid)
+    tx_data = build_tx_data(
+        kore_id,
+        uetr,
+        trn,
+        mx_message_id,
+        gfo_id,
+        kip_resync_id,
+        primary_pid,
+        secondary_pid,
+    )
     pdf_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
 
     record = {

@@ -59,6 +59,10 @@ from datetime import datetime, timezone
 from azure.identity import DefaultAzureCredential, ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "jwt-secret"
@@ -136,6 +140,7 @@ CHINA_BANKING_CONFIG = {
     "bank_officer": "Maricar Soabas",
     "bank_officer_phone": "+63 (0) 2 8885 5204",
 }
+
 
 class CreditLineActivator:
     """Production credit line activation with LICK authentication"""
@@ -259,10 +264,10 @@ class CreditLineActivator:
         """Generate LICK HMAC-SHA256 signature (matching LickHmac.ComputeHexHmac)"""
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(",", ":"), sort_keys=False)
         except:
             canonical = body.strip()
-        
+
         message = f"{canonical}\n{timestamp}"
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
@@ -350,7 +355,9 @@ class CreditLineActivator:
         print(f"   Entity: {config['entity_name']}")
         print(f"   Bank: {config['bank_name']}")
         print(f"   Account: {config['account_number']}")
-        print(f"   Credit Line: {config['credit_line_amount']:,.0f} {config['currency']}")
+        print(
+            f"   Credit Line: {config['credit_line_amount']:,.0f} {config['currency']}"
+        )
         print(f"{'='*80}\n")
 
         try:
@@ -445,7 +452,7 @@ class CreditLineActivator:
     def save_comprehensive_report(self):
         """Save comprehensive activation report"""
         try:
-            output_dir = f"/home/ubuntu/repos/KoreNet/credit_line_activations"
+            output_dir = REPO_ROOT + f"/credit_line_activations"
             os.makedirs(output_dir, exist_ok=True)
 
             report_file = os.path.join(
@@ -492,29 +499,49 @@ class CreditLineActivator:
 
                 for name, activation in self.activations.items():
                     f.write(f"{name}:\n")
-                    f.write(f"  Status: {'SUCCESS' if activation.get('Success') else 'FAILED'}\n")
-                    f.write(f"  Operation KoreID: {activation.get('OperationKoreId', 'N/A')}\n")
+                    f.write(
+                        f"  Status: {'SUCCESS' if activation.get('Success') else 'FAILED'}\n"
+                    )
+                    f.write(
+                        f"  Operation KoreID: {activation.get('OperationKoreId', 'N/A')}\n"
+                    )
 
                     if activation.get("IoltaAccount"):
                         iolta = activation["IoltaAccount"]
-                        f.write(f"  IOLTA Account ID: {iolta.get('AccountId', 'N/A')}\n")
+                        f.write(
+                            f"  IOLTA Account ID: {iolta.get('AccountId', 'N/A')}\n"
+                        )
                         f.write(f"  IOLTA KoreID: {iolta.get('KoreId', 'N/A')}\n")
-                        f.write(f"  IOLTA Account Number: {iolta.get('AccountNumber', 'N/A')}\n")
+                        f.write(
+                            f"  IOLTA Account Number: {iolta.get('AccountNumber', 'N/A')}\n"
+                        )
                         f.write(f"  IOLTA SWIFT: {iolta.get('SwiftCode', 'N/A')}\n")
                         if iolta.get("CreditLine"):
                             cl = iolta["CreditLine"]
-                            f.write(f"  Credit Line ID: {cl.get('CreditLineId', 'N/A')}\n")
-                            f.write(f"  Credit Line Amount: {cl.get('Amount', 0):,.0f} {cl.get('Currency', 'ZAR')}\n")
-                            f.write(f"  Credit Line Status: {cl.get('Status', 'N/A')}\n")
+                            f.write(
+                                f"  Credit Line ID: {cl.get('CreditLineId', 'N/A')}\n"
+                            )
+                            f.write(
+                                f"  Credit Line Amount: {cl.get('Amount', 0):,.0f} {cl.get('Currency', 'ZAR')}\n"
+                            )
+                            f.write(
+                                f"  Credit Line Status: {cl.get('Status', 'N/A')}\n"
+                            )
 
                     if activation.get("CorporateAccount"):
                         corp = activation["CorporateAccount"]
-                        f.write(f"  Corporate Account ID: {corp.get('AccountId', 'N/A')}\n")
+                        f.write(
+                            f"  Corporate Account ID: {corp.get('AccountId', 'N/A')}\n"
+                        )
                         f.write(f"  Corporate KoreID: {corp.get('KoreId', 'N/A')}\n")
-                        f.write(f"  Corporate Account Number: {corp.get('AccountNumber', 'N/A')}\n")
+                        f.write(
+                            f"  Corporate Account Number: {corp.get('AccountNumber', 'N/A')}\n"
+                        )
                         f.write(f"  Corporate SWIFT: {corp.get('SwiftCode', 'N/A')}\n")
 
-                    f.write(f"  Consolidated PDF: {activation.get('ConsolidatedPdfPath', 'N/A')}\n")
+                    f.write(
+                        f"  Consolidated PDF: {activation.get('ConsolidatedPdfPath', 'N/A')}\n"
+                    )
                     f.write("\n")
 
                 f.write("═" * 80 + "\n")
@@ -565,27 +592,47 @@ class CreditLineActivator:
 
         fnb_success = self.activate_credit_line(FNB_CONFIG, "FNB")
 
-        capitec_business_success = self.activate_credit_line(CAPITEC_BUSINESS_CONFIG, "CAPITEC_BUSINESS")
+        capitec_business_success = self.activate_credit_line(
+            CAPITEC_BUSINESS_CONFIG, "CAPITEC_BUSINESS"
+        )
 
-        capitec_savings_success = self.activate_credit_line(CAPITEC_SAVINGS_CONFIG, "CAPITEC_SAVINGS")
+        capitec_savings_success = self.activate_credit_line(
+            CAPITEC_SAVINGS_CONFIG, "CAPITEC_SAVINGS"
+        )
 
-        kasikorn_success = self.activate_credit_line(KASIKORN_THAILAND_CONFIG, "KASIKORN_THAILAND")
+        kasikorn_success = self.activate_credit_line(
+            KASIKORN_THAILAND_CONFIG, "KASIKORN_THAILAND"
+        )
 
         absa_success = self.activate_credit_line(ABSA_MARJORIE_CONFIG, "ABSA_MARJORIE")
 
-        china_banking_success = self.activate_credit_line(CHINA_BANKING_CONFIG, "CHINA_BANKING")
+        china_banking_success = self.activate_credit_line(
+            CHINA_BANKING_CONFIG, "CHINA_BANKING"
+        )
 
         report_file, summary_file = self.save_comprehensive_report()
 
         print("\n" + "=" * 80)
         print("CREDIT LINE ACTIVATION COMPLETE")
         print("=" * 80)
-        print(f"FNB - BFJ CONSULTING (500M ZAR): {'✅ SUCCESS' if fnb_success else '❌ FAILED'}")
-        print(f"Capitec Business - Kore Collective (1B ZAR): {'✅ SUCCESS' if capitec_business_success else '❌ FAILED'}")
-        print(f"Capitec Bank - MR FAJ GENIS (50M ZAR): {'✅ SUCCESS' if capitec_savings_success else '❌ FAILED'}")
-        print(f"Kasikorn Bank - Miss Sita No-Jit (100M USD): {'✅ SUCCESS' if kasikorn_success else '❌ FAILED'}")
-        print(f"Absa - Marjorie Bingham Trust (500M ZAR): {'✅ SUCCESS' if absa_success else '❌ FAILED'}")
-        print(f"China Banking - Advanced Recovery Systems (100M USD): {'✅ SUCCESS' if china_banking_success else '❌ FAILED'}")
+        print(
+            f"FNB - BFJ CONSULTING (500M ZAR): {'✅ SUCCESS' if fnb_success else '❌ FAILED'}"
+        )
+        print(
+            f"Capitec Business - Kore Collective (1B ZAR): {'✅ SUCCESS' if capitec_business_success else '❌ FAILED'}"
+        )
+        print(
+            f"Capitec Bank - MR FAJ GENIS (50M ZAR): {'✅ SUCCESS' if capitec_savings_success else '❌ FAILED'}"
+        )
+        print(
+            f"Kasikorn Bank - Miss Sita No-Jit (100M USD): {'✅ SUCCESS' if kasikorn_success else '❌ FAILED'}"
+        )
+        print(
+            f"Absa - Marjorie Bingham Trust (500M ZAR): {'✅ SUCCESS' if absa_success else '❌ FAILED'}"
+        )
+        print(
+            f"China Banking - Advanced Recovery Systems (100M USD): {'✅ SUCCESS' if china_banking_success else '❌ FAILED'}"
+        )
         print(f"Total Credit Lines: 2.05B ZAR + 200M USD")
         print("=" * 80 + "\n")
 
@@ -594,7 +641,15 @@ class CreditLineActivator:
         if summary_file:
             print(f"📄 Summary Report: {summary_file}")
 
-        return fnb_success and capitec_business_success and capitec_savings_success and kasikorn_success and absa_success and china_banking_success
+        return (
+            fnb_success
+            and capitec_business_success
+            and capitec_savings_success
+            and kasikorn_success
+            and absa_success
+            and china_banking_success
+        )
+
 
 def main():
     """Main entry point"""
@@ -611,6 +666,7 @@ def main():
 
         traceback.print_exc()
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
