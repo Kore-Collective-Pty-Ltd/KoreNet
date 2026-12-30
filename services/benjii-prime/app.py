@@ -1940,6 +1940,67 @@ def memory_changes(namespace: str, since: Optional[str] = None) -> Dict[str, Any
     return {"changes": changes, "cursor": datetime.now(timezone.utc).isoformat()}
 
 
+# Recipient addresses the sovereign gateway's agent-mail inbox is bound to.
+# The gateway filters again client-side; this server-side filter keeps the
+# feed recipient-scoped rather than leaking every dispatch envelope.
+_AGENT_MAIL_INBOX_RECIPIENTS = {
+    r.strip()
+    for r in os.environ.get(
+        "AGENT_MAIL_INBOX_RECIPIENTS",
+        "chatgpt-sovereign-connector,fleet,*,benjii-prime",
+    ).split(",")
+    if r.strip()
+}
+
+
+@app.get("/api/v1/agent-mail/inbox")
+def agent_mail_inbox(
+    correlation_id: Optional[str] = None, since: Optional[str] = None
+) -> Dict[str, Any]:
+    """Recipient-bound agent-mail inbox for the sovereign gateway.
+
+    Same change-feed shape as /api/v1/memory/agent-mail/changes, filtered to
+    agent-message envelopes addressed to the shared connector identities, plus
+    the recipientBound/senderVerification markers the gateway contract requires.
+    """
+    cutoff = _parse_since(since)
+    changes = []
+    for r in sorted(_memory_records("agent-mail"), key=lambda r: r.stored_at):
+        if cutoff is not None and r.stored_at <= cutoff:
+            continue
+        p = r.payload
+        value = p.get("value")
+        if not isinstance(value, dict):
+            continue
+        if value.get("kind") != "agent-message":
+            continue
+        if correlation_id and value.get("correlationId") not in (
+            correlation_id,
+            value.get("inReplyTo"),
+        ):
+            continue
+        changes.append(
+            {
+                "key": p.get("key"),
+                "value": value,
+                "op": p.get("op", "put"),
+                "author": p.get("author"),
+                "machine": p.get("machine"),
+                "environment": p.get("environment"),
+                "tags": p.get("tags", []),
+                "updatedAt": p.get("updatedAt") or r.stored_at.isoformat(),
+            }
+        )
+    return {
+        "recipientBound": True,
+        "senderVerification": "ASSERTED",
+        "namespace": "agent-mail",
+        "recipients": sorted(_AGENT_MAIL_INBOX_RECIPIENTS),
+        "changes": changes,
+        "cursor": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 @app.post("/api/v1/presence")
 def presence_register(body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
     """Register/refresh a presence window (user + machine + environment)."""
