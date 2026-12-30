@@ -266,9 +266,7 @@ def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str,
 
 
 def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
-    """Use ApprovalController.GetPendingApprovals, which scopes by caller ID.
-    Never substitute a global queue or report a retrieval failure as zero.
-    """
+    """Read assigned work, plus eligible reviews only with a signed operator proof."""
     if not configured() or not user.get("email"):
         return None
     try:

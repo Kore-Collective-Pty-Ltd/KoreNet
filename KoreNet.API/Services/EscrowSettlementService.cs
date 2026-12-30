@@ -496,7 +496,8 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrWhiteSpace(row.Uetr)) return false;
             if (await _dbContext.EscrowSettlements.AsNoTracking()
-                .AnyAsync(e => e.Uetr == row.Uetr && e.EscrowId != row.EscrowId, ct)) return false;
+                .AnyAsync(e => e.Uetr == row.Uetr && e.EscrowId != row.EscrowId, ct))
+                throw new InvalidOperationException("Ambiguous escrow UETR. Reconcile before release.");
             return await _fabricContext.KoreIdAnchors.AsNoTracking().AnyAsync(a =>
                 a.AnchorType == "ACK_POSTING_ACCEPTED" && a.AnchorStatus == "ACTIVE" && a.Uetr == row.Uetr, ct);
         }
@@ -2035,8 +2036,6 @@ namespace KoreNet.API.Services
                 try
                 {
                     var signature = await _lickKeyService.SignAsync(message, "escrow-settlement", ct);
-                    result.Signature = signature;
-                    result.Success = true;
                     _logger.LogInformation("Real LICK HMAC-SHA256 signature generated for {SignerName} on escrow {EscrowId}",
                         request.SignerName, request.EscrowId);
                     // Recorded signer names embed the canonical roster identity
@@ -2060,6 +2059,8 @@ namespace KoreNet.API.Services
                     }
                     entity.UpdatedAt = DateTime.UtcNow;
                     await _dbContext.SaveChangesAsync(ct);
+                    result.Signature = signature;
+                    result.Success = true;
                 }
                 catch (Exception ex)
                 {

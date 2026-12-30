@@ -2,7 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Fabric.Data.Data.Models;
+using EscrowSettlementEntity = global::Fabric.Data.Data.Models.EscrowSettlementEntity;
 using KoreNet.API.Models;
 using Microsoft.IdentityModel.Tokens;
 
@@ -30,7 +30,7 @@ public static class SigningApprovalPolicy
         var matches = roster.Where(e => Guid.TryParse(e.EntraObjectId, out var parsed) && parsed == id).ToArray();
         if (matches.Length != 1) return null;
         var actor = matches[0].SignerId.ToLowerInvariant();
-        return actor is Owner or "buddyf@korenet.cloud" or "guy@korenet.cloud"
+        return (actor is Owner or "buddyf@korenet.cloud" or "guy@korenet.cloud")
             && roster.Count(e => string.Equals(e.SignerId, actor, StringComparison.OrdinalIgnoreCase)) == 1
             && (actor != Owner || EscrowSignerRoster.IsOwnerRole(matches[0].Role)) ? actor : null;
     }
@@ -109,12 +109,14 @@ public static class SigningApprovalPolicy
             if (issuer is not ("signing-portal" or Agent)) return null;
             var agent = issuer == Agent;
             var pem = config[agent ? "Signing:IronSheikhPublicKey" : "Signing:PortalPublicKey"];
-            if (string.IsNullOrWhiteSpace(pem) || (agent && pem == config["Signing:PortalPublicKey"])) return null;
+            if (string.IsNullOrWhiteSpace(pem) || config["Signing:IronSheikhPublicKey"] == config["Signing:PortalPublicKey"])
+                return null;
             using var rsa = RSA.Create();
             rsa.ImportFromPem(pem);
             if (rsa.KeySize < 2048) return null;
             var claims = handler.ValidateToken(token, new TokenValidationParameters
             {
+                ValidateIssuer = true, ValidateAudience = true, RequireExpirationTime = true,
                 ValidIssuer = issuer, ValidAudience = "korenet-internal-approval",
                 ValidateIssuerSigningKey = true, IssuerSigningKey = new RsaSecurityKey(rsa),
                 ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
