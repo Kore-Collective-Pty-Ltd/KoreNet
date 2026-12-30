@@ -62,6 +62,63 @@ public class PostSettlementReadTests : IDisposable
         Assert.IsType<OkObjectResult>(result).Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
     [Fact]
+    public async Task RecoveryReturnsOnlyEntitledRegisteredNonTerminalRows()
+    {
+        row.Status = "SETTLEMENT_PENDING_GL_POST";
+        row.CreatedAt = DateTime.UtcNow.AddHours(-2);
+        row.Amount = payment.Amount = 17.123m;
+        grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "fixture-vault", 17.123m, "ZAR", default))
+            .ReturnsAsync(true);
+        var other = new PaymentEntity { Id = Guid.NewGuid(), KoreId = Guid.NewGuid(),
+            SourceVaultId = "unentitled-vault", Currency = "USD", Amount = 200m };
+        db.AddRange(other, new SettlementTransactionEntity { Id = Guid.NewGuid(),
+            PaymentId = other.KoreId.ToString("D"), VaultId = other.SourceVaultId,
+            Currency = "USD", Amount = 200m, Status = "PENDING", CreatedAt = row.CreatedAt },
+            new SettlementTransactionEntity { Id = Guid.NewGuid(), PaymentId = "unregistered-key",
+                Currency = "USD", Amount = 300m, Status = "PENDING", CreatedAt = row.CreatedAt });
+        grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "unentitled-vault", 200m, "USD", default))
+            .ReturnsAsync(false);
+        await db.SaveChangesAsync();
+
+        var result = Body(await reader.GetRecoveryPending(1, 20, null, default));
+        Assert.Equal("FABRIC_AZURE_SQL_SCOPED", result.GetProperty("source").GetString());
+        Assert.Equal("BOUNDED_REGISTERED_SCOPE", result.GetProperty("coverage").GetString());
+        var item = Assert.Single(result.GetProperty("stuckPayments").EnumerateArray());
+        Assert.Equal(row.Id, item.GetProperty("id").GetGuid());
+        Assert.Equal("17.123", item.GetProperty("amount").GetString());
+        Assert.True(item.GetProperty("glPosted").GetBoolean());
+        Assert.Equal("UNVERIFIED", item.GetProperty("bankCredit").GetString());
+        Assert.False(item.GetProperty("canRetry").GetBoolean());
+        Assert.DoesNotContain(other.KoreId.ToString(), result.GetRawText());
+        Assert.DoesNotContain("unregistered-key", result.GetRawText());
+        Assert.Empty(Body(await reader.GetRecoveryPending(1, 20, "PENDING", default))
+            .GetProperty("stuckPayments").EnumerateArray());
+        Assert.False(db.ChangeTracker.HasChanges());
+    }
+
+    [Fact]
+    public async Task RecoveryRejectsUnauthenticatedCallerAndInvalidBounds()
+    {
+        Assert.IsType<BadRequestObjectResult>(await reader.GetRecoveryPending(0, 20, null, default));
+        Assert.IsType<BadRequestObjectResult>(await reader.GetRecoveryPending(1, 201, null, default));
+        reader.HttpContext.User = new ClaimsPrincipal();
+        Assert.IsType<ForbidResult>(await reader.GetRecoveryPending(1, 20, null, default));
+    }
+
+    [Fact]
+    public async Task RecoveryEntitlementOutageIsNotAnEmptySuccess()
+    {
+        row.Status = "PENDING";
+        row.CreatedAt = DateTime.UtcNow.AddHours(-2);
+        await db.SaveChangesAsync();
+        grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "fixture-vault", 17m, "ZAR", default))
+            .ThrowsAsync(new InvalidOperationException("private"));
+        var failure = Assert.IsType<ObjectResult>(await reader.GetRecoveryPending(1, 20, null, default));
+        Assert.Equal(503, failure.StatusCode);
+        Assert.DoesNotContain("private", JsonSerializer.Serialize(failure.Value));
+    }
+
+    [Fact]
     public async Task HistoryAndEvidenceReturnOnlyBoundRowsAndStableIds()
     {
         var ack = new BankAckEntity { Id = Guid.NewGuid(), PaymentId = payment.Id,

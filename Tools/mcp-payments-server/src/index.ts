@@ -247,6 +247,28 @@ async function readTool(
   }
 }
 
+// A successful HTTP response is insufficient: the recovery reader must be
+// the scoped Fabric endpoint and must not imply retry authority or bank credit.
+function projectRecoveryRead(value: unknown) {
+  return z.object({
+    success: z.literal(true),
+    source: z.literal('FABRIC_AZURE_SQL_SCOPED'),
+    coverage: z.literal('BOUNDED_REGISTERED_SCOPE'),
+    stuckPayments: z.array(z.object({
+      id: keyId, paymentId: keyId, uetr: keyId.nullable(),
+      status: label, amount: z.string(), currency: label,
+      glPosted: z.boolean(), createdAt: time, stuckMinutes: z.number().int().min(0),
+      bankCredit: z.literal('UNVERIFIED'), canRetry: z.literal(false)
+    })).max(200),
+    returnedCount: z.number().int().min(0).max(200),
+    limit: z.number().int().min(1).max(200),
+    olderThanMinutes: z.number().int().min(1).max(10080),
+    statusFilter: z.string().nullable(),
+    retrievedAt: time
+  }).refine(v => v.returnedCount === v.stuckPayments.length &&
+    v.returnedCount <= v.limit, 'Recovery count mismatch').parse(value);
+}
+
 const UetrSchema = z.string().uuid('UETR must be a lowercase UUID with hyphens');
 
 
@@ -291,11 +313,11 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       const params = new URLSearchParams({ olderThanMinutes: String(olderThanMinutes), limit: String(limit) });
       if (status) params.set('status', status);
-      return readTool('payments.getPendingPayments', `/api/v1/payment-recovery/stuck-payments?${params}`, corrId, {
+      return readTool('payments.getPendingPayments', `/api/v1/payment/observer/recovery/pending?${params}`, corrId, {
         olderThanMinutes,
         limit,
         status,
-      });
+      }, projectRecoveryRead);
     }
   );
 
@@ -309,27 +331,11 @@ export function createMcpServer(): McpServer {
     },
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      try {
-        const data = await korenetGet(`/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId);
-        log(corrId, 'LOW', 'payments.getPaymentHistory', { limit });
-        return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
-      } catch (err: unknown) {
-        // Upstream top-payments-raw is currently 500 (see PaymentRecoveryController SQL fix);
-        // degrade to the non-terminal stuck-payments view so the tool still answers.
-        log(corrId, 'MEDIUM', 'payments.getPaymentHistory falling back to stuck-payments', {
-          limit,
-          upstreamError: err instanceof Error ? err.message : String(err),
-        });
-        const data = await korenetGet(`/api/v1/payment-recovery/stuck-payments?olderThanMinutes=1&limit=${limit}`, corrId);
-        return {
-          content: [
-            {
-              type: 'text' as const,
-              text: JSON.stringify({ degradedFrom: 'top-payments-raw', data }),
-            },
-          ],
-        };
-      }
+      // The history tool is an operational view of aged non-terminal rows,
+      // not a separate entitlement or a fallback on an authorization denial.
+      return readTool('payments.getPaymentHistory',
+        `/api/v1/payment/observer/recovery/pending?olderThanMinutes=1&limit=${limit}`,
+        corrId, { limit }, projectRecoveryRead);
     }
   );
 

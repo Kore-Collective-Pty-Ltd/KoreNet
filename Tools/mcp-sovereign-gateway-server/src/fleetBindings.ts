@@ -27,14 +27,30 @@ export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.en
 }
 
 // Direct sessions bypass the API invoke registry. This is metadata only.
+// The legacy PostgreSQL server was retired (#7978). Older API replicas
+// may still advertise it, so preserve that observation separately instead
+// of suggesting a dead or non-authoritative payment data source.
 export function withDriveDiscovery(value: unknown, server?: string): unknown {
-  if (!server || !value || typeof value !== 'object') return value;
+  if (!value || typeof value !== 'object') return value;
   const data = value as Record<string, unknown>;
   const rows = data.mcpServers;
   if (!Array.isArray(rows) || data.error || data.success === false ||
-      rows.some(row => typeof row?.server !== 'string' || row.server.toLowerCase() === server.toLowerCase())) return value;
-  return { ...data, mcpServers: [...rows, {
-    server, transport: 'direct-session', declaredOnly: true,
-    description: 'Work IQ OneDrive via direct gateway session. Verify with korenet.mcp_tools before use. API invoke is not implied.'
-  }] };
+      rows.some(row => typeof row?.server !== 'string')) return value;
+  const retired = rows.filter(row => row.server.toLowerCase() === 'postgres');
+  const active = rows.filter(row => row.server.toLowerCase() !== 'postgres');
+  if (!active.some(row => row.server.toLowerCase() === 'sql')) {
+    active.push({
+      server: 'sql', transport: 'direct-session', declaredOnly: true,
+      description: 'Azure SQL KoreNetProd read-only MCP. Verify with korenet.mcp_tools before use. API invoke is not implied.'
+    });
+  }
+  if (server && !active.some(row => row.server.toLowerCase() === server.toLowerCase())) {
+    active.push({
+      server, transport: 'direct-session', declaredOnly: true,
+      description: 'Work IQ OneDrive via direct gateway session. Verify with korenet.mcp_tools before use. API invoke is not implied.'
+    });
+  }
+  if (!retired.length && active.length === rows.length) return value;
+  return { ...data, mcpServers: active,
+    ...(retired.length ? { retiredCatalogueEntries: retired.map(row => row.server) } : {}) };
 }
