@@ -5,10 +5,11 @@ import { z } from 'zod';
 import { canonicalHash } from './argoOperations';
 import { resolveLatestMain, runReadOnlyKubectl } from './operationsRuntime';
 import { gpuInventory, gpuOperator, maintenance } from './gpuAdministration';
+import { gatewayHub, gatewayOAuth } from './gatewayValidation';
 import { report } from './adminData';
 
 export const adminCaller = new AsyncLocalStorage<unknown>();
-const areas = ['Gpu', 'Pipeline', 'Corridor', 'Correspondent'] as const;
+const areas = ['Gpu', 'Pipeline', 'Corridor', 'Correspondent', 'Gateway'] as const;
 type Area = typeof areas[number];
 
 export function authorized(claims: unknown, tenant: string, area: Area, prepare: boolean) {
@@ -118,6 +119,10 @@ export function registerAdministration(server: McpServer, tenant: string,
       });
   }
 
+  tool('bob_validateGatewayOAuth', 'Check public OAuth metadata, PKCE and the unauthenticated MCP challenge.', 'Gateway', false,
+    {}, () => gatewayOAuth());
+  tool('bob_validateMcpHub', 'Check a dedicated delegated session, hub palette and gateway catalogue without downstream execution.', 'Gateway', false,
+    {}, args => gatewayHub(args.correlationId));
   tool('bob_getNvidiaGpuInventory', 'Inspect NVIDIA GPU, MIG and shared Kubernetes capacity.', 'Gpu', false,
     {}, () => gpuInventory());
   tool('bob_getNvidiaGpuOperator', 'Check NVIDIA daemonset rollout and device plugin presence.', 'Gpu', false,

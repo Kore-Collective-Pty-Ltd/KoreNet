@@ -38,7 +38,12 @@ test('SDK lists strict tools, rejects unauthenticated requests, extra fields and
   await Promise.all([server.connect(a),client.connect(b)]);
   try {
     const tools=(await client.listTools()).tools;
-    assert.equal(tools.length,14);
+    assert.equal(tools.length,16);
+    for (const name of ['bob_validateGatewayOAuth','bob_validateMcpHub']) {
+      assert.ok(tools.some(t=>t.name===name));
+      const denied=await client.callTool({name,arguments:{tenantId,correlationId}});
+      assert.equal(JSON.parse(denied.content[0].text).status,'DENIED');
+    }
     assert.ok(tools.every(t=>t.annotations.readOnlyHint && t.inputSchema.additionalProperties===false));
     const call=(extra)=>client.callTool({name:'bob_getNostroVostroCoverage',arguments:{tenantId,correlationId,...extra}});
     assert.equal(JSON.parse((await call({})).content[0].text).status,'DENIED');
