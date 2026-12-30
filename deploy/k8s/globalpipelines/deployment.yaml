@@ -118,6 +118,10 @@ spec:
                   key: KORENET_REDIS_URL
             - name: GLOBALPIPELINES_CACHE_TTL_SECONDS
               value: "300"
+            # hybrid: direct bank API first, in-cluster agent-node (RTN)
+            # fallback — matches Infrastructure/k8s fastapi default.
+            - name: KORENET_RAIL_TRANSPORT
+              value: "hybrid"
           ports:
             - name: http
               containerPort: 8080
