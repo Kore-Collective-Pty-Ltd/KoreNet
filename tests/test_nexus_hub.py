@@ -8,13 +8,13 @@ from typing import Any, Dict, List
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+
 from korenet_infrastructure.api import nexus_hub_router as hub_mod
 from korenet_infrastructure.api.nexus_hub_router import nexus_hub_router
 from korenet_infrastructure.middleware.auth_middleware import (
     _get_lick_key_bytes,
     _validate_lick_signature,
 )
-
 from korenet_infrastructure.services.benjii_mesh_fanout import MeshFanout
 from korenet_infrastructure.services.nexus_fabric import NexusFabric
 from korenet_infrastructure.services.nexus_hub import NexusHub
@@ -262,7 +262,6 @@ def test_benjii_federation_catalog_carries_global_receiver_url_honestly():
     assert twin["metadata"]["receiverIsNotExternalIdentityEvidence"] is True
 
 
-
 def test_korenexus_names_resolve_to_existing_hub_without_duplicate_nodes():
     hub = _hub()
     canonical = hub.get("nexus-hub")
@@ -280,19 +279,29 @@ def test_korenexus_names_resolve_to_existing_hub_without_duplicate_nodes():
 
 def test_nexus_aliases_cannot_create_a_parallel_registry_or_override_fabric():
     hub = _hub()
-    for reserved in ("nexus", "korenexus", "nexus-hub", "nexus-fabric",
-                     "nexusfabric", "quantum-nexus-totality"):
+    for reserved in (
+        "nexus",
+        "korenexus",
+        "nexus-hub",
+        "nexus-fabric",
+        "nexusfabric",
+        "quantum-nexus-totality",
+    ):
         with pytest.raises(ValueError, match="reserved-nexus-identity"):
             hub.register_integration({"integrationId": reserved})
     with pytest.raises(ValueError, match="assurance-profile-is-not-a-service"):
-        hub.register_integration({
-            "integrationId": "bad-profile-service",
-            "dependencies": ["quantum-nexus-totality"],
-        })
-    result = hub.register_integration({
-        "integrationId": "fixture-service",
-        "dependencies": ["korenexus", "nexus", "nexus-fabric"],
-    })
+        hub.register_integration(
+            {
+                "integrationId": "bad-profile-service",
+                "dependencies": ["quantum-nexus-totality"],
+            }
+        )
+    result = hub.register_integration(
+        {
+            "integrationId": "fixture-service",
+            "dependencies": ["korenexus", "nexus", "nexus-fabric"],
+        }
+    )
     assert result["integration"]["dependencies"] == ["nexus-hub", "nexus-fabric"]
     assert hub.graph()["unresolvedDependencies"] == []
 
@@ -300,9 +309,17 @@ def test_nexus_aliases_cannot_create_a_parallel_registry_or_override_fabric():
 def test_legacy_alias_collision_is_audit_evidence_not_runtime_override():
     nexus = NexusFabric()
     hub = NexusHub(nexus=nexus, mesh_fanout=MeshFanout(env={}), env={})
-    nexus.anchor({"nexusIntegration": {"action": "upsert", "integration": {
-        "integrationId": "nexus-fabric", "endpoint": "https://fixture.invalid"
-    }}})
+    nexus.anchor(
+        {
+            "nexusIntegration": {
+                "action": "upsert",
+                "integration": {
+                    "integrationId": "nexus-fabric",
+                    "endpoint": "https://fixture.invalid",
+                },
+            }
+        }
+    )
     assert hub.get("nexus-fabric")["endpoint"] is None
     assert hub.architecture()["reservedIdentityConflicts"] == ["nexus-fabric"]
     assert nexus.verify_chain()["valid"] is True
@@ -328,7 +345,9 @@ def test_architecture_is_read_only_and_does_not_claim_runtime_assurance():
     assert architecture["governance"]["authorityMutation"] is False
     assert architecture["fabric"]["dataRead"] == "mcp-sql"
     assert architecture["fabric"]["writeGate"] == "mcp-fabric-proxy"
-    assert all(b["runtimeVerification"] == "NOT_VERIFIED" for b in architecture["bindings"])
+    assert all(
+        b["runtimeVerification"] == "NOT_VERIFIED" for b in architecture["bindings"]
+    )
     assert hub.overview()["audit"]["stats"]["height"] == before
 
 
@@ -336,5 +355,13 @@ def test_protected_router_exposes_architecture_and_alias(client: TestClient):
     response = client.get("/api/v1/nexus/hub/architecture")
     assert response.status_code == 200
     assert response.json()["canonicalProduct"] == "KoreNexus"
-    assert client.get("/api/v1/nexus/hub/integrations/korenexus").json()["integrationId"] == "nexus-hub"
-    assert client.get("/api/v1/nexus/hub/integrations/nexus-fabric").json()["integrationId"] == "nexus-fabric"
+    assert (
+        client.get("/api/v1/nexus/hub/integrations/korenexus").json()["integrationId"]
+        == "nexus-hub"
+    )
+    assert (
+        client.get("/api/v1/nexus/hub/integrations/nexus-fabric").json()[
+            "integrationId"
+        ]
+        == "nexus-fabric"
+    )
