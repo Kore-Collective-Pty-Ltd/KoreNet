@@ -169,14 +169,15 @@ def sign(apk, output, rehearse):
         report = run(
             tools / "apksigner", "verify", "--verbose", "--print-certs", signed
         ).decode()
-        # Recent build-tools label signers by SDK range instead of number.
-        if rehearse:
-            print(report)
+        # Android emits "Signer #1" or a versioned label such as "V3.0 Signer:".
         signers = re.findall(
-            r"^Signer [^\n]*? certificate SHA-256 digest:\s*([a-fA-F0-9]{64})\s*$",
+            r"^(?:Signer #\d+|V[\d.]+ Signer:) certificate SHA-256 digest: "
+            r"([a-fA-F0-9]{64})$",
             report,
             re.M,
         )
+        if not re.search(r"^Number of signers: 1$", report, re.M):
+            raise RuntimeError("Expected exactly one APK signer")
         if {value.lower() for value in signers} != {expected}:
             raise RuntimeError("APK certificate does not match the keystore alias")
         run(tools / "zipalign", "-c", "4", signed)
