@@ -2405,7 +2405,9 @@ def authenticated_agent_inbox(
     ctx = getattr(request.state, "quest", None)
     if not isinstance(ctx, dict):
         raise HTTPException(status_code=401, detail="Validated QUEST identity required")
-    claims = ctx.get("claims") or {}
+    claims = ctx.get("claims")
+    if not isinstance(claims, dict):
+        raise HTTPException(status_code=403, detail="Missing principal binding")
     subject = claims.get("sub")
     agent = ctx.get("agent_id")
     if (
@@ -2429,7 +2431,11 @@ def authenticated_agent_inbox(
         not isinstance(recipients, list)
         or not recipients
         or any(
-            not isinstance(x, str) or not x or x in ("*", "fleet") for x in recipients
+            not isinstance(x, str)
+            or not x.strip()
+            or x != x.strip()
+            or x.casefold() in ("*", "fleet")
+            for x in recipients
         )
     ):
         raise HTTPException(status_code=403, detail="Invalid mailbox recipient binding")
@@ -2439,9 +2445,13 @@ def authenticated_agent_inbox(
     for record in sorted(_memory_records("agent-mail"), key=lambda r: r.stored_at):
         payload = record.payload
         value = payload.get("value")
-        if not isinstance(value, dict) or value.get("kind") != "agent-message":
+        if not isinstance(value, dict) or value.get("kind") not in (
+            "agent-message",
+            "agent-ack",
+        ):
             continue
-        if value.get("to") not in recipients:
+        recipient = value.get("to")
+        if not isinstance(recipient, str) or recipient not in recipients:
             continue
         if correlation_id and correlation_id not in (
             value.get("correlationId"),
