@@ -55,7 +55,10 @@ public sealed class ClosedLoopOrchestrator
         // 2. Seal — commit the run's evidence and stage outcomes.
         var seal = _seals.Create(
             SealTier.H3_SettlementFinality,
-            evidence: evt.EvidenceRefs,
+            // Sparse client events may omit evidenceRefs — System.Text.Json leaves
+            // positional record members null even when non-nullable. Coerce here:
+            // an empty evidence root is honest; an unhandled 500 is not.
+            evidence: evt.EvidenceRefs ?? [],
             ledgerEntries: run.Stages.Select(s => $"{s.StageId}:{s.State}"),
             dependencies: [evt.PayloadRef],
             policyCommitment: $"cascade:{family}",

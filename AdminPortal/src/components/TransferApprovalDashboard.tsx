@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { approvalQueuePath, isExactQueueResponse, matchesHandoff, parseApprovalHandoff } from './approvalHandoff';
 
 interface TransferApprovalDashboardProps {
   user: {
@@ -48,6 +50,9 @@ interface ApprovalApiResponse {
 }
 
 export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps> = ({ user, token, onUserAction }) => {
+  const { search } = useLocation();
+  const handoff = useMemo(() => parseApprovalHandoff(search), [search]);
+  const exactRequestId = handoff.kind === 'exact' ? handoff.requestId : null;
   const [statusFilter, setStatusFilter] = useState<'ALL' | ApprovalStatus>('ALL');
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -55,24 +60,34 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
     const loadQueue = async () => {
       setIsLoading(true);
       setError('');
-
+      setRequests([]);
+      setSelectedId(null);
       const apiBase = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
       try {
-        const response = await fetch(`${apiBase}/api/v1/approvals/queue?limit=100`, {
+        const path = approvalQueuePath(handoff);
+        const response = await fetch(apiBase + path, {
+          signal: controller.signal,
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
         if (!response.ok) {
-          throw new Error(`Unable to load approval queue: HTTP ${response.status}`);
+          throw new Error(exactRequestId !== null && response.status === 404
+            ? 'This exact request is not currently assigned to your authenticated decision identity.'
+            : 'Unable to load approval queue: HTTP ' + response.status);
         }
 
         const items = await response.json() as ApprovalApiResponse[];
+        if (!isExactQueueResponse(items, handoff)) {
+          throw new Error('The exact approval request could not be verified.');
+        }
         const mapped = items.map(item => ({
           id: item.id,
           mode: item.requestMode === 'SWIFT Payment Request' ? 'SWIFT Payment' : 'Treasury to Nostro',
@@ -89,38 +104,47 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
           complianceSummary: item.complianceSummary,
         } satisfies ApprovalRequest));
 
+        if (!active) return;
         setRequests(mapped);
-        setSelectedId(current => current ?? mapped[0]?.id ?? null);
+        setSelectedId(exactRequestId !== null ? exactRequestId : null);
       } catch (loadError) {
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load approval queue.');
+        if (active) setError(loadError instanceof Error ? loadError.message : 'Unable to load approval queue.');
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     void loadQueue();
-  }, [token]);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [token, handoff, exactRequestId]);
 
-  const filteredRequests = useMemo(() => {
-    return statusFilter === 'ALL'
-      ? requests
-      : requests.filter(request => request.status === statusFilter);
-  }, [requests, statusFilter]);
+  const visibleRequests = useMemo(() => requests.filter(request => matchesHandoff(request.id, handoff)), [requests, handoff]);
+  const filteredRequests = useMemo(() => statusFilter === 'ALL'
+    ? visibleRequests
+    : visibleRequests.filter(request => request.status === statusFilter), [visibleRequests, statusFilter]);
 
-  const selectedRequest = filteredRequests.find(request => request.id === selectedId) ?? filteredRequests[0] ?? null;
+  const selectedRequest = filteredRequests.find(request => request.id === selectedId &&
+    (exactRequestId === null || request.id === exactRequestId)) ?? null;
 
   const metrics = useMemo(() => ({
-    pending: requests.filter(request => request.status === 'PENDING_CHECKER').length,
-    blocked: requests.filter(request => request.status === 'BLOCKED').length,
-    approved: requests.filter(request => request.status === 'APPROVED_FOR_RELEASE').length,
-    rejected: requests.filter(request => request.status === 'REJECTED').length,
-  }), [requests]);
+    pending: visibleRequests.filter(request => request.status === 'PENDING_CHECKER').length,
+    blocked: visibleRequests.filter(request => request.status === 'BLOCKED').length,
+    approved: visibleRequests.filter(request => request.status === 'APPROVED_FOR_RELEASE').length,
+    rejected: visibleRequests.filter(request => request.status === 'REJECTED').length,
+  }), [visibleRequests]);
 
   const applyAction = async (requestId: string, action: 'approve' | 'reject') => {
+    if (!matchesHandoff(requestId, handoff)) {
+      setError('Exact request mismatch; no decision submitted.');
+      return;
+    }
     const apiBase = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
     try {
-      const response = await fetch(`${apiBase}/api/v1/approvals/${requestId}/${action}`, {
+      const response = await fetch(`${apiBase}/api/v1/approvals/${encodeURIComponent(requestId)}/${action}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -170,6 +194,7 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
       <div className="approval-console__header">
         <div>
           <h1>Request Approvals Console</h1>
+          {exactRequestId !== null && <p>Exact request handoff: {exactRequestId}. Decision policy is rechecked by the owning API.</p>}
           <p>Four-eyes review for treasury-to-nostro and SWIFT payment requests. This console does not execute transfers.</p>
         </div>
         <div className="approval-console__identity">
@@ -265,12 +290,12 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
                 <div className="approval-queue-item__meta">{selectedRequest.complianceSummary}</div>
                 <div className="approval-actions-row">
                   <button
-                    disabled={selectedRequest.blockers.length > 0 || selectedRequest.createdBy === user.username}
+                    disabled={selectedRequest.status !== 'PENDING_CHECKER' || selectedRequest.blockers.length > 0 || selectedRequest.createdBy === user.username}
                     onClick={() => void applyAction(selectedRequest.id, 'approve')}
                   >
                     Approve For Release
                   </button>
-                  <button className="secondary" onClick={() => void applyAction(selectedRequest.id, 'reject')}>Reject Request</button>
+                  <button className="secondary" disabled={selectedRequest.status !== 'PENDING_CHECKER' || selectedRequest.createdBy === user.username} onClick={() => void applyAction(selectedRequest.id, 'reject')}>Reject Request</button>
                 </div>
                 {selectedRequest.createdBy === user.username && (
                   <div className="approval-banner warning top-gap">Four-eyes control prevents the maker from approving their own request.</div>
@@ -287,7 +312,7 @@ export const TransferApprovalDashboard: React.FC<TransferApprovalDashboardProps>
               </div>
             </>
           ) : (
-            <div className="approval-detail-card empty">No requests match the current filter.</div>
+            <div className="approval-detail-card empty">Select a request to review, or verify that the requested assignment remains available.</div>
           )}
         </section>
       </div>

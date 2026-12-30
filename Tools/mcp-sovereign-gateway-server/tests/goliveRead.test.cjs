@@ -23,3 +23,56 @@ test('GO LIVE and Entra requirements never claim release or grant',()=>{
   assert.match(r.fullKorsViaChatGPT,/NOT_PERMITTED/);
   assert.equal(e.currentGrant,'NOT_VERIFIED'); assert.equal(e.selfProvisioning,'PROHIBITED');
 });
+
+const {withGoLiveDiscovery} = require('../dist/goliveRead.js');
+const catalogue = { mcpServers: [{server:'payments', description:'Payments'}], timestamp:'preserve' };
+const readList = ['golive.getGoLiveReadiness','golive.getDeploymentStatus','golive.getRolloutHealth'];
+const listReply = tools => ({jsonrpc:'2.0',id:corr,result:{tools:tools.map(name=>({name}))}});
+
+test('discovery advertises only live listed fixed reads without widening API access',async()=>{
+  const output=await withGoLiveDiscovery(catalogue,corr,async signal=>{
+    assert.ok(signal instanceof AbortSignal);
+    return listReply([...readList,'golive.proposeRolloutRunbook','other.execute']);
+  });
+  assert.deepEqual(output.mcpServers.map(s=>s.server),['payments','golive']);
+  assert.deepEqual(output.goLiveDiscovery.reads,['golive.readiness','golive.deployment_status','golive.rollout_health']);
+  assert.equal(output.goLiveDiscovery.executionVerified,false);
+  assert.equal(output.goLiveDiscovery.apiListed,false);
+  assert.equal(catalogue.mcpServers.length,1);
+  assert.equal(output.timestamp,'preserve');
+  assert.doesNotMatch(JSON.stringify(output),/proposeRolloutRunbook|other.execute/);
+});
+
+test('a catalogue entry alone cannot establish tool visibility or readiness',async()=>{
+  const registered={mcpServers:[{server:'golive',description:'existing'}]};
+  for(const list of [async()=>listReply(readList),async()=>{throw Error('private failure');}]){
+    const output=await withGoLiveDiscovery(registered,corr,list);
+    assert.deepEqual(output.mcpServers,registered.mcpServers);
+    assert.equal(output.goLiveDiscovery.apiListed,true);
+    assert.equal(output.goLiveDiscovery.executionVerified,false);
+    assert.doesNotMatch(JSON.stringify(output),/private failure/);
+  }
+});
+
+test('missing, ambiguous and unbound responses cannot add a server to discovery',async()=>{
+  for(const reply of [listReply([]),listReply(readList.slice(1)),listReply([...readList,readList[0]]),
+    {...listReply(readList),error:{code:-1}}, {...listReply(readList),id:'other'}, null]){
+    const output=await withGoLiveDiscovery(catalogue,corr,async()=>reply);
+    assert.deepEqual(output.mcpServers,catalogue.mcpServers);
+    assert.notEqual(output.goLiveDiscovery.status,'READ_TOOLS_LISTED');
+  }
+  await assert.rejects(()=>withGoLiveDiscovery({},corr,async()=>listReply(readList)));
+});
+
+test('discovery preserves direct bindings and skips discovery on catalogue errors',async()=>{
+  const direct={server:'workiq-onedrive',declaredOnly:true,transport:'direct-session'};
+  const input={mcpServers:[direct]};
+  const output=await withGoLiveDiscovery(input,corr,async()=>listReply(readList));
+  assert.deepEqual(output.mcpServers[0],direct);
+  assert.equal(output.mcpServers[1].server,'golive');
+  let calls=0;
+  for(const failure of [{success:false},{error:'failed'},{isError:true}]){
+    await assert.rejects(()=>withGoLiveDiscovery({...input,...failure},corr,async()=>{calls++;return listReply(readList);}));
+  }
+  assert.equal(calls,0);
+});
