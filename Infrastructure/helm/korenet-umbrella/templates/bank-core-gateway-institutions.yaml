@@ -110,6 +110,12 @@ data:
         "vaultId": "ABNANL2A-TENANT-ACC-ABN-CR-RECALL-E2E-20261219",
         "accountName": "ABN AMRO recall credit - E2E test-noise EUR 6 recovery (crossing XNG-MXUVGX8K-D37F7EEB, TRN 19122602/01140001-3485-f561-f864-fa4b4b374681)",
         "accountType": "NOSTRO"
+       },
+       "ABN-OPS-EUR-001": {
+        "vaultId": "ABNANL2A-TENANT-ACC-ABN-OPS-EUR-001",
+        "accountName": "Provisioned ABN-OPS-EUR-001",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (crossing debit)"
        }
       }
      },
@@ -162,6 +168,18 @@ data:
         "accountName": "Provisioned KORENET-NOSTRO-EUR (DEBIT leg mirror)",
         "accountType": "NOSTRO",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "ABN-NL37-ESWART": {
+        "vaultId": "BARCGB22-TENANT-ACC-ABN-NL37-ESWART",
+        "accountName": "Provisioned ABN-NL37-ESWART",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (crossing debit)"
+       },
+       "ABN-NL71-KMAIDEN": {
+        "vaultId": "BARCGB22-TENANT-ACC-ABN-NL71-KMAIDEN",
+        "accountName": "Provisioned ABN-NL71-KMAIDEN",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (crossing debit)"
        }
       }
      },
@@ -242,6 +260,11 @@ data:
         "vaultId": "CHASUS33-TENANT-ACC-JPM-CR-RECALL-VANDAL-20261219",
         "accountName": "JPMorgan recall credit - VANDAL CAD 50k duplicate recovery (crossing XNG-MXUVE93V-E9F1F679, TRN 19122602/01140001-3483-e0af-95a5-d6ce6a0a0377)",
         "accountType": "NOSTRO"
+       },
+       "805122287": {
+        "vaultId": "CHASUS33-TENANT-ACC-805122287",
+        "accountName": "Mogau Mathe",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -439,67 +462,80 @@ data:
        "101324337": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-101324337",
         "accountName": "Shining Light Holdings",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "220405328": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-220405328",
         "accountName": "STANLIB - beneficiary account Sandton City 018105",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "421058796": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-421058796",
         "accountName": "INOTRAH (PTY) LTD - INNOVATORS AND TRAILBLAZERS HOLDINGS",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "020739273": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-020739273",
         "accountName": "INOTRAH (PTY) LTD / INNOVATORS AND TRAILBLAZERS HOLDINGS",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "10277185279": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-10277185279",
         "accountName": "Bryan Wayne Maiden - Signature Account",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "STANDARDBANK-SETTLEMENT": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-STANDARDBANK-SETTLEMENT",
         "accountName": "settlement/nostro account",
-        "accountType": "OPERATING"
+        "accountType": "OPERATING",
+        "currency": "ZAR"
        },
        "KORE-FUNDING-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
         "accountName": "KoreNet Settlement Funding ZAR",
-        "accountType": "TREASURY"
+        "accountType": "TREASURY",
+        "currency": "ZAR"
        },
        "003273865": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-003273865-OVEX",
         "accountName": "OVEX - Standard Bank acct 003273865 branch 051001",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "KORENET-NOSTRO-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "KoreNet nostro account - ZAR nostro opened by KoreNet for standardbank",
-        "accountType": "OPERATING"
+        "accountType": "OPERATING",
+        "currency": "ZAR"
        },
        "KORENET-NOSTRO-EUR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro EUR at Standard Bank",
-        "accountType": "OPERATING"
+        "accountType": "OPERATING",
+        "currency": "EUR"
        },
        "TREASURY-STB-ZAR-001": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-TREASURY-STB-ZAR-001",
         "accountName": "Kore Collective Treasury Account - Standard Bank ZAR",
-        "accountType": "TREASURY"
+        "accountType": "TREASURY",
+        "currency": "ZAR"
        },
        "021583773": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-021583773",
         "accountName": "Quei Architects Pty Ltd",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "050042726": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-050042726",
         "accountName": "INDEXA SOUTH AFRICA (PTY) LTD",
-        "accountType": "CUSTOMER"
+        "accountType": "CUSTOMER",
+        "currency": "ZAR"
        },
        "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
@@ -528,12 +564,71 @@ data:
        "777-SBZAZAJJ-ZAR": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-KORENET-NOSTRO-ZAR",
         "accountName": "Standard Bank ZAR Nostro (Omega777)",
-        "accountType": "NOSTRO"
+        "accountType": "NOSTRO",
+        "currency": "ZAR"
        },
        "011730927": {
         "vaultId": "SBZAZAJJ-TENANT-ACC-011730927",
         "accountName": "QUILLON FUND MANAGERS PTY LTD",
         "accountType": "CUSTOMER"
+       },
+       "280047886": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-280047886",
+        "accountName": "Monyameli Mosoeu",
+        "accountType": "CUSTOMER"
+       },
+       "335405991": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-335405991",
+        "accountName": "Thabiso Morrison Mokoena",
+        "accountType": "CUSTOMER"
+       },
+       "011471603": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-011471603",
+        "accountName": "Shani Naidoo",
+        "accountType": "CUSTOMER"
+       },
+       "10064587892": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10064587892",
+        "accountName": "Abubakar Khan",
+        "accountType": "CUSTOMER"
+       },
+       "10089839402": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10089839402",
+        "accountName": "Leon Perumal",
+        "accountType": "CUSTOMER"
+       },
+       "10229873020": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10229873020",
+        "accountName": "E Silosky",
+        "accountType": "CUSTOMER"
+       },
+       "10249446624": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10249446624",
+        "accountName": "Pracretosworx Solutions",
+        "accountType": "CUSTOMER"
+       },
+       "10256318431": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10256318431",
+        "accountName": "Richard De Lange",
+        "accountType": "CUSTOMER"
+       },
+       "777-020739273-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-777-020739273-ZAR",
+        "accountName": "Standard Bank ZAR vostro mirror - nostro 777-020739273-ZAR hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO",
+        "currency": "ZAR"
+       },
+       "777-10277185279-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-777-10277185279-ZAR",
+        "accountName": "Standard Bank ZAR vostro mirror - nostro 777-10277185279-ZAR hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO",
+        "currency": "ZAR"
+       },
+       "777-SBZAZAJJ-AED": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-777-SBZAZAJJ-AED",
+        "accountName": "Standard Bank AED vostro mirror - nostro 777-SBZAZAJJ-AED hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO",
+        "currency": "AED"
        }
       }
      },
@@ -666,13 +761,18 @@ data:
         "vaultId": "ABSAZAJJ-TENANT-ACC-4127092603",
         "accountName": "JPS HOLDINGS (PTY) LTD",
         "accountType": "CUSTOMER",
-        "evidence": "provisioned 2026-12-29 repair for USETTL crossing XNG-MY349MH4-6EC190EA (PMT-JPSHOLDINGS-ZAR125M-20261225) beneficiary credit leg ACCOUNT_NOT_PROVISIONED"
+        "evidence": "provisioned 2026-12-30 re-repair for USETTL crossing XNG-MY349MH4-6EC190EA (PMT-JPSHOLDINGS-ZAR125M-20261225) beneficiary credit leg ACCOUNT_NOT_PROVISIONED"
        },
        "4078012345": {
         "vaultId": "ABSAZAJJ-TENANT-ACC-4078012345",
         "accountName": "Provisioned 4078012345 (treasury attribution account)",
         "accountType": "TREASURY",
-        "evidence": "provisioned 2026-12-29 repair for USETTL crossing XNG-MY349MH4-6EC190EA (PMT-JPSHOLDINGS-ZAR125M-20261225) treasury/source account ACCOUNT_NOT_PROVISIONED"
+        "evidence": "provisioned 2026-12-30 re-repair for USETTL crossing XNG-MY349MH4-6EC190EA (PMT-JPSHOLDINGS-ZAR125M-20261225) treasury/source account ACCOUNT_NOT_PROVISIONED"
+       },
+       "9096349421": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-9096349421",
+        "accountName": "MP BESTER",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -792,7 +892,37 @@ data:
         "vaultId": "CABLZAJJ-TENANT-ACC-2543970866",
         "accountName": "Joint Economic Business - Dr Ricardo Oliver",
         "accountType": "CUSTOMER",
-        "evidence": "provisioned 2026-12-29 repair for USETTL crossing XNG-MY729EHG-10978926 (DR-OLIVER-ONBOARDING-PAYMENT) beneficiary credit leg ACCOUNT_NOT_PROVISIONED"
+        "evidence": "provisioned 2026-12-30 re-repair for USETTL crossing XNG-MY729EHG-10978926 (DR-OLIVER-ONBOARDING-PAYMENT) beneficiary credit leg ACCOUNT_NOT_PROVISIONED"
+       },
+       "1587554303": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1587554303",
+        "accountName": "Laureen Zaaiman",
+        "accountType": "CUSTOMER"
+       },
+       "1620152760": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1620152760",
+        "accountName": "Ernest Saunders",
+        "accountType": "CUSTOMER"
+       },
+       "1889976286": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1889976286",
+        "accountName": "Deon Nico Strydom",
+        "accountType": "CUSTOMER"
+       },
+       "2145943702": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-2145943702",
+        "accountName": "Moegammad Zieyaad Hattas",
+        "accountType": "CUSTOMER"
+       },
+       "2408497112": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-2408497112",
+        "accountName": "Erwin Da Gama",
+        "accountType": "CUSTOMER"
+       },
+       "2552832292": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-2552832292",
+        "accountName": "David Andrew Ford",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -819,6 +949,16 @@ data:
         "accountName": "Provisioned SOV-DISCZAJ2-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "15743054579": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-15743054579",
+        "accountName": "Willem Adriaan Bezuidenhout",
+        "accountType": "CUSTOMER"
+       },
+       "17294452120": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-17294452120",
+        "accountName": "Phemelo Ntsimane",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -925,6 +1065,22 @@ data:
         "accountName": "Provisioned OMEGA777-NOSTRO-FIRNZAJJ-ZAR (DEBIT leg mirror)",
         "accountType": "NOSTRO",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "62819733272": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-62819733272",
+        "accountName": "Eric Xander Striger",
+        "accountType": "CUSTOMER"
+       },
+       "62928406017": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-62928406017",
+        "accountName": "Mncedisi Mlilo",
+        "accountType": "CUSTOMER"
+       },
+       "ZA-TREASURY": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-ZA-TREASURY",
+        "accountName": "Provisioned ZA-TREASURY",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (crossing credit)"
        }
       },
       "vaultLinkages": {
@@ -1031,6 +1187,11 @@ data:
         "accountName": "Provisioned SOV-IVESZAJJ-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "10012696544": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-10012696544",
+        "accountName": "Frederick Daniel Hawman",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -1227,6 +1388,80 @@ data:
         "accountName": "sarb beneficiary nostro at Mercantile (PA0009525)",
         "accountType": "NOSTRO",
         "currency": "ZAR"
+       },
+       "777-020739273-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-020739273-ZAR",
+        "accountName": "standardbank beneficiary nostro at Mercantile (020739273 INOTRAH)",
+        "accountType": "NOSTRO"
+       },
+       "777-10277185279-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-10277185279-ZAR",
+        "accountName": "standardbank beneficiary nostro at Mercantile (10277185279 BW Maiden signature)",
+        "accountType": "NOSTRO"
+       },
+       "777-ACBAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-AFRAZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-MORRISON": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-MORRISON",
+        "accountName": "Morrison Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-RSIKHOMO": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-RSIKHOMO",
+        "accountName": "Royal Sikhomo Bank nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-SBZAZAJJ-AED": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-AED",
+        "accountName": "Standard Bank of South Africa AED nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-SRESERVE": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-SRESERVE",
+        "accountName": "Sovereign Reserve Bank (SRB) nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-PA0009525-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-PA0009525-EUR",
+        "accountName": "sarb beneficiary nostro at Mercantile (PA0009525 EUR)",
+        "accountType": "NOSTRO",
+        "currency": "EUR"
+       },
+       "777-PA0009525-USD": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-PA0009525-USD",
+        "accountName": "sarb beneficiary nostro at Mercantile (PA0009525 USD)",
+        "accountType": "NOSTRO",
+        "currency": "USD"
+       },
+       "777-226-5267429-USD": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-226-5267429-USD",
+        "accountName": "smbc beneficiary nostro at Mercantile (226-5267429 USD)",
+        "accountType": "NOSTRO",
+        "currency": "USD"
+       },
+       "777-226-5267429-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-226-5267429-EUR",
+        "accountName": "smbc beneficiary nostro at Mercantile (226-5267429 EUR)",
+        "accountType": "NOSTRO",
+        "currency": "EUR"
+       },
+       "777-ASWMZAJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ASWMZAJJ",
+        "accountName": "African Sovereign Wealth nostro at Mercantile",
+        "accountType": "NOSTRO"
+       },
+       "777-ANDILEJJ": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-777-ANDILEJJ",
+        "accountName": "Andile nostro at Mercantile",
+        "accountType": "NOSTRO"
        }
       }
      },
@@ -1263,6 +1498,11 @@ data:
         "accountName": "Provisioned SOV-NEDSZAJJ-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "1321626916": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-1321626916",
+        "accountName": "Brett Riley",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -1363,6 +1603,26 @@ data:
         "accountName": "Prudential Authority",
         "accountType": "CUSTOMER",
         "currency": "ZAR"
+       },
+       "PA0009525-EUR": {
+        "vaultId": "SARBZAJP-TENANT-ACC-PA0009525-EUR",
+        "accountName": "Prudential Authority EUR",
+        "accountType": "CUSTOMER",
+        "currency": "EUR",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (accountVaults)"
+       },
+       "PA0009525-USD": {
+        "vaultId": "SARBZAJP-TENANT-ACC-PA0009525-USD",
+        "accountName": "Prudential Authority USD",
+        "accountType": "CUSTOMER",
+        "currency": "USD",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (accountVaults)"
+       },
+       "PA000925": {
+        "vaultId": "SARBZAJP-TENANT-ACC-PA000925",
+        "accountName": "Provisioned PA000925",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (crossing credit)"
        }
       }
      },
@@ -1467,6 +1727,11 @@ data:
         "accountName": "Provisioned SOV-ZERBZAJJ-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "80205418509": {
+        "vaultId": "ZERMZAJJ-TENANT-ACC-80205418509",
+        "accountName": "Etienne Dundee Walters-Du Plooy",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -1630,6 +1895,11 @@ data:
         "accountName": "Provisioned SOV-BOFAUS3N-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "325155031900": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-325155031900",
+        "accountName": "Nathan Mangold",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -1832,6 +2102,11 @@ data:
         "accountName": "Provisioned SOV-WFBIUS6S-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "7560038999": {
+        "vaultId": "WFBIUS6S-TENANT-ACC-7560038999",
+        "accountName": "Michael Strasser",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -2385,6 +2660,12 @@ data:
         "accountName": "Provisioned SOV-ZKBKCHZZ-M-TREASURY (DEBIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "DE44503240003000031952": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-DE44503240003000031952",
+        "accountName": "Provisioned DE44503240003000031952",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (crossing credit)"
        }
       }
      },
@@ -2489,6 +2770,11 @@ data:
         "accountName": "Provisioned SOV-LOYDGB2L-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "50658668": {
+        "vaultId": "LOYDGB2L-TENANT-ACC-50658668",
+        "accountName": "Wafa Iqbal",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -2755,6 +3041,11 @@ data:
         "accountName": "Provisioned SOV-TDOMUS33-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "2506064": {
+        "vaultId": "TDBANK-ACC-2506064",
+        "accountName": "Albert P Vandal",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -2806,6 +3097,12 @@ data:
         "vaultId": "ABSAUGANDA-ACC-ABSAUGANDA-SETTLEMENT-USD",
         "accountName": "Absa Uganda Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-BARCUGKX-M-TREASURY": {
+        "vaultId": "ABSAUGANDA-ACC-SOV-BARCUGKX-M-TREASURY",
+        "accountName": "Provisioned SOV-BARCUGKX-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2821,11 +3118,18 @@ data:
         "vaultId": "ADCB-ACC-ADCB-SETTLEMENT-USD",
         "accountName": "Adcb Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-ADCBAEAA-M-TREASURY": {
+        "vaultId": "ADCB-ACC-SOV-ADCBAEAA-M-TREASURY",
+        "accountName": "Provisioned SOV-ADCBAEAA-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
      "bank-of-japan": {
-      "aliasOf": "boj"
+      "aliasOf": "boj",
+      "accounts": {}
      },
      "bank-of-uganda": {
       "tenantVaultId": "BANKOFUGANDA",
@@ -2839,6 +3143,12 @@ data:
         "vaultId": "BANKOFUGANDA-ACC-BANKOFUGANDA-SETTLEMENT-USD",
         "accountName": "Bank Of Uganda Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-UGBAUGKA-M-TREASURY": {
+        "vaultId": "BANKOFUGANDA-ACC-SOV-UGBAUGKA-M-TREASURY",
+        "accountName": "Provisioned SOV-UGBAUGKA-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2857,22 +3167,22 @@ data:
        },
        "BOJPJPJT-PAIRED-ALLOC-212": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-212",
-        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-212",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-212",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
        },
        "BOJPJPJT-PAIRED-ALLOC-213": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-213",
-        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-213",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-213",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
        },
        "BOJPJPJT-PAIRED-ALLOC-214": {
         "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-214",
-        "accountName": "Bank of Japan Central Bank Master Vault — CSRB Sovereign Perpetual Grant ALLOC-214 — Deutsche EUR float seed designation (owner-authorized 2026-12-06)",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-214 \u2014 Deutsche EUR float seed designation (owner-authorized 2026-12-06)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
        },
        "CSRB-SOVEREIGN-PERPETUAL-GRANT": {
         "vaultId": "BOJ-ACC-CSRB-SOVEREIGN-PERPETUAL-GRANT",
-        "accountName": "CSRB Sovereign Perpetual Grant — master pool (unallocated backing, owner-declared)",
+        "accountName": "CSRB Sovereign Perpetual Grant \u2014 master pool (unallocated backing, owner-declared)",
         "accountType": "CENTRAL_BANK_MASTER_VAULT"
        },
        "DEUTDEFF-VOSTRO-USD": {
@@ -2894,17 +3204,25 @@ data:
         "vaultId": "BOJPJPJT-TENANT-ACC-KORENET-NOSTRO-JPY",
         "accountName": "KoreNet nostro - JPY nostro opened by KoreNet for Bank of Japan",
         "accountType": "OPERATING",
-        "evidence": "member postingAccountId - usettl registry sync"
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (postingAccountId)"
        },
        "BANKOFJAPAN-TREASURY-USD": {
         "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-TREASURY-USD",
         "accountName": "Bank Of Japan Treasury USD Account",
-        "accountType": "TREASURY"
+        "accountType": "TREASURY",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (accountVaults)"
        },
        "BANKOFJAPAN-SETTLEMENT-USD": {
         "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-SETTLEMENT-USD",
         "accountName": "Bank Of Japan Settlement USD Account",
-        "accountType": "NOSTRO"
+        "accountType": "NOSTRO",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (accountVaults)"
+       },
+       "SOV-BOJPJPJT-M-TREASURY": {
+        "vaultId": "BOJ-ACC-SOV-BOJPJPJT-M-TREASURY",
+        "accountName": "Provisioned SOV-BOJPJPJT-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2945,6 +3263,12 @@ data:
         "vaultId": "CAPITALONE-ACC-CAPITALONE-SETTLEMENT-USD",
         "accountName": "Capital One Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-HIBKUS44-M-TREASURY": {
+        "vaultId": "CAPITALONE-ACC-SOV-HIBKUS44-M-TREASURY",
+        "accountName": "Provisioned SOV-HIBKUS44-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2966,6 +3290,12 @@ data:
         "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Central Bank of Eswatini",
         "accountType": "OPERATING",
         "evidence": "mirrored from eswatini-central-bank institution key - same central bank under two connector keys; merge candidate"
+       },
+       "SOV-SWAZSZMB-M-TREASURY": {
+        "vaultId": "CENTRALBANKESWATINI-ACC-SOV-SWAZSZMB-M-TREASURY",
+        "accountName": "Provisioned SOV-SWAZSZMB-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2981,6 +3311,12 @@ data:
         "vaultId": "CENTRALBANKOMAN-ACC-CENTRALBANKOMAN-SETTLEMENT-USD",
         "accountName": "Central Bank Oman Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CBOMOMRU-M-TREASURY": {
+        "vaultId": "CENTRALBANKOMAN-ACC-SOV-CBOMOMRU-M-TREASURY",
+        "accountName": "Provisioned SOV-CBOMOMRU-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -2996,6 +3332,12 @@ data:
         "vaultId": "CENTRALBANKUAE-ACC-CENTRALBANKUAE-SETTLEMENT-USD",
         "accountName": "Central Bank Uae Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CBAUAEAA-M-TREASURY": {
+        "vaultId": "CENTRALBANKUAE-ACC-SOV-CBAUAEAA-M-TREASURY",
+        "accountName": "Provisioned SOV-CBAUAEAA-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3011,6 +3353,12 @@ data:
         "vaultId": "CHARLESSCHWAB-ACC-CHARLESSCHWAB-SETTLEMENT-USD",
         "accountName": "Charles Schwab Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CSCHUS6S-M-TREASURY": {
+        "vaultId": "CHARLESSCHWAB-ACC-SOV-CSCHUS6S-M-TREASURY",
+        "accountName": "Provisioned SOV-CSCHUS6S-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3026,6 +3374,12 @@ data:
         "vaultId": "CLEARBANKEUROPE-ACC-CLEARBANKEUROPE-SETTLEMENT-EUR",
         "accountName": "Clearbank Europe Settlement EUR Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-CLRBNL2A-M-TREASURY": {
+        "vaultId": "CLEARBANKEUROPE-ACC-SOV-CLRBNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-CLRBNL2A-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3041,6 +3395,12 @@ data:
         "vaultId": "DENEDERLANDSEBANK-ACC-DENEDERLANDSEBANK-SETTLEMENT-EUR",
         "accountName": "De Nederlandse Bank Settlement EUR Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-FLORNL2A-M-TREASURY": {
+        "vaultId": "DENEDERLANDSEBANK-ACC-SOV-FLORNL2A-M-TREASURY",
+        "accountName": "Provisioned SOV-FLORNL2A-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3068,6 +3428,12 @@ data:
         "accountName": "Provisioned DE76701695980000635022 (CREDIT leg mirror)",
         "accountType": "CUSTOMER",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "SOV-MARKDEFF-M-TREASURY": {
+        "vaultId": "DEUTSCHEBUNDESBANK-ACC-SOV-MARKDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-MARKDEFF-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3088,6 +3454,12 @@ data:
         "vaultId": "ECBFDEFF-TENANT-ACC-KORENET-NOSTRO-EUR",
         "accountName": "KoreNet nostro - EUR nostro opened by KoreNet for European Central Bank",
         "accountType": "OPERATING"
+       },
+       "SOV-ECBFDEFF-M-TREASURY": {
+        "vaultId": "ECB-ACC-SOV-ECBFDEFF-M-TREASURY",
+        "accountName": "Provisioned SOV-ECBFDEFF-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3108,6 +3480,12 @@ data:
         "vaultId": "FRNYUS33-TENANT-ACC-KORENET-NOSTRO-USD",
         "accountName": "KoreNet nostro - USD nostro opened by KoreNet for Federal Reserve System",
         "accountType": "OPERATING"
+       },
+       "SOV-FRNYUS33-M-TREASURY": {
+        "vaultId": "FEDERALRESERVE-ACC-SOV-FRNYUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-FRNYUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3123,6 +3501,12 @@ data:
         "vaultId": "FIRSTABUDHABI-ACC-FIRSTABUDHABI-SETTLEMENT-USD",
         "accountName": "First Abu Dhabi Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-NBADOMAS-M-TREASURY": {
+        "vaultId": "FIRSTABUDHABI-ACC-SOV-NBADOMAS-M-TREASURY",
+        "accountName": "Provisioned SOV-NBADOMAS-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3138,6 +3522,12 @@ data:
         "vaultId": "PNC-ACC-PNC-SETTLEMENT-USD",
         "accountName": "Pnc Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-PNCCUS33-M-TREASURY": {
+        "vaultId": "PNC-ACC-SOV-PNCCUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-PNCCUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3146,7 +3536,7 @@ data:
       "accounts": {
        "4108061": {
         "vaultId": "SMBC-ACC-4108061",
-        "accountName": "Marine Foundation â€” SMBC Head Office (branch 200) Joint Escrow Receiving Account",
+        "accountName": "Marine Foundation \u00e2\u20ac\u201d SMBC Head Office (branch 200) Joint Escrow Receiving Account",
         "accountType": "BENEFICIARY-RECEIVING"
        },
        "SMBC-TREASURY-USD": {
@@ -3161,12 +3551,12 @@ data:
        },
        "SMBCJPJT-PAIRED-ALLOC-210": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-210",
-        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-210",
+        "accountName": "Marine Foundation Account \u00e2\u20ac\u201d CSRB Sovereign Perpetual Grant Vault ALLOC-210",
         "accountType": "SOVEREIGN_GRANT_VAULT"
        },
        "SMBCJPJT-PAIRED-ALLOC-211": {
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
-        "accountName": "Marine Foundation Account â€” CSRB Sovereign Perpetual Grant Vault ALLOC-211",
+        "accountName": "Marine Foundation Account \u00e2\u20ac\u201d CSRB Sovereign Perpetual Grant Vault ALLOC-211",
         "accountType": "SOVEREIGN_GRANT_VAULT"
        },
        "KORENET-NOSTRO-JPY": {
@@ -3214,6 +3604,24 @@ data:
         "accountName": "Provisioned CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213 (CREDIT leg mirror)",
         "accountType": "ESCROW",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "SOV-SMBCJPJT-M-TREASURY": {
+        "vaultId": "SMBC-ACC-SOV-SMBCJPJT-M-TREASURY",
+        "accountName": "Provisioned SOV-SMBCJPJT-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
+       },
+       "225-5267429": {
+        "vaultId": "SMBCJPJT-TENANT-ACC-225-5267429",
+        "accountName": "Koichi Tsuda \u2014 SMBC Main Account (mis-keyed branch 225, reversed)",
+        "accountType": "OPERATING",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (accountVaults)"
+       },
+       "KORE-COLLECTIVE-CORP": {
+        "vaultId": "SMBCJPJT-TENANT-ACC-KORE-COLLECTIVE-CORP",
+        "accountName": "Kore Collective Pty Ltd \u2014 Corporate Account (KoreNet tenant KORE-COLLECTIVE-PTY-LTD)",
+        "accountType": "CORPORATE",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (accountVaults)"
        }
       }
      },
@@ -3229,6 +3637,12 @@ data:
         "vaultId": "SOHARINTERNATIONAL-ACC-SOHARINTERNATIONAL-SETTLEMENT-USD",
         "accountName": "Sohar International Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-BSOTOMRU-M-TREASURY": {
+        "vaultId": "SOHARINTERNATIONAL-ACC-SOV-BSOTOMRU-M-TREASURY",
+        "accountName": "Provisioned SOV-BSOTOMRU-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3244,6 +3658,12 @@ data:
         "vaultId": "STANBICUGANDA-ACC-STANBICUGANDA-SETTLEMENT-USD",
         "accountName": "Stanbic Uganda Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-SBICUGKX-M-TREASURY": {
+        "vaultId": "STANBICUGANDA-ACC-SOV-SBICUGKX-M-TREASURY",
+        "accountName": "Provisioned SOV-SBICUGKX-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3259,6 +3679,12 @@ data:
         "vaultId": "STATESTREET-ACC-STATESTREET-SETTLEMENT-USD",
         "accountName": "State Street Settlement USD Account",
         "accountType": "NOSTRO"
+       },
+       "SOV-SBOSUS33-M-TREASURY": {
+        "vaultId": "STATESTREET-ACC-SOV-SBOSUS33-M-TREASURY",
+        "accountName": "Provisioned SOV-SBOSUS33-M-TREASURY (CREDIT leg mirror)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-24 for USETTL R45m-pattern bank_post backfill (CREDIT leg ACCOUNT_NOT_PROVISIONED)"
        }
       }
      },
@@ -3278,7 +3704,7 @@ data:
        },
        "DE76701695980000635022": {
         "vaultId": "GENODEF1MIB-TENANT-ACC-DE76701695980000635022",
-        "accountName": "Michael Dürr",
+        "accountName": "Michael D\u00fcrr",
         "accountType": "CUSTOMER"
        }
       }
@@ -3300,6 +3726,31 @@ data:
         "vaultId": "TRWIGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
         "accountName": "KoreNet nostro - GBP nostro opened by KoreNet for Wise Payments Limited",
         "accountType": "OPERATING"
+       },
+       "116431496772879": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-116431496772879",
+        "accountName": "Robert Duran",
+        "accountType": "CUSTOMER"
+       },
+       "458148146692943": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-458148146692943",
+        "accountName": "Michael Joseph Iuliuicci",
+        "accountType": "CUSTOMER"
+       },
+       "678525171124268": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-678525171124268",
+        "accountName": "Millicent E Bozeman",
+        "accountType": "CUSTOMER"
+       },
+       "GB05TRWI23147020245951": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-GB05TRWI23147020245951",
+        "accountName": "Zaheer Mohammed Sheikh",
+        "accountType": "CUSTOMER"
+       },
+       "GB20TRWI23147081475767": {
+        "vaultId": "TRWIGB22-TENANT-MASTER-ACC-GB20TRWI23147081475767",
+        "accountName": "Guy R Vandal",
+        "accountType": "CUSTOMER"
        }
       }
      },
@@ -3349,10 +3800,12 @@ data:
       }
      },
      "eswatini-central-bank": {
-      "aliasOf": "central-bank-eswatini"
+      "aliasOf": "central-bank-eswatini",
+      "accounts": {}
      },
      "eswatini-bank": {
-      "aliasOf": "sdsbszmb-swazi-bank"
+      "aliasOf": "sdsbszmb-swazi-bank",
+      "accounts": {}
      },
      "bank-of-england": {
       "tenantVaultId": "BKENGB33-TENANT-MASTER",
@@ -3391,7 +3844,7 @@ data:
         "vaultId": "SDSBSZMB-TENANT-ACC-KORENET-NOSTRO-SZL",
         "accountName": "KoreNet nostro - SZL nostro opened by KoreNet for Eswatini Bank / Swazi Bank",
         "accountType": "OPERATING",
-        "evidence": "alias eswatini-bank carried divergent vault ESWASDMA-TENANT-ACC-KORENET-NOSTRO-SZL — canonical SDSBSZMB kept"
+        "evidence": "alias eswatini-bank carried divergent vault ESWASDMA-TENANT-ACC-KORENET-NOSTRO-SZL \u2014 canonical SDSBSZMB kept"
        }
       }
      },
@@ -3432,6 +3885,179 @@ data:
         "evidence": "owner-directed registry pairing 2026-12-23; bank-side confirmation not evidenced"
        }
       }
+     },
+     "acb": {
+      "tenantVaultId": "ACBAZAJJ-TENANT",
+      "accounts": {
+       "777-ACBAZAJJ": {
+        "vaultId": "ACBAZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank ZAR vostro mirror - nostro 777-ACBAZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-ACBAZAJJ-KORE": {
+        "vaultId": "ACBAZAJJ-TENANT-ACC-777-ACBAZAJJ-KORE",
+        "accountName": "African Central Bank ZAR vostro mirror - nostro 777-ACBAZAJJ hosted at KoreNet (KOREZAJJ)",
+        "accountType": "VOSTRO"
+       }
+      }
+     },
+     "afra": {
+      "tenantVaultId": "AFRAZAJJ-TENANT",
+      "accounts": {
+       "777-AFRAZAJJ": {
+        "vaultId": "AFRAZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority ZAR vostro mirror - nostro 777-AFRAZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-AFRAZAJJ-KORE": {
+        "vaultId": "AFRAZAJJ-TENANT-ACC-777-AFRAZAJJ-KORE",
+        "accountName": "African Financial Regulatory Authority ZAR vostro mirror - nostro 777-AFRAZAJJ hosted at KoreNet (KOREZAJJ)",
+        "accountType": "VOSTRO"
+       }
+      }
+     },
+     "asw": {
+      "tenantVaultId": "ASWMZAJJ-TENANT",
+      "accounts": {
+       "777-ASWMZAJJ": {
+        "vaultId": "ASWMZAJJ-TENANT-ACC-777-ASWMZAJJ",
+        "accountName": "African Sovereign Wealth ZAR vostro mirror - nostro 777-ASWMZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-ASWMZAJJ-KORE": {
+        "vaultId": "ASWMZAJJ-TENANT-ACC-777-ASWMZAJJ-KORE",
+        "accountName": "African Sovereign Wealth ZAR vostro mirror - nostro 777-ASWMZAJJ hosted at KoreNet (KOREZAJJ)",
+        "accountType": "VOSTRO"
+       }
+      }
+     },
+     "commercial-bank-za": {
+      "tenantVaultId": "COMMERCIAL-BANK-ZA-TENANT",
+      "accounts": {
+       "53002613917": {
+        "vaultId": "COMMERCIAL-BANK-ZA-TENANT-ACC-53002613917",
+        "accountName": "Daniel Venges",
+        "accountType": null
+       }
+      }
+     },
+     "community-federal": {
+      "tenantVaultId": "COMMUNITY-FEDERAL-TENANT",
+      "accounts": {
+       "822000566447": {
+        "vaultId": "COMMUNITY-FEDERAL-TENANT-ACC-822000566447",
+        "accountName": "Robert Terhune III",
+        "accountType": null
+       }
+      }
+     },
+     "esl-fcu": {
+      "tenantVaultId": "ESL-FCU-TENANT",
+      "accounts": {
+       "1378229858": {
+        "vaultId": "ESL-FCU-TENANT-ACC-1378229858",
+        "accountName": "Kris William Barrett",
+        "accountType": null
+       }
+      }
+     },
+     "florence-bank": {
+      "tenantVaultId": "FLORENCE-BANK-TENANT",
+      "accounts": {
+       "1982063413": {
+        "vaultId": "FLORENCE-BANK-TENANT-ACC-1982063413",
+        "accountName": "Sarah Thompson",
+        "accountType": null
+       }
+      }
+     },
+     "korenet": {
+      "tenantVaultId": "KOREZAJJ-TENANT",
+      "accounts": {
+       "777-KOREZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-KOREZAJJ",
+        "accountName": "KoreNet ZAR vostro mirror - nostro 777-KOREZAJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-ASWMZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-ASWMZAJJ",
+        "accountName": "African Sovereign Wealth nostro at KoreNet",
+        "accountType": "NOSTRO"
+       },
+       "777-AFRAZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-AFRAZAJJ",
+        "accountName": "African Financial Regulatory Authority nostro at KoreNet",
+        "accountType": "NOSTRO"
+       },
+       "777-ACBAZAJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-ACBAZAJJ",
+        "accountName": "African Central Bank nostro at KoreNet",
+        "accountType": "NOSTRO"
+       },
+       "777-ANDILEJJ": {
+        "vaultId": "KOREZAJJ-TENANT-ACC-777-ANDILEJJ",
+        "accountName": "Andile nostro at KoreNet",
+        "accountType": "NOSTRO"
+       }
+      }
+     },
+     "morrison-bank": {
+      "tenantVaultId": "MORRISON-TENANT",
+      "accounts": {
+       "777-MORRISON": {
+        "vaultId": "MORRISON-TENANT-ACC-777-MORRISON",
+        "accountName": "Morrison Bank ZAR vostro mirror - nostro 777-MORRISON hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (postingAccountId)"
+       }
+      }
+     },
+     "royal-sikhomo-bank": {
+      "tenantVaultId": "RSIKHOMO-TENANT",
+      "accounts": {
+       "777-RSIKHOMO": {
+        "vaultId": "RSIKHOMO-TENANT-ACC-777-RSIKHOMO",
+        "accountName": "Royal Sikhomo Bank ZAR vostro mirror - nostro 777-RSIKHOMO hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (postingAccountId)"
+       }
+      }
+     },
+     "srb": {
+      "tenantVaultId": "SRESERVE-TENANT",
+      "accounts": {
+       "777-SRESERVE": {
+        "vaultId": "SRESERVE-TENANT-ACC-777-SRESERVE",
+        "accountName": "Sovereign Reserve Bank (SRB) ZAR vostro mirror - nostro 777-SRESERVE hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (postingAccountId)"
+       }
+      }
+     },
+     "andile": {
+      "tenantVaultId": "ANDILEJJ-TENANT",
+      "accounts": {
+       "777-ANDILEJJ": {
+        "vaultId": "ANDILEJJ-TENANT-ACC-777-ANDILEJJ",
+        "accountName": "Andile ZAR vostro mirror - nostro 777-ANDILEJJ hosted at Mercantile (LISAZAJJ)",
+        "accountType": "VOSTRO"
+       },
+       "777-ANDILEJJ-KORE": {
+        "vaultId": "ANDILEJJ-TENANT-ACC-777-ANDILEJJ-KORE",
+        "accountName": "Andile ZAR vostro mirror - nostro 777-ANDILEJJ hosted at KoreNet (KOREZAJJ)",
+        "accountType": "VOSTRO"
+       }
+      }
+     },
+     "kore": {
+      "tenantVaultId": "LISAZAJJ-TENANT",
+      "accounts": {
+       "160230097208": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-160230097208",
+        "accountName": "Provisioned 160230097208",
+        "accountType": "CUSTOMER",
+        "evidence": "auto-provisioned 2026-12-30 unprovisioned-account sweep (crossing debit)"
+       }
+      }
      }
     }
-    
