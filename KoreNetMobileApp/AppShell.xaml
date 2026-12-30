@@ -42,6 +42,9 @@
     <FlyoutItem Title="Reconciliation">
         <ShellContent ContentTemplate="{DataTemplate local:ReconciliationPage}" Route="reconciliation" />
     </FlyoutItem>
+    <FlyoutItem Title="Network Ops">
+        <ShellContent ContentTemplate="{DataTemplate local:OperationsPage}" Route="operations" />
+    </FlyoutItem>
     <FlyoutItem Title="Documents">
         <ShellContent ContentTemplate="{DataTemplate local:DocumentsPage}" Route="documents" />
     </FlyoutItem>
