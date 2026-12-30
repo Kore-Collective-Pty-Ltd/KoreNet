@@ -62,10 +62,15 @@ from reportlab.platypus import (
 )
 
 # Asset paths for stamps and crests - OFFICIAL KORENATION BRANDING
-KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
-KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
-KORE_STAMP_PATH = (
-    "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+KORENATION_CREST_PATH = str(
+    Path(__file__).resolve().parent.parent / "assets/korenation_crest.png"
+)
+KORENATION_SEAL_PATH = str(
+    Path(__file__).resolve().parent.parent / "assets/korenation_seal.png"
+)
+KORE_STAMP_PATH = str(
+    Path(__file__).resolve().parent.parent
+    / "assets/kore_collective_stamp_signed_dated.png"
 )
 
 

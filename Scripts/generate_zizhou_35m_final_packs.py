@@ -28,8 +28,10 @@ from reportlab.platypus import (
 )
 
 # Output directory
-OUTPUT_DIR = (
-    "/home/ubuntu/repos/KoreNet/payment_confirmations/zizhou_35m_zar_final_packs"
+OUTPUT_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "payment_confirmations",
+    "zizhou_35m_zar_final_packs",
 )
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -644,7 +646,8 @@ def generate_final_pack_pdf(payment):
     elements.append(Spacer(1, 0.2 * inch))
     elements.append(
         Paragraph(
-            "<b>Release Status:</b> FUNDS RELEASE_UNCONFIRMED AND NOT_EVIDENCED", styles["Body2"]
+            "<b>Release Status:</b> FUNDS RELEASE_UNCONFIRMED AND NOT_EVIDENCED",
+            styles["Body2"],
         )
     )
     elements.append(
@@ -1025,7 +1028,9 @@ def generate_final_pack_pdf(payment):
     )
     dl_data = [["Level", "Ledger", "Entry", "Amount"]]
     for i in range(3, 6):
-        dl_data.append([f"L{i}", f"LEDGER-{i}", "NOT_POSTED", f"R{payment['amount']:,.2f}"])
+        dl_data.append(
+            [f"L{i}", f"LEDGER-{i}", "NOT_POSTED", f"R{payment['amount']:,.2f}"]
+        )
     dl_table = Table(dl_data, colWidths=[1 * inch, 2 * inch, 1.5 * inch, 2.5 * inch])
     dl_table.setStyle(
         TableStyle(
