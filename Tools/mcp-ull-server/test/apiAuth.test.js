@@ -1,54 +1,41 @@
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const assert = require('node:assert/strict');
-const { apiBearer, apiDenial, resolveApiAuth } = require('../dist/apiAuth.js');
+const { readApiBearer, apiDenial } = require('../dist/apiAuth.js');
+const origin = 'https://api.korenet.cloud';
 
-const env = {
-  ULL_API_AUTH_MODE: 'workload-identity',
-  KORENET_API_BASE_URL: 'https://api.korenet.cloud',
-  KORENET_API_SCOPE: 'api://korenet-production/.default',
-  AZURE_TENANT_ID: 'tenant',
-  AZURE_CLIENT_ID: 'client',
-  AZURE_FEDERATED_TOKEN_FILE: '/projected/token',
-  KORENET_API_BEARER: 'ignored',
-};
-
-test('AKS requests the scoped SDK token on each read, ignoring static overrides', async () => {
-  const auth = resolveApiAuth(env);
-  assert.equal(auth.workload, true);
-  assert.equal(auth.bearer, undefined);
-  let reads = 0;
-  const source = { getToken: async scope => {
-    assert.equal(scope, env.KORENET_API_SCOPE);
-    return { token: String(++reads), expiresOnTimestamp: Date.now() + 60000 };
-  } };
-  assert.equal(await apiBearer(auth, source), '1');
-  assert.equal(await apiBearer(auth, source), '2');
-});
-
-test('no fallback on rejected, expired or missing workload tokens', async () => {
-  const auth = resolveApiAuth(env);
-  for (const token of [null, { token: 'expired', expiresOnTimestamp: 1 }]) {
-    await assert.rejects(apiBearer(auth, { getToken: async () => token }), /missing or expired/);
-  }
-  await assert.rejects(apiBearer(auth, {
-    getToken: async () => { throw new Error('sensitive detail'); },
-  }), /^Error: ULL API token acquisition failed$/);
-});
-
-test('misdirected or incomplete workload configuration fails closed', () => {
-  for (const key of Object.keys(env).filter(k => k !== 'KORENET_API_BEARER')) {
-    assert.throws(() => resolveApiAuth({ ...env, [key]: '' }));
+test('reads rotation from disk and fails closed on removal or malformed material', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ull-read-'));
+  const file = path.join(dir, 'token');
+  try {
+    assert.throws(() => readApiBearer(origin, file), /unavailable/);
+    for (const input of ['', 'bad', 'a.b.c\r\ninvalid']) {
+      fs.writeFileSync(file, input);
+      assert.throws(() => readApiBearer(origin, file), /projection invalid/);
+    }
+    // Parser inputs only. No HTTP request or simulated API success.
+    for (const input of ['a.b.c', 'd.e.f']) {
+      fs.writeFileSync(file, input + '\n');
+      assert.equal(readApiBearer(origin, file), input);
+    }
+    fs.unlinkSync(file);
+    assert.throws(() => readApiBearer(origin, file), /unavailable/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('API denial retains the status and excludes query details', () => {
+test('rejects credentials for alternate origins before reading files', () => {
+  for (const url of ['http://api.korenet.cloud', origin + '.invalid', origin + '@example.org']) {
+    assert.throws(() => readApiBearer(url, ''), /origin/);
+  }
+});
+
+test('API denial retains status without exposing query details', () => {
   for (const status of [401, 403]) {
     const err = apiDenial(status, '/status?details=private');
     assert.equal(err.statusCode, status);
     assert.equal(err.message.includes('private'), false);
   }
-});
-
-test('preserves explicit bearer for existing deployments without the AKS mode', async () => {
-  const auth = resolveApiAuth({ KORENET_API_BEARER: 'existing' });
-  assert.equal(await apiBearer(auth, {}), 'existing');
 });

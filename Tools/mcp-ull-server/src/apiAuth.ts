@@ -1,44 +1,21 @@
-type ApiCredential = {
-  getToken(scope: string): Promise<{ token: string; expiresOnTimestamp: number } | null>;
-};
+import { readFileSync } from 'node:fs';
 
-type Settings = Readonly<Record<string, string | undefined>>;
-
-// The AKS deployment uses the existing projected service account identity.
-// Never substitute a process bearer, interactive account or node identity.
-export function resolveApiAuth(env: Settings) {
-  const mode = env.ULL_API_AUTH_MODE;
-  if (mode === 'workload-identity') {
-    if (env.KORENET_API_BASE_URL !== 'https://api.korenet.cloud' ||
-        env.KORENET_API_SCOPE !== 'api://korenet-production/.default') {
-      throw new Error('ULL workload identity requires the production API origin and audience');
-    }
-    if (!env.AZURE_CLIENT_ID || !env.AZURE_TENANT_ID || !env.AZURE_FEDERATED_TOKEN_FILE) {
-      throw new Error('ULL workload identity projection is incomplete');
-    }
-    return { workload: true, scope: env.KORENET_API_SCOPE, bearer: undefined };
+// Read the current projection for every request. The API validates the JWT.
+// Neither a signing key nor a general-purpose gateway token belongs here.
+export function readApiBearer(origin: string, file: string): string {
+  if (origin !== 'https://api.korenet.cloud') {
+    throw new Error('ULL read credential requires the approved API origin');
   }
-  if (mode !== undefined) throw new Error('Unknown ULL API authentication mode');
-  return {
-    workload: false,
-    scope: env.KORENET_API_SCOPE ?? `${env.KORENET_API_BASE_URL}/.default`,
-    bearer: env.KORENET_API_BEARER,
-  };
-}
-
-export async function apiBearer(auth: ReturnType<typeof resolveApiAuth>, credential: ApiCredential) {
-  if (!auth.workload && auth.bearer !== undefined) {
-    if (!auth.bearer.trim()) throw new Error('Empty ULL API bearer');
-    return auth.bearer;
+  let value: string;
+  try {
+    value = readFileSync(file, 'utf8').trim();
+  } catch {
+    throw new Error('ULL API credential projection unavailable');
   }
-  const access = await credential.getToken(auth.scope).catch(() => {
-    throw new Error('ULL API token acquisition failed');
-  });
-  if (!access?.token || !Number.isFinite(access.expiresOnTimestamp) ||
-      access.expiresOnTimestamp <= Date.now()) {
-    throw new Error('ULL API token missing or expired');
+  if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)) {
+    throw new Error('ULL API credential projection invalid');
   }
-  return access.token;
+  return value;
 }
 
 export function apiDenial(status: number, path: string): Error {
