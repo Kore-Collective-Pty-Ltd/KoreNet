@@ -34,7 +34,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isSignInReturn(window.location)) return;
     const token = localStorage.getItem('vip_token');
     const userData = localStorage.getItem('vip_user');
-    
+
     if (token && userData) {
       try {
         const parsedUser = JSON.parse(userData);
@@ -77,13 +77,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isSuperAdmin = (): boolean => {
     if (!decodedToken) return false;
-    
+
     const role = decodedToken.role?.toLowerCase();
     const roles = decodedToken.roles?.map(r => r.toLowerCase()) || [];
-    
-    return role === 'superadmin' || 
-           role === 'super_admin' || 
-           roles.includes('superadmin') || 
+
+    return role === 'superadmin' ||
+           role === 'super_admin' ||
+           roles.includes('superadmin') ||
            roles.includes('super_admin') ||
            decodedToken.permissions?.includes('superadmin:*') ||
            false;
@@ -91,11 +91,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isAdmin = (): boolean => {
     if (!decodedToken) return false;
-    
+
     const role = decodedToken.role?.toLowerCase();
     const roles = decodedToken.roles?.map(r => r.toLowerCase()) || [];
-    
-    return role === 'admin' || 
+
+    return role === 'admin' ||
            roles.includes('admin') ||
            decodedToken.permissions?.includes('admin:*') ||
            isSuperAdmin();
@@ -104,20 +104,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const can = (permission: string): boolean => {
     if (isSuperAdmin()) return true;
     if (!decodedToken) return false;
-    
+
     const permissions = decodedToken.permissions || user?.permissions || [];
-    
-    return permissions.includes(permission) || 
+
+    return permissions.includes(permission) ||
            permissions.includes(permission.split(':')[0] + ':*') ||
            permissions.includes('*');
   };
 
   const hasRole = (role: string): boolean => {
     if (!decodedToken) return false;
-    
+
     const userRole = decodedToken.role?.toLowerCase();
     const userRoles = decodedToken.roles?.map(r => r.toLowerCase()) || [];
-    
+
     return userRole === role.toLowerCase() || userRoles.includes(role.toLowerCase());
   };
 
