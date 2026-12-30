@@ -66,6 +66,7 @@ _ARCHITECTURE_ALIASES = {
     "kore-nexus": "nexus-hub",
     "nexus": "nexus-hub",
     "nexus-hub": "nexus-hub",
+    "nexushub": "nexus-hub",
     "nexusfabric": "nexus-fabric",
     "nexus-fabric": "nexus-fabric",
 }
@@ -878,9 +879,14 @@ class NexusHub:
                 "endpointConfigured": bool(item and item.get("endpoint")) if active else False,
                 "runtimeVerification": "NOT_VERIFIED",
             })
-        conflicts = sorted(
+        conflicts = sorted({
             key for key in self._registered_integrations() if _protected_nexus_id(key)
-        )
+        } | {
+            str(svc["key"]) for svc in self._inventory_services
+            if isinstance(svc, dict) and svc.get("key")
+            and _protected_nexus_id(str(svc["key"]))
+            and svc["key"] not in ("nexus-hub", "nexus-fabric")
+        })
         return {
             "schema": "korenet.korenexus.architecture/v1",
             "canonicalProduct": "KoreNexus",
@@ -909,7 +915,8 @@ class NexusHub:
                 "authorizationBoundary": "nexus:admin",
                 "financialExecution": False,
                 "authorityMutation": False,
-                "newDeploymentRequired": False,
+                "separateServiceRequired": False,
+                "releaseVerificationRequired": True,
             },
             "provenance": self._provenance("INTERNAL_AUTHORITATIVE"),
         }
