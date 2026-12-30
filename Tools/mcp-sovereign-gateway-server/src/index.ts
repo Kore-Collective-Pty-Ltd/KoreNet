@@ -1823,16 +1823,16 @@ function buildAgentMailValue(opts: {
 }
 
 function connectorAddrs(): Set<string> {
-  return new Set([CHATGPT_KOREID, 'chatgpt-sovereign-connector', 'fleet', '*'].filter(Boolean) as string[]);
+  return new Set([CHATGPT_KOREID, 'chatgpt-sovereign-connector'].filter((address): address is string => typeof address === 'string' && address.length > 0 && address.trim() === address && !['fleet', '*'].includes(address.toLowerCase())));
 }
 
 function agentMailRecipient(change: unknown): string | null {
   const value = (change as Record<string, unknown>)?.['value'];
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
-  if (v['kind'] !== 'agent-message') return null;
-  const to = String(v['to'] ?? '');
-  return connectorAddrs().has(to) ? to : null;
+  if (v['kind'] !== 'agent-message' && v['kind'] !== 'agent-ack') return null;
+  const to = v['to'];
+  return typeof to === 'string' && connectorAddrs().has(to) ? to : null;
 }
 
 async function agentMailPost(corrId: string, key: string, value: Record<string, unknown>, tags: string[]): Promise<{ httpStatus: number; payload: unknown }> {
@@ -3067,7 +3067,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'agents.inbox',
-    'The bidirectional return channel: read agent-mail envelopes addressed back to this connector (chatgpt KoreID / chatgpt-sovereign-connector / fleet broadcast) or matching a dispatch correlationId — agent responses land here. Honest empty inbox when nothing arrived.',
+    'The bidirectional return channel: read agent-mail envelopes addressed back to this connector (chatgpt KoreID / chatgpt-sovereign-connector), optionally filtered by dispatch correlationId — agent responses land here. Honest empty inbox when nothing arrived.',
     {
       correlationId: z.string().uuid().optional(),
       limit: z.number().int().min(1).max(100).optional(),
