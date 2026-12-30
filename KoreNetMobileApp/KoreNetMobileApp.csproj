@@ -13,8 +13,8 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display Version -->
-		<ApplicationDisplayVersion>777.7.7</ApplicationDisplayVersion>
-		<ApplicationVersion>7777</ApplicationVersion>
+		<ApplicationDisplayVersion>999.999.999</ApplicationDisplayVersion>
+		<ApplicationVersion>999999999</ApplicationVersion>
 
 		<!-- Identity (default / standard sovereign build) -->
 		<ApplicationId>cloud.korenet.mobile</ApplicationId>
@@ -73,10 +73,10 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0066CC" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.png" Color="#0066CC" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0066CC" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#0066CC" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />

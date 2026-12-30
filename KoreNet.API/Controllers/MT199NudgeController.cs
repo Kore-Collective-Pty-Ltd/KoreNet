@@ -37,7 +37,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Sending MT199 nudge for {KoreId} to {BeneficiarySwift}",
+                _logger.LogInformation("Sending MT199 nudge for {KoreId} to {BeneficiarySwift}", 
                     request.KoreId, request.BeneficiarySwift);
                 if (string.IsNullOrEmpty(request.KoreId))
                 {
@@ -165,7 +165,39 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("mt199-nudge/health")]
+        [AllowAnonymous]
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("mt199-nudge/readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("mt199-nudge/metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "MT199Nudge");
 }
     public class MT199NudgeRequest
     {
