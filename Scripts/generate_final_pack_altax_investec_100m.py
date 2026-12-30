@@ -7,7 +7,7 @@ Using the HARD LOCKED template format.
 import os
 import sys
 
-sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import hashlib
 import uuid
@@ -90,7 +90,7 @@ if __name__ == "__main__":
 
     # Create output directory
     output_dir = (
-        f"/home/ubuntu/repos/KoreNet/investec_altax_logistics_100m_zar_{timestamp}"
+        str(Path(__file__).resolve().parent.parent / f"investec_altax_logistics_100m_zar_{timestamp}")
     )
     Path(output_dir).mkdir(parents=True, exist_ok=True)
 

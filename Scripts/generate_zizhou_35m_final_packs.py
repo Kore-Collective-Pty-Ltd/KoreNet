@@ -29,7 +29,7 @@ from reportlab.platypus import (
 
 # Output directory
 OUTPUT_DIR = (
-    "/home/ubuntu/repos/KoreNet/payment_confirmations/zizhou_35m_zar_final_packs"
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "payment_confirmations", "zizhou_35m_zar_final_packs")
 )
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 

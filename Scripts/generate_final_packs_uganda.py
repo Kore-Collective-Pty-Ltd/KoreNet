@@ -10,7 +10,7 @@ Using locked-in template with originator branding.
 import os
 import sys
 
-sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import hashlib
 import uuid
@@ -74,7 +74,7 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-10m-20251002-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_10m_usd_20251002_115715",
+        "output_dir": str(Path(__file__).resolve().parent.parent / "stanbic_uganda_sunex_10m_usd_20251002_115715"),
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -106,7 +106,7 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-100m-20251002-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_100m_usd_20251002_115715",
+        "output_dir": str(Path(__file__).resolve().parent.parent / "stanbic_uganda_sunex_100m_usd_20251002_115715"),
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },

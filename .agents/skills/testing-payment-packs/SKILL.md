@@ -44,14 +44,13 @@ with open('docs/<output_dir>/execution_summary_*.json') as f:
 uetr = d['transaction']['uetr']
 print(f'UETR: {uetr}')
 print(f'Length: {len(uetr)}')
-print(f'Has hyphens: {\"-\" in uetr}')
-print(f'Is alnum: {uetr.isalnum()}')
+import re
+print(f'Valid ISO 20022 UETR: {bool(re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", uetr))}')
 "
 ```
 
 **Critical checks:**
-- UETR must be exactly 36 characters
-- UETR must contain NO hyphens (continuous alphanumeric, not UUID format)
+- UETR is an ISO 20022 UUID: exactly 36 characters in `8-4-4-4-12` hyphenated hexadecimal form (the generators use `uuid.uuid4()` — hyphens are REQUIRED, not a defect)
 - UETR must be consistent across MT103 Block 3 Tag 108, PACS.008 `<UETR>`, MT199 :79 field, and execution_summary.json
 
 ### 3. SWIFT Message Content Validation

@@ -33,7 +33,7 @@ escrow_id = f'ESC-{datetime.now().strftime("%Y%m%d")}-{uuid.uuid4().hex[:12].upp
 ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 # Output path
-output_dir = Path("/home/ubuntu/repos/KoreNet/payment_confirmations")
+output_dir = Path(__file__).resolve().parent.parent / "payment_confirmations"
 output_dir.mkdir(exist_ok=True)
 pdf_path = (
     output_dir
