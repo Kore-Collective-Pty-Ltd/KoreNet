@@ -167,22 +167,6 @@ FIXTURE_ALLOWLIST: dict[tuple[str, str], str] = {
         "azure-sas-shared-access-key",
     ): "test fixture SAS key (high-entropy; not equal to any redacted live key - owner to confirm)",
     (
-        "Tools/mcp-dream-server/src/connectionConfig.test.ts",
-        "password-conn-string",
-    ): "test fixture (synthetic value)",
-    (
-        "Tools/mcp-dream-server/src/connectionConfig.test.ts",
-        "postgres-url-credential",
-    ): "test fixture (synthetic value)",
-    (
-        "Tools/mcp-memory-server/src/connectionConfig.test.ts",
-        "password-conn-string",
-    ): "test fixture (synthetic value)",
-    (
-        "Tools/mcp-memory-server/src/connectionConfig.test.ts",
-        "postgres-url-credential",
-    ): "test fixture (synthetic value)",
-    (
         "Tools/mcp-vectormesh-server/src/connectionConfig.test.ts",
         "password-conn-string",
     ): "test fixture (synthetic value)",
