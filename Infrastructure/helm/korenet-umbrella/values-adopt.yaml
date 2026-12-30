@@ -23320,6 +23320,10 @@ korenet-api:
         pathType: Prefix
         service: korenet-korenet-api
         port: 8080
+      - path: "/api/Watchdog"
+        pathType: Prefix
+        service: korenet-korenet-api
+        port: 8080
       - path: "/api/accounts/v1"
         pathType: Prefix
         service: korenet-korenet-api
