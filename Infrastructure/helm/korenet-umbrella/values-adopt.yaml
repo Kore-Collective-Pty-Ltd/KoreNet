@@ -24301,7 +24301,10 @@ korecard:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 korechain-api:
   image:
-    digest: sha256:5302b89f178538c400164a2f95ab59b4eb18f8dadb3a7dca9ebc0d4dfcda696b
+    # 77.7.7-utcfix-20261230: anchor responses emitted malformed timestamps
+    # ("+00:00Z") that broke .NET GetDateTimeOffset in the escrow anchor client
+    # (UniversalSettlement 500s). Built from charts/korechain-api @ b97f2380.
+    digest: sha256:e21f5c237db96046f1438fbcde86ef12a2e26f4dda0d28557b88c1ef8f57917e
 korechain-listener:
   image:
     digest: sha256:ae381c1a0dcde0a46fdd7ed5cc14d9c59e39d0720a2233086731b7bbd4f5175d

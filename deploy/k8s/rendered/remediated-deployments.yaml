@@ -3261,7 +3261,7 @@ spec:
         envFrom:
         - secretRef:
             name: korenet-servicebus-secret
-        image: korenetsacr.azurecr.io/korechain-api:77.7.7@sha256:63749a5de9bd6945b7a15b9109de5a8812bc089876b097d79d5b940fa97b62bf
+        image: korenetsacr.azurecr.io/korechain-api:77.7.7-utcfix-20261230@sha256:e21f5c237db96046f1438fbcde86ef12a2e26f4dda0d28557b88c1ef8f57917e
         imagePullPolicy: IfNotPresent
         name: korechain-api
         resources: {}

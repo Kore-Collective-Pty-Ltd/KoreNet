@@ -661,6 +661,18 @@ data:
         "accountName": "Provisioned SOV-ABSAZAJJ-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "4127092603": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-4127092603",
+        "accountName": "JPS HOLDINGS (PTY) LTD",
+        "accountType": "CUSTOMER",
+        "evidence": "provisioned 2026-12-29 repair for USETTL crossing XNG-MY349MH4-6EC190EA (PMT-JPSHOLDINGS-ZAR125M-20261225) beneficiary credit leg ACCOUNT_NOT_PROVISIONED"
+       },
+       "4078012345": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-4078012345",
+        "accountName": "Provisioned 4078012345 (treasury attribution account)",
+        "accountType": "TREASURY",
+        "evidence": "provisioned 2026-12-29 repair for USETTL crossing XNG-MY349MH4-6EC190EA (PMT-JPSHOLDINGS-ZAR125M-20261225) treasury/source account ACCOUNT_NOT_PROVISIONED"
        }
       }
      },
@@ -775,6 +787,12 @@ data:
         "accountName": "Provisioned SOV-CABLZAJJ-M-TREASURY (CREDIT leg mirror)",
         "accountType": "TREASURY",
         "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+       },
+       "2543970866": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-2543970866",
+        "accountName": "Joint Economic Business - Dr Ricardo Oliver",
+        "accountType": "CUSTOMER",
+        "evidence": "provisioned 2026-12-29 repair for USETTL crossing XNG-MY729EHG-10978926 (DR-OLIVER-ONBOARDING-PAYMENT) beneficiary credit leg ACCOUNT_NOT_PROVISIONED"
        }
       }
      },
