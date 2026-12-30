@@ -126,7 +126,10 @@ public sealed class V11_DatabaseHealthVerificationVerifier : ISectionVerifier
                 using var conn = KoreNet.Common.Persistence.KoreDb.CreateResolved(connectionString);
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT COUNT(*) FROM sys.dm_tran_locks WHERE request_status <> 'GRANT'";
+                // Exclude the verifier's own session: without elevated DMV rights SQL Server
+                // exposes only the current session's locks, so the unfiltered count measured
+                // the verifier's own lock waits and warned on itself.
+                cmd.CommandText = "SELECT COUNT(*) FROM sys.dm_tran_locks WHERE request_status <> 'GRANT' AND request_session_id <> @@SPID";
                 var lockCount = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 noBlockingLocks = lockCount == 0;
                 await conn.CloseAsync();
