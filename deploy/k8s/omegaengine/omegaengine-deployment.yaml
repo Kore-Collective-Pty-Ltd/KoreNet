@@ -26,7 +26,7 @@ spec:
       serviceAccountName: default
       containers:
         - name: omegaengine
-          image: korenetsacr.azurecr.io/korenet-omegaengine-host:20261226-fabric-rail
+          image: korenetsacr.azurecr.io/korenet-omegaengine-host:20261230-sealfix2
           ports:
             - name: http
               containerPort: 8080
@@ -80,6 +80,10 @@ spec:
               port: 8080
             initialDelaySeconds: 20
             periodSeconds: 30
+          volumeMounts:
+            # Ω03 chaos-experiment evidence survives pod recreation (PVC, azurefile RWX).
+            - name: chaos-evidence
+              mountPath: /app/config/chaos-experiments
           resources:
             requests:
               cpu: 100m
@@ -87,6 +91,10 @@ spec:
             limits:
               cpu: "1"
               memory: 1Gi
+      volumes:
+        - name: chaos-evidence
+          persistentVolumeClaim:
+            claimName: chaos-evidence
 ---
 apiVersion: v1
 kind: Service
