@@ -11,10 +11,9 @@ import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
  *   QUEUED     — recorded locally, feed write not yet confirmed
  *   DELIVERED  — agent-mail feed accepted the envelope (http 2xx)
  *   FAILED     — feed write failed; attempts incremented, dead-lettered at >=3
- *   ACKED      — a recipient agent-ack or reply referencing the correlationId
- *                was observed on the feed
- *   RESPONDED  — a recipient reply (non-ack) referencing the correlationId was
- *                observed on the feed
+ *   ACKED / RESPONDED — legacy terminal states. They are not trustworthy
+ *                without a separately authenticated, durable recipient receipt.
+ *                The shared-memory feed is never such a receipt.
  *
  * Idempotency: messageId is a deterministic hash of (dedupKey, body). Replays
  * of the same dispatch return the existing record instead of double-writing.
@@ -44,6 +43,20 @@ export interface AgentMailboxRecord {
   respondedAtUtc: string | null;
   openedAt: string;
   updatedAt: string;
+}
+
+/** Read-only projection for legacy terminal records; never rewrite the audit history. */
+export type AgentMailboxObservation = Omit<AgentMailboxRecord, 'state'> & {
+  state: AgentMailboxState | 'UNVERIFIED_TERMINAL';
+  historicalState?: 'ACKED' | 'RESPONDED';
+};
+
+function observeMailboxRecord(record: AgentMailboxRecord): AgentMailboxObservation {
+  if (record.state === 'ACKED' || record.state === 'RESPONDED') {
+    return { ...record, state: 'UNVERIFIED_TERMINAL', historicalState: record.state,
+      ackedAtUtc: null, respondedAtUtc: null };
+  }
+  return { ...record };
 }
 
 const MAX_ATTEMPTS = 3;
@@ -85,7 +98,10 @@ function baseRecord(opts: {
 export function upsertAgentMailMessage(
   store: NodeDeskCrossingStore | undefined,
   opts: Parameters<typeof baseRecord>[0] & { feedHttpStatus?: number | null; state?: AgentMailboxState },
-): { record: AgentMailboxRecord | null; duplicate: boolean; persisted: boolean } {
+): { record: AgentMailboxObservation | null; duplicate: boolean; persisted: boolean } {
+  if (opts.state === 'ACKED' || opts.state === 'RESPONDED') {
+    throw new Error('Authenticated recipient receipt required for terminal mailbox state');
+  }
   if (!store) return { record: null, duplicate: false, persisted: false };
   const partial = baseRecord(opts);
   const messageId = partial.messageId;
@@ -107,7 +123,7 @@ export function upsertAgentMailMessage(
         updatedAt: timestamp,
       } as Record<string, unknown>;
     }) as unknown as AgentMailboxRecord;
-    return { record: updated, duplicate: true, persisted: true };
+    return { record: observeMailboxRecord(updated), duplicate: true, persisted: true };
   }
   const state = opts.state ?? (opts.feedHttpStatus != null && opts.feedHttpStatus >= 200 && opts.feedHttpStatus < 300 ? 'DELIVERED' : 'FAILED');
   const record: AgentMailboxRecord = {
@@ -127,100 +143,35 @@ export function upsertAgentMailMessage(
 }
 
 /**
- * Scan persisted outbound records and apply observed recipient traffic.
- * `feedMessages` are raw agent-mail change entries ({ value: {...} }).
- * A feed entry is an acknowledgement when kind==='agent-ack' or value.ack===true;
- * any other agent-message referencing the correlationId counts as a response.
+ * Compatibility read for historical feed callers. A shared-memory envelope
+ * can assert any sender, recipient, correlation and even its own verification.
+ * Never persist or acknowledge such input. The authenticated receipt producer
+ * and transactional reconciliation must be wired separately before enabling
+ * terminal state transitions. Do not retry or rewrite historical dispatches.
  */
 export function reconcileAgentMailbox(
   store: NodeDeskCrossingStore | undefined,
-  feedMessages: unknown[],
-): { outbound: AgentMailboxRecord[]; inboundCount: number; persisted: boolean } {
-  if (!store) return { outbound: [], inboundCount: 0, persisted: false };
-  const timestamp = now();
-  let inboundCount = 0;
-  const acks = new Map<string, string>(); // correlationId -> observedAt
-  const responses = new Map<string, string>();
-
-  for (const change of feedMessages) {
-    const changeRec = change as Record<string, unknown> | null;
-    const v = (changeRec?.['value'] ?? null) as Record<string, unknown> | null;
-    if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
-    if (v['kind'] !== 'agent-message' && v['kind'] !== 'agent-ack') continue;
-    const correlationId = typeof v['correlationId'] === 'string' ? v['correlationId'] : null;
-    const inReplyTo = typeof v['inReplyTo'] === 'string' ? v['inReplyTo'] : null;
-    const isAck = v['kind'] === 'agent-ack' || v['ack'] === true;
-    const refCorr = inReplyTo ?? correlationId;
-    if (refCorr) {
-      if (isAck) acks.set(refCorr, timestamp); else responses.set(refCorr, timestamp);
-    }
-  }
-
-  const all = store.values() as unknown as AgentMailboxRecord[];
-  const outbound = all.filter(r => r.direction === 'outbound');
-  for (const record of outbound) {
-    const ackAt = acks.get(record.correlationId);
-    const respAt = responses.get(record.correlationId);
-    if (!ackAt && !respAt) continue;
-    const nextState: AgentMailboxState = ackAt ? 'ACKED' : record.state === 'ACKED' ? 'ACKED' : 'RESPONDED';
-    store.update(record.messageId, (current) => {
-      const c = current as unknown as AgentMailboxRecord;
-      return {
-        ...c,
-        state: nextState,
-        ackedAtUtc: ackAt ?? c.ackedAtUtc ?? null,
-        respondedAtUtc: respAt ?? c.respondedAtUtc ?? null,
-        updatedAt: timestamp,
-      } as Record<string, unknown>;
-    });
-  }
-
-  // Persist inbound copies of connector-addressed feed traffic for a durable
-  // inbox record (dedup by messageId derived from the feed entry).
-  for (const change of feedMessages) {
-    const changeRec = change as Record<string, unknown> | null;
-    const v = (changeRec?.['value'] ?? null) as Record<string, unknown> | null;
-    if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
-    if (v['kind'] !== 'agent-message' && v['kind'] !== 'agent-ack') continue;
-    const correlationId = typeof v['correlationId'] === 'string' ? v['correlationId'] : null;
-    if (!correlationId) continue;
-    const body = typeof v['message'] === 'string' ? v['message'] : '';
-    const dedupKey = `in::${agentMailSlugSafe(String(v['to'] ?? ''))}::${correlationId}`;
-    try {
-      const result = upsertAgentMailMessage(store, {
-        dedupKey,
-        direction: 'inbound',
-        kind: v['kind'] === 'agent-ack' ? 'agent-ack' : 'agent-message',
-        to: String(v['to'] ?? ''),
-        from: String((v['from'] as Record<string, unknown> | undefined)?.['agent'] ?? 'unknown'),
-        correlationId,
-        inReplyTo: typeof v['inReplyTo'] === 'string' ? v['inReplyTo'] : null,
-        body,
-        state: 'DELIVERED',
-      });
-      if (result.persisted && !result.duplicate) inboundCount += 1;
-    } catch { /* dedup collision on partial key — skip */ }
-  }
-
-  const refreshed = store.values() as unknown as AgentMailboxRecord[];
-  return {
-    outbound: refreshed.filter(r => r.direction === 'outbound'),
-    inboundCount,
-    persisted: true,
-  };
+  _feedMessages: unknown[],
+): { outbound: AgentMailboxObservation[]; inboundCount: number; persisted: boolean;
+     receiptVerification: 'AUTHENTICATED_RECEIPT_REQUIRED' } {
+  const receiptVerification = 'AUTHENTICATED_RECEIPT_REQUIRED' as const;
+  if (!store) return { outbound: [], inboundCount: 0, persisted: false, receiptVerification };
+  const outbound = (store.values() as unknown as AgentMailboxRecord[])
+    .filter(record => record.direction === 'outbound').map(observeMailboxRecord);
+  return { outbound, inboundCount: 0, persisted: true, receiptVerification };
 }
 
-function agentMailSlugSafe(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
-}
-
-export function agentMailboxSummary(outbound: AgentMailboxRecord[], inboundCount: number) {
+export function agentMailboxSummary(outbound: AgentMailboxObservation[], inboundCount: number) {
   const byState: Record<string, number> = {};
-  for (const r of outbound) byState[r.state] = (byState[r.state] ?? 0) + 1;
+  for (const r of outbound) {
+    const state = r.state === 'ACKED' || r.state === 'RESPONDED' ? 'UNVERIFIED_TERMINAL' : r.state;
+    byState[state] = (byState[state] ?? 0) + 1;
+  }
   return {
     outbound: { total: outbound.length, byState },
-    inbound: { total: inboundCount },
+    inbound: { total: inboundCount, verification: 'NOT_ASSERTED' },
+    receiptVerification: 'AUTHENTICATED_RECEIPT_REQUIRED',
     deadLettered: outbound.filter(r => r.deadLettered).length,
-    unacked: outbound.filter(r => r.state === 'DELIVERED' || r.state === 'QUEUED' || r.state === 'FAILED').length,
+    unacked: outbound.length, // no authenticated receipt source is wired here
   };
 }
