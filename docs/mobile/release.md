@@ -30,6 +30,20 @@ temporary keystore):
 pwsh -File Scripts/mobile/Build-SignedKoreNetMobileApk.ps1   # -AppVariant SuperAdmin|InspectorGadget
 ```
 
+### Private ARM64 APK from GitHub Actions
+
+On `main`, run **Build KoreNet Mobile App** with `release_sign` enabled.
+The build tests the mobile contracts, publishes the standard production package
+and rehearses signing with a disposable key. The rehearsal APK is deleted.
+The separate `production` job uses Azure federation and the documented Key Vault
+alias. It verifies the APK signature, signer digest, package, ABI and alignment.
+Download the **KoreNetMobile-Production-ARM64** artifact and check
+`sha256sum -c SHA256SUMS`. The commit and signing certificate digest are in
+`signing.json`. The one-day signing input is intermediate build output only.
+Re-run all jobs on a retry so the input matches the current attempt.
+The signing job does not publish to a store, distribute through Teams or grant
+application permissions.
+
 ## Sign-in
 
 Two paths, both ending in the standard KoreNet session JWT:
