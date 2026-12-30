@@ -1,3 +1,4 @@
+import { adminCaller, registerAdministration } from './administration';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -226,6 +227,7 @@ async function runSuite(suiteKeys: string[], query?: string): Promise<unknown> {
 
 function createServer(): McpServer {
   const server = new McpServer({ name: SERVICE_NAME, version: '1.1.0' });
+  registerAdministration(server, TENANT_ID, log);
   // SDK tool schemas are runtime-validated by Zod. Erase the deeply recursive
   // generic overload here to keep TypeScript from consuming gigabytes of heap.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -526,7 +528,8 @@ async function main(): Promise<void> {
           res.status(403).json({jsonrpc:'2.0',error:{code:-32001,message:'Execution identity not authorized'},id:null});
           return;
         }
-        await gatewayExecutionContext.run({allowed:gatewayAllowed,gatewayPrincipal}, () => handleMcpHttpRequest(sessions, req, res));
+        await adminCaller.run(entraAuthEnabled() ? claims : undefined, () =>
+          gatewayExecutionContext.run({allowed:gatewayAllowed,gatewayPrincipal}, () => handleMcpHttpRequest(sessions, req, res)));
       } catch (error: unknown) { next(error); }
     });
     app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT} (MCP HTTP at /mcp)`, { tenantId: TENANT_ID, repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH }));
