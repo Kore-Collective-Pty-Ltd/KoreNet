@@ -20,7 +20,7 @@ public sealed class OmegaUnificationService : IOmegaCapabilityService
             ["registry.v1"] = "capability-identity",
         });
 
-    /// <summary>The unified view: distinct ids, alias targets, and conflicts.</summary>
+    /// <summary>The unified view: undisputed ids, safe alias targets, and conflicts.</summary>
     public sealed record UnifiedView(
         IReadOnlyList<string> CapabilityIds,
         IReadOnlyDictionary<string, string> Aliases,
@@ -32,41 +32,42 @@ public sealed class OmegaUnificationService : IOmegaCapabilityService
     /// </summary>
     public UnifiedView Unify(IEnumerable<(string Scope, string CapabilityId, string? Alias)> registrations)
     {
+        var claims = registrations.OrderBy(r => r.Scope, StringComparer.Ordinal)
+            .ThenBy(r => r.CapabilityId, StringComparer.Ordinal)
+            .ThenBy(r => r.Alias, StringComparer.Ordinal).ToArray();
+        var conflicts = new SortedSet<string>(StringComparer.Ordinal);
+        var valid = claims.Where(r => !string.IsNullOrWhiteSpace(r.CapabilityId)).ToArray();
+        foreach (var claim in claims.Where(r => string.IsNullOrWhiteSpace(r.CapabilityId)))
+            conflicts.Add($"{claim.Scope}: empty capability id");
+
+        var groups = valid.GroupBy(r => r.CapabilityId, StringComparer.Ordinal).ToArray();
+        var claimedIds = groups.Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
         var ids = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var group in groups)
+        {
+            if (group.Count() == 1)
+                ids.Add(group.Key);
+            else
+                conflicts.Add($"duplicate capability id '{group.Key}' claimed by {string.Join(", ", group.Select(r => r.Scope))}");
+        }
+
         var aliases = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        var conflicts = new List<string>();
-
-        foreach (var (scope, id, alias) in registrations)
+        foreach (var group in valid.Where(r => !string.IsNullOrWhiteSpace(r.Alias))
+                     .GroupBy(r => r.Alias!, StringComparer.Ordinal))
         {
-            if (string.IsNullOrWhiteSpace(id))
-            {
-                conflicts.Add($"{scope}: empty capability id");
-                continue;
-            }
-            if (!ids.Add(id))
-            {
-                conflicts.Add($"{scope}: duplicate capability id '{id}'");
-            }
-            if (!string.IsNullOrWhiteSpace(alias))
-            {
-                if (aliases.TryGetValue(alias, out var existing) && existing != id)
-                {
-                    conflicts.Add($"{scope}: alias '{alias}' claimed by both '{existing}' and '{id}'");
-                }
-                else
-                {
-                    aliases[alias] = id;
-                }
-            }
-        }
-
-        foreach (var alias in aliases.Keys)
-        {
-            if (ids.Contains(alias))
+            var alias = group.Key;
+            var targets = group.Select(r => r.CapabilityId).Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal).ToArray();
+            if (targets.Length > 1)
+                conflicts.Add($"alias '{alias}' claimed by multiple capabilities: {string.Join(", ", targets)}");
+            if (claimedIds.Contains(alias))
                 conflicts.Add($"alias '{alias}' collides with a registered capability id");
+            // Never route an ambiguous alias or any alias to a disputed identity.
+            if (targets.Length == 1 && !claimedIds.Contains(alias) && ids.Contains(targets[0]))
+                aliases.Add(alias, targets[0]);
         }
 
-        return new UnifiedView(ids.ToList(), aliases, conflicts);
+        return new UnifiedView(ids.ToList(), aliases, conflicts.ToList());
     }
 
     public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
@@ -82,9 +83,9 @@ public sealed class OmegaUnificationService : IOmegaCapabilityService
             ("SERVICE", "svc-x", "fnb"),                    // planted alias conflict
         ]);
 
-        var operational = view.CapabilityIds.Count == 4
+        var operational = view.CapabilityIds.Count == 3
                           && view.Conflicts.Count == 2
-                          && view.Aliases.Count == 3;
+                          && view.Aliases.Count == 1 && view.Aliases.ContainsKey("unification");
 
         var findings = operational
             ? (IReadOnlyList<string>)[]
