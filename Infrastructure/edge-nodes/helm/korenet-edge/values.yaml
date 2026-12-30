@@ -25,7 +25,7 @@ bank:
   region: "southafricanorth"  # regional cluster; canonical service names render edge-/bank-/agent-<slug>-<region>
 
 shadowMode:
-  enabled: true
+  enabled: false
 
 bankServer:
   enabled: true
