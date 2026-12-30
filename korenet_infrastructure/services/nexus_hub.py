@@ -859,7 +859,10 @@ class NexusHub:
                 "provenance": self._provenance("UNAVAILABLE"),
             }
 
-    def architecture(self, catalog: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def architecture(
+        self, catalog: Optional[List[Dict[str, Any]]] = None,
+        audit_verify: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         """Read-only architecture projection over the existing authoritative catalogue.
 
         No upstream calls, registrations, authorization changes or execution.
@@ -905,7 +908,7 @@ class NexusHub:
                 "profile": "Quantum Nexus Totality",
                 "standards": ["Omega111 Supreme Totality", "Omega777 Full Sovereign"],
                 "state": "NOT_VERIFIED",
-                "auditChain": self._nexus.verify_chain(),
+                "auditChain": self._nexus.verify_chain() if audit_verify is None else audit_verify,
                 "runtimeVerificationRequired": True,
             },
             "bindings": bindings,
@@ -923,6 +926,7 @@ class NexusHub:
 
     def overview(self) -> Dict[str, Any]:
         catalog = self.catalog()
+        audit_verify = self._nexus.verify_chain()
         by_kind: Dict[str, int] = {}
         by_domain: Dict[str, int] = {}
         for item in catalog:
@@ -933,7 +937,7 @@ class NexusHub:
         return {
             "service": SOURCE,
             "timestamp": _now_iso(),
-            "architecture": self.architecture(catalog),
+            "architecture": self.architecture(catalog, audit_verify),
             "catalog": {
                 "count": len(catalog),
                 "byKind": dict(sorted(by_kind.items())),
@@ -944,7 +948,7 @@ class NexusHub:
             },
             "audit": {
                 "stats": self._nexus.stats(),
-                "verify": self._nexus.verify_chain(),
+                "verify": audit_verify,
             },
             "planes": self._mesh_fanout.planes_report(),
             "graph": self.graph(),
