@@ -4501,6 +4501,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
 # COPY config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml ./config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml
 # COPY config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml ./config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml
+# COPY config/runbooks/RB-USETTL-PAYMENT-EXECUTE-001.yaml ./config/runbooks/RB-USETTL-PAYMENT-EXECUTE-001.yaml
 # COPY config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml ./config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml
 # COPY config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml ./config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml
 # COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml
