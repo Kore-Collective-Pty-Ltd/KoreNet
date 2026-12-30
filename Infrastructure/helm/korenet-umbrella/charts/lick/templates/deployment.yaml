@@ -30,13 +30,13 @@ spec:
           protocol: TCP
         readinessProbe:
           httpGet:
-            path: /health/ready
+            path: /ready
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 5
         livenessProbe:
           httpGet:
-            path: /health/live
+            path: /health
             port: 8080
           initialDelaySeconds: 10
           periodSeconds: 5
