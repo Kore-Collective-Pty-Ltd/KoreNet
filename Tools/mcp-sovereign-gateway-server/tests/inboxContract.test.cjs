@@ -8,12 +8,13 @@ const source = fs.readFileSync(path.join(__dirname, '../src/index.ts'), 'utf8');
 const ast = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest, true);
 const fn = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'agentsInbox');
 assert.ok(fn);
-const js = ts.transpileModule(fn.getText(ast), {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+const routing = ast.statements.filter(n => ts.isFunctionDeclaration(n) && ['connectorAddrs','agentMailRecipient'].includes(n.name?.text));
+assert.equal(routing.length, 2);
+const js = ts.transpileModule([...routing,fn].map(n=>n.getText(ast)).join('\n'), {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
 function invoke(payload, filter, failure, verifiedOnly=false) {
   const context = {AGENT_MAIL_NAMESPACE:'agent-mail', questConfigured:()=>true, benjiiDelegateGet:async()=>{ if (failure) throw failure; return {payload}; },
     toolResult:(...args)=>({decision:args[4],...args[6]}),
-    connectorAddrs:()=>new Set(['connector']),
-    agentMailRecipient:c=>c?.value?.to==='connector'?'connector':null,
+    CHATGPT_KOREID:'connector',
     agentMailboxPersisted:()=>{throw new Error('historical feed must not reconcile durable mailbox');},
     agentMailboxStore:{},
     reconcileAgentMailbox:()=>null,
@@ -35,7 +36,7 @@ test('valid empty mailbox is distinct from malformed response',async()=>{
 });
 test('valid mailbox filters other recipients and unrelated correlations',async()=>{
   const id='af623259-027a-4760-9b26-8e0a03a90811';
-  const r=await invoke({recipientBound:true,changes:[{value:{to:'other',inReplyTo:id}},{value:{to:'connector',inReplyTo:'other'}},{value:{to:'connector',inReplyTo:id}}]},id);
+  const r=await invoke({recipientBound:true,changes:[{value:{kind:'agent-message',to:'other',inReplyTo:id}},{value:{kind:'agent-message',to:'connector',inReplyTo:'other'}},{value:{kind:'agent-message',to:'connector',inReplyTo:id}}]},id);
   assert.equal(r.count,1); assert.equal(r.messages[0].value.inReplyTo,id);
 });
 
@@ -80,4 +81,14 @@ test('verified-only read is unavailable without authenticated receipt contract',
   assert.equal(r.status,'INBOX_NOT_VERIFIED');
   assert.equal(r.decision,'AUTHENTICATED_RECEIPT_REQUIRED');
   assert.equal(r.messages,null);
+});
+
+test('broadcast and non-string recipients do not enter diagnostic inbox',async()=>{
+  const r=await invoke({recipientBound:true,changes:[
+    {value:{kind:'agent-ack',to:'fleet',verified:true}},
+    {value:{kind:'agent-ack',to:['connector'],verified:true}},
+    {value:{kind:'agent-ack',to:'connector',verified:true}}
+  ]});
+  assert.equal(r.count,1);
+  assert.equal(r.messages[0].value.verified,false);
 });
