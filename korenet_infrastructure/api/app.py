@@ -2550,10 +2550,11 @@ def _fabric_settlement_tracker(uetr: str) -> Optional[Dict[str, Any]]:
             cur.execute(
                 """
                 SELECT TOP 1 status, settlement_status, settlement_reference,
-                       settled_at, updated_at
+                       settled_at, COALESCE(settled_at, posted_at, created_at)
+                           AS last_update
                 FROM fabric.settlement_transactions
                 WHERE REPLACE(uetr, 'urn:uuid:', '') = ?
-                ORDER BY updated_at DESC
+                ORDER BY COALESCE(settled_at, posted_at, created_at) DESC
                 """,
                 bare,
             )
@@ -2571,7 +2572,7 @@ def _fabric_settlement_tracker(uetr: str) -> Optional[Dict[str, Any]]:
                     "status": mapped,
                     "settlement_reference": rec.get("settlement_reference"),
                     "settlement_date": str(rec.get("settled_at") or "") or None,
-                    "last_update": str(rec.get("updated_at") or "") or None,
+                    "last_update": str(rec.get("last_update") or "") or None,
                     "is_complete": mapped == "SETTLED",
                     "trackerSource": "FABRIC_SETTLEMENT",
                     "trackerAvailable": True,
