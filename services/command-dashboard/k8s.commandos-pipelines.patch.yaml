@@ -1,0 +1,39 @@
+# Strategic-merge patch for korenet/command-dashboard (commandos.korenet.cloud).
+# Wires the Nodes & Pipelines desk (consoles/node_pipelines.py) dependencies.
+#
+#   kubectl -n korenet create configmap command-dashboard-fleet-inventory \
+#     --from-file=service-inventory.option3.yaml=config/fleet/service-inventory.option3.yaml \
+#     --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl -n korenet patch deployment command-dashboard --type strategic \
+#     --patch-file services/command-dashboard/k8s.commandos-pipelines.patch.yaml
+#
+# Secret command-dashboard-pipelines is synced from Key Vault koreconfigsa:
+#   GITHUB_TOKEN     <- GENESIS-ROLLOUT-GITHUB-READ-TOKEN (actions:read)
+#   AZURE_DEVOPS_PAT <- Azure DevOps PAT with Build (Read) scope
+spec:
+  template:
+    spec:
+      volumes:
+      - name: fleet-inventory
+        configMap:
+          name: command-dashboard-fleet-inventory
+      containers:
+      - name: command-dashboard
+        env:
+        - name: FLEET_INVENTORY_PATH
+          value: "/config/fleet/service-inventory.option3.yaml"
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: command-dashboard-pipelines
+              key: GITHUB_TOKEN
+        - name: AZURE_DEVOPS_PAT
+          valueFrom:
+            secretKeyRef:
+              name: command-dashboard-pipelines
+              key: AZURE_DEVOPS_PAT
+              optional: true
+        volumeMounts:
+        - name: fleet-inventory
+          mountPath: /config/fleet
+          readOnly: true

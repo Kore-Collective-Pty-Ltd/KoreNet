@@ -13,6 +13,11 @@ export const REGISTERED_ROLLOUT_RUNBOOKS: Readonly<Record<string, RegisteredRoll
     maximumHealthTimeoutSeconds: 300,
     parameterProfile: 'redis-mcp',
   },
+  'korenet-copilot/mcp-golive': {
+    runbookId: 'RB-MCP-GOLIVE-ROLLOUT-001',
+    requestedAction: 'ROLLOUT_MCP_GOLIVE_IMAGE',
+    maximumHealthTimeoutSeconds: 300,
+  },
   'default/korenet-korenet-api': {
     runbookId: 'RB-DEFAULT-KORENET-API-ROLLOUT-001',
     requestedAction: 'DEPLOY_DEFAULT_KORENET_API',

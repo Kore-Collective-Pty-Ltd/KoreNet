@@ -22,6 +22,7 @@ import { readFileSync } from 'fs';
 import { request as httpsRequest } from 'https';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { resolveVaultApiBases } from './apiBases.js';
 import { createBearerTokenProvider } from './security.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { decodeVaultResponse } from './response.js';
@@ -34,8 +35,8 @@ const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-// KoreNet API base + independently overridable OpenAPI read paths.
-const API_BASE = (process.env['KORENET_API_URL'] ?? 'https://api.korenet.cloud').replace(/\/+$/, '');
+// KoreNet API bases + independently overridable OpenAPI read paths.
+const API_BASES = resolveVaultApiBases(process.env);
 const LIST_PATH = process.env['KOREVAULTS_LIST_PATH'] ?? '/api/v1/vault-manager/list';
 const DETAIL_PATH = process.env['KOREVAULTS_DETAIL_PATH'] ?? '/api/v1/vault-manager/{vaultId}';
 const BALANCE_PATH = process.env['KOREVAULTS_BALANCE_PATH'] ?? '/api/v1/vaults/{vaultId}/balance';
@@ -170,9 +171,13 @@ function vaultPath(template: string, vaultId: string): string {
   return template.replace('{vaultId}', encodeURIComponent(assertSafeId(vaultId)));
 }
 
-async function httpGet(path: string, correlationId: string): Promise<{ status: number; body: unknown }> {
+async function httpGet(
+  path: string,
+  correlationId: string,
+  apiBase: string = API_BASES.api,
+): Promise<{ status: number; body: unknown }> {
   if (!SOURCE_ALLOWLIST.has(SOURCE_ID)) throw new Error(`Source '${SOURCE_ID}' is not allowlisted`);
-  const url = `${API_BASE}${path}`;
+  const url = `${apiBase}${path}`;
   const target = new URL(url);
   const token = await getBearerToken();
   const tls = readTlsMaterial();
@@ -241,7 +246,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       return vaultTool('korevaults_listVaults', corrId, async () => {
-        const r = await httpGet(LIST_PATH, corrId);
+        const r = await httpGet(LIST_PATH, corrId, API_BASES.manager);
         return { correlationId: corrId, status: r.status, vaults: r.body };
       });
     }
@@ -254,7 +259,7 @@ function createMcpServer(): McpServer {
     async ({ vaultId, correlationId }: { vaultId: string; correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       return vaultTool('korevaults_getVault', corrId, async () => {
-        const r = await httpGet(vaultPath(DETAIL_PATH, vaultId), corrId);
+        const r = await httpGet(vaultPath(DETAIL_PATH, vaultId), corrId, API_BASES.manager);
         return { correlationId: corrId, status: r.status, vault: r.body };
       }, { vaultId });
     }
@@ -280,7 +285,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       return vaultTool('korevaults_getOverview', corrId, async () => {
-        const r = await httpGet(DASHBOARD_PATH, corrId);
+        const r = await httpGet(DASHBOARD_PATH, corrId, API_BASES.manager);
         return { correlationId: corrId, status: r.status, overview: r.body };
       });
     }
@@ -367,7 +372,7 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, readPaths: READ_PATHS, timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBases: API_BASES, readPaths: READ_PATHS, timestamp: new Date().toISOString() }));
 app.get('/readyz', (_req, res) => {
   const readiness = securityReadiness();
   res.status(readiness.ready ? 200 : 503).json({ status: readiness.ready ? 'ready' : 'not-ready', service: SERVICE_NAME, security: readiness });
@@ -390,7 +395,7 @@ async function main(): Promise<void> {
     await server.connect(new StdioServerTransport());
   }
   app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
-  log('startup', 'LOW', `${SERVICE_NAME} started`, { apiBase: API_BASE, readPaths: READ_PATHS });
+  log('startup', 'LOW', `${SERVICE_NAME} started`, { apiBases: API_BASES, readPaths: READ_PATHS });
 }
 
 main().catch((err: unknown) => {

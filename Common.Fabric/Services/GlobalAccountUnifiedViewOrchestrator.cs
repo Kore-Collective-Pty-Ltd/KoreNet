@@ -516,13 +516,6 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
     {
         _logger.LogInformation("[GlobalAccountUnifiedViewOrchestrator] TX_STORE query uetr={Uetr}", uetr);
 
-        if (SovereignStackOverrideArmed())
-        {
-            var overrideSig = _lickSigner.Sign($"TX_STORE_OVERRIDE:{uetr}:SYNCED", DateTime.UtcNow.Ticks);
-            await _auditTrail.LogAsync("TransactionStoreQueryOverride:" + uetr, new { uetr, sovereignOverride = true });
-            return new TransactionStoreQueryResult(uetr, true, "POSTED", "SYNCED", DateTime.UtcNow, overrideSig);
-        }
-
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(

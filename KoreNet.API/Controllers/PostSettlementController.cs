@@ -15,7 +15,6 @@ using Microsoft.Extensions.Configuration;
 using KoreNet.Common.Enums;
 using global::Common.Fabric.Services;
 using Fabric.Data.Data;
-using Fabric.Data.Gates;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
@@ -94,9 +93,6 @@ namespace KoreNet.API.Controllers
         private async Task<(Fabric.Data.Entities.SettlementTransactionEntity? record, bool created)> UpsertSettlementRecordAsync(
             string? paymentKey, Action<Fabric.Data.Entities.SettlementTransactionEntity> mutate, CancellationToken ct)
         {
-            // Latch-bound per write: this method persists a SettlementTransactions row,
-            // and a write that cannot consult the latch cannot be stopped.
-            await AutonomyLatch.RequireAutonomyAsync(_dbContext, "post_settlement_upsert_record", ct);
             if (string.IsNullOrWhiteSpace(paymentKey)) return (null, false);
             var record = await _dbContext.SettlementTransactions
                 .Where(t => t.PaymentId == paymentKey || t.Uetr == paymentKey)
@@ -1086,7 +1082,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
+        [HttpGet("post-settlement/health")]
         [AllowAnonymous]
         public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
@@ -1097,7 +1093,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
+        [HttpGet("post-settlement/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
@@ -1108,7 +1104,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("post-settlement/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PostSettlement");
 

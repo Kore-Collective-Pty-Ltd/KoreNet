@@ -152,6 +152,9 @@ class BankInfinityItem:
     updated_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
+    # Descriptive service-contract fields, not bank attestation or readiness.
+    bank_name: str = ""
+    service_type: str = "Infinity Engine"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -167,6 +170,8 @@ class BankInfinityItem:
             "metadata": self.metadata,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
+            "bank_name": self.bank_name,
+            "service_type": self.service_type,
         }
 
 
@@ -210,6 +215,8 @@ class BankInfinityEngine:
             "service_type",
             "created_at",
             "updated_at",
+            "bank_name",
+            "service_type",
         }
         item = BankInfinityItem(
             bank_name=self.profile.bank_name,

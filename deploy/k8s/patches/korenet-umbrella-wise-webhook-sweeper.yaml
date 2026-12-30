@@ -1,0 +1,33 @@
+# Strategic merge patch: enable WiseWebhookProcessingWorker on the designated
+# fleet sweeper pod (korenet-umbrella-korenet-api, korenet ns).
+#
+# WiseWebhookProcessingWorker is registered only when
+# SweepWorkers:Enabled AND SweepWorkers:WiseWebhookProcessing:Enabled are both
+# true (Program.cs SweepWorkerEnabled). This deployment is the fleet's single
+# designated sweeper (master gate on); every other korenet-api deployment
+# carries SweepWorkers__Enabled=false. Its env currently sets
+# SweepWorkers__WiseWebhookProcessing__Enabled=false, so webhook receipts are
+# durably written by WiseWebhookController but never drained/applied.
+#
+# This patch flips ONLY that worker's flag. All other sweep workers stay at
+# their current settings (MovementOrchestrator remains the only other active
+# worker; MovementReconciliation / PaymentFinalitySentinel / AckRetrieval /
+# TransferHoldSweep / GlobalPaymentResync remain disabled here and hosted by
+# their own designated deployments).
+#
+# Apply: kubectl patch deployment korenet-umbrella-korenet-api -n korenet --patch-file deploy/k8s/patches/korenet-umbrella-wise-webhook-sweeper.yaml
+# Rollback: set SweepWorkers__WiseWebhookProcessing__Enabled back to "false"
+# (env merge patch, same shape).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-umbrella-korenet-api
+  namespace: korenet
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-umbrella-korenet-api
+          env:
+            - name: SweepWorkers__WiseWebhookProcessing__Enabled
+              value: "true"

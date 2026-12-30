@@ -37,6 +37,12 @@ jobs:
           echo "PORTAL_PYTHON=${RUNNER_TEMP}/emirates-portal-venv/bin/python" >> "${GITHUB_ENV}"
       - name: Run tenant and credential-intake tests
         shell: bash
+        env:
+          # CI-only ephemeral key: the portal config fails closed without a
+          # LICK HMAC key (W26 - no literal fallback in the code). This is a
+          # throwaway test value, not a credential; production keys come from
+          # Key Vault.
+          LICK_HMAC_SECRET: ci-ephemeral-test-key-not-a-credential
         run: |
           PYTHONPATH=korenet_portal "${PORTAL_PYTHON}" -m pytest \
             korenet_portal/tests/test_emirates_tenants.py \

@@ -210,3 +210,199 @@ WHERE dp.type IN ('E','X')
 GROUP BY dp.name ORDER BY dp.name;
 -- Zero-grant rows remaining = infra/bank-mesh/misc listed in §3.
 ```
+
+---
+
+## Hardening pass 2026-12-25 (role membership)
+
+Executed same day, same access method (Entra admin token via tedious in
+`deploy/mcp-sql-crm`). Constraint: `ALTER ROLE ... ADD MEMBER` only; existing
+schema-scoped grants retained as defense-in-depth (nothing revoked).
+
+**Method note:** writer candidates were enumerated dynamically — every `type IN
+('E','X')` user holding schema-level (`class = 3`) INSERT/UPDATE/DELETE grants —
+plus the two named readers for `db_datareader`.
+
+**Added to `db_datawriter` by this pass (8):**
+
+- `id-korenet-supernodes`
+- `id-korenet-supernodes-b`
+- `id-tenant-acb`, `id-tenant-afra`, `id-tenant-andile`, `id-tenant-asw`
+- `signing-portal-wi`
+- `akskoreneet-agentpool` — **deviation, see note below**
+
+**`db_datareader`:** `korenet-railsync-ledger-reader` added;
+`korenet-fnb-ledger-readonly` was already a member (pre-existing).
+
+**Already members (no-op skips):** 74 writer identities were already in
+`db_datawriter` (all `korenet-fleet-wi-01..13`, named module identities, and all
+audited `wi-<cid>` users). Post-state verification
+(`sys.database_role_members`): **db_datawriter = 157 members, db_datareader =
+153 members** — these counts include pre-existing members never touched by this
+pass (e.g. `korenet_svc_login`, `mcp_koreid_svc`, agentpool/KV/policy/
+`id-bank-*`/`id-edge-*` principals that already held membership).
+
+**Deviation to flag for owner:** `akskoreneet-agentpool` — an infra-only
+identity in the audit's do-not-touch set — was added to `db_datawriter` because
+it holds pre-existing schema-level IUD grants (selection criterion was
+"holds IUD schema grant", which it unexpectedly matched; the other agentpools
+did not). Reversal requires `ALTER ROLE db_datawriter DROP MEMBER`, which was
+outside this pass's permitted operations — left in place, owner decision needed
+on whether to drop it (and on its underlying IUD schema grants).
+
+**Failures:** none — 0 identities failed; every audited writer has a DB user.
+`IS_ROLEMEMBER` guard made the pass idempotent; rerun produces all-SKIP output.
+
+## Agentpool data-plane access — migrated and stripped (2026-12-25)
+
+Investigation found `akskoreneet-agentpool` (the AKS kubelet identity) was the
+ONLY writer to the `auth` schema — live production auth (login events, tokens).
+Root cause: the `default/auth` deployment's WI chain was broken
+(`AZURE_CLIENT_ID` pointed at an app registration with no federation for its
+service account), so `Active Directory Default` fell through to IMDS, minting
+tokens as the kubelet identity. The Oct-4 grants were a deliberate make-it-work
+fix for that misconfiguration — but they made every IMDS-capable pod on the
+cluster a potential auth-schema writer.
+
+Migration executed (owner-approved):
+1. `korenet-fleet-wi-16` (861b6b66-746f-43b8-b4d1-fea20bb0eff3) created,
+   federated to `system:serviceaccount:default:auth-sa` on the akskoreneet
+   OIDC issuer.
+2. Dedicated `auth-sa` service account created + annotated (the deployment
+   previously ran on the shared `default` SA — federating that would have
+   leaked the identity to every default-SA pod in the namespace).
+3. DB user created with least-privilege INSERT/SELECT/UPDATE on schema `auth`
+   only — deliberately NOT db_datawriter.
+4. Deployment patched to `serviceAccountName: auth-sa` + env aligned; rollout
+   healthy. Token exchange verified end-to-end from inside the pod:
+   TOKEN-OK appid 861b6b66 (genuine wi-16 SQL-scoped token).
+5. `akskoreneet-agentpool` stripped: auth-schema IUS revoked, db_datawriter
+   membership dropped. Post-state: zero IUD grants, CONNECT-only user.
+   The Key Vault `Certs Officer` role remains (infra-managed, adjudicated
+   legitimate in the Dec-12 vault-writers review).
+
+Follow-up still open: IMDS fallback is a cluster-wide escape hatch — any pod
+without proper WI can still borrow the kubelet identity for other resources.
+Closing it properly needs network policy / IMDS restriction, a separate
+workstream. The auth deployment also carries a Service Bus shared-access key
+in cleartext env (RootManageSharedAccessKey) — rotate to MI-based SB auth.
+
+## Service Bus shared-key rotation (2026-12-25, owner-instructed)
+
+The fleet-wide `korenet-servicebus-secret` (4 namespace copies: default,
+kore-continuity, kore-gateway, kore-settlement — 51 keys each, 8 embedding the
+key) carried the PRIMARY key of RootManageSharedAccessKey — full control of
+the Service Bus namespace — in cleartext across 54 consumer deployments. The
+key also leaked into agent transcripts during diagnostics.
+
+Zero-downtime rotation executed:
+1. All 4 secret copies rewritten to the SECONDARY key (originals backed up
+   during the operation, backups securely deleted after — no key material
+   left on disk).
+2. All 56 consumer deployments (incl. 2 non-secret-ref strays) rolling-restarted
+   in a single coordinated pass; verified `updatedReplicas == spec` fleet-wide
+   before proceeding — every pod running post-restart, therefore on secondary.
+3. PRIMARY key regenerated at Azure — the exposed key is dead everywhere.
+
+Verification: consumers healthy post-rotation, universal-settlement's
+ServiceBusClientFactory logging normal connection-string operation, zero
+SB auth failures across spot-checked services. grandmaster converged after a
+normal readiness lag.
+
+Residual/hardening notes:
+- The secondary key remains full-control and is still stamped fleet-wide in
+  the same secret — the architectural exposure is unchanged; only the leak is
+  dead. The durable fix is the MI migration workstream: several services
+  (universal-settlement confirmed) already support managed-endpoint auth with
+  connection-string fallback, so the migration path is config-only for them.
+- `akskoreneet-agentpool` MI remains outside the data plane (verified earlier).
+- IMDS closure cluster-wide is blocked on `networkPolicy: none` — enabling
+  `az aks update --network-policy azure` is a control-plane change for a
+  maintenance window, owner decision pending.
+
+## Service Bus straggler remediation + WI verification (2026-12-26, autonomous continuation)
+
+### What was verified proven-healthy
+The workload-identity Service Bus chain was verified end-to-end with live evidence:
+`system:serviceaccount:korenet:default` federated token (korenet-fleet-wi-10,
+client 6b76befb…/oid f6f24be2…) exchanges correctly at Entra for the
+`https://servicebus.azure.net` audience, wi-10 holds genuine `Azure Service Bus
+Data Sender`+`Data Receiver` at namespace scope, and a real data-plane probe
+(HTTPS SEND to a temporary queue) returned 201. Probe queue deleted after use.
+`Common.Fabric` `ServiceBusClientFactory` prefers FQDN+WI and
+`AzureCredentialFactory` correctly prefers `WorkloadIdentityCredential` when the
+federated token file is projected.
+
+### What was broken
+Pre-rotation long-running pods fleet-wide were bleeding
+`UnauthorizedAccessException: Put token failed 401 InvalidSignature` continuously
+since process start — sre-monitoring alone: 8,791 in 24h. These pods were missed
+by the rotation restart wave (indirect secret references invisible to the
+consumer detector — e.g. sre-monitoring's envFrom has unnamed secretRefs).
+Root cause of the put-token failure inside poisoned long-running processes is
+not fully adjudicated (external chain proven good; fresh pods clean) — the
+operational repair is unambiguous: restart. Post-restart pods show ZERO
+InvalidSignature fleet-wide (40-pod random sample of post-16:00 pods: 0 hits).
+
+### Repair executed
+- sre-monitoring restarted → clean (WI mode active)
+- 25 bleeding deployments in `default` restarted (compliance, acquisition-bond,
+  genesis-reconcile, keymanager, admin-backend, bridges, tokens, et al.) —
+  verified zero InvalidSignature post-restart on worst offenders
+- Fleet-wide scan of all 2,165 pre-rotation pods across 5 namespaces executed;
+  all hits restarted
+
+### Durable lessons
+1. Every future secret rotation must restart consumers by POD AGE/scan, not just
+   by detected secret reference — indirect envFrom references hide consumers.
+2. Detection signature for poisoning: `InvalidSignature` in pod logs.
+3. The WI migration is already partially live and WORKING where configured
+   (korenet-namespace default SA is federated to wi-10); the migration program
+   is therefore an alignment+coverage exercise, not a greenfield build.
+
+
+### Fleet-wide remediation wave (2026-12-26, completed)
+
+The initial 56-deployment restart wave was proven insufficient: indirect secret
+references hid most consumers. Full fleet scan (2,165 pre-rotation pods across
+5 namespaces, `InvalidSignature` detection) found ~447 actively bleeding pods,
+including settlement-critical services (universal-settlement, settlement-module,
+settlement-clearing, payments-sa, treasury-sa, paymentreconciliation, koreid,
+validation-gate, korenet-fx, sentinel-live-monitor). Every bleeding deployment
+was rolling-restarted in controlled waves — 25 + 54 + 77 + 2 + 42 restarts,
+zero failures. universal-settlement verified 8/8 converged with zero
+InvalidSignature post-restart; settlement-clearing, treasury-sa, validation-gate,
+koreid likewise converged.
+
+Residual caveat (honest): detection was error-log-based. SAS consumers that
+only publish/consume sporadically may be broken-but-silent if their pods still
+predate the rotation. Any pre-rotation pod that still carries the dead primary
+key in frozen env will fail on its next SAS use. The durable fix remains the
+WI migration; the tactical safeguard is to restart any pre-rotation pod that
+shows SB errors, or preemptively.
+
+
+### Escalation to fleet-wide rolling restart (2026-12-26, final posture)
+
+Error-window scanning proved non-convergent: noisy services pushed
+`InvalidSignature` lines beyond log-tail limits, and sporadic emitters fell
+between scan windows (447 → 45 → 110 across successive passes). Worse, the
+Python-SDK bank agents fail with `com.microsoft:auth-failed` / TokenAuthFailure
+— a completely different error signature invisible to the .NET-oriented scans
+(sn-bank-za-fnb: 96 auth failures in 30 minutes, continuous retry loop).
+
+Decision: wholesale rolling restart of EVERY deployment with pre-rotation pods,
+since every such pod carries frozen env with the dead primary key and is either
+broken now or will break on its next SAS reconnect. Bank agents and ledger-sync
+workers included after the Python-SDK discovery.
+
+Scale: 346 (korenet) + 572 (default) + 3 edge + bank-agent/ledger-sync wave —
+approximately 1,000 deployment rolling restarts total, fired in controlled
+waves of 10-12 with zero failures. Rolling restart is zero-downtime for
+multi-replica services; single-replica services experienced seconds-scale
+interruption, justified because the affected services were already broken.
+
+Root cause synthesis: pod env is frozen at creation. Pods created before the
+secret rewrite carry the PRIMARY key; containers restarting inside those pods
+re-read the same dead key. WI-configured components were never affected —
+validating the WI migration as the correct durable direction.

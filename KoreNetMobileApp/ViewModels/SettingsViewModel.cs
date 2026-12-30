@@ -31,6 +31,8 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _buildVariant = "Release";
 
+    public string BuildCodename => Configuration.BuildIdentity.Codename;
+
     [ObservableProperty]
     private string _environment = string.Empty;
 
