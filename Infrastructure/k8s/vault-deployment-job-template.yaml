@@ -22,7 +22,7 @@ spec:
       serviceAccountName: Korenet-deploy
       containers:
       - name: vault-deployer
-        image: korenetsacr.azurecr.io/korenet/fabric-data:77.7.7@sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7
+        image: korenetsacr.azurecr.io/korenet/fabric-data@sha256:53709b141af3c6870d626a9557ed7e96e898b3d68fb1c85fe12aa118ada488e9
         imagePullPolicy: Always
         command: ["/bin/sh", "-c"]
         args:
