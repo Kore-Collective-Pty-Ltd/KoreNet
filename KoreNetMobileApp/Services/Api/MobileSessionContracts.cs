@@ -85,6 +85,15 @@ internal static class OrganisationScope
         return null;
     }
 
+    // Never guess between organisations or silently switch when a saved
+    // assignment is revoked. The caller has already validated the list.
+    public static OrganisationContext? Restore(IReadOnlyList<OrganisationContext> rows, string? savedId) =>
+        savedId is null ? (rows.Count == 1 ? rows[0] : null) :
+            rows.FirstOrDefault(row => string.Equals(row.Id, savedId, StringComparison.Ordinal));
+
+    public static bool Matches(string? originalId, string? currentId) =>
+        string.Equals(originalId, currentId, StringComparison.Ordinal);
+
     public static string Failure(KoreNetError? error)
     {
         if (error is null) return "Could not load organisations.";

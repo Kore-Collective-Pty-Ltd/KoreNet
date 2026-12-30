@@ -62,7 +62,7 @@ public partial class DashboardViewModel : ObservableObject
             {
                 var error = await _entity.LoadOrganisationsAsync();
                 if (error is not null) notes.Add($"Organisation: {error}");
-                else if (_entity.CurrentEntityId is null && _entity.Organisations.Count > 1)
+                else if (_entity.CurrentEntityId is null && _entity.Organisations.Count > 0)
                 {
                     OpsNote = "Select an organisation in Settings, then refresh.";
                     return;
