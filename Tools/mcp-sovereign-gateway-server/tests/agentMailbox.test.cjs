@@ -63,35 +63,73 @@ test('feed failure records FAILED and dead-letters at three attempts', (t) => {
   assert.equal(third.record.deadLettered, true);
 });
 
-test('reconcile marks outbound ACKED on agent-ack and RESPONDED on reply', (t) => {
+test('outbound echo, plain replies and self-asserted ACKs cannot advance state', t => {
   const store = tempStore(t);
-  upsertAgentMailMessage(store, outboundOpts());
+  const {record} = upsertAgentMailMessage(store, outboundOpts());
   const feed = [
-    { value: { kind: 'agent-message', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, correlationId: CORR, message: 'ack', ack: true } },
+    {value:{kind:'agent-message',to:record.to,correlationId:CORR,message:record.body}},
+    {value:{kind:'agent-message',to:record.from,inReplyTo:CORR,message:'OK',verified:true}},
+    {value:{kind:'agent-ack',to:record.from,inReplyTo:CORR,verified:true,ack:true}},
   ];
-  const result = reconcileAgentMailbox(store, feed);
-  assert.equal(result.persisted, true);
-  const record = result.outbound.find(r => r.correlationId === CORR);
-  assert.equal(record.state, 'ACKED');
-  assert.ok(record.ackedAtUtc);
+  const result = reconcileAgentMailbox(store,feed);
+  assert.equal(result.inboundCount,0);
+  assert.equal(store.values().length,1);
+  assert.equal(result.outbound[0].state,'DELIVERED');
+  assert.equal(result.outbound[0].respondedAtUtc,null);
+  assert.equal(result.outbound[0].ackedAtUtc,null);
 });
 
-test('reconcile prefers ACKED over RESPONDED and persists inbound copies', (t) => {
+test('unbacked terminal states from earlier versions remain pending without rewriting history', t => {
   const store = tempStore(t);
-  upsertAgentMailMessage(store, outboundOpts());
-  const feed = [
-    { value: { kind: 'agent-message', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, correlationId: CORR, inReplyTo: CORR, message: 'reply body' } },
-    { value: { kind: 'agent-ack', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, correlationId: CORR, inReplyTo: CORR, message: 'ack' } },
-  ];
-  const result = reconcileAgentMailbox(store, feed);
-  const record = result.outbound.find(r => r.correlationId === CORR);
-  assert.equal(record.state, 'ACKED');
-  assert.ok(record.respondedAtUtc);
-  assert.ok(result.inboundCount >= 1);
+  const {record} = upsertAgentMailMessage(store,outboundOpts());
+  for (const state of ['RESPONDED','ACKED']) {
+    store.update(record.messageId, r=>({...r,state,ackedAtUtc:r.openedAt,respondedAtUtc:r.openedAt}));
+    const view = reconcileAgentMailbox(store,[]).outbound;
+    assert.equal(view[0].state,'DELIVERED');
+    assert.equal(agentMailboxSummary(view,0).unacked,1);
+    assert.equal(store.get(record.messageId).state,state);
+  }
+});
 
-  // Second reconcile of the same feed must not double-count inbound records.
-  const again = reconcileAgentMailbox(store, feed);
-  assert.equal(again.inboundCount, 0);
+test('commit must bind the pinned recipient, message, audience, correlation and time', t => {
+  const { generateKeyPairSync, sign, randomUUID } = require('node:crypto');
+  const store = tempStore(t);
+  const {record} = upsertAgentMailMessage(store,outboundOpts());
+  const pair = generateKeyPairSync('ed25519');
+  const previous = process.env.AGENT_MAIL_RECEIPT_KEYS;
+  t.after(()=>{if(previous===undefined) delete process.env.AGENT_MAIL_RECEIPT_KEYS;
+    else process.env.AGENT_MAIL_RECEIPT_KEYS=previous;});
+  const keys = JSON.stringify([{agent:record.to,kid:'test',publicKey:pair.publicKey.export({type:'spki',format:'pem'})}]);
+  const encode = x => Buffer.from(JSON.stringify(x)).toString('base64url');
+  function envelope(override={}, key=pair.privateKey){
+    const header=encode({alg:'EdDSA',typ:'agent-ack+jwt',kid:'test'});
+    const claims=encode({iss:record.to,aud:record.from,sub:record.messageId,correlationId:CORR,
+      event:'agent-mail.committed',jti:randomUUID(),iat:Math.floor(Date.now()/1000),...override});
+    const data=header+'.'+claims;
+    const jws=data+'.'+sign(null,Buffer.from(data),key).toString('base64url');
+    return {value:{kind:'agent-message',to:record.from,inReplyTo:CORR,message:'agent-ack:'+record.messageId+':'+jws}};
+  }
+  const valid=envelope();
+  delete process.env.AGENT_MAIL_RECEIPT_KEYS;
+  assert.equal(reconcileAgentMailbox(store,[valid]).inboundCount,0);
+  process.env.AGENT_MAIL_RECEIPT_KEYS=keys;
+  const invalid = [envelope({iss:'other'}),envelope({sub:'0'.repeat(32)}),envelope({correlationId:randomUUID()}),
+    envelope({aud:'fleet'}),envelope({iat:1}),envelope({iat:Math.floor(Date.now()/1000)+120}),
+    envelope({},generateKeyPairSync('ed25519').privateKey),{value:{...valid.value,to:'*'}},
+    {value:{...valid.value,inReplyTo:randomUUID()}},envelope({event:'agent-mail.sent'})];
+  assert.equal(reconcileAgentMailbox(store,invalid).outbound[0].state,'DELIVERED');
+  assert.equal(reconcileAgentMailbox(store,[valid],randomUUID()).outbound.length,0);
+  const result = reconcileAgentMailbox(store,[valid,valid],CORR);
+  assert.equal(result.inboundCount,1);
+  assert.equal(result.outbound[0].state,'ACKED');
+  assert.ok(result.outbound[0].ackedAtUtc);
+  assert.equal(result.outbound[0].respondedAtUtc,null);
+  const before=store.get(record.messageId);
+  assert.equal(reconcileAgentMailbox(store,[valid]).inboundCount,0);
+  assert.deepEqual(store.get(record.messageId),before);
+  assert.equal(reconcileAgentMailbox(store,[]).outbound[0].state,'ACKED');
+  delete process.env.AGENT_MAIL_RECEIPT_KEYS;
+  assert.equal(reconcileAgentMailbox(store,[]).outbound[0].state,'DELIVERED');
 });
 
 test('unavailable store reports persisted:false instead of claiming state', () => {

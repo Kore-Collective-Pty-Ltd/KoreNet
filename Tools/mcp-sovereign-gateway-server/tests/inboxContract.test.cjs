@@ -9,16 +9,16 @@ const ast = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest, true
 const fn = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'agentsInbox');
 assert.ok(fn);
 const js = ts.transpileModule(fn.getText(ast), {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-function invoke(payload, filter, failure, verifiedOnly=false) {
+function invoke(payload, filter, failure, verifiedOnly=false, overrides={}) {
   const context = {AGENT_MAIL_NAMESPACE:'agent-mail', questConfigured:()=>true, benjiiDelegateGet:async()=>{ if (failure) throw failure; return {payload}; },
     toolResult:(...args)=>({decision:args[4],...args[6]}),
     connectorAddrs:()=>new Set(['connector']),
     agentMailRecipient:c=>c?.value?.to==='connector'?'connector':null,
     agentMailboxPersisted:()=>{throw new Error('historical feed must not reconcile durable mailbox');},
-    agentMailboxStore:{},
+    agentMailboxStore:undefined,
     reconcileAgentMailbox:()=>null,
     agentMailboxSummary:()=>({persisted:false}),
-    z:require('zod').z};
+    z:require('zod').z,...overrides};
   return vm.runInNewContext(js+'\n agentsInbox("request", filter, 20, verifiedOnly)', {...context,filter,verifiedOnly});
 }
 for (const payload of [null, {}, {changes:[]}, {recipientBound:true,changes:null}, {recipientBound:true,changes:{}}, {recipientBound:true,changes:'invalid'}]) {
@@ -80,4 +80,21 @@ test('verified-only read is unavailable without authenticated receipt contract',
   assert.equal(r.status,'INBOX_NOT_VERIFIED');
   assert.equal(r.decision,'AUTHENTICATED_RECEIPT_REQUIRED');
   assert.equal(r.messages,null);
+});
+
+test('verified receipt read returns metadata only and distinguishes execution',async()=>{
+  const id='3e87547a-f80a-49b8-b651-fefb5d42a965';
+  const r=await invoke({recipientBound:true,changes:[]},id,undefined,true,{
+    agentMailboxStore:{}, agentMailboxPersisted:fn=>({persisted:true,value:fn()}),
+    reconcileAgentMailbox:(_store,_messages,filter)=>{
+      assert.equal(filter,id);
+      return {persisted:true,inboundCount:0,outbound:[{messageId:'a'.repeat(32),to:'copilot-prime',state:'ACKED',
+        correlationId:id,body:'private message',ackedAtUtc:'2026-12-30T20:47:55Z',receiptJws:'private token'}]};
+    }
+  });
+  assert.equal(r.decision,'AUTHENTICATED_RECEIPT');
+  assert.equal(r.receiptCount,1);
+  assert.equal(r.receipts[0].correlationId,id);
+  assert.equal(r.executionVerified,false);
+  assert.ok(!JSON.stringify(r).includes('private'));
 });
