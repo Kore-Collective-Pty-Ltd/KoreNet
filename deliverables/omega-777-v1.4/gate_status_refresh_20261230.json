@@ -1,0 +1,29 @@
+{
+  "artifact": "gate_status_refresh",
+  "releaseId": "OMEGA-777-V1.4",
+  "refreshedAt": "2026-12-30T14:00:00Z",
+  "supersedesAssessment": "twelve_gate_acceptance.json (original assessment preserved for history)",
+  "eventsSinceAssessment": [
+    "koresettle env wiring applied to live deployment (KORENET_JWT_PUBLIC_KEY, KORENET_SQL_CONNECTION_STRING_ODBC)",
+    "RB-GOLIVE-ROLLOUT-KORESETTLE executed via governed runbook-executor (dry-run COMPLETED then APPLIED, correlation 5752967d-3702-4810-925a-4bdecf883c0e)",
+    "koresettle deployed image sha256:1724b277 — 2/2 ready, healthz/readyz 200",
+    "endpoint probes: 400 invalid_uetr, 401 unauthenticated — fail-closed verified",
+    "COV-009/FIX-2 formally descoped via cov009-descope-amendment.json"
+  ],
+  "gates": {
+    "G01": {"status": "FAIL", "note": "local main drift (behind ~4850 commits) remains an owner-resolved repository-governance item, tracked separately"},
+    "G02": {"status": "PASS", "note": "UETR contract verified by test suite; certified-cover half descoped by amendment"},
+    "G03": {"status": "PASS", "note": "RS256 auth enforced in production: 401 unauthenticated, 400 invalid_uetr; JWT public key + ODBC wiring live"},
+    "G04": {"status": "PARTIAL", "note": "FORM validation done; ORIGIN_UNVERIFIED not wired"},
+    "G05": {"status": "PARTIAL", "note": "bank-evidenced acceptance states remain NOT_CHECKED"},
+    "G06": {"status": "PARTIAL", "note": "fail-closed certified-cover config verified; exactly-once runtime-unproven"},
+    "G07": {"status": "PARTIAL", "note": "388 transfers; provider-native statuses never captured"},
+    "G08": {"status": "PARTIAL", "note": "zero payments reach CONFIRMED"},
+    "G09": {"status": "FAIL", "note": "ledger.finality unavailable; desk SETTLED never promoted — unchanged"},
+    "G10": {"status": "BLOCKED", "note": "no spendability evidence; BANK_POST never executed — unchanged"},
+    "G11": {"status": "PASS", "note": "file-byte digests, JUnit-bound claims, masking tested"},
+    "G12": {"status": "PASS", "note": "image deployed via governed runbook with anti-reversion readback and health verification; receipt in koresettle-rollout-receipt.json"}
+  },
+  "outcome": "PARTIAL RELEASE — deployment and security surface accepted and live; external-finality and spendability evidence gaps remain owner-visible",
+  "receipt": "koresettle-rollout-receipt.json"
+}

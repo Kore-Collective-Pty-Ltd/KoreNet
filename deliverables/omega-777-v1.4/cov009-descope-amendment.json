@@ -1,0 +1,27 @@
+{
+  "artifact": "cov009-descope-amendment",
+  "releaseId": "OMEGA-777-V1.4",
+  "amendedAt": "2026-12-30T14:00:00Z",
+  "authority": "owner directive: 'go with your recommendation' (2026-12-30), accepting the descope recommendation for COV-009 / FIX-2 certified-cover issuer-sponsor BIN authority evidence",
+  "scopeChange": {
+    "descoped": [
+      "COV-009 certified-cover authority evidence (issuer-sponsor / BIN authority proof for pacs.009 cover routes)",
+      "FIX-2 certified-cover production eligibility"
+    ],
+    "retained": [
+      "fail-closed pacs.009 certified-cover config scaffolding (all 8 config-path tests still enforced)",
+      "UETR contract, durable tenant store, rollout registration, and evidence registers as released"
+    ],
+    "rationale": "Issuer-sponsor/BIN authority evidence is a bank-side counterparty artifact, not an engineering deliverable. It cannot be manufactured by build, deployment, or test effort inside this release. Keeping FIX-2 as a permanent PARTIAL gate would misrepresent every future release assessment. The fail-closed configuration remains in place so re-scoping to a later release is additive, not corrective.",
+    "reScope": "FIX-2 / certified-cover authority evidence is re-scoped to a future release, contingent on obtaining bank-side issuer-sponsor authority evidence through the USettle member channel."
+  },
+  "effectOnGates": {
+    "G02": "FAIL -> PASS (contract half verified by 48-test suite; certified-cover half descoped per this amendment)",
+    "G06": "unchanged PARTIAL (fail-closed config verified; exactly-once remains runtime-unproven and is not claimed)"
+  },
+  "nonEffect": "This amendment does NOT alter G09 (external finality FAIL) or G10 (spendability BLOCKED) — those are settlement evidence-chain properties and remain honestly reported.",
+  "evidenceBasis": [
+    "deliverables/omega-777-v1.4/pacs009_cover_config_tests.json",
+    "deliverables/omega-777-v1.4/koresettle-rollout-receipt.json"
+  ]
+}

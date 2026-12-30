@@ -1,0 +1,43 @@
+{
+ "receipt": "koresettle-rollout-execution",
+ "release": "OMEGA-777-V1.4",
+ "executedAt": "2026-12-30T13:35:04Z",
+ "correlationId": "5752967d-3702-4810-925a-4bdecf883c0e",
+ "dryRunCorrelationId": "d6e7a267-ae55-404b-b3b8-de4b678a047b",
+ "runbookId": "RB-GOLIVE-ROLLOUT-KORESETTLE",
+ "mode": "APPLIED",
+ "image": "korenetsacr.azurecr.io/koresettle@sha256:1724b27785038c5bedd5b4c02d3873ce63d55edf2131dd772318aabbd159c374",
+ "previousImage": "korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0",
+ "approval": {
+  "authorityId": "bryan-maiden",
+  "signerKeyId": "https://koreconfigsa.vault.azure.net/keys/rb-approval-bryan-maiden/8acb7ff3657f4f9b801b7c58111e6cf6",
+  "receiptEnvelopeSha256": "aacb55ffd9a8484dc04e909630f503f2f42132a7140ac96781ad2dc6d6102f3d",
+  "completionReceiptSha256": "81f64e32a20157f95bd69d2a317167a48b960a855d802af6b4a8319c51e4adc8"
+ },
+ "verification": {
+  "deploymentImage": "sha256:1724b277 (kubectl readback)",
+  "replicas": "2/2 ready, pods 6ccd6bb988 Running",
+  "healthz": 200,
+  "readyz": 200,
+  "env": [
+   "KORENET_JWT_PUBLIC_KEY",
+   "KORENET_SQL_CONNECTION_STRING_ODBC"
+  ],
+  "endpointProbe": {
+   "invalid_v_format_uuid": 400,
+   "no_jwt": 401,
+   "posture": "fail-closed"
+  }
+ },
+ "executorEndpointNote": "svc/mcp-runbook-executor in korenet-copilot redeployed ~2026-12-30T12:4xZ to sha256:0b42399f (carries koresettle registration, digest-bound to 1724b277). Prior 9094 listener was a LOCAL watchdog mock (infra/mcp-watchdog/servers/runbook-mcp.js) \u2014 the earlier alien-runbook anomaly was never the cluster executor.",
+ "gatesPassed": [
+  "PNR preflight",
+  "RS256 approval (bryan-maiden)",
+  "single-use nonce",
+  "exact confirmation phrase",
+  "execution intent",
+  "digest-locked image",
+  "anti-reversion readback",
+  "in-cluster health verification"
+ ]
+}
