@@ -37,7 +37,10 @@ public partial class SettingsViewModel : ObservableObject
     private string _environment = string.Empty;
 
     [ObservableProperty]
-    private string _activeEntity = "None";
+    private string _activeEntity = "Loading organisations…";
+
+    [ObservableProperty]
+    private bool _canSelectEntity;
 
     public ObservableCollection<Models.OrganisationContext> Organisations { get; } = new();
 
@@ -64,23 +67,26 @@ public partial class SettingsViewModel : ObservableObject
         _entity.EntityChanged += (_, _) => RefreshEntityState();
         LoadUserInfo();
         LoadBuildVariant();
-        _ = LoadOrganisationsAsync();
+        LoadOrganisationsCommand.Execute(null);
     }
 
     private void RefreshEntityState()
     {
         Organisations.Clear();
         foreach (var o in _entity.Organisations) Organisations.Add(o);
-        ActiveEntity = _entity.Current?.LegalName ?? "None";
+        CanSelectEntity = Organisations.Count > 0;
+        ActiveEntity = _entity.LoadError ?? _entity.Current?.LegalName ??
+            (CanSelectEntity ? "Choose an organisation below." : "No organisation selected.");
         SelectedOrganisation = _entity.Current;
     }
 
+    [RelayCommand]
     private async Task LoadOrganisationsAsync()
     {
-        var error = await _entity.LoadOrganisationsAsync();
+        CanSelectEntity = false;
+        ActiveEntity = "Loading organisations…";
+        await _entity.LoadOrganisationsAsync();
         RefreshEntityState();
-        if (error is not null)
-            ActiveEntity = "Unavailable";
     }
 
     partial void OnSelectedOrganisationChanged(Models.OrganisationContext? value)

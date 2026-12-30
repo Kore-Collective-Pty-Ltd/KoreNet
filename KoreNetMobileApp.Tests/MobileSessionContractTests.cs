@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KoreNetMobileApp.Models;
 using KoreNetMobileApp.Services.Api;
+using System.Net;
 using Xunit;
 
 namespace KoreNetMobileApp.Tests;
@@ -59,5 +60,26 @@ public class MobileSessionContractTests
     {
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<VaultListResponse>("{}"));
         Assert.Empty(JsonSerializer.Deserialize<VaultListResponse>("""{"vaults":[],"totalCount":0}""")!.Vaults);
+    }
+
+    [Fact]
+    public void MissingAssignmentIsDifferentFromDeniedAccess()
+    {
+        Assert.Equal(OrganisationScope.Empty, OrganisationScope.Validate([]));
+        Assert.Equal(OrganisationScope.Invalid, OrganisationScope.Validate(null));
+        var denied = OrganisationScope.Failure(new KoreNetError(ApiErrorKind.Forbidden,
+            "private diagnostic", "generic", HttpStatusCode.Forbidden, "ref-42"));
+        Assert.Contains("denied", denied);
+        Assert.Contains("ref-42", denied);
+        Assert.DoesNotContain("private diagnostic", denied);
+    }
+
+    [Fact]
+    public void OnlyUnambiguousServerEntitiesCanBeSelected()
+    {
+        var org = new OrganisationContext { Id = "org-1", LegalName = "Test organisation" };
+        Assert.Null(OrganisationScope.Validate([org]));
+        Assert.Equal(OrganisationScope.Invalid, OrganisationScope.Validate([org, org]));
+        Assert.Equal(OrganisationScope.Invalid, OrganisationScope.Validate([new OrganisationContext()]));
     }
 }

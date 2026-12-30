@@ -1,4 +1,5 @@
 using KoreNetMobileApp.Models;
+using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.Services;
 
@@ -19,6 +20,7 @@ public interface IActingEntityService
     /// <summary>Entities the caller is entitled to act for (from backend).</summary>
     IReadOnlyList<OrganisationContext> Organisations { get; }
 
+    string? LoadError { get; }
     event EventHandler? EntityChanged;
 
     /// <summary>Load/refresh the organisation list. Returns an error message or null.</summary>
@@ -51,24 +53,40 @@ public sealed class ActingEntityService : IActingEntityService
     public OrganisationContext? Current { get; private set; }
     public IReadOnlyList<OrganisationContext> Organisations => _organisations;
 
+    public string? LoadError { get; private set; }
     public event EventHandler? EntityChanged;
 
     public async Task<string?> LoadOrganisationsAsync(CancellationToken cancellationToken = default)
     {
         var generation = ++_generation;
-        var result = await Api.GetOrganisationsAsync(cancellationToken);
-        var stored = await SecureStorage.Default.GetAsync(StorageKey);
+        ApiResult<List<OrganisationContext>> result;
+        string? stored;
+        try
+        {
+            result = await Api.GetOrganisationsAsync(cancellationToken);
+            stored = result.Success && result.Data is { Count: > 0 }
+                ? await SecureStorage.Default.GetAsync(StorageKey) : null;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception)
+        {
+            result = ApiResult<List<OrganisationContext>>.Fail(new KoreNetError(ApiErrorKind.Unknown,
+                "Organisation refresh failed", "Could not load organisations. Refresh to try again."));
+            stored = null;
+        }
         if (generation != _generation) return "Organisation selection changed. Refresh.";
         Current = null;
         CurrentEntityId = null;
         _organisations.Clear();
-        if (!result.Success || result.Data is null)
+        LoadError = result.Success
+            ? OrganisationScope.Validate(result.Data)
+            : OrganisationScope.Failure(result.Error);
+        if (LoadError is not null)
         {
             EntityChanged?.Invoke(this, EventArgs.Empty);
-            return result.Error?.UserMessage ?? "Could not load organisations.";
+            return LoadError;
         }
-
-        _organisations = result.Data;
+        _organisations = result.Data!;
 
         // Restore a persisted selection only if still entitled.
         if (stored is not null)
@@ -111,6 +129,7 @@ public sealed class ActingEntityService : IActingEntityService
     public Task ClearAsync()
     {
         ++_generation;
+        LoadError = null;
         _organisations.Clear();
         CurrentEntityId = null;
         Current = null;

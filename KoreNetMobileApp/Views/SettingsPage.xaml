@@ -32,10 +32,12 @@
                     <Label Text="Active Entity" FontSize="20" FontAttributes="Bold" />
                     <Label Text="Every action is recorded against the entity shown here." FontSize="11" TextColor="Gray" />
                     <Label Text="{Binding ActiveEntity}" FontSize="16" FontAttributes="Bold" TextColor="#0066CC" />
-                    <Picker ItemsSource="{Binding Organisations}"
+                    <Picker IsVisible="{Binding CanSelectEntity}"
+                            ItemsSource="{Binding Organisations}"
                             ItemDisplayBinding="{Binding LegalName}"
                             SelectedItem="{Binding SelectedOrganisation}"
                             Title="Switch entity" />
+                    <Button Text="Refresh organisations" Command="{Binding LoadOrganisationsCommand}" />
                 </VerticalStackLayout>
             </Frame>
 

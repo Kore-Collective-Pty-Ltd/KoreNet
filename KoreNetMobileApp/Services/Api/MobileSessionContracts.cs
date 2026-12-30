@@ -65,3 +65,31 @@ internal sealed record MobileInbox(bool Success, int? Count, List<MobilePendingR
 internal sealed record MobilePendingRequest(string RequestId, string? PaymentId, string? PaymentType,
     decimal? Amount, string? Currency, string? ToAddress, string? InitiatedBy,
     DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt, int? CurrentVotes, int? RequiredVotes);
+
+internal static class OrganisationScope
+{
+    public const string Empty = "No organisations were returned for this sign-in. Check the account shown in Settings and ask support to verify its organisation assignments.";
+    public const string Invalid = "The organisation list was incomplete. Refresh organisations before selecting one.";
+
+    public static string? Validate(IReadOnlyList<OrganisationContext>? rows)
+    {
+        if (rows is null) return Invalid;
+        if (rows.Count == 0) return Empty;
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
+        {
+            if (row is null || string.IsNullOrWhiteSpace(row.Id) || row.Id != row.Id.Trim() ||
+                row.Id.Any(char.IsControl) || !ids.Add(row.Id) || string.IsNullOrWhiteSpace(row.LegalName))
+                return Invalid;
+        }
+        return null;
+    }
+
+    public static string Failure(KoreNetError? error)
+    {
+        if (error is null) return "Could not load organisations.";
+        if (error.Kind != ApiErrorKind.Forbidden) return error.UserMessage;
+        var reference = string.IsNullOrWhiteSpace(error.ReferenceId) ? "" : $" Reference: {error.ReferenceId}";
+        return "The identity service denied access to the organisation list." + reference;
+    }
+}
