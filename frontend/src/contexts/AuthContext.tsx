@@ -1,16 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { jwtDecode } from 'jwt-decode';
-
-interface JWTPayload {
-  email: string;
-  username?: string;
-  role?: string;
-  roles?: string[];
-  permissions?: string[];
-  exp?: number;
-  iss?: string;
-  aud?: string;
-}
+import { isSignInReturn, sessionClaims, type SessionClaims as JWTPayload } from './vipSession';
 
 interface User {
   email: string;
@@ -40,20 +30,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [decodedToken, setDecodedToken] = useState<JWTPayload | null>(null);
 
   useEffect(() => {
+    // A fresh Microsoft callback takes precedence over a cached account.
+    if (isSignInReturn(window.location)) return;
     const token = localStorage.getItem('vip_token');
     const userData = localStorage.getItem('vip_user');
     
     if (token && userData) {
       try {
         const parsedUser = JSON.parse(userData);
-        const decoded = jwtDecode<JWTPayload>(token);
-        
-        if (decoded.exp && decoded.exp * 1000 < Date.now()) {
-          logout();
-          return;
-        }
-        
-        setUser({ ...parsedUser, token });
+        const decoded = sessionClaims(jwtDecode(token), parsedUser.email);
+        setUser({ ...parsedUser, token, roles: decoded.roles, role: decoded.role });
         setDecodedToken(decoded);
       } catch (error) {
         console.error('Error parsing stored user data or token:', error);
@@ -64,9 +50,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = (userData: User) => {
     try {
-      const decoded = jwtDecode<JWTPayload>(userData.token);
-      setUser(userData);
-      setDecodedToken(decoded);
+      const decoded = sessionClaims(jwtDecode(userData.token), userData.email, true);
       localStorage.setItem('vip_token', userData.token);
       localStorage.setItem('vip_user', JSON.stringify({
         email: userData.email,
@@ -76,8 +60,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         role: decoded.role,
         roles: decoded.roles
       }));
-    } catch (error) {
-      console.error('Error decoding JWT token:', error);
+      setUser({ ...userData, roles: decoded.roles, role: decoded.role });
+      setDecodedToken(decoded);
+    } catch {
+      logout();
       throw new Error('Invalid token');
     }
   };

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { beginSignIn, consumeSignIn, isSignInReturn } from '../contexts/vipSession';
 import './VIPLogin.css';
 
 interface VIPLoginProps {
@@ -8,40 +9,35 @@ interface VIPLoginProps {
 const VIPLogin: React.FC<VIPLoginProps> = ({ onLogin }) => {
   const [error, setError] = useState('');
 
-  // Complete a Microsoft 365 sign-in: the backend redirects back here with the minted
-  // KoreNet session token in the URL fragment (fragments are never sent to servers or
-  // written to access logs). Read it, hand it to the auth context, then clean the URL.
+  // Remove the m365_token fragment before rendering either success or error.
   useEffect(() => {
+    if (!isSignInReturn(window.location)) return;
     const hash = window.location.hash;
-    if (hash && hash.indexOf('m365_token=') !== -1) {
-      const params = new URLSearchParams(hash.replace(/^#/, ''));
-      const token = params.get('m365_token');
-      const m365Email = params.get('m365_email') || '';
-      const m365Error = params.get('m365_error');
-      if (m365Error) {
-        setError(decodeURIComponent(m365Error));
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        return;
-      }
-      if (token) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        onLogin({
-          email: m365Email,
-          username: m365Email.split('@')[0],
-          token,
-          isVIP: m365Email.toLowerCase().endsWith('@korenet.cloud'),
-          permissions: [],
-        });
-      }
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    try {
+      const { token, email } = consumeSignIn(hash, window.sessionStorage);
+      onLogin({
+        email,
+        username: email.split('@')[0],
+        token,
+        isVIP: email.toLowerCase().endsWith('@korenet.cloud'),
+        permissions: [],
+      });
+    } catch {
+      setError('Microsoft 365 sign-in could not be completed. Try again in this tab.');
     }
   }, [onLogin]);
 
   const handleM365Login = () => {
     const authApi = process.env.REACT_APP_AUTH_API_URL || 'https://api.korenet.cloud';
-    const returnUrl = `${window.location.origin}/orchestrator`;
-    window.location.assign(
-      `${authApi.replace(/\/$/, '')}/api/Auth/login/m365?returnUrl=${encodeURIComponent(returnUrl)}`
-    );
+    try {
+      const returnUrl = beginSignIn(window.location.origin, window.sessionStorage);
+      window.location.assign(
+        `${authApi.replace(/\/$/, '')}/api/Auth/login/m365?returnUrl=${encodeURIComponent(returnUrl)}`
+      );
+    } catch {
+      setError('Allow storage for this site and retry Microsoft 365 sign-in.');
+    }
   };
 
   return (
