@@ -28,6 +28,7 @@
     <Compile Include="..\KoreNetMobileApp\Models\KoreNetModels.cs" />
     <Compile Include="..\KoreNetMobileApp\Models\OperationalModels.cs" />
     <Compile Include="..\KoreNetMobileApp\Services\Api\ApiResult.cs" />
+    <Compile Include="..\KoreNetMobileApp\Services\Api\MobileSessionContracts.cs" />
     <Compile Include="..\KoreNetMobileApp\Services\Api\CorrelationIdProvider.cs" />
     <Compile Include="..\KoreNetMobileApp\Services\Api\RetryPolicy.cs" />
     <Compile Include="..\KoreNetMobileApp\Services\Api\LickSigner.cs" />

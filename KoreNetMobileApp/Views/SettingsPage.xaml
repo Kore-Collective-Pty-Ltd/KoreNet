@@ -9,19 +9,19 @@
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="20">
-            
+
             <Label Text="Settings" FontSize="32" FontAttributes="Bold" />
 
             <Frame Padding="15">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="User Information" FontSize="20" FontAttributes="Bold" />
-                    
+
                     <Label Text="Name" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding UserName}" FontSize="16" />
-                    
+
                     <Label Text="Email" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding UserEmail}" FontSize="16" />
-                    
+
                     <Label Text="Role" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding UserRole}" FontSize="16" />
                 </VerticalStackLayout>
@@ -32,10 +32,12 @@
                     <Label Text="Active Entity" FontSize="20" FontAttributes="Bold" />
                     <Label Text="Every action is recorded against the entity shown here." FontSize="11" TextColor="Gray" />
                     <Label Text="{Binding ActiveEntity}" FontSize="16" FontAttributes="Bold" TextColor="#0066CC" />
-                    <Picker ItemsSource="{Binding Organisations}"
+                    <Picker IsVisible="{Binding CanSelectEntity}"
+                            ItemsSource="{Binding Organisations}"
                             ItemDisplayBinding="{Binding LegalName}"
                             SelectedItem="{Binding SelectedOrganisation}"
                             Title="Switch entity" />
+                    <Button Text="Refresh organisations" Command="{Binding LoadOrganisationsCommand}" />
                 </VerticalStackLayout>
             </Frame>
 
@@ -48,10 +50,10 @@
 
                     <Label Text="Device Integrity" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding DeviceIntegrityText}" FontSize="13" />
-                    
+
                     <Label Text="Version" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding AppVersion}" FontSize="16" />
-                    
+
                     <Label Text="Build Variant" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding BuildVariant}" FontSize="16" />
 
@@ -60,15 +62,15 @@
                 </VerticalStackLayout>
             </Frame>
 
-            <Button Text="Clear Cache" 
-                    Command="{Binding ClearCacheCommand}" 
-                    BackgroundColor="#FF6600" 
+            <Button Text="Clear Cache"
+                    Command="{Binding ClearCacheCommand}"
+                    BackgroundColor="#FF6600"
                     TextColor="White" />
 
-            <Button Text="Logout" 
-                    Command="{Binding LogoutCommand}" 
-                    BackgroundColor="#CC0000" 
-                    TextColor="White" 
+            <Button Text="Logout"
+                    Command="{Binding LogoutCommand}"
+                    BackgroundColor="#CC0000"
+                    TextColor="White"
                     Margin="0,30,0,0" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />

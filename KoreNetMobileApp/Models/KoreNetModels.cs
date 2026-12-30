@@ -51,38 +51,38 @@ public class Vault
 /// <summary>Paginated envelope returned by GET /api/v1/vaults.</summary>
 public sealed class VaultListResponse
 {
-    [JsonPropertyName("totalCount")] public int TotalCount { get; set; }
+    [JsonRequired, JsonPropertyName("totalCount")] public int TotalCount { get; set; }
     [JsonPropertyName("page")] public int Page { get; set; }
     [JsonPropertyName("pageSize")] public int PageSize { get; set; }
-    [JsonPropertyName("vaults")] public List<Vault> Vaults { get; set; } = new();
+    [JsonRequired, JsonPropertyName("vaults")] public List<Vault> Vaults { get; set; } = new();
 }
 
 public class Payment
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("koreId")]
     public string? KoreId { get; set; }
-    
+
     [JsonPropertyName("fromVaultId")]
     public string FromVaultId { get; set; } = string.Empty;
 
     [JsonPropertyName("toAddress")]
     public string ToAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = "USD";
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Pending";
-    
+
     [JsonPropertyName("type")]
     public string Type { get; set; } = "Transfer";
-    
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
 
@@ -107,31 +107,31 @@ public class Transfer
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("koreId")]
     public string? KoreId { get; set; }
-    
+
     [JsonPropertyName("fromVaultId")]
     public string FromVaultId { get; set; } = string.Empty;
 
     [JsonPropertyName("toVaultId")]
     public string? ToVaultId { get; set; }
-    
+
     [JsonPropertyName("toAddress")]
     public string? ToAddress { get; set; }
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = "USD";
-    
+
     [JsonPropertyName("network")]
     public string? Network { get; set; }
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Pending";
-    
+
     [JsonPropertyName("transactionHash")]
     public string? TransactionHash { get; set; }
 
@@ -149,31 +149,31 @@ public class BlockchainTransaction
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("koreId")]
     public string? KoreId { get; set; }
-    
+
     [JsonPropertyName("network")]
     public string Network { get; set; } = "Bitcoin";
-    
+
     [JsonPropertyName("transactionHash")]
     public string TransactionHash { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("fromAddress")]
     public string FromAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("toAddress")]
     public string ToAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Pending";
-    
+
     [JsonPropertyName("confirmations")]
     public int Confirmations { get; set; }
-    
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
 }
@@ -182,19 +182,19 @@ public class UserProfile
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("email")]
     public string Email { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("role")]
     public string Role { get; set; } = "User";
-    
+
     [JsonPropertyName("isSuperAdmin")]
     public bool IsSuperAdmin { get; set; }
-    
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
 }

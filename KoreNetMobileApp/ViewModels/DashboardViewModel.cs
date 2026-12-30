@@ -13,15 +13,14 @@ namespace KoreNetMobileApp.ViewModels;
 /// </summary>
 public partial class DashboardViewModel : ObservableObject
 {
-    private readonly IVaultService _vaultService;
-    private readonly IPaymentService _paymentService;
+    private readonly IActingEntityService _entity;
     private readonly IAuthenticationService _authService;
     private readonly IKoreNetApiService _api;
 
     [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private decimal _totalBalance;
-    [ObservableProperty] private int _vaultCount;
-    [ObservableProperty] private int _recentPaymentCount;
+    [ObservableProperty] private decimal? _totalBalance;
+    [ObservableProperty] private int? _vaultCount;
+    [ObservableProperty] private int? _recentPaymentCount;
     [ObservableProperty] private bool _isSuperAdmin;
 
     // Operational overview — counts, not invented statuses.
@@ -32,11 +31,10 @@ public partial class DashboardViewModel : ObservableObject
     public ObservableCollection<Vault> RecentVaults { get; } = new();
     public ObservableCollection<Payment> RecentPayments { get; } = new();
 
-    public DashboardViewModel(IVaultService vaultService, IPaymentService paymentService,
+    public DashboardViewModel(IActingEntityService entity,
         IAuthenticationService authService, IKoreNetApiService api)
     {
-        _vaultService = vaultService;
-        _paymentService = paymentService;
+        _entity = entity;
         _authService = authService;
         _api = api;
     }
@@ -49,37 +47,55 @@ public partial class DashboardViewModel : ObservableObject
         IsBusy = true;
         try
         {
+            RecentVaults.Clear();
+            RecentPayments.Clear();
+            TotalBalance = null;
+            VaultCount = RecentPaymentCount = PendingApprovalCount = ReconExceptionCount = null;
+            OpsNote = string.Empty;
+            var notes = new List<string>();
             var user = await _authService.GetCurrentUserAsync();
             IsSuperAdmin = user?.IsSuperAdmin ?? false;
+            if (user is null) notes.Add("Profile unavailable.");
 
-            var vaults = await _vaultService.GetAllVaultsAsync();
-            VaultCount = vaults.Count;
-            TotalBalance = vaults.Sum(v => v.Balance);
+            // Restore only a selection verified against this session's organisation list.
+            if (_entity.CurrentEntityId is null)
+            {
+                var error = await _entity.LoadOrganisationsAsync();
+                if (error is not null) notes.Add($"Organisation: {error}");
+                else if (_entity.CurrentEntityId is null && _entity.Organisations.Count > 1)
+                {
+                    OpsNote = "Select an organisation in Settings, then refresh.";
+                    return;
+                }
+            }
 
-            RecentVaults.Clear();
-            foreach (var vault in vaults.Take(5))
-                RecentVaults.Add(vault);
+            var vaults = await _api.GetVaultsAsync();
+            if (vaults.Success && vaults.Data?.Vaults is { } rows)
+            {
+                VaultCount = vaults.Data.TotalCount;
+                foreach (var vault in rows.Take(5)) RecentVaults.Add(vault);
+                if (rows.Count == VaultCount && rows.Select(v => v.Currency).Distinct().Count() <= 1)
+                    TotalBalance = rows.Sum(v => v.Balance);
+                else notes.Add("View individual vaults for balances by currency or page.");
+            }
+            else notes.Add($"Vaults: {vaults.Error?.UserMessage ?? "Unavailable"}");
 
-            var payments = await _paymentService.GetAllPaymentsAsync();
-            RecentPaymentCount = payments.Count;
+            var payments = await _api.GetPaymentsAsync();
+            if (payments.Success && payments.Data is { } history)
+            {
+                RecentPaymentCount = history.Count;
+                foreach (var payment in history.Take(10)) RecentPayments.Add(payment);
+            }
+            else notes.Add($"Payments: {payments.Error?.UserMessage ?? "Unavailable"}");
 
-            RecentPayments.Clear();
-            foreach (var payment in payments.Take(10))
-                RecentPayments.Add(payment);
-
-            // Operational counts — degrade independently so one failing
-            // endpoint can't blank the whole dashboard.
             var approvals = await _api.GetPendingApprovalsAsync();
-            PendingApprovalCount = approvals.Success && approvals.Data is not null
-                ? approvals.Data.Count : null; // null = unavailable, rendered as "—"
+            PendingApprovalCount = approvals.Success ? approvals.Data?.Count : null;
+            if (PendingApprovalCount is null) notes.Add($"Approvals: {approvals.Error?.UserMessage ?? "Unavailable"}");
 
             var exceptions = await _api.GetReconciliationExceptionsAsync();
-            ReconExceptionCount = exceptions.Success && exceptions.Data is not null
-                ? exceptions.Data.Count : null;
-
-            OpsNote = PendingApprovalCount is null || ReconExceptionCount is null
-                ? "Some operational data is unavailable."
-                : string.Empty;
+            ReconExceptionCount = exceptions.Success ? exceptions.Data?.Count : null;
+            if (ReconExceptionCount is null) notes.Add($"Reconciliation: {exceptions.Error?.UserMessage ?? "Unavailable"}");
+            OpsNote = string.Join(Environment.NewLine, notes);
         }
         catch (Exception ex)
         {

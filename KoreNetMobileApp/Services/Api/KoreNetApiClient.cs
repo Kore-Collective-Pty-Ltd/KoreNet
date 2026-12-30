@@ -177,7 +177,8 @@ public sealed class KoreNetApiClient
             request.Headers.TryAddWithoutValidation(TraceHeader, correlationId);
             if (idempotencyKey is not null)
                 request.Headers.TryAddWithoutValidation(IdempotencyHeader, idempotencyKey);
-            if (_actingEntity?.CurrentEntityId is { } actingEntity)
+            if (_actingEntity?.CurrentEntityId is { } actingEntity &&
+                !string.Equals(request.RequestUri?.AbsolutePath, "/api/v1/organisations", StringComparison.OrdinalIgnoreCase))
                 request.Headers.TryAddWithoutValidation(ActingEntityHeader, actingEntity);
 
             var token = await _authService.GetTokenAsync();
@@ -262,7 +263,7 @@ public sealed class KoreNetApiClient
                 response.Dispose();
                 return ApiResult<T>.Fail(new KoreNetError(kind,
                     $"HTTP {(int)statusCode} {detail}",
-                    ApiResult.DefaultUserMessage(kind), statusCode, correlationId));
+                    ApiResult.DefaultUserMessage(kind) + $" Reference: {correlationId}", statusCode, correlationId));
             }
 
             try
