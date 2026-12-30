@@ -90,7 +90,11 @@ _ARCHITECTURE_BINDINGS = (
     ("orchestration", "koreorchestrator", "KoreOrchestrator.Module/Program.cs"),
     ("quantum-security", "korequantum", "KoreQuantum.Module/Program.cs"),
     ("omega777", "omega777", None),
-    ("omega111", "omega111", "korenet_infrastructure/orchestration/omega111_sentinel_supreme.py"),
+    (
+        "omega111",
+        "omega111",
+        "korenet_infrastructure/orchestration/omega111_sentinel_supreme.py",
+    ),
     ("fabric-write-gate", "mcp-fabric-proxy", None),
     ("azure-sql-read", "mcp-sql", None),
     ("gateway", "sovereign-gateway", None),
@@ -305,8 +309,14 @@ class NexusHub:
             planes.append(
                 {
                     "integrationId": plane["name"],
-                    "name": ("Nexus Fabric" if plane["name"] == "nexus-fabric" else plane["name"].replace("-", " ").title()),
-                    "aliases": ["nexusfabric"] if plane["name"] == "nexus-fabric" else [],
+                    "name": (
+                        "Nexus Fabric"
+                        if plane["name"] == "nexus-fabric"
+                        else plane["name"].replace("-", " ").title()
+                    ),
+                    "aliases": (
+                        ["nexusfabric"] if plane["name"] == "nexus-fabric" else []
+                    ),
                     "kind": "mesh-plane",
                     "domain": "nexus-integration",
                     "endpoint": endpoint,
@@ -559,7 +569,10 @@ class NexusHub:
             item = dict(integration)
             item.setdefault("registrationState", "cataloged")
             integration_id = item["integrationId"]
-            if _protected_nexus_id(integration_id) and integration_id not in ("nexus-hub", "nexus-fabric"):
+            if _protected_nexus_id(integration_id) and integration_id not in (
+                "nexus-hub",
+                "nexus-fabric",
+            ):
                 continue
             existing = merged.get(integration_id)
             if existing is None:
@@ -679,7 +692,9 @@ class NexusHub:
             return None, "invalid-dependencies"
         if any(_architecture_name(d) in _ASSURANCE_PROFILE_NAMES for d in dependencies):
             return None, "assurance-profile-is-not-a-service"
-        dependencies = list(dict.fromkeys(_canonical_integration_id(d) for d in dependencies))
+        dependencies = list(
+            dict.fromkeys(_canonical_integration_id(d) for d in dependencies)
+        )
         capabilities = payload.get("capabilities") or []
         if not isinstance(capabilities, list):
             return None, "invalid-capabilities"
@@ -860,7 +875,8 @@ class NexusHub:
             }
 
     def architecture(
-        self, catalog: Optional[List[Dict[str, Any]]] = None,
+        self,
+        catalog: Optional[List[Dict[str, Any]]] = None,
         audit_verify: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Read-only architecture projection over the existing authoritative catalogue.
@@ -873,23 +889,36 @@ class NexusHub:
         bindings = []
         for role, integration_id, source_ref in _ARCHITECTURE_BINDINGS:
             item = by_id.get(integration_id)
-            active = item is not None and item.get("registrationState") != "deregistered"
-            bindings.append({
-                "role": role,
-                "integrationId": integration_id,
-                "state": "CATALOGUED" if active else "SOURCE_DECLARED" if source_ref else "MISSING",
-                "sourceRef": source_ref,
-                "endpointConfigured": bool(item and item.get("endpoint")) if active else False,
-                "runtimeVerification": "NOT_VERIFIED",
-            })
-        conflicts = sorted({
-            key for key in self._registered_integrations() if _protected_nexus_id(key)
-        } | {
-            str(svc["key"]) for svc in self._inventory_services
-            if isinstance(svc, dict) and svc.get("key")
-            and _protected_nexus_id(str(svc["key"]))
-            and svc["key"] not in ("nexus-hub", "nexus-fabric")
-        })
+            active = (
+                item is not None and item.get("registrationState") != "deregistered"
+            )
+            bindings.append(
+                {
+                    "role": role,
+                    "integrationId": integration_id,
+                    "state": (
+                        "CATALOGUED"
+                        if active
+                        else "SOURCE_DECLARED" if source_ref else "MISSING"
+                    ),
+                    "sourceRef": source_ref,
+                    "endpointConfigured": (
+                        bool(item and item.get("endpoint")) if active else False
+                    ),
+                    "runtimeVerification": "NOT_VERIFIED",
+                }
+            )
+        conflicts = sorted(
+            {key for key in self._registered_integrations() if _protected_nexus_id(key)}
+            | {
+                str(svc["key"])
+                for svc in self._inventory_services
+                if isinstance(svc, dict)
+                and svc.get("key")
+                and _protected_nexus_id(str(svc["key"]))
+                and svc["key"] not in ("nexus-hub", "nexus-fabric")
+            }
+        )
         return {
             "schema": "korenet.korenexus.architecture/v1",
             "canonicalProduct": "KoreNexus",
@@ -908,7 +937,9 @@ class NexusHub:
                 "profile": "Quantum Nexus Totality",
                 "standards": ["Omega111 Supreme Totality", "Omega777 Full Sovereign"],
                 "state": "NOT_VERIFIED",
-                "auditChain": self._nexus.verify_chain() if audit_verify is None else audit_verify,
+                "auditChain": (
+                    self._nexus.verify_chain() if audit_verify is None else audit_verify
+                ),
                 "runtimeVerificationRequired": True,
             },
             "bindings": bindings,
