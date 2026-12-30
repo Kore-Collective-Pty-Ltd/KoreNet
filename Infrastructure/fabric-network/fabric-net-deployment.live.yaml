@@ -1,8 +1,13 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-    kubectl.kubernetes.io/last-applied-configuration: |
-      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"fabric-net"},"name":"fabric-net","namespace":"fabric-test"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"fabric-net"}},"template":{"metadata":{"labels":{"app":"fabric-net"}},"spec":{"containers":[{"env":[{"name":"FABRIC_LOGGING_SPEC","value":"INFO"},{"name":"ORDERER_GENERAL_LISTENADDRESS","value":"0.0.0.0"},{"name":"ORDERER_GENERAL_LISTENPORT","value":"7050"},{"name":"ORDERER_GENERAL_LOCALMSPID","value":"OrdererMSP"},{"name":"ORDERER_GENERAL_LOCALMSPDIR","value":"/shared/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/msp"},{"name":"ORDERER_GENERAL_BOOTSTRAPMETHOD","value":"none"},{"name":"ORDERER_CHANNELPARTICIPATION_ENABLED","value":"true"},{"name":"ORDERER_GENERAL_TLS_ENABLED","value":"false"},{"name":"ORDERER_ADMIN_LISTENADDRESS","value":"0.0.0.0:9443"},{"name":"ORDERER_ADMIN_TLS_ENABLED","value":"false"},{"name":"ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY","value":""},{"name":"ORDERER_GENERAL_GENESISPROFILE","value":""},{"name":"ORDERER_FILELEDGER_LOCATION","value":"/shared/orderer-ledger"}],"image":"korenetsacr.azurecr.io/fabric-orderer:2.5.9","imagePullPolicy":"IfNotPresent","name":"orderer","ports":[{"containerPort":7050},{"containerPort":9443}],"readinessProbe":{"initialDelaySeconds":5,"periodSeconds":5,"tcpSocket":{"port":7050}},"volumeMounts":[{"mountPath":"/shared","name":"shared"}]},{"env":[{"name":"FABRIC_LOGGING_SPEC","value":"INFO"},{"name":"CORE_PEER_ID","value":"peer0.org1.example.com"},{"name":"CORE_PEER_ADDRESS","value":"localhost:7051"},{"name":"CORE_PEER_LISTENADDRESS","value":"0.0.0.0:7051"},{"name":"CORE_PEER_CHAINCODEADDRESS","value":"localhost:7052"},{"name":"CORE_PEER_CHAINCODELISTENADDRESS","value":"0.0.0.0:7052"},{"name":"CORE_PEER_GOSSIP_EXTERNALENDPOINT","value":"localhost:7051"},{"name":"CORE_PEER_GOSSIP_BOOTSTRAP","value":"localhost:7051"},{"name":"CORE_PEER_LOCALMSPID","value":"Org1MSP"},{"name":"CORE_PEER_TLS_ENABLED","value":"false"},{"name":"CORE_PEER_MSPCONFIGPATH","value":"/shared/crypto-config/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp"},{"name":"CORE_OPERATIONS_LISTENADDRESS","value":"0.0.0.0:9444"},{"name":"CORE_LEDGER_STATE_STATEDATABASE","value":"leveldb"},{"name":"CORE_PEER_FILESYSTEMPATH","value":"/shared/peer"},{"name":"CORE_VM_ENDPOINT","value":"unix:///host/var/run/docker.sock"},{"name":"CORE_CHAINCODE_BUILDER","value":"external"},{"name":"CORE_CHAINCODE_EXTERNALBUILDERS","value":"[{\"name\":\"extern\",\"path\":\"/shared/extern\"}]"}],"image":"korenetsacr.azurecr.io/fabric-peer:2.5.9","imagePullPolicy":"IfNotPresent","name":"peer","ports":[{"containerPort":7051}],"readinessProbe":{"initialDelaySeconds":10,"periodSeconds":5,"tcpSocket":{"port":7051}},"volumeMounts":[{"mountPath":"/shared","name":"shared"}]}],"initContainers":[{"args":["set -e\ncryptogen generate --config=/cfg/crypto-config.yaml --output=/shared/crypto-config\nconfigtxgen -configPath /cfg -profile OmegaChannelGenesis \\\n  -outputBlock /shared/genesis.block -channelID omegachannel\nls -la /shared\n"],"command":["/bin/sh","-c"],"env":[{"name":"FABRIC_CFG_PATH","value":"/cfg"}],"image":"korenetsacr.azurecr.io/fabric-tools:2.5.9","imagePullPolicy":"IfNotPresent","name":"genesis","volumeMounts":[{"mountPath":"/shared","name":"shared"},{"mountPath":"/cfg","name":"config"}]}],"volumes":[{"emptyDir":{},"name":"shared"},{"configMap":{"name":"fabric-config"},"name":"config"}]}}}}
+  annotations:
+    deployment.kubernetes.io/revision: '15'
+    kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"fabric-net"},"name":"fabric-net","namespace":"fabric-test"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"fabric-net"}},"template":{"metadata":{"labels":{"app":"fabric-net"}},"spec":{"containers":[{"env":[{"name":"FABRIC_LOGGING_SPEC","value":"INFO"},{"name":"ORDERER_GENERAL_LISTENADDRESS","value":"0.0.0.0"},{"name":"ORDERER_GENERAL_LISTENPORT","value":"7050"},{"name":"ORDERER_GENERAL_LOCALMSPID","value":"OrdererMSP"},{"name":"ORDERER_GENERAL_LOCALMSPDIR","value":"/shared/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/msp"},{"name":"ORDERER_GENERAL_BOOTSTRAPMETHOD","value":"none"},{"name":"ORDERER_CHANNELPARTICIPATION_ENABLED","value":"true"},{"name":"ORDERER_GENERAL_TLS_ENABLED","value":"false"},{"name":"ORDERER_ADMIN_LISTENADDRESS","value":"0.0.0.0:9443"},{"name":"ORDERER_ADMIN_TLS_ENABLED","value":"false"},{"name":"ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY","value":""},{"name":"ORDERER_GENERAL_GENESISPROFILE","value":""},{"name":"ORDERER_FILELEDGER_LOCATION","value":"/shared/orderer-ledger"}],"image":"korenetsacr.azurecr.io/fabric-orderer:2.5.9","imagePullPolicy":"IfNotPresent","name":"orderer","ports":[{"containerPort":7050},{"containerPort":9443}],"readinessProbe":{"initialDelaySeconds":5,"periodSeconds":5,"tcpSocket":{"port":7050}},"volumeMounts":[{"mountPath":"/shared","name":"shared"}]},{"env":[{"name":"FABRIC_LOGGING_SPEC","value":"INFO"},{"name":"CORE_PEER_ID","value":"peer0.org1.example.com"},{"name":"CORE_PEER_ADDRESS","value":"localhost:7051"},{"name":"CORE_PEER_LISTENADDRESS","value":"0.0.0.0:7051"},{"name":"CORE_PEER_CHAINCODEADDRESS","value":"localhost:7052"},{"name":"CORE_PEER_CHAINCODELISTENADDRESS","value":"0.0.0.0:7052"},{"name":"CORE_PEER_GOSSIP_EXTERNALENDPOINT","value":"localhost:7051"},{"name":"CORE_PEER_GOSSIP_BOOTSTRAP","value":"localhost:7051"},{"name":"CORE_PEER_LOCALMSPID","value":"Org1MSP"},{"name":"CORE_PEER_TLS_ENABLED","value":"false"},{"name":"CORE_PEER_MSPCONFIGPATH","value":"/shared/crypto-config/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp"},{"name":"CORE_OPERATIONS_LISTENADDRESS","value":"0.0.0.0:9444"},{"name":"CORE_LEDGER_STATE_STATEDATABASE","value":"leveldb"},{"name":"CORE_PEER_FILESYSTEMPATH","value":"/shared/peer"},{"name":"CORE_VM_ENDPOINT","value":"unix:///host/var/run/docker.sock"},{"name":"CORE_CHAINCODE_BUILDER","value":"external"},{"name":"CORE_CHAINCODE_EXTERNALBUILDERS","value":"[{\"name\":\"extern\",\"path\":\"/shared/extern\"}]"}],"image":"korenetsacr.azurecr.io/fabric-peer:2.5.9","imagePullPolicy":"IfNotPresent","name":"peer","ports":[{"containerPort":7051}],"readinessProbe":{"initialDelaySeconds":10,"periodSeconds":5,"tcpSocket":{"port":7051}},"volumeMounts":[{"mountPath":"/shared","name":"shared"}]}],"initContainers":[{"args":["set
+      -e\ncryptogen generate --config=/cfg/crypto-config.yaml --output=/shared/crypto-config\nconfigtxgen -configPath /cfg -profile OmegaChannelGenesis \\\n  -outputBlock /shared/genesis.block -channelID
+      omegachannel\nls -la /shared\n"],"command":["/bin/sh","-c"],"env":[{"name":"FABRIC_CFG_PATH","value":"/cfg"}],"image":"korenetsacr.azurecr.io/fabric-tools:2.5.9","imagePullPolicy":"IfNotPresent","name":"genesis","volumeMounts":[{"mountPath":"/shared","name":"shared"},{"mountPath":"/cfg","name":"config"}]}],"volumes":[{"emptyDir":{},"name":"shared"},{"configMap":{"name":"fabric-config"},"name":"config"}]}}}}
+
+      '
   labels:
     app: fabric-net
   name: fabric-net
@@ -24,9 +29,7 @@ spec:
     spec:
       containers:
       - args:
-        - mkdir -p /shared/orderer-prod /var/hyperledger/production && rm -rf /var/hyperledger/production/orderer
-          && ln -s /shared/orderer-prod /var/hyperledger/production/orderer && exec
-          orderer
+        - mkdir -p /shared/orderer-prod /var/hyperledger/production && rm -rf /var/hyperledger/production/orderer && ln -s /shared/orderer-prod /var/hyperledger/production/orderer && exec orderer
         command:
         - sh
         - -c
@@ -36,7 +39,7 @@ spec:
         - name: ORDERER_GENERAL_LISTENADDRESS
           value: 0.0.0.0
         - name: ORDERER_GENERAL_LISTENPORT
-          value: "7050"
+          value: '7050'
         - name: ORDERER_GENERAL_LOCALMSPID
           value: OrdererMSP
         - name: ORDERER_GENERAL_LOCALMSPDIR
@@ -44,9 +47,9 @@ spec:
         - name: ORDERER_GENERAL_BOOTSTRAPMETHOD
           value: none
         - name: ORDERER_CHANNELPARTICIPATION_ENABLED
-          value: "true"
+          value: 'true'
         - name: ORDERER_GENERAL_TLS_ENABLED
-          value: "true"
+          value: 'true'
         - name: ORDERER_GENERAL_TLS_PRIVATEKEY
           value: /shared/crypto-config/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.key
         - name: ORDERER_GENERAL_TLS_CERTIFICATE
@@ -62,7 +65,7 @@ spec:
         - name: ORDERER_ADMIN_LISTENADDRESS
           value: 0.0.0.0:9443
         - name: ORDERER_ADMIN_TLS_ENABLED
-          value: "false"
+          value: 'false'
         - name: ORDERER_FILELEDGER_LOCATION
           value: /shared/orderer-ledger
         image: korenetsacr.azurecr.io/fabric-orderer:2.5.9
@@ -107,7 +110,7 @@ spec:
         - name: CORE_PEER_LOCALMSPID
           value: Org1MSP
         - name: CORE_PEER_TLS_ENABLED
-          value: "true"
+          value: 'true'
         - name: CORE_PEER_TLS_CERT_FILE
           value: /shared/crypto-config/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/server.crt
         - name: CORE_PEER_TLS_KEY_FILE
@@ -145,7 +148,8 @@ spec:
       - command:
         - /bin/sh
         - -c
-        - sleep infinity
+        - 'while true; do need=""; pgrep -x kvserver >/dev/null 2>&1 || need=1; pgrep -x docanchor >/dev/null 2>&1 || need=1; pgrep -x fabgw >/dev/null 2>&1 || need=1; if [ -n "$need" ] && [ -f /shared/recover.sh
+          ]; then echo "$(date -u +%FT%TZ) watchdog: restarting chaincode/gateway processes" >> /shared/cc/watchdog.log; sh /shared/recover.sh > /shared/cc/recover-last.log 2>&1; fi; sleep 30; done'
         env:
         - name: FABRIC_CFG_PATH
           value: /etc/hyperledger/fabric
@@ -156,7 +160,7 @@ spec:
         - name: CORE_PEER_MSPCONFIGPATH
           value: /shared/crypto-config/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
         - name: CORE_PEER_TLS_ENABLED
-          value: "true"
+          value: 'true'
         - name: CORE_PEER_TLS_ROOTCERT_FILE
           value: /shared/crypto-config/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
         image: korenetsacr.azurecr.io/fabric-tools:2.5.9
@@ -176,11 +180,8 @@ spec:
         ip: 127.0.0.1
       initContainers:
       - args:
-        - if [ -f /shared/genesis.block ] && [ -d /shared/crypto-config/peerOrganizations
-          ]; then echo "existing fabric state found - skipping generation"; else set
-          -e; cryptogen generate --config=/cfg/crypto-config.yaml --output=/shared/crypto-config;
-          configtxgen -configPath /cfg -profile OmegaChannelGenesis -outputBlock /shared/genesis.block
-          -channelID omegachannel; fi; ls /shared
+        - if [ -f /shared/genesis.block ] && [ -d /shared/crypto-config/peerOrganizations ]; then echo "existing fabric state found - skipping generation"; else set -e; cryptogen generate --config=/cfg/crypto-config.yaml
+          --output=/shared/crypto-config; configtxgen -configPath /cfg -profile OmegaChannelGenesis -outputBlock /shared/genesis.block -channelID omegachannel; fi; ls /shared
         command:
         - /bin/sh
         - -c

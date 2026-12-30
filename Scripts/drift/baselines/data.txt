@@ -1773,8 +1773,6 @@ FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount#3
 FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount#4
 FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount#5
 FLOAT_MONEY_FIELD|services/crm-portal/app.py|amount_usd#0
-FLOAT_MONEY_FIELD|services/crm-portal/payroll_sovereign_policy.py|amount#0
-FLOAT_MONEY_FIELD|services/crm-portal/payroll_sovereign_policy.py|net_local#0
 FLOAT_MONEY_FIELD|services/customer-portal/orchestrator.py|amount#0
 FLOAT_MONEY_FIELD|services/external_integrations/providers/vale_generic_bridge.py|amount#0
 FLOAT_MONEY_FIELD|services/fnb-qa-harness/app.py|amount#0

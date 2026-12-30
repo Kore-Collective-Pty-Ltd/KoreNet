@@ -99,8 +99,16 @@ def k8s_get(path: str, accept: str | None = None):
     req = urllib.request.Request(K8S_HOST + path)
     req.add_header("Authorization", f"Bearer {TOKEN}")
     req.add_header("Accept", accept or "application/json")
-    with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT, context=CTX) as r:
-        return json.loads(r.read())
+    last_exc = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT, context=CTX) as r:
+                return json.loads(r.read())
+        except Exception as exc:
+            last_exc = exc
+            print(f"k8s_get {path[:80]} attempt {attempt + 1} failed: {exc}", file=sys.stderr)
+            time.sleep(min(30, 5 * (2 ** attempt)))
+    raise last_exc
 
 
 def http_request(method: str, url: str, token: str, body: bytes | None):
@@ -114,6 +122,8 @@ def http_request(method: str, url: str, token: str, body: bytes | None):
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
+    except Exception as e:
+        return 503, str(e).encode()
 
 
 def iter_all(kind_path: str, accept: str | None = None):
@@ -1277,8 +1287,15 @@ def main() -> int:
             return 1
         body = json.dumps(payload).encode()
         url = f"{SINK_BASE}/api/v1/{domain}/snapshot"
-        status, resp = http_request("PUT", url, mint_jwt(), body)
-        print(f"{domain}: PUT -> {status} {resp[:200]!r}")
+        status, resp = 0, b""
+        for attempt in range(5):
+            status, resp = http_request("PUT", url, mint_jwt(), body)
+            print(f"{domain}: PUT attempt {attempt + 1} -> {status} {resp[:200]!r}")
+            if status < 300:
+                break
+            if status not in (429, 500, 502, 503, 504):
+                break
+            time.sleep(min(90, 15 * (2 ** attempt)))
         if status >= 300:
             return 1
     return 0

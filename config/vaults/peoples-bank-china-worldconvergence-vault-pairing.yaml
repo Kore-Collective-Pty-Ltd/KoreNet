@@ -85,21 +85,21 @@ reconciliationNote:
 
 activationFunding:
   ownerDirectiveAt: '2026-12-23T00:00:00Z'
-  ownerDirective: seed and pair — 2Q CNY in the vostro as guarantee and 2Q CNY into the nostro
+  ownerDirective: seed and pair — 115T USD-equivalent CNY per leg in the vostro as guarantee and into the nostro (2026-12-25, supersedes 2026-12-23 2Q CNY)
   state: PAIRED_PENDING_GATED_SEED_EXECUTION
   declarationRef: config/vaults/peoples-bank-china-cny-seed-pair-declaration.yaml
-  allocationRegisterRef: config/blockchain/csrb-allocation-register.v1.30-amendments.json
+  allocationRegisterRef: config/blockchain/csrb-allocation-register.v1.31-amendments.json
   currency: CNY
   nostroFunding:
     accountId: KORENET-NOSTRO-CNY
     vaultId: PBOCCNBJ-TENANT-ACC-KORENET-NOSTRO-CNY
-    amount: '2000000000000000'
+    amount: '115000000000000'
     allocationId: ALLOC-215
     purpose: CNY nostro funding seed
   vostroGuarantee:
     accountId: SOV-PBOCCNBJ-CNY-VOSTRO
     vaultId: PBOCCNBJ-TENANT-ACC-SOV-PBOCCNBJ-CNY-VOSTRO
-    amount: '2000000000000000'
+    amount: '115000000000000'
     allocationId: ALLOC-216
     purpose: CNY vostro guarantee seed
   executionSequence:

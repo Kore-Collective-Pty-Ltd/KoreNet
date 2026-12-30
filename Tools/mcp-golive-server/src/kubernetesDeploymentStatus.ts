@@ -6,6 +6,10 @@ export interface KubernetesDeploymentRecord {
   name: string;
   namespace: string;
   image?: string;
+  generation?: number;
+  observedGeneration?: number;
+  totalReplicas?: number;
+  terminating: boolean;
   desiredReplicas: number;
   readyReplicas: number;
   updatedReplicas: number;
@@ -14,9 +18,9 @@ export interface KubernetesDeploymentRecord {
 
 type KubernetesContainer = { image?: string };
 type KubernetesDeploymentItem = {
-  metadata?: { name?: string; namespace?: string };
+  metadata?: { name?: string; namespace?: string; generation?: number; deletionTimestamp?: string };
   spec?: { replicas?: number; template?: { spec?: { containers?: KubernetesContainer[] } } };
-  status?: { readyReplicas?: number; updatedReplicas?: number; availableReplicas?: number };
+  status?: { observedGeneration?: number; replicas?: number; readyReplicas?: number; updatedReplicas?: number; availableReplicas?: number };
 };
 type KubernetesDeploymentList = { items?: KubernetesDeploymentItem[] };
 
@@ -30,6 +34,10 @@ export function deploymentRecordFromKubernetes(item: KubernetesDeploymentItem): 
     name,
     namespace,
     image: images.length === 1 ? images[0] : images.length > 1 ? images.join(',') : undefined,
+    generation: item.metadata?.generation,
+    observedGeneration: item.status?.observedGeneration,
+    totalReplicas: item.status?.replicas,
+    terminating: Boolean(item.metadata?.deletionTimestamp),
     desiredReplicas: item.spec?.replicas ?? 0,
     readyReplicas: item.status?.readyReplicas ?? 0,
     updatedReplicas: item.status?.updatedReplicas ?? 0,

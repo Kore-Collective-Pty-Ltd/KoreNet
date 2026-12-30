@@ -631,8 +631,8 @@ metadata:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
-    korenet.cloud/mtls-mode: "optional"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    korenet.cloud/mtls-mode: "required"
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     nginx.ingress.kubernetes.io/enable-global-auth: "false"

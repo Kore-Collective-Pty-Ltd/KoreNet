@@ -1,0 +1,24 @@
+# ExternalName bridge: default-namespace ingress fanout for api.korenet.cloud
+# routes /api/universal/ledger and /api/escrow-db to
+# universal-settlement-korenet-xns. The universal-settlement workload lives in
+# the korenet namespace; universal-ledger writes are served by korenet-api
+# (UniversalSettlementController), so the alias resolves there.
+# Previously created imperatively on 2026-12-15 and repointed to
+# korenet-api.korenet.svc.cluster.local on 2026-12-30; codified here so the
+# repair survives cluster rebuilds.
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-settlement-korenet-xns
+  namespace: default
+  labels:
+    app.kubernetes.io/name: universal-settlement-korenet-xns
+    app.kubernetes.io/component: api-bridge
+spec:
+  type: ExternalName
+  externalName: korenet-api.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080

@@ -83,6 +83,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ReconciliationViewModel>();
         builder.Services.AddTransient<DocumentsViewModel>();
         builder.Services.AddTransient<PaymentDetailViewModel>();
+        builder.Services.AddTransient<OperationsViewModel>();
 
         // ---- Pages ----
         builder.Services.AddTransient<MainPage>();
@@ -104,6 +105,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ReconciliationPage>();
         builder.Services.AddTransient<DocumentsPage>();
         builder.Services.AddTransient<PaymentDetailPage>();
+        builder.Services.AddTransient<OperationsPage>();
         builder.Services.AddTransient<AppShell>();
 
 #if DEBUG
