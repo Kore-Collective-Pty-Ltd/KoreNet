@@ -276,16 +276,8 @@ BANKS: Dict[str, BankSpec] = {
             ),
             CredentialSpec("SGBD_BH_H2H_OUTBOUND_DIR", ("SGBD-BH-H2H-OUTBOUND-DIR",)),
             CredentialSpec("SGBD_BH_H2H_INBOUND_DIR", ("SGBD-BH-H2H-INBOUND-DIR",)),
-            CredentialSpec(
-                "SGBD_BH_BENEFICIARY_IBAN",
-                ("SGBD-BH-BENEFICIARY-IBAN",),
-                required=False,
-            ),
-            CredentialSpec(
-                "SGBD_BH_BENEFICIARY_NAME",
-                ("SGBD-BH-BENEFICIARY-NAME",),
-                required=False,
-            ),
+            CredentialSpec("SGBD_BH_BENEFICIARY_IBAN", ("SGBD-BH-BENEFICIARY-IBAN",), required=False),
+            CredentialSpec("SGBD_BH_BENEFICIARY_NAME", ("SGBD-BH-BENEFICIARY-NAME",), required=False),
             CredentialSpec("SGBD_BH_BIC", ("SGBD-BH-BIC",), required=False),
             CredentialSpec("SGBD_BH_H2H_ENABLED", (), required=False),
             CredentialSpec("SGBD_BH_H2H_CHANNEL", (), required=False),
@@ -449,9 +441,7 @@ def _print_report(bank_key: str, results: List[LoadResult]) -> bool:
 
 def _publish_self_test_event(event: dict) -> None:
     shared_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "services",
-        "shared",
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "services", "shared"
     )
     if shared_path not in sys.path:
         sys.path.insert(0, shared_path)
@@ -476,46 +466,38 @@ def _publish_self_test_event(event: dict) -> None:
 
 
 def _self_test_failure(
-    bank_key: str,
-    code: str,
-    stage: str,
-    correlation_id: str,
+    bank_key: str, code: str, stage: str, correlation_id: str,
     topic: str = "korenet-infrastructure-errors",
 ) -> None:
     timestamp = datetime.now(timezone.utc).isoformat()
     event = {
-        "correlationId": correlation_id,
-        "causationId": correlation_id,
-        "timestamp": timestamp,
-        "timestampUtc": timestamp,
-        "severity": "HIGH",
-        "source": "tools.load_bank_credentials",
-        "eventType": "bank.connector.self_test.failed",
-        "topic": topic,
-        "error": {"code": code, "message": "Connector self-test failed closed."},
-        "context": {"bank": bank_key, "stage": stage},
-    }
+            "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestamp": timestamp,
+            "timestampUtc": timestamp,
+            "severity": "HIGH",
+            "source": "tools.load_bank_credentials",
+            "eventType": "bank.connector.self_test.failed",
+            "topic": topic,
+            "error": {"code": code, "message": "Connector self-test failed closed."},
+            "context": {"bank": bank_key, "stage": stage},
+        }
     print(json.dumps(event), file=sys.stderr)
     try:
         _publish_self_test_event(event)
     except Exception:
         delivery_timestamp = datetime.now(timezone.utc).isoformat()
-        print(
-            json.dumps(
-                {
-                    **event,
-                    "timestamp": delivery_timestamp,
-                    "timestampUtc": delivery_timestamp,
-                    "eventType": "bank.connector.self_test.error_delivery.failed",
-                    "error": {
-                        "code": "SELF_TEST_ERROR_DELIVERY_FAILED",
-                        "message": "Self-test error publication failed; delivery unconfirmed.",
-                    },
-                    "context": {**event["context"], "originalErrorCode": code},
-                }
-            ),
-            file=sys.stderr,
-        )
+        print(json.dumps({
+            **event,
+            "timestamp": delivery_timestamp,
+            "timestampUtc": delivery_timestamp,
+            "eventType": "bank.connector.self_test.error_delivery.failed",
+            "error": {
+                "code": "SELF_TEST_ERROR_DELIVERY_FAILED",
+                "message": "Self-test error publication failed; delivery unconfirmed.",
+            },
+            "context": {**event["context"], "originalErrorCode": code},
+        }), file=sys.stderr)
 
 
 def _self_test(bank_key: str, vault: str = DEFAULT_VAULT) -> int:
@@ -527,10 +509,7 @@ def _self_test(bank_key: str, vault: str = DEFAULT_VAULT) -> int:
     results = ensure_env(bank_key, vault=vault)
     if any(result.required and not result.present for result in results):
         _self_test_failure(
-            bank_key,
-            "AUTH_CREDENTIALS_MISSING",
-            "eligibility",
-            correlation_id,
+            bank_key, "AUTH_CREDENTIALS_MISSING", "eligibility", correlation_id,
             topic="korenet-vault-errors",
         )
         return 1
@@ -550,9 +529,7 @@ def _self_test(bank_key: str, vault: str = DEFAULT_VAULT) -> int:
         _self_test_failure(bank_key, code, "import", correlation_id)
         return 2
     except Exception:
-        _self_test_failure(
-            bank_key, "CONNECTOR_IMPORT_FAILED", "import", correlation_id
-        )
+        _self_test_failure(bank_key, "CONNECTOR_IMPORT_FAILED", "import", correlation_id)
         return 2
     try:
         connector = connector_cls()
@@ -564,9 +541,7 @@ def _self_test(bank_key: str, vault: str = DEFAULT_VAULT) -> int:
     try:
         connected = connector.connect({})
     except Exception:
-        _self_test_failure(
-            bank_key, "CONNECTOR_CONNECT_FAILED", "connect", correlation_id
-        )
+        _self_test_failure(bank_key, "CONNECTOR_CONNECT_FAILED", "connect", correlation_id)
         return 1
     status = getattr(connector, "_connectivity_status", "UNKNOWN")
     print(f"  connect() -> {connected}  status={status}")

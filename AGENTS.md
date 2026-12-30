@@ -1050,3 +1050,28 @@ credentials in tedious → empty-user login failures). Write scripts under
   it for regional fleet work, restore it when done — other sessions assume the default.
 - Do not delete unfamiliar contexts from the shared kubeconfig: entries with nonstandard
   names (bare region names, `sa-probe-*`) are functional credentials other sessions may use.
+
+## Operational Notes — RWO single-replica deployments must use Recreate strategy (learned 2026-12-30)
+
+- **The deadlock**: a single-replica Deployment mounting a ReadWriteOnce Azure Disk
+  PVC can never complete a RollingUpdate — the new pod cannot attach the disk while
+  the old pod holds it, and the old pod is not terminated until the new one is ready.
+  The rollout wedges in ContainerCreating with `Multi-Attach error` events (visible
+  only in the first hour; events expire). Confirmed estate-wide on the `sn-bank-za-*`
+  bank-agent fleet after the 2026-12-29 node rotation; same root cause previously
+  documented for the fabric-test network.
+- **The fix**: patch the deployment to `strategy: type: Recreate` —
+  `kubectl --context akskoreneet -n korenet patch deploy <name> --type=strategic -p '{"spec":{"strategy":{"type":"Recreate","rollingUpdate":null}}}'`.
+  The strategy change does not restart pods and is safe to apply preventively.
+  In-flight deadlocked rollouts self-unblock once the strategy is live-read by the
+  controller. Expect 2–5 minutes of Azure Disk detach/reattach latency; a wedged
+  pod object older than ~10 minutes with no events should be deleted (zero-risk
+  when it never reached Running — it carries no in-flight work).
+- **Prevention**: any new single-replica deployment with an azure-disk PVC should
+  declare Recreate in its source manifest. Prefer azurefile (RWX) where shared-mount
+  semantics are acceptable — but note leveldb-style embedded databases corrupt on SMB,
+  which is why disk+Recreate remains the right pattern for ledger workloads.
+- **Node-rotation wedge**: pods on nodes recycled by AKS upgrades can wedge in
+  ContainerCreating with `<none>` node references and expired events. If the CSI
+  driver is healthy cluster-wide (`kubectl get csidrivers`, `kube-system` csi-node
+  pods), the remediation is deletion + recreation, not driver debugging.

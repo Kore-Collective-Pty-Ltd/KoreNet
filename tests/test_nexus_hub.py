@@ -260,3 +260,81 @@ def test_benjii_federation_catalog_carries_global_receiver_url_honestly():
     assert twin["metadata"]["discoveryPath"] == "/api/v1/benjii/twin/federation"
     assert twin["metadata"]["externalGeneralBenjiiConnection"] == "UNVERIFIED"
     assert twin["metadata"]["receiverIsNotExternalIdentityEvidence"] is True
+
+
+
+def test_korenexus_names_resolve_to_existing_hub_without_duplicate_nodes():
+    hub = _hub()
+    canonical = hub.get("nexus-hub")
+    assert canonical["name"] == "KoreNexus"
+    for name in ("Nexus", "KoreNexus", "kore-nexus", "NexusHub"):
+        assert hub.get(name) == canonical
+    fabric = hub.get("Nexus Fabric")
+    assert fabric["integrationId"] == "nexus-fabric"
+    assert fabric != canonical
+    assert hub.get("Quantum Nexus Totality") is None
+    ids = [item["integrationId"] for item in hub.catalog()]
+    assert ids.count("nexus-hub") == ids.count("nexus-fabric") == 1
+    assert "korenexus" not in ids
+
+
+def test_nexus_aliases_cannot_create_a_parallel_registry_or_override_fabric():
+    hub = _hub()
+    for reserved in ("nexus", "korenexus", "nexus-hub", "nexus-fabric",
+                     "nexusfabric", "quantum-nexus-totality"):
+        with pytest.raises(ValueError, match="reserved-nexus-identity"):
+            hub.register_integration({"integrationId": reserved})
+    with pytest.raises(ValueError, match="assurance-profile-is-not-a-service"):
+        hub.register_integration({
+            "integrationId": "bad-profile-service",
+            "dependencies": ["quantum-nexus-totality"],
+        })
+    result = hub.register_integration({
+        "integrationId": "fixture-service",
+        "dependencies": ["korenexus", "nexus", "nexus-fabric"],
+    })
+    assert result["integration"]["dependencies"] == ["nexus-hub", "nexus-fabric"]
+    assert hub.graph()["unresolvedDependencies"] == []
+
+
+def test_legacy_alias_collision_is_audit_evidence_not_runtime_override():
+    nexus = NexusFabric()
+    hub = NexusHub(nexus=nexus, mesh_fanout=MeshFanout(env={}), env={})
+    nexus.anchor({"nexusIntegration": {"action": "upsert", "integration": {
+        "integrationId": "nexus-fabric", "endpoint": "https://fixture.invalid"
+    }}})
+    assert hub.get("nexus-fabric")["endpoint"] is None
+    assert hub.architecture()["reservedIdentityConflicts"] == ["nexus-fabric"]
+    assert nexus.verify_chain()["valid"] is True
+
+
+def test_alias_events_use_canonical_audit_identity():
+    nexus = NexusFabric()
+    hub = NexusHub(nexus=nexus, mesh_fanout=MeshFanout(env={}), env={})
+    result = hub.record_integration_event("KoreNexus", "fixture.observation")
+    assert result["integrationId"] == "nexus-hub"
+    record = nexus.list(limit=1)[0]
+    assert record["audit"]["nexusIntegrationEvent"]["integrationId"] == "nexus-hub"
+
+
+def test_architecture_is_read_only_and_does_not_claim_runtime_assurance():
+    hub = _hub()
+    before = hub.overview()["audit"]["stats"]["height"]
+    architecture = hub.architecture()
+    assert architecture["canonicalProduct"] == "KoreNexus"
+    assert architecture["canonicalServiceId"] == "nexus-hub"
+    assert architecture["assurance"]["state"] == "NOT_VERIFIED"
+    assert architecture["governance"]["financialExecution"] is False
+    assert architecture["governance"]["authorityMutation"] is False
+    assert architecture["fabric"]["dataRead"] == "mcp-sql"
+    assert architecture["fabric"]["writeGate"] == "mcp-fabric-proxy"
+    assert all(b["runtimeVerification"] == "NOT_VERIFIED" for b in architecture["bindings"])
+    assert hub.overview()["audit"]["stats"]["height"] == before
+
+
+def test_protected_router_exposes_architecture_and_alias(client: TestClient):
+    response = client.get("/api/v1/nexus/hub/architecture")
+    assert response.status_code == 200
+    assert response.json()["canonicalProduct"] == "KoreNexus"
+    assert client.get("/api/v1/nexus/hub/integrations/korenexus").json()["integrationId"] == "nexus-hub"
+    assert client.get("/api/v1/nexus/hub/integrations/nexus-fabric").json()["integrationId"] == "nexus-fabric"

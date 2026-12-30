@@ -1,3 +1,5 @@
+apiVersion: v1
+kind: List
 items:
 - apiVersion: apps/v1
   kind: Deployment
@@ -157481,11 +157483,13 @@ items:
   kind: Deployment
   metadata:
     annotations:
+      korenet.cloud/retired: "ungated-financial-write"
+      korenet.cloud/retired-reason: "Serves ms_vale_proxy_server.py (ConfigMap ms-vale-proxy-script) which INSERTs/UPDATEs settlement_transactions (gl_posted) with no runbook gate; scaled to 0, rebuild as a gated runbook."
       deployment.kubernetes.io/revision: "2"
-      korenet.io/approved-replicas: "2"
+      korenet.io/approved-replicas: "0"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"ms-vale-proxy"},"name":"ms-vale-proxy","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"ms-vale-proxy"}},"template":{"metadata":{"labels":{"app":"ms-vale-proxy"}},"spec":{"containers":[{"args":["pip install --no-cache-dir python /app/ms_vale_proxy_server.py"],"command":["/bin/sh","-c"],"env":[{"name":"PORT","value":"8080"},{"name":"GFO_GL_POST","value":"true"},{"name":"KORENET_DB_PERSISTENCE","value":"KoreNetProd"}],"envFrom":[{"secretRef":{"name":"korenet-secrets"}}],"image":"python:3.12-slim","name":"ms-vale-proxy","ports":[{"containerPort":8080}],"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}},"volumeMounts":[{"mountPath":"/app","name":"script"}]}],"volumes":[{"configMap":{"name":"ms-vale-proxy-script"},"name":"script"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"ms-vale-proxy"},"name":"ms-vale-proxy","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"ms-vale-proxy"}},"template":{"metadata":{"labels":{"app":"ms-vale-proxy"}},"spec":{"containers":[{"args":["pip install --no-cache-dir psycopg2-binary \u0026\u0026 python /app/ms_vale_proxy_server.py"],"command":["/bin/sh","-c"],"env":[{"name":"PORT","value":"8080"},{"name":"GFO_GL_POST","value":"true"},{"name":"KORENET_DB_PERSISTENCE","value":"korenet_fabric"}],"envFrom":[{"secretRef":{"name":"korenet-secrets"}}],"image":"python:3.12-slim","name":"ms-vale-proxy","ports":[{"containerPort":8080}],"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}},"volumeMounts":[{"mountPath":"/app","name":"script"}]}],"volumes":[{"configMap":{"name":"ms-vale-proxy-script"},"name":"script"}]}}}}
     creationTimestamp: "2026-05-26T09:31:47Z"
     generation: 2
     labels:
@@ -157496,7 +157500,7 @@ items:
     uid: 04681ed9-27bd-4580-a487-e90d844bd84b
   spec:
     progressDeadlineSeconds: 600
-    replicas: 2
+    replicas: 0
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -157516,7 +157520,7 @@ items:
       spec:
         containers:
         - args:
-          - python /app/ms_vale_proxy_server.py
+          - pip install --no-cache-dir psycopg2-binary && python /app/ms_vale_proxy_server.py
           command:
           - /bin/sh
           - -c
@@ -157556,6 +157560,7 @@ items:
         volumes:
         - configMap:
             defaultMode: 420
+            name: ms-vale-proxy-script
           name: script
   status:
     availableReplicas: 1
@@ -209103,7 +209108,7 @@ items:
 - apiVersion: v1
   data:
     run_all.sh: "#!/bin/bash\nset +e  # Disable exit on error for proper rollback
-      handling\n\n# === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===\n# Enterprise-grade
+      handling\necho \"RETIRED (fail-closed): ungated ledger/settlement write; rebuild as gated runbook\" >&2\nexit 13\n\n# === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===\n# Enterprise-grade
       recovery with layered rollback mechanisms\n\nTIMESTAMP=$(date -u +\"%Y%m%d_%H%M%S\")\nLOG_DIR=\"/var/log/lick-autofix\"\nLOG_FILE=\"${LOG_DIR}/autofix_${TIMESTAMP}.log\"\n\n#
       Create log directory\nmkdir -p \"${LOG_DIR}\"\n\n# Logging function\nlog() {\n
       \   local level=\"$1\"\n    shift\n    echo \"[$(date -u +\"%Y-%m-%dT%H:%M:%SZ\")]
@@ -209125,13 +209130,17 @@ items:
       -n korenet\"\nelse\n    log \"WARN\" \"Could not backup deployment - may not
       exist yet\"\nfi\n\n# Apply deployment patch\nkubectl patch deployment korenet-akskoreneet-lick
       -n korenet --type='json' -p='[\n  {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args\",\"value\":[\"--enable-reflection\",\"--enable-health\"]},\n
+      \ {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/livenessProbe\",\"value\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"initialDelaySeconds\":10,\"periodSeconds\":5}},\n
       \ {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/readinessProbe\",\"value\":{\"httpGet\":{\"path\":\"/readyz\",\"port\":8080},\"initialDelaySeconds\":5,\"periodSeconds\":5}},\n
       \ {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/lifecycle\",\"value\":{\"preStop\":{\"exec\":{\"command\":[\"/bin/sleep\",\"5\"]}}}}\n]'
       2>&1 | tee -a \"${LOG_FILE}\"\n\nPATCH_RESULT=$?\nif [ $PATCH_RESULT -eq 0 ];
       then\n    log \"INFO\" \"Deployment patch applied successfully\"\nelif [ $PATCH_RESULT
       -ne 0 ]; then\n    log \"WARN\" \"Deployment patch failed or already applied
+      (exit code: ${PATCH_RESULT})\"\nfi\n\n# === OPERATION 2: PostgreSQL Queue &
       Settlement Rebuild ===\nlog \"INFO\" \"Operation 2: Requeueing failed transactions
       in lickdb...\"\n\n# Backup settlements table state\nSETTLEMENTS_BACKUP=\"/tmp/lick-settlements-backup-${TIMESTAMP}.sql\"\nPGPASSWORD=\"${POSTGRES_PASSWORD}\"
+      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:?POSTGRES_USER env var required (W26)}\"
+      -d \"${POSTGRES_DB:-korenet_fabric}\" \\\n  -c \"COPY (SELECT * FROM settlements
       WHERE status IN ('failed','stuck','pending')) TO STDOUT;\" > \"${SETTLEMENTS_BACKUP}\"
       2>/dev/null\n\nif [ $? -eq 0 ]; then\n    log \"INFO\" \"Settlements backup
       created: ${SETTLEMENTS_BACKUP}\"\n    add_rollback \"PGPASSWORD='${POSTGRES_PASSWORD}'
@@ -209216,6 +209225,8 @@ items:
       \   }\n\n    for variant in LICK_VARIANTS:\n        payload = json.dumps({\"variant\":
       variant, \"operation\": \"autofix\"}, separators=(',', ':'))\n        hdr =
       lick_headers_for_payload(payload)\n        results[\"lick_variants_fixed\"].append({\n
+      \           \"variant\": variant,\n            \"signature_generated\": True,\n
+      \           \"timestamp\": hdr[\"x-lick-ts\"],\n        })\n        log('INFO',
       f'  {variant}: canonical LICK header regenerated')\n\n    for variant in UV_VARIANTS:\n
       \       payload = json.dumps({\"uvVariant\": variant, \"operation\": \"autofix\"},
       separators=(',', ':'))\n        hdr = lick_headers_for_payload(payload)\n        results[\"uv_variants_fixed\"].append({\n
@@ -214465,7 +214476,7 @@ items:
 - apiVersion: v1
   data:
     run_all.sh: "#!/bin/bash\nset +e  # Disable exit on error for proper rollback
-      handling\n\n# === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===\n# Enterprise-grade
+      handling\necho \"RETIRED (fail-closed): ungated ledger/settlement write; rebuild as gated runbook\" >&2\nexit 13\n\n# === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===\n# Enterprise-grade
       recovery with layered rollback mechanisms\n\nTIMESTAMP=$(date -u +\"%Y%m%d_%H%M%S\")\nLOG_DIR=\"/var/log/lick-autofix\"\nLOG_FILE=\"${LOG_DIR}/autofix_${TIMESTAMP}.log\"\n\n#
       Create log directory\nmkdir -p \"${LOG_DIR}\"\n\n# Logging function\nlog() {\n
       \   local level=\"$1\"\n    shift\n    echo \"[$(date -u +\"%Y-%m-%dT%H:%M:%SZ\")]
@@ -214487,13 +214498,17 @@ items:
       \   log \"WARN\" \"Could not backup deployment - may not exist yet\"\nfi\n\n#
       Apply deployment patch\nkubectl patch deployment lick -n korenet --type='json'
       -p='[\n  {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args\",\"value\":[\"--enable-reflection\",\"--enable-health\"]},\n
+      \ {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/livenessProbe\",\"value\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"initialDelaySeconds\":10,\"periodSeconds\":5}},\n
       \ {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/readinessProbe\",\"value\":{\"httpGet\":{\"path\":\"/readyz\",\"port\":8080},\"initialDelaySeconds\":5,\"periodSeconds\":5}},\n
       \ {\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/lifecycle\",\"value\":{\"preStop\":{\"exec\":{\"command\":[\"/bin/sleep\",\"5\"]}}}}\n]'
       2>&1 | tee -a \"${LOG_FILE}\"\n\nPATCH_RESULT=$?\nif [ $PATCH_RESULT -eq 0 ];
       then\n    log \"INFO\" \"Deployment patch applied successfully\"\nelif [ $PATCH_RESULT
       -ne 0 ]; then\n    log \"WARN\" \"Deployment patch failed or already applied
+      (exit code: ${PATCH_RESULT})\"\nfi\n\n# === OPERATION 2: PostgreSQL Queue &
       Settlement Rebuild ===\nlog \"INFO\" \"Operation 2: Requeueing failed transactions
       in lickdb...\"\n\n# Backup settlements table state\nSETTLEMENTS_BACKUP=\"/tmp/lick-settlements-backup-${TIMESTAMP}.sql\"\nPGPASSWORD=\"${POSTGRES_PASSWORD}\"
+      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:?POSTGRES_USER env var required (W26)}\"
+      -d \"${POSTGRES_DB:-korenet_fabric}\" \\\n  -c \"COPY (SELECT * FROM settlements
       WHERE status IN ('failed','stuck','pending')) TO STDOUT;\" > \"${SETTLEMENTS_BACKUP}\"
       2>/dev/null\n\nif [ $? -eq 0 ]; then\n    log \"INFO\" \"Settlements backup
       created: ${SETTLEMENTS_BACKUP}\"\n    add_rollback \"PGPASSWORD='${POSTGRES_PASSWORD}'
@@ -214578,6 +214593,8 @@ items:
       \   }\n\n    for variant in LICK_VARIANTS:\n        payload = json.dumps({\"variant\":
       variant, \"operation\": \"autofix\"}, separators=(',', ':'))\n        hdr =
       lick_headers_for_payload(payload)\n        results[\"lick_variants_fixed\"].append({\n
+      \           \"variant\": variant,\n            \"signature_generated\": True,\n
+      \           \"timestamp\": hdr[\"x-lick-ts\"],\n        })\n        log('INFO',
       f'  {variant}: canonical LICK header regenerated')\n\n    for variant in UV_VARIANTS:\n
       \       payload = json.dumps({\"uvVariant\": variant, \"operation\": \"autofix\"},
       separators=(',', ':'))\n        hdr = lick_headers_for_payload(payload)\n        results[\"uv_variants_fixed\"].append({\n

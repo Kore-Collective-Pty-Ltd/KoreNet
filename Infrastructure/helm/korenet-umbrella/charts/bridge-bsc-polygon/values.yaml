@@ -238,6 +238,26 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: pg-real-connection-string
+  - name: SENTINEL_PG_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: pg-real-connection-string
+  - name: Sentinel__PostgresConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: pg-real-connection-string
+  - name: Sentinel__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: pg-real-connection-string
 autoscaling:
   enabled: true
   minReplicas: 2

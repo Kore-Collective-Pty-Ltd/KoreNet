@@ -2082,7 +2082,7 @@ treasury-assert:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-assert
-    tag: "77.7.7-lick"
+    tag: "77.7.9-treasuryassert-fix"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
