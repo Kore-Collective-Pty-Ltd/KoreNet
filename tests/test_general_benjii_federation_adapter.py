@@ -242,3 +242,29 @@ def test_cli_missing_registry_fails_closed(tmp_path, record):
         )
         == 3
     )
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "https://[broken/v1",
+        "https://agents.example-operator.com:bad/v1",
+        "https://agents.example-operator.com:99999/v1",
+        "https://agents.example-operator.com/v1#fragment",
+        "https://agents.example-operator.com/\tpath",
+        "https://@agents.example-operator.com/v1",
+    ],
+)
+def test_malformed_endpoint_fails_closed(record, endpoint):
+    rec = _federated(record, endpoint=endpoint)
+    decision = adapter.activation_decision(rec, _registry_at(6))
+    assert decision["allowed"] is False
+    assert decision["errors"]
+
+
+def test_malformed_protocol_fails_closed(record):
+    rec = _federated(record)
+    rec["externalSystem"]["protocol"] = _fact(["A2A"])
+    decision = adapter.activation_decision(rec, _registry_at(6))
+    assert decision["allowed"] is False
+    assert decision["errors"]

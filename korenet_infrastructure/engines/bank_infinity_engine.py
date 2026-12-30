@@ -138,8 +138,6 @@ class BankInfinityItem:
 
     item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
     name: str = ""
-    bank_name: str = ""
-    service_type: str = ""
     category: str = ""
     description: str = "Infinity pre-settlement engine item"
     value: float = 0.0
@@ -152,13 +150,14 @@ class BankInfinityItem:
     updated_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
+    # Descriptive service-contract fields, not bank attestation or readiness.
+    bank_name: str = ""
+    service_type: str = "Infinity Engine"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "item_id": self.item_id,
             "name": self.name,
-            "bank_name": self.bank_name,
-            "service_type": self.service_type,
             "category": self.category,
             "description": self.description,
             "value": self.value,
@@ -167,6 +166,8 @@ class BankInfinityItem:
             "metadata": self.metadata,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
+            "bank_name": self.bank_name,
+            "service_type": self.service_type,
         }
 
 
@@ -208,11 +209,14 @@ class BankInfinityEngine:
             "item_id",
             "created_at",
             "updated_at",
+            "bank_name",
+            "service_type",
         }
-        filtered = {k: v for k, v in kwargs.items() if k in valid_fields}
-        filtered.setdefault("bank_name", self.profile.bank_name)
-        filtered.setdefault("service_type", "Infinity Engine")
-        item = BankInfinityItem(**filtered)
+        item = BankInfinityItem(
+            bank_name=self.profile.bank_name,
+            service_type="Infinity Engine",
+            **{k: v for k, v in kwargs.items() if k in valid_fields},
+        )
         self._items[item.item_id] = item
         self._operation_count += 1
         return item

@@ -5,7 +5,6 @@ ANON_FINANCIAL_CONTROLLER|Escrow.Module/Controllers/HealthController.cs|HealthCo
 ANON_FINANCIAL_CONTROLLER|Fabric.Data/Repositories/Services/MuntahaDepositRailGrpcService.cs|MuntahaDepositRailGrpcService#0
 ANON_FINANCIAL_CONTROLLER|Fabric.Data/Services/PostSettlementCommandGrpcService.cs|PostSettlementCommandGrpcService#0
 ANON_FINANCIAL_CONTROLLER|Fabric.Data/Services/PostSettlementGrpcService.cs|PostSettlementQueryGrpcService#0
-ANON_FINANCIAL_CONTROLLER|KoreCard.Module/Controllers/KoreCardController.cs|KoreCardController#0
 ANON_FINANCIAL_CONTROLLER|KoreCardOrchestrator.Module/Controllers/PairedCardOrchestratorController.cs|PairedCardOrchestratorController#0
 ANON_FINANCIAL_CONTROLLER|KoreOrchestrator.Module/Controllers/OrchestratorReconcileController.cs|OrchestratorReconcileController#0
 HARDCODED_CREDENTIAL_LITERAL|.mtls/rs_toks.json|jwt#0
@@ -33,7 +32,6 @@ HARDCODED_CREDENTIAL_LITERAL|korenet_mtls_config.py|pem-private-key#1
 HARDCODED_CREDENTIAL_LITERAL|korenet_portal/tests/test_vector_zulu_routes.py|pem-private-key#0
 HARDCODED_CREDENTIAL_LITERAL|korenet_portal/tests/test_vector_zulu_routes.py|pem-private-key#1
 HARDCODED_CREDENTIAL_LITERAL|layer-2-data/enhanced/postgresql_cluster.py|postgres-url-password#0
-HARDCODED_CREDENTIAL_LITERAL|nostro-operations/nostro-clearance-fix-sa-injected.json|postgres-url-password#0
 HARDCODED_CREDENTIAL_LITERAL|retrieve_stdbank_ops_accounts_mt950_bank_connector.py|pem-private-key#0
 HARDCODED_CREDENTIAL_LITERAL|services/database/database_service.py|mongodb-url-password#0
 HARDCODED_CREDENTIAL_LITERAL|tests/scripts/test_generate_sa_bank_handoff_packs.py|pem-private-key#0
@@ -50,7 +48,6 @@ PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/generated-manifests-with-fixes/
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/generated-manifests-with-fixes/korenet-umbrella/charts/korevault-master-module/templates/deployment.yaml|DISASTER_RECOVERY_RTO#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/exchangeliquidity/values.yaml|M1TOKENDEPLOYMENT_ENDPOINT#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korebridge/values.yaml|KoreChain__ApiKeySecretName#0
-PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korebridge/values.yaml|Redis__ConnectionString#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korechain-listener/values.yaml|TOKENS#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korevault-master/values.yaml|DISASTER_RECOVERY_RPO#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korevault-master/values.yaml|DISASTER_RECOVERY_RTO#0
@@ -143,7 +140,6 @@ PLAINTEXT_SECRET_IN_MANIFEST|deploy/staging/prod-ns-korenet.yaml|TOKENS#1
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/staging/prod-statefulset.yaml|AUTH_SESSION_SECRET#0
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/staging/prod-statefulset.yaml|AUTH_SESSION_SECRET#1
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/staging/prod-statefulset.yaml|AUTH_SESSION_SECRET#2
-PLAINTEXT_SECRET_IN_MANIFEST|kip/manifests/grafana-deployment.yaml|GF_SECURITY_ADMIN_PASSWORD#0
 PLAINTEXT_SECRET_IN_MANIFEST|kip/vaults-deployment.yaml|VAULT_DEV_ROOT_TOKEN_ID#0
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RPO#0
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RTO#0

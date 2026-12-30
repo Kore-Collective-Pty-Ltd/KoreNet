@@ -1030,3 +1030,23 @@ credentials in tedious → empty-user login failures). Write scripts under
 - **Diagnosis shortcut for "balance shows 0 but the ledger is correct":** check the posting-service pod logs for arriving `GET /posting/balance/<vault>/<epoch>` queries. Queries arriving but zero balance = epoch/vault mismatch. No queries arriving at all = resolution-side failure in the api image (wrong/stale image is the prime suspect).
 - **Account-search routes** on current images are `/api/open-banking/accounts` (and `/api/open-banking/za/accounts`), not `/api/UniversalAccounts`.
 - Known-good tag as of 2026-12-10: `korenet-api:20261210-oraclefix2` — carries the SBZA hydration mapping, the ULL implementation, and the oracle fixes; verified hydrating ZAR balances correctly across all four api deployments (`default/korenet-api`, `default/korenet-korenet-api`, `korenet/korenet-api`, `korenet/korenet-akskoreneet-korenet-api`).
+
+## Operational Notes — kubeconfig shared-context drift (learned 2026-12-30)
+
+- The machine kubeconfig (`~/.kube/config`) is **shared by many concurrent fleet sessions**,
+  and `current-context` is a single mutable pointer across all of them. Any session that runs
+  `kubectl config use-context` silently retargets every other session's unpinned `kubectl`
+  commands. This produced a false-positive "namespace deleted" incident for `fabric-test`:
+  the namespace was healthy in `akskoreneet` while the pointer had drifted to
+  `aks-korenet-banks-southafricanorth`.
+- **Rule: never rely on current-context for cluster-scoped work.** Pin the cluster explicitly:
+  `kubectl --context akskoreneet ...` for the main production fleet cluster. Verify with
+  `kubectl --context <ctx> get ns <ns>` before concluding any resource is missing — a
+  `NotFound` under the wrong context is indistinguishable from deletion.
+- Before reporting any resource as deleted/missing, first confirm which cluster the resource
+  was created in (check deployment-time evidence: apiserver hostnames in error output carry
+  the cluster region, e.g. `hcp.eastus.azmk8s.io`), then query that context explicitly.
+- The default `current-context` for this machine is `akskoreneet`. If you deliberately change
+  it for regional fleet work, restore it when done — other sessions assume the default.
+- Do not delete unfamiliar contexts from the shared kubeconfig: entries with nonstandard
+  names (bare region names, `sa-probe-*`) are functional credentials other sessions may use.

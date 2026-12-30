@@ -74,4 +74,20 @@ public class ClosedLoopTests
         report.SealCommitment.Should().BeNull();
         anchor.LastHash.Should().BeNull("no seal means nothing to anchor");
     }
+
+    [Fact]
+    public async Task Sparse_event_with_null_evidence_fails_closed_never_throws()
+    {
+        // System.Text.Json leaves positional record members null when the client
+        // omits them — observed as an unhandled 500 in production (2026-12-30).
+        // The correct posture: fail closed inside cascade logic, never throw.
+        var anchor = new FakeAnchor();
+        var sparse = SettlementEvent("e4") with { EvidenceRefs = null! };
+        var report = await Loop(new InMemoryCascadeStore(), anchor)
+            .RunAsync(CascadeFamily.Settlement, sparse);
+
+        report.Outcome.Should().Be("CASCADE_FAILED",
+            "a sparse event carries no finality evidence and must not settle");
+        anchor.LastHash.Should().BeNull();
+    }
 }

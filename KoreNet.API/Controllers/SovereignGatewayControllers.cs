@@ -438,10 +438,8 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrWhiteSpace(uetr))
                 return BadRequest(new { correlationId = corrId, error = "uetr is required" });
 
-            var overrideArmed = global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
-                || global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideEnvironment();
             _logger.LogInformation("{CorrelationId} fabric.query uetr={Uetr}", corrId, uetr);
-            var result = _queryService.Query(uetr, overrideArmed);
+            var result = _queryService.Query(uetr);
             return Ok(new { correlationId = corrId, timestamp = DateTime.UtcNow, uetr = result.Uetr, fabricResponse = result });
         }
     }

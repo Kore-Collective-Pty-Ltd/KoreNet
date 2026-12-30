@@ -62,10 +62,52 @@ tiers:
     prohibited: true
     description: Payments, settlement, ledger, vault or bank instructions (rule XX.12).
 
+  OPERATIONAL_EXECUTION:
+    exposed: false
+    prohibited: false
+    description: Exact signed non-financial operational runbooks; requires independent review, explicit exposure and user-bound delegation.
+
   REVIEW_REQUIRED:
     exposed: false
     prohibited: true
     description: Declared gateway tools awaiting explicit access and data-entitlement review.
+
+# Exact dotted contracts whose dot-free registrations are required for diagnostics.
+# Aliases inherit the canonical tier. Generic proxies and mutations are ineligible.
+diagnosticAliases:
+  - agents.discover
+  - agents.memory_stats
+  - agents.presence
+  - atomic.health
+  - bank.connectivity
+  - benjii.identify
+  - benjii.status
+  - bonds.health
+  - bridges.health
+  - cards.health
+  - crypto.health
+  - development.repo_status
+  - executor.readiness
+  - executor.requirements
+  - fabric.health
+  - finality.overview
+  - gateways.convergence
+  - global_benjii.identify
+  - global_benjii.status
+  - governance.mqsga_requirements
+  - identity.passport
+  - knowledge.stats
+  - korenet.discover
+  - korenet.system_status
+  - ledger.truth
+  - m365.onedrive_drive
+  - nodedesk.status
+  - omega.lights
+  - payments.overview
+  - payroll.policy_summary
+  - sentinel.health
+  - treasury.liquidity_system_status
+  - vaults.status
 
 # Every tool the upstream gateway registers must be classified here; the test
 # suite fails when the gateway gains a tool this policy does not name.
@@ -73,12 +115,22 @@ tools:
   korenet.discover: READ
   executor.readiness: READ
   executor.requirements: READ
+  executor.execute: OPERATIONAL_EXECUTION
+  golive.readiness: READ
+  golive.deployment_status: READ
+  golive.rollout_health: READ
+  golive.execution_requirements: READ
+  entra.provisioning_requirements: READ
   sentinel.health: READ
   sentinel.overview: READ
   finality.requirements: READ
   finality.overview: READ
   ledger.truth: READ
   cards.health: READ
+  cards.issuers.list: READ_SENSITIVE
+  cards.binSponsors.list: READ_SENSITIVE
+  cards.associations.list: READ_SENSITIVE
+  cards.processors.list: READ_SENSITIVE
   atomic.metrics: READ
   atomic.health: READ
   nodedesk.management: READ
@@ -89,6 +141,7 @@ tools:
   vale.requirements: READ
   settlement.posting_requirements: READ
   agents.inbound_requirements: READ
+  payments.initiate: WORKFLOW_INITIATION  # Approval request only, no financial execution
   payments.metrics: READ
   payments.overview: READ
   vaults.overview: READ

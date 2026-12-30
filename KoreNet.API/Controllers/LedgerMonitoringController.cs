@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Ledger finality snapshot over ledger_finality.transactions.
         /// GET /api/v1/ledger/finality
-        /// Counts only. Unlike /monitoring this fails closed: a query failure returns 503
+        /// Counts only. Like /monitoring this fails closed: a query failure returns 503
         /// rather than zeros, because a zero finality count is a material claim.
         /// </summary>
         [HttpGet("finality")]
@@ -140,6 +140,12 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>Authenticated MCP reporting shares the live pipeline counters.</summary>
+        [HttpGet("reporting/snapshot")]
+        [Authorize]
+        public Task<IActionResult> GetReportingSnapshot(CancellationToken ct = default)
+            => GetMonitoring(ct);
+
         /// <summary>
         /// Ledger monitoring snapshot.
         /// Returns posted/settled/synced/anchored/verified counts plus compliance,
@@ -153,10 +159,8 @@ namespace KoreNet.API.Controllers
                 ?? HttpContext.TraceIdentifier
                 ?? Guid.NewGuid().ToString("N");
 
-            var dbHealthy = false;
-            long postedCount = 0, settledCount = 0, syncedCount = 0, anchoredCount = 0,
-                 verifiedCount = 0, complianceBlockedCount = 0, schemaRejectCount = 0,
-                 beneficiaryUnmappedCount = 0;
+            long postedCount, settledCount, syncedCount, anchoredCount, verifiedCount,
+                 complianceBlockedCount, schemaRejectCount, beneficiaryUnmappedCount;
 
             try
             {
@@ -183,20 +187,34 @@ namespace KoreNet.API.Controllers
                     beneficiaryUnmappedCount = await CountAsync(conn,
                         "SELECT COUNT(*) FROM fabric.settlement_transactions " +
                         "WHERE account_number IS NULL OR LTRIM(RTRIM(account_number)) = ''", ct);
-                    dbHealthy = true;
                 }
                 finally
                 {
                     await conn.CloseAsync();
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "Ledger monitoring query failed. CorrelationId: {CorrelationId}", correlationId);
+                _logger.LogError(ex, "Ledger monitoring unavailable. CorrelationId: {CorrelationId}", correlationId);
+                try
+                {
+                    await _eventPublisher.PublishAsync("korenet-settlement-errors", new
+                    {
+                        correlationId,
+                        severity = "HIGH",
+                        source = "ledger-monitoring-controller",
+                        timestamp = DateTime.UtcNow,
+                        error = new { code = "LEDGER_COUNTERS_UNAVAILABLE", category = "settlement" }
+                    }, ct);
+                }
+                catch (Exception publishEx) when (publishEx is not OperationCanceledException)
+                {
+                    _logger.LogError(publishEx, "{CorrelationId} Failed to publish monitoring error", correlationId);
+                }
+                return StatusCode(503, new { error = "LEDGER_COUNTERS_UNAVAILABLE", correlationId });
             }
 
-            // Healthy when the store is reachable and the pipeline shows posted+settled flow.
-            var ledgerHealthy = dbHealthy && postedCount > 0 && settledCount > 0;
+            var ledgerHealthy = postedCount > 0 && settledCount > 0;
 
             return Ok(new
             {
@@ -209,26 +227,21 @@ namespace KoreNet.API.Controllers
                 schemaRejectCount,
                 beneficiaryUnmappedCount,
                 ledgerHealthy,
+                healthy = ledgerHealthy,
+                ledgerHealthyState = "REPORTED",
                 correlationId,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
-        private async Task<long> CountAsync(DbConnection conn, string sql, CancellationToken ct)
+        private static async Task<long> CountAsync(DbConnection conn, string sql, CancellationToken ct)
         {
-            try
-            {
-                await using var cmd = conn.CreateCommand();
-                cmd.CommandText = sql;
-                var result = await cmd.ExecuteScalarAsync(ct);
-                return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
-            }
-            catch (Exception ex)
-            {
-                // Honest zero: a missing/renamed table must not 500 the poll.
-                _logger.LogWarning(ex, "Ledger monitoring count query failed: {Sql}", sql);
-                return 0;
-            }
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            var result = await cmd.ExecuteScalarAsync(ct);
+            if (result is null || result is DBNull)
+                throw new InvalidOperationException("Required ledger count is unavailable");
+            return Convert.ToInt64(result);
         }
     }
 }

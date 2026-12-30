@@ -718,9 +718,13 @@ class RailDispatcher:
             "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
             "AFRCZAJJ": "african-bank",
-            "BIDVZAJJ": "bidvest",
+            # Canonical BICs per RB-RTN-GLOBAL-DESKS-001 (2026-11-26/27
+            # remediation): bidvest live env is BIDBZAJJ (BIDVZAJJ was the
+            # stale variant), discovery is DISCZAJJ (LOYDZA2X was a Lloyds
+            # BIC mislabel from corridor stubs). Stale keys are re-aliased
+            # to the live connectors below.
+            "BIDBZAJJ": "bidvest",
             "DISCZAJJ": "discovery",
-            "LOYDZA2X": "discovery",
             "EMLMZAJJ": "eml-mutual",
             "GRIDZAJJ": "grindrod",
             "ITHLZAJJ": "ithala",
@@ -1071,6 +1075,13 @@ class RailDispatcher:
             "NEDSZAJJXXX": "NEDSZAJJ",
             "SBZAZAJJXXX": "SBZAZAJJ",
             "IVESZAJJXXX": "IVESZAJJ",
+            # Stale ledger BIC variants -> canonical live connectors
+            # (RB-RTN-GLOBAL-DESKS-001 BIC remediation).
+            "BIDVZAJJ": "BIDBZAJJ",
+            "LOYDZA2X": "DISCZAJJ",
+            # 11-char SWIFT forms of the Barclays/Deutsche agent-node rails.
+            "BARCGB2LXXX": "BARCGB22",
+            "DEUTDEFFXXX": "DEUTDEFF",
         }.items():
             _t = self._connectors.get(_target)
             _existing = self._connectors.get(_alias)

@@ -54,6 +54,9 @@
                     
                     <Label Text="Build Variant" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding BuildVariant}" FontSize="16" />
+
+                    <Label Text="Build Train" FontSize="12" TextColor="Gray" />
+                    <Label Text="{Binding BuildCodename}" FontSize="13" />
                 </VerticalStackLayout>
             </Frame>
 
