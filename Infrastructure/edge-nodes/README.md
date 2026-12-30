@@ -1,6 +1,6 @@
 # South African Edge Observers and Bank Servers
 
-KoreNet runs seven bank observer estates in the shared
+KoreNet runs seven shadow-only bank estates in the shared
 `aks-korenet-banks-southafricanorth` cluster. They observe, validate, reconcile,
 log, and alert. Each estate contains an Azure SQL-backed EdgeNode observer and a
 BIC-scoped read-only MCP bank server. Neither can submit bank instructions or move value.

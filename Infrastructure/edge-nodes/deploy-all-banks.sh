@@ -47,7 +47,7 @@ print(json.dumps({
     "bindings": bindings,
     "execute": False,
     "executionIntentObject": {
-        "intent": "validate-six-bank-observer-rollout",
+        "intent": "validate-six-bank-shadow-observer-rollout",
         "movesMoney": False,
     },
 }, separators=(",", ":")))

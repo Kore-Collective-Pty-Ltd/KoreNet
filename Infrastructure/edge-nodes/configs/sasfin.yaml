@@ -52,4 +52,4 @@ serviceAccount:
   annotations:
     azure.workload.identity/client-id: 0e014f98-d218-4b79-b2ed-d209384539fa
 shadowMode:
-  enabled: false
+  enabled: true
