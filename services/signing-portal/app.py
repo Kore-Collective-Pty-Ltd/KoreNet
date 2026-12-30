@@ -24,9 +24,6 @@ State lives in :mod:`signing_store` (atomic JSON store, hash-chained audit).
 from __future__ import annotations
 
 import json
-import jwt
-import approval_policy
-from itsdangerous import BadData, URLSafeTimedSerializer
 import logging
 import os
 import sys
@@ -34,6 +31,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
+import approval_policy
+import jwt
 from flask import (
     Flask,
     abort,
@@ -46,14 +45,15 @@ from flask import (
     session,
     url_for,
 )
+from itsdangerous import BadData, URLSafeTimedSerializer
 
 _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
 import escrow_signoff  # noqa: E402
-import signing_mcp  # noqa: E402
 import quorum_sign  # noqa: E402
+import signing_mcp  # noqa: E402
 from quorum_request_validation import validate_request  # noqa: E402
 from signing_store import (  # noqa: E402
     EnvelopeStore,
@@ -155,13 +155,18 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
         payload_obj = json.loads(env.get("payload") or "{}")
     except (ValueError, TypeError):
         return None
-    if not isinstance(payload_obj, dict) or payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION":
+    if (
+        not isinstance(payload_obj, dict)
+        or payload_obj.get("kind") != "QUORUM_REQUEST_PROJECTION"
+    ):
         return None
     unavailable = {"unverified": True, "canVote": False}
     # Creator-authored JSON cannot confer runbook authority. Only an offline
     # privileged projection binds this server-owned property to the payload.
     digest = payload_digest(env.get("payload") or "")
-    if not (env.get("trustedQuorumPayloadSha256") == digest == env.get("payloadSha256")):
+    if not (
+        env.get("trustedQuorumPayloadSha256") == digest == env.get("payloadSha256")
+    ):
         return unavailable
     request_doc = payload_obj.get("request")
     try:
@@ -172,22 +177,32 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
     signers = request_doc["authorizedSigners"]
     signer_id = quorum_sign.EMAIL_TO_SIGNER.get(user["email"])
     registry = quorum_sign.registry_read(request_id)
-    if (not isinstance(registry, dict) or not isinstance(registry.get("signatures"), list)):
+    if not isinstance(registry, dict) or not isinstance(
+        registry.get("signatures"), list
+    ):
         return unavailable
     # A signer ID alone is not evidence; count only verified signatures from
     # the authoritative request and its portal registry.
-    portal_voted = {s.get("signerId") for s in registry.get("signatures", [])
-                    if quorum_sign.verify_signature(request_doc, s)}
-    file_voted = {s.get("signerId") for s in request_doc.get("signatures", [])
-                  if quorum_sign.verify_signature(request_doc, s)}
+    portal_voted = {
+        s.get("signerId")
+        for s in registry.get("signatures", [])
+        if quorum_sign.verify_signature(request_doc, s)
+    }
+    file_voted = {
+        s.get("signerId")
+        for s in request_doc.get("signatures", [])
+        if quorum_sign.verify_signature(request_doc, s)
+    }
     voted = portal_voted | file_voted
     via_portal = portal_voted
 
     id_to_email = {sid: email for email, sid in quorum_sign.EMAIL_TO_SIGNER.items()}
 
     status = {
-        "signed": sorted(voted), "pending": sorted(authorized - voted),
-        "required": required, "obtained": len(voted) >= required,
+        "signed": sorted(voted),
+        "pending": sorted(authorized - voted),
+        "required": required,
+        "obtained": len(voted) >= required,
     }
     signer_rows = [
         {
@@ -202,7 +217,11 @@ def _quorum_context(env: dict, user: dict) -> Optional[dict]:
 
     latest = None
     for s in registry.get("signatures", []):
-        if isinstance(s, dict) and s.get("signerId") == signer_id and quorum_sign.verify_signature(request_doc, s):
+        if (
+            isinstance(s, dict)
+            and s.get("signerId") == signer_id
+            and quorum_sign.verify_signature(request_doc, s)
+        ):
             latest = s
 
     return {
@@ -230,7 +249,9 @@ def _envelope_queues(user: dict) -> dict:
     result = {"inbox": [], "pending": [], "outbox": [], "complete": []}
     operator = approval_policy.operator(user)
     for env in STORE.list_envelopes():
-        if not _is_party(env, user["email"]) and not (operator and approval_policy.reviewable(env)):
+        if not _is_party(env, user["email"]) and not (
+            operator and approval_policy.reviewable(env)
+        ):
             continue
         status = env.get("status")
         quorum = _quorum_context(env, user)
@@ -249,14 +270,23 @@ def _envelope_queues(user: dict) -> dict:
         row = {**env, "queueStatus": state, "actionable": actionable}
         row["progress"] = (
             f'{len(quorum["status"]["signed"])}/{quorum["status"]["required"]} verified quorum votes'
-            if quorum and not quorum.get("unverified") else (
-                "Trusted request source required" if quorum else
-                f'{sum(s.get("status") == "signed" for s in env.get("signers", []))}/{len(env.get("signers", []))} signatures'
+            if quorum and not quorum.get("unverified")
+            else (
+                "Trusted request source required"
+                if quorum
+                else f'{sum(s.get("status") == "signed" for s in env.get("signers", []))}/{len(env.get("signers", []))} signatures'
             )
         )
-        if state == "completed" and (quorum or (
-                env.get("signers") and all(s.get("status") == "signed" and s.get("signature")
-                                           for s in env["signers"]))):
+        if state == "completed" and (
+            quorum
+            or (
+                env.get("signers")
+                and all(
+                    s.get("status") == "signed" and s.get("signature")
+                    for s in env["signers"]
+                )
+            )
+        ):
             result["outbox"].append(row)
         elif state in ("completed", "declined", "voided", "approved"):
             result["complete"].append(row)
@@ -881,8 +911,11 @@ def dashboard():
         target = "inbox" if row.get("canAct") is True else "pending"
         counts[target] += 1
         if target == tab:
-            token = _form_token(user, "workflow", row["requestId"], row.get("revision")) if (
-                target == "pending" and row.get("canOverride") is True) else None
+            token = (
+                _form_token(user, "workflow", row["requestId"], row.get("revision"))
+                if (target == "pending" and row.get("canOverride") is True)
+                else None
+            )
             assignments.append({**row, "formToken": token})
     escrow_error = None
     if escrow_queue is None and escrow_signoff.configured():
@@ -912,7 +945,9 @@ def approve_pending():
     if not actor:
         abort(403)
     try:
-        sub, kind, item, revision = _forms().loads(request.form.get("token", ""), max_age=600)
+        sub, kind, item, revision = _forms().loads(
+            request.form.get("token", ""), max_age=600
+        )
     except (BadData, ValueError, TypeError):
         abort(403)
     if sub != user["sub"]:
@@ -922,8 +957,13 @@ def approve_pending():
         abort(400)
     if kind == "envelope":
         try:
-            STORE.approve_pending(envelope_id=item, actor=actor, reason=reason,
-                                  revision=revision, correlation_id=_correlation_id())
+            STORE.approve_pending(
+                envelope_id=item,
+                actor=actor,
+                reason=reason,
+                revision=revision,
+                correlation_id=_correlation_id(),
+            )
         except StoreError:
             abort(409)
     else:
@@ -944,9 +984,16 @@ def agent_pending():
             abort(403)
     except (jwt.PyJWTError, ValueError, TypeError, KeyError):
         abort(403)
-    rows = [{"item": env["id"], "kind": "envelope", "revision": approval_policy.envelope_revision(env),
-             "payloadSha256": env["payloadSha256"]} for env in STORE.list_envelopes()
-            if approval_policy.reviewable(env)]
+    rows = [
+        {
+            "item": env["id"],
+            "kind": "envelope",
+            "revision": approval_policy.envelope_revision(env),
+            "payloadSha256": env["payloadSha256"],
+        }
+        for env in STORE.list_envelopes()
+        if approval_policy.reviewable(env)
+    ]
     return jsonify(items=rows)
 
 
@@ -963,9 +1010,14 @@ def agent_approve(kind, item):
         abort(403)
     if kind == "envelope":
         try:
-            STORE.approve_pending(envelope_id=item, actor=approval_policy.AGENT,
-                                  revision=claims["revision"], reason=claims["reason"],
-                                  evidence=claims["evidence"], correlation_id=claims["jti"])
+            STORE.approve_pending(
+                envelope_id=item,
+                actor=approval_policy.AGENT,
+                revision=claims["revision"],
+                reason=claims["reason"],
+                evidence=claims["evidence"],
+                correlation_id=claims["jti"],
+            )
         except StoreError:
             abort(409)
     elif not escrow_signoff.approve_internal(_current_user(), proof):
@@ -993,8 +1045,14 @@ def new_envelope():
         proposed = json.loads(payload)
     except (ValueError, TypeError):
         proposed = None
-    if isinstance(proposed, dict) and proposed.get("kind") == "QUORUM_REQUEST_PROJECTION":
-        flash("Quorum requests must be published by the authorized request projector.", "err")
+    if (
+        isinstance(proposed, dict)
+        and proposed.get("kind") == "QUORUM_REQUEST_PROJECTION"
+    ):
+        flash(
+            "Quorum requests must be published by the authorized request projector.",
+            "err",
+        )
         return _page("New Envelope", _NEW_ENVELOPE_BODY, user=user), 400
 
     creator_sig = None
@@ -1041,8 +1099,11 @@ def envelope_detail(envelope_id: str):
         abort(404)
     is_creator = (env.get("createdBy") or {}).get("email", "").lower() == user["email"]
     is_party = _is_party(env, user["email"])
-    can_review = (approval_policy.operator(user) and approval_policy.reviewable(env)
-                  and not _is_signer_pending(env, user["email"]))
+    can_review = (
+        approval_policy.operator(user)
+        and approval_policy.reviewable(env)
+        and not _is_signer_pending(env, user["email"])
+    )
     if not is_party and not can_review:
         abort(403)
     try:
@@ -1057,10 +1118,17 @@ def envelope_detail(envelope_id: str):
         user=user,
         pill=_pill,
         chain=chain,
-        form_token=_form_token(user, "envelope", envelope_id, approval_policy.envelope_revision(env))
-        if can_review and chain["ok"] else None,
+        form_token=(
+            _form_token(
+                user, "envelope", envelope_id, approval_policy.envelope_revision(env)
+            )
+            if can_review and chain["ok"]
+            else None
+        ),
         quorum=quorum,
-        can_sign=quorum is None and env.get("status") == "sent" and _is_signer_pending(env, user["email"]),
+        can_sign=quorum is None
+        and env.get("status") == "sent"
+        and _is_signer_pending(env, user["email"]),
         is_creator=is_creator,
     )
 
@@ -1092,7 +1160,9 @@ def quorum_sign_envelope(envelope_id: str):
         request_doc = payload_obj["request"]
         signature = quorum_sign.sign_quorum_request(request_doc, quorum["mySignerId"])
     except quorum_sign.QuorumSignError as exc:
-        log.warning("quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc)
+        log.warning(
+            "quorum sign failed env=%s signer=%s: %s", envelope_id, user["email"], exc
+        )
         flash(f"Quorum signing failed (fail-closed): {exc}", "err")
         return redirect(url_for("envelope_detail", envelope_id=envelope_id))
     except Exception as exc:  # noqa: BLE001
@@ -1132,11 +1202,17 @@ def quorum_sign_envelope(envelope_id: str):
             log.warning("envelope signature record failed: %s", exc)
 
     result = _quorum_context(env, user)
-    obtained = bool(result and not result.get("unverified") and result["status"]["obtained"])
+    obtained = bool(
+        result and not result.get("unverified") and result["status"]["obtained"]
+    )
     flash(
         f"Quorum signature cast as {quorum['mySignerId']} "
         f"(signatureB64 recorded in portal registry). "
-        + ("QUORUM REACHED in portal registry." if obtained else "Waiting on remaining signers."),
+        + (
+            "QUORUM REACHED in portal registry."
+            if obtained
+            else "Waiting on remaining signers."
+        ),
         "ok",
     )
     return redirect(url_for("envelope_detail", envelope_id=envelope_id))
@@ -1151,8 +1227,11 @@ def sign_envelope(envelope_id: str):
 
     if not _is_party(env, user["email"]):
         abort(403)
-    if (_quorum_context(env, user) is not None or env.get("status") != "sent"
-            or not _is_signer_pending(env, user["email"])):
+    if (
+        _quorum_context(env, user) is not None
+        or env.get("status") != "sent"
+        or not _is_signer_pending(env, user["email"])
+    ):
         abort(409)
     drawn = (request.form.get("drawn_signature") or "").strip()
     typed = (request.form.get("typed_signature") or "").strip()
@@ -1272,7 +1351,9 @@ def escrow_detail(escrow_id: str):
         abort(404)
     role = escrow_signoff.caller_role(queue)
     legs = (
-        escrow_signoff.eligible_legs(item, role, user.get("name") or "", (queue or {}).get("callerSignerId"))
+        escrow_signoff.eligible_legs(
+            item, role, user.get("name") or "", (queue or {}).get("callerSignerId")
+        )
         if in_queue
         else []
     )
@@ -1284,8 +1365,11 @@ def escrow_detail(escrow_id: str):
         user=user,
         pill=_pill,
         legs=legs,
-        form_token=_form_token(user, "escrow", escrow_id, item.get("revision"))
-        if in_queue and not legs and item.get("canOverride") is True else None,
+        form_token=(
+            _form_token(user, "escrow", escrow_id, item.get("revision"))
+            if in_queue and not legs and item.get("canOverride") is True
+            else None
+        ),
         done=done,
         in_queue=in_queue,
         escrow_role=role,
@@ -1300,7 +1384,9 @@ def escrow_sign(escrow_id: str):
     if item is None:
         abort(404)
     role = escrow_signoff.caller_role(queue)
-    allowed = escrow_signoff.eligible_legs(item, role, user.get("name") or "", (queue or {}).get("callerSignerId"))
+    allowed = escrow_signoff.eligible_legs(
+        item, role, user.get("name") or "", (queue or {}).get("callerSignerId")
+    )
     if leg not in allowed:
         flash(
             "That leg is not available for you to sign — check your roster "
@@ -1311,7 +1397,10 @@ def escrow_sign(escrow_id: str):
     outcome = escrow_signoff.sign_off(user, escrow_id, leg)
     if outcome["ok"]:
         leg_name = "Treasury" if leg == "Treasury_Signer" else "Legal"
-        flash(f"{leg_name} leg signed for escrow {escrow_id} — signature recorded by KoreNet.", "ok")
+        flash(
+            f"{leg_name} leg signed for escrow {escrow_id} — signature recorded by KoreNet.",
+            "ok",
+        )
     else:
         flash(f"Sign-off failed: {outcome['error']}", "err")
     return redirect(url_for("escrow_detail", escrow_id=escrow_id))
