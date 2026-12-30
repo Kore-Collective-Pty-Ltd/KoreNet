@@ -68,6 +68,10 @@ def register_wise_payments(app) -> None:
     def _balances():
         return proxy_json("GET", _upstream("balances"))
 
+    @app.route(f"{PREFIX}/funding-sources")
+    def _funding_sources():
+        return proxy_json("GET", _upstream("funding-sources"))
+
     # ── RECEIVE ─────────────────────────────────────────────────────────
 
     @app.route(f"{PREFIX}/receive/account-details")

@@ -23,6 +23,7 @@ namespace KoreNet.API.Services
         Task<WiseProviderResult> GetAccountRequirementsAsync(string? source, string? target, decimal? sourceAmount);
         Task<WiseProviderResult> GetTransferStatusAsync(string transferId);
         Task<WiseProviderResult> GetReceiveAccountDetailsAsync();
+        Task<WiseProviderResult> GetBalancesAsync();
     }
 
     public class UniversalWiseService : IUniversalWiseService
@@ -597,6 +598,14 @@ namespace KoreNet.API.Services
             await _auditTrail.LogAsync("UniversalWiseReceiveDetails", new { profileId = _profileId });
             return await SendWiseAsync(HttpMethod.Get,
                 $"{_baseUrl}/v1/borderless-accounts?profileId={Uri.EscapeDataString(_profileId)}");
+        }
+
+        /// <summary>All STANDARD balance jars for the profile — provider payload verbatim.</summary>
+        public async Task<WiseProviderResult> GetBalancesAsync()
+        {
+            _logger.LogInformation("Fetching all Wise profile balances for {ProfileId}", _profileId);
+            return await SendWiseAsync(HttpMethod.Get,
+                $"{_baseUrl}/v4/profiles/{Uri.EscapeDataString(_profileId)}/balances?types=STANDARD");
         }
     }
 
