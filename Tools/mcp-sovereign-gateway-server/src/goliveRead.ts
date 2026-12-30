@@ -68,3 +68,36 @@ export function entraProvisioningRequirements() {
       'specific edge OBO consent','dedicated workload app-role assignment','exact operator grant','separate workload federation and mTLS'],
     currentGrant:'NOT_VERIFIED',selfProvisioning:'PROHIBITED',mutationAttempted:false};
 }
+
+// The API catalogue controls generic invocation. A direct tools/list observation
+// can advertise the fixed gateway reads without granting a new API invocation route.
+export async function withGoLiveDiscovery(catalogue: unknown, correlationId: string,
+  list: (signal: AbortSignal) => Promise<unknown>) {
+  const data = z.object({ mcpServers: z.array(z.object({ server: z.string() }).passthrough()) })
+    .passthrough().parse(catalogue);
+  if (data.error || data.success === false || data.isError === true) throw new Error('Gateway catalogue unavailable');
+  const apiListed = data.mcpServers.some(entry => entry.server.toLowerCase() === 'golive');
+  const info = { apiListed, source: 'golive/tools/list', executionVerified: false,
+    localRequirements: 'golive.execution_requirements' };
+  try {
+    const raw = await list(AbortSignal.timeout(2500));
+    const response = z.object({
+      jsonrpc: z.literal('2.0'), id: z.literal(correlationId), error: z.never().optional(),
+      result: z.object({ tools: z.array(z.object({ name: z.string().min(1) })).max(256),
+        isError: z.literal(false).optional(), nextCursor: z.string().optional() }),
+    }).parse(raw);
+    const listed = response.result.tools.map(t => t.name);
+    const reads = Object.entries(names).filter(([, remote]) =>
+      listed.filter(name => name === remote).length === 1).map(([local]) => local);
+    const complete = reads.length === Object.keys(names).length;
+    const mcpServers = apiListed || !complete ? data.mcpServers : [...data.mcpServers, {
+      server: 'golive', description: 'GO LIVE via direct gateway reads. API invocation is unregistered.',
+      source: 'direct-tools-list', gatewayReads: reads,
+    }];
+    return { ...data, mcpServers, goLiveDiscovery: { ...info, reads,
+      status: complete ? 'READ_TOOLS_LISTED' : 'INCOMPLETE' } };
+  } catch {
+    // Keep the independently sourced catalogue usable. Never return upstream errors or tool input data.
+    return { ...data, goLiveDiscovery: { ...info, reads: [], status: 'UNVERIFIED' } };
+  }
+}
