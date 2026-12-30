@@ -89,11 +89,15 @@ INSERT INTO fabric.[Vaults] (
     [IsPayLockXVault], [MultiSigThreshold], [AuthorizedSigners],
     [WeeklyLimit], [DailyLimit], [PerTxLimit], [RegulatoryComplianceLevel],
     [CreatedAt], [LastModified], [AuditTrail], [IsLocked], [Currency],
-    [VaultName], [PairedWallets], [IssuedCards], [IntegrationTags]
+    [VaultName], [PairedWallets], [IssuedCards], [IntegrationTags],
+    [EnableInfinityFeatures], [EnableDrawdownManagement], [EnableImmediateSettlement],
+    [Custodian], [SecondaryCustodians], [JointOwners], [OwnershipTier],
+    [OwnershipEvidenceRef]
 )
 SELECT
     ?, ?, 0, ?, 0, 0, 1, N'[]', 0, 0, 0, N'QUARANTINED',
-    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, N'[]', N'[]', ?
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, N'[]', N'[]', ?,
+    0, 0, 0, N'', N'[]', N'[]', 0, ?
 WHERE NOT EXISTS (
     SELECT 1 FROM fabric.[Vaults] WITH (UPDLOCK, HOLDLOCK)
     WHERE [Id] = ?
@@ -402,6 +406,7 @@ def run() -> None:
                     plan["currency"],
                     plan["vaultName"],
                     json.dumps(tags, separators=(",", ":")),
+                    parameters.get("bankDeclarationRef") or "",
                     plan["vaultId"],
                 ),
             )

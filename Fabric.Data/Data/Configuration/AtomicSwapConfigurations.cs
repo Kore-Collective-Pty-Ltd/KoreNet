@@ -12,7 +12,7 @@ public class AtomicSwapRecordEntityConfiguration : IEntityTypeConfiguration<Atom
 {
     public void Configure(EntityTypeBuilder<AtomicSwapRecordEntity> entity)
     {
-        entity.ToTable("AtomicSwapRecords");
+        entity.ToTable("AtomicSwapRecords", "dbo");
         entity.HasKey(e => e.SwapId);
         entity.Property(e => e.GiveAmount).HasPrecision(38, 18);
         entity.HasIndex(e => new { e.Status, e.CreatedAtUtc });
