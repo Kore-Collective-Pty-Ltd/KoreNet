@@ -2487,6 +2487,142 @@ def _permission_runtime_status() -> Dict[str, Any]:
     }
 
 
+_RAIL_STATE_RANK = {"PENDING": 0, "POSTED": 1, "SETTLED": 2}
+_RAIL_STATE_TERMS = {
+    "SETTLED": {
+        "SETTLED", "SETTLE", "FINAL", "FINALIZED", "COMPLETED", "ACSC", "ACCC",
+        "VERIFIED", "RELEASED", "SPENDABLE",
+    },
+    "POSTED": {
+        "POSTED", "POST", "SYNCED", "SYNCED_POSTED", "ACSP", "ACTC", "ACWP",
+        "DEPENDABLE", "AVAILABLE", "ANCHORED",
+    },
+    "PENDING": {
+        "PENDING", "PEND", "PDNG", "RCVD", "IN_PROGRESS", "PROCESSING",
+        "QUEUED", "VISIBLE",
+    },
+}
+
+
+def _map_rail_state(*candidates: Any) -> Optional[str]:
+    """Map raw settlement/rail status columns onto the canonical
+    PENDING/POSTED/SETTLED axis; strongest candidate wins."""
+    best: Optional[str] = None
+    for raw in candidates:
+        if raw is None:
+            continue
+        key = str(raw).strip().upper()
+        for state, terms in _RAIL_STATE_TERMS.items():
+            if key in terms:
+                if best is None or _RAIL_STATE_RANK[state] > _RAIL_STATE_RANK[best]:
+                    best = state
+                break
+    return best
+
+
+def _fabric_settlement_tracker(uetr: str) -> Optional[Dict[str, Any]]:
+    """Resolve the rail-of-record state for a UETR from the KoreNet
+    settlement fabric (USETTL / universal settlement).
+
+    Payments settled through the unified settlement fabric never produce a
+    SWIFT gpi tracker or a bank-api track record, so the gpi surface 404s
+    even though the settlement state is final.  This fallback reports the
+    durable fabric state, labelled ``trackerSource=FABRIC_SETTLEMENT`` so
+    callers can distinguish it from real gpi/bank-api evidence.  Returns
+    ``None`` when no fabric row exists or no SQL is configured — the caller
+    then keeps the honest 404/UNTRACKED semantics.
+    """
+    try:
+        from ..persistence.sync_ledger_schema import (
+            pyodbc_connect,
+            resolve_sql_connection_string,
+        )
+
+        dsn = resolve_sql_connection_string()
+        if not dsn:
+            return None
+        conn = pyodbc_connect(dsn, timeout=10)
+        try:
+            cur = conn.cursor()
+            bare = uetr.strip()
+            if bare.lower().startswith("urn:uuid:"):
+                bare = bare[len("urn:uuid:"):]
+            cur.execute(
+                """
+                SELECT TOP 1 status, settlement_status, settlement_reference,
+                       settled_at, updated_at
+                FROM fabric.settlement_transactions
+                WHERE REPLACE(uetr, 'urn:uuid:', '') = ?
+                ORDER BY updated_at DESC
+                """,
+                bare,
+            )
+            row = cur.fetchone()
+            if row is not None:
+                cols = [c[0] for c in cur.description]
+                rec = dict(zip(cols, row))
+                mapped = _map_rail_state(
+                    rec.get("settlement_status"), rec.get("status")
+                )
+                if mapped is None:
+                    return None
+                return {
+                    "uetr": bare,
+                    "status": mapped,
+                    "settlement_reference": rec.get("settlement_reference"),
+                    "settlement_date": str(rec.get("settled_at") or "") or None,
+                    "last_update": str(rec.get("updated_at") or "") or None,
+                    "is_complete": mapped == "SETTLED",
+                    "trackerSource": "FABRIC_SETTLEMENT",
+                    "trackerAvailable": True,
+                    "isSimulated": False,
+                    "gpiStatusDescription": (
+                        "KoreNet settlement fabric state "
+                        "(USETTL/universal settlement rail-of-record)"
+                    ),
+                }
+            cur.execute(
+                """
+                SELECT TOP 1 status, core_status, kore_status,
+                       settlement_reference, settled_at, updated_at
+                FROM fabric.transactions
+                WHERE REPLACE(uetr, 'urn:uuid:', '') = ?
+                ORDER BY updated_at DESC
+                """,
+                bare,
+            )
+            row = cur.fetchone()
+            if row is None:
+                return None
+            cols = [c[0] for c in cur.description]
+            rec = dict(zip(cols, row))
+            mapped = _map_rail_state(
+                rec.get("core_status"), rec.get("status"), rec.get("kore_status")
+            )
+            if mapped is None:
+                return None
+            return {
+                "uetr": bare,
+                "status": mapped,
+                "settlement_reference": rec.get("settlement_reference"),
+                "settlement_date": str(rec.get("settled_at") or "") or None,
+                "last_update": str(rec.get("updated_at") or "") or None,
+                "is_complete": mapped == "SETTLED",
+                "trackerSource": "FABRIC_SETTLEMENT",
+                "trackerAvailable": True,
+                "isSimulated": False,
+                "gpiStatusDescription": (
+                    "KoreNet settlement fabric state "
+                    "(USETTL/universal settlement rail-of-record)"
+                ),
+            }
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001 — fallback must never break the endpoint
+        logger.warning("fabric settlement tracker lookup failed for %s: %s", uetr, exc)
+        return None
+
+
 def create_app(
     paypack_output_dir: str = "/tmp/paypack_output",
     docs_output_dir: str = "/tmp/docs_output",
@@ -4029,6 +4165,13 @@ def create_app(
                 }
         except Exception as _e:
             logger.warning("UETR tracker lookup failed for %s: %s", uetr, _e)
+
+        # USETTL / universal-settlement payments have no SWIFT gpi tracker
+        # and no bank-api track record — fall back to the settlement fabric
+        # rail-of-record before declaring the UETR untracked.
+        fabric_tracker = _fabric_settlement_tracker(uetr)
+        if fabric_tracker is not None:
+            return fabric_tracker
 
         raise HTTPException(status_code=404, detail=f"Tracker not found: {uetr}")
 
