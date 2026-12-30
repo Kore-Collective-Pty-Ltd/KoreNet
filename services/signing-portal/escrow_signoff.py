@@ -28,6 +28,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 import requests
+import approval_policy
 
 log = logging.getLogger("signing-portal.escrow")
 
@@ -221,10 +222,10 @@ def split_queue(queue: Optional[Dict[str, Any]], user: Dict[str, Any]) -> Dict[s
     for item in by_id.values():
         if terminal(item):
             result["complete"].append(item)
+        elif eligible_legs(item, role, user.get("name") or "", signer_id):
+            result["inbox"].append(item)
         else:
             result["pending"].append(item)
-            if eligible_legs(item, role, user.get("name") or "", signer_id):
-                result["inbox"].append(item)
     return result
 
 
@@ -236,7 +237,8 @@ def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str,
     are not offered legs that would be rejected (wrong designation, already
     signed, or same-person second leg).
     """
-    if terminal(item) or item.get("fullySigned") is True:
+    if (terminal(item) or item.get("fullySigned") is True or item.get("signoffPolicy")
+            or item.get("finalStatus") in {"RELEASED_PENDING_CREDIT", "SETTLED_INTERNAL"}):
         return []
     legs: List[str] = []
     if not isinstance(item.get("treasurySigned"), bool) or not isinstance(item.get("legalSigned"), bool):
@@ -270,7 +272,11 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any
     if not configured() or not user.get("email"):
         return None
     try:
-        response = _request("GET", "/api/Approval/pending", user)
+        if approval_policy.operator(user) and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY"):
+            proof = approval_policy.portal_proof(user, "queue", "pending", "current", "Review")
+            response = _request("POST", "/api/Approval/signing-queue", user, {"proof": proof})
+        else:
+            response = _request("GET", "/api/Approval/pending", user)
         if response.status_code != 200:
             log.warning("per-user workflow approval queue HTTP %s", response.status_code)
             return None
@@ -289,3 +295,13 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any
         log.warning("per-user workflow approval queue failed: %s", type(exc).__name__)
         return None
 
+
+
+def approve_internal(user, proof):
+    """The API verifies the proof again against the current record and its own roster."""
+    try:
+        response = _request("POST", "/api/Approval/internal-approval", user, {"proof": proof})
+        return response.status_code == 200 and response.json().get("approved") is True
+    except (requests.RequestException, RuntimeError, ValueError, AttributeError):
+        log.warning("Internal approval could not be confirmed")
+        return False

@@ -389,6 +389,7 @@ def test_signing_queue_tabs_and_owner_eligibility(client, monkeypatch):
     assert b"terminal-row" not in inbox
     assert b"other-leg-needed" not in inbox
     pending = client.get("/?tab=pending").data
+    assert b"unsigned-row" not in pending
     assert b"signed-not-final" in pending and b"other-leg-needed" in pending
     assert b"terminal-row" not in pending and b"outbox-stale" not in pending
     complete = client.get("/?tab=complete").data
@@ -537,7 +538,7 @@ def test_verified_quorum_complete_cannot_be_voided_or_declined(client, monkeypat
     env = portal.STORE.create_envelope(subject="Verified Quorum", payload=json.dumps({
            "kind":"QUORUM_REQUEST_PROJECTION","request":doc}), created_by=creator,
            signers=[creator], trusted_quorum_projection=True)
-    assert b"Verified Quorum" in client.get("/?tab=complete").data
+    assert b"Verified Quorum" in client.get("/?tab=outbox").data
     assert b"Verified Quorum" not in client.get("/?tab=pending").data
     assert b"Void envelope" not in client.get(f"/envelope/{env['id']}").data
     assert client.post(f"/envelope/{env['id']}/void",data={"reason":"x"}).status_code == 409
@@ -630,3 +631,40 @@ def test_workflow_discovery_rejects_malformed_request_identifiers(monkeypatch):
     monkeypatch.setattr(escrow_signoff, "_request", lambda *args: SimpleNamespace(
         status_code=200, json=lambda: {"success": True, "approvals": [{"requestId": "valid-id"}]}))
     assert escrow_signoff.fetch_pending_approvals({"email": "signer@korenet.cloud"}) == [{"requestId": "valid-id"}]
+
+def test_inbox_pending_outbox_disjoint(client, monkeypatch):
+    import app as portal
+    _login(client)
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", lambda user: [
+        {"requestId": "my-vote", "canAct": True}, {"requestId": "other-vote", "canAct": False}])
+    env = portal.STORE.create_envelope(subject="Sign me", payload="text",
+        created_by={"email":"owner@korenet.cloud"}, signers=[{"email":"signer@korenet.cloud"}])
+    inbox, pending = (client.get("/?tab=" + tab).data for tab in ["inbox", "pending"])
+    assert b"Sign me" in inbox and b"my-vote" in inbox and b"other-vote" not in inbox
+    assert b"Sign me" not in pending and b"my-vote" not in pending and b"other-vote" in pending
+    client.post(f"/envelope/{env['id']}/sign", data={
+        "typed_signature": "Kore Signer", "payload_sha256": env["payloadSha256"]})
+    assert b"Sign me" in client.get("/?tab=outbox").data
+    assert client.get("/api/envelopes?scope=outbox").get_json()["count"] == 1
+    assert b"Sign me" not in client.get("/?tab=pending").data
+
+
+def test_approval_is_not_a_signature(client, monkeypatch):
+    import app as portal
+    import re
+    _login(client)
+    env = portal.STORE.create_envelope(subject="Pending elsewhere", payload="text",
+        created_by={"email":"owner@korenet.cloud"}, signers=[{"email":"other@korenet.cloud"}])
+    url = f"/envelope/{env['id']}"
+    assert client.get(url).status_code == 403
+    assert client.post("/pending/approve").status_code == 403
+    monkeypatch.setattr(portal.approval_policy, "operator", lambda _: "guy@korenet.cloud")
+    assert client.post("/pending/approve", data={"token":"invalid"}).status_code == 403
+    token = re.search(rb'name="token" value="([^"]+)"', client.get(url).data).group(1).decode()
+    data = {"token":token, "reason":"Verified", "actor":"impersonator"}
+    assert client.post("/pending/approve", data=data).status_code == 302
+    assert client.post("/pending/approve", data=data).status_code == 409
+    updated = portal.STORE.get(env["id"])
+    assert updated["approval"]["actor"] == "guy@korenet.cloud"
+    assert updated["status"] == "approved" and updated["signers"] == env["signers"]
+    assert b"Pending elsewhere" not in client.get("/?tab=outbox").data

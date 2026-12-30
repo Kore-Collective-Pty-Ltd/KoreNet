@@ -1,0 +1,143 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Fabric.Data.Data.Models;
+using KoreNet.API.Models;
+using Microsoft.IdentityModel.Tokens;
+
+namespace KoreNet.API.Services;
+
+public sealed record InternalDecision(string Actor, string Reason, string Reference,
+    string? Evidence, string Kind, string Item, string Revision, DateTime RecordedAt);
+
+/// Internal human approvals and Node Desk adjudication. Neither is a signature or bank credit.
+public static class SigningApprovalPolicy
+{
+    public const string Owner = "bryan@korenet.cloud";
+    public const string Agent = "iron-sheikh";
+    public const decimal Limit = 1_000_000_000m;
+    public static bool InBand(decimal amount, string? currency, bool owner = false) =>
+        amount > 0 && (owner ? amount <= Limit : amount < Limit)
+        && currency?.Trim().ToUpperInvariant() is "ZAR" or "USD" or "EUR";
+
+    private static string? Human(IConfiguration config, string? tenant, string? oid)
+    {
+        if (!Guid.TryParse(config["AzureAd:TenantId"] ?? config["AZURE_TENANT_ID"], out var expected)
+            || expected == Guid.Empty || !Guid.TryParse(tenant, out var actual) || actual != expected
+            || !Guid.TryParse(oid, out var id) || id == Guid.Empty) return null;
+        var roster = EscrowSignerRoster.Load(config);
+        var matches = roster.Where(e => Guid.TryParse(e.EntraObjectId, out var parsed) && parsed == id).ToArray();
+        if (matches.Length != 1) return null;
+        var actor = matches[0].SignerId.ToLowerInvariant();
+        return actor is Owner or "buddyf@korenet.cloud" or "guy@korenet.cloud"
+            && roster.Count(e => string.Equals(e.SignerId, actor, StringComparison.OrdinalIgnoreCase)) == 1
+            && (actor != Owner || EscrowSignerRoster.IsOwnerRole(matches[0].Role)) ? actor : null;
+    }
+
+    // Accept only a delegated, tenant-bound Entra user. An originator string or service JWT never suffices.
+    public static bool OwnerInitiated(IConfiguration config, ClaimsPrincipal? user, string? maker)
+    {
+        if (user?.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(maker)) return false;
+        var tid = user.FindFirst("tid")?.Value ?? user.FindFirst("http://schemas.microsoft.com/identity/claims/tenantid")?.Value;
+        var issuer = user.FindFirst("iss")?.Value;
+        var scope = user.FindFirst("scp")?.Value ?? user.FindFirst("http://schemas.microsoft.com/identity/claims/scope")?.Value;
+        var oid = EscrowSignerRoster.ResolveCallerObjectId(user);
+        if (string.IsNullOrWhiteSpace(scope) ||
+            (issuer != $"https://login.microsoftonline.com/{tid}/v2.0" && issuer != $"https://sts.windows.net/{tid}/")
+            || Human(config, tid, oid) != Owner) return false;
+        return new[] { oid, user.FindFirst("sub")?.Value, user.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+            Owner, "bryan@korecollective.co.za" }.Contains(maker, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static string Revision(object value) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
+
+    public static string EscrowRevision(EscrowSettlementEntity e) => Revision(new
+    {
+        e.EscrowId, e.Uetr, e.Amount, e.Currency, e.BeneficiaryAccountNumber, e.BeneficiaryBankName,
+        e.BeneficiaryRoutingNumber, e.Purpose, e.TreasuryHoldId, e.EscrowContractHash,
+        e.TreasurySignature, e.LegalSignature, e.FinalStatus, e.UpdatedAt
+    });
+
+    // Immutable settlement identity is separate from the review version (which includes mutable state).
+    private static string Binding(EscrowSettlementEntity e) => Revision(new
+    {
+        e.EscrowId, e.Uetr, Amount = e.Amount.ToString("G29", System.Globalization.CultureInfo.InvariantCulture),
+        e.Currency, e.BeneficiaryAccountNumber, e.BeneficiaryBankName, e.BeneficiaryRoutingNumber,
+        e.Purpose, e.TreasuryHoldId, e.EscrowContractHash
+    });
+
+    private sealed record Record(string Binding, InternalDecision Decision);
+    public static string Store(EscrowSettlementEntity e, InternalDecision decision) =>
+        JsonSerializer.Serialize(new Record(Binding(e), decision));
+
+    public static string? Authority(EscrowSettlementEntity e)
+    {
+        if (string.IsNullOrWhiteSpace(e.SignoffApproval)) return null;
+        var saved = JsonSerializer.Deserialize<Record>(e.SignoffApproval);
+        if (saved?.Binding != Binding(e) || saved.Decision.Item != e.EscrowId)
+            throw new InvalidOperationException("Escrow changed after approval.");
+        return saved.Decision.Kind switch
+        {
+            "initiation" when saved.Decision.Actor == Owner && InBand(e.Amount, e.Currency, true) => "OWNER_INITIATED",
+            "escrow" when saved.Decision.Actor == Agent && InBand(e.Amount, e.Currency)
+                && !string.IsNullOrWhiteSpace(saved.Decision.Evidence) => "IRON_SHEIKH_APPROVED",
+            "escrow" when saved.Decision.Actor is Owner or "buddyf@korenet.cloud" or "guy@korenet.cloud"
+                => "INTERNAL_OVERRIDE_APPROVED",
+            _ => throw new InvalidOperationException("Invalid internal approval.")
+        };
+    }
+
+    public static bool Open(EscrowSettlementEntity e) =>
+        e.FinalStatus == "INITIATED_AWAITING_BANK_CONFIRMATION"
+        && e.Amount > 0 && !string.IsNullOrWhiteSpace(e.Uetr) && !string.IsNullOrWhiteSpace(e.TreasuryHoldId)
+        && string.IsNullOrEmpty(e.SignoffApproval) && string.IsNullOrWhiteSpace(e.ErrorMessage);
+
+    public static bool BankReview(ApprovalRequest r) =>
+        r.PaymentType is "bank_transfer" or "bank_transfer_review" && r.Status == ApprovalStatus.Pending
+        && r.Amount > 0 && r.ExpiresAt > DateTime.UtcNow && !r.Votes.Any(v => v.Decision == VoteDecision.Reject);
+
+    // Validate using separate pinned public keys. Never use a key, URL or algorithm supplied by the caller.
+    public static InternalDecision? Verify(IConfiguration config, string? token, bool read = false)
+    {
+        if (string.IsNullOrEmpty(token) || token.Length > 16384) return null;
+        try
+        {
+            var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+            var issuer = handler.ReadJwtToken(token).Issuer;
+            if (issuer is not ("signing-portal" or Agent)) return null;
+            var agent = issuer == Agent;
+            var pem = config[agent ? "Signing:IronSheikhPublicKey" : "Signing:PortalPublicKey"];
+            if (string.IsNullOrWhiteSpace(pem) || (agent && pem == config["Signing:PortalPublicKey"])) return null;
+            using var rsa = RSA.Create();
+            rsa.ImportFromPem(pem);
+            if (rsa.KeySize < 2048) return null;
+            var claims = handler.ValidateToken(token, new TokenValidationParameters
+            {
+                ValidIssuer = issuer, ValidAudience = "korenet-internal-approval",
+                ValidateIssuerSigningKey = true, IssuerSigningKey = new RsaSecurityKey(rsa),
+                ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
+                ClockSkew = TimeSpan.Zero, ValidateLifetime = true
+            }, out var valid);
+            var jwt = (JwtSecurityToken)valid;
+            string? Get(string k) => claims.FindFirst(k)?.Value;
+            if (jwt.IssuedAt > DateTime.UtcNow || jwt.ValidTo <= jwt.IssuedAt ||
+                jwt.ValidTo - jwt.IssuedAt > TimeSpan.FromMinutes(5) ||
+                Get("decision") != (read ? "READ" : "APPROVED") ||
+                new[] { "reason", "jti", "kind", "item", "revision", "sub" }
+                    .Any(k => string.IsNullOrWhiteSpace(Get(k)) || Get(k)!.Length > 500)) return null;
+            if (agent)
+            {
+                if (Get("sub") != Agent || !read && (string.IsNullOrWhiteSpace(Get("evidence"))
+                    || Get("evidence")!.Length > 500 || !jwt.Payload.TryGetValue("fabricated", out var flag)
+                    || flag is not false)) return null;
+            }
+            else if (Human(config, Get("tid"), Get("oid")) != Get("sub")) return null;
+            return new(Get("sub")!, Get("reason")!, Get("jti")!, Get("evidence"),
+                Get("kind")!, Get("item")!, Get("revision")!, DateTime.UtcNow);
+        }
+        catch (Exception ex) when (ex is ArgumentException or SecurityTokenException or CryptographicException
+            or FormatException or JsonException or InvalidOperationException) { return null; }
+    }
+}

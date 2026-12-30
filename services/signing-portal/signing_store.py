@@ -13,6 +13,7 @@ same interface — the app only talks to :class:`EnvelopeStore`.
 
 from __future__ import annotations
 
+import approval_policy
 import hashlib
 import json
 import logging
@@ -74,7 +75,7 @@ def _interprocess_lock(lock_path: Path):
         finally:
             fh.close()
 
-ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided")
+ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided", "approved")
 SIGNER_STATUSES = ("pending", "signed", "declined")
 
 
@@ -456,6 +457,27 @@ class EnvelopeStore:
             )
         )
         return env
+
+    def approve_pending(self, *, envelope_id, actor, revision, reason, correlation_id, evidence=None):
+        """Close an internal approval under lock. Preserve the actual signer records."""
+        def apply(env):
+            if (actor not in approval_policy.HUMANS | {approval_policy.AGENT}
+                    or not approval_policy.reviewable(env)
+                    or (actor == approval_policy.AGENT and not evidence)
+                    or any(s["status"] == "pending" and s["email"] == actor for s in env["signers"])
+                    or not 0 < len(reason.strip()) <= 500
+                    or approval_policy.envelope_revision(env) != revision
+                    or payload_digest(env["payload"]) != env["payloadSha256"]
+                    or not self.verify_audit_chain(envelope_id)["ok"]):
+                raise StoreError("Approval refused. Refresh the item and review the current state.")
+            env["status"] = "approved"
+            env["approval"] = {"actor": actor, "reason": reason.strip(), "approvedAt": _now_iso(),
+                               "evidence": evidence, "revision": revision, "correlationId": correlation_id}
+            self._audit(env, actor, "envelope.approved", **{
+                k: v for k, v in env["approval"].items() if k != "actor"
+            })
+
+        return self._mutate(envelope_id, apply)
 
     def void_envelope(
         self, *, envelope_id: str, actor_email: str, reason: str = ""

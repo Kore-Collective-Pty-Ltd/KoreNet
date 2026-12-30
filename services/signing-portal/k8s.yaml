@@ -77,6 +77,18 @@ spec:
           name: http
           protocol: TCP
         env:
+        - name: SIGNING_APPROVAL_PRIVATE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: signing-approval-keys
+              key: portal-private.pem
+              optional: true
+        - name: IRON_SHEIKH_APPROVAL_PUBLIC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: signing-approval-keys
+              key: iron-sheikh-public.pem
+              optional: true
         - name: APPROVAL_WORKFLOW_URL
           value: "https://admin.korenet.cloud/approvals-console"
         - name: SIGNING_STORE_PATH
