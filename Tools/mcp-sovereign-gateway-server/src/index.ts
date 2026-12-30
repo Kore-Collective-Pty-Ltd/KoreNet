@@ -71,7 +71,7 @@ import {
   validateFinancialCrossing,
 } from './nodeDeskSettlement.js';
 import { nativeCrossingArgs, nativePolicyStatus, pinnedTransition, stlTracking } from './nativePolicy.js';
-import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage } from './agentMailbox.js';
+import { agentMailboxMessageId, agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage } from './agentMailbox.js';
 import { CARD_REGISTRY_TOOLS, readCardRegistry, requireCardRegistryRead, type CardRegistryTool } from './cardRegistryRead.js';
 import { extractMcpRead } from './managementRead.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
@@ -1846,11 +1846,12 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
   const requiredPhrase = `${GATE_AGENT_DISPATCH}${agent}:${confirmationDigest(message)}`;
   if (confirm !== requiredPhrase) return gateRequired(corrId, 'agents.ask', requiredPhrase);
   const delivery: Record<string, unknown> = {};
-  // Leg 1 — real delivery: agent-mail envelope the named agent reads via
-  // GET /api/v1/memory/agent-mail/changes (or /entries/{key}).
+  // Leg 1 — mailbox write for the named agent. This does not prove receipt.
+  // Recipient-bound readback uses GET /api/v1/agent-mail/inbox.
   try {
     const key = agentMailKey(agent, corrId);
     const value = buildAgentMailValue({ to: agent, fromAgent: 'chatgpt-sovereign-connector', message, correlationId: corrId });
+    value['messageId'] = agentMailboxMessageId(`out::${agentMailSlug(agent)}::${corrId}`, message);
     const r = await agentMailPost(corrId, key, value, ['agent-mail', 'dispatch', agent, corrId]);
     const mailbox = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore, {
       dedupKey: `out::${agentMailSlug(agent)}::${corrId}`, direction: 'outbound', kind: 'agent-message',
@@ -1861,6 +1862,7 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       written: r.httpStatus >= 200 && r.httpStatus < 300, httpStatus: r.httpStatus, key, namespace: AGENT_MAIL_NAMESPACE, response: r.payload,
       messageId: mailbox.value?.record?.messageId ?? null,
       deliveryState: mailbox.value?.record?.state ?? null,
+      recipientAcknowledged: mailbox.value?.record?.state === 'ACKED',
       duplicate: mailbox.value?.duplicate ?? null,
       mailboxPersisted: mailbox.persisted,
     };
@@ -1885,7 +1887,9 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     delivery['orchestrate'] = { httpStatus: result.httpStatus, plan: (result.payload as Record<string, unknown>)?.['planId'] ?? null };
     return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries', 'DELEGATED_DISPATCH',
       'agent-mail envelope written for the named agent + message-dispatch orchestration plan recorded — replies return via agents.inbox',
-      { dispatchedTo: agent, replyChannel: 'agents.inbox', correlationId: corrId, delivery, ...((result.payload ?? {}) as Record<string, unknown>) });
+      { ...((result.payload ?? {}) as Record<string, unknown>), dispatchedTo: agent, replyChannel: 'agents.inbox',
+        orchestrationCorrelationId: (result.payload as Record<string, unknown> | null)?.['correlationId'] ?? null,
+        correlationId: corrId, delivery });
   } catch (e) {
     const err = e as Error & { httpStatus?: number; payload?: unknown };
     if (err.httpStatus === 401 || err.httpStatus === 403) {
@@ -1967,12 +1971,27 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
     const v = ((c as Record<string, unknown>)['value'] ?? {}) as Record<string, unknown>;
     return v['correlationId'] === filterCorrId || v['inReplyTo'] === filterCorrId;
   });
-  // This endpoint currently returns historical envelopes with self-asserted
-  // senders, not authenticated delivery receipts. A message's own verified
-  // field cannot establish sender authority or authorize a durable ACK.
+  // A verified read returns only independently signed commit receipts. The
+  // raw changes remain historical even on a recipient-bound QUEST connection.
+  if (verifiedOnly === true && filterCorrId && agentMailboxStore) {
+    const reconciled = agentMailboxPersisted(() => reconcileAgentMailbox(agentMailboxStore, messages, filterCorrId));
+    const records = reconciled.value?.outbound ?? [];
+    const receipts = records.filter(r => r.state === 'ACKED').map(r => ({
+      messageId: r.messageId, correlationId: r.correlationId, to: r.to,
+      state: r.state, ackedAtUtc: r.ackedAtUtc, respondedAtUtc: null,
+    }));
+    if (reconciled.persisted && reconciled.value?.persisted && receipts.length) {
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', endpoint, 'AUTHENTICATED_RECEIPT',
+        'Recipient-signed mailbox commit only. Execution and reply unverified.',
+        { status: 'OK', completeness: 'UNKNOWN', senderVerification: 'RECIPIENT_SIGNATURE',
+          messages: [], count: 0, receiptCount: receipts.length, receipts,
+          mailbox: { ...agentMailboxSummary(records, reconciled.value.inboundCount), persisted: true,
+            outboundForCorrelation: receipts }, executionVerified: false });
+    }
+  }
   if (verifiedOnly === true) {
     return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'AUTHENTICATED_RECEIPT_REQUIRED',
-      'Recipient binding is available but authenticated sender receipts are not',
+      'No verified durable receipt for this dispatch',
       { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN',
         senderVerification: 'UNVERIFIED', requestedCorrelationId: filterCorrId ?? null });
   }
@@ -3051,7 +3070,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'agents.ask',
-    'Dispatch a question/instruction to ANY named fleet agent (e.g. emperor-satoshi, admiral-togo, ananzi). Writes a real agent-mail envelope to the benjii-prime shared-memory mailbox (agents read it via GET /api/v1/memory/agent-mail/changes) AND records a SHADOW orchestration plan. Replies return via agents.inbox. STATE-CHANGING: an exact confirm phrase is required before dispatch; call once without it to receive the required phrase.',
+    'Dispatch a question/instruction to ANY named fleet agent (e.g. emperor-satoshi, admiral-togo, ananzi). Writes a real agent-mail envelope to the benjii-prime shared-memory mailbox (agents read it via GET /api/v1/agent-mail/inbox) AND records a SHADOW orchestration plan. Replies return via agents.inbox. STATE-CHANGING: an exact confirm phrase is required before dispatch; call once without it to receive the required phrase.',
     {
       agent: z.string().min(1).max(120),
       message: z.string().min(1).max(8000),
@@ -3067,7 +3086,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'agents.inbox',
-    'The bidirectional return channel: read agent-mail envelopes addressed back to this connector (chatgpt KoreID / chatgpt-sovereign-connector / fleet broadcast) or matching a dispatch correlationId — agent responses land here. Honest empty inbox when nothing arrived.',
+    'Read the recipient-bound inbox. Use the dispatch correlation UUID and verifiedOnly=true for authenticated commit receipts. Historical messages are unverified.',
     {
       correlationId: z.string().uuid().optional(),
       limit: z.number().int().min(1).max(100).optional(),
@@ -4358,7 +4377,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'korenet.mcp_tools': { desc: 'List the real tools a fleet MCP server exposes (live tools/list)', props: { server: { type: 'string', description: 'Fleet server key, e.g. settlement, payments, bank, ull, eventbus, memory, knowledge-graph, github' } }, required: ['server'] },
   'agents.discover': { desc: 'Fleet topology/agent registry snapshot — live mesh status', props: {} },
   'agents.memory_search': { desc: 'Semantic search over KoreNet durable memory (VectorMesh replica)', props: { query: { type: 'string' }, limit: { type: 'integer', default: 10 } }, required: ['query'] },
-  'agents.ask': { desc: 'STATE-CHANGING — dispatch a question/instruction to a named fleet agent. Writes a real agent-mail envelope (agents read GET /api/v1/memory/agent-mail/changes) plus a message-dispatch orchestration plan; replies return via agents.inbox. Requires exact confirm: "CONFIRM FLEET AGENT DISPATCH: <agent>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { agent: { type: 'string' }, message: { type: 'string' }, confirm: { type: 'string' }, correlationId: { type: 'string' } }, required: ['agent', 'message'] },
+  'agents.ask': { desc: 'STATE-CHANGING — dispatch a question/instruction to a named fleet agent. Writes a real agent-mail envelope (agents read GET /api/v1/agent-mail/inbox) plus a message-dispatch orchestration plan; replies return via agents.inbox. Requires exact confirm: "CONFIRM FLEET AGENT DISPATCH: <agent>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { agent: { type: 'string' }, message: { type: 'string' }, confirm: { type: 'string' }, correlationId: { type: 'string' } }, required: ['agent', 'message'] },
   'agents.inbox': { desc: 'Bidirectional return channel — agent-mail envelopes addressed back to this connector or matching a dispatch correlationId', props: { correlationId: { type: 'string' }, limit: { type: 'integer' }, verifiedOnly: { type: 'boolean' } } },
   'agents.reply': { desc: 'STATE-CHANGING — post a reply into the agent-mail mailbox addressed to a KoreID/connector/agent. Requires exact confirm: "CONFIRM FLEET AGENT REPLY: <to>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { to: { type: 'string' }, message: { type: 'string' }, inReplyTo: { type: 'string' }, asAgent: { type: 'string' }, confirm: { type: 'string' }, correlationId: { type: 'string' } }, required: ['to', 'message'] },
   'agents.presence': { desc: 'Live presence across Benjii Prime, GBCC, fleet mesh and Teams relay state', props: {} },
