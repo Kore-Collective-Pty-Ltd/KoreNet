@@ -61,28 +61,28 @@ public class Payment
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("koreId")]
     public string? KoreId { get; set; }
-    
+
     [JsonPropertyName("fromVaultId")]
     public string FromVaultId { get; set; } = string.Empty;
 
     [JsonPropertyName("toAddress")]
     public string ToAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = "USD";
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Pending";
-    
+
     [JsonPropertyName("type")]
     public string Type { get; set; } = "Transfer";
-    
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
 
@@ -107,31 +107,31 @@ public class Transfer
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("koreId")]
     public string? KoreId { get; set; }
-    
+
     [JsonPropertyName("fromVaultId")]
     public string FromVaultId { get; set; } = string.Empty;
 
     [JsonPropertyName("toVaultId")]
     public string? ToVaultId { get; set; }
-    
+
     [JsonPropertyName("toAddress")]
     public string? ToAddress { get; set; }
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = "USD";
-    
+
     [JsonPropertyName("network")]
     public string? Network { get; set; }
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Pending";
-    
+
     [JsonPropertyName("transactionHash")]
     public string? TransactionHash { get; set; }
 
@@ -149,31 +149,31 @@ public class BlockchainTransaction
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("koreId")]
     public string? KoreId { get; set; }
-    
+
     [JsonPropertyName("network")]
     public string Network { get; set; } = "Bitcoin";
-    
+
     [JsonPropertyName("transactionHash")]
     public string TransactionHash { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("fromAddress")]
     public string FromAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("toAddress")]
     public string ToAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Pending";
-    
+
     [JsonPropertyName("confirmations")]
     public int Confirmations { get; set; }
-    
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
 }
@@ -182,19 +182,19 @@ public class UserProfile
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-    
+
     [JsonPropertyName("email")]
     public string Email { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("role")]
     public string Role { get; set; } = "User";
-    
+
     [JsonPropertyName("isSuperAdmin")]
     public bool IsSuperAdmin { get; set; }
-    
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
 }
