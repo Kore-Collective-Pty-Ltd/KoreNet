@@ -63,35 +63,53 @@ test('feed failure records FAILED and dead-letters at three attempts', (t) => {
   assert.equal(third.record.deadLettered, true);
 });
 
-test('reconcile marks outbound ACKED on agent-ack and RESPONDED on reply', (t) => {
+test('correlation-matched historical feed cannot ACK or respond, even with asserted verification', (t) => {
   const store = tempStore(t);
-  upsertAgentMailMessage(store, outboundOpts());
+  const first = upsertAgentMailMessage(store, outboundOpts());
+  const before = store.get(first.record.messageId);
   const feed = [
-    { value: { kind: 'agent-message', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, correlationId: CORR, message: 'ack', ack: true } },
+    { value: { kind: 'agent-ack', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, inReplyTo: CORR, correlationId: CORR, verified: true, ack: true } },
+    { value: { kind: 'agent-message', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, inReplyTo: CORR, correlationId: CORR, verified: true, message: 'reply' } },
+    { value: { kind: 'agent-ack', to: 'other', from: { agent: 'spoofed' }, inReplyTo: CORR, correlationId: CORR, verified: true } },
   ];
-  const result = reconcileAgentMailbox(store, feed);
-  assert.equal(result.persisted, true);
-  const record = result.outbound.find(r => r.correlationId === CORR);
-  assert.equal(record.state, 'ACKED');
-  assert.ok(record.ackedAtUtc);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = reconcileAgentMailbox(store, feed);
+    assert.equal(result.persisted, true);
+    assert.equal(result.receiptVerification, 'AUTHENTICATED_RECEIPT_REQUIRED');
+    assert.equal(result.inboundCount, 0);
+    assert.equal(result.outbound[0].state, 'DELIVERED');
+    assert.equal(result.outbound[0].ackedAtUtc, null);
+    assert.equal(result.outbound[0].respondedAtUtc, null);
+    assert.deepEqual(store.get(first.record.messageId), before);
+    assert.equal(store.values().length, 1);
+  }
 });
 
-test('reconcile prefers ACKED over RESPONDED and persists inbound copies', (t) => {
+test('historical terminal status is projected as unverified without rewriting an existing record', (t) => {
   const store = tempStore(t);
-  upsertAgentMailMessage(store, outboundOpts());
-  const feed = [
-    { value: { kind: 'agent-message', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, correlationId: CORR, inReplyTo: CORR, message: 'reply body' } },
-    { value: { kind: 'agent-ack', to: 'chatgpt-sovereign-connector', from: { agent: 'admiral-togo' }, correlationId: CORR, inReplyTo: CORR, message: 'ack' } },
-  ];
-  const result = reconcileAgentMailbox(store, feed);
-  const record = result.outbound.find(r => r.correlationId === CORR);
-  assert.equal(record.state, 'ACKED');
-  assert.ok(record.respondedAtUtc);
-  assert.ok(result.inboundCount >= 1);
+  const first = upsertAgentMailMessage(store, outboundOpts());
+  store.update(first.record.messageId, r => ({ ...r, state: 'RESPONDED', respondedAtUtc: '2026-12-30T21:32:56Z' }));
+  const before = store.get(first.record.messageId);
+  const result = reconcileAgentMailbox(store, []);
+  assert.equal(result.outbound[0].state, 'UNVERIFIED_TERMINAL');
+  assert.equal(result.outbound[0].historicalState, 'RESPONDED');
+  assert.equal(result.outbound[0].respondedAtUtc, null);
+  assert.deepEqual(store.get(first.record.messageId), before);
+  const summary = agentMailboxSummary(result.outbound, result.inboundCount);
+  assert.deepEqual(summary.outbound.byState, { UNVERIFIED_TERMINAL: 1 });
+  assert.equal(summary.unacked, 1);
+  assert.deepEqual(agentMailboxSummary([before], 0).outbound.byState, { UNVERIFIED_TERMINAL: 1 });
+  const replay = upsertAgentMailMessage(store, outboundOpts());
+  assert.equal(replay.record.state, 'UNVERIFIED_TERMINAL');
+  assert.equal(store.get(first.record.messageId).state, 'RESPONDED');
+});
 
-  // Second reconcile of the same feed must not double-count inbound records.
-  const again = reconcileAgentMailbox(store, feed);
-  assert.equal(again.inboundCount, 0);
+test('generic upsert cannot manufacture terminal state', (t) => {
+  const store = tempStore(t);
+  for (const state of ['ACKED', 'RESPONDED']) {
+    assert.throws(() => upsertAgentMailMessage(store, outboundOpts({ state })), /Authenticated recipient receipt required/);
+  }
+  assert.equal(store.values().length, 0);
 });
 
 test('unavailable store reports persisted:false instead of claiming state', () => {
