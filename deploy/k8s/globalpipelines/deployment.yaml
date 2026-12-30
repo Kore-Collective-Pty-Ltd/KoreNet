@@ -124,6 +124,15 @@ spec:
             # fallback — matches Infrastructure/k8s fastapi default.
             - name: KORENET_RAIL_TRANSPORT
               value: "hybrid"
+            # Lets KoreNetSAConnector (KORENETZAXXX rail) mint a service JWT
+            # for the in-cluster korenet-api — same secretKeyRef pattern the
+            # runbook-executor uses.
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
           ports:
             - name: http
               containerPort: 8080
