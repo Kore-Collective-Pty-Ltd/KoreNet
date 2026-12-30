@@ -58,13 +58,18 @@ class IntegrationEventRequest(BaseModel):
 async def hub_health() -> Dict[str, Any]:
     overview = _hub.overview()
     verify = overview["audit"]["verify"]
-    degraded = (not verify.get("valid") or bool(overview["catalog"].get("inventoryError"))
-                or bool(overview["architecture"]["reservedIdentityConflicts"]))
+    degraded = (
+        not verify.get("valid")
+        or bool(overview["catalog"].get("inventoryError"))
+        or bool(overview["architecture"]["reservedIdentityConflicts"])
+    )
     return {
         "status": "degraded" if degraded else "healthy",
         "service": "nexus-hub",
         "canonicalProduct": "KoreNexus",
-        "reservedIdentityConflicts": overview["architecture"]["reservedIdentityConflicts"],
+        "reservedIdentityConflicts": overview["architecture"][
+            "reservedIdentityConflicts"
+        ],
         "auditValid": bool(verify.get("valid")),
         "auditHeight": verify.get("height", 0),
         "catalogCount": overview["catalog"]["count"],
