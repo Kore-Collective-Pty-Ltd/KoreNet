@@ -8,3 +8,8 @@
 **/__pycache__/
 **/.pytest_cache/
 **/*.pyc
+
+# Authoritative object IDs used by the internal approval policy.
+!config/
+!config/escrow/
+!config/escrow/escrow-signers.roster.json
