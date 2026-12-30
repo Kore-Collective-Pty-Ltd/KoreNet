@@ -395,6 +395,7 @@ jobs:
             echo "Probe attempt ${attempt}/5"
             FAILED=0
             for ROUTE_PATH in "${PROBE_PATHS[@]}"; do
+              CODE="$(curl -sS --connect-timeout 10 --max-time 30 -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" -H "Accept: application/json" || true)"
               echo "${ROUTE_PATH} -> ${CODE}"
               if [ "${CODE}" != "200" ]; then
                 cat /tmp/body.json || true

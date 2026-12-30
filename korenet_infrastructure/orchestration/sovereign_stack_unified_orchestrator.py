@@ -619,6 +619,8 @@ class SovereignStackUnifiedOrchestrator:
                     tx_rows = []
                     uv_rows = []
                     usl_rows = []
+                    uv_settled = []
+                    tx_updates = []
                     for r in canonical_rows:
                         try:
                             uetr_norm = canonical_uetr(r["uetr"])
@@ -669,6 +671,18 @@ class SovereignStackUnifiedOrchestrator:
                             usl_rows.append(
                                 ("globalpipelines", uetr_norm, r["kore_id"])
                             )
+                        # Convergence: the mirror surfaces are insert-only, so
+                        # rows written before canonical settlement keep stale
+                        # POSTED state forever (observed: uv_sync_ledger rows
+                        # frozen at 2026-11-11 while ledger reads SETTLED).
+                        # Advance the UV ledger to SETTLED and refresh stale
+                        # mirror transaction columns from canonical truth.
+                        if core == "SETTLED":
+                            uv_settled.append(("globalpipelines", uetr_norm))
+                        tx_updates.append(
+                            (r["status"], core, kore, r["kore_id"],
+                             r["status"], core, kore)
+                        )
 
                     async with sconn.transaction():
                         await sconn.executemany(
@@ -702,6 +716,30 @@ class SovereignStackUnifiedOrchestrator:
                             VALUES ($1, $2, 'SYNCED', $3, SYSUTCDATETIME())
                         """,
                             usl_rows,
+                        )
+                        await sconn.executemany(
+                            """
+                            IF NOT EXISTS (
+                                SELECT 1 FROM uv_sync_ledger u
+                                WHERE u.uetr = $2 AND u.current_state = 'SETTLED'
+                            )
+                            INSERT INTO uv_sync_ledger
+                                (service_name, uetr, current_state, updated_at)
+                            VALUES ($1, $2, 'SETTLED', SYSUTCDATETIME())
+                        """,
+                            uv_settled,
+                        )
+                        await sconn.executemany(
+                            """
+                            UPDATE dbo.transactions
+                            SET status = $1, core_status = $2, kore_status = $3,
+                                updated_at = SYSUTCDATETIME()
+                            WHERE kore_id = $4
+                              AND (status IS NULL OR status <> $5
+                                   OR core_status IS NULL OR core_status <> $6
+                                   OR kore_status IS NULL OR kore_status <> $7)
+                            """,
+                            tx_updates,
                         )
                     synced = len(tx_rows)
                 finally:

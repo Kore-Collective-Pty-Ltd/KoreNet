@@ -93,4 +93,12 @@ public interface IKoreNetApiService
     // Orchestration — POST /api/v1/workflows/execute (401 gated)
     Task<ApiResult<WorkflowExecutionResult>> ExecuteWorkflowAsync(WorkflowExecutionRequest request,
         string idempotencyScope, CancellationToken cancellationToken = default);
+
+    // Network operations — corridors, pipelines, fleet missions, campaigns (read-only)
+    Task<ApiResult<List<CorridorInfo>>> GetCorridorsAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<PipelineDashboardInfo>> GetPipelineDashboardAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<List<PipelineExecutionInfo>>> GetPipelineExecutionsAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<FleetDashboardInfo>> GetFleetDashboardAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<List<FleetAgentInfo>>> GetFleetAgentsAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<List<MarketingCampaignInfo>>> GetMarketingCampaignsAsync(CancellationToken cancellationToken = default);
 }

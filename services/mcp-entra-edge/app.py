@@ -13,10 +13,12 @@ forwarded. Every policy decision is logged as a structured audit event with a
 correlationId, which is also passed upstream.
 """
 
+import asyncio
 import json
 import logging
 import os
 from pathlib import Path
+from uuid import UUID
 
 import chatgpt_policy
 import delegated_workiq
@@ -110,6 +112,42 @@ def audit(event: str, corr_id: str, **fields) -> None:
             separators=(",", ":"),
         )
     )
+
+
+async def send_infrastructure_event(namespace: str, event: dict) -> None:
+    # Only the pod identity may publish. Never forward a caller or gateway token.
+    from azure.identity.aio import WorkloadIdentityCredential
+
+    async with WorkloadIdentityCredential() as credential:
+        token = await credential.get_token("https://servicebus.azure.net/.default")
+    async with httpx.AsyncClient(timeout=3, follow_redirects=False) as client:
+        response = await client.post(
+            f"https://{namespace}/korenet-infrastructure-errors/messages",
+            headers={"Authorization": f"Bearer {token.token}"},
+            json=event,
+        )
+        response.raise_for_status()
+
+
+async def report_transport_failure(corr_id: str, state: str) -> None:
+    namespace = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN")
+    if namespace != "korenet-sbus-alias.servicebus.windows.net":
+        audit("chatgpt.error_route.unconfigured", corr_id)
+        return
+    event = {
+        "source": "mcp-entra-edge",
+        "correlationId": corr_id,
+        "severity": "HIGH",
+        "error": {"category": "infrastructure", "code": state},
+        "outcome": "UNKNOWN",
+    }
+    try:
+        await asyncio.wait_for(send_infrastructure_event(namespace, event), timeout=5)
+    except Exception as exc:
+        # Preserve the original response even if the telemetry service is down.
+        audit("chatgpt.error_route.failed", corr_id, errorClass=type(exc).__name__)
+    else:
+        audit("chatgpt.error_route.published", corr_id)
 
 
 @app.get("/health")
@@ -398,6 +436,7 @@ async def delegated_workiq_call(message, assertion, oid, corr_id):
     args = message["params"].get("arguments", {}).get("args", {})
     result = {"isError": True, "content": []}
     state = "DELEGATED_GRAPH_UNAVAILABLE"
+    failure_details = {}
     secret = obo_secret()
     try:
         method, path, params, body = delegated_workiq.graph_request(name, args, oid)
@@ -441,21 +480,101 @@ async def delegated_workiq_call(message, assertion, oid, corr_id):
         if exc.response.status_code in (401, 403):
             state = "DELEGATED_CONSENT_OR_ACCESS_REQUIRED"
     except httpx.HTTPError:
-        pass
+        failure_details["outcome"] = "UNKNOWN"
+        await report_transport_failure(corr_id, state)
     if result["isError"]:
         result["content"] = [
             {
                 "type": "text",
-                "text": json.dumps({"status": state, "correlationId": corr_id}),
+                "text": json.dumps(
+                    {"status": state, "correlationId": corr_id, **failure_details}
+                ),
             }
         ]
     audit("identity.workiq.read", corr_id, tool=name, status=state, oid=oid)
     return {"jsonrpc": "2.0", "id": message.get("id"), "result": result}
 
 
+async def payment_gateway_token(assertion: str) -> str:
+    """Obtain a user-bound token for the gateway only, with no app-only fallback."""
+    gateway = UUID(os.environ.get("PAYMENT_GATEWAY_CLIENT_ID", ""))
+    secret = obo_secret()
+    if not secret or not UPSTREAM.startswith("https://"):
+        raise ValueError("Payment delegation unavailable")
+    async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
+        response = await client.post(
+            f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+            data={
+                "client_id": CLIENT_ID,
+                "client_secret": secret,
+                "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                "requested_token_use": "on_behalf_of",
+                "assertion": assertion,
+                "scope": f"api://{gateway}/KoreNet.Write",
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+        token = data.get("access_token") if isinstance(data, dict) else None
+        if not isinstance(token, str) or not token:
+            raise ValueError("Missing payment delegation")
+        return token
+
+
+async def execution_gateway_token(assertion: str) -> str:
+    """User-bound OBO for the fixed operational execution endpoint only."""
+    if os.environ.get("CHATGPT_OPERATIONAL_EXECUTION_ENABLED") != "true":
+        raise ValueError("Operational execution disabled")
+    if UPSTREAM != "https://mcp-sovereign.korenet.cloud/mcp":
+        raise ValueError("Execution gateway binding unavailable")
+    gateway = UUID(os.environ.get("EXECUTION_GATEWAY_CLIENT_ID", ""))
+    secret = obo_secret()
+    if not secret:
+        raise ValueError("Execution delegation unavailable")
+    async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
+        response = await client.post(
+            f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+            data={
+                "client_id": CLIENT_ID,
+                "client_secret": secret,
+                "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                "requested_token_use": "on_behalf_of",
+                "assertion": assertion,
+                "scope": f"api://{gateway}/KoreNet.Execute",
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+        token = data.get("access_token") if isinstance(data, dict) else None
+        if not isinstance(token, str) or not token:
+            raise ValueError("Missing execution delegation")
+        # Gateway independently validates the audience, scope and exact operator grant.
+        return token
+
+
 async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
     async with httpx.AsyncClient(timeout=60.0) as client:
         return await client.request(method, UPSTREAM, content=body, headers=headers)
+
+
+def unstructured_upstream_failure(response: httpx.Response) -> bool:
+    """Distinguish a proxy/server failure from an MCP response with its own outcome."""
+    if not response.is_server_error:
+        return False
+    media = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if media == "text/event-stream" and response.content:
+        return False
+    try:
+        data = response.json()
+    except ValueError:
+        return True
+    messages = data if isinstance(data, list) else [data]
+    return not messages or not all(
+        isinstance(item, dict)
+        and item.get("jsonrpc") == "2.0"
+        and ("error" in item or "result" in item)
+        for item in messages
+    )
 
 
 @app.api_route("/mcp", methods=["GET", "POST", "DELETE"])
@@ -495,6 +614,7 @@ async def mcp_proxy(request: Request):
         "azp": claims.get("azp"),
     }
     body = await request.body()
+    upstream_token = UPSTREAM_TOKEN
 
     if request.method == "POST":
         try:
@@ -542,10 +662,65 @@ async def mcp_proxy(request: Request):
             if not decision.allowed:
                 # Fail closed on the whole batch: nothing is forwarded.
                 return _json(200, chatgpt_policy.denial(message, decision, msg_corr))
-            if decision.tool:
+            if decision.tool == "executor.execute":
+                # The signed nested request is immutable. Never replace its correlation
+                # or attach an installation bearer. No mixed/batched execution.
+                try:
+                    args = message["params"]["arguments"]
+                    signed_request = args["request"]
+                    original = signed_request["correlationId"]
+                    if (
+                        isinstance(payload, list)
+                        or "id" not in message
+                        or set(args) != {"request"}
+                        or not isinstance(original, str)
+                        or not isinstance(subject["oid"], str)
+                        or str(UUID(original)) != original
+                        or str(UUID(subject["oid"])) != subject["oid"]
+                        or (header_corr and header_corr != original)
+                    ):
+                        raise ValueError("invalid execution request")
+                    corr_id = original
+                    upstream_token = await execution_gateway_token(token)
+                except (KeyError, TypeError, ValueError, httpx.HTTPError, OSError):
+                    audit("execution.delegation.denied", msg_corr)
+                    return _json(
+                        403,
+                        {"error": "Execution delegation unavailable", "correlationId": msg_corr},
+                    )
+            elif decision.tool:
                 message = chatgpt_policy.with_correlation(message, msg_corr)
+                # Both spellings must use caller-bound Graph delegation below.
+                # Never route a Microsoft alias to the installation bearer.
+                if decision.tool.startswith("m365_"):
+                    message["params"]["name"] = decision.tool.replace("_", ".", 1)
                 corr_id = msg_corr
             forwarded.append(message)
+        if any(
+            msg.get("method") == "tools/call"
+            and msg["params"]["name"] == "payments.initiate"
+            for msg in forwarded
+        ):
+            # Never forward payment requests with the installation bearer.
+            if isinstance(payload, list) or not subject["oid"] or "id" not in payload:
+                return _json(
+                    400,
+                    {
+                        "error": "Single user-bound request required",
+                        "correlationId": corr_id,
+                    },
+                )
+            try:
+                upstream_token = await payment_gateway_token(token)
+            except (ValueError, httpx.HTTPError, OSError):
+                audit("payment.delegation.denied", corr_id)
+                return _json(
+                    403,
+                    {
+                        "error": "Payment delegation unavailable",
+                        "correlationId": corr_id,
+                    },
+                )
         delegated = [
             msg
             for msg in forwarded
@@ -580,7 +755,7 @@ async def mcp_proxy(request: Request):
         ).encode()
 
     headers = {
-        "Authorization": f"Bearer {UPSTREAM_TOKEN}",
+        "Authorization": f"Bearer {upstream_token}",
         "Content-Type": request.headers.get("content-type", "application/json"),
         "Accept": request.headers.get("accept", "application/json, text/event-stream"),
         "X-Correlation-Id": corr_id,
@@ -589,7 +764,61 @@ async def mcp_proxy(request: Request):
         v = request.headers.get(h)
         if v:
             headers[h] = v
-    upstream = await forward(request.method, body, headers)
+    state = None
+    timed_out = False
+    try:
+        upstream = await forward(request.method, body, headers)
+    except httpx.RequestError as exc:
+        timed_out = isinstance(exc, httpx.TimeoutException)
+        state = "UPSTREAM_TIMEOUT" if timed_out else "UPSTREAM_UNAVAILABLE"
+        error_class = type(exc).__name__
+    else:
+        if request.method == "POST" and unstructured_upstream_failure(upstream):
+            state = f"UPSTREAM_HTTP_{upstream.status_code}"
+            error_class = "HTTPStatusError"
+    if state:
+        # A failure may occur after dispatch. Never retry or infer execution.
+        # Exclude raw error pages, request data and credentials from diagnostics.
+        audit(
+            "chatgpt.upstream.unavailable",
+            corr_id,
+            status=state,
+            errorClass=error_class,
+        )
+        await report_transport_failure(corr_id, state)
+        response_headers = {
+            "X-Correlation-Id": corr_id,
+            "Cache-Control": "no-store",
+        }
+        if request.method == "POST":
+            # Preserve each request's ID, not notifications or client responses.
+            errors = [
+                {
+                    "jsonrpc": "2.0",
+                    "id": msg["id"],
+                    "error": {
+                        "code": -32001,
+                        "message": "Sovereign gateway transport unavailable",
+                        "data": {
+                            "status": state,
+                            "correlationId": chatgpt_policy.correlation_id(
+                                msg, corr_id
+                            ),
+                            "outcome": "UNKNOWN",
+                        },
+                    },
+                }
+                for msg in forwarded
+                if "id" in msg and "method" in msg
+            ]
+            if errors:
+                return Response(
+                    json.dumps(errors if isinstance(payload, list) else errors[0]),
+                    status_code=200,
+                    media_type="application/json",
+                    headers=response_headers,
+                )
+        return Response(status_code=504 if timed_out else 502, headers=response_headers)
     log.info("proxied %s /mcp -> upstream %s", request.method, upstream.status_code)
 
     content = upstream.content

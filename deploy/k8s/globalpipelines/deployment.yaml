@@ -90,6 +90,8 @@ spec:
               value: "true"
             - name: SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT
               value: "true"
+            - name: KORENET_RAIL_TRANSPORT
+              value: "agent-node"
             - name: GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED
               value: "false"
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
@@ -118,6 +120,19 @@ spec:
                   key: KORENET_REDIS_URL
             - name: GLOBALPIPELINES_CACHE_TTL_SECONDS
               value: "300"
+            # hybrid: direct bank API first, in-cluster agent-node (RTN)
+            # fallback — matches Infrastructure/k8s fastapi default.
+            - name: KORENET_RAIL_TRANSPORT
+              value: "hybrid"
+            # Lets KoreNetSAConnector (KORENETZAXXX rail) mint a service JWT
+            # for the in-cluster korenet-api — same secretKeyRef pattern the
+            # runbook-executor uses.
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
           ports:
             - name: http
               containerPort: 8080

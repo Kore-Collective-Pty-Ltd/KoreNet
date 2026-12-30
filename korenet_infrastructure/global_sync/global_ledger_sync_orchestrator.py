@@ -244,6 +244,12 @@ _STATUS_ALIASES: Dict[str, str] = {
     "PDNG": STATUS_PENDING,
     # UV (Omnivision) vocabulary
     "SYNCED": STATUS_POSTED,
+    # Deployed UV surface emits compound SYNCED_<axis> states
+    # (e.g. ``uvState: "SYNCED_POSTED"``); map the suffix onto the
+    # canonical axis or every tracked UETR classifies ERROR.
+    "SYNCED_PENDING": STATUS_PENDING,
+    "SYNCED_POSTED": STATUS_POSTED,
+    "SYNCED_SETTLED": STATUS_SETTLED,
     "ANCHORED": STATUS_POSTED,
     "VERIFIED": STATUS_SETTLED,
     "VISIBLE": STATUS_PENDING,
@@ -254,6 +260,9 @@ _STATUS_ALIASES: Dict[str, str] = {
     "POST": STATUS_POSTED,
     "SETTLE": STATUS_SETTLED,
     "PEND": STATUS_PENDING,
+    # /api/v1/uetr/search/{uetr} emits koreStatus="FINAL" for terminal
+    # records — finality is the settled axis.
+    "FINAL": STATUS_SETTLED,
 }
 
 

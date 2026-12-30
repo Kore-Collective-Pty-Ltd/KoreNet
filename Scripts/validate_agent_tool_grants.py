@@ -144,6 +144,101 @@ GATED_SURFACES = (
 # shrink, never as an authorisation check.
 UNGOVERNED_GATED_SERVERS = ("runbook-mcp",)
 
+# Freeze existing declarations by agent AND grant type. This is a ceiling
+# on manifest drift, not approval to access any transaction. New holders,
+# bare server grants and promotion from query to wildcard must fail closed.
+FABRIC_GRANT_CEILING = {
+    "fabric-proxy-mcp/fabric_query": frozenset(
+        {
+            "adcb-ae-bank",
+            "adcb-ae-edge",
+            "adcb-ae-rail",
+            "dib-ae-bank",
+            "dib-ae-edge",
+            "dib-ae-rail",
+            "eib-ae-bank",
+            "eib-ae-edge",
+            "eib-ae-rail",
+            "enbd-ae-bank",
+            "enbd-ae-edge",
+            "enbd-ae-rail",
+            "fab-ae-bank",
+            "fab-ae-edge",
+            "fab-ae-rail",
+        }
+    ),
+    "fabric-proxy-mcp/*": frozenset(
+        {
+            "admiral-togo",
+            "ananzi",
+            "anna",
+            "automation-architect",
+            "autonomous-operator",
+            "benjii-prime",
+            "bob-the-builder",
+            "bryan-fury",
+            "bunny",
+            "captain-balto",
+            "captain-benton",
+            "chain-index-agent",
+            "copilot-prime",
+            "corridor-agent",
+            "csob-sk-bank",
+            "csob-sk-rail",
+            "efg-lu-bank",
+            "efg-lu-rail",
+            "emperor-satoshi",
+            "eternal-dragon-kingdom",
+            "frontliners",
+            "graph-agent",
+            "hachiko",
+            "hardkore-team",
+            "hummingbird",
+            "hydration-agent",
+            "inspector-gadget",
+            "invisible-force",
+            "invisible-hand",
+            "king-kong",
+            "kore-ops-01",
+            "koredoctor",
+            "korehq",
+            "koremesh",
+            "korenet-fleet",
+            "krypto",
+            "lex",
+            "liquidity-agent",
+            "liquidity-oracle-agent",
+            "livinci",
+            "livinci-codex",
+            "lord-vader",
+            "mass",
+            "morrison",
+            "omegafinal-certification-authority",
+            "omegafinal-librarian",
+            "omegafinal-training-director",
+            "orchestrator",
+            "quantum-satellite-mesh",
+            "sentinel",
+            "settlement-reconciliation-agent",
+            "sgbd-bh-bank",
+            "sgbd-bh-rail",
+            "smart-contract-auditor",
+            "sniff-sniff",
+            "sovereign-cloud",
+            "standardbank-za-bank",
+            "standardbank-za-rail",
+            "the-commander",
+            "the-dominatrix",
+            "the-jurist",
+            "the-oracle",
+            "the-scribe",
+            "the-tart",
+            "tokoloshe",
+            "topology-agent",
+        }
+    ),
+}
+
 NON_GATED_EXPLICIT_TOOLS = {
     "kalef-mcp": frozenset(
         {
@@ -156,6 +251,10 @@ NON_GATED_EXPLICIT_TOOLS = {
     "mqsga-mcp": frozenset(
         {"mqsga_get_audit_status", "mqsga_get_certification_evidence"}
     ),
+    # Verified against the Fabric proxy tool registration and authenticated
+    # tools/list. Only the existing underscore-form read-only grants are known;
+    # execute, confirmRoute, sqlExecute and other tools remain unrecognised here.
+    "fabric-proxy-mcp": frozenset({"fabric_health"}),
     "eventbus-mcp": frozenset({"eventbus_peek", "eventbus_publish"}),
     "graph-mcp": frozenset({"msgraph_listSubscriptions", "msgraph_postTeamsMessage"}),
     # Read-only operational-intelligence tools documented in AGENTS.md. Session
@@ -547,6 +646,12 @@ def main() -> int:
         grants[slug] = {server_id(tool, known_servers) for tool in tools}
         for tool in tools:
             server = server_id(tool, known_servers)
+            if server == "fabric-proxy-mcp":
+                if slug in FABRIC_GRANT_CEILING.get(tool, ()):
+                    continue
+                if tool in {server, server + "/*", server + "/fabric_query"}:
+                    failures.append(f"{slug}: unapproved Fabric grant -> '{tool}'")
+                    continue
             if tool in {server, server + "/*"}:
                 continue
             allowed_tools = set(NON_GATED_EXPLICIT_TOOLS.get(server, ()))

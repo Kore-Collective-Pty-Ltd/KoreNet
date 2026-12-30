@@ -1203,13 +1203,14 @@ if (string.IsNullOrWhiteSpace(redisCs))
         "Azure Cache for Redis is required. Configure ConnectionStrings:Redis or REDIS_CONNECTION_STRING " +
         "to a *.redis.cache.windows.net endpoint. In-memory distributed cache is not permitted.");
 }
-hc.AddRedis(redisCs, name: "redis");
-builder.Services.AddStackExchangeRedisCache(opts =>
-{
-    opts.Configuration = redisCs;
-    opts.InstanceName  = "korenet:";
-});
+// One multiplexer per process, shared by the health check, the distributed cache and DI
+// consumers: each extra multiplexer counts against the Azure Redis client limit.
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisCs));
+hc.AddRedis(sp => sp.GetRequiredService<IConnectionMultiplexer>(), name: "redis");
+builder.Services.AddStackExchangeRedisCache(opts => opts.InstanceName = "korenet:");
+builder.Services.AddOptions<Microsoft.Extensions.Caching.StackExchangeRedis.RedisCacheOptions>()
+    .Configure<IServiceProvider>((opts, sp) => opts.ConnectionMultiplexerFactory =
+        () => Task.FromResult(sp.GetRequiredService<IConnectionMultiplexer>()));
 // RabbitMQ health check disabled - migrated to Azure Service Bus/Event Hub
 // var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
 // if (!string.IsNullOrWhiteSpace(rabbitCs))
@@ -3018,6 +3019,9 @@ builder.Services.AddAuthentication()
         _ => { })
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler>(
         KoreNet.API.Auth.SovereignHealthProbeAuthenticationHandler.SchemeName,
+        _ => { })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.WebhookSignatureAuthenticationHandler>(
+        KoreNet.API.Auth.WebhookSignatureAuthenticationHandler.SchemeName,
         _ => { });
 builder.Services.AddSingleton<KoreNet.API.Auth.ISovereignHealthProbeKeySource, KoreNet.API.Auth.SovereignHealthProbeKeySource>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
