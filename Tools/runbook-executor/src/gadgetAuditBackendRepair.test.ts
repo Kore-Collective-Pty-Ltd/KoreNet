@@ -82,4 +82,3 @@ test.each(['wrong-runbook', 'wrong-correlation', 'wrong-phrase', 'missing-key'])
     )).toThrow('Verified backend approval context');
     expect(run).not.toHaveBeenCalled();
   });
-
