@@ -51,10 +51,10 @@ public class Vault
 /// <summary>Paginated envelope returned by GET /api/v1/vaults.</summary>
 public sealed class VaultListResponse
 {
-    [JsonPropertyName("totalCount")] public int TotalCount { get; set; }
+    [JsonRequired, JsonPropertyName("totalCount")] public int TotalCount { get; set; }
     [JsonPropertyName("page")] public int Page { get; set; }
     [JsonPropertyName("pageSize")] public int PageSize { get; set; }
-    [JsonPropertyName("vaults")] public List<Vault> Vaults { get; set; } = new();
+    [JsonRequired, JsonPropertyName("vaults")] public List<Vault> Vaults { get; set; } = new();
 }
 
 public class Payment

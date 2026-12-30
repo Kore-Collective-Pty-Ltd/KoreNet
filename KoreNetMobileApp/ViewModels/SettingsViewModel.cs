@@ -128,6 +128,7 @@ public partial class SettingsViewModel : ObservableObject
             var success = await _authService.LogoutAsync();
             if (success)
             {
+                await _entity.ClearAsync();
                 // Swap the root window back to the login screen.
                 if (Application.Current?.Windows.Count > 0)
                     Application.Current.Windows[0].Page = _services.GetRequiredService<Views.LoginPage>();

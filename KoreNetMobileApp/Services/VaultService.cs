@@ -20,7 +20,9 @@ public class VaultService : IVaultService
     public async Task<List<Vault>> GetAllVaultsAsync(CancellationToken cancellationToken = default)
     {
         var result = await _apiService.GetVaultsAsync(cancellationToken);
-        return result.Success && result.Data?.Vaults != null ? result.Data.Vaults : new List<Vault>();
+        if (!result.Success || result.Data?.Vaults is null)
+            throw new InvalidOperationException(result.Error?.UserMessage ?? "Vaults unavailable.");
+        return result.Data.Vaults;
     }
 
     public async Task<Vault?> GetVaultByIdAsync(string vaultId, CancellationToken cancellationToken = default)

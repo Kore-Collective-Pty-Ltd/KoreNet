@@ -18,10 +18,12 @@ public class KoreNetApiService : IKoreNetApiService
 {
     private readonly KoreNetApiClient _client;
     private readonly string _identityBase;
+    private readonly Uri _apiBase;
 
     public KoreNetApiService(KoreNetApiClient client, MobileEnvironmentConfig config)
     {
         _client = client;
+        _apiBase = new Uri(config.ApiBaseUrl.TrimEnd('/') + "/");
         _identityBase = config.IdentityBaseUrl.TrimEnd('/');
     }
 
@@ -129,16 +131,32 @@ public class KoreNetApiService : IKoreNetApiService
             bank_name = string.Empty,
         }, idempotencyScope, requireLick: true, cancellationToken);
 
-    /// <summary>No verified upstream surface for pending approvals — the
-    /// power-automate/payment-multi-approval families are a different
-    /// approval domain. Wired calls fail closed with classified NotFound.</summary>
-    public Task<ApiResult<List<ApprovalItem>>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default) =>
-        GetListAsync<ApprovalItem>("approvals/pending", "approvals", "items", cancellationToken);
+    // ApprovalController filters by authenticated aliases, maker and prior votes.
+    // Never substitute the global queue when the scoped inbox is unavailable.
+    public async Task<ApiResult<List<ApprovalItem>>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default)
+    {
+        var inbox = await _client.GetAsync<MobileInbox>(
+            new Uri(_apiBase, "/api/approval/pending").AbsoluteUri, cancellationToken);
+        return inbox.Success
+            ? MobileInbox.Read(inbox.Data)
+            : ApiResult<List<ApprovalItem>>.Fail(inbox.Error!);
+    }
 
-    public Task<ApiResult<ApprovalItem>> DecideApprovalAsync(string approvalId, bool approve, string? comment,
-        string idempotencyScope, CancellationToken cancellationToken = default) =>
-        _client.PostAsync<ApprovalItem>($"approvals/{approvalId}/decision",
-            new { approve, comment }, idempotencyScope, requireLick: true, cancellationToken);
+    public async Task<ApiResult<ApprovalItem>> DecideApprovalAsync(string approvalId, bool approve, string? comment,
+        string idempotencyScope, CancellationToken cancellationToken = default)
+    {
+        var route = MobileInbox.DecisionPath(approvalId, approve);
+        if (route is null)
+            return ApiResult<ApprovalItem>.Fail(new KoreNetError(ApiErrorKind.Validation,
+                "Invalid approval id", "Refresh the approvals inbox before deciding."));
+
+        var response = await _client.PostAsync<MobileVoteReceipt>(route, new { reason = comment },
+            idempotencyScope, requireLick: true, cancellationToken);
+        if (!response.Success) return ApiResult<ApprovalItem>.Fail(response.Error!);
+        if (response.Data?.RequestId != approvalId || string.IsNullOrWhiteSpace(response.Data.Status))
+            return ApiResult<ApprovalItem>.Fail(KoreNetError.Indeterminate("Unmatched vote receipt"));
+        return ApiResult<ApprovalItem>.Ok(new ApprovalItem { Id = approvalId });
+    }
 
     /// <summary>Verified route — settlement/confirmations/{kore_id}
     /// (confirmations/payments/* is absent upstream).</summary>
@@ -278,7 +296,7 @@ public class KoreNetApiService : IKoreNetApiService
                     break;
                 }
             }
-            if (!found)
+            if (!found && typeof(T) != typeof(Payment))
             {
                 foreach (var prop in el.EnumerateObject())
                 {

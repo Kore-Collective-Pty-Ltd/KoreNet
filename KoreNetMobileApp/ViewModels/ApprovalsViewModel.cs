@@ -31,6 +31,7 @@ public partial class ApprovalsViewModel : ViewModelBase
         {
             IsBusy = true;
             ErrorMessage = string.Empty;
+            Pending.Clear();
             var result = await _api.GetPendingApprovalsAsync();
             if (!result.Success || result.Data is null)
             {
@@ -38,7 +39,6 @@ public partial class ApprovalsViewModel : ViewModelBase
                 return;
             }
 
-            Pending.Clear();
             foreach (var approval in result.Data) Pending.Add(approval);
         }
         catch (Exception ex)
@@ -60,15 +60,19 @@ public partial class ApprovalsViewModel : ViewModelBase
         if (page is null) return;
 
         var subject = $"{approval.SubjectType} {approval.SubjectId}";
-        var approve = await page.DisplayAlertAsync(
+        var choice = await page.DisplayActionSheetAsync("Review " + subject, "Cancel", null, "Approve", "Reject");
+        if (choice is not ("Approve" or "Reject")) return;
+        var approve = choice == "Approve";
+        var confirmed = await page.DisplayAlertAsync(
             approval.Amount.HasValue
-                ? $"Approve {approval.Amount:N2} {approval.Currency}?"
-                : $"Approve {subject}?",
+                ? $"{choice} {approval.Amount:N2} {approval.Currency}?"
+                : $"{choice} {subject}?",
             $"Initiated by {approval.InitiatedBy ?? "unknown"}" +
             (approval.Beneficiary is not null ? $"\nTo {approval.Beneficiary}" : string.Empty) +
             $"\nApprovals {approval.ApprovalsRecorded}/{approval.ApprovalsRequired}" +
             "\n\nThis decision is recorded server-side.",
-            "Approve", "Reject");
+            choice, "Cancel");
+        if (!confirmed) return;
 
         // Step-up authentication before submitting the decision.
         var bio = await _biometric.AuthenticateAsync(
@@ -90,7 +94,7 @@ public partial class ApprovalsViewModel : ViewModelBase
             var result = await _api.DecideApprovalAsync(approval.Id, approve, comment: null, scope);
             if (!result.Success)
             {
-                await ShowError($"Decision not recorded: {(result.Error?.UserMessage ?? "Request failed")}");
+                await ShowError($"Decision could not be confirmed: {(result.Error?.UserMessage ?? "Request failed")}");
                 return;
             }
 

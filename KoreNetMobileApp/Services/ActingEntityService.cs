@@ -37,6 +37,7 @@ public sealed class ActingEntityService : IActingEntityService
     // Lazy resolve to break the DI cycle: this service feeds KoreNetApiClient
     // (X-Acting-Entity header) while also consuming the API surface itself.
     private readonly IServiceProvider _services;
+    private long _generation;
     private List<OrganisationContext> _organisations = new();
 
     public ActingEntityService(IServiceProvider services)
@@ -54,14 +55,22 @@ public sealed class ActingEntityService : IActingEntityService
 
     public async Task<string?> LoadOrganisationsAsync(CancellationToken cancellationToken = default)
     {
+        var generation = ++_generation;
         var result = await Api.GetOrganisationsAsync(cancellationToken);
+        var stored = await SecureStorage.Default.GetAsync(StorageKey);
+        if (generation != _generation) return "Organisation selection changed. Refresh.";
+        Current = null;
+        CurrentEntityId = null;
+        _organisations.Clear();
         if (!result.Success || result.Data is null)
+        {
+            EntityChanged?.Invoke(this, EventArgs.Empty);
             return result.Error?.UserMessage ?? "Could not load organisations.";
+        }
 
         _organisations = result.Data;
 
         // Restore a persisted selection only if still entitled.
-        var stored = await SecureStorage.Default.GetAsync(StorageKey);
         if (stored is not null)
         {
             var match = _organisations.FirstOrDefault(o => o.Id == stored);
@@ -75,7 +84,7 @@ public sealed class ActingEntityService : IActingEntityService
                 SecureStorage.Default.Remove(StorageKey);
             }
         }
-        else if (_organisations.Count == 1)
+        if (Current is null && _organisations.Count == 1)
         {
             // Single-entity users default to it without being asked.
             CurrentEntityId = _organisations[0].Id;
@@ -91,6 +100,7 @@ public sealed class ActingEntityService : IActingEntityService
         var match = _organisations.FirstOrDefault(o => o.Id == entityId);
         if (match is null) return false; // not entitled / unknown — refuse silently selecting it
 
+        ++_generation;
         CurrentEntityId = entityId;
         Current = match;
         await SecureStorage.Default.SetAsync(StorageKey, entityId);
@@ -100,6 +110,8 @@ public sealed class ActingEntityService : IActingEntityService
 
     public Task ClearAsync()
     {
+        ++_generation;
+        _organisations.Clear();
         CurrentEntityId = null;
         Current = null;
         SecureStorage.Default.Remove(StorageKey);
