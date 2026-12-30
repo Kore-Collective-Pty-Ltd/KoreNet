@@ -56,8 +56,8 @@ class IntegrationEventRequest(BaseModel):
 
 @nexus_hub_router.get("/health")
 async def hub_health() -> Dict[str, Any]:
-    verify = get_nexus().verify_chain()
     overview = _hub.overview()
+    verify = overview["audit"]["verify"]
     degraded = (not verify.get("valid") or bool(overview["catalog"].get("inventoryError"))
                 or bool(overview["architecture"]["reservedIdentityConflicts"]))
     return {
