@@ -182,6 +182,26 @@ def test_settlement_authority_http_and_grpc_ingress_documents_render_together():
     )
 
 
+def test_gateway_exposes_registered_scope_with_execution_disabled():
+    manifest = ROOT / "deploy" / "k8s" / "mcp-sovereign-gateway" / "deployment.yaml"
+    docs = yaml.safe_load_all(manifest.read_text(encoding="utf-8"))
+    deployment = next(d for d in docs if d and d.get("kind") == "Deployment")
+    containers = deployment["spec"]["template"]["spec"]["containers"]
+    gateway = next(c for c in containers if c["name"] == "mcp-sovereign-gateway")
+    env = {item["name"]: item.get("value") for item in gateway["env"]}
+    assert len(env) == len(gateway["env"])
+    assert env["ENTRA_TENANT_ID"] == "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    assert env["ENTRA_CLIENT_ID"] == "b145aae8-d696-45db-b2f3-edb06cf75c32"
+    assert env["KORENET_EXECUTE_SCOPE_REGISTERED"] == "true"
+    assert env["KORENET_BOB_EXECUTE_ENABLED"] == "false"
+    assert env["KORENET_BOB_READ_ENABLED"] == "true"
+    # This rollout only changes scope discovery. No execution credential
+    # or operator grant can be sourced from the readiness mount.
+    assert {k for k in env if k.startswith("KORENET_BOB_EXECUTE_")} == {
+        "KORENET_BOB_EXECUTE_ENABLED"
+    }
+
+
 def test_sovereign_gateway_enables_dedicated_bob_readiness_binding():
     manifest = ROOT / "deploy" / "k8s" / "mcp-sovereign-gateway" / "deployment.yaml"
     docs = [
