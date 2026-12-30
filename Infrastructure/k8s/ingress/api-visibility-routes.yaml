@@ -54,13 +54,6 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
-          - path: /health
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-korenet-api
-                port:
-                  number: 8080
           - path: /health/live
             pathType: Prefix
             backend:
