@@ -531,3 +531,29 @@ global_sovereign_binder_output/
 
 # stray execution worktrees — never build inputs
 kn-*
+# --- korenet_portal image build context (appended, last-match-wins) ---
+# The portal Dockerfile (korenet_portal/Dockerfile) builds from the repo root
+# and COPYs these tracked sources, all excluded above via Scripts/, korenet_portal/
+# and the .NET-tuned *.py rules. Re-include exactly what it COPYs.
+!korenet_portal/
+!korenet_portal/pyproject.toml
+!korenet_portal/app
+!korenet_portal/app/**
+!korenet_portal/packs_meta
+!korenet_portal/packs_meta/**
+!Scripts/
+!Scripts/build_welcome_packs.py
+!config/portal/
+!config/portal/visibility_settlements.json
+!config/banks/
+!config/banks/emirates-banks.yaml
+!korenet_infrastructure/
+!korenet_infrastructure/__init__.py
+!korenet_infrastructure/sovereign/
+!korenet_infrastructure/sovereign/__init__.py
+!korenet_infrastructure/sovereign/ncd_registry.py
+!korenet_infrastructure/sovereign/euroclear_report.py
+!korenet_infrastructure/sovereign/swift_field86.py
+!korenet_infrastructure/sovereign/pack_country_registry.py
+!korenet_infrastructure/sovereign/global_institution_registry.py
+!korenet_infrastructure/sovereign/sa_bank_registry.py

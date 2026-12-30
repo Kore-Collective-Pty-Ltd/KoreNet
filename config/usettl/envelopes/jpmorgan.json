@@ -29,8 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "NO_PAIRING_MANIFEST_ON_DISK",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "jpmorgan-agent-node"
@@ -50,13 +49,7 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": true,
-      "ref": "config/usettl/pairing-manifests/jpmorgan.json",
-      "pairingId": "BAP-CHASUS33-KORE-TREASURY-US-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "present": false
     },
     "agentNodeDesk": {
       "declared": true,
@@ -73,16 +66,6 @@
       "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/43"
-    },
-    {
-      "ref": "config/usettl/pairing-manifests/jpmorgan.json",
-      "sha256": "5279f11410d310a2ca2ebdbf4da71da1eb889d287975fd364cf3899e4104e1c3",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
-      "ref": "config/usettl/pairing-manifests/jpmorgan.json",
-      "sha256": "5279f11410d310a2ca2ebdbf4da71da1eb889d287975fd364cf3899e4104e1c3",
-      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-eastus.banks.json",
@@ -107,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "d588a88d-82d9-538e-8eb7-f06fdfdb2288",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "397cf0abbfc185c139165d2e9bb5bf567107771da71c83594a45bdee1196d416"
+  "eventId": "1f9e4292-36ec-52ef-acd7-0cf546915d66",
+  "eventTimeUtc": "2026-12-30T06:07:23Z",
+  "correlationId": "7d4ecb20-c3df-5c1f-b61d-870e9dbc881c",
+  "runId": "8df1aba7-5ebc-5e89-b3fd-c6df73142e5c",
+  "idempotencyKey": "fa0a21075c189845fa295163863a76a502d6ebbb1302a4ce1d9e752ce403d671"
 }

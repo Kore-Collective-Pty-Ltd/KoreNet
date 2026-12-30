@@ -98,6 +98,10 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - uses: azure/use-kubelogin@76597ae0fcbaace21b05e13a2cbf8daee2c6e820
+        with:
+          kubelogin-version: v0.0.30
+
       - name: Verify PNR armed and kill-switch clear
         shell: bash
         env:

@@ -99,7 +99,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-fabric-proxy-server|mcp-fabric-proxy-serve
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-forex-server|mcp-forex-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-foundry-toolkit-server|mcp-foundry-toolkit-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-fundstracker-server|mcp-fundstracker-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-golive-server|mcp-golive-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-governance-server|mcp-governance-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-graph-server|mcp-graph-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-koreaudit-server|mcp-koreaudit-server#0
@@ -125,7 +124,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-skills-server|mcp-skills-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-stablecoin-server|mcp-stablecoin-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-suite-products-server|mcp-suite-products-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-testing-server|mcp-testing-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-ull-server|mcp-ull-server#0
 COMPONENT_LOST_CI_REFERENCE|Treaty.Module|treaty.module#0
 COMPONENT_LOST_CI_REFERENCE|USA.Module|usa.module#0
 COMPONENT_LOST_CI_REFERENCE|UnifiedAccountView.Module|unifiedaccountview.module#0

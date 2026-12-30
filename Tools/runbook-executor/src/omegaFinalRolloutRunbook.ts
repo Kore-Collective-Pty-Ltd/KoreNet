@@ -26,6 +26,8 @@ export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
 export const KORENET_API_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-API-ROLLOUT-001';
+export const KORENET_NS_API_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-NS-API-ROLLOUT-001';
 export const KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001';
 
@@ -277,6 +279,20 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
         ? null
         : 'korenet-api readiness must return Healthy',
   },
+  [KORENET_NS_API_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_NS_API',
+    namespace: 'korenet',
+    deployment: 'korenet-api',
+    container: 'korenet-api',
+    podSelector: 'app.kubernetes.io/name=korenet-api,app.kubernetes.io/instance=korenet-api',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'http://korenet-api.korenet.svc.cluster.local:8080/health/ready',
+    verify: (body) =>
+      body.trim() === 'Healthy'
+        ? null
+        : 'korenet-ns korenet-api readiness must return Healthy',
+  },
   [KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID]: {
     runbookId: KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
     requestedAction: 'ROLLOUT_KORENET_AKSKORNEET_WISE',
@@ -428,6 +444,11 @@ function validateParameters(
   return null;
 }
 
+function imageDigest(image: string): string {
+  const at = image.lastIndexOf('@');
+  return at === -1 ? image : image.slice(at);
+}
+
 function podSelectorFor(definition: RolloutDefinition): string {
   return definition.podSelector ?? `app=${definition.deployment}`;
 }
@@ -535,7 +556,8 @@ export function dispatchOmegaFinalRolloutRunbook(
 
   const current = readCurrentImage(definition, kubectl);
   if (current.status !== 0) return failed('current image query failed', current.stderr);
-  if (definition.verifyPodImages && current.stdout.trim() !== rollbackImage) {
+  if (definition.verifyPodImages
+    && imageDigest(current.stdout.trim()) !== imageDigest(rollbackImage)) {
     return failed('current image must match the attested immutable rollbackImage');
   }
   if (definition.verifyPodImages) {

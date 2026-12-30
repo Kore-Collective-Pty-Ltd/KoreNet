@@ -130,18 +130,30 @@ def is_internal_host(host: str) -> bool:
 def endpoint_errors(value) -> list[str]:
     if not isinstance(value, str):
         return ["apiEndpoint.value must be a URL string"]
-    parsed = urlparse(value)
+    # Reject malformed or ambiguous URLs before relying on parsed components.
+    # urllib normalizes certain control characters and raises on malformed
+    # bracketed hosts or ports. A bad enrollment must report a denial, not crash.
+    if any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value):
+        return ["apiEndpoint must not contain whitespace or control characters"]
+    try:
+        parsed = urlparse(value)
+        host = parsed.hostname
+        _ = parsed.port
+    except ValueError:
+        return ["apiEndpoint must be a well-formed HTTPS URL"]
     errors = []
     if parsed.scheme != "https":
         errors.append("apiEndpoint must use https")
-    if is_internal_host(parsed.hostname or ""):
+    if is_internal_host(host or ""):
         errors.append(
-            f"apiEndpoint host {parsed.hostname!r} is inside KoreNet's estate "
+            "apiEndpoint host is inside KoreNet's estate "
             "(*.korenet.cloud is a wildcard record; in-cluster names are internal) "
             "and cannot identify the external General Benjii"
         )
-    if parsed.username or parsed.password or parsed.query:
+    if parsed.username is not None or parsed.password is not None or parsed.query:
         errors.append("apiEndpoint must not embed credentials or query parameters")
+    if parsed.fragment:
+        errors.append("apiEndpoint must not include a fragment")
     return errors
 
 
@@ -241,7 +253,7 @@ def validate(record: dict, registry: dict | None = None) -> list[str]:
         errors.extend(endpoint_errors(_fact(record, "apiEndpoint")["value"]))
     if _supplied(record, "protocol"):
         proto = _fact(record, "protocol")["value"]
-        if proto not in PROTOCOLS:
+        if not isinstance(proto, str) or proto not in PROTOCOLS:
             err(f"protocol must be one of {sorted(PROTOCOLS)}")
     if _supplied(record, "permittedActions"):
         bad = financial_actions(_fact(record, "permittedActions")["value"])

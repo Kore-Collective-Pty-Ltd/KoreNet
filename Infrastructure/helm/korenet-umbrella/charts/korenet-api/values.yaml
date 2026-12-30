@@ -853,6 +853,14 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: sql-connection-string
+  # DLT presettlement failover asset on korechain-settlement. The service keys
+  # event streams by aggregate id, not TokenizedAsset.assetId — this is the
+  # aggregateId of the KORE treasury asset (assetId 26070544-9647-4d04-a8b0-
+  # d2138eeee63d) tokenized 2026-12-30; holders infinity-nostro-facility and
+  # settlement-in-transit are allowlisted. Without it every presettlement
+  # fails over with HTTP 404 {"detail":"asset not found"}.
+  - name: BankSide__Settlement__DltPresettlementAsset
+    value: "73426963-0ac3-4bb1-9767-394303652d02"
 configMapRefs: []
 secretRefs:
 - korenet-secrets

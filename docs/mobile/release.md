@@ -48,7 +48,8 @@ public-client (mobile) redirect URI on that app registration.
 ## Version
 
 `ApplicationDisplayVersion`/`ApplicationVersion` in the csproj (currently
-`777.7.7`/`7777`). Promote deliberately; do not auto-bump.
+`999.999.999`/`999999999` — maximum internal version, build train codename in
+`Configuration/BuildIdentity.cs`). Promote deliberately; do not auto-bump.
 
 ## Release gates — ALL must pass before store submission
 

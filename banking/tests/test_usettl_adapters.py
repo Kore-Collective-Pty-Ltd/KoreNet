@@ -89,6 +89,7 @@ def test_shadow_mode_refused_fail_closed(tmp_path):
 
 def test_masterquantum_requires_lick_key(tmp_path, monkeypatch):
     monkeypatch.delenv("LICK_HMAC_KEY", raising=False)
+    monkeypatch.delenv("KORE_LICK_HMAC_KEY", raising=False)
     monkeypatch.delenv("LICK__HmacKey", raising=False)
     bus, ledger, engine = _stack(tmp_path)
     adapters = build_usettl_adapters(bus, engine)

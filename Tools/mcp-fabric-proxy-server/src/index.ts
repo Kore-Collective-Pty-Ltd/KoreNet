@@ -170,7 +170,7 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
 }
 
-async function apiRequest(method: 'GET' | 'POST', path: string, body: Record<string, unknown> | undefined, correlationId: string): Promise<{ status: number; body: unknown }> {
+async function apiRequest(method: 'GET' | 'POST', path: string, body: Record<string, unknown> | undefined, correlationId: string, answerStatuses: number[] = []): Promise<{ status: number; body: unknown }> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL (or KORENET_API_URL) is required');
   const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId };
   // Serialize the body exactly once — the LICK signature must cover the exact
@@ -210,7 +210,7 @@ async function apiRequest(method: 'GET' | 'POST', path: string, body: Record<str
   } catch {
     parsed = { raw: text };
   }
-  if (!response.ok) throw new Error(`Fabric API error ${response.status} for ${path}: ${text.slice(0, 300)}`);
+  if (!response.ok && !answerStatuses.includes(response.status)) throw new Error(`Fabric API error ${response.status} for ${path}: ${text.slice(0, 300)}`);
   return { status: response.status, body: parsed };
 }
 
@@ -252,13 +252,14 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'fabric.query',
-    'Query the Fabric transaction store (read-only). Use ROUTE-{routeId} as uetr for fleet route delivery status.',
+    'Query fleet route delivery status (read-only) with ROUTE-{routeId} as uetr. Payment UETR lookups have no backing store and return UNVERIFIED.',
     { uetr: z.string().min(1), source: z.string().default(SERVICE_NAME), correlationId: z.string().uuid().optional() },
     async ({ uetr, source, correlationId }: { uetr: string; source: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('fabric.query', corrId, async () => {
         const ts = new Date().toISOString();
-        const res = await apiRequest('POST', '/internal/transaction-store/query', { uetr, source, timestamp: ts }, corrId);
+        // 404 (no such route) and 422 (unverifiable UETR) are answers, not transport failures.
+        const res = await apiRequest('POST', '/internal/transaction-store/query', { uetr, source, timestamp: ts }, corrId, [404, 422]);
         return { correlationId: corrId, timestamp: ts, uetr, fabricResponse: res.body, httpStatus: res.status };
       }, { uetr });
     }

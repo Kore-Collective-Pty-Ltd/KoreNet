@@ -234,6 +234,7 @@ class EnvelopeStore:
         signers: List[Dict[str, str]],
         message: str = "",
         creator_signature: Optional[Dict[str, Any]] = None,
+        trusted_quorum_projection: bool = False,
     ) -> Dict[str, Any]:
         subject = (subject or "").strip()
         if not subject:
@@ -288,6 +289,12 @@ class EnvelopeStore:
             payloadSha256=envelope["payloadSha256"],
             signers=[s["email"] for s in norm_signers],
         )
+        # Only the privileged, offline projector passes this argument. Normal
+        # HTTP envelope creation never accepts or sets it.
+        if trusted_quorum_projection:
+            envelope["trustedQuorumPayloadSha256"] = envelope["payloadSha256"]
+            self._audit(envelope, actor, "quorum.projection_published",
+                        payloadSha256=envelope["payloadSha256"])
         if creator_signature:
             envelope["creatorSignature"] = creator_signature
             self._audit(
@@ -323,6 +330,26 @@ class EnvelopeStore:
             fn(envelope)
             self._write(doc)
             return envelope
+
+    def attest_trusted_quorum_projection(self, *, envelope_id: str, reviewed_spec: Dict[str, Any]) -> Dict[str, Any]:
+        """Privileged offline projector only. Bind an existing exact legacy
+        envelope to a reviewed request; never change signatures or status."""
+        digest = payload_digest(reviewed_spec["payload"])
+        creator = _normalise_email(reviewed_spec["created_by"]["email"])
+        signers = {_normalise_email(row["email"]) for row in reviewed_spec["signers"]}
+        def _apply(env: Dict[str, Any]) -> None:
+            if (env.get("payloadSha256") != digest
+                    or payload_digest(env.get("payload") or "") != digest
+                    or env.get("subject") != reviewed_spec["subject"]
+                    or _normalise_email((env.get("createdBy") or {}).get("email")) != creator
+                    or {_normalise_email(row.get("email")) for row in env.get("signers", [])} != signers):
+                raise StoreError("legacy projection differs from exact reviewed source")
+            if env.get("trustedQuorumPayloadSha256") == digest:
+                return
+            env["trustedQuorumPayloadSha256"] = digest
+            self._audit(env, "privileged-quorum-projector", "quorum.projection_attested",
+                        payloadSha256=digest)
+        return self._mutate(envelope_id, _apply)
 
     def _find_signer(self, envelope: Dict[str, Any], email: str) -> Dict[str, Any]:
         target = _normalise_email(email)

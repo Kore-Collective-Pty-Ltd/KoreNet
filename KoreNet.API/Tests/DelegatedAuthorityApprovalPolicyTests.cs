@@ -17,6 +17,111 @@ public sealed class DelegatedAuthorityApprovalPolicyTests
         return System.Text.Json.JsonSerializer.Serialize(new { Payload = payload, Mac = mac });
     }
 
+    [Fact]
+    public void Inbox_IdentifiesExistingEmailRosterWithoutGrantingVoteAuthority()
+    {
+        var principal = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+            new System.Security.Claims.Claim[]
+            {
+                new("sub", "object-123"),
+                new("email", "sarah@korenet.cloud"),
+                new("name", "Untrusted display name")
+            }, "validated-test"));
+        var (ids, roles) = KoreNet.API.Controllers.ApprovalController.ResolvePendingApprovalReader(principal);
+        Assert.Equal(new[] { "object-123", "sarah@korenet.cloud" }, ids);
+        Assert.Contains("release.conditional", roles);
+        Assert.DoesNotContain("release.execute", roles);
+        Assert.DoesNotContain("superadmin", roles);
+        Assert.Empty(principal.FindAll(System.Security.Claims.ClaimTypes.Role));
+    }
+
+    [Fact]
+    public void Inbox_ExcludesUnauthenticatedAndAmbiguousEmailRoleMapping()
+    {
+        var claims = new System.Security.Claims.Claim[]
+        {
+            new("sub", "object-123"),
+            new("email", "sarah@korenet.cloud"),
+            new(System.Security.Claims.ClaimTypes.Email, "other@example.test")
+        };
+        var anonymous = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(claims));
+        Assert.Empty(KoreNet.API.Controllers.ApprovalController.ResolvePendingApprovalReader(anonymous).Identities);
+        var authenticated = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(claims, "validated-test"));
+        var (ids, roles) = KoreNet.API.Controllers.ApprovalController.ResolvePendingApprovalReader(authenticated);
+        Assert.Equal(new[] { "object-123" }, ids);
+        Assert.Empty(roles);
+    }
+
+    [Fact]
+    public void Inbox_DeduplicatesAssignmentsAndExcludesMakerAndPriorVoterAliases()
+    {
+        static KoreNet.API.Models.ApprovalRequest Pending(string id, string maker) => new()
+        {
+            RequestId = id,
+            InitiatedBy = maker,
+            Status = KoreNet.API.Models.ApprovalStatus.Pending,
+            Votes = []
+        };
+        var valid = Pending("assigned", "different@example.test");
+        var prior = Pending("prior", "different@example.test");
+        prior.Votes = [new KoreNet.API.Models.ApprovalVote { VoterId = "OWNER@example.test" }];
+        var result = KoreNet.API.Controllers.ApprovalController.FilterPendingApprovalInbox(
+            new[] { valid, valid, prior, Pending("maker", "object-123") },
+            new[] { "object-123", "owner@example.test" });
+        Assert.Equal("assigned", Assert.Single(result).RequestId);
+    }
+
+    [Theory]
+    [InlineData(false, "requested", false)]
+    [InlineData(true, "other", false)]
+    [InlineData(true, "requested", true)]
+    public async Task ExactHandoff_UsesClaimedRolesOnlyAndNeverSubstitutesAnotherRequest(
+        bool claimedRole, string returnedId, bool expectedMatch)
+    {
+        var claims = new List<System.Security.Claims.Claim>
+        {
+            new("sub", "object-123"),
+            new("email", "sarah@korenet.cloud")
+        };
+        if (claimedRole)
+            claims.Add(new(System.Security.Claims.ClaimTypes.Role, "release.conditional"));
+        var principal = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+            claims, "validated-test", "sub", System.Security.Claims.ClaimTypes.Role));
+        var request = new KoreNet.API.Models.ApprovalRequest
+        {
+            RequestId = returnedId,
+            InitiatedBy = "different@example.test",
+            Status = KoreNet.API.Models.ApprovalStatus.Pending,
+            RequiredApprovers = ["CHECKER"],
+            RequiredApprovalCount = 1,
+            Votes = []
+        };
+        var workflow = new Mock<IApprovalWorkflowService>(MockBehavior.Strict);
+        workflow.Setup(x => x.GetPendingApprovalsForUserAsync("object-123",
+                It.Is<IReadOnlyCollection<string>?>(roles => roles != null &&
+                    (claimedRole ? roles.Count == 1 && roles.Contains("release.conditional") : roles.Count == 0))))
+            .ReturnsAsync(claimedRole ? new[] { request } : Array.Empty<KoreNet.API.Models.ApprovalRequest>());
+        var controller = new KoreNet.API.Controllers.ApprovalsV1Controller(workflow.Object,
+            Mock.Of<global::Common.Fabric.Services.IVisibilityMetricsDataService>(),
+            Mock.Of<KoreNet.API.Services.Admin.IAdminConsoleService>(),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<KoreNet.API.Controllers.ApprovalsV1Controller>.Instance);
+        controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext
+        {
+            HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext { User = principal }
+        };
+        var result = await controller.GetAssigned("requested");
+        if (expectedMatch)
+        {
+            var ok = Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(result);
+            var json = System.Text.Json.JsonSerializer.Serialize(ok.Value);
+            Assert.Contains("\"requestId\":\"requested\"", json);
+        }
+        else
+            Assert.IsType<Microsoft.AspNetCore.Mvc.NotFoundResult>(result);
+        workflow.VerifyAll();
+        workflow.VerifyNoOtherCalls();
+    }
+
     [Theory]
     [InlineData("checker@example.test")]
     [InlineData("CHECKER@example.test")]

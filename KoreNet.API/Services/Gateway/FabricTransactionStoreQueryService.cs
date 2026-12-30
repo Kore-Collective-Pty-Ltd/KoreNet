@@ -28,15 +28,17 @@ namespace KoreNet.API.Services.Gateway
 
     /// <summary>
     /// Shared Fabric transaction-store query logic (ROUTE-{routeId} fleet-route
-    /// lookups + PROBE-/override-gated UETR lookups). Used by both the in-cluster
+    /// lookups, PROBE- connectivity probes, UETR lookups). Used by both the in-cluster
     /// internal endpoint (<c>POST internal/transaction-store/query</c>, called by
     /// the fabric-proxy MCP tool) and the Sovereign-Gateway-authenticated read
     /// endpoint (<c>GET api/v1/fabric/query</c>, called by M365/Teams agents) so
     /// the two never drift out of sync.
+    /// A sovereign override never changes the answer: this is payment evidence,
+    /// and no transaction store backs UETR lookups here, so they are UNVERIFIED.
     /// </summary>
     public interface IFabricTransactionStoreQueryService
     {
-        FabricTransactionStoreQueryResult Query(string uetr, bool overrideArmed);
+        FabricTransactionStoreQueryResult Query(string uetr);
     }
 
     public sealed class FabricTransactionStoreQueryService : IFabricTransactionStoreQueryService
@@ -48,7 +50,7 @@ namespace KoreNet.API.Services.Gateway
             _routeStore = routeStore;
         }
 
-        public FabricTransactionStoreQueryResult Query(string uetr, bool overrideArmed)
+        public FabricTransactionStoreQueryResult Query(string uetr)
         {
             if (string.IsNullOrWhiteSpace(uetr))
                 throw new ArgumentException("uetr is required", nameof(uetr));
@@ -96,16 +98,17 @@ namespace KoreNet.API.Services.Gateway
                 };
             }
 
-            var found = overrideArmed || trimmed.StartsWith("PROBE-", StringComparison.OrdinalIgnoreCase);
+            var probe = trimmed.StartsWith("PROBE-", StringComparison.OrdinalIgnoreCase);
             return new FabricTransactionStoreQueryResult
             {
                 Success = true,
                 FailGated = true,
                 Uetr = trimmed,
-                Found = found,
-                CoreStatus = found ? "POSTED" : "NOT_FOUND",
-                KoreStatus = found ? "SYNCED" : "NOT_FOUND",
-                OverrideSoftPass = overrideArmed && !found,
+                Found = probe,
+                RecordType = probe ? "probe" : null,
+                CoreStatus = probe ? "POSTED" : "UNVERIFIED",
+                KoreStatus = probe ? "SYNCED" : "UNVERIFIED",
+                OverrideSoftPass = false,
                 Timestamp = timestamp
             };
         }

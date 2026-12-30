@@ -23186,7 +23186,7 @@ wise:
   - name: FABRIC_GATEWAY_CREDENTIAL_SECRET_REF
     value: korenet-secrets/fabric-gateway-credential
   image:
-    digest: sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3
+    digest: sha256:e120e02bc72dfb037b67a46c14d7250d99d765a777e8f850c515ff2582f3d07e
     repository: korenetsacr.azurecr.io/wise-portal
   readinessProbe:
     failureThreshold: 3
@@ -24301,7 +24301,10 @@ korecard:
     digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
 korechain-api:
   image:
-    digest: sha256:5302b89f178538c400164a2f95ab59b4eb18f8dadb3a7dca9ebc0d4dfcda696b
+    # 77.7.7-utcfix-20261230: anchor responses emitted malformed timestamps
+    # ("+00:00Z") that broke .NET GetDateTimeOffset in the escrow anchor client
+    # (UniversalSettlement 500s). Built from charts/korechain-api @ b97f2380.
+    digest: sha256:e21f5c237db96046f1438fbcde86ef12a2e26f4dda0d28557b88c1ef8f57917e
 korechain-listener:
   image:
     digest: sha256:ae381c1a0dcde0a46fdd7ed5cc14d9c59e39d0720a2233086731b7bbd4f5175d
@@ -24772,7 +24775,7 @@ transaction-gate:
   - *id003
 treasury-assert:
   image:
-    digest: sha256:8d31d8dece409d935b1810765385de4b459ee8be00d46da39d7034cdc3bf0eca
+    digest: sha256:a1fefd3e8da1cb9bf9003438f99b5081be816ff1393e29f5efce4b975ebe50b3
 treasury-dashboard-build:
   image:
     digest: sha256:69b276972a3b01ce718be94e152ef9dbd3cc3eec57c0ebf76d1494962baa0b41
