@@ -11,15 +11,15 @@ assert.ok(fn);
 const routing = ast.statements.filter(n => ts.isFunctionDeclaration(n) && ['connectorAddrs','agentMailRecipient'].includes(n.name?.text));
 assert.equal(routing.length, 2);
 const js = ts.transpileModule([...routing,fn].map(n=>n.getText(ast)).join('\n'), {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-function invoke(payload, filter, failure, verifiedOnly=false) {
+function invoke(payload, filter, failure, verifiedOnly=false, overrides={}) {
   const context = {AGENT_MAIL_NAMESPACE:'agent-mail', questConfigured:()=>true, benjiiDelegateGet:async()=>{ if (failure) throw failure; return {payload}; },
     toolResult:(...args)=>({decision:args[4],...args[6]}),
     CHATGPT_KOREID:'connector',
     agentMailboxPersisted:()=>{throw new Error('historical feed must not reconcile durable mailbox');},
-    agentMailboxStore:{},
+    agentMailboxStore:undefined,
     reconcileAgentMailbox:()=>null,
     agentMailboxSummary:()=>({persisted:false}),
-    z:require('zod').z};
+    z:require('zod').z,...overrides};
   return vm.runInNewContext(js+'\n agentsInbox("request", filter, 20, verifiedOnly)', {...context,filter,verifiedOnly});
 }
 for (const payload of [null, {}, {changes:[]}, {recipientBound:true,changes:null}, {recipientBound:true,changes:{}}, {recipientBound:true,changes:'invalid'}]) {
@@ -91,4 +91,20 @@ test('broadcast and non-string recipients do not enter diagnostic inbox',async()
   ]});
   assert.equal(r.count,1);
   assert.equal(r.messages[0].value.verified,false);
+});
+test('verified receipt read returns metadata only and distinguishes execution',async()=>{
+  const id='3e87547a-f80a-49b8-b651-fefb5d42a965';
+  const r=await invoke({recipientBound:true,changes:[]},id,undefined,true,{
+    agentMailboxStore:{}, agentMailboxPersisted:fn=>({persisted:true,value:fn()}),
+    reconcileAgentMailbox:(_store,_messages,filter)=>{
+      assert.equal(filter,id);
+      return {persisted:true,inboundCount:0,outbound:[{messageId:'a'.repeat(32),to:'copilot-prime',state:'ACKED',
+        correlationId:id,body:'private message',ackedAtUtc:'2026-12-30T20:47:55Z',receiptJws:'private token'}]};
+    }
+  });
+  assert.equal(r.decision,'AUTHENTICATED_RECEIPT');
+  assert.equal(r.receiptCount,1);
+  assert.equal(r.receipts[0].correlationId,id);
+  assert.equal(r.executionVerified,false);
+  assert.ok(!JSON.stringify(r).includes('private'));
 });

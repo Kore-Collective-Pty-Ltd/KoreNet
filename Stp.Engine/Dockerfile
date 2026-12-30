@@ -4,14 +4,19 @@
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY Directory.Build.props Directory.Build.targets ./
 
 COPY ["Stp.Engine/Stp.Engine.csproj", "Stp.Engine/"]
 COPY ["Stp.Module/Stp.Module.csproj", "Stp.Module/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 RUN dotnet restore "Stp.Engine/Stp.Engine.csproj"
 
-COPY . .
+COPY Stp.Engine/ Stp.Engine/
+COPY Stp.Module/ Stp.Module/
+COPY src/KoreNet.Messaging/ src/KoreNet.Messaging/
+COPY KoreNet.Common/ KoreNet.Common/
 WORKDIR "/src/Stp.Engine"
 RUN dotnet publish "Stp.Engine.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
