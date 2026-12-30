@@ -24775,7 +24775,7 @@ transaction-gate:
   - *id003
 treasury-assert:
   image:
-    digest: sha256:8d31d8dece409d935b1810765385de4b459ee8be00d46da39d7034cdc3bf0eca
+    digest: sha256:a1fefd3e8da1cb9bf9003438f99b5081be816ff1393e29f5efce4b975ebe50b3
 treasury-dashboard-build:
   image:
     digest: sha256:69b276972a3b01ce718be94e152ef9dbd3cc3eec57c0ebf76d1494962baa0b41
