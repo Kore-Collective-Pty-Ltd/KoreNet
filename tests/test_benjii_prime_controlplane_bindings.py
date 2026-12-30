@@ -177,8 +177,9 @@ def test_orchestration_separates_live_dispatch_from_nonproduction(
     assert response.status_code == 200
     plan = response.json()["plan"]
     assert plan[0]["kind"] == "dispatch"
-    assert plan[0]["status"] == "AUTO_EXECUTABLE_LIVE"
-    assert plan[0]["autoExecutable"] is True
+    assert plan[0]["status"] == "DISPATCH_PLAN_ONLY"
+    assert plan[0]["autoExecutable"] is False
+    assert response.json()["executionVerified"] is False
     assert [step["kind"] for step in plan[1:]] == ["shadow", "sandbox", "shadow"]
     for step in plan[1:]:
         assert step["status"] == "NON_PRODUCTION_ONLY"
@@ -428,3 +429,29 @@ def test_vector_zulu_agent_bootstrap_is_stable_and_genesis_linked(
     assert first["vector-zulu"].startswith("KID-AGT-VZ-20260715-")
     assert vector_zulu["kore_id"] == first["vector-zulu"]
     assert vector_zulu["status"] == "aligned"
+
+
+def test_dispatch_plan_identity_is_stable_and_not_worker_execution(client_and_app):
+    client, _bpa = client_and_app
+    cid = "29047744-de6a-4213-a6bd-8fbfd79606e4"
+    body = {
+        "objective": "Dispatch an evidence request",
+        "correlation_id": cid,
+        "steps": [{
+            "action": "dispatch",
+            "kind": "dispatch",
+            "agent": "benjii-prime",
+            "params": {"messageId": "a" * 32, "correlationId": cid},
+        }],
+    }
+    first = client.post("/api/v1/prime/orchestrate", json=body).json()
+    second = client.post("/api/v1/prime/orchestrate", json=body).json()
+    other = client.post(
+        "/api/v1/prime/orchestrate", json={**body, "objective": "Different intent"}
+    ).json()
+    assert first["planId"] == second["planId"]
+    assert first["planId"] != other["planId"]
+    assert first["correlationId"] == cid
+    assert first["executionVerified"] is False
+    assert first["plan"][0]["status"] == "DISPATCH_PLAN_ONLY"
+    assert first["plan"][0]["autoExecutable"] is False
