@@ -115,6 +115,20 @@ async function korenetGet(path: string, correlationId: string, token?: string): 
   }
 }
 
+function verifiedRuntimeProbe(expected: string, endpoint: 'health' | 'readiness' | 'metrics', value: unknown) {
+  // A generic HTTP 200, fallback page or another component's probe cannot establish readiness.
+  const service = z.literal(expected);
+  const schema = endpoint === 'metrics'
+    ? z.object({ service, healthy: z.literal(true) })
+    : endpoint === 'readiness'
+      ? z.object({ service, success: z.literal(true), ready: z.literal(true), status: z.literal('ready') })
+      : z.object({ service, success: z.literal(true), status: z.literal('healthy') });
+  if (!schema.safeParse(value).success) {
+    throw new Error('Unverified payment runtime response for ' + expected + '.' + endpoint);
+  }
+  return value;
+}
+
 const keyId = z.string().uuid().refine(s => s !== '00000000-0000-0000-0000-000000000000');
 const label = z.string().trim().min(1);
 const time = z.string().datetime({ offset: true, local: true });
@@ -233,6 +247,28 @@ async function readTool(
   }
 }
 
+// A successful HTTP response is insufficient: the recovery reader must be
+// the scoped Fabric endpoint and must not imply retry authority or bank credit.
+function projectRecoveryRead(value: unknown) {
+  return z.object({
+    success: z.literal(true),
+    source: z.literal('FABRIC_AZURE_SQL_SCOPED'),
+    coverage: z.literal('BOUNDED_REGISTERED_SCOPE'),
+    stuckPayments: z.array(z.object({
+      id: keyId, paymentId: keyId, uetr: keyId.nullable(),
+      status: label, amount: z.string(), currency: label,
+      glPosted: z.boolean(), createdAt: time, stuckMinutes: z.number().int().min(0),
+      bankCredit: z.literal('UNVERIFIED'), canRetry: z.literal(false)
+    })).max(200),
+    returnedCount: z.number().int().min(0).max(200),
+    limit: z.number().int().min(1).max(200),
+    olderThanMinutes: z.number().int().min(1).max(10080),
+    statusFilter: z.string().nullable(),
+    retrievedAt: time
+  }).refine(v => v.returnedCount === v.stuckPayments.length &&
+    v.returnedCount <= v.limit, 'Recovery count mismatch').parse(value);
+}
+
 const UetrSchema = z.string().uuid('UETR must be a lowercase UUID with hyphens');
 
 
@@ -277,11 +313,11 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       const params = new URLSearchParams({ olderThanMinutes: String(olderThanMinutes), limit: String(limit) });
       if (status) params.set('status', status);
-      return readTool('payments.getPendingPayments', `/api/v1/payment-recovery/stuck-payments?${params}`, corrId, {
+      return readTool('payments.getPendingPayments', `/api/v1/payment/observer/recovery/pending?${params}`, corrId, {
         olderThanMinutes,
         limit,
         status,
-      });
+      }, projectRecoveryRead);
     }
   );
 
@@ -295,27 +331,11 @@ export function createMcpServer(): McpServer {
     },
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      try {
-        const data = await korenetGet(`/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId);
-        log(corrId, 'LOW', 'payments.getPaymentHistory', { limit });
-        return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
-      } catch (err: unknown) {
-        // Upstream top-payments-raw is currently 500 (see PaymentRecoveryController SQL fix);
-        // degrade to the non-terminal stuck-payments view so the tool still answers.
-        log(corrId, 'MEDIUM', 'payments.getPaymentHistory falling back to stuck-payments', {
-          limit,
-          upstreamError: err instanceof Error ? err.message : String(err),
-        });
-        const data = await korenetGet(`/api/v1/payment-recovery/stuck-payments?olderThanMinutes=1&limit=${limit}`, corrId);
-        return {
-          content: [
-            {
-              type: 'text' as const,
-              text: JSON.stringify({ degradedFrom: 'top-payments-raw', data }),
-            },
-          ],
-        };
-      }
+      // The history tool is an operational view of aged non-terminal rows,
+      // not a separate entitlement or a fallback on an authorization denial.
+      return readTool('payments.getPaymentHistory',
+        `/api/v1/payment/observer/recovery/pending?olderThanMinutes=1&limit=${limit}`,
+        corrId, { limit }, projectRecoveryRead);
     }
   );
 
@@ -332,7 +352,8 @@ export function createMcpServer(): McpServer {
       try {
         const [statusBreakdown, serviceMetrics, portfolioMetrics] = await Promise.all([
           korenetGet('/api/v1/payment-recovery/db-status-audit', corrId),
-          korenetGet('/api/Payments/metrics', corrId),
+          korenetGet('/api/v1/payment/probes/payments/metrics', corrId)
+            .then(value => verifiedRuntimeProbe('Payments', 'metrics', value)),
           includePortfolio ? korenetGet('/api/sa-reconciliation/metrics', corrId) : Promise.resolve(undefined),
         ]);
         const data = { statusBreakdown, serviceMetrics, ...(portfolioMetrics !== undefined ? { portfolioMetrics } : {}) };
@@ -438,9 +459,9 @@ export function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       const paths: Record<string, Partial<Record<typeof endpoint, string>>> = {
         payments: {
-          health: '/api/Payments/health',
-          readiness: '/api/Payments/readiness',
-          metrics: '/api/Payments/metrics',
+          health: '/api/v1/payment/probes/payments/health',
+          readiness: '/api/v1/payment/probes/payments/readiness',
+          metrics: '/api/v1/payment/probes/payments/metrics',
           crossIntegrationStatus: '/api/Payments/cross-integration/status',
         },
         paymentExecution: {
@@ -450,9 +471,9 @@ export function createMcpServer(): McpServer {
           crossIntegrationStatus: '/api/v1/payment/cross-integration/status',
         },
         postSettlement: {
-          health: '/api/payments/health',
-          readiness: '/api/payments/readiness',
-          metrics: '/api/payments/metrics',
+          health: '/api/v1/payment/probes/post-settlement/health',
+          readiness: '/api/v1/payment/probes/post-settlement/readiness',
+          metrics: '/api/v1/payment/probes/post-settlement/metrics',
         },
         paymentOps: {
           metrics: '/api/payment-ops/metrics',
@@ -468,7 +489,14 @@ export function createMcpServer(): McpServer {
       };
       const path = paths[component][endpoint];
       if (!path) throw new Error(`payments.getRuntimeEndpoint does not expose ${component}.${endpoint}`);
-      return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint });
+      const services: Partial<Record<typeof component, string>> = {
+        payments: 'Payments', paymentExecution: 'PaymentExecution', postSettlement: 'PostSettlement',
+      };
+      const expected = services[component];
+      return readTool('payments.getRuntimeEndpoint', path, corrId, { component, endpoint }, value => {
+        if (!expected || endpoint === 'crossIntegrationStatus') return value;
+        return verifiedRuntimeProbe(expected, endpoint, value);
+      });
     }
   );
 
