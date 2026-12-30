@@ -47,10 +47,13 @@ class AgentFederationRegistryTests(unittest.TestCase):
             self.assertFalse(peer["identityVerified"], peer["id"])
             self.assertTrue(peer["blockers"], peer["id"])
         gb = next(
-            p for p in self.registry["externalPeers"] if p["id"] == "general-benjii"
+            p for p in self.registry["externalPeers"] if p["id"] == "general-benjii-external"
         )
         self.assertEqual(gb["status"], "NOT_VERIFIED")
         self.assertEqual(gb["supernode"], "SN-AI-GENERAL-BENJII-EXTERNAL")
+        retired = self.sources["inheritance"]["retired"]["identities"]
+        self.assertIn("general-benjii", retired)
+        self.assertNotIn(gb["id"], retired)
 
     def test_external_peers_hold_no_control_authority(self):
         for peer in self.registry["externalPeers"]:

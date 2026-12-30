@@ -214,7 +214,9 @@ def _policy_findings(sources: dict) -> list[dict]:
         for a in sources["kalef"].get("agents") or []
         if a.get("kind") == "external"
     }
-    gb = kalef_external.get("general-benjii")
+    gb = kalef_external.get("general-benjii-external") or kalef_external.get(
+        "general-benjii"
+    )
     if gb and "Prime" in (gb.get("agentName") or ""):
         findings.append(
             {
@@ -229,7 +231,7 @@ def _policy_findings(sources: dict) -> list[dict]:
             }
         )
     retired = (sources["inheritance"].get("retired") or {}).get("identities") or []
-    if "general-benjii" in retired and gb:
+    if gb and gb["agentId"] in retired:
         findings.append(
             {
                 "rule": "XX.2 / IX.2 (distinct external identity)",
