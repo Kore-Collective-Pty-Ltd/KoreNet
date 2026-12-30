@@ -58,18 +58,25 @@ class IntegrationEventRequest(BaseModel):
 async def hub_health() -> Dict[str, Any]:
     verify = get_nexus().verify_chain()
     overview = _hub.overview()
-    degraded = not verify.get("valid") or bool(
-        overview["catalog"].get("inventoryError")
-    )
+    degraded = (not verify.get("valid") or bool(overview["catalog"].get("inventoryError"))
+                or bool(overview["architecture"]["reservedIdentityConflicts"]))
     return {
         "status": "degraded" if degraded else "healthy",
         "service": "nexus-hub",
+        "canonicalProduct": "KoreNexus",
+        "reservedIdentityConflicts": overview["architecture"]["reservedIdentityConflicts"],
         "auditValid": bool(verify.get("valid")),
         "auditHeight": verify.get("height", 0),
         "catalogCount": overview["catalog"]["count"],
         "inventoryError": overview["catalog"].get("inventoryError"),
         "provenance": overview["provenance"],
     }
+
+
+@nexus_hub_router.get("/architecture")
+async def hub_architecture() -> Dict[str, Any]:
+    """Canonical KoreNexus architecture; inherits the existing nexus:admin gate."""
+    return _hub.architecture()
 
 
 @nexus_hub_router.get("/overview")
