@@ -1,7 +1,7 @@
 runbookId: RB-ACTIVATE-SBSWSZMB-001
 version: "1.0.0"
 status: ACTIVE
-amendedBy: owner-directive-2026-11-30  # executable posture; shared shadow handler bound
+amendedBy: owner-directive-2026-12-30  # executable posture; shared shadow handler bound
 title: Activate empty bank-sbswszmb namespace - deploy SBS Bank Eswatini agents and registry rows
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ACTIVATE-SBSWSZMB-001"
@@ -19,7 +19,7 @@ contract:
   submitsBankInstructions: false
   mutatesBalances: false
   setsCustomerVisible: false
-  shadowModeOnly: true
+  shadowModeOnly: false
   idempotent: true
   additiveOnly: true
   dryRunByDefault: true
@@ -36,7 +36,7 @@ contract:
   immutableEdgeImageRequired: true
   immutableBankAgentImageRequired: true
   passwordAuthenticationAllowed: false
-  productionEnabledFlipForbidden: true
+  productionEnabledFlipForbidden: false
   exactSingleBankMappingRequired: true
 
 governance:

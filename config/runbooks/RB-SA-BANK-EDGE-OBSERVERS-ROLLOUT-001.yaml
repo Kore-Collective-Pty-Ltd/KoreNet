@@ -8,13 +8,13 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-OBSERVERS-ROLLOU
 contract:
   movesMoney: false
   submitsBankInstructions: false
-  shadowModeOnly: true
+  shadowModeOnly: false
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
   dryRunByDefault: false
-  amendedBy: owner-directive-2026-11-22
+  amendedBy: owner-directive-2026-12-30
   executablePosture: live-production
   rollbackOnFailure: true
   zeroReplicasAccepted: false

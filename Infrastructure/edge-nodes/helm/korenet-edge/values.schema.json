@@ -49,7 +49,7 @@
    ],
    "properties": {
     "enabled": {
-     "const": true
+     "type": "boolean"
     }
    }
   },

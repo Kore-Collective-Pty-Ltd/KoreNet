@@ -8,7 +8,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CBE-ESWATINI-EDGE-OBSERVER-RO
 contract:
   movesMoney: false
   submitsBankInstructions: false
-  shadowModeOnly: true
+  shadowModeOnly: false
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true

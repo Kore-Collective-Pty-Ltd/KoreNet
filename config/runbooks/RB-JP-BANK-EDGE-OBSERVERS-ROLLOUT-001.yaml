@@ -20,7 +20,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-JP-BANK-EDGE-OBSERVERS-ROLLOU
 contract:
   movesMoney: false
   submitsBankInstructions: false
-  shadowModeOnly: true
+  shadowModeOnly: false
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true

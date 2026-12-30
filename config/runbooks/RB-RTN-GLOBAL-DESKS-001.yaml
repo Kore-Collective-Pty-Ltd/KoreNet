@@ -25,15 +25,15 @@ contract:
   submitsBankInstructions: false
   mutatesBalances: false
   setsCustomerVisible: false
-  shadowModeOnly: true
+  shadowModeOnly: false
   idempotent: true
   additiveOnly: true
   dryRunByDefault: true
-  amendedBy: owner-directive-2026-11-25
+  amendedBy: owner-directive-2026-12-30
   executablePosture: live-production
   rollbackOnFailure: true
   failClosed: true
-  productionEnabledFlipForbidden: true
+  productionEnabledFlipForbidden: false
   exactSingleBankMappingRequired: true
   credentialMaterialInvented: false
 

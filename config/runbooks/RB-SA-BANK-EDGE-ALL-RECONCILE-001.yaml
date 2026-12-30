@@ -15,7 +15,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-ALL-RECONCILE-00
 contract:
   movesMoney: false
   submitsBankInstructions: false
-  shadowModeOnly: true
+  shadowModeOnly: false
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
