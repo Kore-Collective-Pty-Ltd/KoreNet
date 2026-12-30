@@ -43,6 +43,8 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
+            - name: ULL_API_AUTH_MODE
+              value: workload-identity
             - name: KORENET_CLIENT_CERT_FILE
               value: /var/run/secrets/mcp-ull/tls.crt
             - name: KORENET_CLIENT_KEY_FILE

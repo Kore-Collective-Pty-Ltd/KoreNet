@@ -5,7 +5,8 @@
  * validator deployment, CBDC issuance, or other state-changing calls are exposed.
  */
 
-import { DefaultAzureCredential } from '@azure/identity';
+import { apiBearer, apiDenial, resolveApiAuth } from './apiAuth.js';
+import { DefaultAzureCredential, WorkloadIdentityCredential } from '@azure/identity';
 import { ServiceBusClient } from '@azure/service-bus';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -26,12 +27,13 @@ type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-ull-server';
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
-const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
+const apiAuth = resolveApiAuth(process.env);
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-settlement-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const credential = new DefaultAzureCredential();
+const apiCredential = apiAuth.workload ? new WorkloadIdentityCredential() : credential;
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
@@ -80,13 +82,11 @@ function korenetRequest(path: string, correlationId: string, token: string): Pro
   });
 }
 
-const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
-
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const token = KORENET_API_BEARER ?? (await credential.getToken(KORENET_API_SCOPE))?.token;
-  if (!token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  const token = await apiBearer(apiAuth, apiCredential);
   const response = await korenetRequest(path, correlationId, token);
+  if (response.status === 401 || response.status === 403) throw apiDenial(response.status, path);
   if (response.status < 200 || response.status >= 300) throw new Error(`KoreNet API error ${response.status} for ${path}: ${response.body}`);
   return JSON.parse(response.body) as unknown;
 }
