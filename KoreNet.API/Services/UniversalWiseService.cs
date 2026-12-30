@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -17,6 +18,11 @@ namespace KoreNet.API.Services
         Task<WiseBalanceResult> GetBalanceAsync(string currency);
         Task<WiseQuoteResult> GetQuoteAsync(WiseQuoteRequest request);
         Task<WiseHealthResult> CheckHealthAsync();
+        Task<WiseProviderResult> GetRecipientsAsync();
+        Task<WiseProviderResult> CreateRecipientAsync(WiseRecipientRequest request);
+        Task<WiseProviderResult> GetAccountRequirementsAsync(string? source, string? target, decimal? sourceAmount);
+        Task<WiseProviderResult> GetTransferStatusAsync(string transferId);
+        Task<WiseProviderResult> GetReceiveAccountDetailsAsync();
     }
 
     public class UniversalWiseService : IUniversalWiseService
@@ -474,6 +480,124 @@ namespace KoreNet.API.Services
                 };
             }
         }
+
+        // ────────────────────────────────────────────────────────────────
+        // Provider passthrough reads/writes for the portal send/receive
+        // surfaces. These return the provider payload verbatim — the portal
+        // must display what Wise actually returned, never a reshaped or
+        // invented account/recipient record.
+        // ────────────────────────────────────────────────────────────────
+
+        private void EnsureConfigured()
+        {
+            if (!_enabled)
+                throw new InvalidOperationException("Wise integration is not enabled"); // Production: operation guard
+            if (string.IsNullOrEmpty(_apiToken) || string.IsNullOrEmpty(_profileId))
+                throw new InvalidOperationException("Wise credentials not configured"); // Production: operation guard
+        }
+
+        private async Task<WiseProviderResult> SendWiseAsync(
+            HttpMethod method, string url, object? payload = null)
+        {
+            EnsureConfigured();
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var bodyText = payload is null ? string.Empty
+                : JsonSerializer.Serialize(payload);
+            var lickSignature = _lickSigner.Sign(bodyText, timestamp);
+
+            var request = new HttpRequestMessage(method, url);
+            request.Headers.Add("X-LICK-TS", timestamp.ToString());
+            request.Headers.Add("X-LICK-SIG", lickSignature);
+            request.Headers.Add("X-Sentinel-Trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            if (payload is not null)
+                request.Content = new StringContent(bodyText, Encoding.UTF8, "application/json");
+
+            var response = await _httpClient.SendAsync(request);
+            var content = await response.Content.ReadAsStringAsync();
+
+            JsonElement parsed;
+            try
+            {
+                parsed = JsonSerializer.Deserialize<JsonElement>(content);
+            }
+            catch (JsonException)
+            {
+                parsed = JsonSerializer.SerializeToElement(new { raw = content });
+            }
+
+            return new WiseProviderResult
+            {
+                Success = response.IsSuccessStatusCode,
+                StatusCode = (int)response.StatusCode,
+                Payload = parsed,
+                Message = response.IsSuccessStatusCode
+                    ? "Wise provider call succeeded"
+                    : $"Wise provider returned {(int)response.StatusCode}",
+                Timestamp = DateTimeOffset.UtcNow
+            };
+        }
+
+        public async Task<WiseProviderResult> GetRecipientsAsync()
+        {
+            _logger.LogInformation("Listing Wise recipient accounts for profile {ProfileId}", _profileId);
+            await _auditTrail.LogAsync("UniversalWiseRecipientsList", new { profileId = _profileId });
+            return await SendWiseAsync(HttpMethod.Get,
+                $"{_baseUrl}/v1/accounts?profileId={Uri.EscapeDataString(_profileId)}");
+        }
+
+        public async Task<WiseProviderResult> CreateRecipientAsync(WiseRecipientRequest request)
+        {
+            if (request is null || string.IsNullOrWhiteSpace(request.AccountHolderName)
+                || string.IsNullOrWhiteSpace(request.Currency) || request.Details is null)
+                throw new ArgumentException("Recipient requires accountHolderName, currency and provider details");
+
+            var payload = new
+            {
+                profile = _profileId,
+                accountHolderName = request.AccountHolderName,
+                currency = request.Currency.ToUpperInvariant(),
+                type = request.Type ?? "iban",
+                details = request.Details,
+                legalType = request.LegalType,
+                address = request.Address,
+                email = request.Email
+            };
+            _logger.LogInformation("Creating Wise recipient {Currency} for profile {ProfileId}", request.Currency, _profileId);
+            await _auditTrail.LogAsync("UniversalWiseRecipientCreate", new
+            {
+                profileId = _profileId,
+                currency = request.Currency,
+                accountHolderName = request.AccountHolderName
+            });
+            return await SendWiseAsync(HttpMethod.Post, $"{_baseUrl}/v1/accounts", payload);
+        }
+
+        public async Task<WiseProviderResult> GetAccountRequirementsAsync(string? source, string? target, decimal? sourceAmount)
+        {
+            var query = new List<string>();
+            if (!string.IsNullOrWhiteSpace(source)) query.Add($"source={Uri.EscapeDataString(source.ToUpperInvariant())}");
+            if (!string.IsNullOrWhiteSpace(target)) query.Add($"target={Uri.EscapeDataString(target.ToUpperInvariant())}");
+            if (sourceAmount is > 0) query.Add($"sourceAmount={sourceAmount}");
+            var url = $"{_baseUrl}/v1/account-requirements" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
+            _logger.LogInformation("Fetching Wise account requirements source={Source} target={Target}", source, target);
+            return await SendWiseAsync(HttpMethod.Get, url);
+        }
+
+        public async Task<WiseProviderResult> GetTransferStatusAsync(string transferId)
+        {
+            if (string.IsNullOrWhiteSpace(transferId) || !long.TryParse(transferId, out _))
+                throw new ArgumentException("Wise transfer id must be numeric");
+            _logger.LogInformation("Fetching Wise transfer status {TransferId}", transferId);
+            return await SendWiseAsync(HttpMethod.Get, $"{_baseUrl}/v1/transfers/{Uri.EscapeDataString(transferId)}");
+        }
+
+        public async Task<WiseProviderResult> GetReceiveAccountDetailsAsync()
+        {
+            _logger.LogInformation("Fetching Wise receive account details for profile {ProfileId}", _profileId);
+            await _auditTrail.LogAsync("UniversalWiseReceiveDetails", new { profileId = _profileId });
+            return await SendWiseAsync(HttpMethod.Get,
+                $"{_baseUrl}/v1/borderless-accounts?profileId={Uri.EscapeDataString(_profileId)}");
+        }
     }
 
     public class WiseTransferResult
@@ -537,5 +661,35 @@ namespace KoreNet.API.Services
         public bool IsHealthy { get; set; }
         public string Message { get; set; } = string.Empty;
         public DateTimeOffset Timestamp { get; set; }
+    }
+
+    /// <summary>
+    /// Verbatim Wise provider response for portal passthrough endpoints.
+    /// The payload is the provider's own JSON — never reshaped or invented.
+    /// </summary>
+    public class WiseProviderResult
+    {
+        public bool Success { get; set; }
+        public int StatusCode { get; set; }
+        public JsonElement Payload { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public DateTimeOffset Timestamp { get; set; }
+    }
+
+    /// <summary>
+    /// Recipient creation request. <see cref="Details"/> is the provider-native
+    /// account-details object (iban/bic, sortCode/accountNumber, etc.) driven by
+    /// the account-requirements response — the portal renders required fields
+    /// dynamically and must not invent bank identifiers.
+    /// </summary>
+    public class WiseRecipientRequest
+    {
+        public string AccountHolderName { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public string? Type { get; set; }
+        public string? LegalType { get; set; }
+        public JsonElement? Details { get; set; }
+        public JsonElement? Address { get; set; }
+        public string? Email { get; set; }
     }
 }

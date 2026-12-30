@@ -46,6 +46,10 @@ register_currency_controls(app)
 from uk_modulus import register_uk_modulus  # noqa: E402
 
 register_uk_modulus(app)
+
+from wise_payments import register_wise_payments  # noqa: E402
+
+register_wise_payments(app)
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 WISE_INFO_PATH = "/api/wise/portal/info"
 
