@@ -82,7 +82,7 @@ public sealed class V11_DatabaseHealthVerificationVerifier : ISectionVerifier
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name LIKE 'genesis_%'";
-                var schemaCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
+                var schemaCount = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 schemasDeployed = schemaCount > 0;
                 await conn.CloseAsync();
             }
@@ -102,7 +102,7 @@ public sealed class V11_DatabaseHealthVerificationVerifier : ISectionVerifier
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT COUNT(*) FROM genesis_core.[__EFMigrationsHistory]";
-                var migCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
+                var migCount = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 migrationsPresent = migCount > 0;
                 await conn.CloseAsync();
             }
@@ -127,7 +127,7 @@ public sealed class V11_DatabaseHealthVerificationVerifier : ISectionVerifier
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT COUNT(*) FROM sys.dm_tran_locks WHERE request_status <> 'GRANT'";
-                var lockCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
+                var lockCount = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 noBlockingLocks = lockCount == 0;
                 await conn.CloseAsync();
             }
