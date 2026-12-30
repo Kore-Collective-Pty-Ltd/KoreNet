@@ -3,10 +3,21 @@ name: Build KoreNet Mobile App
 on:
   # Publishing stays manual. Exercise workflow changes without releasing or notifying.
   workflow_dispatch:
+    inputs:
+      release_sign:
+        description: 'Sign the standard ARM64 APK with the KoreNet production identity (main only)'
+        type: boolean
+        required: true
+        default: false
+      notify_teams:
+        description: 'Send a build notification to Teams'
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
     paths:
       - '.github/workflows/build-korenet-mobile-app.yml'
+      - 'Scripts/mobile/sign_android_release.py'
 
 permissions:
   contents: read
@@ -16,12 +27,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
+      - name: Restrict release signing to main
+        if: github.event_name == 'workflow_dispatch' && inputs.release_sign && github.ref != 'refs/heads/main'
+        run: exit 1
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: |
             KoreNetMobileApp
             KoreNetMobileApp.Tests
+            Scripts/mobile
           fetch-depth: 1
 
       - uses: actions/setup-dotnet@v4
@@ -64,9 +79,28 @@ jobs:
           compgen -G "$RUNNER_TEMP/mobile-apk/*.apk" >/dev/null
           (cd "$RUNNER_TEMP/mobile-apk" && sha256sum *.apk > SHA256SUMS)
 
+      - name: Verify signing and packaging without access to production credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=("$RUNNER_TEMP"/mobile-apk/*.apk)
+          test "${#apks[@]}" -gt 0
+          mkdir "$RUNNER_TEMP/sign-input"
+          cp "${apks[0]}" "$RUNNER_TEMP/sign-input/mobile.apk"
+          python3 Scripts/mobile/sign_android_release.py --rehearse \
+            "$RUNNER_TEMP/sign-input/mobile.apk" "$RUNNER_TEMP/rehearsal"
+      - name: Stage the tested package for signing
+        if: github.event_name == 'workflow_dispatch' && inputs.release_sign && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-input-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sign-input/mobile.apk
+          if-no-files-found: error
+          retention-days: 1
       # Build output only. Distribution still requires the approved release signing identity.
       - name: Upload APK
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.release_sign
         uses: actions/upload-artifact@v4
         with:
           name: KoreNetMobileApp-Build-${{ github.run_number }}
@@ -77,7 +111,7 @@ jobs:
           retention-days: 90
 
       - name: Notify Microsoft Teams
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.notify_teams && !inputs.release_sign
         shell: pwsh
         continue-on-error: true
         env:
@@ -120,3 +154,44 @@ jobs:
             Write-Host "Teams notification failed: $($_.Exception.Message)"
             exit 0
           }
+
+  sign-production:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_sign && github.ref == 'refs/heads/main'
+    needs: build-apk
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Scripts/mobile/sign_android_release.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: signing-input-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/input
+      - name: Authenticate with the production federation
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign and verify KoreNet Mobile
+        run: |
+          python3 -I Scripts/mobile/sign_android_release.py \
+            "$RUNNER_TEMP/input/mobile.apk" "$RUNNER_TEMP/verified"
+      - name: Upload verified APK and checksums only
+        uses: actions/upload-artifact@v4
+        with:
+          name: KoreNetMobile-Production-ARM64-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/verified/KoreNetMobile-Production-ARM64.apk
+            ${{ runner.temp }}/verified/SHA256SUMS
+            ${{ runner.temp }}/verified/signing.json
+          if-no-files-found: error
+          retention-days: 7
