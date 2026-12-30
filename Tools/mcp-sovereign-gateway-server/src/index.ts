@@ -71,7 +71,7 @@ import {
   validateFinancialCrossing,
 } from './nodeDeskSettlement.js';
 import { nativeCrossingArgs, nativePolicyStatus, pinnedTransition, stlTracking } from './nativePolicy.js';
-import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage } from './agentMailbox.js';
+import { upsertAgentMailMessage } from './agentMailbox.js';
 import { CARD_REGISTRY_TOOLS, readCardRegistry, requireCardRegistryRead, type CardRegistryTool } from './cardRegistryRead.js';
 import { extractMcpRead } from './managementRead.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
