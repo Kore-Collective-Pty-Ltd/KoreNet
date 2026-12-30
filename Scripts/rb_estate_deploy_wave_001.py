@@ -41,6 +41,15 @@ RUNBOOK_ID = "RB-ESTATE-DEPLOY-WAVE-001"
 REQUESTED_ACTION = "DEPLOY_ESTATE_WAVE_DORMANT"
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 DIGEST_RE = re.compile(r"^sha256:[a-f0-9]{64}$")
+GUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
+WI_CLIENT_ID_PLACEHOLDER = "${WORKLOAD_IDENTITY_CLIENT_ID}"
+# Any ${VAR} left after rendering. kubectl apply stores it verbatim, so an
+# unrendered template becomes a literal annotation value (this is how
+# default/credential-lifecycle-sa and default/sentinel-web-app-sa ended up
+# annotated azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}").
+UNRENDERED_PLACEHOLDER_RE = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*\}")
 ROLLOUT_TIMEOUT_SECONDS = 300
 POD_PROBE_ATTEMPTS = 24
 POD_PROBE_DELAY_SECONDS = 5
@@ -271,8 +280,34 @@ def _doc_kind_blocks(text: str) -> list[tuple[str, str]]:
     return out
 
 
-def render_unit_manifest(unit: dict[str, Any], text: str) -> tuple[str, dict[str, Any]]:
-    """Validate doc kinds and pin the deployment image to the declared digest."""
+def _substitute_workload_identity(
+    unit: dict[str, Any], text: str, client_id: str | None
+) -> str:
+    """Render the workload-identity client-id placeholder, fail-closed.
+
+    The client id is per unit and must come from the caller-declared unit
+    (``workloadIdentityClientId``) — there is no fleet default, because the
+    identity must carry a federated credential for this unit's ServiceAccount
+    subject or token exchange fails (AADSTS70021).
+    """
+    if WI_CLIENT_ID_PLACEHOLDER not in text:
+        return text
+    cid = (client_id or "").strip()
+    if not GUID_RE.match(cid):
+        raise RunbookError(
+            f"{unit['unit']}: manifest carries {WI_CLIENT_ID_PLACEHOLDER} but the "
+            "declared unit has no valid workloadIdentityClientId (GUID) — refusing "
+            "to apply the placeholder literally"
+        )
+    return text.replace(WI_CLIENT_ID_PLACEHOLDER, cid)
+
+
+def render_unit_manifest(
+    unit: dict[str, Any], text: str, wi_client_id: str | None = None
+) -> tuple[str, dict[str, Any]]:
+    """Validate doc kinds, render the workload-identity client id, and pin the
+    deployment image to the declared digest."""
+    text = _substitute_workload_identity(unit, text, wi_client_id)
     docs = _doc_kind_blocks(text)
     kinds = [k for k, _ in docs]
     forbidden = [k for k in kinds if k in FORBIDDEN_KINDS]
@@ -311,7 +346,14 @@ def render_unit_manifest(unit: dict[str, Any], text: str) -> tuple[str, dict[str
             f"{unit['unit']}: no container image references {unit['imageRepo']} "
             "— digest cannot be bound"
         )
-    return "\n---\n".join(rendered_docs), {"kinds": kinds}
+    rendered = "\n---\n".join(rendered_docs)
+    leftover = sorted(set(UNRENDERED_PLACEHOLDER_RE.findall(rendered)))
+    if leftover:
+        raise RunbookError(
+            f"{unit['unit']}: unsubstituted placeholder(s) {leftover} after render "
+            "— refusing to apply them literally"
+        )
+    return rendered, {"kinds": kinds}
 
 
 def verify_unit(unit: dict[str, Any], declared: dict[str, Any]) -> dict[str, Any]:
@@ -339,7 +381,9 @@ def verify_unit(unit: dict[str, Any], declared: dict[str, Any]) -> dict[str, Any
             f"{unit['unit']}: imageDigest mismatch — wave pins "
             f"{unit['imageDigest'][:24]}…, declared {declared_digest[:24]}…"
         )
-    rendered, info = render_unit_manifest(unit, text)
+    rendered, info = render_unit_manifest(
+        unit, text, declared.get("workloadIdentityClientId")
+    )
     return {"rendered": rendered, **info}
 
 

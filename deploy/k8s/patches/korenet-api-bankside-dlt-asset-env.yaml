@@ -1,0 +1,29 @@
+# Strategic merge patch: point the bank-side DLT presettlement failover at the
+# tokenized KORE asset aggregate on korechain-settlement.
+#
+# BankSideSettlementService.PostDltPresettlementAsync posts
+#   POST {KoreChainSettlementUrl}/api/v1/assets/{DltPresettlementAsset}/transfer
+# korechain-settlement keys its event streams by aggregate id, NOT the
+# TokenizedAsset.assetId field — the path parameter is resolved via
+# Repository.load(aggregate_id). The asset was tokenized on 2026-12-30 with
+# assetId 26070544-9647-4d04-a8b0-d2138eeee63d and aggregateId
+# 73426963-0ac3-4bb1-9767-394303652d02; holders infinity-nostro-facility and
+# settlement-in-transit are allowlisted and the facility was minted
+# 1,000,000,000.00 KORE (100,000,000,000 base units, decimals=2).
+# Without this env the default asset "KORE" does not exist and every
+# presettlement fails over with HTTP 404 {"detail":"asset not found"}.
+#
+# Apply: kubectl patch deployment korenet-api -n korenet --patch-file deploy/k8s/patches/korenet-api-bankside-dlt-asset-env.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-api
+  namespace: korenet
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-api
+          env:
+            - name: BankSide__Settlement__DltPresettlementAsset
+              value: "73426963-0ac3-4bb1-9767-394303652d02"

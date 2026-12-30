@@ -89,3 +89,109 @@ test('HTTP palette persists across requests and rejects another authenticated pr
   const noSession = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'test-principal': 'user-a' }, body: JSON.stringify({ jsonrpc: '2.0', id: 11, method: 'tools/list' }) });
   assert.equal(noSession.status, 400);
 });
+
+test('a failed server factory releases its only initialization slot', async () => {
+  let attempts = 0;
+  const handler = createSessionfulMcpHandler({
+    principal: () => 'test-principal',
+    maxSessions: 1,
+    createServer: () => { attempts++; throw new Error('fixture startup failure'); },
+  });
+  const req = { method: 'POST', header: () => undefined, body: { method: 'initialize' } };
+  const res = { status: () => { throw new Error('leaked session slot'); } };
+  await assert.rejects(handler(req, res), /fixture startup failure/);
+  await assert.rejects(handler(req, res), /fixture startup failure/);
+  assert.equal(attempts, 2);
+});
+
+test('failed connection is cleaned up and does not strand capacity', async () => {
+  let closed = 0;
+  const handler = createSessionfulMcpHandler({
+    principal: () => 'test-principal',
+    maxSessions: 1,
+    createServer: () => ({
+      connect: async () => { throw new Error('fixture connection failure'); },
+      close: async () => { closed++; },
+    }),
+  });
+  const req = { method: 'POST', header: () => undefined, body: { method: 'initialize' } };
+  const res = { status: () => { throw new Error('leaked session slot'); } };
+  await assert.rejects(handler(req, res), /fixture connection failure/);
+  await assert.rejects(handler(req, res), /fixture connection failure/);
+  assert.equal(closed, 2);
+});
+
+test('real gateway can register, list and call both diagnostic spellings offline', async t => {
+  const { createMcpServer } = require('../dist/index.js');
+  const client = await connect(t, createMcpServer());
+  const names = new Set((await client.listTools()).tools.map(tool => tool.name));
+  for (const name of ['korenet.discover', 'fabric.health', 'agents.discover', 'executor.readiness']) {
+    assert.ok(names.has(name), name);
+    assert.ok(names.has(name.replaceAll('.', '_')), name);
+  }
+  for (const name of ['executor.requirements', 'executor_requirements']) {
+    const correlationId = require('node:crypto').randomUUID();
+    const reply = await client.callTool({ name, arguments: { correlationId } });
+    assert.ok(!reply.isError);
+    assert.equal(parse(reply).provenance.correlationId, correlationId);
+  }
+});
+
+test('transport failures preserve batch ids, null ids and per-call correlation', () => {
+  const { transportFailure } = require('../dist/index.js');
+  const uuid = require('node:crypto').randomUUID();
+  const rpc = { method: 'tools/call', params: { arguments: { correlationId: uuid, private: 'never echo' } } };
+  const body = [{ ...rpc, id: null }, { ...rpc, id: 0 }, { method: 'ping', id: 'x' }, rpc, { id: 2, result: {} }];
+  const replies = transportFailure(body, 'fallback', 'HANDLE');
+  assert.deepEqual(replies.map(r => r.id), [null, 0, 'x']);
+  assert.deepEqual(replies.map(r => r.error.data.correlationId), [uuid, uuid, 'fallback']);
+  assert.ok(replies.every(r => r.error.data.outcome === 'UNKNOWN'));
+  assert.ok(!JSON.stringify(replies).includes('never echo'));
+  assert.equal(transportFailure(body[0], uuid, 'REGISTER').error.data.outcome, 'NOT_DISPATCHED');
+  assert.equal(transportFailure(rpc, uuid, 'HANDLE'), undefined);
+});
+
+test('partial responses end with a correlated SSE error or abort incomplete JSON', () => {
+  const { endFailedMcpResponse } = require('../dist/index.js');
+  const request = { method: 'tools/call', id: 0 };
+  let output;
+  const res = { headersSent: true, end: data => { output = data; }, getHeader: () => 'text/event-stream; charset=utf-8' };
+  endFailedMcpResponse(res, request, 'trace', 'HANDLE');
+  const reply = JSON.parse(output.split('data: ')[1]);
+  assert.equal(reply.id, 0);
+  assert.equal(reply.error.data.outcome, 'UNKNOWN');
+  assert.equal(reply.error.data.correlationId, 'trace');
+  let destroyed = false;
+  endFailedMcpResponse({ ...res, getHeader: () => 'application/json', destroy: () => { destroyed = true; } }, request, 'trace', 'HANDLE');
+  assert.ok(destroyed);
+});
+
+test('an unacknowledged initialization releases capacity for a fresh session', async t => {
+  const app = express();
+  app.use(express.json());
+  const handler = createSessionfulMcpHandler({
+    principal: () => 'session-test', maxSessions: 1, initializationAckMs: 100,
+    createServer: () => makeServer(),
+  });
+  app.all('/mcp', (req, res, next) => handler(req, res).catch(next));
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
+  const url = 'http://127.0.0.1:' + server.address().port + '/mcp';
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize',
+    params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'retry', version: '1' } } });
+  const first = await fetch(url, { method: 'POST', headers, body });
+  assert.equal(first.status, 200);
+  const oldId = first.headers.get('mcp-session-id');
+  assert.ok(oldId);
+  await first.text();
+  await new Promise(resolve => setTimeout(resolve, 250));
+  const retry = await fetch(url, { method: 'POST', headers, body });
+  assert.equal(retry.status, 200);
+  assert.notEqual(retry.headers.get('mcp-session-id'), oldId);
+  await retry.text();
+  const stale = await fetch(url, { method: 'POST', headers: { ...headers, 'mcp-session-id': oldId }, body });
+  assert.equal(stale.status, 404);
+  await stale.text();
+});

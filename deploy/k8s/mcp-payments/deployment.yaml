@@ -12,6 +12,11 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp
 spec:
   replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: mcp-payments
@@ -38,15 +43,18 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
-            # KoreNet-issued observability bearer (same pattern as mcp-settlement).
-            # The public ingress enforces mTLS, so target the in-cluster API service.
-            - name: KORENET_API_BEARER
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-read-jwt
-                  key: KORENET_API_JWT
+            # Render the delegated bindings and immutable image together with
+            # Scripts/render_payment_observer.py before a governed release.
+            # Do not use the retired cluster URL from mcp-common-config.
             - name: KORENET_API_BASE_URL
-              value: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-common-config
+                  key: KORENET_API_BASE_URL
+            - name: KORENET_USE_CLUSTER_INTERNAL
+              value: "false"
+            - name: KORENET_API_INTERNAL_URL
+              value: "$(KORENET_API_BASE_URL)"
           envFrom:
             - configMapRef:
                 name: mcp-common-config

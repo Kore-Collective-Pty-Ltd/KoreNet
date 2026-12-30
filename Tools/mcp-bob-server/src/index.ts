@@ -15,6 +15,7 @@ import { executionSchema, executeOperations, operationsReadiness } from './execu
 import { writeAudit } from './repositoryAudit';
 import { auditIngress } from './ingressAudit';
 import { createEntraAuth, entraAuthEnabled } from './entraAuth';
+import { gatewayExecutionCaller, gatewayExecutionContext, isGatewayExecutionPrincipal, gatewayExecutionHttpAllowed } from './gatewayExecutionAuth';
 
 type ToolDefinition = {
   key: string;
@@ -430,10 +431,27 @@ function createServer(): McpServer {
       }
     });
 
+  registerTool('bob_executeGatewayOperations', 'Execute an independently signed, exact-scope operational runbook from the dedicated gateway workload only. Existing executor PNR, approval, nonce, registry and audit controls apply.',
+    { tenantId: z.literal(TENANT_ID), request: executionSchema },
+    async ({ tenantId, request: execution }: { tenantId: string; request: z.infer<typeof executionSchema> }) => {
+      if (gatewayExecutionContext.getStore()?.allowed !== true || process.env.BOB_GATEWAY_EXECUTION_ENABLED !== 'true') {
+        return result({ tenantId, correlationId: execution.correlationId, status: 'BLOCKED', executionAttempted: false });
+      }
+      try {
+        log(execution.correlationId, 'LOW', 'bob_executeGatewayOperations forwarding', { tenantId, runbookId: execution.runbookId });
+        return result({ tenantId, correlationId: execution.correlationId, executorResult: await executeOperations(execution) });
+      } catch {
+        return result({ tenantId, correlationId: execution.correlationId, status: 'UNKNOWN', automaticRetry: false });
+      }
+    });
+
   registerTool('bob_executeOperations', 'Forward a signed Argo control or umbrella promotion request to the registered executor. All executor approval, PNR and audit gates apply. Never retries uncertain execution.',
     { tenantId: z.literal(TENANT_ID), request: executionSchema },
     async ({ tenantId, request: execution }: { tenantId: string; request: z.infer<typeof executionSchema> }) => {
       try {
+        if (gatewayExecutionContext.getStore()?.gatewayPrincipal) {
+          return result({tenantId,correlationId:execution.correlationId,status:'BLOCKED',executionAttempted:false});
+        }
         log(execution.correlationId, 'LOW', 'bob_executeOperations forwarding', { tenantId, runbookId: execution.runbookId });
         return result({ tenantId, correlationId: execution.correlationId, executorResult: await executeOperations(execution) });
       } catch (error) {
@@ -500,7 +518,16 @@ async function main(): Promise<void> {
       log('startup', 'HIGH', 'Entra bearer auth NOT enabled on /mcp — set ENTRA_TENANT_ID + ENTRA_AUDIENCE', { tenantId: TENANT_ID });
     }
     app.all('/mcp', async (req, res, next) => {
-      try { await handleMcpHttpRequest(sessions, req, res); } catch (error: unknown) { next(error); }
+      try {
+        const claims = (req as Request & { entra?: unknown }).entra;
+        const gatewayAllowed = entraAuthEnabled() && gatewayExecutionCaller(claims);
+        const gatewayPrincipal = isGatewayExecutionPrincipal(claims);
+        if (!gatewayExecutionHttpAllowed(req.body,gatewayAllowed,gatewayPrincipal)) {
+          res.status(403).json({jsonrpc:'2.0',error:{code:-32001,message:'Execution identity not authorized'},id:null});
+          return;
+        }
+        await gatewayExecutionContext.run({allowed:gatewayAllowed,gatewayPrincipal}, () => handleMcpHttpRequest(sessions, req, res));
+      } catch (error: unknown) { next(error); }
     });
     app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT} (MCP HTTP at /mcp)`, { tenantId: TENANT_ID, repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH }));
   } else {

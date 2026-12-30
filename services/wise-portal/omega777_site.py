@@ -89,6 +89,13 @@ ADMIN_MODE: Dict[str, Any] = {
         "Escrow",
         "Reservations",
     ],
+    "receive": [
+        "Account Details",
+        "Receive Currencies",
+        "Inbound Instructions",
+        "Inbound Status",
+        "Inbound Reconciliation",
+    ],
     "repair": [
         "Diagnose",
         "Repair Cases",
@@ -267,8 +274,17 @@ def _certification_candidates() -> list[str]:
     here = os.path.dirname(os.path.abspath(__file__))
     return [
         os.environ.get("OMEGA_CAPABILITY_CERTIFICATION_PATH", ""),
-        os.path.join(here, "..", "..", "config", "supernodes", "omega-capability-certification.v1.json"),
-        os.path.join("/app", "config", "supernodes", "omega-capability-certification.v1.json"),
+        os.path.join(
+            here,
+            "..",
+            "..",
+            "config",
+            "supernodes",
+            "omega-capability-certification.v1.json",
+        ),
+        os.path.join(
+            "/app", "config", "supernodes", "omega-capability-certification.v1.json"
+        ),
     ]
 
 
@@ -380,7 +396,9 @@ def _tier_label(tier: Any) -> str:
         return f"Tier-{tier}"
 
 
-def _public_capability(cap: Dict[str, Any], reverse: Dict[str, list[str]]) -> Dict[str, Any]:
+def _public_capability(
+    cap: Dict[str, Any], reverse: Dict[str, list[str]]
+) -> Dict[str, Any]:
     cap_id = cap.get("catalogueId") or ""
     public = {
         **cap,
@@ -410,7 +428,13 @@ def _capability_summary(capabilities: list[Dict[str, Any]]) -> Dict[str, Any]:
         label = _tier_label(cap.get("tier"))
         row = tiers.setdefault(
             label,
-            {"tier": cap.get("tier"), "total": 0, "byCertification": {}, "byLiveState": {}, "byVerification": {}},
+            {
+                "tier": cap.get("tier"),
+                "total": 0,
+                "byCertification": {},
+                "byLiveState": {},
+                "byVerification": {},
+            },
         )
         row["total"] += 1
         for field, target in (
@@ -434,9 +458,8 @@ def _capability_summary(capabilities: list[Dict[str, Any]]) -> Dict[str, Any]:
             "total": len(capabilities),
             "byCertification": count("certification"),
             "byLiveState": count("liveState"),
-            "converged": len(capabilities) > 0 and all(
-                cap.get("certification") == "CERTIFIED" for cap in capabilities
-            ),
+            "converged": len(capabilities) > 0
+            and all(cap.get("certification") == "CERTIFIED" for cap in capabilities),
             "canonicalTierNote": "release aggregate over the canonical tiers, not a rewritten catalogue tier",
         },
     }
@@ -477,15 +500,24 @@ def _filter_capabilities(doc: Dict[str, Any], args: Any) -> list[Dict[str, Any]]
 
     def keep(cap: Dict[str, Any]) -> bool:
         haystack = " ".join(
-            [cap.get("catalogueId") or "", cap.get("name") or "", " ".join(cap.get("directiveNames") or [])]
+            [
+                cap.get("catalogueId") or "",
+                cap.get("name") or "",
+                " ".join(cap.get("directiveNames") or []),
+            ]
         ).lower()
         if q and q not in haystack:
             return False
-        if name and name not in (cap.get("name") or "").lower() and not any(
-            name in d.lower() for d in cap.get("directiveNames") or []
+        if (
+            name
+            and name not in (cap.get("name") or "").lower()
+            and not any(name in d.lower() for d in cap.get("directiveNames") or [])
         ):
             return False
-        if tier and tier not in {str(cap.get("tier")).lower(), (cap.get("tierLabel") or "").lower()}:
+        if tier and tier not in {
+            str(cap.get("tier")).lower(),
+            (cap.get("tierLabel") or "").lower(),
+        }:
             return False
         if live_state and (cap.get("liveState") or "").lower() != live_state:
             return False
@@ -504,7 +536,10 @@ def _filter_capabilities(doc: Dict[str, Any], args: Any) -> list[Dict[str, Any]]
 def omega777_catalogue_payload(args: Any) -> Dict[str, Any]:
     loaded = load_omega_certification()
     doc = loaded["document"]
-    all_caps = [_public_capability(c, _directive_reverse(doc)) for c in doc.get("capabilities") or []]
+    all_caps = [
+        _public_capability(c, _directive_reverse(doc))
+        for c in doc.get("capabilities") or []
+    ]
     filtered = _filter_capabilities(doc, args)
     return {
         "artifact": _artifact_meta(loaded),
@@ -548,18 +583,23 @@ def omega777_capability_detail(cap_id: str) -> Optional[Dict[str, Any]]:
         return None
     exact_id = capability.get("catalogueId") or cap_id
     applicable = [
-        sn for sn in doc.get("supernodes") or []
+        sn
+        for sn in doc.get("supernodes") or []
         if exact_id in (sn.get("capabilities") or [])
     ]
     blockers = [
-        blocker for blocker in doc.get("blockers") or []
+        blocker
+        for blocker in doc.get("blockers") or []
         if _blocker_applies(blocker, exact_id)
     ]
     related = [
         _public_capability(c, reverse)
         for c in doc.get("capabilities") or []
         if c.get("catalogueId") != exact_id
-        and (c.get("name") == capability.get("name") or c.get("tier") == capability.get("tier"))
+        and (
+            c.get("name") == capability.get("name")
+            or c.get("tier") == capability.get("tier")
+        )
     ][:12]
     return {
         "artifact": _artifact_meta(loaded),
@@ -574,7 +614,9 @@ def omega777_capability_detail(cap_id: str) -> Optional[Dict[str, Any]]:
     }
 
 
-def _action_evidence(action: str, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def _action_evidence(
+    action: str, extra: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
     env = {
         "correlationId": _correlation_id(),
         "actor": "wise-portal/omega777-site",
@@ -583,9 +625,10 @@ def _action_evidence(action: str, extra: Optional[Dict[str, Any]] = None) -> Dic
     }
     if extra:
         env.update(extra)
-    env["receiptHash"] = "sha256:" + hashlib.sha256(
-        json.dumps(env, sort_keys=True).encode("utf-8")
-    ).hexdigest()
+    env["receiptHash"] = (
+        "sha256:"
+        + hashlib.sha256(json.dumps(env, sort_keys=True).encode("utf-8")).hexdigest()
+    )
     return env
 
 
@@ -629,7 +672,11 @@ def classify_repair_action(action: str) -> Dict[str, Any]:
         "executionAllowed": False,
         "executionPath": "governed runbook-executor only; classification here never executes repairs",
         "repairDoesNotEqualPass": True,
-        "requiredNextState": "HUMAN_REVIEW" if classification in ("AR-3", "AR-4") else "GOVERNED_RUNBOOK_REVIEW",
+        "requiredNextState": (
+            "HUMAN_REVIEW"
+            if classification in ("AR-3", "AR-4")
+            else "GOVERNED_RUNBOOK_REVIEW"
+        ),
     }
 
 
@@ -690,7 +737,10 @@ def register_omega777_site(app: Flask, url_prefix: str = "/api/wise/portal") -> 
                     "summary": (loaded["document"].get("summary") or {}),
                     "evidence": _action_evidence(
                         "reload-omega777-certification-artifact",
-                        {"artifactState": loaded["state"], "artifactHash": meta.get("sha256")},
+                        {
+                            "artifactState": loaded["state"],
+                            "artifactHash": meta.get("sha256"),
+                        },
                     ),
                 }
             ),
@@ -1142,6 +1192,184 @@ async function render(){
   return renderAdmin(c);
 }
 
+// ── Live Wise send/receive surfaces (bound to KoreNet.API via portal proxy) ──
+
+function wiseResult(c,r){
+  c.className='result '+(r&&r.success?'pass':'fail');
+  c.style.display='block';
+  c.innerHTML='<pre>'+esc(JSON.stringify(r,null,2))+'</pre>';
+}
+
+function sendFlowCard(){
+  const c=el('div','card');
+  c.innerHTML=
+    '<h2>New Transfer — live Wise flow</h2>'+
+    '<p class="muted">Bound to the authenticated Wise API through KoreNet.API. Every step renders the real provider response; errors and disabled states are shown, never simulated.</p>'+
+    '<form id="sf-corridor"><div class="toolbar" style="grid-template-columns:1fr 1fr 1fr 1fr auto">'+
+    '<span><label>amount</label><input name="amount" type="number" min="0.01" step="0.01" required></span>'+
+    '<span><label>source</label><input name="source" maxlength="3" placeholder="ZAR" required></span>'+
+    '<span><label>target</label><input name="target" maxlength="3" placeholder="EUR" required></span>'+
+    '<span><label>reference</label><input name="reference" placeholder="payment reference"></span>'+
+    '<button type="submit">1 · Requirements</button></div></form>'+
+    '<div id="sf-req"></div>'+
+    '<form id="sf-beneficiary" style="display:none"><div class="grid3" id="sf-fields"></div>'+
+    '<button class="go" type="submit">2 · Create beneficiary</button></form>'+
+    '<div id="sf-bene-out"></div>'+
+    '<div id="sf-quote-box" style="display:none"><button class="go" id="sf-quote-btn" type="button">3 · Get live quote</button>'+
+    '<pre class="raw" id="sf-quote"></pre></div>'+
+    '<div id="sf-send-box" style="display:none"><button class="go" id="sf-send-btn" type="button">4 · Review &amp; Send</button>'+
+    '<pre class="raw" id="sf-send"></pre></div>'+
+    '<div id="sf-status-box"><div class="toolbar" style="grid-template-columns:1fr auto"><span><label>transfer id</label><input id="sf-tid" placeholder="Wise transfer id"></span><button id="sf-status-btn" type="button">Track</button></div>'+
+    '<pre class="raw" id="sf-status"></pre></div>';
+  const st={recipientId:null,quote:null,corridor:null};
+  const q=s=>c.querySelector(s);
+  const out=q('#sf-req'),bOut=q('#sf-bene-out'),quoteBox=q('#sf-quote-box'),
+        sendBox=q('#sf-send-box'),statusBox=q('#sf-status-box');
+
+  q('#sf-corridor').onsubmit=async e=>{
+    e.preventDefault();const fd=new FormData(e.target);
+    const p=new URLSearchParams({source:fd.get('source'),target:fd.get('target'),sourceAmount:fd.get('amount')});
+    out.innerHTML='<div class="notice">Loading provider account requirements…</div>';
+    const r=await fetchJSON('/api/wise/portal/account-requirements?'+p);
+    if(!r.success){out.innerHTML='<div class="errorbox">Account requirements unavailable: '+esc(r.message||JSON.stringify(r))+'</div>';return}
+    // Wise returns an array of account-type requirement objects; render the first
+    // usable type's fields dynamically — never hardcode bank identifiers.
+    const types=Array.isArray(r.provider)?r.provider:[];
+    if(!types.length){out.innerHTML='<div class="errorbox">Provider returned no recipient types for this corridor.</div>';return}
+    const t=types[0];
+    st.corridor={amount:Number(fd.get('amount')),source:String(fd.get('source')).toUpperCase(),
+      target:String(fd.get('target')).toUpperCase(),reference:fd.get('reference')||'',type:t.type||'iban'};
+    const fields=q('#sf-fields');fields.innerHTML='';
+    (t.fields||[]).forEach(f=>{
+      const name='sf-f-'+f.key;
+      const wrap=el('span');
+      wrap.innerHTML='<label>'+esc(f.name||f.key)+(f.required?' *':'')+'</label>'+
+        '<input name="'+esc(name)+'" '+(f.required?'required':'')+' placeholder="'+esc(f.example||'')+'">';
+      fields.appendChild(wrap);
+    });
+    if(!(t.fields||[]).some(f=>f.key==='accountHolderName')){
+      const wrap=el('span');
+      wrap.innerHTML='<label>account holder name *</label><input name="sf-f-accountHolderName" required>';
+      fields.appendChild(wrap);
+    }
+    const bf=q('#sf-beneficiary');bf.style.display='block';
+    out.innerHTML='<div class="result pass">Provider requirements loaded — '+esc(t.type||'account')+' type. Fill beneficiary details.</div>';
+  };
+
+  q('#sf-beneficiary').onsubmit=async e=>{
+    e.preventDefault();const fd=new FormData(e.target);
+    const details={};let holder='';
+    q('#sf-fields').querySelectorAll('input').forEach(inp=>{
+      const key=inp.name.replace('sf-f-','');
+      if(key==='accountHolderName')holder=inp.value;else if(inp.value)details[key]=inp.value;
+    });
+    if(!holder)holder=details.accountHolderName||'';
+    bOut.innerHTML='<div class="notice">Creating beneficiary via Wise…</div>';
+    const r=await fetchJSON('/api/wise/portal/recipients',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({accountHolderName:holder,currency:st.corridor.target,type:st.corridor.type,details})});
+    if(!r.success){bOut.innerHTML='<div class="errorbox">Beneficiary creation failed: '+esc(r.message||JSON.stringify(r.provider||r))+'</div>';return}
+    st.recipientId=(r.provider&&(r.provider.id|| (Array.isArray(r.provider)?r.provider[0]&&r.provider[0].id:null)))||null;
+    wiseResult(bOut,r);
+    quoteBox.style.display='block';sendBox.style.display='block';
+  };
+
+  q('#sf-quote-btn').onclick=async()=>{
+    const qd=q('#sf-quote');qd.textContent='Requesting live quote…';
+    const r=await fetchJSON('/api/wise/portal/quote',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({amount:st.corridor.amount,sourceCurrency:st.corridor.source,targetCurrency:st.corridor.target})});
+    q.textContent=JSON.stringify(r,null,2);st.quote=r;
+  };
+
+  c.querySelector('#sf-send-btn').onclick=async()=>{
+    const s=c.querySelector('#sf-send');s.textContent='Submitting transfer…';
+    const fd=new FormData(c.querySelector('#sf-corridor'));
+    const holder=(document.querySelector('#sf-f-accountHolderName')||{}).value||'';
+    const details={};q('#sf-fields').querySelectorAll('input').forEach(inp=>{
+      const key=inp.name.replace('sf-f-','');if(key!=='accountHolderName'&&inp.value)details[key]=inp.value});
+    const body={amount:st.corridor.amount,currency:st.corridor.target,
+      recipientName:holder||details.accountHolderName||'',
+      recipientAccount:details.iban||details.accountNumber||details.account||details.sortCode||'',
+      reference:st.corridor.reference||('KoreNet '+st.corridor.source+'>'+st.corridor.target)};
+    const r=await fetchJSON('/api/wise/portal/transfer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    s.textContent=JSON.stringify(r,null,2);
+    if(r&&(r.transferId||r.success)){
+      const tid=r.transferId||'';
+      if(tid)c.querySelector('#sf-tid').value=tid;
+    }
+  };
+
+  c.querySelector('#sf-status-btn').onclick=async()=>{
+    const tid=c.querySelector('#sf-tid').value.trim();
+    const s=c.querySelector('#sf-status');
+    if(!tid){s.textContent='Enter a Wise transfer id';return}
+    s.textContent='Fetching provider status…';
+    const r=await fetchJSON('/api/wise/portal/transfer-status/'+encodeURIComponent(tid));
+    s.textContent=JSON.stringify(r,null,2);
+  };
+  return c;
+}
+
+function beneficiariesCard(){
+  const c=el('div','card');
+  c.innerHTML='<h2>Beneficiaries — live Wise accounts</h2>'+
+    '<p class="muted">Recipient accounts stored at Wise for this profile. Loaded from the provider; empty means the provider has none.</p>'+
+    '<button id="b-load" type="button">Load beneficiaries</button><pre class="raw" id="b-list">not loaded</pre>';
+  c.querySelector('#b-load').onclick=async()=>{
+    const pre=c.querySelector('#b-list');pre.textContent='Loading…';
+    const r=await fetchJSON('/api/wise/portal/recipients');
+    pre.textContent=JSON.stringify(r,null,2);
+  };
+  return c;
+}
+
+function receiveCard(){
+  const c=el('div','card');
+  c.innerHTML='<h2>Receive — Wise account details</h2>'+
+    '<p class="muted">Multi-currency account details and inbound capabilities straight from the authenticated Wise profile. Only provider-returned fields are shown; no account numbers are invented.</p>'+
+    '<div class="toolbar" style="grid-template-columns:1fr 1fr auto"><button id="rc-details" type="button">Account details</button>'+
+    '<button id="rc-caps" type="button">Receive currencies</button><span></span></div>'+
+    '<pre class="raw" id="rc-out">not loaded</pre>'+
+    '<h3 style="margin-top:14px">Inbound status lookup</h3>'+
+    '<div class="toolbar" style="grid-template-columns:1fr auto"><span><label>transfer / payment ref</label><input id="rc-tid" placeholder="Wise transfer id"></span><button id="rc-status" type="button">Check</button></div>'+
+    '<pre class="raw" id="rc-status-out"></pre>';
+  const out=c.querySelector('#rc-out');
+  c.querySelector('#rc-details').onclick=async()=>{out.textContent='Loading account details…';
+    out.textContent=JSON.stringify(await fetchJSON('/api/wise/portal/receive/account-details'),null,2)};
+  c.querySelector('#rc-caps').onclick=async()=>{out.textContent='Loading receive capabilities…';
+    out.textContent=JSON.stringify(await fetchJSON('/api/wise/portal/receive/capabilities'),null,2)};
+  c.querySelector('#rc-status').onclick=async()=>{
+    const tid=c.querySelector('#rc-tid').value.trim(),o=c.querySelector('#rc-status-out');
+    if(!tid){o.textContent='Enter a reference';return}
+    o.textContent='Checking…';
+    o.textContent=JSON.stringify(await fetchJSON('/api/wise/portal/transfer-status/'+encodeURIComponent(tid)),null,2);
+  };
+  return c;
+}
+
+function fundingSourcesCard(){
+  const c=el('div','card');
+  c.innerHTML='<h2>Funding sources — vault registry + Wise profile</h2>'+
+    '<p class="muted">Recorded vault balances and live Wise profile balances. Recorded balances are <b>not</b> spendable evidence — spendability requires settled + bank-confirmed + USETTL-authorised checks. Selection here stages intent only; no reservation or transfer is created.</p>'+
+    '<button id="fs-load" type="button">Load funding sources</button>'+
+    '<div id="fs-vaults"></div><div id="fs-wise"></div>';
+  c.querySelector('#fs-load').onclick=async()=>{
+    const v=c.querySelector('#fs-vaults'),w=c.querySelector('#fs-wise');
+    v.innerHTML='<div class="notice">Loading…</div>';w.innerHTML='';
+    const r=await fetchJSON('/api/wise/portal/funding-sources');
+    if(r.error||r.success===false){v.innerHTML='<div class="errorbox">'+esc(r.error||r.message||'unavailable')+'</div>';return}
+    const rows=(r.vaultSources||[]).map(x=>
+      '<tr><td class="mono">'+esc(x.vaultId)+'</td><td>'+esc(x.name||'—')+'</td><td>'+esc(x.currency)+'</td>'+
+      '<td>'+esc(x.availableBalance)+'</td><td>'+esc(x.reservedBalance)+'</td><td>'+esc(x.recordedBalance)+'</td>'+
+      '<td><span class="pill warn">'+esc(x.evidence.evidenceClass)+'</span></td></tr>').join('');
+    v.innerHTML='<h3>Vault sources ('+(r.vaultSources||[]).length+')</h3>'+
+      (rows?'<div class="table-wrap"><table class="cap-table"><thead><tr><th>Vault</th><th>Name</th><th>CCY</th><th>Available</th><th>Reserved</th><th>Recorded</th><th>Evidence</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="notice">No vault balances recorded.</div>')+
+      '<p class="muted">'+esc(r.fundingRule||'')+'</p>';
+    const wp=r.wiseProfile||{};
+    w.innerHTML='<h3>Wise profile balances</h3><pre class="raw">'+esc(JSON.stringify(wp.success?wp.balances:{success:wp.success,message:wp.message},null,2))+'</pre>';
+  };
+  return c;
+}
+
 async function renderSimple(c){
   const k=state.simple;
   if(k==='SEND'){
@@ -1152,6 +1380,9 @@ async function renderSimple(c){
       (()=>{const d=el('div');['Auto Validate','Auto Route','Escrow When Required',
         'Evidence Capture LOCKED'].forEach(t=>d.appendChild(
         tag(t,/LOCKED/.test(t)?'lock':'')));return d})()));
+    c.appendChild(sendFlowCard());
+    c.appendChild(beneficiariesCard());
+    c.appendChild(receiveCard());
     c.appendChild(transferPreflightCard());
   }else if(k==='TRACK'){
     c.appendChild(card('Track transfer',
@@ -1185,6 +1416,8 @@ async function renderAdmin(c){
     c.appendChild(await apexLiveCard('Payment type evidence — Apex Elite','/api/apex-elite/payments'));
     if(/track|receipt/i.test(it))c.appendChild(uetrTrackingCard());
     if(/beneficiar|review|track/i.test(it))c.appendChild(ukCard());
+    if(/new transfer|review|quote|fx/i.test(it))c.appendChild(sendFlowCard());
+    if(/beneficiar/i.test(it))c.appendChild(beneficiariesCard());
   }else if(g==='sendControls'){
     const u=el('ul','spec');
     CFG.adminMode.sendControls.forEach(s=>{
@@ -1221,6 +1454,13 @@ async function renderAdmin(c){
     c.appendChild(currencyControlCard());
     const fundingEndpoint={'Balances / Accounts':'/api/apex-elite/accounts','Funding Sources':'/api/apex-elite/bank-rails','Royal Vaults':'/api/apex-elite/vaults','Escrow':'/api/apex-elite/escrow','Reservations':'/api/apex-elite/payments'}[it];
     if(fundingEndpoint)c.appendChild(await apexLiveCard('Funding evidence — '+it,fundingEndpoint));
+    c.appendChild(fundingSourcesCard());
+  }else if(g==='receive'){
+    c.appendChild(card('Receive \u2014 '+it,
+      el('p','muted','Inbound surface bound to the live Wise profile. Only provider-returned data is displayed; nothing is synthesised.')));
+    c.appendChild(receiveCard());
+    c.appendChild(beneficiariesCard());
+    c.appendChild(await apexLiveCard('Receive evidence — '+it,'/api/apex-elite/accounts'));
   }else if(g==='repair'){
     const spec=await fetchJSON('/api/wise/portal/repair/spec');
     const re=spec.repairEngine||{};

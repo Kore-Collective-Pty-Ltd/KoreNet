@@ -59,8 +59,21 @@ def economic_instruction_hash(instruction: Dict[str, Any]) -> str:
 
 
 def resolve_lick_key() -> bytes:
-    key = os.environ.get("LICK_HMAC_KEY") or os.environ.get("LICK__HmacKey") or ""
-    return key.encode("utf-8")
+    """LICK key resolution aligned with the production node-desk connector:
+    base64-shaped values are base64-decoded, everything else is raw UTF-8.
+    Both surfaces must derive the SAME effective key from the same env value,
+    or signatures minted in one lane never verify in the other."""
+    raw = os.environ.get("LICK_HMAC_KEY") or os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK__HmacKey") or ""
+    if not raw:
+        return b""
+    import base64
+    import re
+    if re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", raw) and len(raw) % 4 == 0:
+        try:
+            return base64.b64decode(raw)
+        except Exception:
+            pass
+    return raw.encode("utf-8")
 
 
 def lick_sign(payload: Dict[str, Any], key: bytes) -> str:

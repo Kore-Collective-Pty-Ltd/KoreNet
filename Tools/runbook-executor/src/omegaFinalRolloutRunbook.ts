@@ -26,6 +26,8 @@ export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
 export const KORENET_API_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-API-ROLLOUT-001';
+export const KORENET_NS_API_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-NS-API-ROLLOUT-001';
 export const KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001';
 
@@ -276,6 +278,20 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       body.trim() === 'Healthy'
         ? null
         : 'korenet-api readiness must return Healthy',
+  },
+  [KORENET_NS_API_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_NS_API',
+    namespace: 'korenet',
+    deployment: 'korenet-api',
+    container: 'korenet-api',
+    podSelector: 'app.kubernetes.io/name=korenet-api,app.kubernetes.io/instance=korenet-api',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'http://korenet-api.korenet.svc.cluster.local:8080/health/ready',
+    verify: (body) =>
+      body.trim() === 'Healthy'
+        ? null
+        : 'korenet-ns korenet-api readiness must return Healthy',
   },
   [KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID]: {
     runbookId: KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,

@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
   KORENET_API_ROLLOUT_RUNBOOK_ID,
+  KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
   KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
@@ -58,6 +59,11 @@ describe('OmegaFinal rollout registration', () => {
       'KORENET_API_ROLLOUT_RUNBOOK_ID',
     ],
     [
+      KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-KORENET-NS-API-ROLLOUT-001.yaml',
+      'KORENET_NS_API_ROLLOUT_RUNBOOK_ID',
+    ],
+    [
       KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
       'config/runbooks/RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001.yaml',
       'KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID',
@@ -80,6 +86,7 @@ describe('OmegaFinal rollout registration', () => {
       'MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID',
       'WISE_PORTAL_ROLLOUT_RUNBOOK_ID',
       'KORENET_API_ROLLOUT_RUNBOOK_ID',
+      'KORENET_NS_API_ROLLOUT_RUNBOOK_ID',
       'KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID',
     ]) {
       const registration = index.slice(index.indexOf(`runbookId: ${marker}`));

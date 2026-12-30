@@ -1,0 +1,81 @@
+name: GO LIVE readback image build
+
+# Candidate image only: no cluster, permission, PNR or Entra changes.
+# Existing RB-MCP-GOLIVE-SCOPE-ROLLOUT-001 remains the separate signed release.
+on:
+  pull_request:
+    paths:
+      - 'Tools/mcp-golive-server/**'
+      - '.github/workflows/golive-readback-image-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/mcp-golive-server/**'
+      - '.github/workflows/golive-readback-image-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/mcp-golive-server
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Tools/mcp-golive-server/package-lock.json
+      - name: Verify deployment-source selection and Kubernetes response normalization
+        working-directory: Tools/mcp-golive-server
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test -- --runInBand --passWithNoTests=false
+      - name: Build candidate locally without deployment credentials
+        run: |
+          docker build -t golive-readback-ci Tools/mcp-golive-server
+  publish:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/mcp-golive-server
+      - name: Azure login using existing deployment federation
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build and publish candidate under exact source SHA
+        run: |
+          set -euo pipefail
+          az acr build --registry korenetsacr \
+            --image "mcp/golive:$GITHUB_SHA" \
+            --file Tools/mcp-golive-server/Dockerfile \
+            Tools/mcp-golive-server
+          digest=$(az acr repository show --name korenetsacr \
+            --image "mcp/golive:$GITHUB_SHA" --query digest -o tsv)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          mkdir -p golive-image
+          printf 'korenetsacr.azurecr.io/mcp/golive@%s\n' "$digest" > golive-image/image.txt
+          printf '%s\n' "$GITHUB_SHA" > golive-image/source-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: golive-readback-image
+          path: golive-image/
+          if-no-files-found: error
+      - name: Logout
+        if: always()
+        run: az logout || true

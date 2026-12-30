@@ -1,0 +1,10 @@
+# Dedicated build context: root ignore previously excluded signing-portal.
+**
+!services/
+!services/signing-portal/
+!services/signing-portal/**
+!services/shared/
+!services/shared/**
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
