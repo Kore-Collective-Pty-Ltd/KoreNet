@@ -225,6 +225,7 @@ def test_resolve_lick_hmac_key_bad_0x_hex_raises():
         ("VISIBLE", STATUS_PENDING),
         ("SPENDABLE", STATUS_SETTLED),
         ("settled", STATUS_SETTLED),  # case-insensitive
+        ("FINAL", STATUS_SETTLED),  # koreStatus terminal state
         ("  posted  ", STATUS_POSTED),  # trims whitespace
     ],
 )

@@ -23186,7 +23186,7 @@ wise:
   - name: FABRIC_GATEWAY_CREDENTIAL_SECRET_REF
     value: korenet-secrets/fabric-gateway-credential
   image:
-    digest: sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3
+    digest: sha256:e120e02bc72dfb037b67a46c14d7250d99d765a777e8f850c515ff2582f3d07e
     repository: korenetsacr.azurecr.io/wise-portal
   readinessProbe:
     failureThreshold: 3
@@ -24775,7 +24775,7 @@ transaction-gate:
   - *id003
 treasury-assert:
   image:
-    digest: sha256:8d31d8dece409d935b1810765385de4b459ee8be00d46da39d7034cdc3bf0eca
+    digest: sha256:a1fefd3e8da1cb9bf9003438f99b5081be816ff1393e29f5efce4b975ebe50b3
 treasury-dashboard-build:
   image:
     digest: sha256:69b276972a3b01ce718be94e152ef9dbd3cc3eec57c0ebf76d1494962baa0b41

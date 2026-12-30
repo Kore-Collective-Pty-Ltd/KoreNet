@@ -444,6 +444,11 @@ function validateParameters(
   return null;
 }
 
+function imageDigest(image: string): string {
+  const at = image.lastIndexOf('@');
+  return at === -1 ? image : image.slice(at);
+}
+
 function podSelectorFor(definition: RolloutDefinition): string {
   return definition.podSelector ?? `app=${definition.deployment}`;
 }
@@ -551,7 +556,8 @@ export function dispatchOmegaFinalRolloutRunbook(
 
   const current = readCurrentImage(definition, kubectl);
   if (current.status !== 0) return failed('current image query failed', current.stderr);
-  if (definition.verifyPodImages && current.stdout.trim() !== rollbackImage) {
+  if (definition.verifyPodImages
+    && imageDigest(current.stdout.trim()) !== imageDigest(rollbackImage)) {
     return failed('current image must match the attested immutable rollbackImage');
   }
   if (definition.verifyPodImages) {

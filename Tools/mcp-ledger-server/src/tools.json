@@ -12,6 +12,12 @@
       "params": []
     },
     {
+      "name": "ledger_getReportingSnapshot",
+      "description": "Read authenticated ledger pipeline counters. Unavailable if any counter query fails.",
+      "path": "/api/v1/ledger/reporting/snapshot",
+      "params": []
+    },
+    {
       "name": "ledger_getFinalityStatus",
       "description": "Get ledger finality summary over ledger_finality.transactions (settled, violations, unsigned, missing chain hash).",
       "path": "/api/v1/ledger/finality",

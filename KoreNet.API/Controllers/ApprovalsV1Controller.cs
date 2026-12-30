@@ -58,6 +58,34 @@ public sealed class ApprovalsV1Controller : ControllerBase
         return Ok(queue.Select(MapQueueItem).ToList());
     }
 
+    // Exact handoff from the read-only signing portal. This endpoint never
+    // substitutes the global queue or imports email-roster roles as entitlement.
+    [HttpGet("assigned")]
+    public async Task<IActionResult> GetAssigned([FromQuery] string requestId)
+    {
+        if (string.IsNullOrWhiteSpace(requestId) || requestId.Length > 200 || requestId != requestId.Trim())
+            return BadRequest();
+        if (User.Identity?.IsAuthenticated != true)
+            return Unauthorized();
+
+        // Use the same actor and signed role claims as Approve/Reject. If that
+        // actor cannot be bound to an authenticated subject/email alias, deny.
+        var actor = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+        var (identities, _) = ApprovalController.ResolvePendingApprovalReader(User);
+        if (string.IsNullOrWhiteSpace(actor) ||
+            !identities.Contains(actor, StringComparer.OrdinalIgnoreCase))
+            return NotFound();
+
+        var scoped = await _approvalWorkflow.GetPendingApprovalsForUserAsync(actor, GetActorRoles());
+        var matches = ApprovalController.FilterPendingApprovalInbox(scoped, identities)
+            .Where(item => string.Equals(item.RequestId, requestId, StringComparison.Ordinal))
+            .Take(2).ToArray();
+        if (matches.Length != 1)
+            return NotFound();
+        // Eligibility is not approval. SubmitVoteAsync still rechecks policy.
+        return Ok(new[] { MapQueueItem(matches[0]) });
+    }
+
     [HttpGet("errors")]
     public async Task<IActionResult> GetErrors([FromQuery] int limit = 100, CancellationToken ct = default)
     {

@@ -14,6 +14,7 @@ COPY services/wise-portal/omega777_site.py .
 COPY services/wise-portal/currency_controls.py .
 COPY services/wise-portal/uk_modulus.py .
 COPY services/wise-portal/uk_modulus_ruleset.json .
+COPY services/wise-portal/wise_payments.py .
 COPY config/supernodes/omega-capability-certification.v1.json /app/config/supernodes/omega-capability-certification.v1.json
 COPY services/shared /app/shared
 

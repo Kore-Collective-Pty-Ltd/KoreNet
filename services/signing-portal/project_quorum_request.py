@@ -25,6 +25,8 @@ import json
 import sys
 from pathlib import Path
 
+from quorum_request_validation import validate_request, validate_projection_spec
+
 # signerId -> (email, display name). Extend as signers are onboarded; the
 # authoritative signer list stays in the QUORUM_REQUEST file itself.
 SIGNER_DIRECTORY = {
@@ -60,6 +62,7 @@ recorded in the attached quorum request payload.
 
 def build_spec(request_path: Path) -> dict:
     doc = json.loads(request_path.read_text(encoding="utf-8"))
+    validate_request(doc)
     request_id = doc["requestId"]
     runbook_id = doc["runbookId"]
 
@@ -89,7 +92,7 @@ def build_spec(request_path: Path) -> dict:
             )
         signers.append({"email": email, "name": name, "order": i + 1})
 
-    return {
+    spec = {
         "subject": f"QUORUM SIGNATURE REQUEST — {runbook_id}",
         "message": (
             f"Sovereign quorum request {request_id} for runbook {runbook_id}. "
@@ -99,19 +102,29 @@ def build_spec(request_path: Path) -> dict:
         "created_by": {"name": "ACB Ops", "email": "acbops@korenet.cloud"},
         "signers": signers,
     }
+    validate_projection_spec(spec)
+    return spec
 
 
 STORE_SNIPPET = """\
 import json, sys
 sys.path.insert(0, '/app')
 from signing_store import EnvelopeStore
+from quorum_request_validation import validate_projection_spec
 spec = json.load(sys.stdin)
+validate_projection_spec(spec)
 store = EnvelopeStore()
 existing = [e for e in store.list_envelopes() if e.get('subject') == spec['subject']]
 if existing:
+    from signing_store import payload_digest
+    expected = payload_digest(spec['payload'])
+    if any(e.get('payloadSha256') != expected for e in existing):
+        raise SystemExit('Existing projection differs: reconcile against the reviewed source; no overwrite')
+    if any(e.get('trustedQuorumPayloadSha256') != expected for e in existing):
+        raise SystemExit('Legacy projection lacks trusted publisher provenance: reconcile separately; no automatic trust')
     print('already projected:', existing[0]['id'])
 else:
-    env = store.create_envelope(**spec)
+    env = store.create_envelope(**spec, trusted_quorum_projection=True)
     print('created:', env['id'])
 """
 
@@ -124,7 +137,22 @@ def main() -> int:
         action="store_true",
         help="print the in-pod python snippet instead of the spec",
     )
+    ap.add_argument("--attest-existing-envelope", help="Exact existing envelope ID; emit the privileged, read-reviewed-source attestation snippet only")
     args = ap.parse_args()
+    if args.attest_existing_envelope:
+        if not args.emit_store_snippet:
+            ap.error("--attest-existing-envelope requires --emit-store-snippet")
+        # The privileged operator must separately supply the JSON spec generated
+        # from the independently reviewed request. Exact ID + payload + roster
+        # must match; no state, signature or approval is manufactured.
+        print("import json, sys")
+        print("sys.path.insert(0, '/app')")
+        print("from signing_store import EnvelopeStore")
+        print("from quorum_request_validation import validate_projection_spec")
+        print("spec = json.load(sys.stdin)")
+        print("validate_projection_spec(spec)")
+        print(f"EnvelopeStore().attest_trusted_quorum_projection(envelope_id={args.attest_existing_envelope!r}, reviewed_spec=spec)")
+        return 0
     if args.emit_store_snippet:
         print(STORE_SNIPPET)
         return 0

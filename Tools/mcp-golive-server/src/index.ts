@@ -32,6 +32,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { createHmac } from 'crypto';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { deploymentStatusSource } from './deploymentStatusSource.js';
+import { evaluateHealthGate, selectDeployment, type DeploymentRecord } from './rolloutHealth.js';
 import { listKubernetesDeployments } from './kubernetesDeploymentStatus.js';
 
 type StatefulMcpSession = {
@@ -291,45 +292,6 @@ async function koreGet<T>(path: string, correlationId: string): Promise<T> {
 // Rollout health gate evaluation
 // ---------------------------------------------------------------------------
 
-interface DeploymentRecord {
-  service?: string;
-  name?: string;
-  namespace?: string;
-  image?: string;
-  desiredReplicas?: number;
-  readyReplicas?: number;
-  updatedReplicas?: number;
-  availableReplicas?: number;
-}
-
-interface HealthGate {
-  healthy: boolean;
-  reasons: string[];
-}
-
-/**
- * A deployment is "healthy" (safe to promote past / roll onward) only when the
- * new ReplicaSet is fully updated, ready and available. Fail-closed: any missing
- * field is treated as not-healthy rather than assumed satisfied.
- */
-function evaluateHealthGate(d: DeploymentRecord): HealthGate {
-  const reasons: string[] = [];
-  const desired = d.desiredReplicas;
-  if (typeof desired !== 'number' || desired <= 0) {
-    return { healthy: false, reasons: ['desiredReplicas missing or <= 0 (fail-closed)'] };
-  }
-  if ((d.readyReplicas ?? 0) < desired) {
-    reasons.push(`ready ${d.readyReplicas ?? 0}/${desired}`);
-  }
-  if ((d.updatedReplicas ?? 0) < desired) {
-    reasons.push(`updated ${d.updatedReplicas ?? 0}/${desired}`);
-  }
-  if ((d.availableReplicas ?? 0) < desired) {
-    reasons.push(`available ${d.availableReplicas ?? 0}/${desired}`);
-  }
-  return { healthy: reasons.length === 0, reasons };
-}
-
 interface DeploymentStatusReadResult {
   deployments: DeploymentRecord[];
   statusSource: 'api' | 'k8s';
@@ -490,7 +452,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'golive.getDeploymentStatus',
-    'Read current deployment image + replica status per service via the KoreNet API. Optional service filter. READ-ONLY.',
+    'Read current deployment image + replica status per service via the configured status source. Optional service filter. READ-ONLY.',
     {
       service: z
         .string()
@@ -504,7 +466,7 @@ function createMcpServer(): McpServer {
           ? `${DEPLOYMENT_STATUS_PATH}?service=${encodeURIComponent(service)}`
           : DEPLOYMENT_STATUS_PATH;
         const result = await readDeploymentRecords(path, service, correlationId);
-        const enriched = result.deployments.map((d) => ({ ...d, healthGate: evaluateHealthGate(d) }));
+        const enriched = result.deployments.map((d) => ({ ...d, healthGate: evaluateHealthGate(d, result.statusSource) }));
         log(correlationId, 'LOW', 'golive.getDeploymentStatus', {
           service: service ?? '*',
           count: enriched.length,
@@ -548,12 +510,8 @@ function createMcpServer(): McpServer {
           service,
           correlationId
         );
-        const match =
-          result.deployments.find((d) => (d.service ?? d.name) === service);
-        if (!match) {
-          throw new Error(`no deployment record returned for service '${service}' (fail-closed)`);
-        }
-        const gate = evaluateHealthGate(match);
+        const match = selectDeployment(result.deployments, service);
+        const gate = evaluateHealthGate(match, result.statusSource);
         log(correlationId, 'LOW', 'golive.getRolloutHealth', { service, healthy: gate.healthy });
         return {
           content: [
@@ -561,6 +519,7 @@ function createMcpServer(): McpServer {
               type: 'text',
               text: JSON.stringify({
                 service,
+                namespace: match.namespace,
                 image: match.image,
                 healthy: gate.healthy,
                 reasons: gate.reasons,
@@ -685,13 +644,31 @@ function isInitializeRequestBody(body: unknown): boolean {
   return (body as { method?: unknown }).method === 'initialize';
 }
 
-async function handleMcpHttpRequest(
+export async function handleMcpHttpRequest(
   sessions: Map<string, StatefulMcpSession>,
   req: Request,
   res: Response
 ): Promise<void> {
   const sessionId = req.header('mcp-session-id');
   let session: StatefulMcpSession | undefined;
+
+  // A single discovery read must not create a replica-local session.
+  // Reject batches, notifications and tool calls on this narrow path.
+  if (!sessionId && req.method === 'POST' && !Array.isArray(req.body) &&
+      req.body?.jsonrpc === '2.0' && req.body.method === 'tools/list' &&
+      typeof req.body.id === 'string' && req.body.id.length > 0 && req.body.id.length <= 128) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined, enableJsonResponse: true,
+    });
+    try {
+      await server.connect(transport);
+      await transport.handleRequest(req, res, req.body);
+    } finally {
+      await server.close();
+    }
+    return;
+  }
 
   if (sessionId) {
     session = sessions.get(sessionId);
@@ -851,7 +828,7 @@ async function main(): Promise<void> {
   log('startup', 'LOW', 'mcp-golive-server started (fail-closed)');
 }
 
-main().catch((err: unknown) => {
+if (require.main === module) main().catch((err: unknown) => {
   log('startup', 'CRITICAL', `Fatal: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

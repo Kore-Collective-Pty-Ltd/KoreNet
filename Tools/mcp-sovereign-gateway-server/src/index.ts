@@ -1,4 +1,7 @@
+import { operatorPayment } from './paymentExecution.js';
+import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
+import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
  *
@@ -51,7 +54,7 @@ import { createSessionfulMcpHandler } from './hubSessions.js';
 import { HUB_REGISTRY } from './managementRegistry.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { executeGovernedOperation, executionRequestSchema } from './executorExecute.js';
-import { goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
+import { withGoLiveDiscovery, goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, observerAuthorization, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
@@ -69,6 +72,8 @@ import {
 } from './nodeDeskSettlement.js';
 import { nativeCrossingArgs, nativePolicyStatus, pinnedTransition, stlTracking } from './nativePolicy.js';
 import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage } from './agentMailbox.js';
+import { CARD_REGISTRY_TOOLS, readCardRegistry, requireCardRegistryRead, type CardRegistryTool } from './cardRegistryRead.js';
+import { extractMcpRead } from './managementRead.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
@@ -457,10 +462,10 @@ function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
 }
 
-async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string): Promise<{ payload: unknown; sessionId?: string }> {
+async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(authorization ? { Authorization: authorization } : chatGptIdentityHeaders(Buffer.from(JSON.stringify(body)))) };
   if (sessionId) headers['mcp-session-id'] = sessionId;
-  const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
+  const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: signal ?? AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
   if (!res.ok) throw new Error(`fleet MCP HTTP ${res.status}`);
   // SSE framing: take the last "data:" line, else raw JSON.
@@ -573,6 +578,22 @@ async function gatewayRequest(method: 'GET' | 'POST', path: string, body: unknow
   } catch {
     return { raw: text };
   }
+}
+
+async function discoverGateway(correlationId: string) {
+  const catalogue = withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, correlationId),
+    REST_FLEET['m365.onedrive_drive']?.server);
+  // One stateless list. An older replica may reject it, in which case the
+  // API catalogue remains intact and the observation is unverified.
+  const observed = await withGoLiveDiscovery(catalogue, correlationId, async signal => {
+    const reply = await fleetJsonRpc(fleetMcpUrl('golive'), {
+      jsonrpc: '2.0', id: correlationId, method: 'tools/list', params: {},
+    }, undefined, undefined, signal);
+    if (reply.sessionId) throw new Error('Unexpected discovery session');
+    return reply.payload;
+  });
+  return toolResult(correlationId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ',
+    'API catalogue, direct binding declarations and separate GO LIVE tool discovery. No execution or health assertion.', observed);
 }
 
 function toolResult(correlationId: string, classification: OriginClassification, sourceSystem: string, endpoint: string, policyDecision: string, verificationBasis: string, payload: unknown) {
@@ -802,12 +823,22 @@ function normalizeBankNodeId(value: unknown): string {
 }
 
 function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
+  // Static roots and envelopes may outlive a revocation. Only this read of
+  // the mounted export may give a node KSSCP discovery status.
+  for (const member of members.values()) {
+    delete member['ksscpMemberRegistry'];
+    delete member['ksscpPairingId'];
+    delete member['ksscpStatus'];
+  }
   if (!NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH) return;
   if (!existsSync(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH)) throw new Error('Configured KSSCP member registry is unavailable');
   const registry = readUsettlJson(NODE_DESK_KSSCP_MEMBER_REGISTRY_PATH);
   const rows = Array.isArray(registry?.['members']) ? registry['members'] as unknown[] : undefined;
-  const issuedAt = Date.parse(String(registry?.['issuedAt'] ?? ''));
-  const expiresAt = Date.parse(String(registry?.['expiresAt'] ?? ''));
+  // Match the control plane's requirement for an explicit time zone.
+  const timestamp = (value: unknown): number => typeof value === 'string'
+    && /T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(value.trim()) ? Date.parse(value) : NaN;
+  const issuedAt = timestamp(registry?.['issuedAt']);
+  const expiresAt = timestamp(registry?.['expiresAt']);
   const now = Date.now();
   if (registry?.['schemaVersion'] !== '1.0.0'
     || registry?.['source'] !== 'KSSCP_TRUST_REGISTRY_EXPORT'
@@ -816,21 +847,38 @@ function loadKsscpMemberRows(members: Map<string, UsettlMember>): void {
     throw new Error('Configured KSSCP member registry is stale, malformed or not a trust-registry export');
   }
   const byBic = new Map<string, string>();
+  const ambiguous = new Set<string>();
+  const projected = new Set<string>();
   for (const member of members.values()) {
     const bic = String(member['bic'] ?? '').trim().toUpperCase();
-    if (bic && !byBic.has(bic)) byBic.set(bic, String(member.bankNodeId));
+    if (bic && byBic.has(bic)) ambiguous.add(bic);
+    else if (bic) byBic.set(bic, member.bankNodeId);
   }
-  for (const raw of rows) {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
-    const row = raw as Record<string, unknown>;
-    if (row['status'] !== 'ACTIVE') continue;
+  // Validate every row before admitting any active member into the projection.
+  // Two active export rows sharing a BIC require explicit node IDs; never
+  // let a BIC-only lookup choose between distinct institutions.
+  const activeRows = validateKsscpMemberRows(rows);
+  const exportBicCounts = new Map<string, number>();
+  for (const row of activeRows) {
+    const bic = optionalString(row['bic'] ?? row['candidateBic'], 'KSSCP member bic', 32)?.toUpperCase();
+    if (bic) exportBicCounts.set(bic, (exportBicCounts.get(bic) ?? 0) + 1);
+  }
+  for (const row of activeRows) {
     const institutionId = requiredString(row['institutionId'], 'KSSCP member institutionId', 128);
     const pairingId = requiredString(row['pairingId'], 'KSSCP member pairingId', 128);
     const bic = optionalString(row['bic'] ?? row['candidateBic'], 'KSSCP member bic', 32)?.toUpperCase();
     const explicitNodeId = normalizeBankNodeId(row['bankNodeId']);
+    if (!explicitNodeId && bic && (ambiguous.has(bic) || (exportBicCounts.get(bic) ?? 0) > 1)) {
+      throw new Error('Ambiguous KSSCP BIC');
+    }
     const bankNodeId = explicitNodeId || (bic ? byBic.get(bic) : undefined) || normalizeBankNodeId(institutionId);
-    if (!bankNodeId) continue;
+    // The Node Desk projection has one pairing slot per node. Never let
+    // iteration order select which pairing wins.
+    if (projected.has(bankNodeId)) throw new Error('Ambiguous KSSCP node pairing');
+    projected.add(bankNodeId);
     const existing = members.get(bankNodeId) ?? { bankNodeId };
+    const existingBic = String(existing['bic'] ?? '').trim().toUpperCase();
+    if (bic && existingBic && existingBic !== bic) throw new Error('Conflicting KSSCP node BIC');
     members.set(bankNodeId, {
       ...existing,
       bankNodeId,
@@ -873,11 +921,6 @@ function bicFromPairingManifest(manifest: Record<string, unknown>): string | und
 
 function loadUsettlRegistry(): UsettlRegistrySnapshot {
   const members = new Map<string, UsettlMember>();
-  const bicToMember = new Map<string, string>();
-  const rememberBic = (bankNodeId: string, bic: unknown): void => {
-    const normalized = String(bic ?? '').trim().toUpperCase();
-    if (/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(normalized) && !bicToMember.has(normalized)) bicToMember.set(normalized, bankNodeId);
-  };
   const memberRootsPath = join(NODE_DESK_USETTL_DIR, 'member-bank-roots.json');
   const memberRoots = existsSync(memberRootsPath) ? readUsettlJson(memberRootsPath) : undefined;
   const rootMembers = Array.isArray(memberRoots?.['members']) ? memberRoots['members'] as unknown[] : [];
@@ -892,7 +935,6 @@ function loadUsettlRegistry(): UsettlRegistrySnapshot {
       registryEvidence: 'member-bank-roots',
       pairingManifestPresent: false,
     });
-    rememberBic(bankNodeId, member['bic']);
   }
 
   const envelopesDir = join(NODE_DESK_USETTL_DIR, 'envelopes');
@@ -918,12 +960,19 @@ function loadUsettlRegistry(): UsettlRegistrySnapshot {
         memberEnvelopeEvidenceState: envelope?.['evidenceState'] ?? null,
         pairingManifestPresent: existing['pairingManifestPresent'] === true || pairing?.['present'] === true,
       });
-      rememberBic(bankNodeId, member['bic']);
     }
   }
 
   loadKsscpMemberRows(members);
-  for (const [bankNodeId, member] of members) rememberBic(bankNodeId, member['bic']);
+  // Index the completed projection, not intermediate root/envelope aliases.
+  const bicToMembers = new Map<string, Set<string>>();
+  for (const [bankNodeId, member] of members) {
+    const bic = String(member['bic'] ?? '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(bic)) continue;
+    const nodes = bicToMembers.get(bic) ?? new Set<string>();
+    nodes.add(bankNodeId);
+    bicToMembers.set(bic, nodes);
+  }
 
   const pairingStats = {
     files: 0,
@@ -958,9 +1007,14 @@ function loadUsettlRegistry(): UsettlRegistrySnapshot {
         continue;
       }
       const bic = bicFromPairingManifest(manifest);
+      const bicCandidates = bic ? bicToMembers.get(bic) : undefined;
+      if (!members.has(declaredBankNodeId) && bicCandidates && bicCandidates.size > 1) {
+        pairingStats.invalid.push({ file, reason: 'ambiguous-bic-match' });
+        continue;
+      }
       const canonicalBankNodeId = members.has(declaredBankNodeId)
         ? declaredBankNodeId
-        : (bic ? bicToMember.get(bic) : undefined);
+        : (bicCandidates?.size === 1 ? [...bicCandidates][0] : undefined);
       const existing = canonicalBankNodeId ? members.get(canonicalBankNodeId) : undefined;
       if (!existing || !canonicalBankNodeId) {
         // A pairing manifest is pairing/runtime evidence, not standalone proof of
@@ -1907,46 +1961,46 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
       { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN', requestedCorrelationId: filterCorrId ?? null });
   }
   const raw = payload['changes'] as unknown[];
-  let messages = raw.filter((c) => {
+  const messages = raw.filter((c) => {
     if (agentMailRecipient(c) === null) return false;
     if (!filterCorrId) return true;
     const v = ((c as Record<string, unknown>)['value'] ?? {}) as Record<string, unknown>;
     return v['correlationId'] === filterCorrId || v['inReplyTo'] === filterCorrId;
   });
+  // This endpoint currently returns historical envelopes with self-asserted
+  // senders, not authenticated delivery receipts. A message's own verified
+  // field cannot establish sender authority or authorize a durable ACK.
   if (verifiedOnly === true) {
-    messages = messages.filter((c) => (((c as Record<string, unknown>)['value'] ?? {}) as Record<string, unknown>)['verified'] === true);
+    return toolResult(corrId, 'UNAVAILABLE', 'benjii-prime', endpoint, 'AUTHENTICATED_RECEIPT_REQUIRED',
+      'Recipient binding is available but authenticated sender receipts are not',
+      { status: 'INBOX_NOT_VERIFIED', messages: null, completeness: 'UNKNOWN',
+        senderVerification: 'UNVERIFIED', requestedCorrelationId: filterCorrId ?? null });
   }
   const cap = limit ?? 20;
-  const page = messages.slice(-cap);
-  // Reconcile the durable mailbox against observed feed traffic: agent acks
-  // (kind 'agent-ack' or ack:true) and replies referencing a dispatch
-  // correlationId transition the outbound record to ACKED/RESPONDED.
-  const reconciled = agentMailboxPersisted(() => reconcileAgentMailbox(agentMailboxStore, raw));
-  const mailboxSummary = reconciled.persisted && reconciled.value
-    ? agentMailboxSummary(reconciled.value.outbound, reconciled.value.inboundCount)
-    : { persisted: false };
-  const outboundForCorr = filterCorrId && reconciled.value
-    ? reconciled.value.outbound.filter(r => r.correlationId === filterCorrId || r.inReplyTo === filterCorrId)
-    : [];
-  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, 'ALLOW_READ',
-    'recipient-bound agent-mail read via the shared-memory change feed + durable mailbox delivery state',
+  const page = messages.slice(-cap).map((entry) => {
+    const record = entry as Record<string, unknown>;
+    const value = (record['value'] ?? {}) as Record<string, unknown>;
+    return { ...record, value: { ...value, verified: false } };
+  });
+  // Do not reconcile the durable mailbox from this historical feed. A valid
+  // recipient read is not proof of sender identity, acknowledgement, or reply.
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', endpoint, 'ALLOW_READ',
+    'recipient-bound historical mailbox read; authenticated sender receipts required for delivery reconciliation',
     {
       status: 'OK',
       messages: page,
       count: page.length,
       completeness: 'UNKNOWN',
-      senderVerification: payload['senderVerification'] ?? 'UNVERIFIED',
+      senderVerification: 'UNVERIFIED',
       totalMatching: messages.length,
       cursor: payload['cursor'] ?? null,
       connectorAddresses: [...connectorAddrs()],
       replyChannel: { write: 'agents.reply (or POST /api/v1/memory/agent-mail/entries)', read: 'agents.inbox' },
       mailbox: {
-        ...mailboxSummary,
-        outboundForCorrelation: outboundForCorr.map(r => ({
-          messageId: r.messageId, to: r.to, state: r.state, attempts: r.attempts,
-          deadLettered: r.deadLettered, ackedAtUtc: r.ackedAtUtc, respondedAtUtc: r.respondedAtUtc,
-        })),
-        ackConvention: 'recipient agents acknowledge by writing an agent-mail entry with kind "agent-ack" or ack:true and inReplyTo/correlationId set to the dispatch correlationId',
+        persisted: false,
+        reconciliationStatus: 'AUTHENTICATED_RECEIPT_REQUIRED',
+        outboundForCorrelation: [],
+        ackConvention: 'An authenticated recipient-bound delivery receipt is required before ACKED or RESPONDED may be asserted',
       },
     });
 }
@@ -2143,10 +2197,7 @@ function createMcpServer(): McpServer {
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('korenet.discover', corrId, async () => {
-        const catalog = withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, corrId), REST_FLEET['m365.onedrive_drive']?.server);
-        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'API catalogue plus direct binding declarations', catalog);
-      });
+      return tool('korenet.discover', corrId, () => discoverGateway(corrId));
     }
   );
 
@@ -2409,6 +2460,50 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('management.report', corrId, () => managementDispatch('management.report', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.issuers.list',
+    CARD_REGISTRY_TOOLS['cards.issuers.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.issuers.list', corrId, () => cardRegistryDispatch('cards.issuers.list', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.binSponsors.list',
+    CARD_REGISTRY_TOOLS['cards.binSponsors.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.binSponsors.list', corrId, () => cardRegistryDispatch('cards.binSponsors.list', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.associations.list',
+    CARD_REGISTRY_TOOLS['cards.associations.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.associations.list', corrId, () => cardRegistryDispatch('cards.associations.list', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.processors.list',
+    CARD_REGISTRY_TOOLS['cards.processors.list'],
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.processors.list', corrId, () => cardRegistryDispatch('cards.processors.list', corrId));
     }
   );
 
@@ -3681,6 +3776,14 @@ async function managementValue(name: string, corrId: string): Promise<unknown> {
     default: return namedManagementRead(name,corrId,fleetMcpCall);
   }
 }
+async function cardRegistryDispatch(name: CardRegistryTool, corrId: string): Promise<unknown> {
+  requireCardRegistryRead(callerContext.getStore(), process.env.ENTRA_TENANT_ID);
+  const result = await readCardRegistry(name, corrId, async (sql, params, maxRows, correlationId) =>
+    extractMcpRead(await fleetMcpCall('sql', 'sql_query', { sql, params, maxRows, correlationId }, correlationId)));
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sql', name, 'ALLOW_READ',
+    'fixed programme-scoped metadata SELECT; no external authority or financial execution assertion', result);
+}
+
 async function managementDispatch(name: string, corrId: string): Promise<unknown> {
   return toolResult(corrId,'LOCAL_IMPLEMENTATION','management-read-surface',name,'ALLOW_READ',
     'fixed operational reads; minimal projection; no account-level or bank settlement assertion',await managementValue(name,corrId));
@@ -3736,6 +3839,11 @@ async function goLiveDispatch(name:string,args:Record<string,unknown>,corrId:str
 
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'cards.issuers.list':
+    case 'cards.binSponsors.list':
+    case 'cards.associations.list':
+    case 'cards.processors.list':
+      return cardRegistryDispatch(name,corrId);
     case 'golive.readiness':
     case 'golive.deployment_status':
     case 'golive.rollout_health':
@@ -3788,8 +3896,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'governance.mqsga_requirements':
       return omegaReadDispatch(name, args, corrId);
     case 'korenet.discover':
-      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'API catalogue plus direct binding declarations',
-        withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, corrId), REST_FLEET['m365.onedrive_drive']?.server));
+      return discoverGateway(corrId);
     case 'korenet.system_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/controlplane', 'ALLOW_READ', 'gateway catalogue response',
         await gatewayRequest('GET', '/api/v1/controlplane', null, corrId));
@@ -3984,6 +4091,10 @@ const REST_TOOLS = [
   'golive.readiness', 'golive.deployment_status', 'golive.rollout_health', 'golive.execution_requirements', 'entra.provisioning_requirements',
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
+  'cards.issuers.list',
+  'cards.binSponsors.list',
+  'cards.associations.list',
+  'cards.processors.list',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
   'payments.initiate', 'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
   'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
@@ -4201,6 +4312,10 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
   'finality.overview': { desc: 'Read cross-layer operational finality convergence; missing sources remain unavailable.', props: {} },
   'ledger.truth': { desc: 'Read ledger truth operational indicators.', props: {} },
+  'cards.issuers.list': { desc: 'List KoreOne programme-scoped internal issuer registrations; not signed authority.', props: {} },
+  'cards.binSponsors.list': { desc: 'List KoreOne masked BIN routing and credential candidates; not attested sponsorship.', props: {} },
+  'cards.associations.list': { desc: 'List KoreOne network registration evidence; not verified association membership.', props: {} },
+  'cards.processors.list': { desc: 'List KoreOne programme-scoped processor registrations; not certification.', props: {} },
   'cards.health': { desc: 'Liquidity card controller health only, never issuer status or available funds.', props: {} },
   'atomic.metrics': { desc: 'Atomic settlement operational metrics.', props: {} },
   'atomic.health': { desc: 'Atomic settlement module health.', props: {} },
@@ -4477,6 +4592,27 @@ function requestCorrelationId(req: ExpressRequest): string {
     : undefined;
   const raw = String(req.header('x-korenet-correlationid') ?? bodyCorrelation ?? '').trim();
   return /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(raw) ? raw : uuidv4();
+}
+
+// Separate delegated operator surface. Never advertise through MCP, /tool or the ChatGPT policy.
+for (const action of ['prepare', 'execute'] as const) {
+  app.post('/operator/v1/payments/' + action, restAuthGuard, express.json({ limit: '16kb' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const result = await operatorPayment(action, req.body, callerContext.getStore(), {
+        crossings: nodeDeskCrossings, registrations: nodeDeskSettlementRegistrations,
+        reservations: nodeDeskReservations, members: loadUsettlMembers, invokeOnce: invokePaymentOnce,
+      });
+      res.status(result.status === 'RECONCILE_REQUIRED' ? 502 : action === 'prepare' ? 200 : 202).json(result);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : '';
+      const safe = ['OPERATOR_REQUIRED', 'CROSSING_INELIGIBLE', 'REGISTRATION_REQUIRED', 'RESERVATION_REQUIRED',
+        'RESERVATION_MISMATCH', 'PAIRING_NOT_VERIFIED', 'BENEFICIARY_BANK_MISMATCH', 'APPROVAL_MISMATCH'];
+      res.status(code === 'OPERATOR_REQUIRED' ? 403 : 422).json({
+        status: 'BLOCKED', reason: safe.includes(code) ? code : 'PAYMENT_PREFLIGHT_FAILED',
+      });
+    }
+  });
 }
 
 app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {

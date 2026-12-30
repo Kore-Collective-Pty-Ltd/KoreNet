@@ -260,6 +260,9 @@ _STATUS_ALIASES: Dict[str, str] = {
     "POST": STATUS_POSTED,
     "SETTLE": STATUS_SETTLED,
     "PEND": STATUS_PENDING,
+    # /api/v1/uetr/search/{uetr} emits koreStatus="FINAL" for terminal
+    # records — finality is the settled axis.
+    "FINAL": STATUS_SETTLED,
 }
 
 
