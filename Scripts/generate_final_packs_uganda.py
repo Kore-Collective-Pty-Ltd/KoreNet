@@ -74,7 +74,10 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-10m-20251002-blockchain"
         ).hexdigest(),
-        "output_dir": str(Path(__file__).resolve().parent.parent / "stanbic_uganda_sunex_10m_usd_20251002_115715"),
+        "output_dir": str(
+            Path(__file__).resolve().parent.parent
+            / "stanbic_uganda_sunex_10m_usd_20251002_115715"
+        ),
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -106,7 +109,10 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-100m-20251002-blockchain"
         ).hexdigest(),
-        "output_dir": str(Path(__file__).resolve().parent.parent / "stanbic_uganda_sunex_100m_usd_20251002_115715"),
+        "output_dir": str(
+            Path(__file__).resolve().parent.parent
+            / "stanbic_uganda_sunex_100m_usd_20251002_115715"
+        ),
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },

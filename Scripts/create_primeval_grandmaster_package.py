@@ -829,8 +829,12 @@ Proprietary - Kore Collective Pty Ltd
 
 
 def main():
-    repo_root = os.environ.get("KORENET_REPO_ROOT", str(Path(__file__).resolve().parent.parent))
-    output_dir = os.environ.get("OUTPUT_DIR", str(Path(__file__).resolve().parent.parent / "output"))
+    repo_root = os.environ.get(
+        "KORENET_REPO_ROOT", str(Path(__file__).resolve().parent.parent)
+    )
+    output_dir = os.environ.get(
+        "OUTPUT_DIR", str(Path(__file__).resolve().parent.parent / "output")
+    )
 
     creator = PrimevalGrandmasterPackageCreator(repo_root, output_dir)
     zip_path = creator.create_package()

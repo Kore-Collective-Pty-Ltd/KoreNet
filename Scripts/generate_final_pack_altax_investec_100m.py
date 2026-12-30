@@ -89,8 +89,9 @@ if __name__ == "__main__":
     print(f"KoreID: {ALTAX_INVESTEC_100M['kore_id']}")
 
     # Create output directory
-    output_dir = (
-        str(Path(__file__).resolve().parent.parent / f"investec_altax_logistics_100m_zar_{timestamp}")
+    output_dir = str(
+        Path(__file__).resolve().parent.parent
+        / f"investec_altax_logistics_100m_zar_{timestamp}"
     )
     Path(output_dir).mkdir(parents=True, exist_ok=True)
 
