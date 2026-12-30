@@ -255,7 +255,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     assert teams_image["digest"] == (
         "sha256:19e7dd459107dec8f7bcc444a5e8f0323c2a6f928950aeb4681925d19628dbff"
     )
-    assert teams_image["tag"] == "9ccc3f589e95f527a12015664fd9cd19074893d9"
+    assert teams_image["tag"] == "076e4294f3fdc77c7a5143141156a0cfcd25267f"
 
     teams_chart = yaml.safe_load(
         (
@@ -551,12 +551,14 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
         assert values["image"]["digest"] == digest
         assert ".Values.image.digest" in deployment
 
-    # banking rolls by tag now (its pinned digest churned out of ACR); the
+    # banking carries a deliberate digest pin built from current source; the
     # template still honours a digest when one is set.
     banking = yaml.safe_load(
         (charts / "banking" / "values.yaml").read_text(encoding="utf-8")
     )
-    assert banking["image"].get("digest") in (None, "")
+    assert banking["image"].get("digest") == (
+        "sha256:f93645d1690f8e94e2a09d062d25fd019949318f01760e17b2466e1ebd9e0fe3"
+    )
     assert banking["image"]["tag"] not in ("", "77.7.7")
     assert ".Values.image.digest" in (
         charts / "banking" / "templates" / "deployment.yaml"
