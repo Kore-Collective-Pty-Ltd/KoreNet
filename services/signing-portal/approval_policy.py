@@ -8,6 +8,9 @@ import uuid
 from pathlib import Path
 
 import jwt
+from cryptography.exceptions import UnsupportedAlgorithm
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 
 HUMANS = {"bryan@korenet.cloud", "buddyf@korenet.cloud", "guy@korenet.cloud"}
 AGENT = "iron-sheikh"
@@ -63,6 +66,50 @@ def reviewable(env):
     return not (
         isinstance(payload, dict) and payload.get("kind") == "QUORUM_REQUEST_PROJECTION"
     )
+
+
+
+def local_approval_key_status():
+    """Local configuration diagnostic, never proof of API trust or authorization.
+
+    Only status strings are returned; no PEM, fingerprint, certificate or
+    exception detail. The check is read-only and does not mint a proof.
+    """
+    def read_key(env_name, loader, expected_type):
+        pem = os.getenv(env_name)
+        if not pem:
+            return "missing", None
+        try:
+            key = loader(pem.encode("utf-8"))
+            if not isinstance(key, expected_type) or key.key_size < 2048:
+                return "invalid", None
+            return "configured", key
+        except (ValueError, TypeError, UnsupportedAlgorithm):
+            return "invalid", None
+
+    portal_status, portal_key = read_key(
+        "SIGNING_APPROVAL_PRIVATE_KEY",
+        lambda pem: serialization.load_pem_private_key(pem, password=None),
+        rsa.RSAPrivateKey,
+    )
+    agent_status, agent_key = read_key(
+        "IRON_SHEIKH_APPROVAL_PUBLIC_KEY",
+        serialization.load_pem_public_key,
+        rsa.RSAPublicKey,
+    )
+    separation = "unverified"
+    if portal_key is not None and agent_key is not None:
+        separation = (
+            "separate"
+            if portal_key.public_key().public_numbers() != agent_key.public_numbers()
+            else "same-key"
+        )
+    return {
+        "portalKey": portal_status,
+        "agentKey": agent_status,
+        "keySeparation": separation,
+        "apiTrust": "unverified",
+    }
 
 
 def portal_proof(user, kind, item_id, revision, reason):

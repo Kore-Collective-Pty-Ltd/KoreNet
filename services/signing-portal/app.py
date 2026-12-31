@@ -1094,7 +1094,14 @@ def health_ready():
             ),
             503,
         )
-    return jsonify({"status": "ready", "service": "signing-portal"}), 200
+    # Keep pod/store readiness independent of the optional approval capability.
+    # A healthy portal is not evidence that internal approval proofs can be
+    # accepted by the API or that any production action is authorized.
+    return jsonify({
+        "status": "ready",
+        "service": "signing-portal",
+        "internalApproval": approval_policy.local_approval_key_status(),
+    }), 200
 
 
 @app.route("/")

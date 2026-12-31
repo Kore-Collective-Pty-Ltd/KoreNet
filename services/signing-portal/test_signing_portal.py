@@ -680,8 +680,26 @@ def test_health_unauthenticated(client):
     assert body.get("serviceName", body.get("service")) == "signing-portal"
 
 
-def test_ready_reports_store_readable(client):
-    assert client.get("/health/ready").status_code == 200
+def test_ready_reports_store_readable(client, monkeypatch):
+    monkeypatch.delenv("SIGNING_APPROVAL_PRIVATE_KEY", raising=False)
+    monkeypatch.delenv("IRON_SHEIKH_APPROVAL_PUBLIC_KEY", raising=False)
+    response = client.get("/health/ready")
+    assert response.status_code == 200
+    assert response.get_json()["internalApproval"] == {
+        "portalKey": "missing",
+        "agentKey": "missing",
+        "keySeparation": "unverified",
+        "apiTrust": "unverified",
+    }
+
+
+def test_ready_reports_invalid_approval_key_without_leaking_material(client, monkeypatch):
+    monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", "malformed-test-key")
+    monkeypatch.delenv("IRON_SHEIKH_APPROVAL_PUBLIC_KEY", raising=False)
+    response = client.get("/health/ready")
+    assert response.status_code == 200
+    assert response.get_json()["internalApproval"]["portalKey"] == "invalid"
+    assert "malformed-test-key" not in response.get_data(as_text=True)
 
 
 def test_ready_fails_closed_when_store_unreadable(client, monkeypatch):
