@@ -224,18 +224,16 @@ public sealed class PredictiveLiquidityService : IPredictiveLiquidityService
         Dictionary<string, decimal> parameters, decimal baseProbability)
     {
         var volatility = signals.FirstOrDefault(s => s.Type == SignalType.VolatilityIndex)?.Value ?? 0.2m;
-        var adjustedProbability = Math.Clamp(baseProbability + volatility * 0.1m, 0m, 1m);
+        var risk = ScenarioRiskMath.Calculate(volatility, baseProbability);
 
         return new ScenarioSimulation
         {
             ScenarioName = name,
             Description = description,
-            Probability = Math.Round(adjustedProbability, 4),
-            Impact = Math.Round(adjustedProbability * 100m, 2),
+            Probability = risk.Probability,
+            Impact = risk.Impact,
             Parameters = parameters,
-            Outcome = adjustedProbability > 0.3m ? "High risk - intervention recommended" :
-                      adjustedProbability > 0.15m ? "Moderate risk - monitoring enhanced" :
-                      "Low risk - normal operation"
+            Outcome = risk.Outcome
         };
     }
 

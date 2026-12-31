@@ -147,7 +147,9 @@ namespace KoreNet.API.Controllers
 
                     expiresAt = approvalRequest.ExpiresAt,
 
-                    message = "Payment approval request initiated. Approvers have been notified."
+                    message = approvalRequest.RequiredApprovalCount == 0
+                        ? "Approved under initiator policy. No further sign-off required."
+                        : "Approval request initiated. Approvers have been notified."
 
                 });
 
@@ -272,6 +274,7 @@ namespace KoreNet.API.Controllers
                     {
 
                         requestId = a.RequestId,
+                        canAct = CanAct(a, User),
 
                         paymentId = a.PaymentId,
 
@@ -309,6 +312,21 @@ namespace KoreNet.API.Controllers
 
             }
 
+        }
+
+        internal static bool CanAct(ApprovalRequest request, ClaimsPrincipal principal)
+        {
+            var actor = principal.Identity?.Name ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? principal.FindFirst("sub")?.Value;
+            var (ids, _) = ResolvePendingApprovalReader(principal);
+            if (string.IsNullOrEmpty(actor) || !ids.Contains(actor, StringComparer.OrdinalIgnoreCase)
+                || FilterPendingApprovalInbox(new[] { request }, ids).Length == 0) return false;
+            var roles = principal.FindAll(ClaimTypes.Role).Select(c => c.Value)
+                .Concat(principal.FindAll("roles").SelectMany(c => c.Value.Split(',',
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
+            return request.RequiredApprovers.Contains(actor, StringComparer.OrdinalIgnoreCase)
+                || DelegatedAuthorityApprovalPolicy.MatchRequiredRole(request.RequiredApprovers, roles,
+                    request.Votes.Select(v => v.ApprovalRole)) != null;
         }
 
         internal static (string[] Identities, string[] Roles) ResolvePendingApprovalReader(ClaimsPrincipal principal)

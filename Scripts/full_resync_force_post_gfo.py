@@ -32,7 +32,11 @@ import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
-KORENET_BASE = "/home/ubuntu/repos/KoreNet"
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
+KORENET_BASE = REPO_ROOT + ""
 
 # ─── SA Bank Keywords ─────────────────────────────────────────────────────────
 SA_KEYWORDS = [

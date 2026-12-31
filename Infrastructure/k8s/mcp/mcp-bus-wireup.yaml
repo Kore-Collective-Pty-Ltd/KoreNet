@@ -21,7 +21,7 @@ data:
   EXPERT_MODE: "true"
   GRANDMASTER_MODE: "true"
   HEALTH_PORT: "8080"
-  KORENET_API_BASE_URL: https://api.korenet.cloud
+  KORENET_API_BASE_URL: http://korenet-korenet-api.default.svc.cluster.local:8080
   KORENET_API_SCOPE: "api://korenet-production/.default"
   LOG_LEVEL: info
   MCP_HTTP_ENABLED: "true"

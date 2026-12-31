@@ -671,7 +671,7 @@ class NexusHub:
     # -- writes: integration registrations + audit events ------------------ #
     @staticmethod
     def _validate_integration(
-        payload: Dict[str, Any]
+        payload: Dict[str, Any],
     ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
         integration_id = str(payload.get("integrationId") or "").strip()
         if not _ID_RE.match(integration_id):

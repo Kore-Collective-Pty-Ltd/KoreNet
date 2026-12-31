@@ -1,0 +1,79 @@
+{
+  "schema": "essl/scenario-run/v1",
+  "classification": "SIMULATED",
+  "scope": {
+    "profile": "standalone",
+    "tenantId": "synthetic-bank-lab",
+    "compartmentId": "za-banking"
+  },
+  "context": {
+    "region": "ZA",
+    "industry": "banking",
+    "goal": "resilience",
+    "product": "payment-rails"
+  },
+  "scenarioVersion": "za-bank-resilience-v1",
+  "hypothesisRef": "buffer-continuity-hypothesis-v1",
+  "baseline": {
+    "version": "baseline-v1",
+    "controls": {
+      "financial": "0.10",
+      "environmental": "0.10",
+      "enterprise": "0.10"
+    }
+  },
+  "candidate": {
+    "version": "candidate-v2",
+    "controls": {
+      "financial": "0.30",
+      "environmental": "0.25",
+      "enterprise": "0.30"
+    }
+  },
+  "engine": "RCE",
+  "runId": "za-bank-rce-computed-v1",
+  "holdout": [
+    {
+      "caseId": "outflow",
+      "features": {
+        "financialShock": "0.8",
+        "environmentalShock": "0.15",
+        "enterpriseShock": "0.25",
+        "financialGoal": "0.85",
+        "environmentalGoal": "0.85",
+        "enterpriseGoal": "0.85",
+        "financialWeight": "0.4",
+        "environmentalWeight": "0.2",
+        "enterpriseWeight": "0.4"
+      }
+    },
+    {
+      "caseId": "infrastructure",
+      "features": {
+        "financialShock": "0.3",
+        "environmentalShock": "0.8",
+        "enterpriseShock": "0.5",
+        "financialGoal": "0.85",
+        "environmentalGoal": "0.85",
+        "enterpriseGoal": "0.85",
+        "financialWeight": "0.4",
+        "environmentalWeight": "0.2",
+        "enterpriseWeight": "0.4"
+      }
+    },
+    {
+      "caseId": "operational",
+      "features": {
+        "financialShock": "0.2",
+        "environmentalShock": "0.2",
+        "enterpriseShock": "0.85",
+        "financialGoal": "0.85",
+        "environmentalGoal": "0.85",
+        "enterpriseGoal": "0.85",
+        "financialWeight": "0.4",
+        "environmentalWeight": "0.2",
+        "enterpriseWeight": "0.4"
+      }
+    }
+  ]
+}

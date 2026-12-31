@@ -27,6 +27,7 @@ import os
 import time
 from typing import Any, Dict, List, Optional
 
+import approval_policy
 import requests
 
 log = logging.getLogger("signing-portal.escrow")
@@ -35,7 +36,9 @@ _TIMEOUT = float(os.environ.get("KORENET_API_TIMEOUT", "30"))
 
 
 def _api_base() -> str:
-    return (os.environ.get("KORENET_API_BASE") or "https://api.korenet.cloud").rstrip("/")
+    return (os.environ.get("KORENET_API_BASE") or "https://api.korenet.cloud").rstrip(
+        "/"
+    )
 
 
 def _jwt_secret() -> str:
@@ -56,11 +59,13 @@ def mint_user_token(user: Dict[str, Any], ttl_seconds: int = 300) -> str:
 
     secret = _jwt_secret()
     if not secret:
-        raise RuntimeError("KORENET_JWT_SECRET not configured — cannot call KoreNet API")
+        raise RuntimeError(
+            "KORENET_JWT_SECRET not configured — cannot call KoreNet API"
+        )
     if secret.startswith("base64:"):
         import base64
 
-        key = base64.b64decode(secret[len("base64:"):])
+        key = base64.b64decode(secret[len("base64:") :])
     else:
         key = secret.encode("utf-8")
 
@@ -78,7 +83,9 @@ def mint_user_token(user: Dict[str, Any], ttl_seconds: int = 300) -> str:
     return jwt.encode(claims, key, algorithm="HS256")
 
 
-def _request(method: str, path: str, user: Dict[str, Any], payload: Optional[dict] = None):
+def _request(
+    method: str, path: str, user: Dict[str, Any], payload: Optional[dict] = None
+):
     token = mint_user_token(user)
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     resp = requests.request(
@@ -101,7 +108,9 @@ def fetch_queue(user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             log.warning("signoff-queue HTTP %s: %s", resp.status_code, resp.text[:200])
             return None
         return resp.json()
-    except Exception as exc:  # noqa: BLE001 — read path must degrade, never 500 the dashboard
+    except (
+        Exception
+    ) as exc:  # noqa: BLE001 — read path must degrade, never 500 the dashboard
         log.warning("signoff-queue fetch failed: %s", exc)
         return None
 
@@ -154,7 +163,11 @@ def sign_off(user: Dict[str, Any], escrow_id: str, leg: str) -> Dict[str, Any]:
     if leg not in ("Treasury_Signer", "Legal_Signer"):
         return {"ok": False, "error": f"invalid leg '{leg}'", "result": None}
     if not configured():
-        return {"ok": False, "error": "KORENET_JWT_SECRET not configured", "result": None}
+        return {
+            "ok": False,
+            "error": "KORENET_JWT_SECRET not configured",
+            "result": None,
+        }
     body = {
         "escrowId": escrow_id,
         "signerName": user.get("name") or user.get("email") or "",
@@ -163,7 +176,9 @@ def sign_off(user: Dict[str, Any], escrow_id: str, leg: str) -> Dict[str, Any]:
         "autoApprove": False,
     }
     try:
-        resp = _request("POST", "/api/escrow/ops/settlement/sign-off", user, payload=body)
+        resp = _request(
+            "POST", "/api/escrow/ops/settlement/sign-off", user, payload=body
+        )
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"KoreNet API unreachable: {exc}", "result": None}
     try:
@@ -177,7 +192,11 @@ def sign_off(user: Dict[str, Any], escrow_id: str, leg: str) -> Dict[str, Any]:
         err = data.get("errorMessage") or data.get("error") or data.get("message") or ""
     if not err:
         err = f"HTTP {resp.status_code}"
-    return {"ok": False, "error": err, "result": data if isinstance(data, dict) else None}
+    return {
+        "ok": False,
+        "error": err,
+        "result": data if isinstance(data, dict) else None,
+    }
 
 
 def caller_role(queue: Optional[Dict[str, Any]]) -> Optional[str]:
@@ -189,14 +208,18 @@ def caller_role(queue: Optional[Dict[str, Any]]) -> Optional[str]:
 
 # Keep this vocabulary aligned with EscrowStatusController.GetSignOffQueue.
 # These are upstream record statuses, not proof of external bank finality.
-TERMINAL_STATUSES = frozenset({"SETTLED", "ROLLED_BACK", "ROLLBACK_COMPLETE", "FAILED_ROLLED_BACK"})
+TERMINAL_STATUSES = frozenset(
+    {"SETTLED", "ROLLED_BACK", "ROLLBACK_COMPLETE", "FAILED_ROLLED_BACK"}
+)
 
 
 def terminal(item: Dict[str, Any]) -> bool:
     return str(item.get("finalStatus") or "").strip().upper() in TERMINAL_STATUSES
 
 
-def split_queue(queue: Optional[Dict[str, Any]], user: Dict[str, Any]) -> Dict[str, list]:
+def split_queue(
+    queue: Optional[Dict[str, Any]], user: Dict[str, Any]
+) -> Dict[str, list]:
     """A read-only projection; never mutate or delete upstream records."""
     result = {"inbox": [], "pending": [], "complete": []}
     if not queue:
@@ -207,8 +230,11 @@ def split_queue(queue: Optional[Dict[str, Any]], user: Dict[str, Any]) -> Dict[s
         active = queue.get("settlements") or []
     by_id = {}
     # A terminal observation wins over a stale active row with the same ID.
-    history = [item for item in [*(queue.get("outbox") or []), *(queue.get("completed") or [])]
-               if isinstance(item, dict) and terminal(item)]
+    history = [
+        item
+        for item in [*(queue.get("outbox") or []), *(queue.get("completed") or [])]
+        if isinstance(item, dict) and terminal(item)
+    ]
     for item in [*active, *history]:
         if not isinstance(item, dict) or not item.get("escrowId"):
             continue
@@ -221,29 +247,44 @@ def split_queue(queue: Optional[Dict[str, Any]], user: Dict[str, Any]) -> Dict[s
     for item in by_id.values():
         if terminal(item):
             result["complete"].append(item)
+        elif eligible_legs(item, role, user.get("name") or "", signer_id):
+            result["inbox"].append(item)
         else:
             result["pending"].append(item)
-            if eligible_legs(item, role, user.get("name") or "", signer_id):
-                result["inbox"].append(item)
     return result
 
 
-def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str,
-                  signer_id: Optional[str] = None) -> List[str]:
+def eligible_legs(
+    item: Dict[str, Any],
+    role: Optional[str],
+    user_name: str,
+    signer_id: Optional[str] = None,
+) -> List[str]:
     """Legs this caller may attempt, mirroring the API's roster rules.
 
     The API remains the enforcement point — this only shapes the UI so signers
     are not offered legs that would be rejected (wrong designation, already
     signed, or same-person second leg).
     """
-    if terminal(item) or item.get("fullySigned") is True:
+    if (
+        terminal(item)
+        or item.get("fullySigned") is True
+        or item.get("signoffPolicy")
+        or item.get("finalStatus") in {"RELEASED_PENDING_CREDIT", "SETTLED_INTERNAL"}
+    ):
         return []
     legs: List[str] = []
-    if not isinstance(item.get("treasurySigned"), bool) or not isinstance(item.get("legalSigned"), bool):
+    if not isinstance(item.get("treasurySigned"), bool) or not isinstance(
+        item.get("legalSigned"), bool
+    ):
         return []
     treasury_signed = item["treasurySigned"]
     legal_signed = item["legalSigned"]
-    if not treasury_signed and role in ("Owner_Signer", "Dual_Signer", "Treasury_Signer"):
+    if not treasury_signed and role in (
+        "Owner_Signer",
+        "Dual_Signer",
+        "Treasury_Signer",
+    ):
         legs.append("Treasury_Signer")
     if not legal_signed and role in ("Owner_Signer", "Dual_Signer", "Legal_Signer"):
         legs.append("Legal_Signer")
@@ -253,34 +294,54 @@ def eligible_legs(item: Dict[str, Any], role: Optional[str], user_name: str,
 
     def signed_by_me(recorded: str) -> bool:
         value = (recorded or "").strip().lower()
-        return bool((name and value == name) or
-                    (signer_id and (value == signer_id or f"<{signer_id}>" in value)))
+        return bool(
+            (name and value == name)
+            or (signer_id and (value == signer_id or f"<{signer_id}>" in value))
+        )
 
-    if "Treasury_Signer" in legs and legal_signed and signed_by_me(item.get("legalSignerName")):
+    if (
+        "Treasury_Signer" in legs
+        and legal_signed
+        and signed_by_me(item.get("legalSignerName"))
+    ):
         legs.remove("Treasury_Signer")
-    if "Legal_Signer" in legs and treasury_signed and signed_by_me(item.get("treasurySignerName")):
+    if (
+        "Legal_Signer" in legs
+        and treasury_signed
+        and signed_by_me(item.get("treasurySignerName"))
+    ):
         legs.remove("Legal_Signer")
     return legs
 
 
 def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
-    """Use ApprovalController.GetPendingApprovals, which scopes by caller ID.
-    Never substitute a global queue or report a retrieval failure as zero.
-    """
+    """Read assigned work, plus eligible reviews only with a signed operator proof."""
     if not configured() or not user.get("email"):
         return None
     try:
-        response = _request("GET", "/api/Approval/pending", user)
+        if approval_policy.operator(user) and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY"):
+            proof = approval_policy.portal_proof(
+                user, "queue", "pending", "current", "Review"
+            )
+            response = _request(
+                "POST", "/api/Approval/signing-queue", user, {"proof": proof}
+            )
+        else:
+            response = _request("GET", "/api/Approval/pending", user)
         if response.status_code != 200:
-            log.warning("per-user workflow approval queue HTTP %s", response.status_code)
+            log.warning(
+                "per-user workflow approval queue HTTP %s", response.status_code
+            )
             return None
         doc = response.json()
         if not isinstance(doc, dict) or doc.get("success") is not True:
             return None
         rows = doc.get("approvals")
         if not isinstance(rows, list) or not all(
-            isinstance(row, dict) and isinstance(row.get("requestId"), str)
-            and 0 < len(row["requestId"]) <= 200 and row["requestId"] == row["requestId"].strip()
+            isinstance(row, dict)
+            and isinstance(row.get("requestId"), str)
+            and 0 < len(row["requestId"]) <= 200
+            and row["requestId"] == row["requestId"].strip()
             for row in rows
         ):
             return None
@@ -289,3 +350,14 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any
         log.warning("per-user workflow approval queue failed: %s", type(exc).__name__)
         return None
 
+
+def approve_internal(user, proof):
+    """The API verifies the proof again against the current record and its own roster."""
+    try:
+        response = _request(
+            "POST", "/api/Approval/internal-approval", user, {"proof": proof}
+        )
+        return response.status_code == 200 and response.json().get("approved") is True
+    except (requests.RequestException, RuntimeError, ValueError, AttributeError):
+        log.warning("Internal approval could not be confirmed")
+        return False

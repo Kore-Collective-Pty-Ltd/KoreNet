@@ -1,10 +1,10 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-12-30T03:25:56.729423+00:00",
+ "generated": "2026-12-31T03:25:57.948436+00:00",
  "estate": {
-  "filesWalked": 64587,
-  "archiveFilesExcluded": 1303,
-  "canonicalUnits": 11197,
+  "filesWalked": 64650,
+  "archiveFilesExcluded": 1305,
+  "canonicalUnits": 11198,
   "topLevelLooseFileExts": {
    "": 10,
    ".2": 1,
@@ -85,7 +85,7 @@
    ".toml": 1,
    ".transaction-processor": 1,
    ".ts": 1,
-   ".txt": 637,
+   ".txt": 638,
    ".ull-singleton-fix": 1,
    ".v13": 1,
    ".v7": 1,
@@ -99,7 +99,7 @@
   "academyCoursePackages": 37,
   "examArtifacts": 37,
   "certificationTracks": 37,
-  "ciWorkflows": 250,
+  "ciWorkflows": 254,
   "observedK8sWorkloads": 15397,
   "infrastructurePackages": {
    "_root": 21,
@@ -212,44 +212,44 @@
   "gap_register": "estate/estate_gap_register.json"
  },
  "remediationSummary": {
-  "total": 439,
+  "total": 443,
   "bySeverity": {
-   "high": 47,
-   "medium": 392
+   "high": 50,
+   "medium": 393
   },
   "byGap": {
-   "missing-audit": 36,
-   "missing-build": 3,
+   "missing-audit": 37,
+   "missing-build": 4,
    "missing-connected": 7,
    "missing-deployConfig": 4,
    "missing-deployed": 195,
    "missing-docs": 147,
    "missing-observable": 7,
    "missing-secured": 8,
-   "missing-tests": 32
+   "missing-tests": 34
   }
  },
  "stateCounts": {
-  "ACADEMY_COVERED": 11197,
-  "AUDIT_EXISTENCE_VERIFIED": 11197,
-  "AUDIT_INDEXED": 951,
-  "BUILDABLE": 546,
+  "ACADEMY_COVERED": 11198,
+  "AUDIT_EXISTENCE_VERIFIED": 11198,
+  "AUDIT_INDEXED": 952,
+  "BUILDABLE": 547,
   "CANONICAL_INVENTORY_REGISTERED": 42,
-  "CERTIFICATION_COVERED": 11197,
-  "CI_PIPELINE_PRESENT": 11197,
-  "CONNECTED": 1192,
+  "CERTIFICATION_COVERED": 11198,
+  "CI_PIPELINE_PRESENT": 11198,
+  "CONNECTED": 1193,
   "DEPLOYED": 473,
   "DEPLOY_CONFIG_PRESENT": 533,
-  "DISCOVERED": 11197,
-  "DOCUMENTED": 11050,
-  "OBSERVABLE": 1457,
-  "OMEGA_FINAL": 11197,
-  "OMEGA_FULL": 11197,
+  "DISCOVERED": 11198,
+  "DOCUMENTED": 11051,
+  "OBSERVABLE": 1458,
+  "OMEGA_FINAL": 11198,
+  "OMEGA_FULL": 11198,
   "READY_REPLICAS_OBSERVED": 464,
-  "REGISTERED": 11197,
-  "SECURED": 1590,
-  "SOURCE_VERIFIED": 10792,
-  "SYNTAX_VERIFIED": 10780,
+  "REGISTERED": 11198,
+  "SECURED": 1591,
+  "SOURCE_VERIFIED": 10794,
+  "SYNTAX_VERIFIED": 10781,
   "TEST_ARTIFACTS_PRESENT": 525
  },
  "avgCompletionPct": 99.5

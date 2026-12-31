@@ -24,7 +24,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path("/home/ubuntu/repos/KoreNet/MSTeamsNotification.Module/TeamsAgentManifests")
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
+ROOT = Path(REPO_ROOT + "/MSTeamsNotification.Module/TeamsAgentManifests")
 SIZE = 1024
 GOLD = (212, 175, 55, 255)
 CREAM = (247, 239, 214, 255)

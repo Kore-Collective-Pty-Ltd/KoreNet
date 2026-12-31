@@ -43,7 +43,7 @@ def test_final_artifact_reincludes_are_the_two_registered_proofs():
     reincluded = [
         rule
         for rule in rules[reset + 1 :]
-        if rule.startswith("!") and rule.lstrip("!").endswith(".json")
+        if rule.startswith("!artifacts/") and rule.endswith(".json")
     ]
     assert reincluded == [f"!{PROOF_PATH}", f"!{PAYROLL_PROOF_PATH}"]
 

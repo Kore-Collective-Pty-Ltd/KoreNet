@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto';
+import { z } from 'zod';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 
 /**
@@ -11,9 +12,8 @@ import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
  *   QUEUED     — recorded locally, feed write not yet confirmed
  *   DELIVERED  — agent-mail feed accepted the envelope (http 2xx)
  *   FAILED     — feed write failed; attempts incremented, dead-lettered at >=3
- *   ACKED / RESPONDED — legacy terminal states. They are not trustworthy
- *                without a separately authenticated, durable recipient receipt.
- *                The shared-memory feed is never such a receipt.
+ *   ACKED      — a recipient signature binds a durable commit to the exact message
+ *   RESPONDED  — legacy value only. Never count it as an authenticated receipt.
  *
  * Idempotency: messageId is a deterministic hash of (dedupKey, body). Replays
  * of the same dispatch return the existing record instead of double-writing.
@@ -39,6 +39,7 @@ export interface AgentMailboxRecord {
   state: AgentMailboxState;
   attempts: number;
   deadLettered: boolean;
+  receiptJws?: string;
   ackedAtUtc: string | null;
   respondedAtUtc: string | null;
   openedAt: string;
@@ -97,23 +98,21 @@ function baseRecord(opts: {
  */
 export function upsertAgentMailMessage(
   store: NodeDeskCrossingStore | undefined,
-  opts: Parameters<typeof baseRecord>[0] & { feedHttpStatus?: number | null; state?: AgentMailboxState },
-): { record: AgentMailboxObservation | null; duplicate: boolean; persisted: boolean } {
-  if (opts.state === 'ACKED' || opts.state === 'RESPONDED') {
-    throw new Error('Authenticated recipient receipt required for terminal mailbox state');
-  }
+  opts: Parameters<typeof baseRecord>[0] & { feedHttpStatus?: number | null; state?: 'QUEUED' | 'DELIVERED' | 'FAILED' },
+): { record: AgentMailboxRecord | null; duplicate: boolean; persisted: boolean } {
   if (!store) return { record: null, duplicate: false, persisted: false };
   const partial = baseRecord(opts);
   const messageId = partial.messageId;
   const existing = store.get(messageId) as unknown as AgentMailboxRecord | undefined;
   const timestamp = now();
   if (existing) {
+    if (existing.direction === 'outbound' && verifyReceipt(existing.receiptJws, existing)) {
+      return { record: receiptView(existing), duplicate: true, persisted: true };
+    }
     const updated = store.update(messageId, (current) => {
       const c = current as unknown as AgentMailboxRecord;
-      // Terminal states are not regressed by feed replays.
-      const state = c.state === 'ACKED' || c.state === 'RESPONDED'
-        ? c.state
-        : opts.state ?? (opts.feedHttpStatus != null && opts.feedHttpStatus >= 200 && opts.feedHttpStatus < 300 ? 'DELIVERED' : 'FAILED');
+      if (verifyReceipt(c.receiptJws, c)) return current;
+      const state = opts.state ?? (opts.feedHttpStatus != null && opts.feedHttpStatus >= 200 && opts.feedHttpStatus < 300 ? 'DELIVERED' : 'FAILED');
       return {
         ...c,
         attempts: (c.attempts ?? 0) + (opts.feedHttpStatus != null ? 1 : 0),
@@ -123,7 +122,7 @@ export function upsertAgentMailMessage(
         updatedAt: timestamp,
       } as Record<string, unknown>;
     }) as unknown as AgentMailboxRecord;
-    return { record: observeMailboxRecord(updated), duplicate: true, persisted: true };
+    return { record: updated.direction === 'outbound' ? receiptView(updated) : updated, duplicate: true, persisted: true };
   }
   const state = opts.state ?? (opts.feedHttpStatus != null && opts.feedHttpStatus >= 200 && opts.feedHttpStatus < 300 ? 'DELIVERED' : 'FAILED');
   const record: AgentMailboxRecord = {
@@ -142,36 +141,97 @@ export function upsertAgentMailMessage(
   return { record, duplicate: false, persisted: true };
 }
 
-/**
- * Compatibility read for historical feed callers. A shared-memory envelope
- * can assert any sender, recipient, correlation and even its own verification.
- * Never persist or acknowledge such input. The authenticated receipt producer
- * and transactional reconciliation must be wired separately before enabling
- * terminal state transitions. Do not retry or rewrite historical dispatches.
- */
-export function reconcileAgentMailbox(
-  store: NodeDeskCrossingStore | undefined,
-  _feedMessages: unknown[],
-): { outbound: AgentMailboxObservation[]; inboundCount: number; persisted: boolean;
-     receiptVerification: 'AUTHENTICATED_RECEIPT_REQUIRED' } {
-  const receiptVerification = 'AUTHENTICATED_RECEIPT_REQUIRED' as const;
-  if (!store) return { outbound: [], inboundCount: 0, persisted: false, receiptVerification };
-  const outbound = (store.values() as unknown as AgentMailboxRecord[])
-    .filter(record => record.direction === 'outbound').map(observeMailboxRecord);
-  return { outbound, inboundCount: 0, persisted: true, receiptVerification };
+// Only a signed, committed recipient receipt can establish ACKED. A shared
+// memory change, HTTP 200 or envelope's own verified flag cannot do so.
+const receiptClaims = z.object({
+  iss: z.string().min(1), aud: z.literal('chatgpt-sovereign-connector'),
+  sub: z.string().regex(/^[a-f0-9]{32}$/), jti: z.string().uuid(),
+  correlationId: z.string().uuid(), event: z.literal('agent-mail.committed'),
+  iat: z.number().int().positive(),
+}).strict();
+type Receipt = z.infer<typeof receiptClaims>;
+
+function verifyReceipt(token: unknown, record: AgentMailboxRecord): Receipt | undefined {
+  if (typeof token !== 'string' || token.length > 4096 || record.direction !== 'outbound' ||
+      record.deadLettered || !record.feedHttpStatus || record.feedHttpStatus < 200 || record.feedHttpStatus >= 300 ||
+      record.messageId !== agentMailboxMessageId(record.dedupKey, record.body)) return;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3 || !parts.every(p => p && Buffer.from(p, 'base64url').toString('base64url') === p)) return;
+    const [header, payload, signature] = parts;
+    const { kid } = z.object({ alg: z.literal('EdDSA'), typ: z.literal('agent-ack+jwt'),
+      kid: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/) }).strict().parse(JSON.parse(Buffer.from(header, 'base64url').toString()));
+    // Trust is configured out-of-band per recipient. Never accept a key or URL from an envelope.
+    const keys = z.array(z.object({ agent: z.string(), kid: z.string(), publicKey: z.string() }).strict())
+      .parse(JSON.parse(process.env.AGENT_MAIL_RECEIPT_KEYS ?? '[]'));
+    const matches = keys.filter(k => k.agent === record.to && k.kid === kid);
+    if (matches.length !== 1 || !matches[0].publicKey.startsWith('-----BEGIN PUBLIC KEY-----')) return;
+    const key = createPublicKey(matches[0].publicKey);
+    if (key.asymmetricKeyType !== 'ed25519' ||
+        !verify(null, Buffer.from(header + '.' + payload), key, Buffer.from(signature, 'base64url'))) return;
+    const claims = receiptClaims.parse(JSON.parse(Buffer.from(payload, 'base64url').toString()));
+    const opened = Date.parse(record.openedAt);
+    if (claims.iss !== record.to || claims.aud !== record.from || claims.sub !== record.messageId ||
+        claims.correlationId !== record.correlationId || !Number.isFinite(opened) ||
+        claims.iat * 1000 < opened - 30000 || claims.iat * 1000 > Date.now() + 30000) return;
+    return claims;
+  } catch { return; }
 }
 
-export function agentMailboxSummary(outbound: AgentMailboxObservation[], inboundCount: number) {
-  const byState: Record<string, number> = {};
-  for (const r of outbound) {
-    const state = r.state === 'ACKED' || r.state === 'RESPONDED' ? 'UNVERIFIED_TERMINAL' : r.state;
-    byState[state] = (byState[state] ?? 0) + 1;
+function receiptView(record: AgentMailboxRecord): AgentMailboxRecord {
+  const verified = verifyReceipt(record.receiptJws, record);
+  const accepted = record.feedHttpStatus != null && record.feedHttpStatus >= 200 && record.feedHttpStatus < 300;
+  return { ...record, state: verified ? 'ACKED' : accepted ? 'DELIVERED' : record.state === 'QUEUED' ? 'QUEUED' : 'FAILED',
+    ackedAtUtc: verified ? new Date(verified.iat * 1000).toISOString() : null, respondedAtUtc: null };
+}
+
+export function reconcileAgentMailbox(
+  store: NodeDeskCrossingStore | undefined,
+  feedMessages: unknown[],
+  filter?: string,
+): { outbound: AgentMailboxRecord[]; inboundCount: number; persisted: boolean } {
+  if (!store) return { outbound: [], inboundCount: 0, persisted: false };
+  const records = (store.values() as unknown as AgentMailboxRecord[]).filter(r =>
+    r.direction === 'outbound' && (!filter || r.correlationId === filter));
+  const candidates = new Map(records.map(r => [r.messageId, r]));
+  let inboundCount = 0;
+  for (const change of feedMessages) {
+    const envelope = z.object({ value: z.object({
+      kind: z.literal('agent-message'), to: z.literal('chatgpt-sovereign-connector'),
+      inReplyTo: z.string().uuid(), message: z.string().max(4096),
+    }) }).safeParse(change);
+    if (!envelope.success) continue;
+    const { inReplyTo, message } = envelope.data.value;
+    // The unsigned routing hint only selects a candidate. Signature verification
+    // binds the entire receipt and the local record before any state transition.
+    const match = /^agent-ack:([a-f0-9]{32}):([A-Za-z0-9_.-]+)$/.exec(message);
+    if (!match) continue;
+    const record = candidates.get(match[1]);
+    if (!record || record.correlationId !== inReplyTo || verifyReceipt(record.receiptJws, record)) continue;
+    const receipt = verifyReceipt(match[2], record);
+    if (!receipt) continue;
+    const saved = store.update(record.messageId, current => {
+      const prior = current as unknown as AgentMailboxRecord;
+      if (verifyReceipt(prior.receiptJws, prior)) return current;
+      if (!verifyReceipt(match[2], prior)) throw new Error('Mailbox record changed during receipt verification');
+      inboundCount++;
+      return { ...current, state: 'ACKED', ackedAtUtc: new Date(receipt.iat * 1000).toISOString(),
+        respondedAtUtc: null, updatedAt: now(), receiptJws: match[2] };
+    });
+    candidates.set(record.messageId, saved as unknown as AgentMailboxRecord);
   }
+  return { outbound: [...candidates.values()].map(receiptView), inboundCount, persisted: true };
+}
+
+export function agentMailboxSummary(outbound: AgentMailboxRecord[], inboundCount: number) {
+  const byState: Record<string, number> = {};
+  const verified = outbound.map(receiptView);
+  for (const r of verified) byState[r.state] = (byState[r.state] ?? 0) + 1;
   return {
     outbound: { total: outbound.length, byState },
     inbound: { total: inboundCount, verification: 'NOT_ASSERTED' },
     receiptVerification: 'AUTHENTICATED_RECEIPT_REQUIRED',
     deadLettered: outbound.filter(r => r.deadLettered).length,
-    unacked: outbound.length, // no authenticated receipt source is wired here
+    unacked: verified.filter(r => r.state !== 'ACKED').length,
   };
 }

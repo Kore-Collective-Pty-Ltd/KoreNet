@@ -23,11 +23,13 @@ import sys
 import time
 from datetime import datetime, timezone
 
-import db as dbmod
 import store as storemod
+from essl_worker import configured_inbox, process_one
 from events import EventPublisher, new_correlation_id
 from knowledge import KnowledgeEngine, MemoryGovernor
 from predictive import PredictiveEngine
+
+import db as dbmod
 
 SERVICE = "kalef-worker"
 VERSION = "0.1.1"
@@ -51,24 +53,35 @@ def sweep(store: storemod.MemoryStore, publisher: EventPublisher) -> dict:
         o["id"]
         for o in store.find("outcome")
         if not o.get("verified")
-        and set(o.get("domains") or []) & {
-            "settlement", "liquidity", "crypto", "banking",
-            "treasury", "financial", "payments", "custody",
+        and set(o.get("domains") or [])
+        & {
+            "settlement",
+            "liquidity",
+            "crypto",
+            "banking",
+            "treasury",
+            "financial",
+            "payments",
+            "custody",
         }
     ]
     result["unverifiedFinancialOutcomes"] = unverified_financial
     if unverified_financial:
         publisher.emit(
-            "kalef.outcomes.unverified_financial", new_correlation_id(),
-            {"outcomeIds": unverified_financial}, severity="MEDIUM",
+            "kalef.outcomes.unverified_financial",
+            new_correlation_id(),
+            {"outcomeIds": unverified_financial},
+            severity="MEDIUM",
         )
 
     drift = predictive.drift_report()
     result["driftedModels"] = [d["modelId"] for d in drift]
     if drift:
         publisher.emit(
-            "kalef.models.drift_detected", new_correlation_id(),
-            {"models": drift}, severity="MEDIUM",
+            "kalef.models.drift_detected",
+            new_correlation_id(),
+            {"models": drift},
+            severity="MEDIUM",
         )
     return result
 
@@ -77,20 +90,46 @@ def main() -> None:
     dbmod.require_satisfied()
     store = storemod.get_store()
     publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
-    _log.info(json.dumps({
-        "service": SERVICE, "version": VERSION,
-        "backend": type(store).__name__, "sleep": SLEEP,
-        "msg": "kalef worker started",
-    }))
+    inbox = configured_inbox()
+    _log.info(
+        json.dumps(
+            {
+                "service": SERVICE,
+                "version": VERSION,
+                "backend": type(store).__name__,
+                "sleep": SLEEP,
+                "msg": "kalef worker started",
+            }
+        )
+    )
     while True:
         try:
             result = sweep(store, publisher)
             _log.info(json.dumps({"service": SERVICE, "sweep": result}))
         except Exception as exc:  # surface, keep looping — NO_SILENT_FAILURES
-            _log.error(json.dumps({
-                "service": SERVICE, "error": str(exc),
-                "msg": "sweep failed; retrying next cycle",
-            }))
+            _log.error(
+                json.dumps(
+                    {
+                        "service": SERVICE,
+                        "error": str(exc),
+                        "msg": "sweep failed; retrying next cycle",
+                    }
+                )
+            )
+        if inbox is not None:
+            try:
+                # One bounded claim per maintenance cycle; no raw artifacts in logs.
+                _log.info(json.dumps({"service": SERVICE, "essl": process_one(inbox)}))
+            except Exception:
+                _log.error(
+                    json.dumps(
+                        {
+                            "service": SERVICE,
+                            "essl": "TECHNICALLY_BLOCKED",
+                            "msg": "inbox unavailable or lease uncertain; reconcile next cycle",
+                        }
+                    )
+                )
         time.sleep(SLEEP)
 
 

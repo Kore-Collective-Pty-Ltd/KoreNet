@@ -249,7 +249,8 @@ namespace KoreNet.API.Controllers
                     await ProjectSafelyAsync(
                         p => p.ProjectPostingAcceptanceAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
 
-                    if (isEarlyAck && transfer.Status != TransferStatus.Completed
+                    if ((isEarlyAck || global::KoreNet.API.Services.SigningApprovalPolicy.InBand(transfer.Amount, transfer.Currency))
+                        && ledgerPostingError == null && transfer.Status != TransferStatus.Completed
                         && transfer.Status != TransferStatus.Failed && !string.IsNullOrWhiteSpace(ack.Uetr))
                     {
                         try

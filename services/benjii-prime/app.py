@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
+import agent_mail_commit as amc
 import agent_self_heartbeat as agent_hb
 import benjii_outbound as bo
 import benjii_prime as bp
@@ -1966,6 +1967,10 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
                     "KORS.GoLive",
                 ]
                 step["note"] = "arm != launch; unattested live-fire is auto-rejected"
+        elif kind == "dispatch":
+            # A returned routing plan is not recipient acceptance or worker execution.
+            step["status"] = "DISPATCH_PLAN_ONLY"
+            step["autoExecutable"] = False
         elif kind in {"shadow", "sandbox"}:
             step["status"] = "NON_PRODUCTION_ONLY"
             step["autoExecutable"] = False
@@ -1974,13 +1979,25 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
             step["autoExecutable"] = True
         plan.append(step)
 
-    plan_id = f"BENJII-PLAN-{stamp}"
+    # Separate plans created within the same second; identical explicit
+    # correlation + immutable plan input yields the same reference.
+    identity = json.dumps(
+        {
+            "correlation": correlation_id,
+            "objective": req.objective,
+            "steps": [s.model_dump() for s in req.steps],
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    plan_id = f"BENJII-PLAN-{uuid.uuid5(uuid.NAMESPACE_URL, identity).hex}"
     result = {
         "objective": req.objective,
         "correlationId": correlation_id,
         "mode": "LIVE_GATED",
         "planId": plan_id,
         "stepCount": len(plan),
+        "executionVerified": False,
         "gatedStepCount": gated,
         "requiresHumanConfirmation": gated > 0,
         "autonomyPolicy": {
@@ -2397,6 +2414,57 @@ def memory_search(namespace: str, body: Dict[str, Any] = Body(...)) -> Dict[str,
     return {"results": results, "namespace": namespace, "query": query}
 
 
+def _benjii_commit_inbox():
+    """Configured recipient-owned store, separate from writable shared memory."""
+    if os.getenv("BENJII_AGENT_MAIL_COMMIT_ENABLED", "false") != "true":
+        raise HTTPException(status_code=503, detail="Recipient commit not enabled")
+    if _check_persistence() is not None:
+        raise HTTPException(status_code=503, detail="Durable mailbox unavailable")
+    from pathlib import Path
+
+    root = os.getenv("BENJII_AGENT_MAIL_COMMIT_DIR")
+    key_file = os.getenv("BENJII_AGENT_MAIL_SIGNING_KEY_FILE")
+    if not root or not key_file or not _VECTORMESH_PATH:
+        raise HTTPException(
+            status_code=503, detail="Recipient signer/store not provisioned"
+        )
+    durable_parent = Path(_VECTORMESH_PATH).resolve().parent
+    store = Path(root).resolve()
+    if store == durable_parent or durable_parent not in store.parents:
+        raise HTTPException(
+            status_code=503, detail="Recipient store outside durable volume"
+        )
+    try:
+        return amc.RecipientInbox(
+            store, key_file, os.getenv("BENJII_AGENT_MAIL_SIGNING_KID")
+        )
+    except (amc.MailCommitError, OSError, ValueError):
+        raise HTTPException(status_code=503, detail="Recipient store not ready")
+
+
+@app.post("/api/v1/agent-mail/commit")
+def commit_benjii_agent_mail(request: Request, body: Dict[str, Any] = Body(...)):
+    """Accept only new authenticated dispatches to this recipient; no execution."""
+    ctx = getattr(request.state, "quest", None)
+    if not isinstance(ctx, dict):
+        raise HTTPException(status_code=401, detail="Validated QUEST identity required")
+    try:
+        bindings = json.loads(os.getenv("AGENT_MAIL_RECIPIENT_BINDINGS", "{}"))
+        dispatch = amc.validate_dispatch(body, ctx, bindings)
+    except (amc.MailCommitError, ValueError, TypeError):
+        raise HTTPException(
+            status_code=403, detail="Dispatch identity/binding mismatch"
+        )
+    try:
+        return _benjii_commit_inbox().commit(dispatch)
+    except (amc.MailCommitError, OSError, ValueError, TypeError):
+        raise HTTPException(
+            status_code=503, detail="Recipient durable commit unavailable"
+        )
+    except amc.jwt.PyJWTError:
+        raise HTTPException(status_code=503, detail="Recipient signing unavailable")
+
+
 @app.get("/api/v1/agent-mail/inbox")
 def authenticated_agent_inbox(
     request: Request, correlation_id: Optional[str] = None
@@ -2405,7 +2473,9 @@ def authenticated_agent_inbox(
     ctx = getattr(request.state, "quest", None)
     if not isinstance(ctx, dict):
         raise HTTPException(status_code=401, detail="Validated QUEST identity required")
-    claims = ctx.get("claims") or {}
+    claims = ctx.get("claims")
+    if not isinstance(claims, dict):
+        raise HTTPException(status_code=403, detail="Missing principal binding")
     subject = claims.get("sub")
     agent = ctx.get("agent_id")
     if (
@@ -2429,7 +2499,11 @@ def authenticated_agent_inbox(
         not isinstance(recipients, list)
         or not recipients
         or any(
-            not isinstance(x, str) or not x or x in ("*", "fleet") for x in recipients
+            not isinstance(x, str)
+            or not x.strip()
+            or x != x.strip()
+            or x.casefold() in ("*", "fleet")
+            for x in recipients
         )
     ):
         raise HTTPException(status_code=403, detail="Invalid mailbox recipient binding")
@@ -2439,9 +2513,13 @@ def authenticated_agent_inbox(
     for record in sorted(_memory_records("agent-mail"), key=lambda r: r.stored_at):
         payload = record.payload
         value = payload.get("value")
-        if not isinstance(value, dict) or value.get("kind") != "agent-message":
+        if not isinstance(value, dict) or value.get("kind") not in (
+            "agent-message",
+            "agent-ack",
+        ):
             continue
-        if value.get("to") not in recipients:
+        recipient = value.get("to")
+        if not isinstance(recipient, str) or recipient not in recipients:
             continue
         if correlation_id and correlation_id not in (
             value.get("correlationId"),
@@ -2456,6 +2534,21 @@ def authenticated_agent_inbox(
                 "updatedAt": payload.get("updatedAt") or record.stored_at.isoformat(),
             }
         )
+    if os.getenv("BENJII_AGENT_MAIL_COMMIT_ENABLED", "false") == "true":
+        if amc.CONNECTOR in recipients and amc.RECIPIENT in recipients:
+            raise HTTPException(
+                status_code=403, detail="Conflicting recipient identities"
+            )
+        try:
+            changes.extend(
+                _benjii_commit_inbox().changes(
+                    recipients, correlation_id, subject=subject, agent=agent
+                )
+            )
+        except (amc.MailCommitError, OSError, ValueError, TypeError):
+            raise HTTPException(
+                status_code=503, detail="Recipient receipt read unavailable"
+            )
     return {
         "changes": changes,
         "recipientBound": True,
