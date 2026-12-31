@@ -1880,6 +1880,11 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     }));
     delivery['agentMail'] = { written: false, error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus ?? null };
   }
+  const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
+  const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
+  const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
+  const recipientAcknowledged = mailEvidence?.['mailboxPersisted'] === true && mailEvidence?.['recipientAcknowledged'] === true;
+  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
   // Leg 2 — governance record: message-dispatch plan (does not execute the payload).
   const body = {
     objective: `Dispatch to fleet agent "${agent}": ${message}`,
@@ -1889,23 +1894,26 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     const result = questConfigured()
       ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
       : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
-    delivery['orchestrate'] = { httpStatus: result.httpStatus, plan: (result.payload as Record<string, unknown>)?.['planId'] ?? null };
-    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries', 'DELEGATED_DISPATCH',
-      'agent-mail envelope written for the named agent + message-dispatch orchestration plan recorded — replies return via agents.inbox',
-      { ...((result.payload ?? {}) as Record<string, unknown>), dispatchedTo: agent, replyChannel: 'agents.inbox',
-        orchestrationCorrelationId: (result.payload as Record<string, unknown> | null)?.['correlationId'] ?? null,
-        correlationId: corrId, delivery });
+    const planAccepted = result.httpStatus >= 200 && result.httpStatus < 300;
+    delivery['orchestrate'] = { httpStatus: result.httpStatus, accepted: planAccepted, plan: planAccepted ? (result.payload as Record<string, unknown>)?.['planId'] ?? null : null };
+    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries',
+      mailboxAccepted ? (planAccepted ? 'DELEGATED_DISPATCH' : 'MAILBOX_ACCEPTED_ORCHESTRATION_UNVERIFIED') : 'MAILBOX_WRITE_UNVERIFIED',
+      mailboxAccepted ? 'Mailbox transport accepted the envelope; authenticated recipient acknowledgement is separate' : 'Mailbox acceptance unverified; an orchestration plan cannot establish delivery',
+      { ...((result.payload ?? {}) as Record<string, unknown>), ...dispatchEvidence,
+        status: dispatchStatus, orchestrationAccepted: planAccepted,
+        orchestrationCorrelationId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['correlationId'] ?? null : null });
   } catch (e) {
     const err = e as Error & { httpStatus?: number; payload?: unknown };
+    delivery['orchestrate'] = { error: err.message, httpStatus: err.httpStatus ?? null, accepted: false };
     if (err.httpStatus === 401 || err.httpStatus === 403) {
       return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'GATED_QUEST_REJECTED', 'real QUEST-gate rejection evidence — the enforcement is working',
-        { status: 'GATED', dispatchedTo: agent, correlationId: corrId, httpStatus: err.httpStatus, gateEvidence: err.payload, delivery });
+        { ...dispatchEvidence, status: 'GATED', orchestrationAccepted: false, httpStatus: err.httpStatus, gateEvidence: err.payload });
     }
     // Orchestrate failed but the mail leg may have landed — report both honestly.
-    delivery['orchestrate'] = { error: err.message, httpStatus: err.httpStatus ?? null };
-    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries', 'DELEGATED_DISPATCH',
-      'agent-mail envelope attempted; orchestrate plan call failed — per-leg evidence attached',
-      { dispatchedTo: agent, replyChannel: 'agents.inbox', correlationId: corrId, delivery, orchestrateError: err.message });
+    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries',
+      mailboxAccepted ? 'MAILBOX_ACCEPTED_ORCHESTRATION_UNVERIFIED' : 'MAILBOX_WRITE_UNVERIFIED',
+      'Orchestration plan failed; mailbox acceptance is reported separately and is not recipient acknowledgement',
+      { ...dispatchEvidence, status: dispatchStatus, orchestrationAccepted: false, orchestrateError: err.message });
   }
 }
 

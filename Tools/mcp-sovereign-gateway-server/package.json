@@ -9,7 +9,7 @@
     "dev": "ts-node src/index.ts",
     "lint": "eslint src --ext .ts",
     "test": "node tests/run-tests.cjs",
-    "test:oauth": "npm run build && node --test tests/secretlessOAuth.test.cjs tests/hubToolPalette.test.cjs tests/fleetBindings.test.cjs tests/cardRegistryRead.test.cjs tests/gatewayValidation.test.cjs tests/agentMail.test.cjs tests/agentMailbox.test.cjs tests/inboxContract.test.cjs",
+    "test:oauth": "npm run build && node --test tests/secretlessOAuth.test.cjs tests/hubToolPalette.test.cjs tests/fleetBindings.test.cjs tests/cardRegistryRead.test.cjs tests/gatewayValidation.test.cjs tests/agentMail.test.cjs tests/agentMailbox.test.cjs tests/inboxContract.test.cjs tests/agentDispatchReporting.test.cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
