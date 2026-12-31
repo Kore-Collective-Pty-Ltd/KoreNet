@@ -44,7 +44,7 @@ class TestCommit(unittest.TestCase):
         record = json.loads((self.root / f"{self.corr}.json").read_text())
         self.assertEqual(first, self.inbox.commit(d))
         self.assertEqual(record, json.loads((self.root / f"{self.corr}.json").read_text()))
-        c = self.inbox.changes([m.CONNECTOR], self.corr)[0]["value"]
+        c = self.inbox.changes([m.CONNECTOR], self.corr, subject="connector", agent="connector")[0]["value"]
         token = c["message"].split(":", 2)[-1]
         p = m.jwt.decode(token, self.key.public_key(), algorithms=["EdDSA"], audience=m.CONNECTOR)
         self.assertEqual(p["iss"], m.RECIPIENT)
@@ -68,14 +68,14 @@ class TestCommit(unittest.TestCase):
             with self.assertRaises(OSError):
                 self.inbox.commit(self.valid())
             signer.assert_not_called()
-        self.assertEqual(self.inbox.changes([m.CONNECTOR], self.corr), [])
+        self.assertEqual(self.inbox.changes([m.CONNECTOR], self.corr, subject="connector", agent="connector"), [])
 
     def test_signing_failure_then_restart(self):
         d = self.valid()
         with patch.object(m.jwt, "encode", side_effect=ValueError("signing unavailable")):
             with self.assertRaises(ValueError):
                 self.inbox.commit(d)
-        self.assertEqual(self.inbox.changes([m.CONNECTOR], self.corr), [])
+        self.assertEqual(self.inbox.changes([m.CONNECTOR], self.corr, subject="connector", agent="connector"), [])
         restarted = m.RecipientInbox(self.root, self.inbox.key_file, "test-key")
         self.assertTrue(restarted.commit(d)["recipientCommitted"])
 
@@ -84,3 +84,22 @@ class TestCommit(unittest.TestCase):
         self.inbox.commit(d)
         with self.assertRaises(m.MailCommitError):
             self.inbox.commit({**d, "message": "different"})
+
+
+    def test_signed_receipt_is_bound_to_originating_principal(self):
+        self.inbox.commit(self.valid())
+        for subject, agent in ((None, None), ("other", "connector"), ("connector", "other")):
+            self.assertEqual(self.inbox.changes([m.CONNECTOR], self.corr,
+                                             subject=subject, agent=agent), [])
+        self.assertEqual(len(self.inbox.changes([m.CONNECTOR], self.corr,
+                                             subject="connector", agent="connector")), 1)
+
+    def test_malformed_principal_and_wildcard_alias_rejected(self):
+        for subject, agent in ((["connector"], "connector"), ("connector", 1)):
+            with self.assertRaises(m.MailCommitError):
+                m.validate_dispatch(self.body, {"claims": {"sub": subject}, "agent_id": agent}, self.bindings)
+        for alias in ("FLEET", " fleet ", " * ", "*"):
+            bindings = {"connector": {"agent_id": "connector",
+                        "recipients": [m.CONNECTOR, "connector-kid", alias]}}
+            with self.assertRaises(m.MailCommitError):
+                m.validate_dispatch(self.body, self.ctx, bindings)
