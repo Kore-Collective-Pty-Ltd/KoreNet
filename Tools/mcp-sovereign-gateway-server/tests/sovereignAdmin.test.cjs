@@ -365,3 +365,98 @@ test('mutations reject shared-bearer identity (no delegated scope)', async (t) =
 test('unknown admin tool names fail closed', async () => {
   await assert.rejects(dispatchAdminTool('gateways.invented', {}, randomUUID(), {}), /Unknown admin tool/);
 });
+
+function delegationFixture(t) {
+  storeFixture(t);
+  const keys = ['SOVEREIGN_GATEWAY_ADMIN_URL', 'KORENET_LEDGER_PROVISION_URL', 'SOVEREIGN_GATEWAY_ADMIN_TOKEN'];
+  const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
+  const originalFetch = global.fetch;
+  t.after(() => {
+    global.fetch = originalFetch;
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  });
+  process.env.SOVEREIGN_GATEWAY_ADMIN_URL = 'https://admin.example.invalid';
+  process.env.KORENET_LEDGER_PROVISION_URL = 'https://ledger.example.invalid';
+  delete process.env.SOVEREIGN_GATEWAY_ADMIN_TOKEN;
+}
+
+async function delegationCases() {
+  const gw = await dispatchAdminTool('gateways.reconcile.plan', {}, randomUUID(), fakeCatalogueDeps, writeCaller);
+  const ledger = await dispatchAdminTool('ledger.provision.plan', {
+    namespace: 'tenant-a',
+    steps: [{ artifact: 'tenant_namespace', name: 'ns-a', target: 'aks/korenet-ledger' }],
+  }, randomUUID(), fakeCatalogueDeps, writeCaller);
+  return [
+    { tool: 'gateways.reconcile.apply', planId: gw.plan.reference, confirm: 'CONFIRM GATEWAYS RECONCILE APPLY: ' + gw.plan.reference },
+    { tool: 'ledger.provision.apply', planId: ledger.plan.reference, confirm: 'CONFIRM LEDGER PROVISION APPLY: ' + ledger.plan.reference },
+  ];
+}
+
+test('admin delegation denies missing credentials and never replays blocked plans', async t => {
+  delegationFixture(t);
+  let requests = 0;
+  global.fetch = async () => { requests++; throw new Error('Unexpected request'); };
+  for (const { tool, ...args } of await delegationCases()) {
+    const result = await dispatchAdminTool(tool, args, randomUUID(), fakeCatalogueDeps, writeCaller);
+    assert.equal(result.delegated, false);
+    assert.equal(result.state, 'BLOCKED');
+    assert.match(result.blocker, /NO_GOVERNED/);
+    await assert.rejects(dispatchAdminTool(tool, args, randomUUID(), fakeCatalogueDeps, writeCaller), /reconciliation/);
+  }
+  assert.equal(requests, 0);
+});
+
+test('admin delegation rejects plaintext or credential-bearing destination URLs', async t => {
+  delegationFixture(t);
+  process.env.SOVEREIGN_GATEWAY_ADMIN_TOKEN = 'synthetic-test-binding';
+  process.env.SOVEREIGN_GATEWAY_ADMIN_URL = 'http://admin.example.invalid';
+  process.env.KORENET_LEDGER_PROVISION_URL = 'https://user@ledger.example.invalid';
+  let requests = 0;
+  global.fetch = async () => { requests++; throw new Error('Unexpected request'); };
+  for (const { tool, ...args } of await delegationCases()) {
+    const result = await dispatchAdminTool(tool, args, randomUUID(), fakeCatalogueDeps, writeCaller);
+    assert.equal(result.state, 'BLOCKED');
+    assert.equal(result.delegated, false);
+  }
+  assert.equal(requests, 0);
+});
+
+test('uncertain admin submissions are reserved, authenticated, redirect-disabled and not replayable', async t => {
+  delegationFixture(t);
+  process.env.SOVEREIGN_GATEWAY_ADMIN_TOKEN = 'synthetic-test-binding';
+  const requests = [];
+  global.fetch = async (url, options) => {
+    requests.push({ url, options });
+    throw new Error('Simulated timeout after submission');
+  };
+  for (const { tool, ...args } of await delegationCases()) {
+    const result = await dispatchAdminTool(tool, args, randomUUID(), fakeCatalogueDeps, writeCaller);
+    assert.equal(result.state, 'BLOCKED');
+    assert.equal(result.blocker, 'DELEGATION_OUTCOME_UNCERTAIN_RECONCILIATION_REQUIRED');
+    await assert.rejects(dispatchAdminTool(tool, args, randomUUID(), fakeCatalogueDeps, writeCaller), /reconciliation/);
+  }
+  assert.equal(requests.length, 2);
+  for (const {url, options} of requests) {
+    assert.match(url, /^https:\/\//);
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.headers.Authorization, 'Bearer synthetic-test-binding');
+    assert.equal(options.method, 'POST');
+  }
+});
+
+test('admin delegation receipt is not proof of provisioned artifacts', async t => {
+  delegationFixture(t);
+  process.env.SOVEREIGN_GATEWAY_ADMIN_TOKEN = 'synthetic-test-binding';
+  global.fetch = async () => ({ ok: true, status: 202, text: async () => 'accepted' });
+  const [, { tool, ...args }] = await delegationCases();
+  const result = await dispatchAdminTool(tool, args, randomUUID(), fakeCatalogueDeps, writeCaller);
+  assert.equal(result.state, 'DELEGATED');
+  assert.equal(result.delegated, true);
+  const verify = await dispatchAdminTool('ledger.provision.verify', {planId: args.planId}, randomUUID(), {});
+  assert.equal(verify.verified, false);
+  assert.equal(verify.delegationReceiptRecorded, true);
+  await assert.rejects(dispatchAdminTool(tool, args, randomUUID(), fakeCatalogueDeps, writeCaller), /reconciliation/);
+});
