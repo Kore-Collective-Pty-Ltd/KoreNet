@@ -115,28 +115,6 @@ def fetch_queue(user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None
 
 
-def fetch_pending_approvals(user: Dict[str, Any]) -> Dict[str, Any]:
-    if not configured():
-        return {"approvals": [], "error": "KoreNet API authentication is not configured"}
-    try:
-        resp = _request("GET", "/api/approval/pending", user)
-        if resp.status_code != 200:
-            log.warning("approval queue HTTP %s", resp.status_code)
-            return {"approvals": [], "error": f"Approval service returned HTTP {resp.status_code}"}
-        data = resp.json()
-        if not isinstance(data, dict) or data.get("success") is not True:
-            raise ValueError("invalid approval queue response")
-        items = data.get("approvals")
-        if not isinstance(items, list) or any(
-            not isinstance(item, dict) or not item.get("requestId") for item in items
-        ):
-            raise ValueError("invalid approval queue items")
-        return {"approvals": items, "error": None}
-    except (requests.RequestException, ValueError, RuntimeError):
-        log.warning("approval queue unavailable", exc_info=False)
-        return {"approvals": [], "error": "Approval service unavailable or returned an invalid response"}
-
-
 def fetch_status(escrow_id: str, user: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """GET single-escrow settlement status. Returns parsed dict or None."""
     if not configured():
@@ -177,7 +155,12 @@ def status_to_item(status: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def sign_off(user: Dict[str, Any], escrow_id: str, leg: str) -> Dict[str, Any]:
+def sign_off(
+    user: Dict[str, Any],
+    escrow_id: str,
+    leg: str,
+    expected_revision: Optional[str] = None,
+) -> Dict[str, Any]:
     """POST a sign-off leg to the KoreNet escrow API.
 
     Returns ``{"ok": bool, "error": str|None, "result": dict|None}``.
@@ -196,6 +179,7 @@ def sign_off(user: Dict[str, Any], escrow_id: str, leg: str) -> Dict[str, Any]:
         "signerRole": leg,
         "signerEmail": user.get("email") or "",
         "autoApprove": False,
+        "expectedRevision": expected_revision,
     }
     try:
         resp = _request(
@@ -269,7 +253,9 @@ def split_queue(
     for item in by_id.values():
         if terminal(item):
             result["complete"].append(item)
-        elif eligible_legs(item, role, user.get("name") or "", signer_id):
+        elif eligible_legs(item, role, user.get("name") or "", signer_id) or (
+            item.get("canOverride") is True and approval_policy.operator(user)
+        ):
             result["inbox"].append(item)
         else:
             result["pending"].append(item)
@@ -291,7 +277,11 @@ def eligible_legs(
     if (
         terminal(item)
         or item.get("fullySigned") is True
-        or item.get("signoffPolicy")
+        or (
+            item.get("signoffPolicy")
+            and item.get("signoffPolicy")
+            != "Awaiting verified posting evidence or approval"
+        )
         or item.get("finalStatus") in {"RELEASED_PENDING_CREDIT", "SETTLED_INTERNAL"}
     ):
         return []
@@ -336,10 +326,11 @@ def eligible_legs(
     return legs
 
 
-def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
+def fetch_pending_approvals(user: Dict[str, Any]) -> Dict[str, Any]:
     """Read assigned work, plus eligible reviews only with a signed operator proof."""
+    unavailable = {"approvals": [], "error": "Approval queue unavailable"}
     if not configured() or not user.get("email"):
-        return None
+        return unavailable
     try:
         if approval_policy.operator(user) and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY"):
             proof = approval_policy.portal_proof(
@@ -349,15 +340,15 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any
                 "POST", "/api/Approval/signing-queue", user, {"proof": proof}
             )
         else:
-            response = _request("GET", "/api/Approval/pending", user)
+            response = _request("GET", "/api/approval/pending", user)
         if response.status_code != 200:
             log.warning(
                 "per-user workflow approval queue HTTP %s", response.status_code
             )
-            return None
+            return unavailable
         doc = response.json()
         if not isinstance(doc, dict) or doc.get("success") is not True:
-            return None
+            return unavailable
         rows = doc.get("approvals")
         if not isinstance(rows, list) or not all(
             isinstance(row, dict)
@@ -366,11 +357,11 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Optional[List[Dict[str, Any
             and row["requestId"] == row["requestId"].strip()
             for row in rows
         ):
-            return None
-        return rows
+            return unavailable
+        return {"approvals": rows, "error": None}
     except Exception as exc:
         log.warning("per-user workflow approval queue failed: %s", type(exc).__name__)
-        return None
+        return unavailable
 
 
 def approve_internal(user, proof):

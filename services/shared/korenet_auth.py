@@ -854,6 +854,7 @@ def register_auth(
             # login.microsoftonline.com; a non-permanent cookie here is the
             # classic cause of "State mismatch"/"OAuth session expired".
             session.permanent = True
+            flow["_korenet_ui_next"] = session["auth_next"]
             session["auth_code_flow"] = flow
             # Also persist server-side keyed by `state`, so the callback still
             # works if the browser drops the cross-site cookie (third-party
@@ -878,13 +879,30 @@ def register_auth(
             log.warning("OAuth callback error: %s", desc)
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
-        flow = session.pop("auth_code_flow", None)
+        returned_state = request.args.get("state", "")
+        cookie_flow = session.get("auth_code_flow")
+        flow = (
+            cookie_flow
+            if (
+                returned_state
+                and isinstance(cookie_flow, dict)
+                and cookie_flow.get("state") == returned_state
+            )
+            else None
+        )
+        if flow:
+            session.pop("auth_code_flow", None)
+            _load_oauth_flow(returned_state)
         if not flow:
             # Cookie was dropped on the cross-site return (third-party cookie
             # blocking). Recover the flow from the server-side store using the
             # `state` that Microsoft echoes back in the query string.
-            flow = _load_oauth_flow(request.args.get("state", ""))
-        if not flow:
+            flow = _load_oauth_flow(returned_state)
+        if (
+            not isinstance(flow, dict)
+            or not returned_state
+            or flow.get("state") != returned_state
+        ):
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
@@ -892,6 +910,14 @@ def register_auth(
                 )
             )
 
+        next_url = _safe_ui_next_url(
+            flow.pop(
+                "_korenet_ui_next",
+                session.get("auth_next", "/") if cookie_flow is flow else "/",
+            )
+        )
+        if cookie_flow is flow:
+            session.pop("auth_next", None)
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
             result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
@@ -935,7 +961,6 @@ def register_auth(
         session["user"] = identity  # accepted directly by permissive browsers
         session.pop("auth_state", None)
 
-        next_url = session.pop("auth_next", "/")
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],

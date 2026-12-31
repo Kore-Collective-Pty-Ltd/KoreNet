@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
+from html import unescape
 from pathlib import Path
 from types import ModuleType
 from urllib.parse import parse_qs, urlsplit
@@ -84,35 +86,53 @@ def test_m365_login_uses_approvals_callback(monkeypatch):
 
 
 @pytest.mark.parametrize("drop_cookie", [False, True])
-def test_exact_approval_handoff_survives_m365_roundtrip(monkeypatch, tmp_path, drop_cookie):
+def test_exact_approval_handoff_survives_m365_roundtrip(
+    monkeypatch, tmp_path, drop_cookie
+):
     app = load_gateway(monkeypatch)
     auth = sys.modules["korenet_auth"]
     monkeypatch.setattr(auth, "_OAUTH_FLOW_DIR", str(tmp_path))
+
     # An offline MSAL fixture tests the real Flask navigation and flow store.
     # No token is acquired or external identity/approval is used.
     class FakeMsal:
         def initiate_auth_code_flow(self, **kwargs):
-            return {"state": "test-state-123", "auth_uri": "https://login.microsoftonline.com/fake"}
+            return {
+                "state": "test-state-123",
+                "auth_uri": "https://login.microsoftonline.com/fake",
+            }
 
         def acquire_token_by_auth_code_flow(self, flow, args):
             assert "_korenet_ui_next" not in flow
             assert flow["state"] == args["state"]
             assert args["code"] == "fixture-code"
-            return {"id_token_claims": {
-                "preferred_username": "fixture@example.test",
-                "name": "Fixture User",
-                "oid": "fixture-object"
-            }}
+            return {
+                "id_token_claims": {
+                    "preferred_username": "fixture@example.test",
+                    "name": "Fixture User",
+                    "oid": "fixture-object",
+                }
+            }
 
     monkeypatch.setattr(auth, "_build_msal_app", lambda *args: FakeMsal())
-    headers = {"Host": "admin.korenet.cloud", "X-Forwarded-Proto": "https", "Accept": "text/html"}
+    headers = {
+        "Host": "admin.korenet.cloud",
+        "X-Forwarded-Proto": "https",
+        "Accept": "text/html",
+    }
     client = app.test_client()
     target = "/approvals-console?requestId=fixture%26second%3Dnot-another-request"
     redirect_to_login = client.get(target, headers=headers)
     assert redirect_to_login.status_code == 302
     login_url = redirect_to_login.headers["Location"]
     assert parse_qs(urlsplit(login_url).query)["next"] == [target]
-    login = client.get(login_url, headers=headers)
+    chooser = client.get(login_url, headers=headers)
+    assert chooser.status_code == 200
+    m365_link = re.search(r'href="(/auth/login/m365[^"]*)"', chooser.text)
+    assert m365_link is not None
+    m365_url = unescape(m365_link.group(1))
+    assert parse_qs(urlsplit(m365_url).query)["next"] == [target]
+    login = client.get(m365_url, headers=headers)
     assert login.status_code == 302
     assert login.headers["Location"] == "https://login.microsoftonline.com/fake"
 
@@ -132,12 +152,22 @@ def test_recovered_oauth_flow_rejects_external_target(monkeypatch, tmp_path):
     app = load_gateway(monkeypatch)
     auth = sys.modules["korenet_auth"]
     monkeypatch.setattr(auth, "_OAUTH_FLOW_DIR", str(tmp_path))
+
     class FakeMsal:
         def acquire_token_by_auth_code_flow(self, flow, args):
             assert "_korenet_ui_next" not in flow
-            return {"id_token_claims": {"preferred_username": "fixture@example.test", "oid": "fixture-object"}}
+            return {
+                "id_token_claims": {
+                    "preferred_username": "fixture@example.test",
+                    "oid": "fixture-object",
+                }
+            }
+
     monkeypatch.setattr(auth, "_build_msal_app", lambda *args: FakeMsal())
-    auth._store_oauth_flow("test-state-456", {"state": "test-state-456", "_korenet_ui_next": "//elsewhere.example"})
+    auth._store_oauth_flow(
+        "test-state-456",
+        {"state": "test-state-456", "_korenet_ui_next": "//elsewhere.example"},
+    )
     response = app.test_client().get(
         "/auth/callback?state=test-state-456&code=fixture-code",
         headers={"Host": "admin.korenet.cloud", "X-Forwarded-Proto": "https"},

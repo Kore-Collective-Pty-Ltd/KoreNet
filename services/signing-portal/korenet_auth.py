@@ -49,11 +49,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -258,6 +258,7 @@ def _superadmin_emails_from_env() -> set[str]:
     return _parse_email_set(
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
@@ -736,9 +737,7 @@ def register_auth(
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -757,15 +756,11 @@ def register_auth(
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _m365_identity(claims: Dict) -> Dict:
         email = canonical_email(
-            claims.get(
-                "preferred_username", claims.get("email", claims.get("upn", ""))
-            )
+            claims.get("preferred_username", claims.get("email", claims.get("upn", "")))
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -781,9 +776,7 @@ def register_auth(
     # ── Helper: build identity dict from JWT claims ───────────────────────────
     def _jwt_identity(claims: Dict, method: str) -> Dict:
         email = canonical_email(
-            claims.get(
-                "email", claims.get("preferred_username", claims.get("upn", ""))
-            )
+            claims.get("email", claims.get("preferred_username", claims.get("upn", "")))
         )
         roles = list(claims.get("roles", []))
         if method == "aad_jwt":
@@ -833,6 +826,7 @@ def register_auth(
             # login.microsoftonline.com; a non-permanent cookie here is the
             # classic cause of "State mismatch"/"OAuth session expired".
             session.permanent = True
+            flow["_korenet_ui_next"] = session["auth_next"]
             session["auth_code_flow"] = flow
             # Also persist server-side keyed by `state`, so the callback still
             # works if the browser drops the cross-site cookie (third-party
@@ -856,13 +850,30 @@ def register_auth(
             log.warning("OAuth callback error: %s", desc)
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
-        flow = session.pop("auth_code_flow", None)
+        returned_state = request.args.get("state", "")
+        cookie_flow = session.get("auth_code_flow")
+        flow = (
+            cookie_flow
+            if (
+                returned_state
+                and isinstance(cookie_flow, dict)
+                and cookie_flow.get("state") == returned_state
+            )
+            else None
+        )
+        if flow:
+            session.pop("auth_code_flow", None)
+            _load_oauth_flow(returned_state)
         if not flow:
             # Cookie was dropped on the cross-site return (third-party cookie
             # blocking). Recover the flow from the server-side store using the
             # `state` that Microsoft echoes back in the query string.
-            flow = _load_oauth_flow(request.args.get("state", ""))
-        if not flow:
+            flow = _load_oauth_flow(returned_state)
+        if (
+            not isinstance(flow, dict)
+            or not returned_state
+            or flow.get("state") != returned_state
+        ):
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
@@ -870,6 +881,14 @@ def register_auth(
                 )
             )
 
+        next_url = _safe_ui_next_url(
+            flow.pop(
+                "_korenet_ui_next",
+                session.get("auth_next", "/") if cookie_flow is flow else "/",
+            )
+        )
+        if cookie_flow is flow:
+            session.pop("auth_next", None)
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
             result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
@@ -913,7 +932,6 @@ def register_auth(
         session["user"] = identity  # accepted directly by permissive browsers
         session.pop("auth_state", None)
 
-        next_url = session.pop("auth_next", "/")
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],
@@ -1008,7 +1026,9 @@ def register_auth(
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                    return redirect(
+                        f"/auth/login?next={next_url}&error=Domain+restricted"
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -1126,7 +1146,9 @@ def register_auth(
         if not cert_dn:
             cert_dn = request.headers.get("X-SSL-Client-S-DN")
         identity = (
-            None if path == "/auth/ingress" else _parse_mtls_identity(cert_dn, cert_verify)
+            None
+            if path == "/auth/ingress"
+            else _parse_mtls_identity(cert_dn, cert_verify)
         )
         if identity:
             g._auth_user = identity
@@ -1198,9 +1220,11 @@ def register_auth(
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = path == "/auth/ingress" or path.startswith(
-            "/api/"
-        ) or "application/json" in request.headers.get("Accept", "")
+        _want_json = (
+            path == "/auth/ingress"
+            or path.startswith("/api/")
+            or "application/json" in request.headers.get("Accept", "")
+        )
         if _want_json:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),

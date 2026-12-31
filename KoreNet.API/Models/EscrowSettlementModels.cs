@@ -301,6 +301,7 @@ namespace KoreNet.API.Models
         public string SignerRole { get; set; } = string.Empty;
         public string SignerEmail { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
+        public string? ExpectedRevision { get; set; }
         public bool AutoApprove { get; set; } = false;
         /// <summary>Optional signature evidence metadata — how the human signed
         /// (drawn image / typed text / uploaded image, sha256 of the artifact, never
