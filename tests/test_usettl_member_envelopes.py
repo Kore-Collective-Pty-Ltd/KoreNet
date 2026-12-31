@@ -299,6 +299,45 @@ class BuilderTests(unittest.TestCase):
             {row["bankNodeId"] for row in index["members"]}, {"alpha", "beta", "gamma"}
         )
 
+    def test_duplicate_pairing_quarantines_member_and_blocks_publish(self):
+        self.build()
+        beta = self.envelope("beta")["memberNode"]
+        original = "config/usettl/pairing-manifests/alpha.json"
+        duplicate = "config/usettl/pairing-manifests/alpha-other.json"
+        data = json.loads((self.tmp / original).read_text(encoding="utf-8"))
+        data["mandateId"] = "conflicting-mandate"
+        self.write(duplicate, data)
+        result = builder.plan(self.tmp, AS_OF, "production")
+        builder.write(self.tmp, result)
+        alpha = self.envelope("alpha")
+        node = alpha["memberNode"]
+        self.assertEqual(node["state"], "BLOCKED")
+        self.assertIn("DUPLICATE_PAIRING_MANIFEST", node["blockedReasons"])
+        self.assertEqual(node["signoffEvidenceRefs"], [])
+        self.assertFalse(node["live"])
+        self.assertFalse(node["runtimeConnectivityVerified"])
+        refs = {
+            ref["ref"]: ref["sha256"]
+            for ref in alpha["evidenceRefs"]
+            if ref["kind"] == "ksscp-pairing-manifest"
+        }
+        self.assertEqual(
+            refs,
+            {
+                rel: builder.sha256_bytes((self.tmp / rel).read_bytes())
+                for rel in (original, duplicate)
+            },
+        )
+        self.assertEqual(self.envelope("beta")["memberNode"], beta)
+        self.assertEqual(alpha["routing"]["publishState"], "BLOCKED")
+        self.assertEqual(self.envelope("beta")["routing"]["publishState"], "BLOCKED")
+        self.assertEqual(self.build(), [])
+        sent = []
+        with self.assertRaisesRegex(builder.EnvelopeBuildError, "unresolved pairing"):
+            builder.publish(self.tmp, result, sent.extend)
+        self.assertEqual(sent, [])
+        self.assertFalse((self.tmp / builder.PUBLISH_RECEIPTS_DIR_REL).exists())
+
     def test_envelopes_route_to_member_topic(self):
         self.build()
         routing = self.envelope("alpha")["routing"]
