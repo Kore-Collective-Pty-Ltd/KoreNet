@@ -26,6 +26,14 @@ class StoreError(Exception):
     """Backend-neutral store failure."""
 
 
+class DuplicateProgramError(StoreError):
+    """Create-only operation found an existing program."""
+
+
+class ProgramCreateOutcomeUnknown(StoreError):
+    """Read back program and correlation audit before any further action."""
+
+
 class DuplicateMissionError(StoreError):
     pass
 
@@ -135,6 +143,40 @@ class MemoryStore:
                     updatedAt=_iso(_now()),
                 )
             return dict(p)
+
+    def create_program_only(
+        self,
+        program_id: str,
+        name: str,
+        description: Optional[str],
+        owner: str,
+        actor: str,
+        correlation_id: str,
+    ) -> None:
+        """Insert and audit once under the existing store lock; never upsert."""
+        with self._lock:
+            if program_id in self.programs:
+                raise DuplicateProgramError(program_id)
+            now = _iso(_now())
+            row = {
+                "programId": program_id,
+                "programName": name,
+                "description": description,
+                "accountableOwner": owner,
+                "status": "ACTIVE",
+                "createdAt": now,
+                "updatedAt": now,
+            }
+            self.append_audit(
+                "omegaprime.program.created",
+                correlation_id,
+                actor,
+                None,
+                None,
+                {"programId": program_id},
+                None,
+            )
+            self.programs[program_id] = row
 
     def list_programs(self) -> List[Dict[str, Any]]:
         with self._lock:
@@ -957,6 +999,87 @@ class MssqlStore:
         )
         rows = self._q("SELECT * FROM missions.Programs WHERE ProgramId=?", program_id)
         return rows[0]
+
+    def create_program_only(
+        self,
+        program_id: str,
+        name: str,
+        description: Optional[str],
+        owner: str,
+        actor: str,
+        correlation_id: str,
+    ) -> None:
+        """One SQL transaction: create absent program and its durable audit.
+
+        No generic _q/_x reconnect-and-retry: a lost acknowledgement may be
+        a committed transaction. The caller must independently reconcile.
+        """
+        if not self._conn.autocommit:
+            raise StoreError("create-only program requires an autocommit connection")
+        statement = """
+            DECLARE @created bit = 0;
+            BEGIN TRY
+                BEGIN TRANSACTION;
+                INSERT INTO missions.Programs
+                    (ProgramId, ProgramName, Description, AccountableOwner)
+                SELECT ?, ?, ?, ?
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM missions.Programs WITH (UPDLOCK, HOLDLOCK)
+                    WHERE ProgramId = ?
+                );
+                IF @@ROWCOUNT = 1
+                BEGIN
+                    INSERT INTO prime.AuditEvents
+                        (EventType, CorrelationId, Actor, Payload)
+                    VALUES (N'omegaprime.program.created', ?, ?, ?);
+                    SET @created = 1;
+                END;
+                COMMIT TRANSACTION;
+                SELECT @created AS Created;
+            END TRY
+            BEGIN CATCH
+                IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+                THROW;
+            END CATCH;
+        """
+        with self._lock:
+            try:
+                cur = self._conn.cursor()
+                try:
+                    cur.execute(
+                        statement,
+                        (
+                            program_id,
+                            name,
+                            description,
+                            owner,
+                            program_id,
+                            correlation_id,
+                            actor,
+                            _j({"programId": program_id}),
+                        ),
+                    )
+                    while cur.description is None:
+                        if not cur.nextset():
+                            raise StoreError("missing create-only result")
+                    if [col[0] for col in cur.description] != ["Created"]:
+                        raise StoreError("unexpected create-only result")
+                    rows = cur.fetchall()
+                    if len(rows) != 1 or rows[0][0] not in (0, 1):
+                        raise StoreError("invalid create-only result")
+                    created = bool(rows[0][0])
+                    if cur.nextset():
+                        raise StoreError("unexpected additional result")
+                finally:
+                    cur.close()
+            except Exception as exc:
+                # Never replay a potentially committed transaction.
+                dbmod.reset_connection()
+                raise ProgramCreateOutcomeUnknown(
+                    "create-only outcome unknown; reconcile program and audit"
+                ) from exc
+            if not created:
+                raise DuplicateProgramError(program_id)
 
     def list_programs(self) -> List[Dict[str, Any]]:
         return self._q("SELECT * FROM missions.Programs")
