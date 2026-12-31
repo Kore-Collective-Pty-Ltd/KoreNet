@@ -272,29 +272,17 @@ export async function gatewayReconcileApply(args: Obj, corrId: string, caller?: 
   const store = adminStore('gateway-reconcile');
   const plan = storeGet(store, planId) as unknown as PlanRecord | undefined;
   if (!plan) throw new Error(`Reconcile plan '${planId}' not found or store unavailable`);
-  if (plan.state !== 'PLANNED' && plan.state !== 'BLOCKED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable`);
+  if (plan.state !== 'PLANNED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable without reconciliation`);
   requireConfirm(`CONFIRM GATEWAYS RECONCILE APPLY: ${planId}`, args.confirm);
 
-  const applyChannel = process.env['SOVEREIGN_GATEWAY_ADMIN_URL'];
-  let delegated = false; let delegationEvidence: unknown = null; let blocker: string | null = null;
-  if (applyChannel && /^https:\/\/[a-z0-9.-]+(:[0-9]{1,5})?(\/|$)/i.test(applyChannel)) {
-    const response = await deps_fetchAdmin(applyChannel, 'POST', '/reconcile/apply',
-      { planId, operations: plan.operations, planSha256: plan.planSha256, correlationId: corrId }, corrId);
-    if (response.ok) { delegated = true; delegationEvidence = { httpStatus: response.status, digest: response.digest }; }
-    else blocker = `ADMIN_CHANNEL_HTTP_${response.status}`;
-  } else {
-    blocker = 'NO_GOVERNED_APPLY_CHANNEL — registry mutations require the approved GitOps/release path; plan is approval-recorded only';
-  }
-  const updated = appendEvent(
-    { ...plan, state: delegated ? 'DELEGATED' : blocker ? 'BLOCKED' : 'APPLY_APPROVED', blocker },
-    delegated ? 'APPLY_DELEGATED' : 'APPLY_APPROVED',
-    { delegated, blocker });
-  persistPlan(store, updated);
+  const { updated, delegated, blocker, delegationEvidence } = await delegateAdminPlan(store, plan, corrId,
+    process.env['SOVEREIGN_GATEWAY_ADMIN_URL'], '/reconcile/apply',
+    'NO_GOVERNED_APPLY_CHANNEL', 'ADMIN_CHANNEL_HTTP');
   return {
     planId, state: updated.state, delegated, blocker, delegationEvidence,
     auditEventCount: updated.events.length,
     nextRequiredStep: delegated ? null
-      : 'Apply the recorded operations through the approved GitOps registry change + release workflow, then re-run gateways.drift.detect',
+      : 'Independently reconcile the recorded delegation outcome before creating a new approved plan or using the GitOps release path',
   };
 }
 
@@ -355,20 +343,66 @@ export async function gatewayCertificationVerify(deps: AdminDeps, corrId: string
 
 // ── governed admin channel (plan delegation, never fleet mutation direct) ───
 
-async function deps_fetchAdmin(baseUrl: string, method: 'GET' | 'POST', path: string, body: unknown, corrId: string) {
-  const token = process.env['SOVEREIGN_GATEWAY_ADMIN_TOKEN'] ?? '';
-  const res = await fetch(baseUrl.replace(/\/+$/, '') + path, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-KoreNet-CorrelationId': corrId,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
-    signal: AbortSignal.timeout(30000),
+// A configured destination is not an authenticated binding. Never send an
+// anonymous mutation, follow redirects, or replay an uncertain submission.
+function adminChannel(baseUrl: string | undefined): { base: string; token: string } | undefined {
+  const token = process.env['SOVEREIGN_GATEWAY_ADMIN_TOKEN']?.trim() ?? '';
+  if (!baseUrl || !token || /\s/.test(token)) return undefined;
+  try {
+    const target = new URL(baseUrl);
+    if (target.protocol !== 'https:' || target.username || target.password || target.search || target.hash ||
+        !/^[a-z0-9.-]+$/i.test(target.hostname)) return undefined;
+    return { base: target.href.replace(/\/+$/, ''), token };
+  } catch {
+    return undefined;
+  }
+}
+
+async function delegateAdminPlan(store: NodeDeskCrossingStore | undefined, plan: PlanRecord, corrId: string,
+    baseUrl: string | undefined, endpoint: '/reconcile/apply' | '/ledger/provision/apply',
+    missingChannel: string, httpBlocker: string) {
+  if (!store || plan.domain !== (endpoint === '/reconcile/apply' ? 'gateway-reconcile' : 'ledger-provision') ||
+      plan.state !== 'PLANNED' || !plan.operations.length || sha256(plan.operations) !== plan.planSha256) {
+    throw new Error('Plan is unavailable, invalid, empty, or already submitted; reconciliation required');
+  }
+  const channel = adminChannel(baseUrl);
+  const reserved = appendEvent({ ...plan, state: 'BLOCKED' as const,
+    blocker: channel ? 'DELEGATION_IN_PROGRESS_RECONCILE_IF_INTERRUPTED' : missingChannel },
+    channel ? 'DELEGATION_RESERVED' : 'DELEGATION_BLOCKED', { correlationId: corrId });
+  // Reserve before any network side effect. An interruption or non-success
+  // response stays blocked until independent reconciliation; never auto-retry.
+  store.update(plan.reference, current => {
+    if (current.state !== 'PLANNED' || sha256(current) !== sha256(plan)) throw new Error('Admin plan changed');
+    return reserved as unknown as Record<string, unknown>;
   });
-  const text = await res.text();
-  return { ok: res.ok, status: res.status, digest: sha256(text) };
+  let delegated = false;
+  let blocker: string | null = reserved.blocker;
+  let delegationEvidence: unknown = null;
+  if (channel) {
+    try {
+      const response = await fetch(channel.base + endpoint, {
+        method: 'POST', redirect: 'error',
+        headers: { 'Content-Type': 'application/json', 'X-KoreNet-CorrelationId': corrId,
+          Authorization: 'Bearer ' + channel.token },
+        body: JSON.stringify({ planId: plan.reference, operations: plan.operations, planSha256: plan.planSha256, correlationId: corrId }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const body = await response.text();
+      delegated = response.ok;
+      blocker = delegated ? null : httpBlocker + '_' + response.status + '_RECONCILIATION_REQUIRED';
+      delegationEvidence = { httpStatus: response.status, digest: sha256(body) };
+    } catch {
+      blocker = 'DELEGATION_OUTCOME_UNCERTAIN_RECONCILIATION_REQUIRED';
+    }
+  }
+  const updated = appendEvent({ ...reserved, state: delegated ? 'DELEGATED' as const : 'BLOCKED' as const, blocker },
+    delegated ? 'DELEGATION_RECEIPT_RECORDED' : 'DELEGATION_NOT_VERIFIED',
+    { correlationId: corrId, delegated, blocker, delegationEvidence });
+  store.update(plan.reference, current => {
+    if (sha256(current) !== sha256(reserved)) throw new Error('Admin delegation reservation changed; reconciliation required');
+    return updated as unknown as Record<string, unknown>;
+  });
+  return { updated, delegated, blocker, delegationEvidence };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -730,23 +764,12 @@ export async function ledgerProvisionApply(args: Obj, corrId: string, caller?: C
   const store = adminStore('ledger-provision');
   const plan = storeGet(store, planId) as unknown as PlanRecord | undefined;
   if (!plan) throw new Error(`Provision plan '${planId}' not found`);
-  if (plan.state !== 'PLANNED' && plan.state !== 'BLOCKED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable`);
+  if (plan.state !== 'PLANNED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable without reconciliation`);
   requireConfirm(`CONFIRM LEDGER PROVISION APPLY: ${planId}`, args.confirm);
 
-  const channel = process.env['KORENET_LEDGER_PROVISION_URL'];
-  let delegated = false; let delegationEvidence: unknown = null; let blocker: string | null = null;
-  if (channel && /^https:\/\/[a-z0-9.-]+(:[0-9]{1,5})?(\/|$)/i.test(channel)) {
-    const response = await deps_fetchAdmin(channel, 'POST', '/ledger/provision/apply',
-      { planId, operations: plan.operations, planSha256: plan.planSha256, correlationId: corrId }, corrId);
-    if (response.ok) { delegated = true; delegationEvidence = { httpStatus: response.status, digest: response.digest }; }
-    else blocker = `LEDGER_PROVISION_CHANNEL_HTTP_${response.status}`;
-  } else {
-    blocker = 'NO_GOVERNED_PROVISION_CHANNEL — approved plan recorded; artifact creation requires the configured provisioning endpoint';
-  }
-  const updated = appendEvent(
-    { ...plan, state: delegated ? 'DELEGATED' : 'BLOCKED', blocker },
-    delegated ? 'PROVISION_DELEGATED' : 'PROVISION_BLOCKED', { delegated, blocker });
-  persistPlan(store, updated);
+  const { updated, delegated, blocker, delegationEvidence } = await delegateAdminPlan(store, plan, corrId,
+    process.env['KORENET_LEDGER_PROVISION_URL'], '/ledger/provision/apply',
+    'NO_GOVERNED_PROVISION_CHANNEL', 'LEDGER_PROVISION_CHANNEL_HTTP');
   return { planId, state: updated.state, delegated, blocker, delegationEvidence, artifactCount: plan.operations.length };
 }
 
@@ -769,7 +792,7 @@ export function ledgerProvisionVerify(args: Obj) {
   if (!plan) throw new Error(`Provision plan '${planId}' not found`);
   const applied = plan.state === 'DELEGATED';
   return {
-    planId, verified: applied,
+    planId, verified: false, delegationReceiptRecorded: applied,
     status: applied ? 'DELEGATION_RECEIPT_RECORDED' : 'NOT_VERIFIED',
     events: plan.events,
     note: applied
