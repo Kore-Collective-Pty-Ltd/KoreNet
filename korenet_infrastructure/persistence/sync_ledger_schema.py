@@ -1200,6 +1200,14 @@ async def sql_connect(raw: str, *, database: str | None = None, timeout: float =
     return _AsyncSqlConn(conn)
 
 
+# Back-compat aliases — superseded *pg* names kept for existing callers.
+# These are SQL Server (pyodbc) implementations, not PostgreSQL.
+asyncpg_connect = sql_connect
+normalize_pg_connection_string = normalize_sql_connection_string
+format_ado_pg_connection_string = format_ado_sql_connection_string
+parse_pg_connect_kwargs = parse_sql_connect_kwargs
+
+
 def seed_service_uetr_sql(
     service_name: str,
     uetr: str,
