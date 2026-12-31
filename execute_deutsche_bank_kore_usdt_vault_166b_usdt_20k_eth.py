@@ -47,6 +47,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
+from credential_export_redaction import redact_wallet_key_material
+
 import requests
 
 
@@ -1301,7 +1303,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             print(f"\n   KoreSafe Wallet {i}:")
             print(f"      Wallet ID: {wallet_id}")
             print(f"      Address: {wallet_address}")
-            print(f"      Private Key: {wallet_private_key}")
+            print("      Private Key: NOT EXPORTED")
             print(f"      Key Vault Ref: {key_vault_ref}")
             print(f"      All Integrations: ENABLED")
             print(f"      All Security Features: ENABLED")
@@ -1435,7 +1437,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 ["USDT Balance", f"{VAULT_CONFIG['usdt_balance']:,.2f} USDT (ERC20)"],
                 ["ETH Balance", f"{VAULT_CONFIG['eth_balance']:,.4f} ETH"],
                 ["ETH Wallet Address", self.eth_wallet_address],
-                ["ETH Private Key", self.eth_private_key],
+                ["ETH Private Key", "NOT EXPORTED"],
                 ["Escrow ID", self.escrow_id or "N/A"],
                 ["Escrow Contract", self.escrow_contract_address or "N/A"],
                 ["Blockchain Anchor", self.blockchain_anchor_id or "N/A"],
@@ -1466,7 +1468,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                     ["Wallet ID", wallet["wallet_id"]],
                     ["Wallet Name", wallet["wallet_name"]],
                     ["Address", wallet["address"]],
-                    ["Private Key", wallet["private_key"]],
+                    ["Private Key", "NOT EXPORTED"],
                     ["Network", wallet["network"]],
                     ["Key Vault Ref", wallet["key_vault_reference"]],
                     ["STP Enabled", "UNVERIFIED"],
@@ -1546,7 +1548,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 )
                 f.write(f"ETH Balance: {VAULT_CONFIG['eth_balance']:,.4f} ETH\n")
                 f.write(f"ETH Wallet Address: {self.eth_wallet_address}\n")
-                f.write(f"ETH Private Key: {self.eth_private_key}\n")
+                f.write("ETH Private Key: NOT EXPORTED\n")
                 f.write(f"Escrow ID: {self.escrow_id or 'N/A'}\n")
                 f.write(f"Escrow Contract: {self.escrow_contract_address or 'N/A'}\n")
                 f.write(f"Blockchain Anchor: {self.blockchain_anchor_id or 'N/A'}\n\n")
@@ -1557,7 +1559,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                     f.write(f"Wallet ID: {wallet['wallet_id']}\n")
                     f.write(f"Wallet Name: {wallet['wallet_name']}\n")
                     f.write(f"Address: {wallet['address']}\n")
-                    f.write(f"Private Key: {wallet['private_key']}\n")
+                    f.write("Private Key: NOT EXPORTED\n")
                     f.write(f"Network: {wallet['network']}\n")
                     f.write(f"Key Vault Ref: {wallet['key_vault_reference']}\n")
                     f.write("All Integrations: ENABLED\n")
@@ -1631,12 +1633,12 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   Vault ID: {self.vault_id}")
         print(f"   Vault Name: {VAULT_CONFIG['vault_name']}")
         print(f"   ETH Wallet Address: {self.eth_wallet_address}")
-        print(f"   ETH Private Key: {self.eth_private_key}")
+        print("   ETH Private Key: NOT EXPORTED")
         print(
             f"   Key Vault Reference: koreconfigsa/secrets/ETH-PRIVATE-KEY-{self.vault_id}"
         )
         print("=" * 100)
-        print("   WARNING: Store this private key securely!")
+        print("   Managed key custody must be verified independently.")
         print("   This key provides full control over the ETH wallet.")
         print("=" * 100)
 
@@ -1674,7 +1676,7 @@ class DeutscheBankKoreUSDTVaultCreator:
 
         print("\nETH WALLET:")
         print(f"   Address: {self.eth_wallet_address}")
-        print(f"   Private Key: {self.eth_private_key}")
+        print("   Private Key: NOT EXPORTED")
 
         print("\nBLOCKCHAIN & ESC INTEGRATION:")
         print(f"   Escrow ID: {self.escrow_id}")
@@ -1690,7 +1692,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             print(f"   Wallet {i}:")
             print(f"      ID: {wallet['wallet_id']}")
             print(f"      Address: {wallet['address']}")
-            print(f"      Private Key: {wallet['private_key']}")
+            print("      Private Key: NOT EXPORTED")
             print(f"      All Integrations: ENABLED")
 
         print("\nADDITIONAL INTEGRATIONS:")
@@ -1727,7 +1729,7 @@ class DeutscheBankKoreUSDTVaultCreator:
         # Save results to JSON file
         output_file = f"kore_usdt_vault_creation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, "w") as f:
-            json.dump(_w12_defabricate(
+            json.dump(_w12_defabricate(redact_wallet_key_material(
                 {
                     "operation_kore_id": self.operation_kore_id,
                     "vault_id": self.vault_id,
@@ -1779,7 +1781,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                     "integration_tags": INTEGRATION_TAGS,
                     "results": self.results,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                }),
+                })),
                 f,
                 indent=2,
             )
