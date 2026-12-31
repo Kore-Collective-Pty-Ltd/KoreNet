@@ -92,6 +92,43 @@ class MissionRegistry:
         )
         return p
 
+    def create_program_only(
+        self,
+        program_id: str,
+        name: str,
+        description: Optional[str],
+        owner: str,
+        actor: str,
+        correlation_id: str,
+    ) -> Dict[str, Any]:
+        """Internal create-only primitive; caller must enforce authorization.
+
+        This is deliberately not an HTTP/MCP route. The store commits the
+        program and audit together. Broker emission is not a delivery receipt.
+        """
+        for value, limit in (
+            (program_id, 64),
+            (name, 256),
+            (owner, 256),
+            (actor, 256),
+            (correlation_id, 128),
+        ):
+            if not isinstance(value, str) or not value.strip() or len(value) > limit:
+                raise RegistryError("invalid create-only program identity")
+        if description is not None and not isinstance(description, str):
+            raise RegistryError("invalid create-only program description")
+        self._s.create_program_only(
+            program_id, name, description, owner, actor, correlation_id
+        )
+        if self._pub is not None:
+            self._pub.emit(
+                "omegaprime.program.created",
+                correlation_id,
+                {"programId": program_id},
+                severity="LOW",
+            )
+        return {"programId": program_id, "correlationId": correlation_id}
+
     def list_programs(self) -> List[Dict[str, Any]]:
         return self._s.list_programs()
 
