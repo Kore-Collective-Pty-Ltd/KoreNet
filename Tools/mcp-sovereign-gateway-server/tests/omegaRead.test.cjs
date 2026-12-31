@@ -8,7 +8,7 @@ const catalogue = omegaCatalogue().entries;
 const upstream = catalogue.map(e => ({ catalogueId:e.id,name:e.name,tier:e.tier,implementedBy:e.id }));
 test('all 94 distinct IDs match canonical C# source', () => {
   const cs = fs.readFileSync(path.join(root,'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'),'utf8');
-  const expected = [...cs.matchAll(/\bE\(\s*"([^"]+)",\s*"([^"]+)",\s*OmegaTier\.(\w+)/g)].map(m=>({id:m[1],name:m[2],tier:m[3]}));
+  const expected = [...cs.matchAll(/\bE\(\s*"([^"]+)",\s*"([^"]+)",\s*OmegaTier\.(\w+)/gs)].map(m=>({id:m[1],name:m[2],tier:m[3]}));
   assert.equal(expected.length,94);
   assert.equal(new Set(expected.map(e=>e.id)).size,94);
   assert.deepEqual(catalogue,expected);
