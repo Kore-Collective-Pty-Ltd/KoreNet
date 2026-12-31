@@ -87,6 +87,10 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # back. Nothing may sit outside both lists: assert_migration_coverage() fails when a
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
+    "20260914000001_AddBankRailAgentNode": "targets korenet_fabric explicitly and adds bank evidence immutability triggers and binding permission validation; requires target-database, compatibility-level and writer review",
+    "20261011000001_WidenTreasuryTransferId.mssql": "widens live treasury transfer identifiers and drops/recreates the primary key; requires foreign-key/index dependency, locking and rollback review",
+    "20261213_TeamsCardProgramEvidenceRegister.mssql": "adds the card-program evidence register and guarded index; release with the matching human-approval gate schema after evidence-writer and schema compatibility review",
+    "20261213_TeamsCardProgramGates.mssql": "adds production card approval/execution state and a unique gate/program index; requires duplicate, approval lifecycle and paired evidence-register review",
     "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
     "20260910000100_KoreIdDurableEntanglements.mssql": "adds entanglement mutation guards; requires writer and lifecycle review",
     "20260910000200_KoreIdEntanglementOutbox.mssql": "backfills outbox rows from existing entanglements; requires replay and delivery review",
