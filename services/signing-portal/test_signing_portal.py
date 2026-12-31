@@ -1685,3 +1685,85 @@ def test_approval_is_not_a_signature(client, monkeypatch):
     assert updated["approval"]["actor"] == "guy@korenet.cloud"
     assert updated["status"] == "approved" and updated["signers"] == env["signers"]
     assert b"Pending elsewhere" not in client.get("/?tab=outbox").data
+
+
+def test_pending_escrow_explains_missing_override_key_and_evidence(client, monkeypatch):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud", name="Owner")
+    monkeypatch.setattr(portal.approval_policy, "operator", lambda user: user["email"])
+    monkeypatch.delenv("SIGNING_APPROVAL_PRIVATE_KEY", raising=False)
+    approval_only = {
+        "escrowId": "approval-blocked",
+        "purpose": "approval-blocked",
+        "finalStatus": "AWAITING_SIGNATURE",
+        "treasurySigned": True,
+        "treasurySignerName": "Owner <owner@korenet.cloud>",
+        "legalSigned": False,
+        "canOverride": True,
+        "revision": "review-1",
+    }
+    credit = {
+        "escrowId": "credit-blocked",
+        "purpose": "credit-blocked",
+        "finalStatus": "RELEASED_PENDING_CREDIT",
+        "treasurySigned": True,
+        "legalSigned": True,
+    }
+    queue = {
+        "callerRole": "Owner_Signer",
+        "callerSignerId": "owner@korenet.cloud",
+        "pending": [approval_only, credit],
+    }
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Pending views must not approve or sign anything")
+
+    monkeypatch.setattr(portal.escrow_signoff, "sign_off", unexpected)
+    monkeypatch.setattr(portal.escrow_signoff, "approve_internal", unexpected)
+    inbox = client.get("/?tab=inbox").data
+    assert b"approval-blocked" not in inbox
+    for path in ("/?tab=pending", "/escrow/approval-blocked"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert b"Why is this pending?" in response.data
+        assert b"Outstanding sign-off: Legal." in response.data
+        assert b"approved portal signing-key configuration missing" in response.data
+        assert b"Approve override in my name" not in response.data
+    assert b"awaiting beneficiary credit evidence" in client.get("/escrow/credit-blocked").data
+    assert b"Sign Legal leg" not in client.get("/escrow/approval-blocked").data
+    assert b"approval-blocked" not in client.get("/bulk").data
+
+
+def test_bulk_selection_limit_has_visible_feedback_and_rejects_oversize(client, monkeypatch):
+    import re
+    from html import unescape
+
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.escrow_signoff,
+        "fetch_pending_approvals",
+        lambda user: [
+            {"requestId": f"synthetic-{i}", "canAct": True, "revision": f"rev-{i}"}
+            for i in range(portal.BULK_MAX_ITEMS + 1)
+        ],
+    )
+    page = client.get("/bulk")
+    assert page.status_code == 200
+    assert f'data-limit="{portal.BULK_MAX_ITEMS}"' in page.text
+    assert "Return to Pending" in page.text
+    tokens = [
+        unescape(token)
+        for token in re.findall(r'name="selection" value="([^"]+)"', page.text)
+    ]
+    assert len(tokens) == portal.BULK_MAX_ITEMS + 1
+    response = client.post("/bulk/review", data={"selection": tokens})
+    assert response.status_code == 400
+    assert b"distinct items per batch" in response.data
+    assert not portal.STORE._read().get("batches")
+    review = client.post("/bulk/review", data={"selection": tokens[:-1]})
+    assert review.status_code == 200
+    assert b"Confirm selected actions once" in review.data
