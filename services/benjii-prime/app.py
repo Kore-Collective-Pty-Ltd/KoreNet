@@ -2504,7 +2504,11 @@ def authenticated_agent_inbox(
         if amc.CONNECTOR in recipients and amc.RECIPIENT in recipients:
             raise HTTPException(status_code=403, detail="Conflicting recipient identities")
         try:
-            changes.extend(_benjii_commit_inbox().changes(recipients, correlation_id))
+            changes.extend(
+                _benjii_commit_inbox().changes(
+                    recipients, correlation_id, subject=subject, agent=agent
+                )
+            )
         except (amc.MailCommitError, OSError, ValueError, TypeError):
             raise HTTPException(status_code=503, detail="Recipient receipt read unavailable")
     return {
