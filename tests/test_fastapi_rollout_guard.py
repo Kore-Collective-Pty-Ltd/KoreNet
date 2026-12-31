@@ -1,11 +1,11 @@
 """Offline regression tests for the FastAPI multi-namespace rollback guard."""
+
 import json
 import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[1]
 GUARD = ROOT / "Scripts" / "deploy" / "fastapi-rollout-guard.sh"
