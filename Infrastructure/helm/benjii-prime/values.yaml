@@ -69,6 +69,16 @@ secretRefs:
     KORENET_JWT_PUBLIC_KEY: KORENET_JWT_PUBLIC_KEY
     # SQGA LICK-HMAC signing key (from Key Vault LICK-HMAC-KEY).
     KORENET_LICK_HMAC_KEY: KORENET_LICK_HMAC_KEY
+    # Exact principal-to-recipient binding JSON, independently provisioned.
+    AGENT_MAIL_RECIPIENT_BINDINGS: AGENT_MAIL_RECIPIENT_BINDINGS
+
+# Optional recipient-only Ed25519 receipt signing. No key is created by this chart.
+# Enable only after the approved durable mount, exact QUEST bindings and signer
+# are independently verified. Existing secret must contain signing-key.pem.
+agentMailCommit:
+  enabled: false
+  existingSigningSecret: ""
+  signingKid: ""
 
 # Optional Secret with tls.crt and tls.key for the protected Fabric proxy ingress.
 fabricProxyClientTlsSecret: ""
