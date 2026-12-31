@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
+from html import unescape
 from pathlib import Path
 from types import ModuleType
 from urllib.parse import parse_qs, urlsplit
@@ -112,7 +114,13 @@ def test_exact_approval_handoff_survives_m365_roundtrip(monkeypatch, tmp_path, d
     assert redirect_to_login.status_code == 302
     login_url = redirect_to_login.headers["Location"]
     assert parse_qs(urlsplit(login_url).query)["next"] == [target]
-    login = client.get(login_url, headers=headers)
+    chooser = client.get(login_url, headers=headers)
+    assert chooser.status_code == 200
+    m365_link = re.search(r'href="(/auth/login/m365[^"]*)"', chooser.text)
+    assert m365_link is not None
+    m365_url = unescape(m365_link.group(1))
+    assert parse_qs(urlsplit(m365_url).query)["next"] == [target]
+    login = client.get(m365_url, headers=headers)
     assert login.status_code == 302
     assert login.headers["Location"] == "https://login.microsoftonline.com/fake"
 
