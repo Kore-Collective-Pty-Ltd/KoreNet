@@ -394,9 +394,6 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
             ".github/workflows/runbook-executor-bootstrap-rollout.yml"
             "#installReviewedIngressVerificationGrants"
         ),
-<<<<<<< HEAD
-        "status": "SOURCE_ONLY_NOT_LIVE_VERIFIED",
-=======
         "status": "PROVISIONED_LIVE_VERIFIED",
         "provisioningEvidence": {
             "workflowRunId": 46821161849,
@@ -404,7 +401,6 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
             "verifiedAtUtc": "2026-12-02T06:10:00Z",
             "correlationId": "7c3e2a91-4b6f-4d8e-9a15-2f0c8e6b4d73",
         },
->>>>>>> origin/main
         "coversAllPreflightRights": True,
         "selfGrantAllowed": False,
         "podProxyScopeReviewRequired": True,
@@ -475,19 +471,10 @@ def test_bootstrap_installs_ingress_grants_only_when_opted_in_and_verifies_subre
     for denied in ("exec", "attach", "portforward"):
         assert f"create pods --subresource={denied}" in run
     assert "patch deployments.apps/ingress-atomic-scope-sentinel" in run
-<<<<<<< HEAD
-=======
-    assert "korenet\\.cloud/managed-by" in run
-    assert (
-        "runbook-executor-bootstrap-rollout\\|*|\\|source-only-not-applied) ;;" in run
-    )
->>>>>>> origin/main
     other_steps = "\n".join(
         s.get("run", "") for s in workflow["jobs"]["rollout"]["steps"] if s is not step
     )
     assert "rbac-ingress-atomic-verification.yaml" not in other_steps
-<<<<<<< HEAD
-=======
 
 
 def test_enable_overlay_only_adds_flag_adapter_spec_and_receipt_on_live_baseline():
@@ -533,4 +520,3 @@ def test_candidate_receipt_records_verified_candidate_without_claiming_acceptanc
     image = receipt["candidate"]["image"]
     assert RB.IMAGE.fullmatch(image)
     assert RB.IMAGE_ID.fullmatch(receipt["production"]["podAttestedDigest"])
->>>>>>> origin/main
