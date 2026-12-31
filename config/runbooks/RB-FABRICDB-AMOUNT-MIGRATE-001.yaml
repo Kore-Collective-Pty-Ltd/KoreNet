@@ -1,5 +1,5 @@
 runbookId: RB-FABRICDB-AMOUNT-MIGRATE-001
-title: Scoped Azure PostgreSQL Shadow-Ledger Amount Type Migration
+title: Scoped Azure SQL Server Shadow-Ledger Amount Type Migration
 version: "1.1.0"
 status: EXECUTABLE
 risk: CRITICAL
@@ -33,10 +33,9 @@ registration:
     preflight with the kill-switch clear.
 problem:
   summary: >-
-    public."ShadowLedgerEntries"."Amount" and "BalanceAfter" are double precision in production,
+    fabric.ShadowLedgerEntries."Amount" and "BalanceAfter" were historically floating point,
     while Fabric.Data/Entities/AuditAndLedgerEntities.cs declares numeric(28,8) decimal. The .NET
-    writer and reader were converted by PR #7447; the database column is the only half still
-    unconverted, so PostgreSQL casts numeric to double on every write.
+    writer and reader were converted by PR #7447; the database column requires independent Azure SQL schema verification before migration.
   measuredAtUtc: "2026-09-19"
   liveRowCount: 196
   distinctAmounts: ["0", "25000000"]
@@ -53,23 +52,23 @@ implementation:
 target:
   subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
   resourceGroup: korenetprod
-  server: korenetprog
+  server: korenet-sql-san-prod
   host: korenet-sql-san-prod.database.windows.net
   port: 1433
-  database: korenet_fabric
-  provider: PostgreSQL
+  database: KoreNetProd
+  provider: AzureSQL
 artifact:
-  path: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
-  sha256: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
+  path: Fabric.Data/Migrations/SqlServer/20260918000002_ShadowLedgerAmountNumeric.sql
+  sha256: da44e2ce97eed35fb47b695fb25e3aa603d9fc29c18c4d2056e17bfea690873d
   sourceCommitRequired: true
-  expectedPreexistingRelations: [public.ShadowLedgerEntries]
+  expectedPreexistingRelations: [fabric.ShadowLedgerEntries]
   addedSchema: fabric_migration
   selfVerifyingGuard: >-
     The reviewed artifact re-proves losslessness inside the migration transaction and raises
-    SQLSTATE 55000 if any row would change. The handler refuses to run an artifact whose guard
+    T-SQL error 55000 if any row would change. The handler refuses to run an artifact whose guard
     is absent, and exposes no flag that skips it.
   existingRowEffect: >-
-    Converts stored representation only. Verified lossless against current contents; the in-SQL
+    Converts stored representation only. Historical losslessness evidence is not current Azure acceptance; the in-SQL
     guard re-verifies against whatever rows exist at execution time.
   existingWriterEffect: >-
     Aligns the column with the EF model that writers already use. Does not add triggers, grants
@@ -90,11 +89,11 @@ parametersSchema:
     host:
       const: korenet-sql-san-prod.database.windows.net
     database:
-      const: korenet_fabric
+      const: KoreNetProd
     migrationPath:
-      const: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
+      const: Fabric.Data/Migrations/SqlServer/20260918000002_ShadowLedgerAmountNumeric.sql
     migrationSha256:
-      const: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
+      const: da44e2ce97eed35fb47b695fb25e3aa603d9fc29c18c4d2056e17bfea690873d
     sourceCommit:
       type: string
       pattern: '^[a-f0-9]{40}$'
@@ -135,7 +134,7 @@ limitations:
     Registration in this catalog does not deploy the handler. liveRegistrationVerified is false
     until the published executor image is confirmed to expose this runbook.
 preflight:
-  - Verify the authenticated Azure server and current_database match the fixed target under certificate-validated TLS.
+  - Verify the authenticated Azure server and DB_NAME() match the fixed target under certificate-validated TLS.
   - Verify the artifact SHA-256 matches the pinned value and that its in-SQL precision guard is present.
   - Verify the before-columns fingerprint matches expectedColumnsSha256; refuse if the table changed since review.
   - Confirm no prior receipt exists for a different parameter set; an existing conflicting receipt is UNKNOWN, not a retry.
