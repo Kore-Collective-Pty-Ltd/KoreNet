@@ -137,6 +137,32 @@ test('real gateway can register, list and call both diagnostic spellings offline
   }
 });
 
+test('all governed Entra entitlement aliases register with raw argument schemas and plan without granting', async t => {
+  const { createMcpServer } = require('../dist/index.js');
+  const client = await connect(t, createMcpServer());
+  const catalogue = new Map((await client.listTools()).tools.map(tool => [tool.name, tool]));
+  for (const operation of ['discover', 'status', 'plan', 'validate', 'request', 'approval_status', 'reconcile', 'audit', 'revocation_request']) {
+    const name = 'entra.entitlement.' + operation;
+    for (const alias of [name, name.replaceAll('.', '_')]) {
+      const registration = catalogue.get(alias);
+      assert.ok(registration, alias);
+      assert.equal(registration.inputSchema.type, 'object');
+      assert.equal(registration.inputSchema.properties.correlationId.type, 'string');
+      assert.equal(registration.inputSchema.properties.exp.type, 'number');
+    }
+  }
+  for (const name of ['entra.entitlement.plan', 'entra_entitlement_plan']) {
+    const correlationId = require('node:crypto').randomUUID();
+    const reply = await client.callTool({ name, arguments: { correlationId } });
+    assert.ok(!reply.isError);
+    const payload = parse(reply);
+    assert.equal(payload.provenance.correlationId, correlationId);
+    assert.equal(payload.result.classification, 'ENTITLEMENT_PLAN');
+    assert.equal(payload.result.status, 'NOT_PROVISIONED');
+    assert.deepEqual(payload.result.grants, []);
+  }
+});
+
 test('transport failures preserve batch ids, null ids and per-call correlation', () => {
   const { transportFailure } = require('../dist/index.js');
   const uuid = require('node:crypto').randomUUID();
