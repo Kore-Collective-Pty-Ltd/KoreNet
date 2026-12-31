@@ -25,7 +25,9 @@ function sha256(file) {
 }
 function memberKeyFromEnvelope(file) {
   const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-  return String(parsed.payload?.member?.bankNodeId ?? path.basename(file, '.json')).toLowerCase();
+  const id = parsed.payload?.member?.bankNodeId;
+  assert.ok(typeof id === 'string' && id.trim(), `Missing member ID: ${file}`);
+  return id.toLowerCase();
 }
 
 test('bundled USETTL registry is a byte-exact mirror of the repository registry', () => {
@@ -42,17 +44,19 @@ test('static USETTL local admission evidence exposes Capitec and does not treat 
   const rootMembers = root.members.map(row => String(row.bankNodeId).toLowerCase());
   const envelopeFiles = fs.readdirSync(path.join(bundleDir, 'envelopes')).filter(file => file.endsWith('.json'));
   const manifestFiles = fs.readdirSync(path.join(bundleDir, 'pairing-manifests')).filter(file => file.endsWith('.json'));
-  const signedUnion = new Set(rootMembers);
-  for (const file of envelopeFiles) {
-    if (file === 'index.json') continue;
-    signedUnion.add(memberKeyFromEnvelope(path.join(bundleDir, 'envelopes', file)));
-  }
-  assert.equal(rootMembers.length, 80);
-  assert.equal(envelopeFiles.length, 81);
-  assert.equal(signedUnion.size, 80);
+  const envelopeMembers = envelopeFiles.filter(file => file !== 'index.json')
+    .map(file => memberKeyFromEnvelope(path.join(bundleDir, 'envelopes', file)));
+  const index = JSON.parse(fs.readFileSync(path.join(bundleDir, 'envelopes', 'index.json'), 'utf8'));
+  const indexMembers = index.members.map(row => String(row.bankNodeId).toLowerCase());
+  assert.equal(new Set(rootMembers).size, rootMembers.length, 'Duplicate root member IDs');
+  assert.equal(new Set(envelopeMembers).size, envelopeMembers.length, 'Duplicate envelope member IDs');
+  assert.equal(new Set(indexMembers).size, indexMembers.length, 'Duplicate index member IDs');
+  assert.deepEqual(envelopeMembers.sort(), [...rootMembers].sort(), 'Envelope membership drift');
+  assert.deepEqual(indexMembers.sort(), [...rootMembers].sort(), 'Index membership drift');
+  assert.equal(index.memberCount, rootMembers.length);
   assert.ok(manifestFiles.length > 0);
-  assert.equal(signedUnion.has('capitec'), true);
-  assert.equal(signedUnion.has('mercantile'), true);
+  assert.ok(rootMembers.includes('capitec'));
+  assert.ok(rootMembers.includes('mercantile'));
 });
 
 test('gateway source does not describe pairing manifests as membership proof', () => {

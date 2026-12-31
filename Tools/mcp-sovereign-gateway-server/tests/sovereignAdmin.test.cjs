@@ -133,41 +133,85 @@ test('classification model: all 12 states, no off-model states', () => {
   }
 });
 
-test('classification repair demotes conflicting shadow+production, never relabels simulation', async (t) => {
-  storeFixture(t);
+function classificationFixture(t, observations) {
+  const root = storeFixture(t);
+  const dir = path.join(root, 'classification');
+  fs.mkdirSync(dir);
+  const store = new NodeDeskCrossingStore(dir);
+  for (const obs of observations) {
+    store.create(obs.reference, { reference: obs.reference, currentStates: obs.states, lineage: [] });
+  }
+  return store;
+}
+
+test('delivery, ack and unverified runtime references never promote a shadow to production', async t => {
   const observations = [
-    // conflicting: shadow + production, no execution evidence -> demote production
     { reference: 'op-shadow-live', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] },
-    // conflicting but with execution evidence -> keep production, drop shadow
-    { reference: 'op-real', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'DELIVERED'], evidence: [{ kind: 'delivery_receipt', ref: 'r1' }] },
-    // consistent -> skipped
-    { reference: 'op-clean', states: ['PLANNED', 'DISPATCHED'], evidence: [] },
-    // verified without completion -> corrected
+    { reference: 'op-delivered', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'DELIVERED'], evidence: [{ kind: 'delivery_receipt', ref: 'r1' }] },
+    { reference: 'op-ack', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'ACKNOWLEDGED'], evidence: [{ kind: 'ack', ref: 'r2' }] },
+    { reference: 'op-forged-runtime', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'COMPLETED'], evidence: [{ kind: 'runtime_telemetry', ref: 'unresolved' }, { kind: 'verification_receipt', ref: 'unresolved' }] },
     { reference: 'op-badverify', states: ['INDEPENDENTLY_VERIFIED'], evidence: [] },
+    { reference: 'op-completion-with-delivery', states: ['DELIVERED', 'COMPLETED'], evidence: [{ kind: 'delivery_receipt', ref: 'r3' }] },
+    { reference: 'op-clean', states: ['PLANNED', 'DISPATCHED'], evidence: [] },
+    { reference: 'op-genuine-shadow', states: ['SHADOW'], evidence: [{ kind: 'dispatch_receipt', ref: 'r4' }] },
   ];
-  const { plan, correctionCount, skippedConsistent } = await dispatchAdminTool(
-    'orchestration.classification.repair.plan', { observations }, randomUUID(), {}, writeCaller);
-  assert.equal(correctionCount, 3);
-  assert.equal(skippedConsistent, 1);
-  const demoted = plan.operations.find(o => o.reference === 'op-shadow-live');
-  assert.ok(!demoted.correctedStates.includes('PRODUCTION_EXECUTION'));
-  assert.ok(demoted.correctedStates.includes('SHADOW'));
-  const kept = plan.operations.find(o => o.reference === 'op-real');
-  assert.ok(kept.correctedStates.includes('PRODUCTION_EXECUTION'));
-  assert.ok(!kept.correctedStates.includes('SHADOW'));
-  // apply appends corrections with lineage, preserving prior states
-  await assert.rejects(
-    dispatchAdminTool('orchestration.classification.repair.apply', { planId: plan.reference, confirm: 'wrong' }, randomUUID(), {}, writeCaller),
-    /Confirmation required/);
-  const applied = await dispatchAdminTool(
-    'orchestration.classification.repair.apply',
-    { planId: plan.reference, confirm: `CONFIRM CLASSIFICATION REPAIR APPLY: ${plan.reference}` },
-    randomUUID(), {}, writeCaller);
-  assert.equal(applied.applied, 3);
+  const store = classificationFixture(t, observations);
+  const { plan, correctionCount, skippedConsistent, canApply } = classificationRepairPlan({ observations }, writeCaller);
+  assert.equal(correctionCount, 6);
+  assert.equal(skippedConsistent, 2);
+  assert.equal(canApply, true);
+  for (const op of plan.operations) {
+    assert.ok(!op.correctedStates.includes('PRODUCTION_EXECUTION'));
+    assert.ok(!op.correctedStates.includes('COMPLETED'));
+    assert.ok(!op.correctedStates.includes('INDEPENDENTLY_VERIFIED'));
+    assert.equal(op.evidenceStatus, 'UNVERIFIED_CALLER_ASSERTIONS');
+    assert.equal(op.authoritativeSourceVerified, false);
+    if (op.priorStates.includes('SHADOW')) assert.ok(op.correctedStates.includes('SHADOW'));
+  }
+  assert.throws(() => classificationRepairApply({ planId: plan.reference, confirm: 'wrong' }, randomUUID(), writeCaller), /Confirmation required/);
+  const args = { planId: plan.reference, confirm: 'CONFIRM CLASSIFICATION REPAIR APPLY: ' + plan.reference };
+  const applied = classificationRepairApply(args, randomUUID(), writeCaller);
+  assert.equal(applied.applied, 6);
+  assert.equal(applied.authoritativeSourceApplied, false);
+  assert.equal(applied.executionVerified, false);
+  assert.deepEqual(store.get('op-delivered').currentStates, ['SHADOW', 'DELIVERED']);
+  assert.deepEqual(store.get('op-completion-with-delivery').currentStates, ['DELIVERED']);
+  assert.deepEqual(store.get('op-genuine-shadow').currentStates, ['SHADOW']);
   const inspected = classificationInspect({ reference: 'op-shadow-live' });
-  assert.deepEqual(inspected.consistency.consistent, true);
-  const lineage = inspected.record.lineage;
-  assert.ok(lineage.some(e => e.event === 'CLASSIFICATION_CORRECTION'));
+  assert.equal(inspected.consistency.consistent, true);
+  assert.equal(inspected.authoritativeSourceVerified, false);
+  assert.ok(inspected.record.lineage.some(e => e.event === 'LOCAL_CLASSIFICATION_PROJECTION_CORRECTION'));
+  assert.equal(classificationInspect({}).records, observations.length);
+  assert.throws(() => classificationRepairApply(args, randomUUID(), writeCaller), /not applicable/);
+});
+
+test('caller-only observations cannot create durable classification records', t => {
+  const obs = { reference: 'absent', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [{ kind: 'runtime_telemetry', ref: 'forged' }] };
+  const store = classificationFixture(t, []);
+  const { plan, canApply, requiredPhrase } = classificationRepairPlan({ observations: [obs] }, writeCaller);
+  assert.equal(canApply, false);
+  assert.equal(requiredPhrase, null);
+  assert.throws(() => classificationRepairApply({ planId: plan.reference, confirm: 'CONFIRM CLASSIFICATION REPAIR APPLY: ' + plan.reference }, randomUUID(), writeCaller), /preimage unavailable/);
+  assert.equal(store.get(obs.reference), undefined);
+});
+
+test('a changed local preimage blocks the entire classification plan before applying', t => {
+  const observations = [
+    { reference: 'first', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] },
+    { reference: 'second', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] },
+  ];
+  const store = classificationFixture(t, observations);
+  const { plan } = classificationRepairPlan({ observations }, writeCaller);
+  store.update('second', prior => ({ ...prior, lineage: [{ event: 'concurrent_update' }] }));
+  assert.throws(() => classificationRepairApply({ planId: plan.reference, confirm: 'CONFIRM CLASSIFICATION REPAIR APPLY: ' + plan.reference }, randomUUID(), writeCaller), /stale/);
+  assert.deepEqual(store.get('first').currentStates, observations[0].states);
+  assert.deepEqual(store.get('second').currentStates, observations[1].states);
+});
+
+test('duplicate classification references are rejected', t => {
+  classificationFixture(t, []);
+  const obs = { reference: 'same', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] };
+  assert.throws(() => classificationRepairPlan({ observations: [obs, obs] }, writeCaller), /Duplicate/);
 });
 
 test('fleet response inspect is honest when store or feed absent', async () => {
@@ -175,33 +219,100 @@ test('fleet response inspect is honest when store or feed absent', async () => {
   assert.equal(r1.storeAvailable, false);
 });
 
-test('fleet response plan finds failed outbound and skips redelivery of unacked', async (t) => {
+test('fleet response reconciles signed recipient receipts but never redispatches', async (t) => {
   storeFixture(t);
   const mailbox = fs.mkdtempSync(path.join(os.tmpdir(), 'mbx-'));
   t.after(() => fs.rmSync(mailbox, { recursive: true, force: true }));
   const mbx = new NodeDeskCrossingStore(mailbox);
-  // One delivered-unacked, one failed
   const { upsertAgentMailMessage } = require('../dist/agentMailbox.js');
-  upsertAgentMailMessage(mbx, { dedupKey: 'a', direction: 'outbound', kind: 'agent-message', to: 'bob', from: 'test', correlationId: randomUUID(), body: 'm1', feedHttpStatus: 200 });
-  upsertAgentMailMessage(mbx, { dedupKey: 'b', direction: 'outbound', kind: 'agent-message', to: 'benjii', from: 'test', correlationId: randomUUID(), body: 'm2', feedHttpStatus: 500 });
-  const deps = { agentMailboxStore: mbx };
-  const { plan, candidateCount, unackedStillWaiting } = fleetResponseReconcilePlan(deps, writeCaller);
-  assert.equal(candidateCount, 1); // only FAILED is a candidate
-  assert.equal(unackedStillWaiting, 1); // DELIVERED not redispatched
-  // apply requires write scope + phrase; redelivery uses same dedupKey (idempotent)
-  await assert.rejects(
-    dispatchAdminTool('fleet.response.reconcile.apply', { planId: plan.reference, confirm: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` }, randomUUID(), deps, readOnlyCaller),
-    /KoreNet.Write/);
+  const { generateKeyPairSync, sign } = require('node:crypto');
+  const sender = 'chatgpt-sovereign-connector';
+  const { record: delivered } = upsertAgentMailMessage(mbx, {
+    dedupKey: 'a', direction: 'outbound', kind: 'agent-message', to: 'bob',
+    from: sender, correlationId: randomUUID(), body: 'm1', feedHttpStatus: 200,
+  });
+  const { record: failed } = upsertAgentMailMessage(mbx, {
+    dedupKey: 'b', direction: 'outbound', kind: 'agent-message', to: 'benjii',
+    from: sender, correlationId: randomUUID(), body: 'm2', feedHttpStatus: 500,
+  });
+  const pair = generateKeyPairSync('ed25519');
+  const foreign = generateKeyPairSync('ed25519');
+  const previous = process.env.AGENT_MAIL_RECEIPT_KEYS;
+  t.after(() => {
+    if (previous === undefined) delete process.env.AGENT_MAIL_RECEIPT_KEYS;
+    else process.env.AGENT_MAIL_RECEIPT_KEYS = previous;
+  });
+  process.env.AGENT_MAIL_RECEIPT_KEYS = JSON.stringify([
+    { agent: delivered.to, kid: 'test', publicKey: pair.publicKey.export({ type: 'spki', format: 'pem' }) },
+    { agent: failed.to, kid: 'test', publicKey: pair.publicKey.export({ type: 'spki', format: 'pem' }) },
+  ]);
+  function receipt(record, key) {
+    const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const header = encode({ alg: 'EdDSA', typ: 'agent-ack+jwt', kid: 'test' });
+    const claims = encode({ iss: record.to, aud: record.from, sub: record.messageId,
+      correlationId: record.correlationId, event: 'agent-mail.committed',
+      jti: randomUUID(), iat: Math.floor(Date.now() / 1000) });
+    const input = header + '.' + claims;
+    return { value: { kind: 'agent-message', to: record.from, inReplyTo: record.correlationId,
+      message: 'agent-ack:' + record.messageId + ':' + input + '.' + sign(null, Buffer.from(input), key).toString('base64url') } };
+  }
   const posts = [];
-  deps.agentMailPost = async (c, k, v) => { posts.push({ k, v }); return { httpStatus: 200, payload: {} }; };
-  const applied = await dispatchAdminTool('fleet.response.reconcile.apply',
-    { planId: plan.reference, confirm: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` }, randomUUID(), deps, writeCaller);
-  assert.equal(applied.results[0].action, 'REDELIVERED');
-  assert.equal(posts.length, 1);
-  // second apply refuses (plan already applied)
-  await assert.rejects(
-    dispatchAdminTool('fleet.response.reconcile.apply', { planId: plan.reference, confirm: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` }, randomUUID(), deps, writeCaller),
-    /not applicable/);
+  const deps = { agentMailboxStore: mbx, agentMailPost: async (...args) => {
+    posts.push(args);
+    throw new Error('Unexpected redispatch');
+  } };
+  const { plan, candidateCount, unackedStillWaiting, canApply, requiredPhrase } = fleetResponseReconcilePlan(deps, writeCaller);
+  assert.equal(candidateCount, 2);
+  assert.equal(unackedStillWaiting, 1);
+  assert.equal(canApply, false);
+  assert.equal(requiredPhrase, null);
+  assert.deepEqual(new Set(plan.operations.map(o => o.messageId)), new Set([delivered.messageId, failed.messageId]));
+  assert.ok(plan.operations.every(o => o.op === 'RECONCILE_SIGNED_RECEIPT_ONLY'));
+  const args = { planId: plan.reference, confirm: 'CONFIRM FLEET RESPONSE APPLY: ' + plan.reference };
+  const apply = (overrides, caller = writeCaller) =>
+    dispatchAdminTool('fleet.response.reconcile.apply', overrides, randomUUID(), deps, caller);
+  await assert.rejects(apply(args, readOnlyCaller), /KoreNet.Write/);
+  await assert.rejects(apply({ ...args, confirm: 'wrong' }), /Confirmation required/);
+  await assert.rejects(apply(args), /Authenticated recipient receipt channel unavailable/);
+
+  const reads = [];
+  // A matching routing hint and wrong-key signature must not establish ACKED.
+  deps.agentMailFeed = async (_corrId, filter) => {
+    reads.push(filter);
+    return filter === delivered.correlationId ? [receipt(delivered, foreign.privateKey)] : [];
+  };
+  const blocked = await apply(args);
+  assert.equal(blocked.state, 'BLOCKED');
+  assert.equal(blocked.redispatched, false);
+  assert.equal(blocked.executionVerified, false);
+  assert.equal(blocked.results.length, 2);
+  assert.ok(blocked.results.every(r => r.action === 'RECEIPT_NOT_VERIFIED' &&
+    !r.recipientAcknowledged && !r.redispatched && !r.executionVerified));
+  assert.equal(mbx.get(delivered.messageId).state, 'DELIVERED');
+  assert.equal(mbx.get(failed.messageId).state, 'FAILED');
+  assert.deepEqual(new Set(reads), new Set([delivered.correlationId, failed.correlationId]));
+  assert.equal(posts.length, 0);
+  await assert.rejects(apply(args), /not applicable/);
+
+  // A fresh, correlation-filtered plan may verify a real signed receipt.
+  // It must not replay the original dispatch or assert execution.
+  deps.agentMailFeed = async (_corrId, filter) => {
+    assert.equal(filter, delivered.correlationId);
+    return [receipt(delivered, pair.privateKey)];
+  };
+  const fresh = fleetResponseReconcilePlan(deps, writeCaller, delivered.correlationId);
+  assert.equal(fresh.candidateCount, 1);
+  assert.equal(fresh.canApply, true);
+  const verified = await apply({ planId: fresh.plan.reference, confirm: fresh.requiredPhrase });
+  assert.equal(verified.state, 'APPLY_APPROVED');
+  assert.equal(verified.results[0].action, 'AUTHENTICATED_RECEIPT_VERIFIED');
+  assert.equal(verified.results[0].recipientAcknowledged, true);
+  assert.equal(verified.executionVerified, false);
+  assert.equal(verified.redispatched, false);
+  assert.equal(mbx.get(delivered.messageId).state, 'ACKED');
+  assert.equal(mbx.get(failed.messageId).state, 'FAILED');
+  assert.equal(posts.length, 0);
+  assert.equal(fleetResponseReconcilePlan(deps, writeCaller, delivered.correlationId).candidateCount, 0);
 });
 
 test('ledger provision rejects financial artifacts at plan time', async (t) => {

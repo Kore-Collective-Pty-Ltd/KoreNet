@@ -7,7 +7,7 @@ import { HUB_REGISTRY } from './managementRegistry.js';
 import { compareGatewayCatalogue } from './managementRead.js';
 import { gatewayAccessModes, executorRequirements } from './executorRead.js';
 import { executeGovernedOperation } from './executorExecute.js';
-import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage, type AgentMailboxRecord } from './agentMailbox.js';
+import { agentMailboxSummary, reconcileAgentMailbox, type AgentMailboxRecord } from './agentMailbox.js';
 import type { CallerIdentity } from './nodeDeskPassport.js';
 
 /**
@@ -135,10 +135,8 @@ export interface AdminDeps {
   fleetMcp: (server: string, method: string, params: Record<string, unknown>, correlationId: string) => Promise<unknown>;
   /** GET/POST against the sovereign API gateway (/api/v1/...). */
   gatewayRequest: (method: 'GET' | 'POST', path: string, body: unknown, correlationId: string) => Promise<unknown>;
-  /** Authenticated agent-mail feed write (for fleet.response redelivery). */
-  agentMailPost?: (corrId: string, key: string, value: Record<string, unknown>, tags: string[]) => Promise<{ httpStatus: number; payload: unknown }>;
   /** Agent-mail feed read (raw change entries) for response reconciliation. */
-  agentMailFeed?: (corrId: string) => Promise<unknown[]>;
+  agentMailFeed?: (corrId: string, filterCorrelationId?: string) => Promise<unknown[]>;
   /** Durable agent mailbox store shared with agents.ask/reply/inbox. */
   agentMailboxStore?: NodeDeskCrossingStore;
 }
@@ -403,10 +401,12 @@ const classificationRecord = z.object({
 function classifyConsistent(states: readonly ClassificationState[]): { consistent: boolean; defects: string[] } {
   const defects: string[] = [];
   const s = new Set(states);
+  if (!states.length || states.some(state => !CLASSIFICATION_STATES.includes(state))) defects.push('INVALID_CLASSIFICATION_STATE');
+  if (s.size !== states.length) defects.push('DUPLICATE_CLASSIFICATION_STATE');
   if ([...SIMULATION_FAMILY].some(x => s.has(x)) && [...PRODUCTION_FAMILY].some(x => s.has(x))) {
     defects.push('SIMULATION_AND_PRODUCTION_CONFLICT — a shadow/simulation cannot be classified as production execution');
   }
-  if (s.has('COMPLETED') && !s.has('PRODUCTION_EXECUTION') && !s.has('DELIVERED')) {
+  if (s.has('COMPLETED') && !s.has('PRODUCTION_EXECUTION')) {
     defects.push('COMPLETED_WITHOUT_EXECUTION_EVIDENCE');
   }
   if (s.has('INDEPENDENTLY_VERIFIED') && !s.has('COMPLETED')) {
@@ -418,55 +418,75 @@ function classifyConsistent(states: readonly ClassificationState[]): { consisten
   return { consistent: defects.length === 0, defects };
 }
 
+// Caller-supplied evidence kinds and references are review inputs, not trusted
+// receipts. This local projection can only remove contradictory claims. It
+// cannot promote dispatch, delivery or acknowledgement to execution; nor can
+// it remove a genuine simulation label without authoritative source proof.
+function classificationDemotion(states: ClassificationState[]): ClassificationState[] {
+  const retained = [...new Set(states.filter(state => !PRODUCTION_FAMILY.has(state)))];
+  const corrected = retained.some(state => TERMINAL_FAMILY.has(state))
+    ? retained.filter(state => state !== 'RUNNING') : retained;
+  return corrected.length ? corrected : ['BLOCKED'];
+}
+
+function isClassificationProjection(record: Obj | undefined): record is Obj & { currentStates: ClassificationState[]; lineage: Obj[] } {
+  return Boolean(record && Array.isArray(record.currentStates) && record.currentStates.length &&
+    record.currentStates.every(state => CLASSIFICATION_STATES.includes(state as ClassificationState)) &&
+    Array.isArray(record.lineage));
+}
+
 export function classificationInspect(args: Obj, caller?: CallerIdentity) {
   const store = adminStore('classification');
   const ref = args.reference !== undefined ? z.string().min(1).max(200).parse(args.reference) : undefined;
   if (ref) {
     const record = storeGet(store, ref);
-    if (!record) throw new Error(`Classification record '${ref}' not found`);
-    const states = Array.isArray(record.currentStates) ? record.currentStates as ClassificationState[] : [];
-    return { record, consistency: classifyConsistent(states) };
+    if (!isClassificationProjection(record)) throw new Error(`Local classification projection '${ref}' not found`);
+    return { record, consistency: classifyConsistent(record.currentStates), source: 'LOCAL_PROJECTION_ONLY',
+      authoritativeSourceVerified: false };
   }
-  const records = store ? (store.values() as unknown as Obj[]) : [];
-  const inconsistent = records.filter(r => !classifyConsistent((r.currentStates as ClassificationState[]) ?? []).consistent);
+  const records = (store ? store.values() : []).filter(isClassificationProjection);
+  const inconsistent = records.filter(r => !classifyConsistent(r.currentStates).consistent);
   return {
     records: records.length,
-    inconsistent: inconsistent.map(r => ({ reference: r.reference, defects: classifyConsistent((r.currentStates as ClassificationState[]) ?? []).defects })),
-    model: CLASSIFICATION_STATES,
-    storeAvailable: Boolean(store),
+    inconsistent: inconsistent.map(r => ({ reference: r.reference, defects: classifyConsistent(r.currentStates).defects })),
+    model: CLASSIFICATION_STATES, storeAvailable: Boolean(store),
+    source: 'LOCAL_PROJECTION_ONLY', authoritativeSourceVerified: false,
   };
 }
 
 export function classificationRepairPlan(args: Obj, caller?: CallerIdentity) {
   const observations = z.array(classificationRecord).min(1).max(200).parse(args.observations);
+  const store = adminStore('classification');
   const operations: Obj[] = [];
+  const seen = new Set<string>();
   for (const obs of observations) {
+    if (seen.has(obs.reference)) throw new Error('Duplicate classification observation reference');
+    seen.add(obs.reference);
     const check = classifyConsistent(obs.states);
     if (check.consistent) continue;
-    // Evidence-backed correction: keep whichever family has evidence; if both
-    // or neither has evidence, demote to the least-claimed consistent set.
-    const evidencedKinds = new Set(obs.evidence.map(e => e.kind));
-    const hasExecutionEvidence = ['dispatch_receipt', 'delivery_receipt', 'ack', 'runtime_telemetry', 'completion_receipt', 'verification_receipt'].some(k => evidencedKinds.has(k));
-    const corrected: ClassificationState[] = hasExecutionEvidence
-      ? obs.states.filter(s => !SIMULATION_FAMILY.has(s))
-      : obs.states.filter(s => !PRODUCTION_FAMILY.has(s));
-    const finalStates = corrected.length ? [...new Set(corrected)] : ['BLOCKED' as ClassificationState];
+    const prior = storeGet(store, obs.reference);
+    const localRecordMatched = isClassificationProjection(prior) && sha256(prior.currentStates) === sha256(obs.states);
+    const corrected = classificationDemotion(obs.states);
     operations.push({
-      op: 'CORRECT_CLASSIFICATION', reference: obs.reference,
-      priorStates: obs.states, correctedStates: finalStates,
-      defects: check.defects,
-      rule: hasExecutionEvidence ? 'execution evidence present — simulation labels removed' : 'no execution evidence — production labels demoted',
+      op: 'CORRECT_LOCAL_CLASSIFICATION_PROJECTION', reference: obs.reference,
+      priorStates: obs.states, correctedStates: corrected,
+      defects: check.defects, rule: 'Demotion only; preserve simulation; dispatch/delivery/ack are not execution',
+      localProjectionOnly: true, localRecordMatched,
+      sourceRecordDigest: localRecordMatched ? sha256(prior) : null,
+      evidenceStatus: 'UNVERIFIED_CALLER_ASSERTIONS', evidenceReferences: obs.evidence,
+      authoritativeSourceVerified: false, executionVerified: false,
     });
   }
-  const plan = newPlan('classification', operations,
-    observations, creatorOf(caller));
-  const store = adminStore('classification');
+  const plan = newPlan('classification', operations, observations, creatorOf(caller));
   const persisted = persistPlan(store, plan);
+  const canApply = persisted.persisted && operations.length > 0 && operations.every(op => op.localRecordMatched === true);
   return {
     plan, correctionCount: operations.length, skippedConsistent: observations.length - operations.length,
-    persisted: persisted.persisted, storeAvailable: Boolean(store),
-    requiredPhrase: `CONFIRM CLASSIFICATION REPAIR APPLY: ${plan.reference}`,
-    note: 'Corrections are append-only audit events; historical evidence is preserved, never rewritten.',
+    persisted: persisted.persisted, storeAvailable: Boolean(store), canApply,
+    requiredPhrase: canApply ? `CONFIRM CLASSIFICATION REPAIR APPLY: ${plan.reference}` : null,
+    source: 'LOCAL_PROJECTION_ONLY', authoritativeSourceVerified: false,
+    blocker: canApply ? null : 'NO_MATCHING_LOCAL_PREIMAGE_OR_NO_CORRECTIONS',
+    note: 'Caller evidence remains unverified. This plan cannot update the authoritative orchestration record or promote execution.',
   };
 }
 
@@ -475,35 +495,59 @@ export function classificationRepairApply(args: Obj, corrId: string, caller?: Ca
   const planId = z.string().min(1).max(200).parse(args.planId);
   const store = adminStore('classification');
   const plan = storeGet(store, planId) as unknown as PlanRecord | undefined;
-  if (!plan) throw new Error(`Classification repair plan '${planId}' not found`);
-  if (plan.state !== 'PLANNED' && plan.state !== 'BLOCKED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable`);
+  if (!store || !plan || plan.domain !== 'classification') throw new Error(`Classification repair plan '${planId}' not found`);
+  if (plan.state !== 'PLANNED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable without reconciliation`);
   requireConfirm(`CONFIRM CLASSIFICATION REPAIR APPLY: ${planId}`, args.confirm);
+  if (!plan.operations.length || sha256(plan.operations) !== plan.planSha256) throw new Error('Invalid or empty classification plan');
+  // Preflight all targets before reserving the one-shot application. Legacy
+  // plans and caller-only records never acquire a trusted local preimage.
+  const validate = (op: Obj, prior: Obj | undefined): void => {
+    if (op.op !== 'CORRECT_LOCAL_CLASSIFICATION_PROJECTION' || op.localProjectionOnly !== true ||
+        op.localRecordMatched !== true || !isClassificationProjection(prior) ||
+        sha256(prior) !== op.sourceRecordDigest || sha256(prior.currentStates) !== sha256(op.priorStates) ||
+        sha256(classificationDemotion(prior.currentStates)) !== sha256(op.correctedStates)) {
+      throw new Error('Local classification preimage unavailable, stale, or correction not permitted');
+    }
+  };
+  for (const op of plan.operations) validate(op, store.get(String(op.reference)));
+  const reserved = appendEvent({ ...plan, state: 'BLOCKED' as const,
+    blocker: 'APPLICATION_IN_PROGRESS_RECONCILE_IF_INTERRUPTED' }, 'LOCAL_PROJECTION_APPLY_RESERVED', { correlationId: corrId });
+  store.update(planId, current => {
+    if (current.state !== 'PLANNED' || sha256(current) !== sha256(plan)) throw new Error('Classification plan changed');
+    return reserved as unknown as Record<string, unknown>;
+  });
 
   let applied = 0;
-  for (const op of plan.operations) {
-    const ref = String(op.reference);
-    const prior = storeGet(store, ref) as unknown as { currentStates?: ClassificationState[]; lineage?: Obj[] } | undefined;
-    const correctionEvent = {
-      at: now(), event: 'CLASSIFICATION_CORRECTION', planId, correlationId: corrId,
-      priorStates: op.priorStates, correctedStates: op.correctedStates, defects: op.defects, rule: op.rule,
-    };
-    if (prior && (prior as Obj)['reference'] === ref) {
-      const next = { ...prior, currentStates: op.correctedStates as ClassificationState[], lineage: [...(prior.lineage ?? []), correctionEvent] };
-      store!.update(ref, () => next as Record<string, unknown>);
-    } else {
-      store!.create(ref, {
-        reference: ref, currentStates: op.correctedStates as ClassificationState[],
-        lineage: [
-          { at: now(), event: 'CLASSIFICATION_ESTABLISHED_FROM_REPAIR', planId, correlationId: corrId, correctedStates: op.correctedStates },
-          correctionEvent,
-        ],
-      } as Record<string, unknown>);
+  try {
+    for (const op of plan.operations) {
+      const ref = String(op.reference);
+      store.update(ref, prior => {
+        validate(op, prior);
+        if (!isClassificationProjection(prior)) throw new Error('Local classification projection not available');
+        const event = { at: now(), event: 'LOCAL_CLASSIFICATION_PROJECTION_CORRECTION', planId, correlationId: corrId,
+          priorStates: op.priorStates, correctedStates: op.correctedStates, defects: op.defects, rule: op.rule,
+          authoritativeSourceVerified: false, executionVerified: false };
+        return { ...prior, currentStates: op.correctedStates, lineage: [...prior.lineage, event] };
+      });
+      const readback = store.get(ref);
+      if (!isClassificationProjection(readback) || sha256(readback.currentStates) !== sha256(op.correctedStates)) {
+        throw new Error('Local correction readback unavailable');
+      }
+      applied++;
     }
-    applied += 1;
+  } catch {
+    const blocked = appendEvent({ ...reserved, blocker: 'LOCAL_STORE_CONFLICT_OR_READBACK_FAILED' },
+      'LOCAL_PROJECTION_APPLY_INTERRUPTED', { verifiedLocalCorrections: applied, correlationId: corrId });
+    persistPlan(store, blocked);
+    return { planId, applied, state: blocked.state, blocker: blocked.blocker,
+      authoritativeSourceApplied: false, authoritativeSourceVerified: false, reconciliationRequired: true };
   }
-  const updated = appendEvent({ ...plan, state: 'APPLY_APPROVED' as const }, 'CORRECTIONS_APPLIED', { applied });
+  const updated = appendEvent({ ...reserved, state: 'APPLY_APPROVED' as const, blocker: null },
+    'LOCAL_PROJECTION_CORRECTIONS_READ_BACK', { applied, correlationId: corrId });
   persistPlan(store, updated);
-  return { planId, applied, state: updated.state, note: 'Corrections appended as audit events; prior states retained in lineage.' };
+  return { planId, applied, state: updated.state, localProjectionApplied: true,
+    authoritativeSourceApplied: false, authoritativeSourceVerified: false, executionVerified: false,
+    note: 'Local projection corrected and read back; authoritative orchestration repair requires a separate verified source binding.' };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -513,42 +557,51 @@ export function classificationRepairApply(args: Obj, corrId: string, caller?: Ca
 export async function fleetResponseInspect(deps: AdminDeps, corrId: string) {
   const store = deps.agentMailboxStore;
   if (!store) return { storeAvailable: false, status: 'MAILBOX_STORE_NOT_CONFIGURED' };
-  const feed = deps.agentMailFeed ? await deps.agentMailFeed(corrId).catch(() => null) : null;
-  const reconciled = feed ? reconcileAgentMailbox(store, feed) : { outbound: store.values() as unknown as AgentMailboxRecord[], inboundCount: 0, persisted: true };
+  const historical = new Map((store.values() as unknown as AgentMailboxRecord[])
+    .filter(r => r.direction === 'outbound').map(r => [r.messageId, r]));
+  // Read-only projection: verify previously persisted signatures; a live feed
+  // read on its own does not write or establish recipient acknowledgement.
+  const view = reconcileAgentMailbox(store, []);
   return {
-    storeAvailable: true,
-    feedObserved: feed !== null,
-    summary: agentMailboxSummary(reconciled.outbound, reconciled.inboundCount),
-    outbound: reconciled.outbound.map(r => ({
-      messageId: r.messageId, to: r.to, state: r.state, attempts: r.attempts,
-      deadLettered: r.deadLettered, correlationId: r.correlationId,
-      ackedAtUtc: r.ackedAtUtc, respondedAtUtc: r.respondedAtUtc, updatedAt: r.updatedAt,
+    storeAvailable: true, receiptSourceConfigured: Boolean(deps.agentMailFeed), feedObserved: false,
+    summary: agentMailboxSummary(view.outbound, view.inboundCount),
+    outbound: view.outbound.map(r => ({
+      messageId: r.messageId, to: r.to, state: r.state,
+      historicalState: historical.get(r.messageId)?.state ?? null,
+      attempts: r.attempts, deadLettered: r.deadLettered, correlationId: r.correlationId,
+      ackedAtUtc: r.ackedAtUtc, respondedAtUtc: null, updatedAt: r.updatedAt,
+      recipientAcknowledged: r.state === 'ACKED', executionVerified: false,
     })),
-    note: 'RESPONDED/ACKED only ever reflect an observed recipient envelope on the authenticated feed — never a delivery assumption.',
+    note: 'Only pinned recipient signatures bind a durable receipt. Historical terminal labels are not proof of acknowledgement or execution.',
   };
 }
 
-export function fleetResponseReconcilePlan(deps: AdminDeps, caller?: CallerIdentity) {
+export function fleetResponseReconcilePlan(deps: AdminDeps, caller?: CallerIdentity, filter?: unknown) {
   const store = deps.agentMailboxStore;
   if (!store) throw new Error('Agent mailbox store not configured');
-  const outbound = (store.values() as unknown as AgentMailboxRecord[]).filter(r => r.direction === 'outbound');
-  const operations: Obj[] = outbound
-    .filter(r => r.state === 'FAILED' || r.deadLettered)
-    .map(r => ({
-      op: r.deadLettered ? 'REVIEW_DEAD_LETTER' : 'REDELIVER',
-      messageId: r.messageId, to: r.to, correlationId: r.correlationId,
-      attempts: r.attempts, dedupKey: r.dedupKey,
-      note: 'Redelivery reuses the recorded dedupKey — replay is idempotent and cannot double-dispatch',
-    }));
-  const staleUnacked = outbound.filter(r => r.state === 'DELIVERED' || r.state === 'QUEUED');
-  const plan = newPlan('fleet-response', operations, outbound.map(r => r.messageId),
+  const correlation = filter === undefined ? undefined : z.string().uuid().parse(filter);
+  const historical = new Map((store.values() as unknown as AgentMailboxRecord[])
+    .filter(r => r.direction === 'outbound' && (!correlation || r.correlationId === correlation))
+    .map(r => [r.messageId, r]));
+  const outbound = reconcileAgentMailbox(store, [], correlation).outbound;
+  const candidates = outbound.filter(r => r.state !== 'ACKED');
+  const operations: Obj[] = candidates.slice(0, 100).map(r => ({
+    op: 'RECONCILE_SIGNED_RECEIPT_ONLY', messageId: r.messageId,
+    to: r.to, correlationId: r.correlationId, state: r.state,
+    historicalState: historical.get(r.messageId)?.state ?? null,
+    mailboxPreimageSha256: sha256(historical.get(r.messageId)),
+    note: 'No automatic redispatch: an uncertain transport outcome may have reached the recipient.',
+  }));
+  const plan = newPlan('fleet-response', operations, operations.map(op => op.mailboxPreimageSha256),
     creatorOf(caller));
   const persisted = persistPlan(adminStore('fleet-response'), plan);
+  const canApply = persisted.persisted && operations.length > 0 && Boolean(deps.agentMailFeed);
   return {
-    plan, candidateCount: operations.length, unackedStillWaiting: staleUnacked.length,
-    persisted: persisted.persisted,
-    requiredPhrase: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}`,
-    note: 'DELIVERED-but-unacked messages are flagged for observation, not redispatched — prevents duplicate dispatch.',
+    plan, candidateCount: operations.length, remainingCandidates: candidates.length - operations.length,
+    unackedStillWaiting: candidates.filter(r => r.state === 'DELIVERED' || r.state === 'QUEUED').length,
+    persisted: persisted.persisted, canApply,
+    requiredPhrase: canApply ? `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` : null,
+    note: 'Resolve authenticated recipient-commit receipts only; never replay the original dispatch.',
   };
 }
 
@@ -557,44 +610,60 @@ export async function fleetResponseReconcileApply(args: Obj, deps: AdminDeps, co
   const planId = z.string().min(1).max(200).parse(args.planId);
   const store = adminStore('fleet-response');
   const plan = storeGet(store, planId) as unknown as PlanRecord | undefined;
-  if (!plan) throw new Error(`Fleet response plan '${planId}' not found`);
-  if (plan.state !== 'PLANNED' && plan.state !== 'BLOCKED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable`);
+  if (!store || !plan || plan.domain !== 'fleet-response') throw new Error(`Fleet response plan '${planId}' not found`);
+  if (plan.state !== 'PLANNED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable without reconciliation`);
   requireConfirm(`CONFIRM FLEET RESPONSE APPLY: ${planId}`, args.confirm);
-  if (!deps.agentMailboxStore || !deps.agentMailPost) throw new Error('Redelivery channel unavailable');
-
+  const mailbox = deps.agentMailboxStore;
+  const feedReader = deps.agentMailFeed;
+  if (!mailbox || !feedReader) throw new Error('Authenticated recipient receipt channel unavailable');
+  if (!plan.operations.length || sha256(plan.operations) !== plan.planSha256 ||
+      plan.operations.some(op => op.op !== 'RECONCILE_SIGNED_RECEIPT_ONLY')) {
+    throw new Error('Invalid, legacy redelivery, or empty fleet response plan');
+  }
+  // Every target is bound to the durable record. Existing correlations must
+  // never be resubmitted, even if the previous HTTP request returned an error.
+  const validate = (op: Obj) => {
+    const raw = mailbox.get(String(op.messageId)) as unknown as AgentMailboxRecord | undefined;
+    if (!raw || raw.direction !== 'outbound' || raw.to !== op.to || raw.correlationId !== op.correlationId ||
+        sha256(raw) !== op.mailboxPreimageSha256) throw new Error('Fleet response mailbox preimage stale or unavailable');
+    return raw;
+  };
+  for (const op of plan.operations) validate(op);
+  const reserved = appendEvent({ ...plan, state: 'BLOCKED' as const, blocker: 'RECEIPT_RECONCILIATION_IN_PROGRESS' },
+    'RECEIPT_RECONCILIATION_RESERVED', { correlationId: corrId });
+  store.update(planId, prior => {
+    if (prior.state !== 'PLANNED' || sha256(prior) !== sha256(plan)) throw new Error('Fleet response plan changed');
+    return reserved as unknown as Record<string, unknown>;
+  });
   const results: Obj[] = [];
   for (const op of plan.operations) {
-    if (op.op !== 'REDELIVER') { results.push({ messageId: op.messageId, action: 'SKIPPED_REQUIRES_REVIEW' }); continue; }
     const messageId = String(op.messageId);
-    const original = deps.agentMailboxStore.get(messageId) as unknown as AgentMailboxRecord | undefined;
-    if (!original) { results.push({ messageId, action: 'ORIGINAL_NOT_FOUND' }); continue; }
-    if (original.state === 'ACKED' || original.state === 'RESPONDED') { results.push({ messageId, action: 'ALREADY_TERMINAL' }); continue; }
-    // Same dedupKey + body => same messageId: the feed write is a new attempt on
-    // the SAME durable record, so a crash cannot produce a duplicate dispatch.
-    const postCorrId = original.correlationId || corrId;
     try {
-      const r = await deps.agentMailPost(postCorrId, `to::${original.to}::${postCorrId}`, {
-        kind: 'agent-message', to: original.to, correlationId: postCorrId,
-        message: original.body, redeliveryOf: messageId,
-      }, ['agent-mail', 'redelivery', original.to, postCorrId]);
-      upsertAgentMailMessage(deps.agentMailboxStore, {
-        dedupKey: original.dedupKey, direction: 'outbound', kind: 'agent-message',
-        to: original.to, from: original.from, correlationId: original.correlationId,
-        body: original.body, feedHttpStatus: r.httpStatus,
+      const original = validate(op);
+      const feed = await feedReader(corrId, original.correlationId);
+      if (!Array.isArray(feed)) throw new Error('Invalid recipient feed');
+      validate(op);
+      // A receipt must select this precise record. The mailbox verifier then
+      // verifies cryptographic identity, recipient, message, timing and correlation.
+      const exact = feed.filter(entry => {
+        const value = (entry as { value?: Obj } | null)?.value;
+        return value?.['inReplyTo'] === original.correlationId &&
+          typeof value['message'] === 'string' && value['message'].startsWith('agent-ack:' + messageId + ':');
       });
-      results.push({ messageId, action: 'REDELIVERED', httpStatus: r.httpStatus });
-    } catch (err) {
-      upsertAgentMailMessage(deps.agentMailboxStore, {
-        dedupKey: original.dedupKey, direction: 'outbound', kind: 'agent-message',
-        to: original.to, from: original.from, correlationId: original.correlationId,
-        body: original.body, feedHttpStatus: 0,
-      });
-      results.push({ messageId, action: 'REDELIVERY_FAILED', error: err instanceof Error ? err.message.slice(0, 200) : String(err) });
+      reconcileAgentMailbox(mailbox, exact, original.correlationId);
+      const readback = reconcileAgentMailbox(mailbox, [], original.correlationId).outbound.find(r => r.messageId === messageId);
+      results.push({ messageId, action: readback?.state === 'ACKED' ? 'AUTHENTICATED_RECEIPT_VERIFIED' : 'RECEIPT_NOT_VERIFIED',
+        recipientAcknowledged: readback?.state === 'ACKED', executionVerified: false, redispatched: false });
+    } catch {
+      results.push({ messageId, action: 'RECEIPT_RECONCILIATION_REQUIRED', recipientAcknowledged: false,
+        executionVerified: false, redispatched: false });
     }
   }
-  const updated = appendEvent({ ...plan, state: 'APPLY_APPROVED' as const }, 'RECONCILE_APPLIED', { results });
+  const allVerified = results.every(r => r.recipientAcknowledged === true);
+  const updated = appendEvent({ ...reserved, state: allVerified ? 'APPLY_APPROVED' as const : 'BLOCKED' as const,
+    blocker: allVerified ? null : 'AUTHENTICATED_RECIPIENT_RECEIPT_REQUIRED' }, 'SIGNED_RECEIPT_READBACK', { results });
   persistPlan(store, updated);
-  return { planId, results, state: updated.state };
+  return { planId, results, state: updated.state, blocker: updated.blocker, redispatched: false, executionVerified: false };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -861,7 +930,7 @@ export async function dispatchAdminTool(name: string, args: Obj, corrId: string,
     case 'orchestration.classification.repair.plan': return classificationRepairPlan(args, caller);
     case 'orchestration.classification.repair.apply': return classificationRepairApply(args, corrId, caller);
     case 'fleet.response.inspect': return fleetResponseInspect(deps, corrId);
-    case 'fleet.response.reconcile.plan': return fleetResponseReconcilePlan(deps, caller);
+    case 'fleet.response.reconcile.plan': return fleetResponseReconcilePlan(deps, caller, args.filterCorrelationId);
     case 'fleet.response.reconcile.apply': return fleetResponseReconcileApply(args, deps, corrId, caller);
     case 'ledger.provision.inspect': return ledgerProvisionInspect(args);
     case 'ledger.provision.plan': return ledgerProvisionPlan(args, caller);
@@ -891,12 +960,12 @@ export const ADMIN_TOOL_SPECS: Record<string, { desc: string; props: Record<stri
   'gateways.reconcile.rollback': { desc: 'STATE-CHANGING — record rollback of an applied reconcile plan. Requires KoreNet.Write + exact confirm: "CONFIRM GATEWAYS RECONCILE ROLLBACK: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
   'gateways.drift.detect': { desc: 'Detect live drift between the canonical registry and the served gateway catalogue', props: {} },
   'gateways.certification.verify': { desc: 'Verify one gateway is registered AND discoverable via authenticated tools/list or health probe', props: { server: { type: 'string' } }, required: ['server'] },
-  'orchestration.classification.inspect': { desc: 'Inspect classification records and consistency defects (shadow vs production separation)', props: { reference: { type: 'string' } } },
-  'orchestration.classification.repair.plan': { desc: 'Plan evidence-backed classification corrections from supplied observations', props: { observations: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['observations'] },
-  'orchestration.classification.repair.apply': { desc: 'STATE-CHANGING — append classification corrections. Requires KoreNet.Write + exact confirm: "CONFIRM CLASSIFICATION REPAIR APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
+  'orchestration.classification.inspect': { desc: 'Inspect local classification projections and consistency defects; never assert authoritative state', props: { reference: { type: 'string' } } },
+  'orchestration.classification.repair.plan': { desc: 'Plan conservative local classification demotions; supplied evidence references are unverified', props: { observations: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['observations'] },
+  'orchestration.classification.repair.apply': { desc: 'STATE-CHANGING — append local classification projection demotions only, with matched durable preimage. Requires KoreNet.Write + exact confirm: "CONFIRM CLASSIFICATION REPAIR APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
   'fleet.response.inspect': { desc: 'Inspect durable agent response mailbox: delivery/ack/response states, dead letters', props: {} },
-  'fleet.response.reconcile.plan': { desc: 'Plan redelivery/dead-letter review for failed outbound agent messages (idempotent)', props: {} },
-  'fleet.response.reconcile.apply': { desc: 'STATE-CHANGING — redeliver failed outbound messages. Requires KoreNet.Write + exact confirm: "CONFIRM FLEET RESPONSE APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
+  'fleet.response.reconcile.plan': { desc: 'Plan authenticated recipient receipt reconciliation without redispatch', props: { filterCorrelationId: { type: 'string' } } },
+  'fleet.response.reconcile.apply': { desc: 'STATE-CHANGING — reconcile signed recipient commits only; no redispatch. Requires KoreNet.Write + exact confirm: "CONFIRM FLEET RESPONSE APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
   'ledger.provision.inspect': { desc: 'Inspect ledger provisioning plans and the allowed/forbidden artifact model', props: { namespace: { type: 'string' } } },
   'ledger.provision.plan': { desc: 'Plan governed ledger infrastructure provisioning (no balances, postings or parallel ledger)', props: { namespace: { type: 'string' }, steps: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['namespace', 'steps'] },
   'ledger.provision.apply': { desc: 'STATE-CHANGING — apply a provision plan. Requires KoreNet.Write + exact confirm: "CONFIRM LEDGER PROVISION APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
