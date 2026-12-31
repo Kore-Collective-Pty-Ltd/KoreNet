@@ -18,7 +18,9 @@ derivation:
   rule: >
     An employee's KoreID is the kore_id on the ACTIVE allocation record whose
     email equals the payroll row's email, compared case-insensitively after
-    trimming.
+    trimming. The approved tenant's HUMAN_USER registry claim must independently
+    match the employee ID, normalized email and proposed KoreID. A revoked or
+    superseded history for the same employee requires separate review.
   source: operator-supplied KoreID allocation export, bound by SHA-256
   rejectedAlternative: >
     Matching on full_name was considered and rejected. Names are not unique in
@@ -50,6 +52,7 @@ parameters:
   required:
     - expectedRowCount
     - mappingSha256
+    - registryTenantId
     - executionIntentObject
   optional:
     - execute
@@ -57,6 +60,8 @@ parameters:
     The approver pins the number of eligible rows. If the live count has moved
     since measurement the runbook refuses, so an approval cannot silently apply
     to a larger set than was reviewed.
+  registryTenantId: >
+    The approved KoreID registry tenant, bound into the signed parameters.
   mappingSha256: >
     SHA-256 of the KoreID allocation export supplied at execution time. The
     export is not committed — it carries employee identities — so the approval

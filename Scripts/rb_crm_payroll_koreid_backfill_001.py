@@ -5,17 +5,16 @@ Copy an already-issued KoreID to the active payroll row that uniquely matches
 the employee's email address.
 
 It never mints an identity. Issuance is a separate governed act, and an employee
-with no ACTIVE allocation record keeps an empty kore_id and is reported. Matching
-is by email only: names are not unique in the roster, and a near-match would
-attach one employee's sovereign identity to another employee's salary record.
+with no ACTIVE allocation record keeps an empty kore_id and is reported. The approved mapping must also agree with the active registry claim for the
+immutable employee ID. Never infer identity from a name or address alone.
 """
-from collections import Counter
 import csv
 import hashlib
 import json
 import os
 import re
 import sys
+from collections import Counter
 from contextlib import closing
 from datetime import datetime, timezone
 
@@ -58,7 +57,9 @@ def resolve_connection_string() -> str:
     if not raw:
         fail(f"{SQL_ENV_VAR} is not configured")
     if re.match(r"(?i)^\s*postgres(ql)?://", raw):
-        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
+        fail(
+            "connection string is not an Azure SQL connection string; PostgreSQL is retired"
+        )
     return raw
 
 
@@ -119,8 +120,11 @@ def roster_snapshot(cursor):
 def select_matches(before, mapping):
     # Include inactive and populated rows in collision checks, never in writes.
     counts = Counter(email for email, _, _ in before.values() if email)
-    linked = {identity.strip().casefold() for _, _, identity in before.values()
-              if identity and identity.strip()}
+    linked = {
+        identity.strip().casefold()
+        for _, _, identity in before.values()
+        if identity and identity.strip()
+    }
     eligible = {}
     missing = 0
     for key, (email, status, identity) in before.items():
@@ -135,6 +139,49 @@ def select_matches(before, mapping):
             fail("mapped identity is already assigned to another payroll row")
         eligible[key] = mapping[email]
     return eligible, missing - len(eligible)
+
+
+# The existing mapping supplies the proposed link. Independently require one
+# human registry record with the exact employee ID and address. Count history
+# before filtering by status so replaced or revoked records require review.
+REGISTRY_CHECK = """
+WITH claims AS (
+    SELECT JSON_VALUE(payload, '$.claims.employeeId') COLLATE Latin1_General_100_BIN2 AS emp,
+           LOWER(TRIM(JSON_VALUE(payload, '$.claims.email'))) COLLATE Latin1_General_100_BIN2 AS mail,
+           JSON_VALUE(payload, '$.identity_id') COLLATE Latin1_General_100_BIN2 AS kid,
+           JSON_VALUE(payload, '$.status') AS claim_status
+    FROM crm.scaffold_service_records WITH (HOLDLOCK)
+    WHERE service_name = N'koreid_identities' AND tenant_id = ?
+      AND JSON_VALUE(payload, '$.identity_class') = N'HUMAN_USER'
+), checked AS (
+    SELECT *, COUNT(*) OVER (PARTITION BY emp) AS assignments,
+           COUNT(*) OVER (PARTITION BY kid) AS holders,
+           SUM(CASE WHEN claim_status = N'ACTIVE' THEN 1 ELSE 0 END)
+               OVER (PARTITION BY mail) AS active_addresses
+    FROM claims
+), roster AS (
+    SELECT id, employee_id, email, COUNT(*) OVER (PARTITION BY employee_id) AS copies
+    FROM crm.crm_payroll_employees
+)
+SELECT r.id, c.kid
+FROM checked c JOIN roster r
+  ON c.emp = r.employee_id COLLATE Latin1_General_100_BIN2
+ AND c.mail = LOWER(TRIM(r.email)) COLLATE Latin1_General_100_BIN2
+WHERE c.claim_status = N'ACTIVE' AND c.assignments = 1 AND c.holders = 1
+  AND c.active_addresses = 1 AND r.copies = 1 AND LEN(c.emp) > 0 AND LEN(c.kid) > 0
+"""
+
+
+def verify_claims(cursor, tenant, eligible):
+    cursor.execute(REGISTRY_CHECK, (tenant,))
+    confirmed = {}
+    for key, identity in cursor.fetchall():
+        if key in eligible:
+            if key in confirmed:
+                fail("ambiguous workforce assignment")
+            confirmed[key] = identity
+    if confirmed != eligible:
+        fail("allocation does not match unique active workforce claims")
 
 
 def main() -> None:
@@ -156,12 +203,18 @@ def main() -> None:
         fail("expectedRowCount must be a positive integer")
 
     expected_sha256 = parameters.get("mappingSha256")
-    if not isinstance(expected_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+    if not isinstance(expected_sha256, str) or not re.fullmatch(
+        r"[0-9a-f]{64}", expected_sha256
+    ):
         fail("mappingSha256 must be a 64-character SHA-256 hex digest")
 
     mapping_path = os.environ.get("KOREID_ALLOCATION_PATH", "").strip()
     if not mapping_path:
         fail("KOREID_ALLOCATION_PATH is not configured")
+
+    tenant = parameters.get("registryTenantId")
+    if not isinstance(tenant, str) or not tenant.strip() or tenant != tenant.strip():
+        fail("registryTenantId must identify the approved registry tenant")
 
     raw_connection = resolve_connection_string()
 
@@ -185,8 +238,10 @@ def main() -> None:
                     f"{len(eligible)} rows currently eligible; re-measure before approving"
                 )
 
-            populated_before = sum(bool(value and value.strip())
-                                   for _, _, value in before.values())
+            verify_claims(cursor, tenant, eligible)
+            populated_before = sum(
+                bool(value and value.strip()) for _, _, value in before.values()
+            )
 
             if parameters.get("execute") is not True:
                 connection.rollback()

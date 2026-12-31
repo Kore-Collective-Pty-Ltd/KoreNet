@@ -286,26 +286,37 @@ def test_missing_database_configuration_refuses(monkeypatch) -> None:
         backfill.main()
 
 
-@pytest.mark.parametrize("email, identity", [
-    ("a@example.invalid", KORE_ID),
-    ("b@example.invalid", KORE_ID.upper()),
-    ("b@example.invalid", ""),
-])
-def test_rejects_non_unique_or_incomplete_allocations(tmp_path, capsys, email, identity):
-    path, digest = _mapping_file(tmp_path, [
-        {"email": "A@example.invalid ", "kore_id": KORE_ID, "status": "ACTIVE"},
-        {"email": email, "kore_id": identity, "status": "ACTIVE"},
-    ])
+@pytest.mark.parametrize(
+    "email, identity",
+    [
+        ("a@example.invalid", KORE_ID),
+        ("b@example.invalid", KORE_ID.upper()),
+        ("b@example.invalid", ""),
+    ],
+)
+def test_rejects_non_unique_or_incomplete_allocations(
+    tmp_path, capsys, email, identity
+):
+    path, digest = _mapping_file(
+        tmp_path,
+        [
+            {"email": "A@example.invalid ", "kore_id": KORE_ID, "status": "ACTIVE"},
+            {"email": email, "kore_id": identity, "status": "ACTIVE"},
+        ],
+    )
     with pytest.raises(SystemExit):
         backfill.load_mapping(path, digest)
     assert "@" not in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("other", [
-    ("a@example.invalid", "INACTIVE", OTHER_KORE_ID),
-    ("a@example.invalid", "ACTIVE", OTHER_KORE_ID),
-    ("b@example.invalid", "ACTIVE", KORE_ID),
-])
+@pytest.mark.parametrize(
+    "other",
+    [
+        ("a@example.invalid", "INACTIVE", OTHER_KORE_ID),
+        ("a@example.invalid", "ACTIVE", OTHER_KORE_ID),
+        ("b@example.invalid", "ACTIVE", KORE_ID),
+    ],
+)
 def test_existing_links_cannot_be_reused(other):
     rows = {1: ("a@example.invalid", "ACTIVE", None), 2: other}
     with pytest.raises(SystemExit):
@@ -313,9 +324,11 @@ def test_existing_links_cannot_be_reused(other):
 
 
 def test_only_active_unlinked_rows_count_and_repeat_is_noop():
-    rows = {1: ("a@example.invalid", "ACTIVE", " "),
-            2: ("b@example.invalid", "INACTIVE", None),
-            3: (None, "ACTIVE", None)}
+    rows = {
+        1: ("a@example.invalid", "ACTIVE", " "),
+        2: ("b@example.invalid", "INACTIVE", None),
+        3: (None, "ACTIVE", None),
+    }
     mapping = {"a@example.invalid": KORE_ID, "b@example.invalid": OTHER_KORE_ID}
     assert backfill.select_matches(rows, mapping) == ({1: KORE_ID}, 1)
     rows[1] = ("a@example.invalid", "ACTIVE", KORE_ID)

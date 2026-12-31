@@ -575,6 +575,7 @@ def _payroll_env(monkeypatch, tmp_path, execute=True):
             },
             "expectedRowCount": 1,
             "mappingSha256": hashlib.sha256(payload).hexdigest(),
+            "registryTenantId": "test-tenant",
             "execute": execute,
         },
     )
@@ -589,12 +590,24 @@ def test_payroll_backfill_writes_only_the_mapped_identity(
         payroll,
         [
             ("crm.crm_payroll_employees WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-            ("SELECT id, LOWER(TRIM(email)) COLLATE Latin1_General_100_BIN2",
-             [R(1, "a@korenet.cloud", "ACTIVE", None),
-              R(2, "b@korenet.cloud", "ACTIVE", "EXISTING")], -1),
+            (
+                "SELECT id, LOWER(TRIM(email)) COLLATE Latin1_General_100_BIN2",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE", None),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+                ],
+                -1,
+            ),
+            ("WITH claims AS", [R(1, KORE_ID)], -1),
             ("UPDATE crm.crm_payroll_employees", [], 1),
-            ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", KORE_ID),
-                            R(2, "b@korenet.cloud", "ACTIVE", "EXISTING")], -1),
+            (
+                "SELECT id,",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE", KORE_ID),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+                ],
+                -1,
+            ),
         ],
     )
     payroll.main()
@@ -615,8 +628,12 @@ def test_payroll_backfill_dry_run_rolls_back(
         payroll,
         [
             ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-            ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", None),
-                            R(2, None, "ACTIVE", None)], -1),
+            (
+                "SELECT id,",
+                [R(1, "a@korenet.cloud", "ACTIVE", None), R(2, None, "ACTIVE", None)],
+                -1,
+            ),
+            ("WITH claims AS", [R(1, KORE_ID)], -1),
         ],
     )
     payroll.main()
@@ -636,8 +653,14 @@ def test_payroll_backfill_refuses_duplicate_addresses(
         payroll,
         [
             ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-            ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", None),
-                            R(2, "a@korenet.cloud", "ACTIVE", None)], -1),
+            (
+                "SELECT id,",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE", None),
+                    R(2, "a@korenet.cloud", "ACTIVE", None),
+                ],
+                -1,
+            ),
         ],
     )
     with pytest.raises(SystemExit):
@@ -645,24 +668,42 @@ def test_payroll_backfill_refuses_duplicate_addresses(
     assert conn.writes() == [] and conn.rollbacks == 1
 
 
-@pytest.mark.parametrize("after", [
-    [],
-    [R(1, "a@korenet.cloud", "ACTIVE", "WRONG"),
-     R(2, "b@korenet.cloud", "ACTIVE", "EXISTING")],
-    [R(1, "a@korenet.cloud", "ACTIVE", KORE_ID),
-     R(2, "b@korenet.cloud", "ACTIVE", "CHANGED")],
-])
+@pytest.mark.parametrize(
+    "after",
+    [
+        [],
+        [
+            R(1, "a@korenet.cloud", "ACTIVE", "WRONG"),
+            R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+        ],
+        [
+            R(1, "a@korenet.cloud", "ACTIVE", KORE_ID),
+            R(2, "b@korenet.cloud", "ACTIVE", "CHANGED"),
+        ],
+    ],
+)
 def test_payroll_backfill_rolls_back_bad_readback(
     monkeypatch, sql_configured, tmp_path, after, capsys
 ):
     _payroll_env(monkeypatch, tmp_path)
-    conn = _install(monkeypatch, payroll, [
-        ("WITH (TABLOCKX, HOLDLOCK)", [R(2)], -1),
-        ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", None),
-                        R(2, "b@korenet.cloud", "ACTIVE", "EXISTING")], -1),
-        ("UPDATE crm.crm_payroll_employees", [], 1),
-        ("SELECT id,", after, -1),
-    ])
+    conn = _install(
+        monkeypatch,
+        payroll,
+        [
+            ("WITH (TABLOCKX, HOLDLOCK)", [R(2)], -1),
+            (
+                "SELECT id,",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE", None),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+                ],
+                -1,
+            ),
+            ("WITH claims AS", [R(1, KORE_ID)], -1),
+            ("UPDATE crm.crm_payroll_employees", [], 1),
+            ("SELECT id,", after, -1),
+        ],
+    )
     with pytest.raises(SystemExit):
         payroll.main()
     conn.assert_consumed()
@@ -804,3 +845,28 @@ def test_explicitly_blocked_runbook_fails_closed(filename):
     script = ROOT / "Scripts" / filename
     with pytest.raises(RuntimeError, match="provenance only and cannot run"):
         runpy.run_path(str(script))
+
+
+@pytest.mark.parametrize(
+    "claims", [[], [R(1, "wrong")], [R(2, KORE_ID)], [R(1, KORE_ID), R(1, KORE_ID)]]
+)
+def test_payroll_requires_exact_registry_claim(
+    monkeypatch, sql_configured, tmp_path, claims
+):
+    _payroll_env(monkeypatch, tmp_path)
+    conn = _install(
+        monkeypatch,
+        payroll,
+        [
+            ("WITH (TABLOCKX, HOLDLOCK)", [R(1)], -1),
+            ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", None)], -1),
+            ("WITH claims AS", claims, -1),
+        ],
+    )
+    with pytest.raises(SystemExit):
+        payroll.main()
+    conn.assert_consumed()
+    query, bound = conn.cursor_obj.executed[-1]
+    assert "tenant_id = ?" in query and bound == ("test-tenant",)
+    assert "c.emp = r.employee_id" in query and "c.assignments = 1" in query
+    assert conn.writes() == [] and conn.rollbacks == 1
