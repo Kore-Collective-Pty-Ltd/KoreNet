@@ -1,4 +1,54 @@
-const { REGISTERED_ROLLOUT_RUNBOOKS, createRedisRolloutTemplate } = require('../dist/registeredRolloutRunbooks');
+const { REGISTERED_ROLLOUT_RUNBOOKS, createRedisRolloutTemplate, buildRegisteredRolloutProposal } = require('../dist/registeredRolloutRunbooks');
+
+describe('registered API rollout proposals', () => {
+  const input = {
+    service: 'korenet-api', namespace: 'default',
+    image: 'korenetsacr.azurecr.io/korenet-api@sha256:' + 'a'.repeat(64),
+    rollbackImage: 'korenetsacr.azurecr.io/korenet-api@sha256:' + 'b'.repeat(64),
+    sourceCommit: 'c'.repeat(40),
+  };
+
+  it.each([
+    ['default', 'RB-KORENET-API-ROLLOUT-001', 'ROLLOUT_KORENET_API'],
+    ['korenet', 'RB-KORENET-NS-API-ROLLOUT-001', 'ROLLOUT_KORENET_NS_API'],
+  ])('uses the existing fixed-target dispatcher for %s', (namespace, runbookId, requestedAction) => {
+    const proposal = buildRegisteredRolloutProposal({ ...input, namespace });
+    expect(proposal.runbookId).toBe(runbookId);
+    expect(proposal.confirmationPhrase).toBe('CONFIRM RUNBOOK EXECUTION: ' + runbookId);
+    expect(proposal.proposalOnly).toBe(true);
+    expect(proposal.parameters).toEqual({
+      image: input.image, rollbackImage: input.rollbackImage, sourceCommit: input.sourceCommit,
+      rollbackOnFailure: true, execute: false,
+      executionIntentObject: { runbookId, requestedAction, verificationOnly: false, movesMoney: false },
+    });
+  });
+
+  it('requires an explicit execute flag for a mutation proposal', () => {
+    expect(buildRegisteredRolloutProposal({ ...input, execute: true }).parameters.execute).toBe(true);
+  });
+
+  it.each(['signing-portal', 'unknown-service', 'KORENET-API'])('does not invent a runbook for %s', service => {
+    expect(() => buildRegisteredRolloutProposal({ ...input, service })).toThrow('No registered fixed-target rollout');
+  });
+
+  it('does not map an unapproved namespace', () => {
+    expect(() => buildRegisteredRolloutProposal({ ...input, namespace: 'other' })).toThrow('No registered fixed-target rollout');
+  });
+
+  it.each([
+    { sourceCommit: undefined }, { sourceCommit: 'main' }, { rollbackImage: undefined },
+    { image: 'korenetsacr.azurecr.io/korenet-api:latest' },
+    { rollbackImage: 'korenetsacr.azurecr.io/signing-portal@sha256:' + 'b'.repeat(64) },
+    { healthTimeoutSeconds: 180 }, { execute: 'true' },
+  ])('rejects incomplete or incompatible parameters: %j', overrides => {
+    expect(() => buildRegisteredRolloutProposal({ ...input, ...overrides })).toThrow();
+  });
+
+  it('preserves the fixed dispatcher timeout without inventing an override', () => {
+    expect(buildRegisteredRolloutProposal({ ...input, healthTimeoutSeconds: 600 }).parameters)
+      .not.toHaveProperty('healthTimeoutSeconds');
+  });
+});
 
 describe('fixed-target chip rollout mapping', () => {
   it('maps only the default chip deployment to its SQL-only dispatcher', () => {

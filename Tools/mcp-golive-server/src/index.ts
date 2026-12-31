@@ -34,6 +34,7 @@ import { createToolFailureResult } from './toolFailureResult.js';
 import { deploymentStatusSource } from './deploymentStatusSource.js';
 import { evaluateHealthGate, selectDeployment, type DeploymentRecord } from './rolloutHealth.js';
 import { listKubernetesDeployments } from './kubernetesDeploymentStatus.js';
+import { buildRegisteredRolloutProposal, type RolloutProposalInput } from './registeredRolloutRunbooks.js';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -546,30 +547,24 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'golive.proposeRolloutRunbook',
-    'Build a health-gated rollout runbook PROPOSAL (image promote + auto-rollback on readiness failure). Returns a LICK-signed proposal and the exact confirmation phrase. This tool NEVER executes — a human must confirm via the runbook-executor with the returned phrase.',
+    'Build a LICK-signed proposal for a supported registered fixed-target dispatcher. API proposals require immutable target/rollback digests and a reviewed sourceCommit; execute defaults to false. Unknown targets and unsupported parameter contracts fail closed. This tool NEVER executes or issues an RS256 approval.',
     {
-      service: z.string().describe('Target deployment (e.g. "korenet-infrastructure-fastapi")'),
-      image: z.string().describe('Fully-qualified target image (registry/repo:tag)'),
+      service: z.string().describe('Exact registered deployment name'),
+      image: z.string().describe('Fully-qualified immutable target image digest'),
       namespace: z.string().optional().describe('Kubernetes namespace (default "default")'),
+      rollbackImage: z.string().optional().describe('Exact rollback digest attested from a Ready pod; required for API proposals'),
+      sourceCommit: z.string().regex(/^[a-f0-9]{40}$/).optional().describe('Reviewed image source commit; required for API proposals'),
+      execute: z.boolean().optional().describe('Default false: validation only. True proposes execution but never executes it'),
       healthTimeoutSeconds: z
         .number()
         .int()
         .min(30)
         .max(1800)
         .optional()
-        .describe('Rollout health-gate timeout before auto-rollback (default 180)'),
+        .describe('Must match the registered dispatcher timeout (API: 600 seconds)'),
     },
-    async ({
-      service,
-      image,
-      namespace,
-      healthTimeoutSeconds,
-    }: {
-      service: string;
-      image: string;
-      namespace?: string;
-      healthTimeoutSeconds?: number;
-    }) => {
+    async (input: RolloutProposalInput) => {
+      const { service, image } = input;
       const correlationId = uuidv4();
       try {
         // Advisory-only: a proposal requires PNR to be armed (you should not
@@ -577,31 +572,8 @@ function createMcpServer(): McpServer {
         // the propose path consistent with the executor's own preflight.
         await pnrPreflight(correlationId);
 
-        const ns = namespace ?? 'default';
-        const timeout = healthTimeoutSeconds ?? 180;
-        const runbookId = `RB-GOLIVE-ROLLOUT-${service.toUpperCase().replace(/[^A-Z0-9]/g, '-')}`;
-        const parameters = {
-          service,
-          namespace: ns,
-          image,
-          strategy: 'health-gated-rolling',
-          healthTimeoutSeconds: timeout,
-          autoRollbackOnFailure: true,
-          rollbackTo: 'previous-ready-replicaset',
-        };
-        const proposal = {
-          runbookId,
-          action: 'deployment.rollout',
-          parameters,
-          confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-          executor: 'runbook-executor',
-          note:
-            'This is a PROPOSAL only. mcp-golive-server does not execute rollouts. ' +
-            'Supply the confirmationPhrase to the runbook-executor to run it. The runbook ' +
-            'sets the image, watches rollout for healthTimeoutSeconds, and auto-rolls-back ' +
-            'to the previous ready ReplicaSet if the readiness gate is not met.',
-          correlationId,
-        };
+        const proposal = { ...buildRegisteredRolloutProposal(input), correlationId };
+        const { runbookId } = proposal;
         const lick = lickSign(JSON.stringify(proposal));
         log(correlationId, 'MEDIUM', 'golive.proposeRolloutRunbook', { service, image, runbookId });
         return {

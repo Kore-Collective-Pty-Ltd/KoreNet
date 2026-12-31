@@ -38,6 +38,10 @@ test('discovery alternates replicas without any stored sessions or anonymous too
       expect(data.result.tools.map(tool => tool.name)).toEqual(expect.arrayContaining([
         'golive.getGoLiveReadiness', 'golive.getDeploymentStatus', 'golive.getRolloutHealth',
       ]));
+      const proposal = data.result.tools.find(tool => tool.name === 'golive.proposeRolloutRunbook');
+      expect(proposal.inputSchema.properties).toEqual(expect.objectContaining({
+        rollbackImage: expect.any(Object), sourceCommit: expect.any(Object), execute: expect.any(Object),
+      }));
       expect(node.sessions.size).toBe(0);
     }
     const call = { ...list, method: 'tools/call', params: { name: 'golive.getGoLiveReadiness' } };
