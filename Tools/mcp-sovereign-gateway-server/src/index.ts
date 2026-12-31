@@ -2,6 +2,8 @@ import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
 import { createSessionfulMcpHandler } from './hubSessions.js';
+import { prepareHubToolPalette } from './hubToolPalette.js';
+import { HUB_REGISTRY } from './managementRegistry.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -2238,6 +2240,7 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
+  const palette = prepareHubToolPalette(mcpServer);
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -3712,6 +3715,22 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
+  palette.install({
+    enabled: process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true',
+    discover: async (server, cursor, correlationId) => {
+      if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
+      const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
+      if (rpc.error || !rpc.result) throw new Error('Fleet discovery failed');
+      const page = rpc.result;
+      return page as { tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[]; nextCursor?: string };
+    },
+    // Never replay an upstream invocation after a transport failure.
+    call: (server, name, args, correlationId) => {
+      if (!HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
+      return fleetMcpCallOnce(server, 'tools/call', { name, arguments: args }, correlationId);
+    },
+    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
+  });
   return mcpServer;
 }
 
@@ -3803,6 +3822,20 @@ export function endFailedMcpResponse(res: ExpressResponse, body: unknown, correl
 }
 
 async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  if (process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true') {
+    // The existing session handler binds every operation to the Entra principal.
+    // Do not fall back to stateless dispatch following an uncertain session call.
+    const supplied = req.body?.params?.arguments?.correlationId ?? req.header('x-correlation-id');
+    const parsed = z.string().uuid().safeParse(supplied);
+    const correlationId = parsed.success ? parsed.data : uuidv4();
+    res.set('X-Correlation-Id', correlationId);
+    try { await handleHubSession(req, res); }
+    catch {
+      void routeError(correlationId, 'MCP_SESSION_FAILED', 'MCP session transport failure', { outcome: 'UNKNOWN' }).catch(() => undefined);
+      endFailedMcpResponse(res, req.body, correlationId, 'HANDLE');
+    }
+    return;
+  }
   if (req.method !== 'POST') {
     res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
     return;
