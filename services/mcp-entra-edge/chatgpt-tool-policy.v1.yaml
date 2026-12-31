@@ -185,6 +185,7 @@ tools:
   treasury.settlement_totals: READ
   treasury.settlement_pending: READ
   treasury.reconciliation: READ
+  treasury.finality_status: READ
   treasury.exceptions: READ
   treasury.sla_status: READ
   treasury.liquidity_snapshot: READ
