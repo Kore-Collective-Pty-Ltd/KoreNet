@@ -96,37 +96,6 @@ namespace KoreNet.API.Controllers
                 configured = isReady
             });
         }
-        /// <summary>
-        /// Test Webhook.
-        /// </summary>
-        /// <param name="testPayload">The testPayload parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpPost("wise/test")]
-        public async Task<IActionResult> TestWebhook([FromBody] JsonElement testPayload)
-        {
-            // TODO(owner): unsigned test webhook endpoint — accepts arbitrary
-            // anonymous POSTs (echo only, no side effects). Restrict or remove
-            // in production.
-            try
-            {
-                _logger.LogInformation("Test Wise webhook endpoint called");
-                return Ok(new
-                {
-                    message = "Test webhook received",
-                    timestamp = DateTime.UtcNow,
-                    payload = testPayload
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error in test webhook");
-                return StatusCode(500, new { error = ex.Message });
-            }
-        }
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
