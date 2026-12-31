@@ -46,6 +46,20 @@ export interface AgentMailboxRecord {
   updatedAt: string;
 }
 
+/** Read-only projection for legacy terminal records; never rewrite the audit history. */
+export type AgentMailboxObservation = Omit<AgentMailboxRecord, 'state'> & {
+  state: AgentMailboxState | 'UNVERIFIED_TERMINAL';
+  historicalState?: 'ACKED' | 'RESPONDED';
+};
+
+function observeMailboxRecord(record: AgentMailboxRecord): AgentMailboxObservation {
+  if (record.state === 'ACKED' || record.state === 'RESPONDED') {
+    return { ...record, state: 'UNVERIFIED_TERMINAL', historicalState: record.state,
+      ackedAtUtc: null, respondedAtUtc: null };
+  }
+  return { ...record };
+}
+
 const MAX_ATTEMPTS = 3;
 
 export function agentMailboxMessageId(dedupKey: string, body: string): string {
@@ -215,7 +229,8 @@ export function agentMailboxSummary(outbound: AgentMailboxRecord[], inboundCount
   for (const r of verified) byState[r.state] = (byState[r.state] ?? 0) + 1;
   return {
     outbound: { total: outbound.length, byState },
-    inbound: { total: inboundCount },
+    inbound: { total: inboundCount, verification: 'NOT_ASSERTED' },
+    receiptVerification: 'AUTHENTICATED_RECEIPT_REQUIRED',
     deadLettered: outbound.filter(r => r.deadLettered).length,
     unacked: verified.filter(r => r.state !== 'ACKED').length,
   };
