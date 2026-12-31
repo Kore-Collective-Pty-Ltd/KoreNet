@@ -1,0 +1,30 @@
+BLACK CAT - DRAFT ONBOARDING AND ON-RAMP INSTRUCTIONS
+
+Do not use these instructions as bank payment details or a funding confirmation.
+
+1. Establish Colin's identity through the approved KYC channel, and verify his
+   M365 user principal name and authority. Do not send identity documents or
+   credentials in chat.
+2. Verify whether an individual can use the requested tenant and desk product.
+   Treat blackcat as a requested internal node identifier; independently verify
+   BLACKCAT before representing it as an externally assigned BIC.
+3. Confirm the legal counterparties and authorized account ownership and
+   product scope with each bank. Confirm the ZAR, AED, USD and EUR account and
+   rail mapping individually. Do not invent account numbers or instructions.
+4. Obtain required compliance, sanctions, treaty and institutional approvals.
+   Identify the applicable approved onboarding, vault, gateway and FastPass
+   runbooks before proposing live provisioning.
+5. Confirm the 10 billion allocation currency, authorized CSRB allocation
+   reference, source, beneficiary, receiving account and available funds.
+   Reserve the source funds before any dispatch. Payment execution requires the
+   appropriate approved runbook, signed approvals, exact operator confirmation,
+   PNR preflight and kill-switch checks.
+6. For external on-ramping, obtain current beneficiary and routing instructions
+   directly from the authorized receiving bank through its verified channel.
+   Verify each currency and intended rail before sending. Never rely on this
+   draft as a deposit instruction.
+7. Record authenticated bank booking evidence and reconcile the destination
+   account before reporting funds as received or settled. Do not send a second
+   instruction while the first outcome is ambiguous.
+
+No live operation has been performed by preparation of this package.

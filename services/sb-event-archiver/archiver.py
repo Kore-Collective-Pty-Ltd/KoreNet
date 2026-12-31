@@ -293,16 +293,35 @@ def _rows(batch, topic, sub):
 
 _sql_local = threading.local()
 
+# Bound each cached connection's lifetime. A cached connection whose socket was
+# silently severed (LB idle-timeout, transient failure) leaves a server-side
+# session parked "sleeping" with an open transaction until TCP expiry; periodic
+# clean recycling sends a proper FIN and the session is rolled back at once.
+SQL_CONN_MAX_BATCHES = int(os.environ.get("ARCHIVE_SQL_CONN_MAX_BATCHES", "200"))
+SQL_CONN_MAX_AGE_S = float(os.environ.get("ARCHIVE_SQL_CONN_MAX_AGE_S", "900"))
+
 
 def _sql_connection():
     # Reuse one connection per consumer thread: a fresh login per batch costs
     # seconds against a saturated instance and multiplies login-worker pressure.
     # Any failure discards the cached connection so the next batch reconnects.
     connection = getattr(_sql_local, "connection", None)
+    if connection is not None and (
+        getattr(_sql_local, "batches", 0) >= SQL_CONN_MAX_BATCHES
+        or time.monotonic() - getattr(_sql_local, "born", 0.0) >= SQL_CONN_MAX_AGE_S
+    ):
+        try:
+            connection.rollback()
+        except Exception:
+            pass
+        _discard_sql_connection()
+        connection = None
     if connection is None:
         connection = _connect_sql()
         connection.timeout = 60
         _sql_local.connection = connection
+        _sql_local.batches = 0
+        _sql_local.born = time.monotonic()
     return connection
 
 
@@ -319,6 +338,7 @@ def _discard_sql_connection():
 def _archive_batch(batch, topic, sub):
     rows = _rows(batch, topic, sub)
     connection = _sql_connection()
+    _sql_local.batches = getattr(_sql_local, "batches", 0) + 1
     try:
         cursor = connection.cursor()
         try:

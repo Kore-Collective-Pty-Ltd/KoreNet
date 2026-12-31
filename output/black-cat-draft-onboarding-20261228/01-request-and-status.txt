@@ -1,0 +1,23 @@
+BLACK CAT - DRAFT ONBOARDING REQUEST
+Prepared: 2026-12-28
+
+Status: NOT PROVISIONED. This document is a request, not evidence of an
+account, vault, treaty, registration, allocation, or payment.
+
+Requested party: Colin, an individual in South Africa.
+Requested M365 user: user principal name not supplied.
+Requested tenant name: Black Cat.
+Requested bankNodeId: blackcat.
+Requested BIC: BLACKCAT. Assignment and external use are not verified.
+Requested accounts: vostro and ZAR, AED, USD and EUR nostro arrangements.
+Requested counterparties: Mercantile and KOREZAJJ; account ownership, currency
+mapping, identities and authorization remain unverified.
+Requested infrastructure: rails, Genesis Block 07 vault, Eternal Gateway treaty
+and FastPass registration.
+Requested CSRB allocation: 10,000,000,000; currency and authorized allocation
+reference not supplied. Disbursement to the vostro requested on onboarding.
+
+Neither a first name nor a requested identifier establishes identity, bank
+membership, account ownership, allocation, available funds or credit.
+Individual eligibility for a bank node and correspondent accounts requires
+review under the applicable product and institutional rules.

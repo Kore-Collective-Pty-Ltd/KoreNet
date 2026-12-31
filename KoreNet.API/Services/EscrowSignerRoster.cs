@@ -92,6 +92,9 @@ namespace KoreNet.API.Services
             _ => null,
         };
 
+        public static bool IsOwnerRole(string? rosterRole) =>
+            string.Equals(rosterRole, "owner", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>The roster entry the authenticated caller is allowed to sign as, or null.</summary>
         public static EscrowSignerRosterEntry? ResolveSigner(
             IConfiguration configuration, ClaimsPrincipal? user, ILogger? logger = null)

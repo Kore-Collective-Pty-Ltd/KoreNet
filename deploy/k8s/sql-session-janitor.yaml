@@ -1,0 +1,104 @@
+# sql-session-janitor.yaml
+# Scheduled cleanup of orphaned Azure SQL sessions on KoreNetProd.
+#
+# Runs the orphan-session-janitor logic every 5 minutes using the service
+# principal in korenet-secrets (KORENET_MSSQL_SP_CONNECTION_STRING).
+#
+# PREREQUISITE: a dbo must first apply
+#   Scripts/sql/orphan-session-janitor-grants.sql
+# granting ALTER ANY CONNECTION + VIEW DATABASE PERFORMANCE STATE to
+# [806affba-91cf-427b-b5bd-2442e24b4961].
+#
+# Until that grant is applied the job runs but every KILL fails with a
+# permission error — visible in pod logs, harmless otherwise.
+#
+# Deploy: kubectl apply -f deploy/k8s/sql-session-janitor.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sql-session-janitor
+  namespace: default
+  labels:
+    app: sql-session-janitor
+    component: database-hygiene
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 4
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 240
+      template:
+        metadata:
+          labels:
+            app: sql-session-janitor
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: janitor
+              image: korenetsacr.azurecr.io/crm-portal:77.7.7@sha256:32077d93db2e5c69619887c27a914750cfee575b4049be2baae37c366598fbdf
+              envFrom:
+                - secretRef:
+                    name: korenet-secrets
+              command:
+                - python
+                - -c
+                - |
+                  import os, pyodbc, sys
+
+                  IDLE_MINUTES = int(os.environ.get("JANITOR_IDLE_MINUTES", "10"))
+
+                  JANITOR_SQL = """
+                  SET NOCOUNT ON;
+                  DECLARE @sid smallint, @killed int = 0;
+                  DECLARE orphan_cur CURSOR LOCAL FAST_FORWARD FOR
+                  SELECT s.session_id
+                  FROM sys.dm_exec_sessions s
+                  WHERE s.is_user_process = 1
+                    AND s.session_id <> @@SPID
+                    AND s.status = N'sleeping'
+                    AND s.open_transaction_count > 0
+                    AND DATEDIFF(minute, s.last_request_end_time, sysutcdatetime()) >= %d;
+                  OPEN orphan_cur;
+                  FETCH NEXT FROM orphan_cur INTO @sid;
+                  WHILE @@FETCH_STATUS = 0
+                  BEGIN
+                      BEGIN TRY
+                          EXEC ('KILL ' + @sid);
+                          SET @killed += 1;
+                          PRINT CONCAT('KILLED orphan session ', @sid);
+                      END TRY
+                      BEGIN CATCH
+                          PRINT CONCAT('KILL failed for session ', @sid, ': ', ERROR_MESSAGE());
+                      END CATCH
+                      FETCH NEXT FROM orphan_cur INTO @sid;
+                  END
+                  CLOSE orphan_cur; DEALLOCATE orphan_cur;
+                  SELECT @killed AS killed;
+                  """ % IDLE_MINUTES
+
+                  conn = pyodbc.connect(
+                      os.environ["KORENET_MSSQL_SP_CONNECTION_STRING"],
+                      timeout=30, autocommit=True,
+                  )
+                  cur = conn.cursor()
+                  cur.execute(JANITOR_SQL)
+                  while True:
+                      try:
+                          if cur.description:
+                              print("killed:", cur.fetchone()[0], flush=True)
+                          if not cur.nextset():
+                              break
+                      except pyodbc.ProgrammingError:
+                          break
+                  conn.close()
+                  print("janitor complete", flush=True)
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi

@@ -160,3 +160,34 @@ test('legacy scope aliases are normalized before authorization and token redempt
   assert.ok(scope.includes(`api://${clientId}/KoreNet.Read`));
   assert.ok(!scope.includes('https://mcp-sovereign.korenet.cloud/KoreNet.'));
 });
+
+test('gateway mounts secretless OAuth before legacy routes when explicitly enabled', async t => {
+  const keys = ['SOVEREIGN_SECRETLESS_OAUTH_ENABLED', 'ENTRA_TENANT_ID', 'ENTRA_CLIENT_ID', 'OAUTH_REDIRECT_URIS', 'AZURE_FEDERATED_TOKEN_FILE'];
+  const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  t.after(() => {
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+  process.env.SOVEREIGN_SECRETLESS_OAUTH_ENABLED = 'true';
+  process.env.ENTRA_TENANT_ID = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
+  process.env.ENTRA_CLIENT_ID = clientId;
+  process.env.OAUTH_REDIRECT_URIS = JSON.stringify([redirect]);
+  delete process.env.AZURE_FEDERATED_TOKEN_FILE;
+  const { app } = require('../dist/index.js');
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const metadata = await (await fetch(origin + '/.well-known/oauth-authorization-server')).json();
+  assert.equal(metadata.token_endpoint, 'https://mcp-sovereign.korenet.cloud/oauth/token');
+  assert.deepEqual(metadata.token_endpoint_auth_methods_supported, ['none']);
+  assert.equal(metadata.registration_endpoint, undefined);
+  const post = (path, body) => fetch(origin + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const rejected = await post('/oauth/register', { redirect_uris: ['https://evil.example/callback'] });
+  assert.equal(rejected.status, 400);
+  const unavailable = await post('/oauth/token', { client_id: clientId, grant_type: 'authorization_code', code: 'test-code', redirect_uri: redirect, code_verifier: verifier });
+  assert.equal(unavailable.status, 503);
+  assert.deepEqual(await unavailable.json(), { error: 'temporarily_unavailable' });
+});
