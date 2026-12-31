@@ -343,7 +343,7 @@ metadata:
   namespace: universal-settlement
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=universal_settlement;Username=settlement;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=korenet-sql-san-prod.database.windows.net;Database=KoreNetProd;User ID=settlement;Encrypt=True;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret

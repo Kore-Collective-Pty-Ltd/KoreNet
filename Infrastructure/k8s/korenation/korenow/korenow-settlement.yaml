@@ -376,7 +376,7 @@ metadata:
   namespace: korenow
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korenow;Username=korenow;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=korenet-sql-san-prod.database.windows.net;Database=KoreNetProd;User ID=korenow;Encrypt=True;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

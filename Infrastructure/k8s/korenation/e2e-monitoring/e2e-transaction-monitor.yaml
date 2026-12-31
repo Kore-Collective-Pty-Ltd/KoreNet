@@ -325,7 +325,7 @@ metadata:
   namespace: e2e-monitoring
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=e2e_monitoring;Username=e2e;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=korenet-sql-san-prod.database.windows.net;Database=KoreNetProd;User ID=e2e;Encrypt=True;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
