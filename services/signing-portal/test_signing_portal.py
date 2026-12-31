@@ -1634,3 +1634,43 @@ def test_approval_is_not_a_signature(client, monkeypatch):
     assert updated["approval"]["actor"] == "guy@korenet.cloud"
     assert updated["status"] == "approved" and updated["signers"] == env["signers"]
     assert b"Pending elsewhere" not in client.get("/?tab=outbox").data
+
+
+def test_pending_escrow_explains_missing_approval_key_and_downstream_state(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(portal.approval_policy, "operator", lambda user: "bryan@korenet.cloud")
+    monkeypatch.delenv("SIGNING_APPROVAL_PRIVATE_KEY", raising=False)
+    queue = {"pending": [
+        {"escrowId": "blocked-approval", "purpose": "blocked-approval",
+         "finalStatus": "AWAITING_SIGNATURE", "treasurySigned": False, "legalSigned": False,
+         "canOverride": True, "revision": "reviewed-revision"},
+        {"escrowId": "credit-wait", "purpose": "credit-wait",
+         "finalStatus": "RELEASED_PENDING_CREDIT", "treasurySigned": True, "legalSigned": True},
+    ]}
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+    pending = client.get("/?tab=pending").data
+    assert b"blocked-approval" in pending
+    assert b"Why this is pending" in pending
+    assert b"approval-key configuration or reviewed revision unavailable" in pending
+    assert b"Awaiting verified beneficiary credit / posting evidence" in pending
+    assert b"blocked-approval" not in client.get("/?tab=inbox").data
+    detail = client.get("/escrow/blocked-approval").data
+    assert b"Unsigned leg(s): Treasury, Legal" in detail
+    assert b"Resolve internal approval in my name" not in detail
+    assert b"blocked-approval" not in client.get("/bulk").data
+
+
+def test_bulk_selection_limit_is_explicit_and_enforced(client):
+    import app as portal
+
+    _login(client)
+    page = client.get("/bulk")
+    assert page.status_code == 200
+    assert f'data-max="{portal.MAX_BULK_ITEMS}"' in page.text
+    assert f"Select first {portal.MAX_BULK_ITEMS} primary actions" in page.text
+    assert "Clear selection" in page.text
+    response = client.post("/bulk/review", data={"selection": ["invalid"] * (portal.MAX_BULK_ITEMS + 1)})
+    assert response.status_code == 400
+    assert f"Select between 1 and {portal.MAX_BULK_ITEMS} actions per batch" in response.text
