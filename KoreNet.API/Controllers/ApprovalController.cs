@@ -275,6 +275,7 @@ namespace KoreNet.API.Controllers
 
                         requestId = a.RequestId,
                         canAct = CanAct(a, User),
+                        revision = SigningApprovalPolicy.Revision(a),
 
                         paymentId = a.PaymentId,
 
