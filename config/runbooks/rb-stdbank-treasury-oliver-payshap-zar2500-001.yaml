@@ -1,0 +1,81 @@
+# Standard Bank Treasury -> Dr Ricardo Oliver PayShap R2,500 T+0 — RB-STDBANK-TREASURY-OLIVER-PAYSHAP-ZAR2500-001
+# Gated by exact confirmation phrase and PNR preflight (Armed, kill-switch clear).
+
+runbookId: RB-STDBANK-TREASURY-OLIVER-PAYSHAP-ZAR2500-001
+title: Standard Bank Treasury -> Dr Ricardo Oliver PayShap ZAR 2,500 (T+0 Instant)
+version: "1.0.0"
+risk: CRITICAL
+status: EXECUTABLE
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STDBANK-TREASURY-OLIVER-PAYSHAP-ZAR2500-001"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-12-29
+  executablePosture: live-production
+
+description: |
+  Immediate T+0 PayShap transfer of ZAR 2,500 from Kore Collective Treasury
+  Account - Standard Bank ZAR (TREASURY-STB-ZAR-001) to DR RICARDO OLIVER via
+  pay-to-mobile proxy 0797186997 (PayShap directory resolves the receiving
+  bank/account). Fail-closed on PNR preflight, confirmation phrase, and
+  PayShap production backend availability.
+
+phases:
+  preflight:
+    name: Policy and PNR gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - payshap_backend_configured
+      - payshap_amount_within_limit
+  execute:
+    name: PayShap instant credit transfer submission
+    endpoint: /api/v1/payshap/submit
+    note: Skipped when parameters.dryRun is true
+  postflight:
+    name: Rail receipt and audit publication
+    emits:
+      - payshap_submission_receipt
+      - lick_signed_payment_payload
+      - payment_rail_sitrep
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-payment-errors
+  paymentTopic: korenet-payment-errors
+
+payment:
+  amount: 2500
+  currency: ZAR
+  rail: PayShap
+  settlementType: T+0 Immediate
+  sourceBank: Standard Bank
+  sourceAccount: TREASURY-STB-ZAR-001
+  sourceAccountName: Kore Collective Treasury Account - Standard Bank ZAR
+  beneficiaryName: DR RICARDO OLIVER
+  beneficiaryHandle: "0797186997"
+  proxyType: MOBILE
+  sovereignProfile: OMEGA777 GODMODE SUPREME ETERNAL LIFE APEX SOVEREIGN QUANTUM GLOBAL
+
+parameters:
+  required:
+    - correlationId
+  optional:
+    - dryRun
+    - execute
+    - beneficiaryHandle
+    - beneficiaryName
+    - amount
+    - reference
+    - koreId
+    - uetr
+
+scriptPath: Scripts/execute_stdbank_treasury_oliver_payshap_2500zar_t0_runbook.py
