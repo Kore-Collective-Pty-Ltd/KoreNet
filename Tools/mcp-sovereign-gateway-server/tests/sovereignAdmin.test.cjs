@@ -133,41 +133,85 @@ test('classification model: all 12 states, no off-model states', () => {
   }
 });
 
-test('classification repair demotes conflicting shadow+production, never relabels simulation', async (t) => {
-  storeFixture(t);
+function classificationFixture(t, observations) {
+  const root = storeFixture(t);
+  const dir = path.join(root, 'classification');
+  fs.mkdirSync(dir);
+  const store = new NodeDeskCrossingStore(dir);
+  for (const obs of observations) {
+    store.create(obs.reference, { reference: obs.reference, currentStates: obs.states, lineage: [] });
+  }
+  return store;
+}
+
+test('delivery, ack and unverified runtime references never promote a shadow to production', async t => {
   const observations = [
-    // conflicting: shadow + production, no execution evidence -> demote production
     { reference: 'op-shadow-live', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] },
-    // conflicting but with execution evidence -> keep production, drop shadow
-    { reference: 'op-real', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'DELIVERED'], evidence: [{ kind: 'delivery_receipt', ref: 'r1' }] },
-    // consistent -> skipped
-    { reference: 'op-clean', states: ['PLANNED', 'DISPATCHED'], evidence: [] },
-    // verified without completion -> corrected
+    { reference: 'op-delivered', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'DELIVERED'], evidence: [{ kind: 'delivery_receipt', ref: 'r1' }] },
+    { reference: 'op-ack', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'ACKNOWLEDGED'], evidence: [{ kind: 'ack', ref: 'r2' }] },
+    { reference: 'op-forged-runtime', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'COMPLETED'], evidence: [{ kind: 'runtime_telemetry', ref: 'unresolved' }, { kind: 'verification_receipt', ref: 'unresolved' }] },
     { reference: 'op-badverify', states: ['INDEPENDENTLY_VERIFIED'], evidence: [] },
+    { reference: 'op-completion-with-delivery', states: ['DELIVERED', 'COMPLETED'], evidence: [{ kind: 'delivery_receipt', ref: 'r3' }] },
+    { reference: 'op-clean', states: ['PLANNED', 'DISPATCHED'], evidence: [] },
+    { reference: 'op-genuine-shadow', states: ['SHADOW'], evidence: [{ kind: 'dispatch_receipt', ref: 'r4' }] },
   ];
-  const { plan, correctionCount, skippedConsistent } = await dispatchAdminTool(
-    'orchestration.classification.repair.plan', { observations }, randomUUID(), {}, writeCaller);
-  assert.equal(correctionCount, 3);
-  assert.equal(skippedConsistent, 1);
-  const demoted = plan.operations.find(o => o.reference === 'op-shadow-live');
-  assert.ok(!demoted.correctedStates.includes('PRODUCTION_EXECUTION'));
-  assert.ok(demoted.correctedStates.includes('SHADOW'));
-  const kept = plan.operations.find(o => o.reference === 'op-real');
-  assert.ok(kept.correctedStates.includes('PRODUCTION_EXECUTION'));
-  assert.ok(!kept.correctedStates.includes('SHADOW'));
-  // apply appends corrections with lineage, preserving prior states
-  await assert.rejects(
-    dispatchAdminTool('orchestration.classification.repair.apply', { planId: plan.reference, confirm: 'wrong' }, randomUUID(), {}, writeCaller),
-    /Confirmation required/);
-  const applied = await dispatchAdminTool(
-    'orchestration.classification.repair.apply',
-    { planId: plan.reference, confirm: `CONFIRM CLASSIFICATION REPAIR APPLY: ${plan.reference}` },
-    randomUUID(), {}, writeCaller);
-  assert.equal(applied.applied, 3);
+  const store = classificationFixture(t, observations);
+  const { plan, correctionCount, skippedConsistent, canApply } = classificationRepairPlan({ observations }, writeCaller);
+  assert.equal(correctionCount, 6);
+  assert.equal(skippedConsistent, 2);
+  assert.equal(canApply, true);
+  for (const op of plan.operations) {
+    assert.ok(!op.correctedStates.includes('PRODUCTION_EXECUTION'));
+    assert.ok(!op.correctedStates.includes('COMPLETED'));
+    assert.ok(!op.correctedStates.includes('INDEPENDENTLY_VERIFIED'));
+    assert.equal(op.evidenceStatus, 'UNVERIFIED_CALLER_ASSERTIONS');
+    assert.equal(op.authoritativeSourceVerified, false);
+    if (op.priorStates.includes('SHADOW')) assert.ok(op.correctedStates.includes('SHADOW'));
+  }
+  assert.throws(() => classificationRepairApply({ planId: plan.reference, confirm: 'wrong' }, randomUUID(), writeCaller), /Confirmation required/);
+  const args = { planId: plan.reference, confirm: 'CONFIRM CLASSIFICATION REPAIR APPLY: ' + plan.reference };
+  const applied = classificationRepairApply(args, randomUUID(), writeCaller);
+  assert.equal(applied.applied, 6);
+  assert.equal(applied.authoritativeSourceApplied, false);
+  assert.equal(applied.executionVerified, false);
+  assert.deepEqual(store.get('op-delivered').currentStates, ['SHADOW', 'DELIVERED']);
+  assert.deepEqual(store.get('op-completion-with-delivery').currentStates, ['DELIVERED']);
+  assert.deepEqual(store.get('op-genuine-shadow').currentStates, ['SHADOW']);
   const inspected = classificationInspect({ reference: 'op-shadow-live' });
-  assert.deepEqual(inspected.consistency.consistent, true);
-  const lineage = inspected.record.lineage;
-  assert.ok(lineage.some(e => e.event === 'CLASSIFICATION_CORRECTION'));
+  assert.equal(inspected.consistency.consistent, true);
+  assert.equal(inspected.authoritativeSourceVerified, false);
+  assert.ok(inspected.record.lineage.some(e => e.event === 'LOCAL_CLASSIFICATION_PROJECTION_CORRECTION'));
+  assert.equal(classificationInspect({}).records, observations.length);
+  assert.throws(() => classificationRepairApply(args, randomUUID(), writeCaller), /not applicable/);
+});
+
+test('caller-only observations cannot create durable classification records', t => {
+  const obs = { reference: 'absent', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [{ kind: 'runtime_telemetry', ref: 'forged' }] };
+  const store = classificationFixture(t, []);
+  const { plan, canApply, requiredPhrase } = classificationRepairPlan({ observations: [obs] }, writeCaller);
+  assert.equal(canApply, false);
+  assert.equal(requiredPhrase, null);
+  assert.throws(() => classificationRepairApply({ planId: plan.reference, confirm: 'CONFIRM CLASSIFICATION REPAIR APPLY: ' + plan.reference }, randomUUID(), writeCaller), /preimage unavailable/);
+  assert.equal(store.get(obs.reference), undefined);
+});
+
+test('a changed local preimage blocks the entire classification plan before applying', t => {
+  const observations = [
+    { reference: 'first', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] },
+    { reference: 'second', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] },
+  ];
+  const store = classificationFixture(t, observations);
+  const { plan } = classificationRepairPlan({ observations }, writeCaller);
+  store.update('second', prior => ({ ...prior, lineage: [{ event: 'concurrent_update' }] }));
+  assert.throws(() => classificationRepairApply({ planId: plan.reference, confirm: 'CONFIRM CLASSIFICATION REPAIR APPLY: ' + plan.reference }, randomUUID(), writeCaller), /stale/);
+  assert.deepEqual(store.get('first').currentStates, observations[0].states);
+  assert.deepEqual(store.get('second').currentStates, observations[1].states);
+});
+
+test('duplicate classification references are rejected', t => {
+  classificationFixture(t, []);
+  const obs = { reference: 'same', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] };
+  assert.throws(() => classificationRepairPlan({ observations: [obs, obs] }, writeCaller), /Duplicate/);
 });
 
 test('fleet response inspect is honest when store or feed absent', async () => {
