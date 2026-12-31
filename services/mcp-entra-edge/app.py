@@ -521,6 +521,37 @@ async def payment_gateway_token(assertion: str) -> str:
         return token
 
 
+async def execution_gateway_token(assertion: str) -> str:
+    """User-bound OBO for the fixed operational execution endpoint only."""
+    if os.environ.get("CHATGPT_OPERATIONAL_EXECUTION_ENABLED") != "true":
+        raise ValueError("Operational execution disabled")
+    if UPSTREAM != "https://mcp-sovereign.korenet.cloud/mcp":
+        raise ValueError("Execution gateway binding unavailable")
+    gateway = UUID(os.environ.get("EXECUTION_GATEWAY_CLIENT_ID", ""))
+    secret = obo_secret()
+    if not secret:
+        raise ValueError("Execution delegation unavailable")
+    async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
+        response = await client.post(
+            f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+            data={
+                "client_id": CLIENT_ID,
+                "client_secret": secret,
+                "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                "requested_token_use": "on_behalf_of",
+                "assertion": assertion,
+                "scope": f"api://{gateway}/KoreNet.Execute",
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+        token = data.get("access_token") if isinstance(data, dict) else None
+        if not isinstance(token, str) or not token:
+            raise ValueError("Missing execution delegation")
+        # Gateway independently validates the audience, scope and exact operator grant.
+        return token
+
+
 async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
     async with httpx.AsyncClient(timeout=60.0) as client:
         return await client.request(method, UPSTREAM, content=body, headers=headers)
@@ -631,7 +662,33 @@ async def mcp_proxy(request: Request):
             if not decision.allowed:
                 # Fail closed on the whole batch: nothing is forwarded.
                 return _json(200, chatgpt_policy.denial(message, decision, msg_corr))
-            if decision.tool:
+            if decision.tool == "executor.execute":
+                # The signed nested request is immutable. Never replace its correlation
+                # or attach an installation bearer. No mixed/batched execution.
+                try:
+                    args = message["params"]["arguments"]
+                    signed_request = args["request"]
+                    original = signed_request["correlationId"]
+                    if (
+                        isinstance(payload, list)
+                        or "id" not in message
+                        or set(args) != {"request"}
+                        or not isinstance(original, str)
+                        or not isinstance(subject["oid"], str)
+                        or str(UUID(original)) != original
+                        or str(UUID(subject["oid"])) != subject["oid"]
+                        or (header_corr and header_corr != original)
+                    ):
+                        raise ValueError("invalid execution request")
+                    corr_id = original
+                    upstream_token = await execution_gateway_token(token)
+                except (KeyError, TypeError, ValueError, httpx.HTTPError, OSError):
+                    audit("execution.delegation.denied", msg_corr)
+                    return _json(
+                        403,
+                        {"error": "Execution delegation unavailable", "correlationId": msg_corr},
+                    )
+            elif decision.tool:
                 message = chatgpt_policy.with_correlation(message, msg_corr)
                 # Both spellings must use caller-bound Graph delegation below.
                 # Never route a Microsoft alias to the installation bearer.

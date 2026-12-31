@@ -16171,7 +16171,11 @@ import hmac as _hmac
 
 _KORENET_API_URL = os.environ.get("KORENET_API_URL", "http://korenet-api")
 _KORENET_API_KEY = os.environ.get("KORENET_API_KEY", "")
-_KORENET_ADMIN_USER = os.environ.get("KORENET_ADMIN_USER", "admin")
+_KORENET_ADMIN_USER = (
+    os.environ.get("KORENET_ADMIN_USER")
+    or os.environ.get("SUPERADMIN_EMAIL")
+    or "bryan@korenet.cloud"
+)
 _KORENET_ADMIN_PASS = os.environ.get("KORENET_ADMIN_PASSWORD", "")
 _NCD_PORTAL_URL = os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080")
 _NCD_PORTAL_PUBLIC_URL = os.environ.get(
@@ -16336,13 +16340,13 @@ def _crm_korenet_auth_headers() -> dict:
     # Login to get a fresh JWT
     try:
         resp = requests.post(
-            f"{_KORENET_API_URL}/api/v1/auth/login",
-            json={"username": _KORENET_ADMIN_USER, "password": _KORENET_ADMIN_PASS},
+            f"{_KORENET_API_URL}/api/auth/login",
+            json={"email": _KORENET_ADMIN_USER, "password": _KORENET_ADMIN_PASS},
             timeout=10,
         )
         if resp.ok:
             data = resp.json()
-            _korenet_jwt_token = data.get("access_token", "")
+            _korenet_jwt_token = data.get("token") or data.get("access_token") or ""
             _korenet_jwt_expiry = _time.time() + 3000  # ~50 min
             log.info("korenet-api JWT login OK as %s", _KORENET_ADMIN_USER)
             return {"Authorization": f"Bearer {_korenet_jwt_token}"}

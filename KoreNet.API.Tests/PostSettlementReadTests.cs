@@ -62,6 +62,63 @@ public class PostSettlementReadTests : IDisposable
         Assert.IsType<OkObjectResult>(result).Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
     [Fact]
+    public async Task RecoveryReturnsOnlyEntitledRegisteredNonTerminalRows()
+    {
+        row.Status = "SETTLEMENT_PENDING_GL_POST";
+        row.CreatedAt = DateTime.UtcNow.AddHours(-2);
+        row.Amount = payment.Amount = 17.123m;
+        grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "fixture-vault", 17.123m, "ZAR", default))
+            .ReturnsAsync(true);
+        var other = new PaymentEntity { Id = Guid.NewGuid(), KoreId = Guid.NewGuid(),
+            SourceVaultId = "unentitled-vault", Currency = "USD", Amount = 200m };
+        db.AddRange(other, new SettlementTransactionEntity { Id = Guid.NewGuid(),
+            PaymentId = other.KoreId.ToString("D"), VaultId = other.SourceVaultId,
+            Currency = "USD", Amount = 200m, Status = "PENDING", CreatedAt = row.CreatedAt },
+            new SettlementTransactionEntity { Id = Guid.NewGuid(), PaymentId = "unregistered-key",
+                Currency = "USD", Amount = 300m, Status = "PENDING", CreatedAt = row.CreatedAt });
+        grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "unentitled-vault", 200m, "USD", default))
+            .ReturnsAsync(false);
+        await db.SaveChangesAsync();
+
+        var result = Body(await reader.GetRecoveryPending(1, 20, null, default));
+        Assert.Equal("FABRIC_AZURE_SQL_SCOPED", result.GetProperty("source").GetString());
+        Assert.Equal("BOUNDED_REGISTERED_SCOPE", result.GetProperty("coverage").GetString());
+        var item = Assert.Single(result.GetProperty("stuckPayments").EnumerateArray());
+        Assert.Equal(row.Id, item.GetProperty("id").GetGuid());
+        Assert.Equal("17.123", item.GetProperty("amount").GetString());
+        Assert.True(item.GetProperty("glPosted").GetBoolean());
+        Assert.Equal("UNVERIFIED", item.GetProperty("bankCredit").GetString());
+        Assert.False(item.GetProperty("canRetry").GetBoolean());
+        Assert.DoesNotContain(other.KoreId.ToString(), result.GetRawText());
+        Assert.DoesNotContain("unregistered-key", result.GetRawText());
+        Assert.Empty(Body(await reader.GetRecoveryPending(1, 20, "PENDING", default))
+            .GetProperty("stuckPayments").EnumerateArray());
+        Assert.False(db.ChangeTracker.HasChanges());
+    }
+
+    [Fact]
+    public async Task RecoveryRejectsUnauthenticatedCallerAndInvalidBounds()
+    {
+        Assert.IsType<BadRequestObjectResult>(await reader.GetRecoveryPending(0, 20, null, default));
+        Assert.IsType<BadRequestObjectResult>(await reader.GetRecoveryPending(1, 201, null, default));
+        reader.HttpContext.User = new ClaimsPrincipal();
+        Assert.IsType<ForbidResult>(await reader.GetRecoveryPending(1, 20, null, default));
+    }
+
+    [Fact]
+    public async Task RecoveryEntitlementOutageIsNotAnEmptySuccess()
+    {
+        row.Status = "PENDING";
+        row.CreatedAt = DateTime.UtcNow.AddHours(-2);
+        await db.SaveChangesAsync();
+        grants.Setup(g => g.IsEntitledAsync("tenant", "reader", "fixture-vault", 17m, "ZAR", default))
+            .ThrowsAsync(new InvalidOperationException("private"));
+        var failure = Assert.IsType<ObjectResult>(await reader.GetRecoveryPending(1, 20, null, default));
+        Assert.Equal(503, failure.StatusCode);
+        Assert.DoesNotContain("private", JsonSerializer.Serialize(failure.Value));
+    }
+
+    [Fact]
     public async Task HistoryAndEvidenceReturnOnlyBoundRowsAndStableIds()
     {
         var ack = new BankAckEntity { Id = Guid.NewGuid(), PaymentId = payment.Id,
@@ -333,6 +390,61 @@ public class PostSettlementReadTests : IDisposable
         };
         Assert.Equal(503, Assert.IsType<ObjectResult>(await probe.HealthCheck(default)).StatusCode);
         Assert.Equal(503, Assert.IsType<ObjectResult>(await probe.Readiness(default)).StatusCode);
+    }
+
+    private const string Operation = "ASTL-202610162319350000-1234abcd";
+
+    [Theory]
+    [InlineData("INTERNAL", false, "Operations ID")]
+    [InlineData("DLT", true, "UETR")]
+    [InlineData("SWIFT", true, "UETR")]
+    [InlineData("SWIFT", false, "UETR")]
+    [InlineData("UNKNOWN", false, "UETR")]
+    public async Task OperationIsIndependentOfRailAndUetr(string rail, bool hasUetr, string expected)
+    {
+        payment.Rail = rail;
+        if (!hasUetr) { payment.UETR = null; row.Uetr = null; }
+        row.Metadata = JsonSerializer.Serialize(new { koreId = Key, atomicSettlementId = Operation,
+            runId = "run-fixture", destinationAccount = "private-value" });
+        await db.SaveChangesAsync();
+        var results = new System.Collections.Generic.List<IActionResult> { await reader.GetPaymentStatus(Key, default),
+            await reader.ExecutionStatus(Key, default) };
+        if (hasUetr) results.Add(await reader.SearchPaymentByUetr(row.Uetr!, default));
+        foreach (var result in results)
+        {
+            var body = Body(result);
+            Assert.Equal(Operation, body.GetProperty("operationId").GetString());
+            Assert.Equal("LINKED_ATOMIC_SETTLEMENT", body.GetProperty("operationIdSource").GetString());
+            Assert.Equal(row.Uetr, body.GetProperty("uetr").GetString());
+            var display = body.GetProperty("displayReference");
+            Assert.Equal(expected, display.GetProperty("label").GetString());
+            Assert.Equal(expected == "UETR" ? row.Uetr : Operation, display.GetProperty("value").GetString());
+            Assert.DoesNotContain("private-value", body.ToString());
+            Assert.DoesNotContain("run-fixture", body.ToString());
+        }
+        Assert.IsType<BadRequestObjectResult>(await reader.SearchPaymentByUetr(Operation, default));
+    }
+
+    [Theory]
+    [InlineData("garbage")]
+    [InlineData("[]")]
+    [InlineData("{\"koreId\":\"KEY\",\"runId\":\"OP\",\"trackingId\":\"OP\"}")]
+    [InlineData("{\"koreId\":\"OTHER\",\"atomicSettlementId\":\"OP\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"KEY\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"OP\",\"runId\":\"OP\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"OP\",\"operationId\":\"different\"}")]
+    [InlineData("{\"koreId\":\"KEY\",\"atomicSettlementId\":\"OP\",\"atomicSettlementId\":\"OP\"}")]
+    public async Task UnboundOrAmbiguousIdsNeverFillEitherField(string metadata)
+    {
+        payment.Rail = "INTERNAL";
+        payment.UETR = null;
+        row.Uetr = null;
+        row.Metadata = metadata.Replace("KEY", Key).Replace("OTHER", Guid.NewGuid().ToString()).Replace("OP", Operation);
+        await db.SaveChangesAsync();
+        var status = Body(await reader.GetPaymentStatus(Key, default));
+        Assert.Null(status.GetProperty("operationId").GetString());
+        Assert.Equal("UNVERIFIED", status.GetProperty("operationIdSource").GetString());
+        Assert.Null(status.GetProperty("displayReference").GetProperty("value").GetString());
     }
 
     public void Dispose() => db.Dispose();

@@ -1,6 +1,8 @@
 #!/bin/bash
 
 
+
+REPO_ROOT="${KORENET_REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd || echo .)}"
 set -euo pipefail
 
 echo "=========================================="
@@ -77,7 +79,7 @@ echo "=========================================="
 echo ""
 
 echo "=== Build Verification ==="
-API_DLL="/home/ubuntu/repos/KoreNet/KoreNet.API/bin/Release/net9.0/KoreNet.API.dll"
+API_DLL=""$REPO_ROOT"/KoreNet.API/bin/Release/net9.0/KoreNet.API.dll"
 if [ -f "$API_DLL" ]; then
     echo "✓ KoreNet.API build found at $API_DLL"
     echo "  Last modified: $(stat -c '%y' "$API_DLL")"
@@ -88,7 +90,7 @@ fi
 echo ""
 
 echo "=== Controller Verification ==="
-CONTROLLER_FILE="/home/ubuntu/repos/KoreNet/KoreNet.API/Controllers/PaymentExecutionController.cs"
+CONTROLLER_FILE=""$REPO_ROOT"/KoreNet.API/Controllers/PaymentExecutionController.cs"
 if [ -f "$CONTROLLER_FILE" ]; then
     echo "✓ PaymentExecutionController.cs exists"
     echo "  Endpoints defined:"
@@ -102,7 +104,7 @@ fi
 echo ""
 
 echo "=== Configuration Verification ==="
-CONFIG_FILE="/home/ubuntu/repos/KoreNet/KoreNet.API/appsettings.json"
+CONFIG_FILE=""$REPO_ROOT"/KoreNet.API/appsettings.json"
 if [ -f "$CONFIG_FILE" ]; then
     echo "✓ appsettings.json exists"
 

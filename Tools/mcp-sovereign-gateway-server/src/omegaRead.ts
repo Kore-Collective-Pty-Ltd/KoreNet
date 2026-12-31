@@ -1,3 +1,4 @@
+import { WorkloadIdentityCredential } from '@azure/identity';
 import { createHash } from 'node:crypto';
 import { WorkloadIdentityCredential } from '@azure/identity';
 import { OMEGA_CATALOGUE, MQSGA_GATE_TEMPLATE, CATALOGUE_SOURCE, GATE_SOURCE } from './omegaCatalogue.js';
@@ -244,9 +245,25 @@ async function omegaReadAuthorization(origin: typeof PORTAL | typeof SOVEREIGN_A
 // Deliberately fixed origin, GET only, no caller bearer forwarding, no redirects,
 // no user-supplied paths or generic proxy. Bounded response and deadline.
 async function get(path: string, correlationId: string, origin: typeof PORTAL | typeof SOVEREIGN_API = PORTAL) {
-  const authorization = await omegaReadAuthorization(origin);
   const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': correlationId };
-  if (authorization) headers.Authorization = authorization;
+  if (origin === PORTAL) {
+    const scope = process.env.OMEGA_PORTAL_ENTRA_SCOPE?.trim();
+    if (!scope || !/^api:\/\/[a-zA-Z0-9._:/-]+\/\.default$/.test(scope)) {
+      throw new Error('Omega portal Entra resource scope is missing or invalid');
+    }
+    const token = await (async () => {
+      try {
+        const credential = new WorkloadIdentityCredential();
+        return await credential.getToken(scope, { abortSignal: AbortSignal.timeout(12000) });
+      } catch {
+        throw new Error('Omega portal workload identity token acquisition failed');
+      }
+    })();
+    if (!token?.token || token.expiresOnTimestamp <= Date.now() + 30000) {
+      throw new Error('Omega portal workload token unavailable or expiring');
+    }
+    headers.Authorization = 'Bearer ' + token.token;
+  }
   const response = (await fetch(origin + path, { method: 'GET', redirect: 'error',
     headers, signal: AbortSignal.timeout(12000) })) as unknown as OmegaResponse;
   if (!response.ok) { await response.body?.cancel(); throw new Error('Omega portal HTTP ' + response.status); }

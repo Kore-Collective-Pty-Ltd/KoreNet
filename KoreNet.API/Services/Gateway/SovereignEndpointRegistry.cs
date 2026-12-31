@@ -99,9 +99,13 @@ namespace KoreNet.API.Services.Gateway
             new() { Key = "devin",       Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_DEVIN_URL",       DefaultBaseUrl = "https://mcp-devin.korenet.cloud/mcp",       Description = "Devin automation MCP (gated session)." },
             new() { Key = "logicapps",   Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_LOGICAPPS_URL",   DefaultBaseUrl = "https://mcp-logicapps.korenet.cloud/mcp",   Description = "Logic Apps MCP (subscription-wide read discovery; triggerRun is PNR-gated)." },
 
-            // ── Mesh (fleet topology + heartbeats served by this API) ────────
+            // ── Mesh (fleet topology + heartbeats snapshot) ──────────────────
+            // The heartbeat snapshot is served by the FastAPI fleet surface
+            // (anonymous read); korenet-api's own /api/v1/fleet/* routes are
+            // ServiceCaller-gated and must not be self-proxied without creds.
             new() { Key = "fleet-topology", Kind = SovereignSurfaceKind.Mesh, BaseUrlEnvVar = "MESH_TOPOLOGY_URL",
-                    DefaultBaseUrl = "http://127.0.0.1:8080", StatusPath = "/api/v1/fleet/agents",
+                    DefaultBaseUrl = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+                    StatusPath = "/api/v1/fleet/agents/heartbeats",
                     Description = "Fleet topology + agent registry (mesh membership)." },
 
             // ── VectorMesh unified memory (via Benjii Prime backend) ─────────

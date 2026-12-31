@@ -4,24 +4,34 @@ Pair ALL 34 Investec Accounts with Investec Node
 Creates institutional vaults and pairs each account with its vault
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+import requests
+
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_CREATE_ENDPOINT = f"{KORENET_API_URL}/api/vault/create"
 VAULT_PAIR_ENDPOINT = f"{KORENET_API_URL}/api/vault/{{vault_id}}/pair-bank-account"
 JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
-    raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+    raise RuntimeError(
+        "KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token."
+    )
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
+
 
 def generate_lick_signature(method, path, body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
@@ -30,18 +40,21 @@ def generate_lick_signature(method, path, body_json, timestamp):
     signature = hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest()
     return signature
 
+
 def create_vault(account_data):
     """Create institutional vault for an account"""
-    entity_name = account_data.get("entity") or account_data.get("result", {}).get("entityName", "Unknown")
+    entity_name = account_data.get("entity") or account_data.get("result", {}).get(
+        "entityName", "Unknown"
+    )
     result = account_data.get("result", {})
     kore_id = result.get("koreId", "")
     account_number = result.get("accountNumber", "")
     account_id = result.get("accountId", "")
-    
+
     print(f"\n[{entity_name}] Creating institutional vault...")
-    
+
     is_infinity = entity_name == "Kore Collective Pty Ltd"
-    
+
     payload = {
         "ownerId": kore_id,
         "initialBalance": 0.0,
@@ -58,32 +71,29 @@ def create_vault(account_data):
             "entityName": entity_name,
             "bankName": result.get("bankName", "Investec Bank Limited"),
             "swiftCode": result.get("swiftCode", "IVESZAJJ"),
-            "isInfinityAccount": is_infinity
-        }
+            "isInfinityAccount": is_infinity,
+        },
     }
-    
-    timestamp = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
-    body_json = json.dumps(payload, separators=(',', ':'))
+
+    timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    body_json = json.dumps(payload, separators=(",", ":"))
     path = "/api/vault/create"
     signature = generate_lick_signature("POST", path, body_json, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {JWT_BEARER}",
         "Content-Type": "application/json",
         "X-LICK-Timestamp": timestamp,
         "X-LICK-Signature": signature,
         "X-LICK-Universal": "true",
-        "X-LICK-Sovereign": "true"
+        "X-LICK-Sovereign": "true",
     }
-    
+
     try:
         response = requests.post(
-            VAULT_CREATE_ENDPOINT,
-            json=payload,
-            headers=headers,
-            timeout=30
+            VAULT_CREATE_ENDPOINT, json=payload, headers=headers, timeout=30
         )
-        
+
         if response.status_code in [200, 201, 202]:
             vault_result = response.json()
             vault_id = vault_result.get("vaultId") or vault_result.get("id")
@@ -92,23 +102,29 @@ def create_vault(account_data):
         else:
             print(f"✗ [{entity_name}] Vault creation failed: {response.status_code}")
             print(f"  Response: {response.text[:200]}")
-            return {"success": False, "error": f"HTTP {response.status_code}: {response.text[:200]}"}
+            return {
+                "success": False,
+                "error": f"HTTP {response.status_code}: {response.text[:200]}",
+            }
     except Exception as e:
         print(f"✗ [{entity_name}] Exception during vault creation: {str(e)}")
         return {"success": False, "error": str(e)}
 
+
 def pair_account_with_vault(account_data, vault_id):
     """Pair bank account with vault"""
-    entity_name = account_data.get("entity") or account_data.get("result", {}).get("entityName", "Unknown")
+    entity_name = account_data.get("entity") or account_data.get("result", {}).get(
+        "entityName", "Unknown"
+    )
     result = account_data.get("result", {})
     account_number = result.get("accountNumber", "")
     swift_code = result.get("swiftCode", "IVESZAJJ")
     bank_name = result.get("bankName", "Investec Bank Limited")
-    
+
     print(f"\n[{entity_name}] Pairing account with vault {vault_id}...")
-    
+
     is_infinity = entity_name == "Kore Collective Pty Ltd"
-    
+
     payload = {
         "vaultId": vault_id,
         "bankName": bank_name,
@@ -122,33 +138,28 @@ def pair_account_with_vault(account_data, vault_id):
         "enableSTP": True,
         "enableMoneyCreation": True,
         "enableGoldCertificates": True,
-        "isInfinityAccount": is_infinity
+        "isInfinityAccount": is_infinity,
     }
-    
-    timestamp = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
-    body_json = json.dumps(payload, separators=(',', ':'))
+
+    timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    body_json = json.dumps(payload, separators=(",", ":"))
     path = f"/api/vault/{vault_id}/pair-bank-account"
     signature = generate_lick_signature("POST", path, body_json, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {JWT_BEARER}",
         "Content-Type": "application/json",
         "X-LICK-Timestamp": timestamp,
         "X-LICK-Signature": signature,
         "X-LICK-Universal": "true",
-        "X-LICK-Sovereign": "true"
+        "X-LICK-Sovereign": "true",
     }
-    
+
     endpoint = VAULT_PAIR_ENDPOINT.replace("{vault_id}", vault_id)
-    
+
     try:
-        response = requests.post(
-            endpoint,
-            json=payload,
-            headers=headers,
-            timeout=30
-        )
-        
+        response = requests.post(endpoint, json=payload, headers=headers, timeout=30)
+
         if response.status_code in [200, 201, 202]:
             pairing_result = response.json()
             pairing_id = pairing_result.get("pairingId") or pairing_result.get("id")
@@ -157,106 +168,118 @@ def pair_account_with_vault(account_data, vault_id):
         else:
             print(f"✗ [{entity_name}] Pairing failed: {response.status_code}")
             print(f"  Response: {response.text[:200]}")
-            return {"success": False, "error": f"HTTP {response.status_code}: {response.text[:200]}"}
+            return {
+                "success": False,
+                "error": f"HTTP {response.status_code}: {response.text[:200]}",
+            }
     except Exception as e:
         print(f"✗ [{entity_name}] Exception during pairing: {str(e)}")
         return {"success": False, "error": str(e)}
 
+
 def process_account(account_data):
     """Create vault and pair account"""
-    entity_name = account_data.get("entity") or account_data.get("result", {}).get("entityName", "Unknown")
-    
+    entity_name = account_data.get("entity") or account_data.get("result", {}).get(
+        "entityName", "Unknown"
+    )
+
     vault_result = create_vault(account_data)
     if not vault_result.get("success"):
         return {
             "entity": entity_name,
             "success": False,
-            "error": f"Vault creation failed: {vault_result.get('error')}"
+            "error": f"Vault creation failed: {vault_result.get('error')}",
         }
-    
+
     vault_id = vault_result.get("vaultId")
-    
+
     pairing_result = pair_account_with_vault(account_data, vault_id)
     if not pairing_result.get("success"):
         return {
             "entity": entity_name,
             "success": False,
             "vaultId": vault_id,
-            "error": f"Pairing failed: {pairing_result.get('error')}"
+            "error": f"Pairing failed: {pairing_result.get('error')}",
         }
-    
+
     return {
         "entity": entity_name,
         "success": True,
         "vaultId": vault_id,
         "pairingId": pairing_result.get("pairingId"),
         "accountNumber": account_data.get("result", {}).get("accountNumber"),
-        "koreId": account_data.get("result", {}).get("koreId")
+        "koreId": account_data.get("result", {}).get("koreId"),
     }
+
 
 def main():
     """Pair all 34 accounts with Investec node"""
     print("=" * 80)
     print("PAIRING ALL 34 INVESTEC ACCOUNTS WITH INVESTEC NODE")
     print("=" * 80)
-    
-    accounts_file = "/home/ubuntu/repos/KoreNet/all_34_investec_accounts.json"
-    with open(accounts_file, 'r') as f:
+
+    accounts_file = REPO_ROOT + "/all_34_investec_accounts.json"
+    with open(accounts_file, "r") as f:
         accounts = json.load(f)
-    
+
     print(f"Total Accounts: {len(accounts)}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
-    
+
     results = []
-    
+
     print("\nProcessing accounts in parallel...")
     with ThreadPoolExecutor(max_workers=34) as executor:
-        futures = {executor.submit(process_account, account): account for account in accounts}
-        
+        futures = {
+            executor.submit(process_account, account): account for account in accounts
+        }
+
         for future in as_completed(futures):
             account = futures[future]
             try:
                 result = future.result()
                 results.append(result)
             except Exception as e:
-                entity_name = account.get("entity") or account.get("result", {}).get("entityName", "Unknown")
+                entity_name = account.get("entity") or account.get("result", {}).get(
+                    "entityName", "Unknown"
+                )
                 print(f"✗ [{entity_name}] Unexpected error: {str(e)}")
-                results.append({
-                    "entity": entity_name,
-                    "success": False,
-                    "error": str(e)
-                })
-    
+                results.append(
+                    {"entity": entity_name, "success": False, "error": str(e)}
+                )
+
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    output_file = f"/home/ubuntu/repos/KoreNet/investec_pairing_results_{timestamp}.json"
-    with open(output_file, 'w') as f:
+    output_file = REPO_ROOT + f"/investec_pairing_results_{timestamp}.json"
+    with open(output_file, "w") as f:
         json.dump(results, f, indent=2)
-    
+
     print("\n" + "=" * 80)
     print("PAIRING SUMMARY")
     print("=" * 80)
     successful = [r for r in results if r.get("success")]
     failed = [r for r in results if not r.get("success")]
-    
+
     print(f"\nTotal Accounts: {len(results)}")
     print(f"Successful: {len(successful)}")
     print(f"Failed: {len(failed)}")
-    
+
     if successful:
         print("\n✓ Successful Pairings:")
         for r in successful:
-            print(f"  - {r['entity']}: Vault {r.get('vaultId', 'N/A')}, Pairing {r.get('pairingId', 'N/A')}")
-    
+            print(
+                f"  - {r['entity']}: Vault {r.get('vaultId', 'N/A')}, Pairing {r.get('pairingId', 'N/A')}"
+            )
+
     if failed:
         print("\n✗ Failed Pairings:")
         for r in failed:
             print(f"  - {r['entity']}: {r.get('error', 'Unknown error')[:100]}")
-    
+
     print(f"\nResults saved to: {output_file}")
     print("=" * 80)
-    
+
     return 0 if len(failed) == 0 else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

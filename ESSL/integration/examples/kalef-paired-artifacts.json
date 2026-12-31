@@ -1,0 +1,35 @@
+{
+  "schema": "essl/kalef-paired-artifacts/v1",
+  "classification": "SIMULATED",
+  "scope": {
+    "profile": "standalone",
+    "tenantId": "synthetic-bank-lab",
+    "compartmentId": "za-banking"
+  },
+  "engine": "ALIE",
+  "runId": "za-paired-dry-run-001",
+  "scenarioVersion": "za-liquidity-v1",
+  "hypothesisRef": "synthetic-buffer-adjustment-v1",
+  "holdout": [
+    {"caseId": "outflow-shock", "features": {"outflowRate": "0.15"}},
+    {"caseId": "rail-disruption", "features": {"delayHours": "6"}}
+  ],
+  "policy": {
+    "buffer-breach-rate": {"direction": "lower", "maxRegression": "0.01", "minImprovement": "0.02"},
+    "recovery-score": {"direction": "higher", "maxRegression": "0.02", "minImprovement": "0.04"}
+  },
+  "baseline": {
+    "version": "baseline-v1",
+    "caseResults": [
+      {"caseId": "outflow-shock", "metrics": {"buffer-breach-rate": "0.14", "recovery-score": "0.72"}},
+      {"caseId": "rail-disruption", "metrics": {"buffer-breach-rate": "0.10", "recovery-score": "0.80"}}
+    ]
+  },
+  "candidate": {
+    "version": "candidate-v2",
+    "caseResults": [
+      {"caseId": "outflow-shock", "metrics": {"buffer-breach-rate": "0.09", "recovery-score": "0.79"}},
+      {"caseId": "rail-disruption", "metrics": {"buffer-breach-rate": "0.07", "recovery-score": "0.85"}}
+    ]
+  }
+}

@@ -123,7 +123,10 @@ def test_kcm1_image_selects_kcm_proxy_and_keeps_other_api_paths_closed() -> None
         "korenet-akskoreneet-accounts-orchestrator.korenet.svc.cluster.local:8080/health"
         in nginx
     )
-    assert "proxy_pass https://api.korenet.cloud;" in nginx
+    assert (
+        "proxy_pass http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000;"
+        in nginx
+    )
     assert "location /api/" in nginx
     assert "KCM1_DEPENDENCY_API_NOT_CONFIGURED" in nginx
 

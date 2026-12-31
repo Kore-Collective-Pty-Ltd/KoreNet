@@ -1,0 +1,80 @@
+name: Estate data and STP build verification
+
+on:
+  pull_request:
+    paths:
+      - 'KoreNet.Data.Migrator/**'
+      - 'KoreNet.Data.Reconciler/**'
+      - 'Stp.Engine/**'
+      - 'Stp.Module/**'
+      - 'Stp.Module.Tests/**'
+      - 'KoreNet.Common/**'
+      - 'src/KoreNet.Messaging/**'
+      - 'Directory.Build.*'
+      - '.dockerignore'
+      - '.github/workflows/estate-data-stp-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'KoreNet.Data.Migrator/**'
+      - 'KoreNet.Data.Reconciler/**'
+      - 'Stp.Engine/**'
+      - 'Stp.Module/**'
+      - 'Stp.Module.Tests/**'
+      - 'KoreNet.Common/**'
+      - 'src/KoreNet.Messaging/**'
+      - 'Directory.Build.*'
+      - '.dockerignore'
+      - '.github/workflows/estate-data-stp-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.component }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - KoreNet.Data.Migrator
+          - KoreNet.Data.Reconciler
+          - Stp.Engine
+          - Stp.Module
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            KoreNet.Data.Migrator
+            KoreNet.Data.Reconciler
+            Stp.Engine
+            Stp.Module
+            KoreNet.Common
+            src/KoreNet.Messaging
+      - name: Build image locally (never push or run)
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: docker build --file "$COMPONENT/Dockerfile" --tag "estate-ci/${COMPONENT,,}:test" .
+
+  stp-tests:
+    name: STP behavioral tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Stp.Module
+            Stp.Module.Tests
+            KoreNet.Common
+            src/KoreNet.Messaging
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run STP module tests
+        run: dotnet test Stp.Module.Tests/Stp.Module.Tests.csproj --configuration Release --nologo

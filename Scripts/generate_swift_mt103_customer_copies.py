@@ -23,6 +23,10 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Register Courier font for monospace output
 try:
     pdfmetrics.registerFont(
@@ -395,7 +399,10 @@ class SwiftMT103CustomerCopyGenerator:
 
 def main():
     # Load all transactions
-    all_results_path = "/home/ubuntu/repos/KoreNet/Comprehensive_Payment_Documentation_20251118_043029/all_results.json"
+    all_results_path = (
+        REPO_ROOT
+        + "/Comprehensive_Payment_Documentation_20251118_043029/all_results.json"
+    )
 
     with open(all_results_path, "r") as f:
         transactions = json.load(f)
@@ -403,7 +410,7 @@ def main():
     print(f"Loaded {len(transactions)} transactions")
 
     # Create output directory
-    output_dir = "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies"
+    output_dir = REPO_ROOT + "/SWIFT_MT103_Customer_Copies"
     generator = SwiftMT103CustomerCopyGenerator(output_dir)
 
     # Generate customer copies in parallel

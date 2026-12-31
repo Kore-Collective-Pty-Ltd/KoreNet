@@ -206,6 +206,12 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 2, "Generate Escrow Contract", "IN_PROGRESS",
                     "Creating escrow address via KoreOrchestrator and recording contract hash");
                 var escrowId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+                var ownerInitiated = SigningApprovalPolicy.InBand(request.Amount, request.Currency, true)
+                    && SigningApprovalPolicy.OwnerInitiated(_configuration, _httpContextAccessor.HttpContext?.User,
+                        _httpContextAccessor.HttpContext?.User.FindFirst("sub")?.Value
+                        ?? EscrowSignerRoster.ResolveCallerObjectId(_httpContextAccessor.HttpContext?.User));
+                var evidenceBand = SigningApprovalPolicy.InBand(request.Amount, request.Currency);
+                var policyApproval = ownerInitiated || evidenceBand;
                 var escrowRequest = new CreateEscrowRequest
                 {
                     EscrowId = escrowId,
@@ -219,11 +225,11 @@ namespace KoreNet.API.Services
                     Conditions = new List<string>
                     {
                         "posting_acceptance_ack_received",
-                        "treasury_release_approved",
                         "client_portal_visibility_flag_set"
                     },
                     AuthorizedSigners = request.EscrowContract.Multisig.SignerRoles
                 };
+                if (!policyApproval) escrowRequest.Conditions.Add("treasury_release_approved");
                 // PRODUCTION ENFORCEMENT: KoreOrchestrator endpoint must be explicitly configured
                 var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"]
                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreOrchestrator:BaseUrl must be configured."); // Production: operation guard
@@ -248,7 +254,7 @@ namespace KoreNet.API.Services
                             ["conditions"] = new Dictionary<string, string>
                             {
                                 ["posting_acceptance"] = "required",
-                                ["treasury_release"] = "required",
+                                ["treasury_release"] = policyApproval ? "policy" : "required",
                                 ["client_portal_visibility"] = "required"
                             }
                         }
@@ -335,15 +341,15 @@ namespace KoreNet.API.Services
                     Uetr = uetr,
                     KoreId = koreId,
                     Purpose = request.Purpose,
-                    RequiredApprovals = new List<string> { "Treasury_Signer", "Legal_Signer" }
+                    RequiredApprovals = policyApproval ? new List<string>() : new List<string> { "Treasury_Signer", "Legal_Signer" }
                 };
                 result.BankInstructionReference = koreId;
                 await AddExecutionStep(result, 5, "Compose Payment Instruction", "COMPLETED",
                     $"Payment instruction created with UETR: {uetr}, KoreID: {koreId}");
-                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "PENDING",
-                    "Payment instruction composed and persisted — settlement leg withheld until dual sign-off. "
-                    + "POST /settlement/dispatch-bank-leg delivers it via universal settlement "
-                    + "(ledger sync + ULL broadcast, no external rail).");
+                await AddExecutionStep(result, 6, "Internal approval", ownerInitiated ? "COMPLETED" : "PENDING",
+                    ownerInitiated ? "Owner initiation within policy. No additional sign-off."
+                    : evidenceBand ? "Awaiting verified posting evidence or an authenticated approval."
+                    : "Awaiting manual sign-off.");
                 await AddExecutionStep(result, 7, "Attach UETR to Escrow", "COMPLETED",
                     $"UETR {uetr} attached to escrow contract {escrowId}");
                 await _auditTrail.LogAsync("EscrowUetrAttached", new
@@ -378,7 +384,7 @@ namespace KoreNet.API.Services
                     treasuryHoldId = holdId,
                     status = result.FinalStatus
                 });
-                await SaveEscrowSettlementToDatabase(request, result, escrowId, ct);
+                await SaveEscrowSettlementToDatabase(request, result, escrowId, ownerInitiated, ct);
                 _logger.LogInformation("Escrow settlement initiated successfully: {EscrowId}", escrowId);
                 return result;
             }
@@ -486,25 +492,14 @@ namespace KoreNet.API.Services
         private string? ResolveReleaseAuthority(global::Fabric.Data.Data.Models.EscrowSettlementEntity s) =>
             ResolveReleaseAuthority(s.TreasurySignature, s.TreasurySignerName, s.LegalSignature, s.LegalSignerName);
 
-        /// <summary>
-        /// High-value ceiling for automatic release (owner designation 2026-12-25):
-        /// below this amount the settlement+compliance+posting evidence authorizes
-        /// release with no signature round-trip. Configured per currency via
-        /// Escrow:AutoReleaseMaxAmount:&lt;CCY&gt; (env ESCROW_AUTORELEASE_MAX_&lt;CCY&gt;);
-        /// unlisted currencies fail closed to 0 (always requires sign-off).
-        /// </summary>
-        private decimal ResolveAutoReleaseMaxAmount(string? currency)
+        private async Task<bool> VerifiedPostingAsync(EscrowSettlementEntity row, CancellationToken ct)
         {
-            var ccy = (currency ?? string.Empty).Trim().ToUpperInvariant();
-            var raw = _configuration[$"Escrow:AutoReleaseMaxAmount:{ccy}"]
-                ?? Environment.GetEnvironmentVariable($"ESCROW_AUTORELEASE_MAX_{ccy}");
-            if (decimal.TryParse(raw, out var configured)) return configured;
-            return ccy switch
-            {
-                "ZAR" => 2_000_000_000m,
-                "USD" or "EUR" or "GBP" => 100_000_000m,
-                _ => 0m,
-            };
+            if (string.IsNullOrWhiteSpace(row.Uetr)) return false;
+            if (await _dbContext.EscrowSettlements.AsNoTracking()
+                .AnyAsync(e => e.Uetr == row.Uetr && e.EscrowId != row.EscrowId, ct))
+                throw new InvalidOperationException("Ambiguous escrow UETR. Reconcile before release.");
+            return await _fabricContext.KoreIdAnchors.AsNoTracking().AnyAsync(a =>
+                a.AnchorType == "ACK_POSTING_ACCEPTED" && a.AnchorStatus == "ACTIVE" && a.Uetr == row.Uetr, ct);
         }
 
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
@@ -527,18 +522,20 @@ namespace KoreNet.API.Services
                 PostingAcceptance = postingAcceptance,
                 Approvals = new List<SignerApproval>()
             };
-            // Fail closed on missing dual sign-off: release consumes the signatures
-            // recorded by ExecuteSignOffAsync, it never fabricates them.
+            // Resolve authorization from the persisted settlement, never the request body.
             var settlement = await _dbContext.EscrowSettlements
                 .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
             if (settlement is null)
             {
                 throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' not found");
             }
-            // Release authority (owner designation 2026-12-25): dual sign-off, or a
-            // single genuine owner signature. Only genuinely recorded signatures are
-            // presented — the approvals list is evidence and never carries fabrication.
-            var releaseAuthority = ResolveReleaseAuthority(settlement);
+            if ((!string.IsNullOrWhiteSpace(postingAcceptance.Uetr) && postingAcceptance.Uetr != settlement.Uetr)
+                || !await VerifiedPostingAsync(settlement, ct))
+                throw new InvalidOperationException("Missing or mismatched recorded ACK_POSTING_ACCEPTED.");
+            var releaseAuthority = SigningApprovalPolicy.Authority(settlement) ?? ResolveReleaseAuthority(settlement);
+            if (releaseAuthority is null && SigningApprovalPolicy.Open(settlement)
+                && SigningApprovalPolicy.InBand(settlement.Amount, settlement.Currency))
+                releaseAuthority = "VERIFIED_POSTING_ACCEPTED";
             if (releaseAuthority is null)
             {
                 _logger.LogWarning("Multisig release blocked for {EscrowId}: sign-off incomplete (treasury={Treasury}, legal={Legal})",
@@ -590,21 +587,6 @@ namespace KoreNet.API.Services
             // credit (ACK_BENEFICIARY_CREDITED: MT910/camt.054/core-ledger) is
             // final evidence that can only arrive AFTER release + posting, so it
             // must not gate release. Fail closed when no acceptance is recorded.
-            var releaseUetr = !string.IsNullOrWhiteSpace(settlement.Uetr)
-                ? settlement.Uetr
-                : postingAcceptance.Uetr;
-            var hasPostingAcceptance = await _fabricContext.KoreIdAnchors
-                    .AsNoTracking()
-                    .AnyAsync(a => a.AnchorType == "ACK_POSTING_ACCEPTED"
-                        && a.AnchorStatus == "ACTIVE"
-                        && (a.Uetr == releaseUetr || a.SettlementReference == escrowId), ct);
-            if (!hasPostingAcceptance)
-            {
-                _logger.LogWarning("Multisig release blocked for {EscrowId}: no ACK_POSTING_ACCEPTED recorded for UETR {Uetr}",
-                    LogSanitizer.Safe(escrowId, 100), LogSanitizer.Safe(releaseUetr ?? string.Empty, 64));
-                throw new InvalidOperationException(
-                    $"Escrow release failed: no recorded ACK_POSTING_ACCEPTED for settlement '{escrowId}' (uetr '{releaseUetr}') — the bank agent node must accept the posting instruction first");
-            }
             // KoreChain escrow verification: the on-chain lock is an attestation record
             // (fiat custody lives in the treasury ledger reservation). When the row is
             // keyed by a bytes32 on-chain escrow id, read back getEscrow and fail closed
@@ -646,6 +628,7 @@ namespace KoreNet.API.Services
             await _auditTrail.LogAsync("MultisigEscrowReleaseExecuted", new
             {
                 escrowId,
+                authority = releaseAuthority,
                 approvals = releaseRequest.Approvals.Select(a => new { a.SignerRole, a.SignerName, a.SignedAt }),
                 postingAcceptance = new { postingAcceptance.Uetr, postingAcceptance.NodeId, postingAcceptance.BankCode, postingAcceptance.AcceptanceReference, postingAcceptance.AcceptedAt },
                 onChainVerified = onChain != null,
@@ -1124,15 +1107,13 @@ namespace KoreNet.API.Services
                 throw new InvalidOperationException(
                     $"Settlement leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
             }
-            // Release authority (owner designation 2026-12-25): below the configured
-            // high-value ceiling the release is automatic — settlement, compliance and
-            // posting confirmation are the authority (AUTO_SETTLEMENT_CONFIRMED).
-            // At/above the ceiling: dual sign-off, or one genuine owner signature —
-            // the owner is exempt from the two-signatory quorum. The leg never fires
-            // unsigned; authority is resolved from the recorded evidence, never asserted.
-            var autoReleaseMax = ResolveAutoReleaseMaxAmount(settlement.Currency);
-            var autoRelease = !internalLegDone && settlement.Amount > 0 && settlement.Amount < autoReleaseMax;
-            var releaseAuthority = autoRelease ? "AUTO_SETTLEMENT_CONFIRMED" : ResolveReleaseAuthority(settlement);
+            // An amount by itself is never authority. A recorded posting must not trigger
+            // another bank dispatch. Its callback uses ExecuteMultisigReleaseAsync.
+            var policy = SigningApprovalPolicy.Authority(settlement);
+            var autoRelease = !internalLegDone && policy != null;
+            var releaseAuthority = policy ?? ResolveReleaseAuthority(settlement);
+            if (await VerifiedPostingAsync(settlement, ct))
+                throw new InvalidOperationException("Posting already accepted. Reconcile without resending.");
             if (!internalLegDone && releaseAuthority is null)
             {
                 throw new InvalidOperationException(
@@ -1165,9 +1146,7 @@ namespace KoreNet.API.Services
                 // signature is fabricated to pad the list.
                 SignerIds = new List<string>(),
                 Signatures = new List<global::Common.Fabric.Models.LickSignature>(),
-                // AUTO_SETTLEMENT_CONFIRMED: quorum 0 — the settlement, compliance
-                // and bank-posting evidence IS the release authority (no manual
-                // signature round-trip). OWNER_SINGLE_SIGNATURE: quorum 1.
+                // Internal approvals are not signer attestations.
                 RequiredSignatures = autoRelease ? 0 : (releaseAuthority == "OWNER_SINGLE_SIGNATURE" ? 1 : 2)
             };
             if (!string.IsNullOrEmpty(settlement.TreasurySignature))
@@ -1875,12 +1854,20 @@ namespace KoreNet.API.Services
             EscrowSettlementResult result,
             CancellationToken ct)
         {
-            var recipients = new List<string>
+            var recipients = new List<string>();
+            // Optional ops recipients from configuration — comma-separated
+            // (Notifications:EscrowRecipients). The former hardcoded
+            // treasury@/legal@/compliance@korenet.cloud addresses do not exist
+            // in the tenant; every initiation send produced an NDR storm.
+            var configured = _configuration["Notifications:EscrowRecipients"];
+            if (!string.IsNullOrWhiteSpace(configured))
             {
-                "treasury@korenet.cloud",
-                "legal@korenet.cloud",
-                "compliance@korenet.cloud"
-            };
+                foreach (var addr in configured.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (addr.Contains('@') && !recipients.Contains(addr, StringComparer.OrdinalIgnoreCase))
+                        recipients.Add(addr);
+                }
+            }
             // Notify the actual roster signers — they are the ones who must act.
             foreach (var signer in EscrowSignerRoster.Load(_configuration, _logger))
             {
@@ -2013,6 +2000,11 @@ namespace KoreNet.API.Services
                         LogSanitizer.Safe(request.EscrowId, 100), LogSanitizer.Safe(rosterEntry.SignerId, 100));
                     return result;
                 }
+                if (entity.SignoffApproval != null || entity.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
+                {
+                    result.ErrorMessage = "No open sign-off for this settlement.";
+                    return result;
+                }
                 if (request.SignerRole == "Treasury_Signer" && !string.IsNullOrEmpty(entity.TreasurySignature))
                 {
                     result.ErrorMessage = "FAILED: treasury leg already signed — signature overwrite rejected.";
@@ -2052,8 +2044,6 @@ namespace KoreNet.API.Services
                 try
                 {
                     var signature = await _lickKeyService.SignAsync(message, "escrow-settlement", ct);
-                    result.Signature = signature;
-                    result.Success = true;
                     _logger.LogInformation("Real LICK HMAC-SHA256 signature generated for {SignerName} on escrow {EscrowId}",
                         request.SignerName, request.EscrowId);
                     // Recorded signer names embed the canonical roster identity
@@ -2077,6 +2067,8 @@ namespace KoreNet.API.Services
                     }
                     entity.UpdatedAt = DateTime.UtcNow;
                     await _dbContext.SaveChangesAsync(ct);
+                    result.Signature = signature;
+                    result.Success = true;
                 }
                 catch (Exception ex)
                 {
@@ -2165,7 +2157,7 @@ namespace KoreNet.API.Services
                         item.SignOffSkipped = true;
                         item.SignOffSkipReason = "owner signature already recorded";
                     }
-                    else if (ResolveReleaseAuthority(entity) is not null)
+                    else if (entity.SignoffApproval != null || ResolveReleaseAuthority(entity) is not null)
                     {
                         // Both legs already signed by others (dual complete) — signing
                         // is satisfied; adding the owner would hit overwrite protection.
@@ -2268,6 +2260,7 @@ namespace KoreNet.API.Services
             EscrowSettlementRequest request,
             EscrowSettlementResult result,
             string settlementEscrowId,
+            bool ownerInitiated,
             CancellationToken ct)
         {
             try
@@ -2298,6 +2291,10 @@ namespace KoreNet.API.Services
                     };
                     _dbContext.EscrowSettlements.Add(entity);
                 }
+                else
+                {
+                    throw new InvalidOperationException("Escrow identity already exists. Refusing to replace it.");
+                }
                 entity.EscrowContractHash = result.EscrowContractHash;
                 entity.TreasuryHoldId = result.TreasuryHoldId;
                 entity.Uetr = result.Uetr;
@@ -2308,6 +2305,12 @@ namespace KoreNet.API.Services
                 entity.InitiatedAt = result.InitiatedAt;
                 entity.CompletedAt = result.CompletedAt;
                 entity.ComprehensivePdfPath = result.ComprehensivePdfPath;
+                if (ownerInitiated)
+                {
+                    entity.SignoffApproval = SigningApprovalPolicy.Store(entity, new InternalDecision(
+                        SigningApprovalPolicy.Owner, "Owner initiation within policy", entity.Uetr, null,
+                        "initiation", entityKey, entity.Uetr, DateTime.UtcNow));
+                }
                 // This path reserves funds. Only a confirmed debit may set the debit flag.
                 // Preserve independent evidence already recorded on an existing row.
                 entity.UpdatedAt = DateTime.UtcNow;
@@ -2317,6 +2320,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to persist escrow settlement to database: {EscrowId}", settlementEscrowId);
+                throw;
             }
         }
 /* Duplicate DispatchBankLegAsync removed: the merge-injected stub (marked BANK_LEG_DISPATCHED

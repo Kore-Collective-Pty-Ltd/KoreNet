@@ -59,6 +59,11 @@ def render(config):
             or not re.fullmatch(host, config["api_url"])
             or config["payments_url"] == config["api_url"] + "/mcp"):
         raise ValueError("Expected distinct approved HTTPS endpoints")
+    # The previous Helm destination continued to receive direct traffic
+    # outside ingress. Never reintroduce it via a release override.
+    if any(url.split("/")[2].split(".")[0] == "korenet-akskoreneet-korenet-api"
+           for url in (config["api_url"], config["payments_url"])):
+        raise ValueError("Retired Payments API destination")
     existing = {item["name"]: item.get("value") for item in hub["env"]}
     client = str(UUID(config["payments_client_id"]))
     gateway_client = str(UUID(existing["ENTRA_CLIENT_ID"]))
@@ -76,6 +81,7 @@ def render(config):
 
     bind(observer, {
         "MCP_HTTP_ENABLED": "true", "KORENET_API_BASE_URL": config["api_url"],
+        "KORENET_API_INTERNAL_URL": config["api_url"], "KORENET_USE_CLUSTER_INTERNAL": "false",
         "ENTRA_TENANT_ID": tenant, "PAYMENTS_GATEWAY_CLIENT_ID": gateway_client,
         "PAYMENTS_MCP_CLIENT_ID": client, "PAYMENTS_API_READ_SCOPE": scope,
     }, remove=("KORENET_API_BEARER", "KORENET_JWT_SECRET"))

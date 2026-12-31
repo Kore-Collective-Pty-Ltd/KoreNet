@@ -35,6 +35,10 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -633,7 +637,7 @@ def execute_release_workflow(transfer_id: str, uetr: str) -> Dict[str, Any]:
 def generate_kip_pack(transfer_data: Dict[str, Any]) -> str:
     """Generate KIP documentation pack"""
     try:
-        sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+        sys.path.insert(0, REPO_ROOT + "")
         from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
         context = PaymentContext(

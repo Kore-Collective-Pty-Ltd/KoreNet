@@ -1,17 +1,17 @@
 # princess-toadstool
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00570 |
+| Module ID | KORE-MOD-00310 |
 | Kind | fleet-agent |
 | Category | utility |
 | Family | unclassified |
 | Path | `.github/agents/princess-toadstool.agent.md` |
-| Files / size | 1 / 12532 B |
+| Files / size | 1 / 12500 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/princess-toadstool.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00570` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00310` for the full
 evidence map backing every truth state above.

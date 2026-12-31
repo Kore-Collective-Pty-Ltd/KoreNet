@@ -147,7 +147,9 @@ namespace KoreNet.API.Controllers
 
                     expiresAt = approvalRequest.ExpiresAt,
 
-                    message = "Payment approval request initiated. Approvers have been notified."
+                    message = approvalRequest.RequiredApprovalCount == 0
+                        ? "Approved under initiator policy. No further sign-off required."
+                        : "Approval request initiated. Approvers have been notified."
 
                 });
 
@@ -249,22 +251,15 @@ namespace KoreNet.API.Controllers
 
             {
 
-                var userId = User.FindFirst("sub")?.Value ?? User.FindFirst("name")?.Value;
-
-                if (string.IsNullOrEmpty(userId))
-
+                var (identities, roles) = ResolvePendingApprovalReader(User);
+                if (identities.Length == 0)
                     return Unauthorized();
 
-
-
-                var roles = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value)
-                    .Concat(User.FindAll("roles").SelectMany(claim => claim.Value.Split(
-                        ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToArray();
-                var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(userId, roles);
-
-
+                // Only the existing scoped read service is used, once for each
+                // verified alias. This does not mint roles or authorize any vote.
+                var scoped = await Task.WhenAll(identities.Select(id =>
+                    _approvalService.GetPendingApprovalsForUserAsync(id, roles)));
+                var pendingApprovals = FilterPendingApprovalInbox(scoped.SelectMany(items => items), identities);
 
                 return Ok(new
 
@@ -279,6 +274,7 @@ namespace KoreNet.API.Controllers
                     {
 
                         requestId = a.RequestId,
+                        canAct = CanAct(a, User),
 
                         paymentId = a.PaymentId,
 
@@ -316,6 +312,63 @@ namespace KoreNet.API.Controllers
 
             }
 
+        }
+
+        internal static bool CanAct(ApprovalRequest request, ClaimsPrincipal principal)
+        {
+            var actor = principal.Identity?.Name ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? principal.FindFirst("sub")?.Value;
+            var (ids, _) = ResolvePendingApprovalReader(principal);
+            if (string.IsNullOrEmpty(actor) || !ids.Contains(actor, StringComparer.OrdinalIgnoreCase)
+                || FilterPendingApprovalInbox(new[] { request }, ids).Length == 0) return false;
+            var roles = principal.FindAll(ClaimTypes.Role).Select(c => c.Value)
+                .Concat(principal.FindAll("roles").SelectMany(c => c.Value.Split(',',
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
+            return request.RequiredApprovers.Contains(actor, StringComparer.OrdinalIgnoreCase)
+                || DelegatedAuthorityApprovalPolicy.MatchRequiredRole(request.RequiredApprovers, roles,
+                    request.Votes.Select(v => v.ApprovalRole)) != null;
+        }
+
+        internal static (string[] Identities, string[] Roles) ResolvePendingApprovalReader(ClaimsPrincipal principal)
+        {
+            if (principal.Identity?.IsAuthenticated != true)
+                return (Array.Empty<string>(), Array.Empty<string>());
+
+            // The authenticated principal is the sole source of identity. Never
+            // match a display name, query parameter, or portal-local role grant.
+            var subject = principal.FindFirst("sub")?.Value ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var emails = principal.FindAll("email").Concat(principal.FindAll(ClaimTypes.Email))
+                .Select(c => c.Value).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var email = emails.Length == 1 && emails[0].Contains('@') &&
+                !emails[0].Any(char.IsWhiteSpace) ? emails[0] : null;
+            var identities = new[] { subject, email }
+                .Where(id => !string.IsNullOrWhiteSpace(id) && id == id.Trim())
+                .Select(id => id!).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (identities.Length == 0)
+                return (identities, Array.Empty<string>());
+
+            var roles = principal.FindAll(ClaimTypes.Role).Select(claim => claim.Value)
+                .Concat(principal.FindAll("roles").SelectMany(claim => claim.Value.Split(
+                    ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+                // Resolve only the existing API-owned approval roster, for read
+                // discovery only. SubmitVote retains its original authorization.
+                .Concat(AzureAdSsoService.ResolveRoles(email).Where(role =>
+                    role == "release.conditional" || role == "release.execute"))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            return (identities, roles);
+        }
+
+        internal static ApprovalRequest[] FilterPendingApprovalInbox(
+            IEnumerable<ApprovalRequest> items, IReadOnlyCollection<string> identities)
+        {
+            if (identities.Count == 0)
+                return Array.Empty<ApprovalRequest>();
+            return items.Where(request => request.Status == ApprovalStatus.Pending &&
+                    (!request.ExpiresAt.HasValue || request.ExpiresAt.Value > DateTime.UtcNow) &&
+                    !identities.Contains(request.InitiatedBy, StringComparer.OrdinalIgnoreCase) &&
+                    !request.Votes.Any(vote => identities.Contains(vote.VoterId, StringComparer.OrdinalIgnoreCase)))
+                .DistinctBy(request => request.RequestId, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
         }
 
         /// <summary>

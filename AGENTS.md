@@ -1030,3 +1030,48 @@ credentials in tedious → empty-user login failures). Write scripts under
 - **Diagnosis shortcut for "balance shows 0 but the ledger is correct":** check the posting-service pod logs for arriving `GET /posting/balance/<vault>/<epoch>` queries. Queries arriving but zero balance = epoch/vault mismatch. No queries arriving at all = resolution-side failure in the api image (wrong/stale image is the prime suspect).
 - **Account-search routes** on current images are `/api/open-banking/accounts` (and `/api/open-banking/za/accounts`), not `/api/UniversalAccounts`.
 - Known-good tag as of 2026-12-10: `korenet-api:20261210-oraclefix2` — carries the SBZA hydration mapping, the ULL implementation, and the oracle fixes; verified hydrating ZAR balances correctly across all four api deployments (`default/korenet-api`, `default/korenet-korenet-api`, `korenet/korenet-api`, `korenet/korenet-akskoreneet-korenet-api`).
+
+## Operational Notes — kubeconfig shared-context drift (learned 2026-12-30)
+
+- The machine kubeconfig (`~/.kube/config`) is **shared by many concurrent fleet sessions**,
+  and `current-context` is a single mutable pointer across all of them. Any session that runs
+  `kubectl config use-context` silently retargets every other session's unpinned `kubectl`
+  commands. This produced a false-positive "namespace deleted" incident for `fabric-test`:
+  the namespace was healthy in `akskoreneet` while the pointer had drifted to
+  `aks-korenet-banks-southafricanorth`.
+- **Rule: never rely on current-context for cluster-scoped work.** Pin the cluster explicitly:
+  `kubectl --context akskoreneet ...` for the main production fleet cluster. Verify with
+  `kubectl --context <ctx> get ns <ns>` before concluding any resource is missing — a
+  `NotFound` under the wrong context is indistinguishable from deletion.
+- Before reporting any resource as deleted/missing, first confirm which cluster the resource
+  was created in (check deployment-time evidence: apiserver hostnames in error output carry
+  the cluster region, e.g. `hcp.eastus.azmk8s.io`), then query that context explicitly.
+- The default `current-context` for this machine is `akskoreneet`. If you deliberately change
+  it for regional fleet work, restore it when done — other sessions assume the default.
+- Do not delete unfamiliar contexts from the shared kubeconfig: entries with nonstandard
+  names (bare region names, `sa-probe-*`) are functional credentials other sessions may use.
+
+## Operational Notes — RWO single-replica deployments must use Recreate strategy (learned 2026-12-30)
+
+- **The deadlock**: a single-replica Deployment mounting a ReadWriteOnce Azure Disk
+  PVC can never complete a RollingUpdate — the new pod cannot attach the disk while
+  the old pod holds it, and the old pod is not terminated until the new one is ready.
+  The rollout wedges in ContainerCreating with `Multi-Attach error` events (visible
+  only in the first hour; events expire). Confirmed estate-wide on the `sn-bank-za-*`
+  bank-agent fleet after the 2026-12-29 node rotation; same root cause previously
+  documented for the fabric-test network.
+- **The fix**: patch the deployment to `strategy: type: Recreate` —
+  `kubectl --context akskoreneet -n korenet patch deploy <name> --type=strategic -p '{"spec":{"strategy":{"type":"Recreate","rollingUpdate":null}}}'`.
+  The strategy change does not restart pods and is safe to apply preventively.
+  In-flight deadlocked rollouts self-unblock once the strategy is live-read by the
+  controller. Expect 2–5 minutes of Azure Disk detach/reattach latency; a wedged
+  pod object older than ~10 minutes with no events should be deleted (zero-risk
+  when it never reached Running — it carries no in-flight work).
+- **Prevention**: any new single-replica deployment with an azure-disk PVC should
+  declare Recreate in its source manifest. Prefer azurefile (RWX) where shared-mount
+  semantics are acceptable — but note leveldb-style embedded databases corrupt on SMB,
+  which is why disk+Recreate remains the right pattern for ledger workloads.
+- **Node-rotation wedge**: pods on nodes recycled by AKS upgrades can wedge in
+  ContainerCreating with `<none>` node references and expired events. If the CSI
+  driver is healthy cluster-wide (`kubectl get csidrivers`, `kube-system` csi-node
+  pods), the remediation is deletion + recreation, not driver debugging.

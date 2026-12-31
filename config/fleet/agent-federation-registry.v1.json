@@ -93,7 +93,7 @@
     {
       "name": "General Benjii",
       "kind": "externalPeer",
-      "ref": "general-benjii",
+      "ref": "general-benjii-external",
       "note": null
     },
     {
@@ -4114,7 +4114,7 @@
         "domains": [],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 152,
+        "toolGrantCount": 150,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -5308,8 +5308,8 @@
   ],
   "externalPeers": [
     {
-      "id": "general-benjii",
-      "name": "General Benjii Prime (external)",
+      "id": "general-benjii-external",
+      "name": "General Benjii (original external)",
       "provider": "external-provider",
       "supernode": "SN-AI-GENERAL-BENJII-EXTERNAL",
       "status": "NOT_VERIFIED",
@@ -5967,20 +5967,6 @@
       "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities.persistentMemory",
       "observed": "namespaceStrategy=shared-benjii-prime, acrossUsers=True",
       "recommendation": "Scope VectorMesh namespaces per agent and per tenant, with explicit read grants between agents; owner decision.",
-      "owner": "Bryan (owner)"
-    },
-    {
-      "rule": "XX.2 (do not represent internal agents as the original external General Benjii)",
-      "source": "config/kalef/agent-registry.v1.yaml general-benjii",
-      "observed": "agentName 'General Benjii Prime (external)' reuses the internal 'Benjii Prime' name",
-      "recommendation": "Rename to 'General Benjii (original external)' so the external peer cannot be confused with benjii-prime.",
-      "owner": "Engineering (K-ALEF registry)"
-    },
-    {
-      "rule": "XX.2 / IX.2 (distinct external identity)",
-      "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml retired.identities",
-      "observed": "'general-benjii' is listed as a retired internal identity absorbed by benjii-prime, while K-ALEF lists the same id as the external peer",
-      "recommendation": "Use a distinct id for the retired internal persona (e.g. general-benjii-internal) so retirement cannot be read as absorbing the external agent.",
       "owner": "Bryan (owner)"
     }
   ],

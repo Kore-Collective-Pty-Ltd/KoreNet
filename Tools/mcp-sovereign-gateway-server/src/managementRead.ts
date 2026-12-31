@@ -29,11 +29,38 @@ export function managementProjection(value: unknown, depth = 0): Obj {
   }
   return out;
 }
-export function extractMcpRead(raw: unknown): unknown {
+// Only classify the known vault failure envelope for the exact named read.
+// Treat downstream text as untrusted: never include paths, payloads, tokens,
+// correlation IDs, or raw error messages in the gateway-facing error.
+function vaultReadFailure(result: Obj, expectedOperation?: string): string {
+  const fallback = 'Downstream MCP tool error';
+  if (expectedOperation !== 'korevaults_getStatus' && expectedOperation !== 'korevaults_getOverview') return fallback;
+  if (!Array.isArray(result.content) || result.content.length !== 1) return fallback;
+  const block = result.content[0];
+  if (!block || typeof block !== 'object' || Array.isArray(block)) return fallback;
+  const {type, text} = block as Obj;
+  if (type !== 'text' || typeof text !== 'string' || text.length > 8192) return fallback;
+  try {
+    const failure = obj(JSON.parse(text));
+    if (failure.success !== false || failure.status !== 'ERROR' || failure.operation !== expectedOperation) return fallback;
+    if (typeof failure.message !== 'string') return fallback;
+    // Current server emits the first form; the deployed legacy image emits
+    // the second. Match only its expected fixed route, never arbitrary paths.
+    const legacyPath = expectedOperation === 'korevaults_getStatus'
+      ? '/api/v1/vault/operations' : '/api/v1/vault-manager/dashboard';
+    const status = /^KoreNet API response HTTP (401|403)$/.exec(failure.message)?.[1]
+      ?? (failure.message === `KoreNet API GET ${legacyPath} -> HTTP 401` ? '401'
+        : failure.message === `KoreNet API GET ${legacyPath} -> HTTP 403` ? '403' : undefined);
+    if (status === '401') return 'Downstream vault API authentication rejected (reported HTTP 401)';
+    if (status === '403') return 'Downstream vault API authorization denied (reported HTTP 403)';
+  } catch { /* Malformed downstream payload remains a generic failure. */ }
+  return fallback;
+}
+export function extractMcpRead(raw: unknown, expectedOperation?: string): unknown {
   const response = obj(raw);
   if (response.error || response.jsonrpc !== '2.0') throw new Error('Downstream MCP error or malformed envelope');
   const result = obj(response.result);
-  if (result.isError === true) throw new Error('Downstream MCP tool error');
+  if (result.isError === true) throw new Error(vaultReadFailure(result, expectedOperation));
   if (!Array.isArray(result.content) || result.content.length !== 1) throw new Error('Expected one downstream MCP result');
   const content = obj(result.content[0]);
   if (content.type !== 'text' || typeof content.text !== 'string' || content.text.length > 2*1024*1024) throw new Error('Invalid downstream MCP text result');
@@ -51,7 +78,7 @@ export async function namedManagementRead(name: string, corrId: string,
   if (!Object.prototype.hasOwnProperty.call(MANAGEMENT_READS,name)) throw new Error('Unknown management read');
   const entry = MANAGEMENT_READS[name as ManagementRead];
   return managementReceipt(entry.server + '/' + entry.tool,
-    extractMcpRead(await call(entry.server,entry.tool,{...entry.args, correlationId:corrId},corrId)));
+    extractMcpRead(await call(entry.server,entry.tool,{...entry.args, correlationId:corrId},corrId),entry.tool));
 }
 export function gatewayBridgeInventory() {
   return { classification:'REPOSITORY_DECLARATIONS', source:'docs/omega-gap-matrix/03_COMPLETE_APPLICATION_REGISTER.json and config/fleet/mcp-hub.json',

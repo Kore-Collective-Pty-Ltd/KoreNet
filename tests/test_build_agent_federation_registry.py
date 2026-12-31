@@ -47,10 +47,15 @@ class AgentFederationRegistryTests(unittest.TestCase):
             self.assertFalse(peer["identityVerified"], peer["id"])
             self.assertTrue(peer["blockers"], peer["id"])
         gb = next(
-            p for p in self.registry["externalPeers"] if p["id"] == "general-benjii"
+            p
+            for p in self.registry["externalPeers"]
+            if p["id"] == "general-benjii-external"
         )
         self.assertEqual(gb["status"], "NOT_VERIFIED")
         self.assertEqual(gb["supernode"], "SN-AI-GENERAL-BENJII-EXTERNAL")
+        retired = self.sources["inheritance"]["retired"]["identities"]
+        self.assertIn("general-benjii", retired)
+        self.assertNotIn(gb["id"], retired)
 
     def test_external_peers_hold_no_control_authority(self):
         for peer in self.registry["externalPeers"]:
@@ -60,8 +65,11 @@ class AgentFederationRegistryTests(unittest.TestCase):
     def test_candidates_are_blocked_on_identity(self):
         # Connector evidence never provisions a candidate identity. Pin the
         # three known partial bindings and require independent SuperNode data.
-        partial = {"csob-sk-bank": "SN-BANK-SK-CSOB", "efg-lu-bank": "SN-BANK-LU-EFG",
-                   "sgbd-bh-bank": "SN-BANK-BH-SGBD"}
+        partial = {
+            "csob-sk-bank": "SN-BANK-SK-CSOB",
+            "efg-lu-bank": "SN-BANK-LU-EFG",
+            "sgbd-bh-bank": "SN-BANK-BH-SGBD",
+        }
         nodes = {n["id"]: n for n in self.sources["supernodes"]["nodes"]}
         for a in self.registry["agents"]:
             if a["lifecycle"] == "CANDIDATE":

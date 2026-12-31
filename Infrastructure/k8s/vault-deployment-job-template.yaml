@@ -22,7 +22,7 @@ spec:
       serviceAccountName: Korenet-deploy
       containers:
       - name: vault-deployer
-        image: korenetsacr.azurecr.io/korenet/fabric-data:77.7.7@sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7
+        image: korenetsacr.azurecr.io/korenet/fabric-data@sha256:53709b141af3c6870d626a9557ed7e96e898b3d68fb1c85fe12aa118ada488e9
         imagePullPolicy: Always
         command: ["/bin/sh", "-c"]
         args:
@@ -33,32 +33,32 @@ spec:
             echo "Deployment Method: Fabric gRPC (Server-Side)"
             echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "=========================================="
-            
+
             if [ ! -f /config/vault-config.json ]; then
               echo "ERROR: No vault configuration found in ConfigMap"
               exit 1
             fi
-            
+
             VAULT_CONFIG=$(cat /config/vault-config.json)
             VAULT_NAME=$(echo $VAULT_CONFIG | grep -o '"vaultName":"[^"]*' | cut -d'"' -f4)
             VAULT_TYPE=$(echo $VAULT_CONFIG | grep -o '"vaultType":"[^"]*' | cut -d'"' -f4)
             INITIAL_BALANCE=$(echo $VAULT_CONFIG | grep -o '"initialBalance":[0-9.]*' | cut -d':' -f2)
             CURRENCY=$(echo $VAULT_CONFIG | grep -o '"currency":"[^"]*' | cut -d'"' -f4)
-            
+
             echo "Vault Configuration:"
             echo "  Name: $VAULT_NAME"
             echo "  Type: $VAULT_TYPE"
             echo "  Initial Balance: $CURRENCY $INITIAL_BALANCE"
             echo ""
-            
+
             FABRIC_HOST="${FABRIC_SERVICE_HOST:-fabric-data.default.svc.cluster.local}"
             FABRIC_PORT="${FABRIC_SERVICE_PORT:-50051}"
-            
+
             echo "Connecting to Fabric gRPC Service..."
             echo "  Host: ${FABRIC_HOST}"
             echo "  Port: ${FABRIC_PORT}"
             echo ""
-            
+
             echo "Testing Fabric connectivity..."
             if ! nc -z -w5 ${FABRIC_HOST} ${FABRIC_PORT}; then
               echo "ERROR: Cannot connect to Fabric service at ${FABRIC_HOST}:${FABRIC_PORT}"
@@ -66,9 +66,9 @@ spec:
             fi
             echo "✓ Fabric service is reachable"
             echo ""
-            
+
             echo "Deploying vault via Fabric gRPC..."
-            
+
             grpcurl -plaintext \
               -max-time 60 \
               -d @ \
@@ -76,9 +76,9 @@ spec:
               fabric.VaultService/CreateVault <<EOF
             $VAULT_CONFIG
             EOF
-            
+
             RESULT=$?
-            
+
             echo ""
             echo "=========================================="
             if [ $RESULT -eq 0 ]; then

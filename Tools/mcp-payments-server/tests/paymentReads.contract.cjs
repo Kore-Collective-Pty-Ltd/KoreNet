@@ -34,7 +34,7 @@ async function call(name, args, path, data, status = 200) {
   };
   const result = await client.callTool({ name: 'payments_' + name, arguments: { ...args, correlationId } });
   assert.deepEqual(requests, [
-    ['https://fixture.invalid/api/payments/' + koreId + '/read-access', 'GET', correlationId],
+    ['https://fixture.invalid/api/v1/payment/observer/' + koreId + '/read-access', 'GET', correlationId],
     ['https://fixture.invalid' + path, 'GET', correlationId],
   ]);
   return { failed: Boolean(result.isError), body: JSON.parse(result.content[0].text) };
@@ -54,7 +54,7 @@ test('authorization failure cannot fall back to a different route', async () => 
 
 test('UETR search retains its existing contract', async () => {
   const match = { success: true, found: true, paymentId: rowId, uetr: koreId, paymentStatus: { currentState: 'PENDING' } };
-  const result = await call('getPaymentStatus', { uetr: koreId }, '/api/payments/search/uetr/' + koreId, match);
+  const result = await call('getPaymentStatus', { uetr: koreId }, '/api/v1/payment/observer/search/uetr/' + koreId, match);
   assert.deepEqual(result, { failed: false, body: match });
 });
 
@@ -62,7 +62,7 @@ test('GL posting is not bank posting and controller defaults are not evidence', 
   const data = { success: true, found: true, koreId, paymentId: rowId, rail: 'SWIFT',
     isFrozen: false, settled: true, currentState: 'SETTLED', visibilityState: 'POSTED', glPosted: true,
     receiverInstitution: '', uetr: null };
-  const { body } = await call('getPostSettlementStatus', { koreId }, '/api/payments/' + koreId + '/status', data);
+  const { body } = await call('getPostSettlementStatus', { koreId }, '/api/v1/payment/observer/' + koreId + '/status', data);
   assert.equal(body.paymentId, rowId);
   assert.equal(body.glPosted, true);
   assert.equal(body.visibilityState, 'INTERNAL_GL_POSTED');
@@ -74,7 +74,7 @@ test('GL posting is not bank posting and controller defaults are not evidence', 
 
 test('unknown status stays unknown', async () => {
   const data = { success: true, found: false, koreId };
-  const { body } = await call('getPostSettlementStatus', { koreId }, '/api/payments/' + koreId + '/status', data);
+  const { body } = await call('getPostSettlementStatus', { koreId }, '/api/v1/payment/observer/' + koreId + '/status', data);
   assert.deepEqual(body, data);
 });
 
@@ -84,7 +84,7 @@ for (const [tool, suffix, payload] of [
 ]) {
   test(tool + ' cannot report a placeholder ID as a payment match', async () => {
     const data = { success: true, paymentId: rowId, ...payload };
-    const { body, failed } = await call(tool, { koreId }, '/api/payments/' + koreId + '/' + suffix, data);
+    const { body, failed } = await call(tool, { koreId }, '/api/v1/payment/observer/' + koreId + '/' + suffix, data);
     assert.equal(failed, true);
     assert.equal(body.success, false);
     assert.equal(body.correlationId, correlationId);
@@ -94,19 +94,19 @@ for (const [tool, suffix, payload] of [
 
 test('the controller must bind records to the requested ID', async () => {
   const data = { success: true, found: true, koreId: rowId, paymentId: rowId, glPosted: true };
-  const { failed } = await call('getPostSettlementStatus', { koreId }, '/api/payments/' + koreId + '/status', data);
+  const { failed } = await call('getPostSettlementStatus', { koreId }, '/api/v1/payment/observer/' + koreId + '/status', data);
   assert.equal(failed, true);
 });
 
 test('empty history with an echoed lookup key is still unverified', async () => {
   const data = { success: true, koreId, paymentId: rowId, transitions: [] };
-  const { failed } = await call('getPostSettlementHistory', { koreId }, '/api/payments/' + koreId + '/history', data);
+  const { failed } = await call('getPostSettlementHistory', { koreId }, '/api/v1/payment/observer/' + koreId + '/history', data);
   assert.ok(failed);
 });
 
-test('bound evidence containing a record passes through unchanged', async () => {
-  const data = { success: true, koreId, paymentId: rowId, bankCredit: 'UNVERIFIED', bankAcks: [{ id: correlationId, bankRole: 'RECEIVER', ackStatus: 'PENDING', ackAt: '2026-01-01T10:00:00Z' }], settlements: [], visibilities: [] };
-  const result = await call('getPostSettlementEvidence', { koreId }, '/api/payments/' + koreId + '/evidences', data);
+test('bound evidence keeps explicit operation provenance', async () => {
+  const data = { success: true, koreId, paymentId: rowId, bankCredit: 'UNVERIFIED', operationId: null, operationIdSource: 'UNVERIFIED', bankAcks: [{ id: correlationId, bankRole: 'RECEIVER', ackStatus: 'PENDING', ackAt: '2026-01-01T10:00:00Z' }], settlements: [], visibilities: [] };
+  const result = await call('getPostSettlementEvidence', { koreId }, '/api/v1/payment/observer/' + koreId + '/evidences', data);
   assert.deepEqual(result, { failed: false, body: data });
 });
 
@@ -119,7 +119,7 @@ test('execution status cannot be attributed to another payment', async () => {
 
 test('empty placeholders are not evidence', async () => {
   const data = { success: true, koreId, paymentId: rowId, bankAcks: [null, {}], settlements: [], visibilities: [] };
-  const result = await call('getPostSettlementEvidence', { koreId }, '/api/payments/' + koreId + '/evidences', data);
+  const result = await call('getPostSettlementEvidence', { koreId }, '/api/v1/payment/observer/' + koreId + '/evidences', data);
   assert.equal(result.failed, true);
 });
 
@@ -127,7 +127,7 @@ test('rejects plausible placeholders and mixed invalid records', async () => {
   for (const invalid of [{ id: rowId }, { note: 'ok' }, { id: rowId, ackAt: 'no', ackStatus: 'OK', bankRole: 'RECEIVER' }]) {
     const data = { success: true, koreId, paymentId: rowId, bankAcks: [invalid], settlements: [],
       visibilities: [{ id: correlationId, lastCheckedAt: '2026-01-01T00:00:00Z', isCustomerVisible: false, availableBalanceIndicated: false }] };
-    const { failed } = await call('getPostSettlementEvidence', { koreId }, '/api/payments/' + koreId + '/evidences', data);
+    const { failed } = await call('getPostSettlementEvidence', { koreId }, '/api/v1/payment/observer/' + koreId + '/evidences', data);
     assert.ok(failed);
   }
 });
@@ -139,7 +139,7 @@ test('scope denial or scope mismatch never reaches the status handler', async ()
     global.fetch = async url => { urls.push(url); return response; };
     const result = await client.callTool({ name: 'payments_getPaymentStatus', arguments: { paymentId: koreId } });
     assert.equal(result.isError, true);
-    assert.deepEqual(urls, ['https://fixture.invalid/api/payments/' + koreId + '/read-access']);
+    assert.deepEqual(urls, ['https://fixture.invalid/api/v1/payment/observer/' + koreId + '/read-access']);
   }
 });
 
@@ -159,7 +159,7 @@ test('HTTP without delegated context cannot fall back to the installed bearer', 
 
 test('UETR lookup rejects row substitution after a successful entitlement check', async () => {
   const response = { success: true, found: true, paymentId: correlationId, uetr: koreId };
-  const result = await call('searchByUetr', { uetr: koreId }, '/api/payments/search/uetr/' + koreId, response);
+  const result = await call('searchByUetr', { uetr: koreId }, '/api/v1/payment/observer/search/uetr/' + koreId, response);
   assert.ok(result.failed);
 });
 
@@ -187,7 +187,7 @@ test('missing or malformed observer credentials fail before a token exchange', a
 test('explicit receiver and reference are kept separate from an untyped bank', async () => {
   const input = { success: true, found: true, glPosted: true, koreId, paymentId: rowId,
     receiverInstitution: 'Fixture Receiver', uetr: correlationId };
-  const path = '/api/payments/' + koreId + '/status';
+  const path = '/api/v1/payment/observer/' + koreId + '/status';
   const unknown = await call('getPostSettlementStatus', { koreId }, path, input);
   assert.equal(unknown.body.receiverInstitution, null);
   assert.equal(unknown.body.uetr, null);
@@ -254,5 +254,126 @@ test('two replicas serve one stateless initialization and call with isolated ide
   } finally {
     global.fetch = originalFetch;
     for (const r of replicas) { r.closeAllConnections(); r.close(); }
+  }
+});
+
+test('keep the Operations ID even with a UETR, without ever populating the wire field', async () => {
+  const operationId = 'ASTL-202610162319350000-1234abcd';
+  const data = { success: true, found: true, glPosted: true, koreId, paymentId: rowId,
+    operationId, operationIdSource: 'LINKED_ATOMIC_SETTLEMENT', rail: 'DLT',
+    uetr: null, uetrSource: 'UNRECORDED' };
+  const status = async changes => (await call('getPostSettlementStatus', { koreId },
+    '/api/v1/payment/observer/' + koreId + '/status', { ...data, ...changes })).body;
+  const internal = await status({});
+  assert.equal(internal.uetr, null);
+  assert.deepEqual(internal.displayReference, { label: 'Operations ID', value: operationId });
+  for (const rail of ['SWIFT', 'UNKNOWN', null, 'DLT']) {
+    const withUetr = await status({ rail, uetr: correlationId, uetrSource: 'PAYMENT' });
+    assert.equal(withUetr.operationId, operationId);
+    assert.deepEqual(withUetr.displayReference, { label: 'UETR', value: correlationId });
+    if (rail !== 'DLT') {
+      const missing = await status({ rail });
+      assert.equal(missing.operationId, operationId);
+      assert.deepEqual(missing.displayReference, { label: 'UETR', value: null });
+    }
+  }
+  for (const changes of [{ operationIdSource: null }, { operationId: koreId }, { runId: operationId },
+    { trackingId: operationId }, { operationId: operationId + '-run' }]) {
+    const result = await status(changes);
+    assert.equal(result.operationId, null);
+    assert.equal(result.displayReference.value, null);
+  }
+});
+
+async function runtime(component, endpoint, path, body, status = 200) {
+  const requests = [];
+  global.fetch = async (url, opts) => {
+    requests.push([url, opts.method, opts.headers['x-correlation-id']]);
+    return Response.json(body, { status });
+  };
+  const result = await client.callTool({
+    name: 'payments_getRuntimeEndpoint', arguments: { component, endpoint, correlationId },
+  });
+  assert.deepEqual(requests, [['https://fixture.invalid' + path, 'GET', correlationId]]);
+  return { failed: Boolean(result.isError), body: JSON.parse(result.content[0].text) };
+}
+
+test('each payment probe has a distinct case-insensitive route and a bound component', async () => {
+  const routes = new Set();
+  for (const [component, prefix, service] of [
+    ['payments', '/api/v1/payment/probes/payments/', 'Payments'],
+    ['postSettlement', '/api/v1/payment/probes/post-settlement/', 'PostSettlement'],
+    ['paymentExecution', '/api/v1/payment/', 'PaymentExecution'],
+  ]) {
+    for (const endpoint of ['health', 'readiness', 'metrics']) {
+      const data = endpoint === 'metrics' ? { service, healthy: true }
+        : { service, success: true, ready: endpoint === 'readiness', status: endpoint === 'health' ? 'healthy' : 'ready' };
+      const path = prefix + endpoint;
+      routes.add(path.toLowerCase());
+      assert.deepEqual(await runtime(component, endpoint, path, data), { failed: false, body: data });
+    }
+  }
+  assert.equal(routes.size, 9);
+});
+
+test('generic, mismatched, failed and not-ready probes never count as recovery', async () => {
+  const path = '/api/v1/payment/probes/post-settlement/readiness';
+  const valid = { service: 'PostSettlement', success: true, ready: true, status: 'ready' };
+  for (const body of [{}, 'OK', { ...valid, service: 'Payments' }, { ...valid, ready: false },
+    { ...valid, success: false }, { ...valid, status: 'unavailable' }]) {
+    assert.ok((await runtime('postSettlement', 'readiness', path, body)).failed);
+  }
+  for (const status of [401, 403, 404, 500, 503]) {
+    const result = await runtime('postSettlement', 'readiness', path, valid, status);
+    assert.ok(result.failed);
+    assert.ok(result.body.message.includes(String(status)));
+  }
+});
+
+test('aggregate payment metrics use the same service and health checks as direct metrics', async () => {
+  for (const [payload, expectedFailure] of [
+    ['fallback page', true], [{}, true], [{ service: 'PostSettlement', healthy: true }, true],
+    [{ service: 'Payments', healthy: false }, true], [{ service: 'Payments', healthy: true }, false],
+  ]) {
+    const urls = [];
+    global.fetch = async (url, opts) => {
+      urls.push(url);
+      assert.equal(opts.method, 'GET');
+      assert.equal(opts.headers['x-correlation-id'], correlationId);
+      if (url.endsWith('/db-status-audit')) return Response.json({ counts: {} });
+      return typeof payload === 'string' ? new Response(payload) : Response.json(payload);
+    };
+    const result = await client.callTool({
+      name: 'payments_getPaymentMetrics', arguments: { includePortfolio: false, correlationId },
+    });
+    assert.deepEqual(urls.sort(), ['https://fixture.invalid/api/v1/payment-recovery/db-status-audit',
+      'https://fixture.invalid/api/v1/payment/probes/payments/metrics']);
+    assert.equal(Boolean(result.isError), expectedFailure);
+    if (!expectedFailure) assert.deepEqual(JSON.parse(result.content[0].text).serviceMetrics, payload);
+  }
+});
+
+test('global recovery observer uses the scoped Fabric route and cannot retry or fall back', async () => {
+  const payload = {success:true, source:'FABRIC_AZURE_SQL_SCOPED', coverage:'BOUNDED_REGISTERED_SCOPE',
+    stuckPayments:[{id:rowId,paymentId:koreId,uetr:null,status:'PENDING',amount:'17.123',
+      currency:'EUR',glPosted:false,createdAt:'2026-01-01T10:00:00Z',stuckMinutes:60,
+      bankCredit:'UNVERIFIED',canRetry:false}],returnedCount:1,limit:20,olderThanMinutes:1,
+    statusFilter:null,retrievedAt:'2026-01-01T11:00:00Z'};
+  for (const [tool, args] of [['getPendingPayments',{olderThanMinutes:1,limit:20}],['getPaymentHistory',{limit:20}]]) {
+    for (const [body, status, fails] of [[payload,200,false],[{},401,true],[{},403,true],[{},500,true],
+      [{...payload,coverage:'ALL'},200,true],[{...payload,returnedCount:2},200,true],
+      [{...payload,stuckPayments:[{...payload.stuckPayments[0],canRetry:true}]},200,true]]) {
+      const urls = [];
+      global.fetch = async (url, opts) => {
+        urls.push(url);
+        assert.equal(opts.method,'GET');
+        assert.equal(opts.headers['x-correlation-id'],correlationId);
+        return Response.json(body,{status});
+      };
+      const result = await client.callTool({name:'payments_'+tool,arguments:{...args,correlationId}});
+      assert.equal(Boolean(result.isError),fails);
+      assert.deepEqual(urls,['https://fixture.invalid/api/v1/payment/observer/recovery/pending?olderThanMinutes=1&limit=20']);
+      if (!fails) assert.deepEqual(JSON.parse(result.content[0].text),payload);
+    }
   }
 });

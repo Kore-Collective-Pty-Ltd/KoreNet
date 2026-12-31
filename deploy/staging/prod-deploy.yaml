@@ -1,3 +1,5 @@
+apiVersion: v1
+kind: List
 items:
 - apiVersion: apps/v1
   kind: Deployment
@@ -6760,7 +6762,7 @@ items:
           env:
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
-          image: korenetsacr.azurecr.io/korenet/bridge-bsc-polygon:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e
+          image: korenetsacr.azurecr.io/korenet-shared-base@sha256:e0c1d60a2cf741771c95aa181fbbdb348c50294b4db019b9b06d88358ecdce1b
           imagePullPolicy: IfNotPresent
           name: bridge-bsc-polygon
           resources: {}
@@ -14072,7 +14074,7 @@ items:
       korenet.io/approved-replicas: "2"
       korenet.io/scale-down-requires: "human-instruction"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"fabric-data","version":"7.7.7"},"name":"fabric-data","namespace":"default"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"fabric-data"}},"template":{"metadata":{"labels":{"app":"fabric-data","version":"7.7.7"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"DOTNET_ENVIRONMENT","value":"Production"},{"name":"Grpc__Port","value":"50051"}],"envFrom":[{"secretRef":{"name":"korenet-secrets","optional":true}}],"image":"korenetsacr.azurecr.io/korenet/fabric-data:77.7.7@sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7","livenessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"initialDelaySeconds":10,"periodSeconds":30},"name":"fabric-data","ports":[{"containerPort":8080,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"initialDelaySeconds":5,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}}],"serviceAccountName":"korenet-deploy"}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"fabric-data","version":"7.7.7"},"name":"fabric-data","namespace":"default"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"fabric-data"}},"template":{"metadata":{"labels":{"app":"fabric-data","version":"7.7.7"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"DOTNET_ENVIRONMENT","value":"Production"},{"name":"Grpc__Port","value":"50051"}],"envFrom":[{"secretRef":{"name":"korenet-secrets","optional":true}}],"image":"korenetsacr.azurecr.io/korenet/fabric-data@sha256:53709b141af3c6870d626a9557ed7e96e898b3d68fb1c85fe12aa118ada488e9","livenessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"initialDelaySeconds":10,"periodSeconds":30},"name":"fabric-data","ports":[{"containerPort":8080,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"initialDelaySeconds":5,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}}],"serviceAccountName":"korenet-deploy"}}}}
     creationTimestamp: "2026-04-16T14:44:46Z"
     generation: 25
     labels:
@@ -14126,7 +14128,7 @@ items:
           - secretRef:
               name: korenet-secrets
               optional: true
-          image: korenetsacr.azurecr.io/korenet/fabric-data:77.7.7@sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7
+          image: korenetsacr.azurecr.io/korenet/fabric-data@sha256:53709b141af3c6870d626a9557ed7e96e898b3d68fb1c85fe12aa118ada488e9
           imagePullPolicy: IfNotPresent
           name: fabric-data
           ports:
@@ -32255,7 +32257,7 @@ items:
           - secretRef:
               name: korenet-secrets
               optional: true
-          image: korenetsacr.azurecr.io/korenet/fabric-data:77.7.7@sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7
+          image: korenetsacr.azurecr.io/korenet/fabric-data@sha256:53709b141af3c6870d626a9557ed7e96e898b3d68fb1c85fe12aa118ada488e9
           imagePullPolicy: IfNotPresent
           name: fabric-data
           resources: {}
@@ -42155,7 +42157,7 @@ items:
           envFrom:
           - secretRef:
               name: korenet-secrets
-          image: korenetsacr.azurecr.io/treasury-assert:77.7.7@sha256:a3f7813f217041913c5eda1f8d5b805b00ecbe9c86e3450ffcea6fb12fc6e968
+          image: korenetsacr.azurecr.io/treasury-assert:77.7.9-treasuryassert-fix
           imagePullPolicy: IfNotPresent
           name: treasury-assert
           resources: {}
@@ -43912,7 +43914,7 @@ items:
         - env:
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
-          image: korenetsacr.azurecr.io/korepaymentmirror:77.7.7@sha256:b97f77961730aa9cf1c566e0ea8e42a1340d9d2c56282935af0f5b197aa9a784
+          image: korenetsacr.azurecr.io/korepaymentmirror:77.7.8-sqlcutover
           imagePullPolicy: IfNotPresent
           name: controlcenter
           resources: {}

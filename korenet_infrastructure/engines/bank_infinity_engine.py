@@ -30,7 +30,7 @@ import logging
 import os
 import re
 import uuid
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -137,6 +137,8 @@ class BankInfinityItem:
     """Generic service-contract item carried by every Infinity bank engine."""
 
     item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
+    bank_name: str = ""
+    service_type: str = "Infinity Engine"
     name: str = ""
     category: str = ""
     description: str = "Infinity pre-settlement engine item"
@@ -157,6 +159,8 @@ class BankInfinityItem:
     def to_dict(self) -> Dict[str, Any]:
         return {
             "item_id": self.item_id,
+            "bank_name": self.bank_name,
+            "service_type": self.service_type,
             "name": self.name,
             "category": self.category,
             "description": self.description,
@@ -207,6 +211,8 @@ class BankInfinityEngine:
     def create(self, **kwargs: Any) -> BankInfinityItem:
         valid_fields = {f.name for f in fields(BankInfinityItem)} - {
             "item_id",
+            "bank_name",
+            "service_type",
             "created_at",
             "updated_at",
             "bank_name",
@@ -221,11 +227,23 @@ class BankInfinityEngine:
         self._operation_count += 1
         return item
 
+    def _with_profile_labels(self, item: BankInfinityItem) -> BankInfinityItem:
+        # Older persisted records lack the new descriptive fields. Project the
+        # configured label on reads without mutating storage or readiness data.
+        if item.bank_name and item.service_type:
+            return item
+        return replace(
+            item,
+            bank_name=item.bank_name or self.profile.bank_name,
+            service_type=item.service_type or "Infinity Engine",
+        )
+
     def get(self, item_id: str) -> Optional[BankInfinityItem]:
-        return self._items.get(item_id)
+        item = self._items.get(item_id)
+        return self._with_profile_labels(item) if item is not None else None
 
     def list_all(self) -> List[BankInfinityItem]:
-        return list(self._items.values())
+        return [self._with_profile_labels(item) for item in self._items.values()]
 
     def _check(
         self,
@@ -492,7 +510,7 @@ class BankInfinityEngine:
 
     def get_dashboard(self) -> Dict[str, Any]:
         latest = self._evaluations[-1] if self._evaluations else None
-        items = list(self._items.values())
+        items = self.list_all()
         status_breakdown: Dict[str, int] = {}
         for i in items:
             status_breakdown[i.status] = status_breakdown.get(i.status, 0) + 1

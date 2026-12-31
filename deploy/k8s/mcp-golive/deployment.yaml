@@ -39,7 +39,10 @@ spec:
 
       containers:
         - name: mcp-golive
-          image: "korenetsacr.azurecr.io/mcp/golive:77.7.7@sha256:928116a1f78a132d7b822028d762eff6b1cb47a98c95bd76c57f847b8ae15ab5"
+          # 20261227-k8sstatus image: built from 229431c1efb7 which adds the
+          # k8s deployment-status source (GOLIVE_DEPLOYMENT_STATUS_SOURCE=k8s).
+          # The previous 77.7.7@928116a1 pin does not exist in ACR.
+          image: "korenetsacr.azurecr.io/mcp/golive:20261227-k8sstatus-229431c1efb7@sha256:7613a480ab94beb214e8a121eae7698e4185047b2f0457706a1f29bb61d0f974"
           imagePullPolicy: Always
 
           ports:

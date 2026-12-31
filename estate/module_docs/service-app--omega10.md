@@ -1,17 +1,17 @@
 # omega10
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-07100 |
+| Module ID | KORE-MOD-06843 |
 | Kind | service-app |
 | Category | sovereign |
 | Family | Omega |
 | Path | `services/omega10` |
-| Files / size | 231 / 955381 B |
+| Files / size | 231 / 955167 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | compliance-enforcement-sovereignty |
@@ -26,5 +26,5 @@ Implementation lives at `services/omega10`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-07100` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06843` for the full
 evidence map backing every truth state above.

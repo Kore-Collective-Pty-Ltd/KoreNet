@@ -38,19 +38,22 @@ test('buildAgentMailValue produces the agent-message envelope', () => {
   assert.ok(v.sentAtUtc);
 });
 
-test('connectorAddrs covers KoreID (when configured), connector slug and broadcasts', () => {
+test('connectorAddrs covers KoreID (when configured), connector slug but never broadcasts', () => {
   const addrs = connectorAddrs();
   assert.ok(addrs.has('chatgpt-sovereign-connector'));
-  assert.ok(addrs.has('fleet'));
-  assert.ok(addrs.has('*'));
+  assert.ok(!addrs.has('fleet'));
+  assert.ok(!addrs.has('*'));
 });
 
-test('agentMailRecipient matches only agent-message envelopes addressed to this connector', () => {
+test('agentMailRecipient matches only exact diagnostic message and ACK envelopes addressed to this connector', () => {
   const ours = { value: { kind: 'agent-message', to: 'chatgpt-sovereign-connector', message: 'hi' } };
   assert.equal(agentMailRecipient(ours), 'chatgpt-sovereign-connector');
 
   const broadcast = { value: { kind: 'agent-message', to: 'fleet', message: 'all' } };
-  assert.equal(agentMailRecipient(broadcast), 'fleet');
+  assert.equal(agentMailRecipient(broadcast), null);
+  const ack = { value: { kind: 'agent-ack', to: 'chatgpt-sovereign-connector' } };
+  assert.equal(agentMailRecipient(ack), 'chatgpt-sovereign-connector');
+  assert.equal(agentMailRecipient({value:{kind:'agent-ack',to:['chatgpt-sovereign-connector']}}), null);
 
   const foreign = { value: { kind: 'agent-message', to: 'admiral-togo', message: 'not for us' } };
   assert.equal(agentMailRecipient(foreign), null);

@@ -1,12 +1,12 @@
 # azure
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00611 |
+| Module ID | KORE-MOD-00351 |
 | Kind | infrastructure-package |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/azure`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00611` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00351` for the full
 evidence map backing every truth state above.

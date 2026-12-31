@@ -46,16 +46,22 @@ anchor records read back intact, and new writes committed with status 200.
 `2657d6f6…`; `GET /verify` read the record back; pre-restart anchors readable
 through the API; duplicate anchors correctly rejected at endorsement.
 
-After any restart, run ONE command — chaincode server *processes* don't
-survive even though all their state does:
+~~After any restart, run ONE command~~ — **superseded 2026-12-30 by the
+self-healing watchdog.** The cli container no longer runs `sleep infinity`;
+it runs a 30s watchdog loop that detects missing kvserver/docanchor/fabgw
+processes and invokes `/shared/recover.sh` automatically. Pod recreations now
+self-heal with zero manual intervention (verified live 2026-12-30: fresh pod,
+watchdog fired once, `get omega` and the REST gateway both served correctly
+with no operator command). Manual recovery remains available as a fallback:
 
 ```
-kubectl -n fabric-test exec <pod> -c cli -- sh /shared/recover.sh
+kubectl --context akskoreneet -n fabric-test exec <pod> -c cli -- sh /shared/recover.sh
 ```
 
 `recover.sh` restarts kvserver/docanchor with their recorded package IDs and
-verifies both chaincodes answer. Full re-bootstrap is only needed if the PVC
-itself is lost.
+verifies both chaincodes answer. Watchdog evidence lands in
+`/shared/cc/watchdog.log`, last recovery output in `/shared/cc/recover-last.log`.
+Full re-bootstrap is only needed if the PVC itself is lost.
 
 ## Original emptyDir notes (pre-hardening, historical)
 
