@@ -1837,6 +1837,11 @@ function agentMailRecipient(change: unknown): string | null {
 
 async function agentMailPost(corrId: string, key: string, value: Record<string, unknown>, tags: string[]): Promise<{ httpStatus: number; payload: unknown }> {
   const body = { key, value, tags, author: 'chatgpt-sovereign-connector', machine: 'mcp-sovereign-gateway', environment: 'aks/korenet-copilot' };
+  if (process.env.BENJII_AGENT_MAIL_COMMIT_ENABLED === 'true' && value['to'] === 'benjii-prime' && value['inReplyTo'] === null) {
+    if (!questConfigured()) throw new Error('Recipient commit requires authenticated QUEST');
+    // No fallback to the legacy unverified shared-memory write.
+    return benjiiDelegateSignedRequest('/api/v1/agent-mail/commit', body, corrId);
+  }
   return questConfigured()
     ? benjiiDelegateSignedRequest(`/api/v1/memory/${AGENT_MAIL_NAMESPACE}/entries`, body, corrId)
     : benjiiDelegateRequest('POST', `/api/v1/memory/${AGENT_MAIL_NAMESPACE}/entries`, body, corrId);
