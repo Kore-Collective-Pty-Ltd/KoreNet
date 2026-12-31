@@ -403,10 +403,12 @@ const classificationRecord = z.object({
 function classifyConsistent(states: readonly ClassificationState[]): { consistent: boolean; defects: string[] } {
   const defects: string[] = [];
   const s = new Set(states);
+  if (!states.length || states.some(state => !CLASSIFICATION_STATES.includes(state))) defects.push('INVALID_CLASSIFICATION_STATE');
+  if (s.size !== states.length) defects.push('DUPLICATE_CLASSIFICATION_STATE');
   if ([...SIMULATION_FAMILY].some(x => s.has(x)) && [...PRODUCTION_FAMILY].some(x => s.has(x))) {
     defects.push('SIMULATION_AND_PRODUCTION_CONFLICT — a shadow/simulation cannot be classified as production execution');
   }
-  if (s.has('COMPLETED') && !s.has('PRODUCTION_EXECUTION') && !s.has('DELIVERED')) {
+  if (s.has('COMPLETED') && !s.has('PRODUCTION_EXECUTION')) {
     defects.push('COMPLETED_WITHOUT_EXECUTION_EVIDENCE');
   }
   if (s.has('INDEPENDENTLY_VERIFIED') && !s.has('COMPLETED')) {
@@ -418,55 +420,75 @@ function classifyConsistent(states: readonly ClassificationState[]): { consisten
   return { consistent: defects.length === 0, defects };
 }
 
+// Caller-supplied evidence kinds and references are review inputs, not trusted
+// receipts. This local projection can only remove contradictory claims. It
+// cannot promote dispatch, delivery or acknowledgement to execution; nor can
+// it remove a genuine simulation label without authoritative source proof.
+function classificationDemotion(states: ClassificationState[]): ClassificationState[] {
+  const retained = [...new Set(states.filter(state => !PRODUCTION_FAMILY.has(state)))];
+  const corrected = retained.some(state => TERMINAL_FAMILY.has(state))
+    ? retained.filter(state => state !== 'RUNNING') : retained;
+  return corrected.length ? corrected : ['BLOCKED'];
+}
+
+function isClassificationProjection(record: Obj | undefined): record is Obj & { currentStates: ClassificationState[]; lineage: Obj[] } {
+  return Boolean(record && Array.isArray(record.currentStates) && record.currentStates.length &&
+    record.currentStates.every(state => CLASSIFICATION_STATES.includes(state as ClassificationState)) &&
+    Array.isArray(record.lineage));
+}
+
 export function classificationInspect(args: Obj, caller?: CallerIdentity) {
   const store = adminStore('classification');
   const ref = args.reference !== undefined ? z.string().min(1).max(200).parse(args.reference) : undefined;
   if (ref) {
     const record = storeGet(store, ref);
-    if (!record) throw new Error(`Classification record '${ref}' not found`);
-    const states = Array.isArray(record.currentStates) ? record.currentStates as ClassificationState[] : [];
-    return { record, consistency: classifyConsistent(states) };
+    if (!isClassificationProjection(record)) throw new Error(`Local classification projection '${ref}' not found`);
+    return { record, consistency: classifyConsistent(record.currentStates), source: 'LOCAL_PROJECTION_ONLY',
+      authoritativeSourceVerified: false };
   }
-  const records = store ? (store.values() as unknown as Obj[]) : [];
-  const inconsistent = records.filter(r => !classifyConsistent((r.currentStates as ClassificationState[]) ?? []).consistent);
+  const records = (store ? store.values() : []).filter(isClassificationProjection);
+  const inconsistent = records.filter(r => !classifyConsistent(r.currentStates).consistent);
   return {
     records: records.length,
-    inconsistent: inconsistent.map(r => ({ reference: r.reference, defects: classifyConsistent((r.currentStates as ClassificationState[]) ?? []).defects })),
-    model: CLASSIFICATION_STATES,
-    storeAvailable: Boolean(store),
+    inconsistent: inconsistent.map(r => ({ reference: r.reference, defects: classifyConsistent(r.currentStates).defects })),
+    model: CLASSIFICATION_STATES, storeAvailable: Boolean(store),
+    source: 'LOCAL_PROJECTION_ONLY', authoritativeSourceVerified: false,
   };
 }
 
 export function classificationRepairPlan(args: Obj, caller?: CallerIdentity) {
   const observations = z.array(classificationRecord).min(1).max(200).parse(args.observations);
+  const store = adminStore('classification');
   const operations: Obj[] = [];
+  const seen = new Set<string>();
   for (const obs of observations) {
+    if (seen.has(obs.reference)) throw new Error('Duplicate classification observation reference');
+    seen.add(obs.reference);
     const check = classifyConsistent(obs.states);
     if (check.consistent) continue;
-    // Evidence-backed correction: keep whichever family has evidence; if both
-    // or neither has evidence, demote to the least-claimed consistent set.
-    const evidencedKinds = new Set(obs.evidence.map(e => e.kind));
-    const hasExecutionEvidence = ['dispatch_receipt', 'delivery_receipt', 'ack', 'runtime_telemetry', 'completion_receipt', 'verification_receipt'].some(k => evidencedKinds.has(k));
-    const corrected: ClassificationState[] = hasExecutionEvidence
-      ? obs.states.filter(s => !SIMULATION_FAMILY.has(s))
-      : obs.states.filter(s => !PRODUCTION_FAMILY.has(s));
-    const finalStates = corrected.length ? [...new Set(corrected)] : ['BLOCKED' as ClassificationState];
+    const prior = storeGet(store, obs.reference);
+    const localRecordMatched = isClassificationProjection(prior) && sha256(prior.currentStates) === sha256(obs.states);
+    const corrected = classificationDemotion(obs.states);
     operations.push({
-      op: 'CORRECT_CLASSIFICATION', reference: obs.reference,
-      priorStates: obs.states, correctedStates: finalStates,
-      defects: check.defects,
-      rule: hasExecutionEvidence ? 'execution evidence present — simulation labels removed' : 'no execution evidence — production labels demoted',
+      op: 'CORRECT_LOCAL_CLASSIFICATION_PROJECTION', reference: obs.reference,
+      priorStates: obs.states, correctedStates: corrected,
+      defects: check.defects, rule: 'Demotion only; preserve simulation; dispatch/delivery/ack are not execution',
+      localProjectionOnly: true, localRecordMatched,
+      sourceRecordDigest: localRecordMatched ? sha256(prior) : null,
+      evidenceStatus: 'UNVERIFIED_CALLER_ASSERTIONS', evidenceReferences: obs.evidence,
+      authoritativeSourceVerified: false, executionVerified: false,
     });
   }
-  const plan = newPlan('classification', operations,
-    observations, creatorOf(caller));
-  const store = adminStore('classification');
+  const plan = newPlan('classification', operations, observations, creatorOf(caller));
   const persisted = persistPlan(store, plan);
+  const canApply = persisted.persisted && operations.length > 0 && operations.every(op => op.localRecordMatched === true);
   return {
     plan, correctionCount: operations.length, skippedConsistent: observations.length - operations.length,
-    persisted: persisted.persisted, storeAvailable: Boolean(store),
-    requiredPhrase: `CONFIRM CLASSIFICATION REPAIR APPLY: ${plan.reference}`,
-    note: 'Corrections are append-only audit events; historical evidence is preserved, never rewritten.',
+    persisted: persisted.persisted, storeAvailable: Boolean(store), canApply,
+    requiredPhrase: canApply ? `CONFIRM CLASSIFICATION REPAIR APPLY: ${plan.reference}` : null,
+    source: 'LOCAL_PROJECTION_ONLY', authoritativeSourceVerified: false,
+    blocker: canApply ? null : 'NO_MATCHING_LOCAL_PREIMAGE_OR_NO_CORRECTIONS',
+    note: 'Caller evidence remains unverified. This plan cannot update the authoritative orchestration record or promote execution.',
   };
 }
 
@@ -475,35 +497,59 @@ export function classificationRepairApply(args: Obj, corrId: string, caller?: Ca
   const planId = z.string().min(1).max(200).parse(args.planId);
   const store = adminStore('classification');
   const plan = storeGet(store, planId) as unknown as PlanRecord | undefined;
-  if (!plan) throw new Error(`Classification repair plan '${planId}' not found`);
-  if (plan.state !== 'PLANNED' && plan.state !== 'BLOCKED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable`);
+  if (!store || !plan || plan.domain !== 'classification') throw new Error(`Classification repair plan '${planId}' not found`);
+  if (plan.state !== 'PLANNED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable without reconciliation`);
   requireConfirm(`CONFIRM CLASSIFICATION REPAIR APPLY: ${planId}`, args.confirm);
+  if (!plan.operations.length || sha256(plan.operations) !== plan.planSha256) throw new Error('Invalid or empty classification plan');
+  // Preflight all targets before reserving the one-shot application. Legacy
+  // plans and caller-only records never acquire a trusted local preimage.
+  const validate = (op: Obj, prior: Obj | undefined): void => {
+    if (op.op !== 'CORRECT_LOCAL_CLASSIFICATION_PROJECTION' || op.localProjectionOnly !== true ||
+        op.localRecordMatched !== true || !isClassificationProjection(prior) ||
+        sha256(prior) !== op.sourceRecordDigest || sha256(prior.currentStates) !== sha256(op.priorStates) ||
+        sha256(classificationDemotion(prior.currentStates)) !== sha256(op.correctedStates)) {
+      throw new Error('Local classification preimage unavailable, stale, or correction not permitted');
+    }
+  };
+  for (const op of plan.operations) validate(op, store.get(String(op.reference)));
+  const reserved = appendEvent({ ...plan, state: 'BLOCKED' as const,
+    blocker: 'APPLICATION_IN_PROGRESS_RECONCILE_IF_INTERRUPTED' }, 'LOCAL_PROJECTION_APPLY_RESERVED', { correlationId: corrId });
+  store.update(planId, current => {
+    if (current.state !== 'PLANNED' || sha256(current) !== sha256(plan)) throw new Error('Classification plan changed');
+    return reserved as unknown as Record<string, unknown>;
+  });
 
   let applied = 0;
-  for (const op of plan.operations) {
-    const ref = String(op.reference);
-    const prior = storeGet(store, ref) as unknown as { currentStates?: ClassificationState[]; lineage?: Obj[] } | undefined;
-    const correctionEvent = {
-      at: now(), event: 'CLASSIFICATION_CORRECTION', planId, correlationId: corrId,
-      priorStates: op.priorStates, correctedStates: op.correctedStates, defects: op.defects, rule: op.rule,
-    };
-    if (prior && (prior as Obj)['reference'] === ref) {
-      const next = { ...prior, currentStates: op.correctedStates as ClassificationState[], lineage: [...(prior.lineage ?? []), correctionEvent] };
-      store!.update(ref, () => next as Record<string, unknown>);
-    } else {
-      store!.create(ref, {
-        reference: ref, currentStates: op.correctedStates as ClassificationState[],
-        lineage: [
-          { at: now(), event: 'CLASSIFICATION_ESTABLISHED_FROM_REPAIR', planId, correlationId: corrId, correctedStates: op.correctedStates },
-          correctionEvent,
-        ],
-      } as Record<string, unknown>);
+  try {
+    for (const op of plan.operations) {
+      const ref = String(op.reference);
+      store.update(ref, prior => {
+        validate(op, prior);
+        if (!isClassificationProjection(prior)) throw new Error('Local classification projection not available');
+        const event = { at: now(), event: 'LOCAL_CLASSIFICATION_PROJECTION_CORRECTION', planId, correlationId: corrId,
+          priorStates: op.priorStates, correctedStates: op.correctedStates, defects: op.defects, rule: op.rule,
+          authoritativeSourceVerified: false, executionVerified: false };
+        return { ...prior, currentStates: op.correctedStates, lineage: [...prior.lineage, event] };
+      });
+      const readback = store.get(ref);
+      if (!isClassificationProjection(readback) || sha256(readback.currentStates) !== sha256(op.correctedStates)) {
+        throw new Error('Local correction readback unavailable');
+      }
+      applied++;
     }
-    applied += 1;
+  } catch {
+    const blocked = appendEvent({ ...reserved, blocker: 'LOCAL_STORE_CONFLICT_OR_READBACK_FAILED' },
+      'LOCAL_PROJECTION_APPLY_INTERRUPTED', { verifiedLocalCorrections: applied, correlationId: corrId });
+    persistPlan(store, blocked);
+    return { planId, applied, state: blocked.state, blocker: blocked.blocker,
+      authoritativeSourceApplied: false, authoritativeSourceVerified: false, reconciliationRequired: true };
   }
-  const updated = appendEvent({ ...plan, state: 'APPLY_APPROVED' as const }, 'CORRECTIONS_APPLIED', { applied });
+  const updated = appendEvent({ ...reserved, state: 'APPLY_APPROVED' as const, blocker: null },
+    'LOCAL_PROJECTION_CORRECTIONS_READ_BACK', { applied, correlationId: corrId });
   persistPlan(store, updated);
-  return { planId, applied, state: updated.state, note: 'Corrections appended as audit events; prior states retained in lineage.' };
+  return { planId, applied, state: updated.state, localProjectionApplied: true,
+    authoritativeSourceApplied: false, authoritativeSourceVerified: false, executionVerified: false,
+    note: 'Local projection corrected and read back; authoritative orchestration repair requires a separate verified source binding.' };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -891,9 +937,9 @@ export const ADMIN_TOOL_SPECS: Record<string, { desc: string; props: Record<stri
   'gateways.reconcile.rollback': { desc: 'STATE-CHANGING — record rollback of an applied reconcile plan. Requires KoreNet.Write + exact confirm: "CONFIRM GATEWAYS RECONCILE ROLLBACK: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
   'gateways.drift.detect': { desc: 'Detect live drift between the canonical registry and the served gateway catalogue', props: {} },
   'gateways.certification.verify': { desc: 'Verify one gateway is registered AND discoverable via authenticated tools/list or health probe', props: { server: { type: 'string' } }, required: ['server'] },
-  'orchestration.classification.inspect': { desc: 'Inspect classification records and consistency defects (shadow vs production separation)', props: { reference: { type: 'string' } } },
-  'orchestration.classification.repair.plan': { desc: 'Plan evidence-backed classification corrections from supplied observations', props: { observations: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['observations'] },
-  'orchestration.classification.repair.apply': { desc: 'STATE-CHANGING — append classification corrections. Requires KoreNet.Write + exact confirm: "CONFIRM CLASSIFICATION REPAIR APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
+  'orchestration.classification.inspect': { desc: 'Inspect local classification projections and consistency defects; never assert authoritative state', props: { reference: { type: 'string' } } },
+  'orchestration.classification.repair.plan': { desc: 'Plan conservative local classification demotions; supplied evidence references are unverified', props: { observations: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['observations'] },
+  'orchestration.classification.repair.apply': { desc: 'STATE-CHANGING — append local classification projection demotions only, with matched durable preimage. Requires KoreNet.Write + exact confirm: "CONFIRM CLASSIFICATION REPAIR APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
   'fleet.response.inspect': { desc: 'Inspect durable agent response mailbox: delivery/ack/response states, dead letters', props: {} },
   'fleet.response.reconcile.plan': { desc: 'Plan redelivery/dead-letter review for failed outbound agent messages (idempotent)', props: {} },
   'fleet.response.reconcile.apply': { desc: 'STATE-CHANGING — redeliver failed outbound messages. Requires KoreNet.Write + exact confirm: "CONFIRM FLEET RESPONSE APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
