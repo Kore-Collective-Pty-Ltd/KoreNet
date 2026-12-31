@@ -4,13 +4,10 @@
 # Runs the orphan-session-janitor logic every 5 minutes using the service
 # principal in korenet-secrets (KORENET_MSSQL_SP_CONNECTION_STRING).
 #
-# PREREQUISITE: a dbo must first apply
-#   Scripts/sql/orphan-session-janitor-grants.sql
-# granting ALTER ANY CONNECTION + VIEW DATABASE PERFORMANCE STATE to
-# [806affba-91cf-427b-b5bd-2442e24b4961].
-#
-# Until that grant is applied the job runs but every KILL fails with a
-# permission error — visible in pod logs, harmless otherwise.
+# PREREQUISITE: Scripts/sql/orphan-session-janitor-grants.sql — applied
+# 2026-12-31 via korenet_svc_login (db_owner). Grants KILL DATABASE
+# CONNECTION + VIEW DATABASE PERFORMANCE STATE to [KoreNet Email Service]
+# (service principal 806affba-91cf-427b-b5bd-2442e24b4961).
 #
 # Deploy: kubectl apply -f deploy/k8s/sql-session-janitor.yaml
 apiVersion: batch/v1
