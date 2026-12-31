@@ -189,7 +189,13 @@ public static class SigningApprovalPolicy
             {
                 ValidateIssuer = true, ValidateAudience = true, RequireExpirationTime = true,
                 ValidIssuer = issuer, ValidAudience = "korenet-internal-approval",
-                ValidateIssuerSigningKey = true, IssuerSigningKey = new RsaSecurityKey(rsa),
+                ValidateIssuerSigningKey = true,
+                // The imported RSA instance is disposed at the end of this call. A
+                // cached provider can retain it and fail subsequent checks of this key.
+                IssuerSigningKey = new RsaSecurityKey(rsa)
+                {
+                    CryptoProviderFactory = new CryptoProviderFactory { CacheSignatureProviders = false }
+                },
                 ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
                 ClockSkew = TimeSpan.Zero, ValidateLifetime = true
             }, out var valid);
