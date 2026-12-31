@@ -1,6 +1,0 @@
-{
-  "maxFindings": 0,
-  "note": "Omega gap G-P0-016: baseline only shrinks. Current estate scan reports 0 fabricated write endpoints across services/, api/, apps/, portals/. Lower maxFindings only when the count drops; never raise it.",
-  "audit": "Scripts/audit_fabricated_write_endpoints.py",
-  "updated": "2026-12-02"
-}

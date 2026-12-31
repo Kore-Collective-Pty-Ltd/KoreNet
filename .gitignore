@@ -465,6 +465,7 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 
 # generated ACR/build-context mirrors — never source
 .vp-ctx/
+_kapi-ctx/
 .wave26-ctx/
 .wave27-modctx/
 
