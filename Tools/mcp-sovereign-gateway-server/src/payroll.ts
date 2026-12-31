@@ -61,6 +61,8 @@ export async function payrollRosterSummary(read: PayrollCrmReader): Promise<Reco
   let count = 0, missingBank = 0, missingIdentity = 0, invalidCurrency = 0;
   const ids = new Set<string>();
   const currencies = new Map<string, number>();
+  const addresses = new Map<string, number>();
+  let omittedKoreId = 0, unusableKoreId = 0, missingAddress = 0;
   for (let page = 1; page <= MAX_PAGES; page++) {
     const data = (await read(`${ROSTER_PATH}?status=ACTIVE&limit=100&page=${page}`)) as CrmRosterPage;
     if (!data || !Number.isSafeInteger(data.total) || (data.total as number) < 0 || (data.total as number) > MAX_EMPLOYEES
@@ -76,14 +78,29 @@ export async function payrollRosterSummary(read: PayrollCrmReader): Promise<Reco
       if (/^[A-Z]{3}$/.test(currency)) currencies.set(currency, (currencies.get(currency) ?? 0) + 1); else invalidCurrency++;
       const account = String(raw['account_number'] ?? '').trim();
       if (!account || /^(KORE-|SSI-|NOSTRO-|VAULT-)/i.test(account) || !String(raw['bank_name'] ?? '').trim()) missingBank++;
-      if (!String(raw['kore_id'] ?? '').trim()) missingIdentity++;
+      // Report schema omissions separately from empty payroll fields. Never
+      // derive a KoreID from another identifier or count a non-string as a link.
+      const identity = raw['kore_id'];
+      if (!Object.prototype.hasOwnProperty.call(raw, 'kore_id')) omittedKoreId++;
+      else if (identity != null && typeof identity !== 'string') unusableKoreId++;
+      if (typeof identity !== 'string' || !identity.trim()) missingIdentity++;
+      const email = typeof raw['email'] === 'string' ? raw['email'].trim().toLowerCase() : '';
+      if (!email) missingAddress++;
+      else addresses.set(email, (addresses.get(email) ?? 0) + 1);
     }
     if (count > total) throw new Error('ROSTER_PAGINATION_MISMATCH');
     if (count === total) {
+      const shared = [...addresses.values()].filter(n => n > 1);
       return {
         state: 'READ_ONLY_SNAPSHOT', activeCount: count,
         currencyCounts: Object.fromEntries(currencies),
         invalidCurrency, missingOrInternalBankDestination: missingBank, missingKoreId: missingIdentity,
+        identityDiagnostics: {
+          scope: 'ACTIVE_EXPORT_ONLY', omittedKoreIdField: omittedKoreId,
+          invalidKoreIdType: unusableKoreId, missingOrOmittedEmail: missingAddress,
+          sharedEmailGroups: shared.length, sharedEmailRows: shared.reduce((sum, n) => sum + n, 0),
+          allocationMatch: 'NOT_VERIFIED',
+        },
         bankOwnership: 'NOT_VERIFIED', fastPass: 'NOT_VERIFIED', eternalGateway: 'NOT_VERIFIED',
         treaties: 'NOT_VERIFIED', carb: 'NOT_VERIFIED', statutory: 'NOT_VERIFIED', preload: 'NOT_VERIFIED',
       };

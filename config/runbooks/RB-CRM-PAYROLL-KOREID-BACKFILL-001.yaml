@@ -1,21 +1,19 @@
 runbookId: RB-CRM-PAYROLL-KOREID-BACKFILL-001
-version: "1.1.0"
+version: "1.2.0"
 status: ACTIVE
 title: CRM Payroll KoreID Backfill
 risk: MEDIUM
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-PAYROLL-KOREID-BACKFILL-001"
 summary: >
-  Writes the already-issued KoreID onto the payroll row of each employee whose
+  Writes the already-issued KoreID onto the payroll row of each ACTIVE employee whose
   kore_id is currently empty. The value is copied from the KoreID allocation
   record for that exact email address; nothing is minted, derived or formatted
   by this runbook. Salary, account number, status, screening and every other
   payroll field are untouched.
 problem: >
-  crm_payroll_employees.kore_id is empty on all 305 rows, so payroll carries no
-  link to the 294 identities already issued. KoreBank activation therefore has to
-  resolve identity from an out-of-band allocation list instead of from the
-  payroll record itself, and no system of record joins an employee to their
-  sovereign identity.
+  A missing payroll link prevents direct reconciliation with issued identities.
+  Re-measure against the current roster and approved allocation export for
+  each run. The active headcount is not the eligible row count.
 derivation:
   rule: >
     An employee's KoreID is the kore_id on the ACTIVE allocation record whose
@@ -64,8 +62,8 @@ parameters:
     export is not committed — it carries employee identities — so the approval
     binds the exact file that was reviewed. A changed mapping refuses.
 persistence:
-  database: korenet_crm
-  table: public.crm_payroll_employees
+  database: KoreNetProd
+  table: crm.crm_payroll_employees
   columns:
     - kore_id
     - updated_at
@@ -76,14 +74,15 @@ inputs:
     CSV with header columns email, kore_id and status. Only rows with
     status = ACTIVE are eligible; every other row is ignored.
 implementation:
-  executionPath: fixed-scope-atomic-postgres
+  executionPath: fixed-scope-atomic-azure-sql
   scriptPath: Scripts/rb_crm_payroll_koreid_backfill_001.py
   registrationStatus: PENDING_OWNER_REGISTRATION
   implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_CRM_PAYROLL_KOREID_BACKFILL
 refusals:
   - mapping file is absent, unreadable, or its SHA-256 differs from mappingSha256
-  - mapping contains a duplicate email
+  - mapping contains a duplicate ACTIVE email or KoreID, or an incomplete ACTIVE row
+  - the proposed KoreID is already linked to another payroll row
   - live eligible count does not equal expectedRowCount
   - an eligible email appears on more than one payroll row
   - update affects a different number of rows than expected

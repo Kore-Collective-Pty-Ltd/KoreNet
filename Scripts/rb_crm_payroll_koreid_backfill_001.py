@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Backfill crm_payroll_employees.kore_id from already-issued KoreIDs.
 
-Payroll carries no link to the 294 issued identities, so KoreBank activation has
-to resolve identity out of band. This copies the KoreID that was already issued
-for an employee's exact email onto their payroll row.
+Copy an already-issued KoreID to the active payroll row that uniquely matches
+the employee's email address.
 
 It never mints an identity. Issuance is a separate governed act, and an employee
 with no ACTIVE allocation record keeps an empty kore_id and is reported. Matching
 is by email only: names are not unique in the roster, and a near-match would
 attach one employee's sovereign identity to another employee's salary record.
 """
+from collections import Counter
 import csv
 import hashlib
 import json
@@ -70,7 +70,8 @@ def connect_sql(raw: str):
 def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
     """Read the allocation export, binding it to the reviewed SHA-256."""
     try:
-        payload = open(path, "rb").read()
+        with open(path, "rb") as source:
+            payload = source.read()
     except OSError as error:
         fail(f"KoreID allocation export unreadable: {type(error).__name__}")
     actual = hashlib.sha256(payload).hexdigest()
@@ -79,18 +80,61 @@ def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
 
     mapping: dict[str, str] = {}
     reader = csv.DictReader(payload.decode("utf-8-sig").splitlines())
+    if sorted(reader.fieldnames or []) != ["email", "kore_id", "status"]:
+        fail("allocation export must contain exactly email, kore_id and status")
+    issued = set()
     for row in reader:
+        if None in row or None in row.values():
+            fail("invalid allocation CSV row")
         email = (row.get("email") or "").strip().lower()
         kore_id = (row.get("kore_id") or "").strip()
         status = (row.get("status") or "").strip().upper()
-        if not email or not kore_id or status != "ACTIVE":
+        if status != "ACTIVE":
             continue
-        if email in mapping and mapping[email] != kore_id:
-            fail(f"allocation export maps one email to two KoreIDs: {email}")
+        if not email or not kore_id:
+            fail("incomplete ACTIVE allocation")
+        if email in mapping or kore_id.casefold() in issued:
+            fail("duplicate ACTIVE email or KoreID in allocation export")
+        issued.add(kore_id.casefold())
         mapping[email] = kore_id
     if not mapping:
         fail("allocation export contains no ACTIVE KoreID rows")
     return mapping
+
+
+def roster_snapshot(cursor):
+    """Keep the minimum comparison fields inside the locked transaction."""
+    cursor.execute(
+        f"""SELECT id, {EMAIL_KEY}, status, kore_id
+            FROM {TABLE}"""
+    )
+    rows = {}
+    for key, email, status, identity in cursor.fetchall():
+        if key is None or key in rows:
+            fail("payroll row key is missing or duplicated")
+        rows[key] = (email, status, identity)
+    return rows
+
+
+def select_matches(before, mapping):
+    # Include inactive and populated rows in collision checks, never in writes.
+    counts = Counter(email for email, _, _ in before.values() if email)
+    linked = {identity.strip().casefold() for _, _, identity in before.values()
+              if identity and identity.strip()}
+    eligible = {}
+    missing = 0
+    for key, (email, status, identity) in before.items():
+        if status != "ACTIVE" or (identity and identity.strip()):
+            continue
+        missing += 1
+        if email not in mapping:
+            continue
+        if counts[email] != 1:
+            fail("mapped address is shared across payroll rows")
+        if mapping[email].casefold() in linked:
+            fail("mapped identity is already assigned to another payroll row")
+        eligible[key] = mapping[email]
+    return eligible, missing - len(eligible)
 
 
 def main() -> None:
@@ -108,11 +152,11 @@ def main() -> None:
         fail("executionIntentObject mismatch")
 
     expected_count = parameters.get("expectedRowCount")
-    if not isinstance(expected_count, int) or expected_count < 1:
+    if type(expected_count) is not int or expected_count < 1:
         fail("expectedRowCount must be a positive integer")
 
     expected_sha256 = parameters.get("mappingSha256")
-    if not isinstance(expected_sha256, str) or len(expected_sha256) != 64:
+    if not isinstance(expected_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
         fail("mappingSha256 must be a 64-character SHA-256 hex digest")
 
     mapping_path = os.environ.get("KOREID_ALLOCATION_PATH", "").strip()
@@ -132,30 +176,8 @@ def main() -> None:
             cursor.execute(LOCK_STATEMENT)
             cursor.fetchone()
 
-            # Only rows whose address maps to an issued identity and appears once.
-            cursor.execute(
-                f"""
-                SELECT {EMAIL_KEY} AS email, COUNT(*) AS [rows]
-                FROM {TABLE}
-                WHERE email IS NOT NULL AND {EMPTY_KORE_ID}
-                GROUP BY {EMAIL_KEY}
-                """
-            )
-            counts = {email: rows for email, rows in cursor.fetchall()}
-
-            eligible = {
-                email: kore_id
-                for email, kore_id in mapping.items()
-                if counts.get(email) == 1
-            }
-            ambiguous = sorted(
-                email for email in mapping if counts.get(email, 0) > 1
-            )
-            if ambiguous:
-                fail(
-                    f"{len(ambiguous)} mapped email(s) appear on more than one "
-                    "payroll row; resolve the duplicates before backfilling"
-                )
+            before = roster_snapshot(cursor)
+            eligible, unmapped = select_matches(before, mapping)
 
             if len(eligible) != expected_count:
                 fail(
@@ -163,8 +185,8 @@ def main() -> None:
                     f"{len(eligible)} rows currently eligible; re-measure before approving"
                 )
 
-            cursor.execute(f"SELECT COUNT(*) FROM {TABLE} WHERE NOT ({EMPTY_KORE_ID})")
-            populated_before = cursor.fetchone()[0]
+            populated_before = sum(bool(value and value.strip())
+                                   for _, _, value in before.values())
 
             if parameters.get("execute") is not True:
                 connection.rollback()
@@ -175,7 +197,7 @@ def main() -> None:
                             "runbookId": RUNBOOK_ID,
                             "eligibleRows": len(eligible),
                             "populatedBefore": populated_before,
-                            "unmappedRemaining": len(counts) - len(eligible),
+                            "unmappedRemaining": unmapped,
                             "mintsIdentity": False,
                         },
                         separators=(",", ":"),
@@ -184,37 +206,29 @@ def main() -> None:
                 return
 
             updated = 0
-            for email, kore_id in sorted(eligible.items()):
+            expected = before.copy()
+            for key, kore_id in eligible.items():
+                email, status, _ = before[key]
                 cursor.execute(
                     f"""
                     UPDATE {TABLE}
                     SET kore_id = ?, updated_at = ?
-                    WHERE {EMAIL_KEY} = ? AND {EMPTY_KORE_ID}
+                    WHERE id = ? AND {EMAIL_KEY} = ? AND status = N'ACTIVE'
+                      AND {EMPTY_KORE_ID}
                     """,
-                    (kore_id, now, email),
+                    (kore_id, now, key, email),
                 )
-                updated += cursor.rowcount
+                if cursor.rowcount != 1:
+                    fail("expected exactly one affected payroll row")
+                updated += 1
+                expected[key] = (email, status, kore_id)
 
-            if updated != expected_count:
-                fail(f"update affected {updated} rows, expected {expected_count}")
-
-            cursor.execute(f"SELECT COUNT(*) FROM {TABLE} WHERE NOT ({EMPTY_KORE_ID})")
-            populated_after = cursor.fetchone()[0]
-            if populated_after != populated_before + expected_count:
-                fail("populated-row count moved by more than the eligible set")
-
-            # Every written value must be the mapped identity for that address.
-            cursor.execute(
-                f"""
-                SELECT {EMAIL_KEY}, kore_id
-                FROM {TABLE}
-                WHERE updated_at = ? AND NOT ({EMPTY_KORE_ID})
-                """,
-                (now,),
-            )
-            for email, kore_id in cursor.fetchall():
-                if eligible.get(email) != kore_id:
-                    fail(f"row for {email} does not carry its mapped KoreID")
+            # A timestamp filter can miss rows if SQL rounds the write time.
+            # Compare every assignment, including rows outside the eligible set.
+            after = roster_snapshot(cursor)
+            if after != expected:
+                fail("payroll identity readback differs from the approved mapping")
+            populated_after = populated_before + updated
 
             connection.commit()
 
