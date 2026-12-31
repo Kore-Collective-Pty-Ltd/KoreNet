@@ -1,5 +1,6 @@
 using Common.Fabric.Payments;
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -57,6 +58,7 @@ using Common.Fabric.LedgerLayers.SLT;
 using Common.Fabric.LedgerLayers.DLT;
 using Common.Fabric.LedgerLayers.BEL;
 using Common.Fabric.LedgerLayers.Orchestrator;
+using Common.Fabric.LedgerLayers.Persistence;
 
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Services;
@@ -1234,6 +1236,21 @@ namespace Common.Fabric
             services.AddScoped<IBELLedgerLayer, BELLedgerLayer>();
             services.AddScoped<ILedgerLayerOrchestrator, LedgerLayerOrchestrator>();
 
+            // Durable backing for the SLT/DLT/BEL layers. Registered only when a
+            // SQL connection string resolves — without one the layers stay
+            // memory-only (tests and non-SQL hosts keep prior behaviour). The
+            // store self-provisions the ledger_layers schema on first use via
+            // EF migrations, so no host startup hook is required.
+            var ledgerLayersCs = ResolveLedgerLayersConnectionString(config);
+            if (!string.IsNullOrWhiteSpace(ledgerLayersCs))
+            {
+                services.AddDbContext<LedgerLayerDbContext>(options =>
+                    options.UseSqlServer(ledgerLayersCs));
+                services.AddScoped<ILedgerLayerStore>(sp => new SqlLedgerLayerStore(
+                    sp.GetRequiredService<LedgerLayerDbContext>(),
+                    sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SqlLedgerLayerStore>>()));
+            }
+
             services.AddScoped<IAlieConfigValidationService, AlieConfigValidationService>();
             services.AddScoped<IAlieConfigRegistryService, AlieConfigRegistryService>();
             services.AddScoped<IAliePolicyEnforcementService, AliePolicyEnforcementService>();
@@ -1600,6 +1617,38 @@ namespace Common.Fabric
         private static string DescribeImplementation(ServiceDescriptor descriptor) =>
             descriptor.ImplementationType?.FullName
             ?? (descriptor.ImplementationFactory is not null ? "<factory>" : descriptor.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+
+        /// <summary>
+        /// Resolves the SQL connection string for the ledger-layer store.
+        /// Dedicated key first, then the shared KoreNet SQL keys hosts already
+        /// configure, then the well-known env vars. Returns null when nothing
+        /// resolves — the layers then run memory-only.
+        /// </summary>
+        private static string? ResolveLedgerLayersConnectionString(IConfiguration config)
+        {
+            string?[] candidates =
+            {
+                config.GetConnectionString("LedgerLayersDb"),
+                config.GetConnectionString("GenesisDb"),
+                config.GetConnectionString("PostingDb"),
+                config.GetConnectionString("KoreNetDb"),
+                config.GetConnectionString("FabricDb"),
+                config.GetConnectionString("DefaultConnection"),
+                config.GetConnectionString("VaultDb"),
+                Environment.GetEnvironmentVariable("LEDGER_LAYERS_DB_CONNECTION"),
+                Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+                Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
+                Environment.GetEnvironmentVariable("GENESIS_ACTIVATION_DB_CONNECTION"),
+            };
+            foreach (var c in candidates)
+            {
+                if (!string.IsNullOrWhiteSpace(c)
+                    && !(c.StartsWith("${", StringComparison.Ordinal) && c.EndsWith('}'))
+                    && !(c.StartsWith("#{", StringComparison.Ordinal) && c.EndsWith("}#")))
+                    return c;
+            }
+            return null;
+        }
 
         /// <summary>
         /// Internal sentinel recording what <see cref="AddCommonFabric"/> intended

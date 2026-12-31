@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.LedgerLayers.Interfaces;
 using Common.Fabric.LedgerLayers.Models;
+using Common.Fabric.LedgerLayers.Persistence;
 using Common.Fabric.Services;
 
 namespace Common.Fabric.LedgerLayers.BEL
@@ -19,12 +20,15 @@ namespace Common.Fabric.LedgerLayers.BEL
         private readonly ILogger<BELLedgerLayer> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly ILedgerLayerStore? _store;
 
         private readonly ConcurrentDictionary<string, LedgerEntry> _entries = new();
         private readonly ConcurrentDictionary<string, BlockchainAnchor> _anchors = new();
         private readonly ConcurrentDictionary<string, SmartContractRecord> _contracts = new();
         private long _blockNumber;
         private string _chainHead = string.Empty;
+        private bool _hydrated;
+        private readonly SemaphoreSlim _hydrateLock = new(1, 1);
 
         private static readonly string[] SupportedChains = new[]
         {
@@ -37,14 +41,65 @@ namespace Common.Fabric.LedgerLayers.BEL
         public BELLedgerLayer(
             ILogger<BELLedgerLayer> logger,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            ILedgerLayerStore? store = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _store = store;
             _chainHead = ComputeHash("BEL_GENESIS_ANCHOR");
-            _logger.LogInformation("BEL LEDGER LAYER: Initialized - Blockchain-Enhanced Ledger active with {ChainCount} supported chains",
-                SupportedChains.Length);
+            _logger.LogInformation("BEL LEDGER LAYER: Initialized - Blockchain-Enhanced Ledger active with {ChainCount} supported chains (persistence={Persistence})",
+                SupportedChains.Length, store != null ? "durable" : "memory-only");
+        }
+
+        private async Task EnsureHydratedAsync(CancellationToken ct)
+        {
+            if (_store == null || _hydrated) return;
+            await _hydrateLock.WaitAsync(ct);
+            try
+            {
+                if (_hydrated) return;
+                var snapshot = await _store.LoadSnapshotAsync(LedgerLayerType.BEL, ct);
+                foreach (var entry in snapshot.Entries)
+                    _entries[entry.EntryId] = entry;
+                foreach (var anchor in snapshot.Anchors)
+                {
+                    _anchors[anchor.TransactionId] = new BlockchainAnchor
+                    {
+                        TransactionId = anchor.TransactionId,
+                        DataHash = anchor.DataHash,
+                        AnchorHash = anchor.AnchorHash,
+                        ChainId = anchor.ChainId,
+                        BlockNumber = anchor.BlockNumber,
+                        Confirmations = anchor.Confirmations,
+                        AnchoredAt = anchor.AnchoredAt,
+                        CrossChainAnchors = anchor.CrossChainAnchors
+                    };
+                }
+                foreach (var contract in snapshot.Contracts)
+                {
+                    _contracts[contract.ContractAddress] = new SmartContractRecord
+                    {
+                        ContractId = contract.ContractId,
+                        ContractAddress = contract.ContractAddress,
+                        ContractType = contract.ContractType,
+                        Parameters = contract.Parameters,
+                        ChainId = contract.ChainId,
+                        DeployedAt = contract.DeployedAt,
+                        Status = contract.Status
+                    };
+                }
+                if (snapshot.HeadNumber > _blockNumber)
+                    _blockNumber = snapshot.HeadNumber;
+                if (!string.IsNullOrEmpty(snapshot.HeadHash))
+                    _chainHead = snapshot.HeadHash;
+                _hydrated = true;
+            }
+            finally
+            {
+                _hydrateLock.Release();
+            }
         }
 
         public async Task<LayerPostingResult> PostEntryAsync(LedgerPostingRequest request, CancellationToken ct = default)
@@ -60,6 +115,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
             try
             {
+                await EnsureHydratedAsync(ct);
                 var blockNum = Interlocked.Increment(ref _blockNumber);
                 var previousHash = _chainHead;
 
@@ -73,6 +129,12 @@ namespace Common.Fabric.LedgerLayers.BEL
                 var anchorHash = await AnchorToBlockchainAsync(request.TransactionId, entryHash, ct);
 
                 _chainHead = anchorHash;
+
+                if (_store != null)
+                {
+                    await _store.AppendEntriesAsync(LayerType, new[] { debitEntry, creditEntry }, ct);
+                    await _store.SaveHeadAsync(LayerType, blockNum, _chainHead, ct);
+                }
 
                 var result = new LayerPostingResult
                 {
@@ -127,13 +189,13 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<LedgerEntry?> GetEntryAsync(string entryId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return _entries.TryGetValue(entryId, out var entry) ? entry : null;
         }
 
         public async Task<LedgerQueryResult> QueryEntriesAsync(LedgerQueryRequest query, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             var queryId = $"BEL-Q-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var filtered = _entries.Values.AsEnumerable();
@@ -169,6 +231,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<LedgerVerificationResult> VerifyEntryAsync(string transactionId, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var verificationId = $"BEL-VER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             if (!_anchors.TryGetValue(transactionId, out var anchor))
@@ -212,7 +275,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<LayerReconciliationResult> ReconcileAsync(string accountId, DateTime fromDate, DateTime toDate, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             var reconId = $"BEL-RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var entries = _entries.Values
@@ -239,6 +302,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<LedgerLayerState> AdvanceStateAsync(string transactionId, LedgerLayerState targetState, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var entries = _entries.Values.Where(e => e.TransactionId == transactionId).ToList();
 
             foreach (var entry in entries)
@@ -246,6 +310,9 @@ namespace Common.Fabric.LedgerLayers.BEL
                 entry.State = targetState;
                 entry.UpdatedAt = DateTime.UtcNow;
             }
+
+            if (_store != null && entries.Count > 0)
+                await _store.UpdateEntriesAsync(LayerType, entries, ct);
 
             var stateAnchorHash = await AnchorToBlockchainAsync(
                 $"{transactionId}-STATE-{targetState}",
@@ -269,7 +336,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<LedgerLayerHealthStatus> GetHealthStatusAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return new LedgerLayerHealthStatus
             {
                 Layer = LedgerLayerType.BEL,
@@ -297,6 +364,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<string> AnchorToBlockchainAsync(string transactionId, string dataHash, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var anchorTimestamp = DateTime.UtcNow;
             var anchorHash = ComputeHash($"{transactionId}:{dataHash}:{anchorTimestamp:O}");
 
@@ -317,6 +385,22 @@ namespace Common.Fabric.LedgerLayers.BEL
 
             _anchors[transactionId] = anchor;
 
+            if (_store != null)
+            {
+                await _store.SaveAnchorAsync(LayerType, new PersistedAnchor
+                {
+                    TransactionId = anchor.TransactionId,
+                    DataHash = anchor.DataHash,
+                    AnchorHash = anchor.AnchorHash,
+                    ChainId = anchor.ChainId,
+                    BlockNumber = anchor.BlockNumber,
+                    Confirmations = anchor.Confirmations,
+                    AnchoredAt = anchor.AnchoredAt,
+                    CrossChainAnchors = anchor.CrossChainAnchors
+                }, ct);
+                await _store.SaveHeadAsync(LayerType, anchor.BlockNumber, _chainHead, ct);
+            }
+
             await _auditTrail.LogAsync("BELBlockchainAnchored", new
             {
                 transactionId,
@@ -336,6 +420,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<LedgerVerificationResult> VerifyOnChainAsync(string transactionId, string chainId, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var verificationId = $"BEL-ONCHAIN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             if (!_anchors.TryGetValue(transactionId, out var anchor))
@@ -377,6 +462,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<string> DeploySmartContractAsync(string contractType, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var contractAddress = $"0x{ComputeHash($"{contractType}:{DateTime.UtcNow.Ticks}")[..40]}";
             var contractId = $"BEL-SC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
@@ -392,6 +478,20 @@ namespace Common.Fabric.LedgerLayers.BEL
             };
 
             _contracts[contractAddress] = contract;
+
+            if (_store != null)
+            {
+                await _store.SaveContractAsync(LayerType, new PersistedContract
+                {
+                    ContractAddress = contract.ContractAddress,
+                    ContractId = contract.ContractId,
+                    ContractType = contract.ContractType,
+                    Parameters = contract.Parameters,
+                    ChainId = contract.ChainId,
+                    DeployedAt = contract.DeployedAt,
+                    Status = contract.Status
+                }, ct);
+            }
 
             await _auditTrail.LogAsync("BELSmartContractDeployed", new
             {
@@ -410,6 +510,7 @@ namespace Common.Fabric.LedgerLayers.BEL
 
         public async Task<string> ExecuteSmartContractAsync(string contractAddress, string method, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             if (!_contracts.TryGetValue(contractAddress, out var contract))
             {
                 _logger.LogWarning("BEL: Smart contract not found at {Address}", contractAddress);

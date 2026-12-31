@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.LedgerLayers.Interfaces;
 using Common.Fabric.LedgerLayers.Models;
+using Common.Fabric.LedgerLayers.Persistence;
 using Common.Fabric.Services;
 
 namespace Common.Fabric.LedgerLayers.SLT
@@ -19,22 +20,54 @@ namespace Common.Fabric.LedgerLayers.SLT
         private readonly ILogger<SLTLedgerLayer> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly ILedgerLayerStore? _store;
 
         private readonly ConcurrentDictionary<string, LedgerEntry> _entries = new();
         private readonly ConcurrentDictionary<string, decimal> _balances = new();
         private long _sequenceNumber;
+        private bool _hydrated;
+        private readonly SemaphoreSlim _hydrateLock = new(1, 1);
 
         public LedgerLayerType LayerType => LedgerLayerType.SLT;
 
         public SLTLedgerLayer(
             ILogger<SLTLedgerLayer> logger,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            ILedgerLayerStore? store = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
-            _logger.LogInformation("SLT LEDGER LAYER: Initialized - Single Ledger Technology active");
+            _store = store;
+            _logger.LogInformation("SLT LEDGER LAYER: Initialized - Single Ledger Technology active (persistence={Persistence})",
+                store != null ? "durable" : "memory-only");
+        }
+
+        private async Task EnsureHydratedAsync(CancellationToken ct)
+        {
+            if (_store == null || _hydrated) return;
+            await _hydrateLock.WaitAsync(ct);
+            try
+            {
+                if (_hydrated) return;
+                var snapshot = await _store.LoadSnapshotAsync(LedgerLayerType.SLT, ct);
+                foreach (var entry in snapshot.Entries)
+                    _entries[entry.EntryId] = entry;
+                foreach (var kv in snapshot.Balances)
+                {
+                    var sep = kv.Key.LastIndexOf('|');
+                    if (sep > 0)
+                        _balances[$"{kv.Key[..sep]}:{kv.Key[(sep + 1)..]}"] = kv.Value;
+                }
+                if (snapshot.HeadNumber > _sequenceNumber)
+                    _sequenceNumber = snapshot.HeadNumber;
+                _hydrated = true;
+            }
+            finally
+            {
+                _hydrateLock.Release();
+            }
         }
 
         public async Task<LayerPostingResult> PostEntryAsync(LedgerPostingRequest request, CancellationToken ct = default)
@@ -55,6 +88,7 @@ namespace Common.Fabric.LedgerLayers.SLT
 
             try
             {
+                await EnsureHydratedAsync(ct);
                 var sequence = Interlocked.Increment(ref _sequenceNumber);
 
                 var debitEntry = new LedgerEntry
@@ -109,6 +143,16 @@ namespace Common.Fabric.LedgerLayers.SLT
                 UpdateBalance(request.DebitAccountId, request.Currency, -request.Amount);
                 UpdateBalance(request.CreditAccountId, request.Currency, request.Amount);
 
+                if (_store != null)
+                {
+                    await _store.AppendEntriesAsync(LayerType, new[] { debitEntry, creditEntry }, ct);
+                    await _store.UpsertBalanceAsync(LayerType, request.DebitAccountId, request.Currency,
+                        CurrentBalance(request.DebitAccountId, request.Currency), ct);
+                    await _store.UpsertBalanceAsync(LayerType, request.CreditAccountId, request.Currency,
+                        CurrentBalance(request.CreditAccountId, request.Currency), ct);
+                    await _store.SaveHeadAsync(LayerType, sequence, string.Empty, ct);
+                }
+
                 var result = new LayerPostingResult
                 {
                     PostingId = postingId,
@@ -151,13 +195,13 @@ namespace Common.Fabric.LedgerLayers.SLT
 
         public async Task<LedgerEntry?> GetEntryAsync(string entryId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return _entries.TryGetValue(entryId, out var entry) ? entry : null;
         }
 
         public async Task<LedgerQueryResult> QueryEntriesAsync(LedgerQueryRequest query, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             var queryId = $"SLT-Q-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var filtered = _entries.Values.AsEnumerable();
@@ -193,6 +237,7 @@ namespace Common.Fabric.LedgerLayers.SLT
 
         public async Task<LedgerVerificationResult> VerifyEntryAsync(string transactionId, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var verificationId = $"SLT-VER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var entries = _entries.Values.Where(e => e.TransactionId == transactionId).ToList();
@@ -212,7 +257,7 @@ namespace Common.Fabric.LedgerLayers.SLT
 
         public async Task<LayerReconciliationResult> ReconcileAsync(string accountId, DateTime fromDate, DateTime toDate, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             var reconId = $"SLT-RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var entries = _entries.Values
@@ -239,6 +284,7 @@ namespace Common.Fabric.LedgerLayers.SLT
 
         public async Task<LedgerLayerState> AdvanceStateAsync(string transactionId, LedgerLayerState targetState, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var entries = _entries.Values.Where(e => e.TransactionId == transactionId).ToList();
 
             foreach (var entry in entries)
@@ -246,6 +292,9 @@ namespace Common.Fabric.LedgerLayers.SLT
                 entry.State = targetState;
                 entry.UpdatedAt = DateTime.UtcNow;
             }
+
+            if (_store != null && entries.Count > 0)
+                await _store.UpdateEntriesAsync(LayerType, entries, ct);
 
             await _auditTrail.LogAsync("SLTStateAdvanced", new
             {
@@ -262,7 +311,7 @@ namespace Common.Fabric.LedgerLayers.SLT
 
         public async Task<LedgerLayerHealthStatus> GetHealthStatusAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return new LedgerLayerHealthStatus
             {
                 Layer = LedgerLayerType.SLT,
@@ -287,14 +336,13 @@ namespace Common.Fabric.LedgerLayers.SLT
 
         public async Task<decimal> GetAccountBalanceAsync(string accountId, string currency, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            var key = $"{accountId}:{currency}";
-            return _balances.TryGetValue(key, out var balance) ? balance : 0m;
+            await EnsureHydratedAsync(ct);
+            return CurrentBalance(accountId, currency);
         }
 
         public async Task<List<LedgerEntry>> GetAccountStatementAsync(string accountId, DateTime fromDate, DateTime toDate, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return _entries.Values
                 .Where(e => e.AccountId == accountId && e.CreatedAt >= fromDate && e.CreatedAt <= toDate)
                 .OrderBy(e => e.CreatedAt)
@@ -303,7 +351,7 @@ namespace Common.Fabric.LedgerLayers.SLT
 
         public async Task<bool> ValidateDoubleEntryIntegrityAsync(string transactionId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             var entries = _entries.Values.Where(e => e.TransactionId == transactionId).ToList();
 
             if (entries.Count == 0)
@@ -313,6 +361,12 @@ namespace Common.Fabric.LedgerLayers.SLT
             var credits = entries.Where(e => e.EntryType == LedgerEntryType.Credit).Sum(e => e.Amount);
 
             return debits == credits;
+        }
+
+        private decimal CurrentBalance(string accountId, string currency)
+        {
+            var key = $"{accountId}:{currency}";
+            return _balances.TryGetValue(key, out var balance) ? balance : 0m;
         }
 
         private void UpdateBalance(string accountId, string currency, decimal amount)
