@@ -21,6 +21,7 @@ from pathlib import Path
 from uuid import UUID
 
 import chatgpt_policy
+import delegated_workiq
 import httpx
 import jwt
 from fastapi import FastAPI, Request, Response
