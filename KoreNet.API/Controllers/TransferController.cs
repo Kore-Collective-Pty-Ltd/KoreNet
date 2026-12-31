@@ -1954,7 +1954,9 @@ namespace KoreNet.API.Controllers
                     requiredApprovers = approvalRequest.RequiredApprovers,
                     requiredApprovalCount = approvalRequest.RequiredApprovalCount,
                     expiresAt = approvalRequest.ExpiresAt,
-                    message = "Transfer approval request initiated. Approvers have been notified."
+                    message = approvalRequest.RequiredApprovalCount == 0
+                        ? "Approved under initiator policy. No further sign-off required."
+                        : "Approval request initiated. Approvers have been notified."
                 });
             }
             catch (KoreNet.API.Services.ApprovalRuleRequiredException ex)

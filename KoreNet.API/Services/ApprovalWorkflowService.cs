@@ -16,6 +16,8 @@ namespace KoreNet.API.Services
 {
     public class ApprovalWorkflowService : IApprovalWorkflowService
     {
+        private readonly IConfiguration _configuration;
+        private readonly IHttpContextAccessor? _http;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IMessageBus _messageBus;
@@ -91,8 +93,10 @@ namespace KoreNet.API.Services
             IDistributedCache cache,
             ILogger<ApprovalWorkflowService> logger,
             IConfiguration configuration,
-            StackExchange.Redis.IConnectionMultiplexer? redis = null)
+            StackExchange.Redis.IConnectionMultiplexer? redis = null, IHttpContextAccessor? http = null)
         {
+            _configuration = configuration;
+            _http = http;
             _auditTrail = auditTrail;
             _encryption = encryption;
             _messageBus = messageBus;
@@ -113,14 +117,67 @@ namespace KoreNet.API.Services
             catch (FormatException) { return Encoding.UTF8.GetBytes(configured); }
         }
 
+        private bool OwnerInitiation(decimal amount, string? currency, string maker) =>
+            SigningApprovalPolicy.InBand(amount, currency, true) &&
+            SigningApprovalPolicy.OwnerInitiated(_configuration, _http?.HttpContext?.User, maker);
+
+        private async Task<ApprovalRequest> RecordInternalApprovalAsync(ApprovalRequest request, InternalDecision decision)
+        {
+            var metadata = System.Text.Json.Nodes.JsonNode.Parse(request.Metadata ?? "{}")!.AsObject();
+            metadata["internalApproval"] = JsonSerializer.SerializeToNode(decision);
+            request.Metadata = metadata.ToJsonString();
+            request.Status = ApprovalStatus.Approved;
+            request.RequiredApprovalCount = 0;
+            request.RequiredApprovers = Array.Empty<string>();
+            request.ApprovalBand = decision.Kind == "initiation" ? "OWNER_INITIATED" : "INTERNAL_OVERRIDE";
+            await _auditTrail.LogAsync("InternalApprovalRecorded", new
+            {
+                request.RequestId, request.PaymentId, request.Amount, request.Currency,
+                decision.Actor, decision.Reference, decision.Revision, decision.Kind
+            });
+            await SetRequestAsync(request);
+            // This closes the approval only. No vote, signature or payment instruction is produced.
+            return request;
+        }
+
+        private Task<ApprovalRequest> OwnerApprovalAsync(ApprovalRequest request) =>
+            RecordInternalApprovalAsync(request, new InternalDecision(SigningApprovalPolicy.Owner,
+                "Owner initiation within policy", request.RequestId, null, "initiation", request.RequestId,
+                SigningApprovalPolicy.Revision(request), DateTime.UtcNow));
+
+        internal async Task<bool> OverrideAsync(InternalDecision decision)
+        {
+            if (_approvalIndex is null) return false; // Require distributed serialization across API replicas.
+            var key = $"approval:decision:{decision.Item}";
+            var holder = Guid.NewGuid().ToString();
+            if (!await _approvalIndex.LockTakeAsync(key, holder, TimeSpan.FromMinutes(2))) return false;
+            try
+            {
+                var current = await GetRequestAsync(decision.Item);
+                if (current == null || !SigningApprovalPolicy.BankReview(current)
+                    || decision.Kind != "workflow" || current.RequestId != decision.Item
+                    || SigningApprovalPolicy.Revision(current) != decision.Revision
+                    || (decision.Actor == SigningApprovalPolicy.Agent &&
+                        !SigningApprovalPolicy.InBand(current.Amount, current.Currency))) return false;
+                await RecordInternalApprovalAsync(current, decision);
+                return true;
+            }
+            finally { await _approvalIndex.LockReleaseAsync(key, holder); }
+        }
+
         public async Task<ApprovalRequest> InitiatePaymentApprovalAsync(PaymentInitiationRequest request, string initiatedBy)
         {
-            var rule = await GetApplicableRuleAsync(request);
-            if (rule == null || rule.RequiredApprovalCount < 1 ||
+            var owner = OwnerInitiation(request.Amount, request.Currency, initiatedBy);
+            var rule = owner ? new ApprovalRule
+            {
+                RuleId = "OWNER_INITIATED", RequiredApprovers = Array.Empty<string>(),
+                RequiredApprovalCount = 0, ExpirationHours = 24
+            } : await GetApplicableRuleAsync(request);
+            if (rule == null || (!owner && (rule.RequiredApprovalCount < 1 ||
                 rule.RequiredApprovers == null || rule.ExpirationHours <= 0 ||
                 rule.RequiredApprovalCount > rule.RequiredApprovers
                     .Where(a => !string.IsNullOrWhiteSpace(a)).Select(a => a.Trim())
-                    .Distinct(StringComparer.OrdinalIgnoreCase).Count())
+                    .Distinct(StringComparer.OrdinalIgnoreCase).Count())))
                 throw new ApprovalRuleRequiredException(
                     "APPROVAL_RULE_REQUIRED: no delegated-authority rule covers this payment; "
                     + "an approval cannot be issued without one.");
@@ -146,6 +203,7 @@ namespace KoreNet.API.Services
                 })
             };
 
+            if (owner) return await OwnerApprovalAsync(approvalRequest);
             await SetRequestAsync(approvalRequest);
 
             await _auditTrail.LogAsync("PaymentApprovalInitiated", new
@@ -184,7 +242,9 @@ namespace KoreNet.API.Services
                 throw new ArgumentException(
                     "Amount, currency, beneficiary account, beneficiary name, originator, and rail are required.");
 
-            var band = DelegatedAuthorityApprovalPolicy.Resolve(request.ApprovalAmountZar);
+            var owner = OwnerInitiation(request.Amount, request.Currency, request.Originator);
+            var band = owner ? new DelegatedAuthorityApprovalBand("OWNER_INITIATED", 0, [], false)
+                : DelegatedAuthorityApprovalPolicy.Resolve(request.ApprovalAmountZar);
             var approvalRequest = new ApprovalRequest
             {
                 RequestId = Guid.NewGuid().ToString(),
@@ -216,6 +276,7 @@ namespace KoreNet.API.Services
                 })
             };
 
+            if (owner) return await OwnerApprovalAsync(approvalRequest);
             await SetRequestAsync(approvalRequest);
             await _auditTrail.LogAsync("KoreBankTransferReviewRequested", new
             {
@@ -394,6 +455,20 @@ namespace KoreNet.API.Services
             ApprovalVoteRequest voteRequest,
             string voterId,
             IReadOnlyCollection<string>? voterRoles = null)
+        {
+            var key = $"approval:decision:{requestId}";
+            var holder = Guid.NewGuid().ToString();
+            if (_approvalIndex != null && !await _approvalIndex.LockTakeAsync(key, holder, TimeSpan.FromMinutes(2)))
+                throw new InvalidOperationException("Decision in progress. Refresh before retrying.");
+            try { return await VoteUnderLockAsync(requestId, voteRequest, voterId, voterRoles); }
+            finally
+            {
+                if (_approvalIndex != null) await _approvalIndex.LockReleaseAsync(key, holder);
+            }
+        }
+
+        private async Task<ApprovalRequest> VoteUnderLockAsync(string requestId, ApprovalVoteRequest voteRequest,
+            string voterId, IReadOnlyCollection<string>? voterRoles)
         {
             var request = await GetApprovalRequestAsync(requestId);
 
