@@ -50,6 +50,10 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Asset paths for stamps and crests - OFFICIAL KORENATION BRANDING
 KORENATION_CREST_PATH = str(
     Path(__file__).resolve().parent.parent / "assets/korenation_crest.png"
@@ -1678,12 +1682,13 @@ TX_80K = {
 if __name__ == "__main__":
     # Create output directories
     output_dir_5_25m = Path(
-        "/home/ubuntu/repos/KoreNet/payment_confirmations/capitec_treasury_5_25m_fnb_legal_trust_mx_t0_1769407033"
+        REPO_ROOT
+        + "/payment_confirmations/capitec_treasury_5_25m_fnb_legal_trust_mx_t0_1769407033"
     )
     output_dir_5_25m.mkdir(parents=True, exist_ok=True)
 
     output_dir_80k = Path(
-        "/home/ubuntu/repos/KoreNet/payment_confirmations/capitec_80k_fnb_bw_maiden_mx_t0"
+        REPO_ROOT + "/payment_confirmations/capitec_80k_fnb_bw_maiden_mx_t0"
     )
     output_dir_80k.mkdir(parents=True, exist_ok=True)
 

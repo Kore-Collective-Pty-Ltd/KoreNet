@@ -38,7 +38,8 @@ namespace KoreNet.API.Controllers
             if (authorizeUrl is null)
                 return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "m365_not_configured" });
 
-            return Redirect(authorizeUrl);
+            // The same device may have both an operator and a tenant account.
+            return Redirect(authorizeUrl + "&prompt=select_account");
         }
 
         /// <summary>Entra redirects back here with an authorization code.</summary>

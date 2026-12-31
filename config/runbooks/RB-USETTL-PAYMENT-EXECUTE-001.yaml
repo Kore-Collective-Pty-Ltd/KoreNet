@@ -9,6 +9,7 @@ contract:
   approvalEnvelopeRequired: true
   dualApprovalRequired: true
   executionIntentRequired: true
+  dryRunByDefault: false
   rollbackOnFailure: false
   retryOnUnknown: false
   disabledByDefault: true

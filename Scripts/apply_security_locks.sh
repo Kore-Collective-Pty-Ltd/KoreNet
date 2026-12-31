@@ -1,6 +1,8 @@
 #!/bin/bash
 
 
+
+REPO_ROOT="${KORENET_REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd || echo .)}"
 set -euo pipefail
 
 echo "=========================================="
@@ -10,7 +12,7 @@ echo ""
 
 PAYMENT_SVC_DIR="/srv/payment-svc"
 CONFIG_FILE="$PAYMENT_SVC_DIR/config.yml"
-BUILD_DIR="/home/ubuntu/repos/KoreNet/KoreNet.API/bin/Release/net9.0"
+BUILD_DIR=""$REPO_ROOT"/KoreNet.API/bin/Release/net9.0"
 
 echo "1. Setting immutable flag on payment service configuration..."
 if [ -f "$CONFIG_FILE" ]; then
@@ -69,7 +71,7 @@ echo "6. Creating tamper detection markers..."
 MARKER_FILE="/var/lib/korenet/payment-deployment-marker"
 sudo mkdir -p "$(dirname "$MARKER_FILE")" 2>/dev/null || mkdir -p "$(dirname "$MARKER_FILE")" 2>/dev/null || true
 echo "DEPLOYMENT_TIMESTAMP=$(date -Iseconds)" | sudo tee "$MARKER_FILE" > /dev/null 2>&1 || echo "DEPLOYMENT_TIMESTAMP=$(date -Iseconds)" > "$MARKER_FILE" 2>/dev/null || true
-echo "CONTROLLER_HASH=$(sha256sum /home/ubuntu/repos/KoreNet/KoreNet.API/Controllers/PaymentExecutionController.cs 2>/dev/null | cut -d' ' -f1 || echo 'N/A')" | sudo tee -a "$MARKER_FILE" > /dev/null 2>&1 || echo "CONTROLLER_HASH=N/A" >> "$MARKER_FILE" 2>/dev/null || true
+echo "CONTROLLER_HASH=$(sha256sum "$REPO_ROOT"/KoreNet.API/Controllers/PaymentExecutionController.cs 2>/dev/null | cut -d' ' -f1 || echo 'N/A')" | sudo tee -a "$MARKER_FILE" > /dev/null 2>&1 || echo "CONTROLLER_HASH=N/A" >> "$MARKER_FILE" 2>/dev/null || true
 echo "  ✓ Tamper detection markers created"
 
 echo ""

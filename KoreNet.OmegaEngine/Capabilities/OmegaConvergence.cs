@@ -5,7 +5,7 @@ namespace KoreNet.OmegaEngine.Capabilities;
 /// </summary>
 /// <remarks>
 /// Compares a desired-state manifest against observed state and classifies
-/// every entry: CONVERGED, DRIFTED, MISSING_ACTUAL or MISSING_DESIRED. Nothing
+/// every entry: CONVERGED, DRIFTED, MISSING_ACTUAL, MISSING_DESIRED or INVALID_EVIDENCE. Nothing
 /// is converged by assertion — an entry converges only when desired and actual
 /// digests match.
 /// </remarks>
@@ -19,7 +19,7 @@ public sealed class OmegaConvergenceService : IOmegaCapabilityService
             ["manifest.v1"] = "state-digest",
         });
 
-    public enum EntryState { Converged, Drifted, MissingActual, MissingDesired }
+    public enum EntryState { Converged, Drifted, MissingActual, MissingDesired, InvalidEvidence }
 
     public sealed record ConvergenceEntry(string Key, string DesiredDigest, string? ActualDigest, EntryState State);
     public sealed record ConvergenceReport(IReadOnlyList<ConvergenceEntry> Entries, int ConvergedCount, bool FullyConverged);
@@ -28,21 +28,31 @@ public sealed class OmegaConvergenceService : IOmegaCapabilityService
         IReadOnlyDictionary<string, string> desired,
         IReadOnlyDictionary<string, string> actual)
     {
+        // Do not allow a caller's case-insensitive dictionary comparer to
+        // collapse identities that the canonical registry treats as distinct.
+        var expected = desired.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+        var observed = actual.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
         var entries = new List<ConvergenceEntry>();
 
-        foreach (var (key, desiredDigest) in desired.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        foreach (var (key, desiredDigest) in expected.OrderBy(kv => kv.Key, StringComparer.Ordinal))
         {
-            var state = !actual.TryGetValue(key, out var actualDigest)
-                ? EntryState.MissingActual
-                : string.Equals(desiredDigest, actualDigest, StringComparison.Ordinal)
-                    ? EntryState.Converged
-                    : EntryState.Drifted;
+            var hasActual = observed.TryGetValue(key, out var actualDigest);
+            var state = string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(desiredDigest)
+                || (hasActual && string.IsNullOrWhiteSpace(actualDigest))
+                ? EntryState.InvalidEvidence
+                : !hasActual
+                    ? EntryState.MissingActual
+                    : string.Equals(desiredDigest, actualDigest, StringComparison.Ordinal)
+                        ? EntryState.Converged
+                        : EntryState.Drifted;
             entries.Add(new(key, desiredDigest, actualDigest, state));
         }
 
-        foreach (var key in actual.Keys.Where(k => !desired.ContainsKey(k)).Order(StringComparer.Ordinal))
+        foreach (var key in observed.Keys.Where(k => !expected.ContainsKey(k)).Order(StringComparer.Ordinal))
         {
-            entries.Add(new(key, string.Empty, actual[key], EntryState.MissingDesired));
+            var state = string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(observed[key])
+                ? EntryState.InvalidEvidence : EntryState.MissingDesired;
+            entries.Add(new(key, string.Empty, observed[key], state));
         }
 
         var converged = entries.Count(e => e.State == EntryState.Converged);

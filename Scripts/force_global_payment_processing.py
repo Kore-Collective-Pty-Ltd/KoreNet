@@ -89,6 +89,10 @@ import requests
 from requests import Session
 from requests.exceptions import RequestException
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Add parent directory for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -124,10 +128,21 @@ def _get_payment_guard():
 # Keys that are regenerated per run and must not participate in the
 # instruction hash — otherwise every rerun looks like a mutated instruction
 # (PaymentConflict) instead of an idempotent replay.
-_VOLATILE_KEYS = frozenset({
-    "timestamp", "generatedAt", "tracerId", "queueId", "nonce", "requestId",
-    "traceId", "auditPackId", "gfoSessionId", "sessionId", "idempotencyKey",
-})
+_VOLATILE_KEYS = frozenset(
+    {
+        "timestamp",
+        "generatedAt",
+        "tracerId",
+        "queueId",
+        "nonce",
+        "requestId",
+        "traceId",
+        "auditPackId",
+        "gfoSessionId",
+        "sessionId",
+        "idempotencyKey",
+    }
+)
 
 
 def _strip_volatile(value):
@@ -157,7 +172,7 @@ class _DuplicateStageResponse:
             "dedupe": "already_acknowledged",
             "canonicalEvidenceClass": None,
             "truthNote": "stage post was already acknowledged on a prior "
-                         "run (local dedupe marker, not a new bank ack)",
+            "run (local dedupe marker, not a new bank ack)",
         }
 
     def raise_for_status(self):
@@ -170,16 +185,19 @@ class _GuardedSession(Session):
 
     @staticmethod
     def _identity(data, json_body):
-        body = json_body if isinstance(json_body, dict) else (
-            data if isinstance(data, dict) else {}
+        body = (
+            json_body
+            if isinstance(json_body, dict)
+            else (data if isinstance(data, dict) else {})
         )
-        pid = str(
-            body.get("paymentId") or body.get("uetr") or body.get("koreId") or ""
-        )
+        pid = str(body.get("paymentId") or body.get("uetr") or body.get("koreId") or "")
         if not pid:
-            pid = "payload-" + hashlib.sha256(
-                json.dumps(body, sort_keys=True, default=str).encode("utf-8")
-            ).hexdigest()[:24]
+            pid = (
+                "payload-"
+                + hashlib.sha256(
+                    json.dumps(body, sort_keys=True, default=str).encode("utf-8")
+                ).hexdigest()[:24]
+            )
         return pid, body
 
     def post(self, url, data=None, json=None, **kwargs):
@@ -205,7 +223,8 @@ class _GuardedSession(Session):
         if claim.status == "duplicate":
             logger.info(
                 "dedupe skip %s for payment %s (already acknowledged)",
-                channel, pid,
+                channel,
+                pid,
             )
             return _DuplicateStageResponse()
         if claim.status == "indeterminate":
@@ -217,23 +236,27 @@ class _GuardedSession(Session):
             resp = super().post(url, data=data, json=json, **kwargs)
         except Exception:
             try:
-                guard.finish(payment_id, instruction, "indeterminate",
-                             detail="transport exception — outcome unknown")
+                guard.finish(
+                    payment_id,
+                    instruction,
+                    "indeterminate",
+                    detail="transport exception — outcome unknown",
+                )
             except Exception:
                 pass
             raise
         code = getattr(resp, "status_code", 0) or 0
         outcome = (
-            "acknowledged" if 200 <= code < 300
-            else "rejected" if 400 <= code < 500
-            else "indeterminate"
+            "acknowledged"
+            if 200 <= code < 300
+            else "rejected" if 400 <= code < 500 else "indeterminate"
         )
         try:
-            guard.finish(payment_id, instruction, outcome,
-                         detail=f"HTTP {code}")
+            guard.finish(payment_id, instruction, outcome, detail=f"HTTP {code}")
         except Exception:
             pass
         return resp
+
 
 # Configure logging
 logging.basicConfig(
@@ -1732,7 +1755,10 @@ class ForceGlobalProcessor:
                         },
                         "mt910": {"included": True},
                         "mt199": {"included": True},
-                        "pacs008": {"included": True, "executable": False},  # W22-CAPABILITY: executable capability claim -> fail-safe False
+                        "pacs008": {
+                            "included": True,
+                            "executable": False,
+                        },  # W22-CAPABILITY: executable capability claim -> fail-safe False
                         "ackRequested": True,
                         "bankBarcode": {"format": "Code128", "data": info["kore_id"]},
                     },
@@ -2701,7 +2727,8 @@ class ForceGlobalProcessor:
                     evidence_ref=(
                         f"stage-results:{info['payment_id']}:"
                         f"{len(result.stages_completed)}-of-35"
-                        if result.success else ""
+                        if result.success
+                        else ""
                     ),
                     next_authorised_action=(
                         "verify bank-side settlement/credit evidence before "
@@ -2874,7 +2901,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--repo-path",
-        default="/home/ubuntu/repos/KoreNet",
+        default=REPO_ROOT + "",
         help="Path to KoreNet repo for file-based payments",
     )
     parser.add_argument(

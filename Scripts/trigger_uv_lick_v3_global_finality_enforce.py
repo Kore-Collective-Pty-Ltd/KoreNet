@@ -47,6 +47,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -1642,7 +1646,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--repo",
         type=str,
-        default="/home/ubuntu/repos/KoreNet",
+        default=REPO_ROOT + "",
         help="Path to KoreNet repository",
     )
 

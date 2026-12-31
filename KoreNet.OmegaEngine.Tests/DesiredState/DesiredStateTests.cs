@@ -414,4 +414,59 @@ public class DesiredStateTests
         viaEvaluator.Should().BeEquivalentTo(direct);
         viaEvaluator.OverallStatus.Should().Be(ConvergenceStatus.Converged);
     }
+    [Fact]
+    public void Duplicate_observations_never_converge_regardless_of_order()
+    {
+        var manifest = Manifest(Component("svc", image: "good"));
+        var first = Observed("svc", image: "good");
+        var second = Observed("svc", image: "bad");
+        var a = DesiredStateComparator.Compare(manifest, Snapshot(first, second));
+        var b = DesiredStateComparator.Compare(manifest, Snapshot(second, first));
+        a.OverallStatus.Should().Be(ConvergenceStatus.Diverged);
+        b.OverallStatus.Should().Be(ConvergenceStatus.Diverged);
+        a.Warnings.Should().ContainSingle(w => w.Contains("all claims quarantined"));
+        b.Warnings.Should().Equal(a.Warnings);
+    }
+
+    [Fact]
+    public void Duplicate_declarations_and_partial_captures_cannot_certify_convergence()
+    {
+        var duplicate = DesiredStateComparator.Compare(
+            Manifest(Component("svc"), Component("svc")), Snapshot(Observed("svc")));
+        duplicate.OverallStatus.Should().Be(ConvergenceStatus.Diverged);
+        duplicate.Warnings.Should().ContainSingle(w => w.Contains("duplicate desired"));
+        var partial = Snapshot(Observed("svc")) with { Warnings = ["malformed item skipped"] };
+        DesiredStateComparator.Compare(Manifest(Component("svc")), partial)
+            .OverallStatus.Should().Be(ConvergenceStatus.Incomplete);
+    }
+
+    [Fact]
+    public void Cross_cluster_merge_cannot_launder_observations()
+    {
+        var primary = Snapshot(Observed("svc"));
+        var other = Snapshot(Observed("other")) with { ClusterContext = "other-cluster" };
+        var merged = ActualStateSnapshot.Merge(primary, other);
+        merged.Components.Should().BeEmpty();
+        merged.Warnings.Should().Contain(w => w.Contains("merge refused"));
+        DesiredStateComparator.Compare(Manifest(Component("svc")), merged)
+            .OverallStatus.Should().Be(ConvergenceStatus.Incomplete);
+    }
+
+    [Fact]
+    public void Snapshot_identity_binds_metadata_and_is_order_independent()
+    {
+        const string a = """
+            {"items":[{"metadata":{"name":"x","labels":{"app":"good"}}},{"metadata":{"name":"y"}}]}
+            """;
+        const string b = """
+            {"items":[{"metadata":{"name":"y"}},{"metadata":{"name":"x","labels":{"app":"good"}}}]}
+            """;
+        var first = ActualStateSnapshot.FromKubectlDeploymentsJson(a, "ctx", FixedInstant);
+        var reversed = ActualStateSnapshot.FromKubectlDeploymentsJson(b, "ctx", FixedInstant);
+        var changed = ActualStateSnapshot.FromKubectlDeploymentsJson(
+            a.Replace("good", "bad"), "ctx", FixedInstant);
+        first.SnapshotId.Should().Be(reversed.SnapshotId);
+        first.SnapshotId.Should().NotBe(changed.SnapshotId);
+    }
+
 }

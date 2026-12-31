@@ -145,6 +145,8 @@ spec:
             # in the image at ./config/usettl/pairing-manifests.
             - name: NODE_DESK_REGISTRY_DIR
               value: "./config/usettl/pairing-manifests"
+            - name: NODE_DESK_USETTL_MEMBER_REGISTRY_PATH
+              value: /etc/usettl-members/members.json
             - name: NODE_DESK_CROSSING_STORE_DIR
               value: "/var/lib/nodedesk-crossings"
             # Payroll connector — CRM service key for the read-only payroll.*
@@ -219,6 +221,9 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
           volumeMounts:
+            - name: ksscp-members
+              mountPath: /etc/usettl-members
+              readOnly: true
             - name: node-desk-trust
               mountPath: /mnt/node-desk-trust
               readOnly: true
@@ -233,6 +238,13 @@ spec:
               mountPath: /mnt/bob-read-mtls
               readOnly: true
       volumes:
+        - name: ksscp-members
+          secret:
+            secretName: usettl-ksscp-member-registry
+            optional: false
+            items:
+              - key: members.json
+                path: members.json
         # Allow status/readiness without the issuer. All mutations deny on missing or stale state.
         - name: node-desk-trust
           secret:

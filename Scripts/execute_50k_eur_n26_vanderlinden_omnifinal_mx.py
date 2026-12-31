@@ -32,9 +32,13 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scripts.pay_pack_v7_7_7_locked_template import (
+from Scripts.pay_pack_v7_7_7_locked_template import (
     FinalPackPDFGenerator,
     generate_final_pack_for_transaction,
+)
+
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
 
 LICK_VARIANTS = [
@@ -338,7 +342,7 @@ def main():
     print_execution_summary(tx_data)
 
     output_dir = Path(
-        "/home/ubuntu/repos/KoreNet/payment_confirmations/50k_eur_n26_vanderlinden_omnifinal_mx_t0"
+        REPO_ROOT + "/payment_confirmations/50k_eur_n26_vanderlinden_omnifinal_mx_t0"
     )
     output_dir.mkdir(parents=True, exist_ok=True)
 

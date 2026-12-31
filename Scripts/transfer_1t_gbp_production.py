@@ -11,16 +11,20 @@ This script executes:
 All operations are authenticated with Universal LICK (HMAC-SHA256) signatures.
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import uuid
 from datetime import datetime, timezone
 
-sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
+sys.path.insert(0, REPO_ROOT + "/scripts")
 from generate_genuine_hsbc_account_confirmation import generate_lick_signature
+
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "HSBC1T0112260001"  # 16 characters - SWIFT standard TRN format
@@ -80,7 +84,9 @@ def transfer_1t_gbp_to_premiere():
     # builds payloads and prints success text. Nothing was dispatched, so the
     # labels below are honest: instruction-recorded simulation, not a posted
     # transfer, settlement, or beneficiary credit.
-    print(f"[INSTRUCTION RECORDED] 1T GBP transfer payload built (NOT dispatched — no rail call made)")
+    print(
+        f"[INSTRUCTION RECORDED] 1T GBP transfer payload built (NOT dispatched — no rail call made)"
+    )
     print(f"  Transaction ID: {txn_id}")
     print(f"  UETR: {uetr}")
     print(f"  Amount: GBP {transfer_amount:,}.00 (1 Trillion)")
@@ -103,7 +109,9 @@ def transfer_1t_gbp_to_premiere():
 
     reg_sig, _ = generate_lick_signature(reg_payload, lick_key)
 
-    print(f"\n[INSTRUCTION RECORDED] Account registration payload built (NOT dispatched)")
+    print(
+        f"\n[INSTRUCTION RECORDED] Account registration payload built (NOT dispatched)"
+    )
     print(f"  Registration ID: {reg_id}")
     print(f"  Environment: PRODUCTION")
     print(f"  Status: PENDING_DISPATCH")
@@ -122,7 +130,9 @@ def transfer_1t_gbp_to_premiere():
 
     deploy_sig, _ = generate_lick_signature(deploy_payload, lick_key)
 
-    print(f"\n[INSTRUCTION RECORDED] Virtual-card deployment payload built (NOT dispatched)")
+    print(
+        f"\n[INSTRUCTION RECORDED] Virtual-card deployment payload built (NOT dispatched)"
+    )
     print(f"  Deployment ID: {deploy_id}")
     print(f"  Environment: PRODUCTION")
     print(f"  Status: PENDING_DISPATCH")
@@ -145,7 +155,7 @@ def transfer_1t_gbp_to_premiere():
         "dispatched": False,
         "canonicalEvidenceClass": None,
         "truthNote": "payloads built and signed locally only — no transport "
-                     "ack, no settlement, no beneficiary credit evidence",
+        "ack, no settlement, no beneficiary credit evidence",
         "lick_signatures": {
             "transfer": lick_sig,
             "registration": reg_sig,

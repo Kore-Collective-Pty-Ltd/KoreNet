@@ -20,12 +20,6 @@
       "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtFxfVNuh4BO6w7dxyDXf\nsTzwVeBlPD8O/gQ93SYk2jk2ViQLANe7ID19350464TncWNGtqa26E1/+Yv2/6au\n5wqPSZJGD+dHhsrlyjGrV8HmVMMuM3BkK9avKO7s0/7rhBRwDU8MaL4UOy0a7JfH\nHgRaz33hgZDNIxGVHSCCQghgjU+1bRp9LN3cvcb5zTmf2dkhR/Yxokr0exre1Gji\nBXI7qNe8FsZgmZUapC1AwVYQQQT6AajCXV9Cmj6PsY9rBcMw3iYyROotbBnTXlTo\njoGnGnYzb0sKx21oC0z3Lff8lN/3di/cMqoudjQcVKChW89cXsziahq/NkcWoXmq\n23Z18G+0gF8MdZF2DaBVMCFZ5fCmzo8Aw+20HtXSz3M+m7G+I5uOlOT5wySYb18N\nxeDUcWKYWaxAAQzvc/DBExATxt6uCwrilVYFaw4/ZAX95yW6JOfXiENMBCiJW2Bp\n9SU9xPEcPMeOrX91xMQd6Ch8c3Q9wcO4Bp+XezciEgnhAgMBAAE=\n-----END PUBLIC KEY-----"
     },
     {
-      "signerId": "luke@korenet.cloud",
-      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-luke-lee/b3095ee642a640c49fda2dbf7ccbd147",
-      "spkiSha256": "cecfc82ea1bec02614ac016946f275b9870c1e4a3fb3bfc017ee65df6a355120",
-      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAv/2oD3a10Qn8tFVFyZ1I\n40M4YfQnnnd+aOmIU62K+BxQfjO9P3DO1oTn2odXMRErLewWUIGJs2YWE5rcWav2\nFOtv27sS7+jd9FN0Bf8RdQBlpQZHhrJw9UXgV4MPAbAiEOVYcGfFKDdY8io3utqV\nIsSPfrIidvvlKDkXeF6liLEnG/6czVLRHlzqR2jw09qWfsF2qbumICrvQc1DTsn0\nh3Dy9gU5v+usEJYWjIwIyBtoyJcvNevVF+CI+/QeFar/49hsa75CinpwplAKBHtF\nFmLlrXenF1HNvQECMDC7gJw9SzH5Uq5dfW1T65eqx7ydhjqohqWyl2qB/CZIhh5S\niJiNQ48p3q0e1vCq8vmwYGZAGz23rNjr/qXbHU+FZpFBrCmnvDguuYAcbwevZdQd\ncVymMyB16WuzTTxcrCvVhmo46qozvsoxLZ4uJLvSdF23Divl7TA1tY8BtxBjTPQW\n7Uoq+FIj3pj/Oz3NbYJtWScDQkLpYRNdj0xO75RyAjCBAgMBAAE=\n-----END PUBLIC KEY-----"
-    },
-    {
       "signerId": "guy@korenet.cloud",
       "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-guy-vandal/6fac7effcd12439a93681bdcf6ba0992",
       "spkiSha256": "d39e6fafb9540083f066073ef3625c40d8c4c183e95595efa0cbbe0439b2a4da",

@@ -137,6 +137,8 @@ class BankInfinityItem:
     """Generic service-contract item carried by every Infinity bank engine."""
 
     item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
+    bank_name: str = ""
+    service_type: str = "Infinity Engine"
     name: str = ""
     category: str = ""
     description: str = "Infinity pre-settlement engine item"
@@ -157,6 +159,8 @@ class BankInfinityItem:
     def to_dict(self) -> Dict[str, Any]:
         return {
             "item_id": self.item_id,
+            "bank_name": self.bank_name,
+            "service_type": self.service_type,
             "name": self.name,
             "category": self.category,
             "description": self.description,
@@ -207,6 +211,8 @@ class BankInfinityEngine:
     def create(self, **kwargs: Any) -> BankInfinityItem:
         valid_fields = {f.name for f in fields(BankInfinityItem)} - {
             "item_id",
+            "bank_name",
+            "service_type",
             "created_at",
             "updated_at",
             "bank_name",

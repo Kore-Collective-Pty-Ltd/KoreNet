@@ -31,7 +31,11 @@ import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-KORENET_REPO = "/home/ubuntu/repos/KoreNet"
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
+KORENET_REPO = REPO_ROOT + ""
 CREDENTIALS_FILE = f"{KORENET_REPO}/KoreOne_Global_Black_Series_All_Credentials.json"
 TSHEPHO_REGISTRATION_FILE = (
     f"{KORENET_REPO}/tshepho_madisa_production_registration.json"

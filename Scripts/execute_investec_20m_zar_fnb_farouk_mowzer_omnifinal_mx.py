@@ -72,11 +72,6 @@ from requests.exceptions import RequestException
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scripts.pay_pack_v7_7_7_locked_template import (
-    FinalPackPDFGenerator,
-    generate_final_pack_for_transaction,
-)
-
 from payment_idempotency import (  # noqa: E402
     DuplicateSubmission,
     IndeterminateSubmission,
@@ -85,13 +80,20 @@ from payment_idempotency import (  # noqa: E402
     wire_idempotency_key,
 )
 
+from Scripts.pay_pack_v7_7_7_locked_template import (
+    FinalPackPDFGenerator,
+    generate_final_pack_for_transaction,
+)
+
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(
-            "/tmp/investec_20m_zar_fnb_farouk_mowzer_execution.log"
-        ),
+        logging.FileHandler("/tmp/investec_20m_zar_fnb_farouk_mowzer_execution.log"),
         logging.StreamHandler(sys.stdout),
     ],
 )
@@ -413,9 +415,7 @@ def generate_jwt_token():
 
 def get_server_timestamp():
     try:
-        resp = requests.get(
-            API_BASE_URL.replace("/api/v1", "/health"), timeout=5
-        )
+        resp = requests.get(API_BASE_URL.replace("/api/v1", "/health"), timeout=5)
         if resp.status_code == 200:
             server_time = resp.json().get("timestamp", "")
             if server_time:
@@ -683,9 +683,7 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
             return {
                 "success": True,
                 "state": result.get("finalState", "OMNIFINAL_STATE_ACHIEVED"),
-                "phases_completed": result.get(
-                    "phasesCompleted", OMNIFINAL_PHASES
-                ),
+                "phases_completed": result.get("phasesCompleted", OMNIFINAL_PHASES),
             }
         else:
             error_msg = (
@@ -765,9 +763,7 @@ def execute_mx_message_dispatch(
     headers["X-Idempotency-Key"] = wire_idempotency_key(_mx_pid, _mx_inst)
 
     try:
-        logger.info(
-            f"Dispatching MX message {mx_message_id} via Kore Router..."
-        )
+        logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
         response = payment_post(
             url,
             payment_id=_mx_pid,
@@ -807,9 +803,7 @@ def execute_mx_message_dispatch(
             "error": error_msg,
         }
     except IndeterminateSubmission as exc:
-        error_msg = (
-            f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
-        )
+        error_msg = f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -871,8 +865,7 @@ def execute_universal_settlement(
             f"to Farouk Mowzer and Associates"
         ),
         "remittanceInfo": (
-            f"/KORE/{kore_id}/UETR/{uetr}"
-            f"/MX/{mx_message_id}/ZAR20M/FAROUK-MOWZER"
+            f"/KORE/{kore_id}/UETR/{uetr}" f"/MX/{mx_message_id}/ZAR20M/FAROUK-MOWZER"
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
@@ -941,9 +934,7 @@ def execute_universal_settlement(
         headers, body = make_api_headers_and_body(
             kore_id, settlement_payload, lick_variant, skip_lick=skip_lick
         )
-        headers["X-Krpt-Route"] = (
-            "investec-universal-settlement-domestic-transfer"
-        )
+        headers["X-Krpt-Route"] = "investec-universal-settlement-domestic-transfer"
         headers["X-Idempotency-Key"] = wire_idempotency_key(_st_pid, _st_inst)
 
         try:
@@ -983,9 +974,7 @@ def execute_universal_settlement(
                 )
                 logger.warning(f"  {last_error}")
         except DuplicateSubmission as exc:
-            logger.error(
-                "Settlement already dispatched — refusing resubmit: %s", exc
-            )
+            logger.error("Settlement already dispatched — refusing resubmit: %s", exc)
             return {
                 "success": False,
                 "status": "DUPLICATE_BLOCKED",
@@ -1002,23 +991,17 @@ def execute_universal_settlement(
                 "error": str(exc),
             }
         except PaymentConflict as exc:
-            logger.error(
-                "Settlement instruction conflict (fail-closed): %s", exc
-            )
+            logger.error("Settlement instruction conflict (fail-closed): %s", exc)
             return {
                 "success": False,
                 "status": "FAILED",
                 "error": str(exc),
             }
         except RequestException as e:
-            last_error = (
-                f"Settlement endpoint {endpoint_url} failed: {e}"
-            )
+            last_error = f"Settlement endpoint {endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
 
-    logger.error(
-        f"All settlement endpoints failed. Last: {last_error}"
-    )
+    logger.error(f"All settlement endpoints failed. Last: {last_error}")
     return {"success": False, "status": "FAILED", "error": last_error}
 
 
@@ -1042,9 +1025,7 @@ def verify_node_desk_crossing(
     headers, body = make_api_headers_and_body(
         kore_id, verify_payload, "node-desk-verification"
     )
-    url = (
-        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
-    )
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
 
     try:
         response = requests.post(url, data=body, headers=headers, timeout=30)
@@ -1052,9 +1033,7 @@ def verify_node_desk_crossing(
             result = response.json()
             node_status = result.get("nodeDeskStatus", "PENDING")
             crossed = node_status == "FINAL"
-            logger.info(
-                f"  Node desk status: {node_status} (crossed={crossed})"
-            )
+            logger.info(f"  Node desk status: {node_status} (crossed={crossed})")
             return {
                 "success": True,
                 "crossed": crossed,
@@ -1096,9 +1075,7 @@ def confirm_settlement_completion(kore_id, uetr, primary_pid):
     headers, body = make_api_headers_and_body(
         kore_id, payload, "settlement-force-complete"
     )
-    url = (
-        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
-    )
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
 
     try:
         response = requests.post(url, data=body, headers=headers, timeout=30)
@@ -1125,9 +1102,7 @@ def confirm_settlement_completion(kore_id, uetr, primary_pid):
 
 
 def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
-    logger.info(
-        "  Executing GFO 16-operation protocol for PASA node desk crossing..."
-    )
+    logger.info("  Executing GFO 16-operation protocol for PASA node desk crossing...")
 
     session_id = (
         f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
@@ -1145,12 +1120,8 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
         "Operations": GFO_LICK_OPERATIONS,
     }
 
-    headers, body = make_api_headers_and_body(
-        kore_id, gfo_payload, "gfo-execute-full"
-    )
-    url = (
-        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/execute-full"
-    )
+    headers, body = make_api_headers_and_body(kore_id, gfo_payload, "gfo-execute-full")
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/execute-full"
 
     # Durable idempotency: GFO execute-full carries Amount/AccountNumber with
     # IsSimulation=False — it is a payment-protocol execution leg, so it gets
@@ -1183,9 +1154,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
             pasa_rail_status = result.get("pasaRailStatus", "UNKNOWN")
             completed_ops = result.get("completedOperations", 0)
             final_hash = result.get("finalCommitHash", "")
-            logger.info(
-                f"  GFO protocol completed: {completed_ops}/16 operations"
-            )
+            logger.info(f"  GFO protocol completed: {completed_ops}/16 operations")
             logger.info(f"  Node desk status: {node_desk_status}")
             logger.info(f"  PASA rail status: {pasa_rail_status}")
             if final_hash:
@@ -1210,9 +1179,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
                 "error": error_msg,
             }
     except DuplicateSubmission as exc:
-        error_msg = (
-            f"GFO crossing already executed — refusing resubmit: {exc}"
-        )
+        error_msg = f"GFO crossing already executed — refusing resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -1221,9 +1188,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
             "error": error_msg,
         }
     except IndeterminateSubmission as exc:
-        error_msg = (
-            f"GFO crossing outcome UNKNOWN — reconcile before resubmit: {exc}"
-        )
+        error_msg = f"GFO crossing outcome UNKNOWN — reconcile before resubmit: {exc}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -1251,9 +1216,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
 
 
 def execute_visibility_repair(kore_id, uetr):
-    logger.info(
-        "  Executing GFO visibility repair for APO advancement..."
-    )
+    logger.info("  Executing GFO visibility repair for APO advancement...")
 
     repair_payload = {
         "KoreId": kore_id,
@@ -1267,10 +1230,7 @@ def execute_visibility_repair(kore_id, uetr):
     headers, body = make_api_headers_and_body(
         kore_id, repair_payload, "gfo-visibility-repair"
     )
-    url = (
-        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}"
-        f"/api/v1/gfo/visibility-repair"
-    )
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}" f"/api/v1/gfo/visibility-repair"
 
     try:
         response = requests.post(url, data=body, headers=headers, timeout=120)
@@ -1293,12 +1253,8 @@ def execute_visibility_repair(kore_id, uetr):
                 else "UNKNOWN"
             )
             gfo_ops = result.get("gfoOperationsCompleted", 0)
-            logger.info(
-                f"  Visibility repair completed: APO={apo_state}"
-            )
-            logger.info(
-                f"  Node desk: {node_desk}, PASA rail: {pasa_rail}"
-            )
+            logger.info(f"  Visibility repair completed: APO={apo_state}")
+            logger.info(f"  Node desk: {node_desk}, PASA rail: {pasa_rail}")
             logger.info(f"  GFO operations completed: {gfo_ops}")
             return {
                 "success": True,
@@ -1332,18 +1288,14 @@ def execute_post_settlement_monitoring(
     kore_id, uetr, transaction_id, primary_pid, secondary_pid
 ):
     logger.info("=" * 80)
-    logger.info(
-        "STEP 4: POST-SETTLEMENT MONITORING with LICK/UV variants"
-    )
+    logger.info("STEP 4: POST-SETTLEMENT MONITORING with LICK/UV variants")
     logger.info("=" * 80)
 
     lick_signatures = {}
     logger.info(f"Applying {len(LICK_VARIANTS)} LICK signatures...")
     for variant in LICK_VARIANTS:
         sig, ts = generate_lick_signature(
-            json.dumps(
-                {"koreId": kore_id, "uetr": uetr}, separators=(",", ":")
-            ),
+            json.dumps({"koreId": kore_id, "uetr": uetr}, separators=(",", ":")),
             variant,
         )
         lick_signatures[variant] = sig
@@ -1371,18 +1323,12 @@ def execute_post_settlement_monitoring(
     node_desk_status = node_desk_result.get("status", "UNKNOWN")
 
     if not node_desk_crossed or not node_desk_result.get("success"):
-        logger.info(
-            "  Node desk PENDING - executing crossing confirmation sequence..."
-        )
+        logger.info("  Node desk PENDING - executing crossing confirmation sequence...")
 
         logger.info("  Step 4a: Settlement completion with ForceComplete")
-        settle_confirm = confirm_settlement_completion(
-            kore_id, uetr, primary_pid
-        )
+        settle_confirm = confirm_settlement_completion(kore_id, uetr, primary_pid)
         if settle_confirm.get("success"):
-            logger.info(
-                f"  Settlement confirmed: {settle_confirm.get('status')}"
-            )
+            logger.info(f"  Settlement confirmed: {settle_confirm.get('status')}")
         else:
             logger.warning(
                 f"  Settlement confirmation: "
@@ -1390,29 +1336,21 @@ def execute_post_settlement_monitoring(
             )
 
         logger.info("  Step 4b: GFO 16-operation crossing protocol")
-        gfo_result = execute_gfo_crossing_protocol(
-            kore_id, uetr, primary_pid
-        )
+        gfo_result = execute_gfo_crossing_protocol(kore_id, uetr, primary_pid)
         if gfo_result.get("success"):
-            node_desk_status = gfo_result.get(
-                "node_desk_status", "UNKNOWN"
-            )
+            node_desk_status = gfo_result.get("node_desk_status", "UNKNOWN")
             node_desk_crossed = node_desk_status == "FINAL"
             logger.info(
                 f"  GFO crossing: node_desk={node_desk_status}, "
                 f"crossed={node_desk_crossed}"
             )
         else:
-            logger.warning(
-                f"  GFO crossing: {gfo_result.get('error', 'failed')}"
-            )
+            logger.warning(f"  GFO crossing: {gfo_result.get('error', 'failed')}")
 
         logger.info("  Step 4c: Visibility repair")
         vis_result = execute_visibility_repair(kore_id, uetr)
         if vis_result.get("success"):
-            node_desk_status = vis_result.get(
-                "node_desk_status", node_desk_status
-            )
+            node_desk_status = vis_result.get("node_desk_status", node_desk_status)
             node_desk_crossed = node_desk_status == "FINAL"
             logger.info(
                 f"  Visibility repair: APO={vis_result.get('apo_state')}, "
@@ -1423,12 +1361,8 @@ def execute_post_settlement_monitoring(
             kore_id, uetr, primary_pid, secondary_pid, transaction_id
         )
         if node_desk_recheck.get("success"):
-            node_desk_crossed = node_desk_recheck.get(
-                "crossed", node_desk_crossed
-            )
-            node_desk_status = node_desk_recheck.get(
-                "status", node_desk_status
-            )
+            node_desk_crossed = node_desk_recheck.get("crossed", node_desk_crossed)
+            node_desk_status = node_desk_recheck.get("status", node_desk_status)
         else:
             logger.warning(
                 f"  Re-verification endpoint returned error, "
@@ -1452,8 +1386,7 @@ def execute_post_settlement_monitoring(
         kore_ledger_state = "UNVERIFIED"
         customer_flags = []
         logger.warning(
-            "  Node desk crossing NOT confirmed - "
-            "visibility restricted to VISIBLE"
+            "  Node desk crossing NOT confirmed - " "visibility restricted to VISIBLE"
         )
         logger.warning(
             "  Funds NOT marked as credited/posted/available "
@@ -1493,9 +1426,7 @@ def execute_post_settlement_monitoring(
         "ullAnchorHash": ull_anchor_hash,
     }
 
-    headers, body = make_api_headers_and_body(
-        kore_id, monitoring_payload
-    )
+    headers, body = make_api_headers_and_body(kore_id, monitoring_payload)
     url = (
         f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}"
         f"/api/omega-ultra/visibility/sweep/final"
@@ -1506,12 +1437,8 @@ def execute_post_settlement_monitoring(
         response = requests.post(url, data=body, headers=headers, timeout=60)
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            final_visibility = result.get(
-                "visibilityState", visibility_state
-            )
-            logger.info(
-                "Post-settlement monitoring completed successfully"
-            )
+            final_visibility = result.get("visibilityState", visibility_state)
+            logger.info("Post-settlement monitoring completed successfully")
             logger.info(f"  Visibility state: {final_visibility}")
             logger.info(f"  Node desk crossed: {node_desk_crossed}")
             logger.info(f"  CoreLedger: {core_ledger_state}")
@@ -1550,9 +1477,7 @@ def execute_post_settlement_monitoring(
                 "error": error_msg,
             }
     except RequestException as e:
-        error_msg = (
-            f"Post-settlement monitoring API request failed: {e}"
-        )
+        error_msg = f"Post-settlement monitoring API request failed: {e}"
         logger.error(error_msg)
         return {
             "success": False,
@@ -1572,9 +1497,7 @@ def execute_post_settlement_monitoring(
 
 def lift_invisibility_blanket(kore_id, uetr):
     logger.info("=" * 80)
-    logger.info(
-        "STEP 5: LIFT INVISIBILITY BLANKET (all LICK, UV, auth tiers)"
-    )
+    logger.info("STEP 5: LIFT INVISIBILITY BLANKET (all LICK, UV, auth tiers)")
     logger.info("=" * 80)
 
     lift_payload = {
@@ -1599,13 +1522,8 @@ def lift_invisibility_blanket(kore_id, uetr):
         },
     }
 
-    headers, body = make_api_headers_and_body(
-        kore_id, lift_payload, "omniversal"
-    )
-    url = (
-        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}"
-        f"/api/omega-ultra/visibility/sweep"
-    )
+    headers, body = make_api_headers_and_body(kore_id, lift_payload, "omniversal")
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}" f"/api/omega-ultra/visibility/sweep"
 
     try:
         logger.info(
@@ -1645,9 +1563,7 @@ def lift_invisibility_blanket(kore_id, uetr):
 
 def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
     logger.info("=" * 80)
-    logger.info(
-        "STEP 6: KIP RESYNC OMNIFINAL-MX GDO POST-TRANSFER COMPLETION"
-    )
+    logger.info("STEP 6: KIP RESYNC OMNIFINAL-MX GDO POST-TRANSFER COMPLETION")
     logger.info("=" * 80)
 
     resync_payload = {
@@ -1728,17 +1644,13 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
         )
 
         try:
-            logger.info(
-                f"Trying KIP resync endpoint: {endpoint_url}"
-            )
+            logger.info(f"Trying KIP resync endpoint: {endpoint_url}")
             response = requests.post(
                 endpoint_url, data=body, headers=headers, timeout=120
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
-                logger.info(
-                    "KIP resync omnifinal-mx GDO completed successfully"
-                )
+                logger.info("KIP resync omnifinal-mx GDO completed successfully")
                 return {
                     "success": True,
                     "status": "RESYNCED",
@@ -1753,9 +1665,7 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
                     ),
                     "resync_hash": result.get(
                         "resyncHash",
-                        hashlib.sha256(
-                            f"{kore_id}|{uetr}|resync".encode()
-                        ).hexdigest(),
+                        hashlib.sha256(f"{kore_id}|{uetr}|resync".encode()).hexdigest(),
                     ),
                 }
             else:
@@ -1765,14 +1675,10 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
                 )
                 logger.warning(f"  {last_error}")
         except RequestException as e:
-            last_error = (
-                f"KIP resync endpoint {endpoint_url} failed: {e}"
-            )
+            last_error = f"KIP resync endpoint {endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
 
-    logger.error(
-        f"All KIP resync endpoints failed. Last: {last_error}"
-    )
+    logger.error(f"All KIP resync endpoints failed. Last: {last_error}")
     return {"success": False, "status": "FAILED", "error": last_error}
 
 
@@ -1833,9 +1739,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
 
 def execute_last_mile_closing(kore_id, uetr, transaction_id):
     logger.info("=" * 80)
-    logger.info(
-        "STEP 8: LAST-MILE CLOSING - Beneficiary Ledger Advancement"
-    )
+    logger.info("STEP 8: LAST-MILE CLOSING - Beneficiary Ledger Advancement")
     logger.info("=" * 80)
 
     closing_payload = {
@@ -1896,9 +1800,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
         )
 
         try:
-            logger.info(
-                f"Trying last-mile closing endpoint: {endpoint_url}"
-            )
+            logger.info(f"Trying last-mile closing endpoint: {endpoint_url}")
             response = requests.post(
                 endpoint_url, data=body, headers=headers, timeout=120
             )
@@ -1906,16 +1808,13 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
                 result = response.json()
                 logger.info("Last-mile closing completed successfully")
                 logger.info(
-                    f"  Fund location: BENEFICIARY LEDGER "
-                    f"({BENEFICIARY['name']})"
+                    f"  Fund location: BENEFICIARY LEDGER " f"({BENEFICIARY['name']})"
                 )
                 logger.info(
                     "  APO State target instructed: %s (achieved state NOT_EVIDENCED)",
                     _OPERATOR_FUNDS_STATE_TARGET,
                 )
-                logger.info(
-                    f"  Account: {BENEFICIARY['account_number']}"
-                )
+                logger.info(f"  Account: {BENEFICIARY['account_number']}")
                 return {
                     "success": True,
                     "status": "CLOSED",
@@ -1929,14 +1828,10 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
                 )
                 logger.warning(f"  {last_error}")
         except RequestException as e:
-            last_error = (
-                f"Last-mile endpoint {endpoint_url} failed: {e}"
-            )
+            last_error = f"Last-mile endpoint {endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
 
-    logger.error(
-        f"All last-mile closing endpoints failed. Last: {last_error}"
-    )
+    logger.error(f"All last-mile closing endpoints failed. Last: {last_error}")
     return {"success": False, "status": "FAILED", "error": last_error}
 
 
@@ -1982,27 +1877,18 @@ def execute_deep_route_trace_downstream(kore_id, uetr, transaction_id):
     headers, body = make_api_headers_and_body(
         kore_id, trace_payload, "deep-trace-downstream"
     )
-    url = (
-        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}"
-        f"/api/v1/trace/deep-downstream"
-    )
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}" f"/api/v1/trace/deep-downstream"
 
     try:
-        logger.info(
-            "Executing deep route trace downstream levels 3-5..."
-        )
+        logger.info("Executing deep route trace downstream levels 3-5...")
         response = requests.post(url, data=body, headers=headers, timeout=120)
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            logger.info(
-                "Deep route trace downstream completed successfully"
-            )
+            logger.info("Deep route trace downstream completed successfully")
             return {
                 "success": True,
                 "status": "TRACED",
-                "trace_levels_completed": result.get(
-                    "traceLevelsCompleted", [3, 4, 5]
-                ),
+                "trace_levels_completed": result.get("traceLevelsCompleted", [3, 4, 5]),
                 "uetr_visible": result.get("uetrVisible", True),
                 "uetr_searchable": result.get("uetrSearchable", True),
                 "hops": result.get("hops", []),
@@ -2072,28 +1958,17 @@ def build_tx_data(
         "beneficiary_real_name": BENEFICIARY["signatory_full"],
         "gfo_id": gfo_id,
         "kip_resync_id": kip_resync_id,
-        "escrow_id": (
-            f"ESC-{date_str}-{uuid.uuid4().hex[:12].upper()}"
-        ),
+        "escrow_id": (f"ESC-{date_str}-{uuid.uuid4().hex[:12].upper()}"),
         "release_id": (
-            f"REL-{date_str}{now.strftime('%H%M%S')}"
-            f"-{uuid.uuid4().hex[:8].upper()}"
+            f"REL-{date_str}{now.strftime('%H%M%S')}" f"-{uuid.uuid4().hex[:8].upper()}"
         ),
         "certificate_hash": hashlib.sha256(
             f"20000000-FAROUK-MOWZER-INVESTEC-FNB-{date_str}".encode()
         ).hexdigest(),
-        "settlement_tx_id": (
-            f"KESF-{date_str}-{uuid.uuid4().hex[:12]}"
-        ),
-        "compliance_cert": (
-            f"CC-{date_str}-{uuid.uuid4().hex[:12]}"
-        ),
-        "primary_pid": (
-            primary_pid or f"PID-P-{uuid.uuid4().hex[:12].upper()}"
-        ),
-        "secondary_pid": (
-            secondary_pid or f"PID-S-{uuid.uuid4().hex[:12].upper()}"
-        ),
+        "settlement_tx_id": (f"KESF-{date_str}-{uuid.uuid4().hex[:12]}"),
+        "compliance_cert": (f"CC-{date_str}-{uuid.uuid4().hex[:12]}"),
+        "primary_pid": (primary_pid or f"PID-P-{uuid.uuid4().hex[:12].upper()}"),
+        "secondary_pid": (secondary_pid or f"PID-S-{uuid.uuid4().hex[:12].upper()}"),
         "verification_hash": hashlib.sha256(
             f"20000000-ZAR-FAROUK-MOWZER-verification-{date_str}".encode()
         ).hexdigest(),
@@ -2114,48 +1989,32 @@ def build_tx_data(
 
 def main():
     logger.info("=" * 120)
-    logger.info(
-        "INVESTEC -> FNB (FAROUK MOWZER AND ASSOCIATES) "
-        "ZAR 20,000,000.00"
-    )
-    logger.info(
-        "MX MT103 CASH TRANSFER - T+0 OMNIFINAL GDO SETTLEMENT"
-    )
+    logger.info("INVESTEC -> FNB (FAROUK MOWZER AND ASSOCIATES) " "ZAR 20,000,000.00")
+    logger.info("MX MT103 CASH TRANSFER - T+0 OMNIFINAL GDO SETTLEMENT")
     logger.info(
         "with POST-SETTLEMENT MONITORING + POST-TRANSFER COMPLETION "
         "+ LAST-MILE CLOSING + DEEP ROUTE TRACE DOWNSTREAM"
     )
-    logger.info(
-        "PRODUCTION EXECUTION via Kore Orchestrator + Escrow + Kore Router"
-    )
+    logger.info("PRODUCTION EXECUTION via Kore Orchestrator + Escrow + Kore Router")
     logger.info("RISK CLASSIFICATION: DOMESTIC (ZA to ZA)")
     logger.info("=" * 120)
 
     now = datetime.now(timezone.utc)
     kore_id = (
-        f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}"
-        f"-{uuid.uuid4().hex[:4].upper()}"
+        f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}" f"-{uuid.uuid4().hex[:4].upper()}"
     )
     uetr = str(uuid.uuid4())
     trn = f"MX-{now.strftime('%Y%m%d')}-MOWZER20M"
     mx_message_id = (
-        f"PACS008-{now.strftime('%Y%m%d')}"
-        f"-{uuid.uuid4().hex[:8].upper()}"
+        f"PACS008-{now.strftime('%Y%m%d')}" f"-{uuid.uuid4().hex[:8].upper()}"
     )
     pacs008_id = (
-        f"PACS008ID-{now.strftime('%Y%m%d')}"
-        f"-{uuid.uuid4().hex[:8].upper()}"
+        f"PACS008ID-{now.strftime('%Y%m%d')}" f"-{uuid.uuid4().hex[:8].upper()}"
     )
-    transaction_id = (
-        f"TXN-OMNIFINAL-MX-INVESTEC-FNB-{now.strftime('%Y%m%d%H%M%S')}"
-    )
-    gfo_id = (
-        f"GFO-{now.strftime('%Y%m%d')}"
-        f"-{uuid.uuid4().hex[:8].upper()}"
-    )
+    transaction_id = f"TXN-OMNIFINAL-MX-INVESTEC-FNB-{now.strftime('%Y%m%d%H%M%S')}"
+    gfo_id = f"GFO-{now.strftime('%Y%m%d')}" f"-{uuid.uuid4().hex[:8].upper()}"
     kip_resync_id = (
-        f"KIPRESYNC-{now.strftime('%Y%m%d')}"
-        f"-{uuid.uuid4().hex[:8].upper()}"
+        f"KIPRESYNC-{now.strftime('%Y%m%d')}" f"-{uuid.uuid4().hex[:8].upper()}"
     )
     primary_pid = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
     secondary_pid = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
@@ -2176,94 +2035,63 @@ def main():
 
     omnifinal_result = execute_omnifinal_state_orchestration(kore_id, uetr)
     if not omnifinal_result.get("success"):
-        errors.append(
-            f"OmniFinal: {omnifinal_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"OmniFinal: {omnifinal_result.get('error', 'Unknown')}")
 
-    pacs008_message = generate_pacs008_message(
-        kore_id, uetr, mx_message_id, pacs008_id
-    )
+    pacs008_message = generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id)
     logger.info("pacs.008 message generated")
 
     mt103_message = generate_mt103_message(kore_id, uetr, trn)
-    logger.info(
-        "MT103 message generated with /ACK/REQUEST ACKNOWLEDGMENT"
-    )
+    logger.info("MT103 message generated with /ACK/REQUEST ACKNOWLEDGMENT")
 
     mt199_message = generate_mt199_message(kore_id, uetr, trn)
     logger.info(
-        "MT199 free-format message generated "
-        "with /ACK/REQUEST ACKNOWLEDGMENT"
+        "MT199 free-format message generated " "with /ACK/REQUEST ACKNOWLEDGMENT"
     )
 
     mx_result = execute_mx_message_dispatch(
         kore_id, uetr, mx_message_id, pacs008_id, pacs008_message
     )
     if not mx_result.get("success"):
-        errors.append(
-            f"MX Dispatch: {mx_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"MX Dispatch: {mx_result.get('error', 'Unknown')}")
 
     settlement_result = execute_universal_settlement(
         kore_id, uetr, transaction_id, mx_message_id, pacs008_id
     )
     if not settlement_result.get("success"):
-        errors.append(
-            f"Settlement: {settlement_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"Settlement: {settlement_result.get('error', 'Unknown')}")
 
     monitoring_result = execute_post_settlement_monitoring(
         kore_id, uetr, transaction_id, primary_pid, secondary_pid
     )
     if not monitoring_result.get("success"):
-        errors.append(
-            f"Monitoring: {monitoring_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"Monitoring: {monitoring_result.get('error', 'Unknown')}")
 
     lift_result = lift_invisibility_blanket(kore_id, uetr)
     if not lift_result.get("success"):
-        errors.append(
-            f"Lift Invisibility: {lift_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"Lift Invisibility: {lift_result.get('error', 'Unknown')}")
 
-    resync_result = execute_kip_resync_omnifinal_mx(
-        kore_id, uetr, transaction_id
-    )
+    resync_result = execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id)
     if not resync_result.get("success"):
-        errors.append(
-            f"KIP Resync: {resync_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"KIP Resync: {resync_result.get('error', 'Unknown')}")
 
     ull_result = execute_ull_final_sync(kore_id, uetr, transaction_id)
     if not ull_result.get("success"):
-        errors.append(
-            f"ULL Final Sync: {ull_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"ULL Final Sync: {ull_result.get('error', 'Unknown')}")
 
-    closing_result = execute_last_mile_closing(
-        kore_id, uetr, transaction_id
-    )
+    closing_result = execute_last_mile_closing(kore_id, uetr, transaction_id)
     if not closing_result.get("success"):
-        errors.append(
-            f"Last-Mile Closing: {closing_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"Last-Mile Closing: {closing_result.get('error', 'Unknown')}")
 
-    trace_result = execute_deep_route_trace_downstream(
-        kore_id, uetr, transaction_id
-    )
+    trace_result = execute_deep_route_trace_downstream(kore_id, uetr, transaction_id)
     if not trace_result.get("success"):
-        errors.append(
-            f"Deep Route Trace: {trace_result.get('error', 'Unknown')}"
-        )
+        errors.append(f"Deep Route Trace: {trace_result.get('error', 'Unknown')}")
 
     logger.info("=" * 80)
-    logger.info(
-        "STEP 10: GENERATING PAY PACK PDF v7.7.7 LOCKED TEMPLATE"
-    )
+    logger.info("STEP 10: GENERATING PAY PACK PDF v7.7.7 LOCKED TEMPLATE")
     logger.info("=" * 80)
 
     output_dir = Path(
-        "/home/ubuntu/repos/KoreNet/payment_confirmations"
+        REPO_ROOT + "/payment_confirmations"
         "/investec_20m_zar_fnb_farouk_mowzer_omnifinal_mx_t0"
     )
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -2278,13 +2106,9 @@ def main():
         primary_pid,
         secondary_pid,
     )
-    pdf_path = generate_final_pack_for_transaction(
-        tx_data, str(output_dir)
-    )
+    pdf_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
 
-    pacs008_json_path = str(
-        output_dir / f"pacs008_{transaction_id}.json"
-    )
+    pacs008_json_path = str(output_dir / f"pacs008_{transaction_id}.json")
     with open(pacs008_json_path, "w") as f:
         json.dump(pacs008_message, f, indent=2, default=str)
     logger.info(f"PACS.008 JSON saved: {pacs008_json_path}")
@@ -2303,9 +2127,7 @@ def main():
         "transaction_id": transaction_id,
         "kore_id": kore_id,
         "uetr": uetr,
-        "uetr_format": (
-            "UUID v4 with dashes - OPEN/VISIBLE/SEARCHABLE to recipient"
-        ),
+        "uetr_format": ("UUID v4 with dashes - OPEN/VISIBLE/SEARCHABLE to recipient"),
         "uip_status": "OPEN - VISIBLE - SEARCHABLE BY RECIPIENT",
         "uip_id": tx_data["uip_id"],
         "trn": trn,
@@ -2325,31 +2147,19 @@ def main():
         "mx_status": mx_result.get("status", "UNKNOWN"),
         "settlement_status": settlement_result.get("status", "UNKNOWN"),
         "monitoring_status": monitoring_result.get("status", "UNKNOWN"),
-        "visibility_state": monitoring_result.get(
-            "visibility_state", "UNKNOWN"
-        ),
-        "node_desk_crossed": monitoring_result.get(
-            "node_desk_crossed", False
-        ),
+        "visibility_state": monitoring_result.get("visibility_state", "UNKNOWN"),
+        "node_desk_crossed": monitoring_result.get("node_desk_crossed", False),
         "customer_flags": monitoring_result.get("customer_flags", []),
         "invisibility_blanket": lift_result.get("status", "UNKNOWN"),
         "kip_resync_status": resync_result.get("status", "UNKNOWN"),
         "ull_sync_status": ull_result.get("status", "UNKNOWN"),
         "last_mile_closing": closing_result.get("status", "UNKNOWN"),
-        "fund_location": closing_result.get(
-            "fund_location", "UNKNOWN"
-        ),
+        "fund_location": closing_result.get("fund_location", "UNKNOWN"),
         "apo_final_state": closing_result.get("apo_state", "UNKNOWN"),
         "deep_route_trace": trace_result.get("status", "UNKNOWN"),
-        "lick_signatures_applied": monitoring_result.get(
-            "lick_signatures_applied", 0
-        ),
-        "uv_broadcasts_applied": monitoring_result.get(
-            "uv_broadcasts_applied", 0
-        ),
-        "ull_anchor_hash": monitoring_result.get(
-            "ull_anchor_hash", ""
-        ),
+        "lick_signatures_applied": monitoring_result.get("lick_signatures_applied", 0),
+        "uv_broadcasts_applied": monitoring_result.get("uv_broadcasts_applied", 0),
+        "ull_anchor_hash": monitoring_result.get("ull_anchor_hash", ""),
         "final_pack_pdf": pdf_path,
         "pacs008_json": pacs008_json_path,
         "mt103_message": mt103_path,
@@ -2369,35 +2179,21 @@ def main():
     logger.info(f"  Transaction ID:      {transaction_id}")
     logger.info(f"  KoreID:              {kore_id}")
     logger.info(f"  UETR (v4 UUID):      {uetr}")
-    logger.info(
-        "  UIP Status:          "
-        "OPEN - VISIBLE - SEARCHABLE BY RECIPIENT"
-    )
-    logger.info(
-        f"  Amount:              {PAYMENT_CURRENCY} "
-        f"{PAYMENT_AMOUNT:,.2f}"
-    )
+    logger.info("  UIP Status:          " "OPEN - VISIBLE - SEARCHABLE BY RECIPIENT")
+    logger.info(f"  Amount:              {PAYMENT_CURRENCY} " f"{PAYMENT_AMOUNT:,.2f}")
     logger.info(f"  Beneficiary:         {BENEFICIARY['name']}")
-    logger.info(
-        f"  Beneficiary Account: {BENEFICIARY['account_number']}"
-    )
+    logger.info(f"  Beneficiary Account: {BENEFICIARY['account_number']}")
     logger.info(f"  Beneficiary Bank:    {BENEFICIARY['bank_name']}")
     logger.info(f"  Risk Classification: DOMESTIC")
     logger.info(
-        f"  OmniFinal State:     "
-        f"{omnifinal_result.get('state', 'UNKNOWN')}"
+        f"  OmniFinal State:     " f"{omnifinal_result.get('state', 'UNKNOWN')}"
+    )
+    logger.info(f"  MX Status:           " f"{mx_result.get('status', 'UNKNOWN')}")
+    logger.info(
+        f"  Settlement:          " f"{settlement_result.get('status', 'UNKNOWN')}"
     )
     logger.info(
-        f"  MX Status:           "
-        f"{mx_result.get('status', 'UNKNOWN')}"
-    )
-    logger.info(
-        f"  Settlement:          "
-        f"{settlement_result.get('status', 'UNKNOWN')}"
-    )
-    logger.info(
-        f"  Monitoring:          "
-        f"{monitoring_result.get('status', 'UNKNOWN')}"
+        f"  Monitoring:          " f"{monitoring_result.get('status', 'UNKNOWN')}"
     )
     logger.info(
         f"  Visibility:          "
@@ -2408,36 +2204,19 @@ def main():
         f"{monitoring_result.get('node_desk_crossed', False)}"
     )
     logger.info(
-        f"  Customer Flags:      "
-        f"{monitoring_result.get('customer_flags', [])}"
+        f"  Customer Flags:      " f"{monitoring_result.get('customer_flags', [])}"
+    )
+    logger.info(f"  Invisibility Blanket:{lift_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  KIP Resync:          " f"{resync_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  ULL Final Sync:      " f"{ull_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  Last-Mile Closing:   " f"{closing_result.get('status', 'UNKNOWN')}")
+    logger.info(
+        f"  Fund Location:       " f"{closing_result.get('fund_location', 'UNKNOWN')}"
     )
     logger.info(
-        f"  Invisibility Blanket:{lift_result.get('status', 'UNKNOWN')}"
+        f"  APO Final State:     " f"{closing_result.get('apo_state', 'UNKNOWN')}"
     )
-    logger.info(
-        f"  KIP Resync:          "
-        f"{resync_result.get('status', 'UNKNOWN')}"
-    )
-    logger.info(
-        f"  ULL Final Sync:      "
-        f"{ull_result.get('status', 'UNKNOWN')}"
-    )
-    logger.info(
-        f"  Last-Mile Closing:   "
-        f"{closing_result.get('status', 'UNKNOWN')}"
-    )
-    logger.info(
-        f"  Fund Location:       "
-        f"{closing_result.get('fund_location', 'UNKNOWN')}"
-    )
-    logger.info(
-        f"  APO Final State:     "
-        f"{closing_result.get('apo_state', 'UNKNOWN')}"
-    )
-    logger.info(
-        f"  Deep Route Trace:    "
-        f"{trace_result.get('status', 'UNKNOWN')}"
-    )
+    logger.info(f"  Deep Route Trace:    " f"{trace_result.get('status', 'UNKNOWN')}")
     logger.info(
         f"  LICK Signatures:     "
         f"{monitoring_result.get('lick_signatures_applied', 0)}"
