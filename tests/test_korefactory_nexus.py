@@ -1,13 +1,15 @@
 """Regression tests for the read-only factory reconciliation compiler."""
+
 import copy
 import importlib.util
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
-    "korefactory_nexus", Path(__file__).resolve().parents[1] / "Scripts" / "korefactory_nexus.py"
+    "korefactory_nexus",
+    Path(__file__).resolve().parents[1] / "Scripts" / "korefactory_nexus.py",
 )
 n = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(n)
@@ -15,7 +17,12 @@ spec.loader.exec_module(n)
 
 def fixture():
     source = [
-        {"id": f"e{i}", "path": f"source/{i}.py", "blobSha": "a" * 40, "runtimeStatus": "UNVERIFIED"}
+        {
+            "id": f"e{i}",
+            "path": f"source/{i}.py",
+            "blobSha": "a" * 40,
+            "runtimeStatus": "UNVERIFIED",
+        }
         for i in range(8)
     ]
     reuse = [
@@ -23,22 +30,44 @@ def fixture():
         for i in range(4)
     ]
     targets = [
-        {"name": name, "priority": "P0" if i < 12 else "P1" if i < 25 else "P2",
-         "candidateEvidenceIds": ["e0"], "status": "RECONCILIATION_REQUIRED"}
+        {
+            "name": name,
+            "priority": "P0" if i < 12 else "P1" if i < 25 else "P2",
+            "candidateEvidenceIds": ["e0"],
+            "status": "RECONCILIATION_REQUIRED",
+        }
         for i, name in enumerate(n.CANDIDATES)
     ]
     mids = [f"{n.CAMPAIGN}-M{i:02}" for i in range(1, 11)]
     missions = [
-        {"missionId": mid, "title": f"Mission {i}", "acceptanceEvidence": "Reviewed tests",
-         "dependencies": mids[i-1:i] if i else [], "status": "PLANNED",
-         "workerBinding": None, "receipts": []}
+        {
+            "missionId": mid,
+            "title": f"Mission {i}",
+            "acceptanceEvidence": "Reviewed tests",
+            "dependencies": mids[i - 1 : i] if i else [],
+            "status": "PLANNED",
+            "workerBinding": None,
+            "receipts": [],
+        }
         for i, mid in enumerate(mids)
     ]
-    plan = {"kind": "PREPARED_CAMPAIGN_PLAN_NOT_RUNTIME_API_PAYLOAD",
-            "campaignId": n.CAMPAIGN, "version": "1.0.0", "status": "PLANNED",
-            "runtimeBinding": None, "sourceEvidence": source,
-            "reuseReferences": reuse, "targets": targets, "missions": missions}
-    families = {"familyCount": 100, "families": [{"familyId": f"F{i:02}", "familyName": f"Family {i}"} for i in range(1, 101)]}
+    plan = {
+        "kind": "PREPARED_CAMPAIGN_PLAN_NOT_RUNTIME_API_PAYLOAD",
+        "campaignId": n.CAMPAIGN,
+        "version": "1.0.0",
+        "status": "PLANNED",
+        "runtimeBinding": None,
+        "sourceEvidence": source,
+        "reuseReferences": reuse,
+        "targets": targets,
+        "missions": missions,
+    }
+    families = {
+        "familyCount": 100,
+        "families": [
+            {"familyId": f"F{i:02}", "familyName": f"Family {i}"} for i in range(1, 101)
+        ],
+    }
     return plan, families
 
 
@@ -47,8 +76,15 @@ class ReconciliationTests(unittest.TestCase):
         self.plan, self.families = fixture()
 
     def report(self, observed=None, blob=None):
-        return n.reconcile(self.plan, self.families, blob or (lambda _: "a" * 40),
-                           "b" * 40, "test-requester", "test-owner", observed)
+        return n.reconcile(
+            self.plan,
+            self.families,
+            blob or (lambda _: "a" * 40),
+            "b" * 40,
+            "test-requester",
+            "test-owner",
+            observed,
+        )
 
     def test_counts_order_and_determinism(self):
         report = self.report()
@@ -72,7 +108,13 @@ class ReconciliationTests(unittest.TestCase):
             proposal = row["proposedRegistration"]
             self.assertFalse(row["submissionAuthorized"])
             self.assertEqual(row["registryObservation"], "NOT_CHECKED")
-            for key in ("approvedBy", "approvalReference", "assignedAgent", "executionStatus", "workType"):
+            for key in (
+                "approvedBy",
+                "approvalReference",
+                "assignedAgent",
+                "executionStatus",
+                "workType",
+            ):
                 self.assertNotIn(key, proposal)
 
     def test_source_drift_fails_closed(self):
@@ -95,7 +137,9 @@ class ReconciliationTests(unittest.TestCase):
             self.report()
 
     def test_dependency_cycle_fails_closed(self):
-        self.plan["missions"][0]["dependencies"] = [self.plan["missions"][-1]["missionId"]]
+        self.plan["missions"][0]["dependencies"] = [
+            self.plan["missions"][-1]["missionId"]
+        ]
         with self.assertRaisesRegex(n.InvalidInventory, "cycle"):
             self.report()
 
@@ -106,8 +150,16 @@ class ReconciliationTests(unittest.TestCase):
 
     def test_existing_mission_not_reproposed(self):
         mission = self.plan["missions"][0]
-        snapshot = {"missions": [{"missionId": mission["missionId"], "programId": n.CAMPAIGN,
-                                  "missionName": mission["title"], "executionStatus": "EXECUTING"}]}
+        snapshot = {
+            "missions": [
+                {
+                    "missionId": mission["missionId"],
+                    "programId": n.CAMPAIGN,
+                    "missionName": mission["title"],
+                    "executionStatus": "EXECUTING",
+                }
+            ]
+        }
         report = self.report(snapshot)
         item = report["missionReviewOrder"][0]
         self.assertIsNone(item["proposedRegistration"])
@@ -117,7 +169,13 @@ class ReconciliationTests(unittest.TestCase):
 
     def test_conflicting_registry_id(self):
         key = self.plan["missions"][0]["missionId"]
-        report = self.report({"missions": [{"missionId": key, "programId": "OTHER", "missionName": "Other"}]})
+        report = self.report(
+            {
+                "missions": [
+                    {"missionId": key, "programId": "OTHER", "missionName": "Other"}
+                ]
+            }
+        )
         self.assertEqual(report["registryConflicts"], [key])
         self.assertIsNone(report["missionReviewOrder"][0]["proposedRegistration"])
 
@@ -145,9 +203,16 @@ class GitSnapshotTests(unittest.TestCase):
     def test_reads_committed_blob_not_worktree_and_rejects_symlink(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+
             def git(*args):
-                return subprocess.run(["git", "-C", tmp, *args], check=True,
-                                      capture_output=True).stdout.decode().strip()
+                return (
+                    subprocess.run(
+                        ["git", "-C", tmp, *args], check=True, capture_output=True
+                    )
+                    .stdout.decode()
+                    .strip()
+                )
+
             git("init", "-q")
             git("config", "user.email", "fixture@example.invalid")
             git("config", "user.name", "Fixture")
