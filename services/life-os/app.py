@@ -45,6 +45,7 @@ import event_lineage as elg  # noqa: E402
 import exchange_network as ex  # noqa: E402
 import governance_constitution as gc  # noqa: E402
 import koreid  # noqa: E402
+import life_fleet  # noqa: E402
 import monetary_ledger as ml  # noqa: E402
 import netting as nt  # noqa: E402
 import policy_engine as pe  # noqa: E402
@@ -59,7 +60,6 @@ import trust_registry as tr  # noqa: E402
 import trusted_timestamp as tts  # noqa: E402
 import verifiable_credentials as vc  # noqa: E402
 import wallet_treasury as wt  # noqa: E402
-import life_fleet  # noqa: E402
 
 # Canonical payment-truth controls (same shared dir already on sys.path).
 # Optional import: LIFE-unit transfers are INTERNAL ledger postings (own
@@ -1265,15 +1265,17 @@ def beneficiary_advance(workflow_id: str) -> Dict[str, Any]:
     try:
         wf = WORKFLOWS.advance(workflow_id, actor="api")
     except life_fleet.WorkflowError as exc:
-        status = 404 if exc.code == "not_found" else (
-            409 if exc.code in ("terminal", "step_failed") else 422)
+        status = (
+            404
+            if exc.code == "not_found"
+            else (409 if exc.code in ("terminal", "step_failed") else 422)
+        )
         raise _fail(status, f"workflow_{exc.code}", str(exc), corr)
     return {"workflow": wf, "correlationId": corr}
 
 
 @app.post("/api/v1/beneficiaries/{workflow_id}/reject")
-def beneficiary_reject(workflow_id: str,
-                       reason: str = "") -> Dict[str, Any]:
+def beneficiary_reject(workflow_id: str, reason: str = "") -> Dict[str, Any]:
     corr = _corr(None)
     try:
         wf = WORKFLOWS.reject(workflow_id, actor="api", reason=reason)

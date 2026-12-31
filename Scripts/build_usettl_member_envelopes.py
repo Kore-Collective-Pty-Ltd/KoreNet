@@ -191,6 +191,16 @@ def load_sources(root: Path) -> Sources:
         for path in sorted(manifest_dir.glob("*.json")):
             data, digest = load_json(path)
             node_id = data.get("bankNodeId") if isinstance(data, dict) else None
+            if not node_id and isinstance(data, dict) and data.get("documentType"):
+                # Non-manifest companion documents (e.g. activation addenda) live in
+                # this directory next to the manifests; they are evidence for the
+                # base manifest, not manifests themselves. Skip rather than fail.
+                log(
+                    "INFO",
+                    f"skipping non-manifest document {rel_path(root, path)}",
+                    documentType=data.get("documentType"),
+                )
+                continue
             if not node_id:
                 raise EnvelopeBuildError(f"pairing manifest {path} has no bankNodeId")
             if node_id in sources.manifests:

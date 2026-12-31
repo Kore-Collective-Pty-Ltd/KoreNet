@@ -922,8 +922,8 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Transitive",
-        "resolved": "9.0.4",
-        "contentHash": "cUFTcMlz/Qw9s90b2wnWSCvHdjv51Bau9FQqhsr4TlwSe1OX+7SoXUqphis5G74MLOvMOCghxPPlEqOdCrVVGA=="
+        "resolved": "10.0.16",
+        "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
       },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
@@ -932,8 +932,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "16.3.0",
-        "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
       "common.fabric": {
         "type": "Project",
@@ -972,7 +972,7 @@
           "StackExchange.Redis": "[2.8.16, )",
           "Stripe.net": "[45.*, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
-          "YamlDotNet": "[16.3.0, )"
+          "YamlDotNet": "[18.1.2, )"
         }
       },
       "fabric.data": {
@@ -1032,7 +1032,7 @@
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
           "Fabric.Data": "[1.0.0, )",
-          "Google.Protobuf": "[3.28.3, )",
+          "Google.Protobuf": "[3.36.2, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.ApplicationInsights.AspNetCore": "[2.22.0, )",

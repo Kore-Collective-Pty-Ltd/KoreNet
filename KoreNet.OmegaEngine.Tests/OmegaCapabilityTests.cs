@@ -96,6 +96,60 @@ public class OmegaCapabilityTests
     }
 
     [Fact]
+    public void Unification_flags_alias_colliding_with_registered_capability_id()
+    {
+        var view = new OmegaUnificationService().Unify(
+        [
+            ("OMEGA", "cap-a", "cap-b"),
+            ("OMEGA", "cap-b", null),
+        ]);
+
+        view.Conflicts.Should().Contain(c => c.Contains("collides with a registered capability id"),
+            "an alias that is itself a registered id makes identity resolution ambiguous");
+    }
+
+    [Fact]
+    public void Unification_quarantines_disputed_ids_aliases_and_is_order_independent()
+    {
+        var registrations = new (string Scope, string CapabilityId, string? Alias)[]
+        {
+            ("A", "duplicate", "duplicate-alias"),
+            ("B", "duplicate", "other-alias"),
+            ("A", "safe-a", "shared"),
+            ("B", "safe-b", "shared"),
+            ("C", "safe-c", "safe-a"),
+            ("D", "safe-d", "unique"),
+        };
+        var service = new OmegaUnificationService();
+        var forward = service.Unify(registrations);
+        var reverse = service.Unify(registrations.Reverse());
+        forward.CapabilityIds.Should().Equal("safe-a", "safe-b", "safe-c", "safe-d");
+        forward.Aliases.Should().ContainSingle().Which.Key.Should().Be("unique");
+        forward.Aliases["unique"].Should().Be("safe-d");
+        forward.Conflicts.Should().HaveCount(3);
+        reverse.CapabilityIds.Should().Equal(forward.CapabilityIds);
+        reverse.Aliases.Should().BeEquivalentTo(forward.Aliases);
+        reverse.Conflicts.Should().Equal(forward.Conflicts);
+    }
+
+    [Fact]
+    public void Convergence_rejects_blank_evidence_and_case_insensitive_identity_matching()
+    {
+        var service = new OmegaConvergenceService();
+        var blank = service.Converge(
+            new Dictionary<string, string> { ["a"] = " " },
+            new Dictionary<string, string> { ["a"] = " " });
+        blank.FullyConverged.Should().BeFalse();
+        blank.Entries.Should().ContainSingle().Which.State.Should()
+            .Be(OmegaConvergenceService.EntryState.InvalidEvidence);
+        var mismatched = service.Converge(
+            new Dictionary<string, string> { ["A"] = "d1" },
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["a"] = "d1" });
+        mismatched.FullyConverged.Should().BeFalse();
+        mismatched.Entries.Should().HaveCount(2);
+    }
+
+    [Fact]
     public void Convergence_reports_drift_missing_and_converged_separately()
     {
         var report = new OmegaConvergenceService().Converge(

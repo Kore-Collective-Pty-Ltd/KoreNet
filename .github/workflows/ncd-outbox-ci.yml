@@ -16,6 +16,9 @@ on:
 permissions:
   contents: read
 
+env:
+  SQL_TEST_PASSWORD: '<redacted:rotate>'
+
 jobs:
   persistence:
     runs-on: ubuntu-latest

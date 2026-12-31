@@ -7,8 +7,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import omega777_site as s  # noqa: E402
 import currency_controls as cc  # noqa: E402
+import omega777_site as s  # noqa: E402
 from flask import Flask  # noqa: E402
 
 EXPECTED_SIMPLE = ["SEND", "TRACK", "FIX", "MORE"]
@@ -285,7 +285,12 @@ def test_transfer_preflight_validates_without_execution():
 
     bad = client.post(
         "/api/wise/portal/transfer/preflight",
-        json={"currency": "ZAR", "amount": -1, "rail": "Wise", "beneficiaryReference": "x"},
+        json={
+            "currency": "ZAR",
+            "amount": -1,
+            "rail": "Wise",
+            "beneficiaryReference": "x",
+        },
     )
     assert bad.status_code == 400
     assert bad.get_json()["inputValid"] is False
@@ -308,7 +313,11 @@ def test_currency_controls_stage_validation_and_preflight_effect(monkeypatch, tm
 
     staged = client.post(
         "/api/wise/portal/currency/controls/ZZZ",
-        json={"enabled": False, "preferredRail": "Wise", "failoverPolicy": "CONTROLLED"},
+        json={
+            "enabled": False,
+            "preferredRail": "Wise",
+            "failoverPolicy": "CONTROLLED",
+        },
     )
     assert staged.status_code == 202
     body = staged.get_json()
@@ -326,7 +335,12 @@ def test_currency_controls_stage_validation_and_preflight_effect(monkeypatch, tm
 
     preflight = client.post(
         "/api/wise/portal/transfer/preflight",
-        json={"currency": "ZZZ", "amount": 10, "rail": "Wise", "beneficiaryReference": "x"},
+        json={
+            "currency": "ZZZ",
+            "amount": 10,
+            "rail": "Wise",
+            "beneficiaryReference": "x",
+        },
     )
     assert preflight.status_code == 200
     result = preflight.get_json()

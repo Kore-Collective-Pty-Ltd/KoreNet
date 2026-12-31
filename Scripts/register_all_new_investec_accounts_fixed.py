@@ -4,23 +4,34 @@ Register ALL NEW Investec Accounts Across Multiple Regions
 Uses the same format as the successful register_investec_accounts.py script
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+import requests
+
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-INVESTEC_ONBOARDING_ENDPOINT = f"{KORENET_API_URL}/api/investec/InvestecOnboarding/register"
+INVESTEC_ONBOARDING_ENDPOINT = (
+    f"{KORENET_API_URL}/api/investec/InvestecOnboarding/register"
+)
 JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
-    raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+    raise RuntimeError(
+        "KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token."
+    )
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
 
 ACCOUNTS = [
     {"name": "Elise Tshilumba", "type": 1, "region": "ZA"},
@@ -42,13 +53,10 @@ ACCOUNTS = [
     {"name": "Jethro Rombwa", "type": 1, "region": "ZA"},
     {"name": "Thabiso Mokoena", "type": 1, "region": "ZA"},
     {"name": "Lwandisa Princess Majali", "type": 1, "region": "ZA"},
-    
     {"name": "Luke Anthony Maiden", "type": 1, "region": "NL"},
     {"name": "Kate Lily Maiden", "type": 1, "region": "NL"},
     {"name": "Erica Swart", "type": 1, "region": "NL"},
-    
     {"name": "Zaheer Sheikh", "type": 1, "region": "UK"},
-    
     {"name": "Ambient", "type": 0, "region": "ZA"},
     {"name": "Morrison Connect", "type": 0, "region": "ZA"},
     {"name": "Strategic Five", "type": 0, "region": "ZA"},
@@ -57,8 +65,9 @@ ACCOUNTS = [
 REGION_CONFIG = {
     "ZA": {"country": "South Africa", "city": "Johannesburg"},
     "NL": {"country": "Netherlands", "city": "Amsterdam"},
-    "UK": {"country": "United Kingdom", "city": "London"}
+    "UK": {"country": "United Kingdom", "city": "London"},
 }
+
 
 def generate_lick_signature(method, path, body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
@@ -67,15 +76,16 @@ def generate_lick_signature(method, path, body_json, timestamp):
     signature = hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest()
     return signature
 
+
 def register_account(account):
     """Register a single account using the same format as successful registrations"""
     name = account["name"]
     account_type = account["type"]  # 0=Corporate, 1=Personal
     region = account["region"]
     region_config = REGION_CONFIG[region]
-    
+
     print(f"\n[{name}] Starting registration in {region_config['country']}...")
-    
+
     payload = {
         "entityName": name,
         "tradingAs": "" if account_type == 1 else name,
@@ -87,48 +97,53 @@ def register_account(account):
             "city": region_config["city"],
             "province": "Gauteng" if region == "ZA" else "",
             "postalCode": "2000",
-            "country": region_config["country"]
+            "country": region_config["country"],
         },
         "kyc": {
-            "registrationNumber": None if account_type == 1 else f"REG-{name.upper().replace(' ', '-')}",
+            "registrationNumber": (
+                None if account_type == 1 else f"REG-{name.upper().replace(' ', '-')}"
+            ),
             "dateOfIncorporation": None if account_type == 1 else "2024-01-01",
-            "taxNumber": None if account_type == 1 else f"9000{hash(name) % 1000000:06d}",
+            "taxNumber": (
+                None if account_type == 1 else f"9000{hash(name) % 1000000:06d}"
+            ),
             "beneficialOwners": [],
             "directors": [],
             "politicallyExposed": False,
-            "sourceOfFunds": "Personal Income" if account_type == 1 else "Business Operations",
-            "businessPurpose": "Personal Banking" if account_type == 1 else "Corporate Banking"
+            "sourceOfFunds": (
+                "Personal Income" if account_type == 1 else "Business Operations"
+            ),
+            "businessPurpose": (
+                "Personal Banking" if account_type == 1 else "Corporate Banking"
+            ),
         },
         "limitLevel": 28,
         "creditLineAmount": 1000000000,
         "creditLineCurrency": "ZAR",
         "authorizedSigners": [name],
         "multiSigThreshold": 1,
-        "supportedCurrencies": ["ZAR", "USD", "EUR", "GBP"]
+        "supportedCurrencies": ["ZAR", "USD", "EUR", "GBP"],
     }
-    
-    timestamp = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
-    body_json = json.dumps(payload, separators=(',', ':'))
+
+    timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    body_json = json.dumps(payload, separators=(",", ":"))
     path = "/api/investec/InvestecOnboarding/register"
     signature = generate_lick_signature("POST", path, body_json, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {JWT_BEARER}",
         "Content-Type": "application/json",
         "X-LICK-Timestamp": timestamp,
         "X-LICK-Signature": signature,
         "X-LICK-Universal": "true",
-        "X-LICK-Sovereign": "true"
+        "X-LICK-Sovereign": "true",
     }
-    
+
     try:
         response = requests.post(
-            INVESTEC_ONBOARDING_ENDPOINT,
-            json=payload,
-            headers=headers,
-            timeout=30
+            INVESTEC_ONBOARDING_ENDPOINT, json=payload, headers=headers, timeout=30
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"✓ [{name}] Registration successful!")
@@ -140,7 +155,7 @@ def register_account(account):
                 "type": "Personal" if account_type == 1 else "Corporate",
                 "region": region,
                 "success": True,
-                "result": result
+                "result": result,
             }
         else:
             error_text = response.text[:500]
@@ -151,7 +166,7 @@ def register_account(account):
                 "type": "Personal" if account_type == 1 else "Corporate",
                 "region": region,
                 "success": False,
-                "error": f"HTTP {response.status_code}: {error_text}"
+                "error": f"HTTP {response.status_code}: {error_text}",
             }
     except Exception as e:
         print(f"✗ [{name}] Exception: {str(e)}")
@@ -160,8 +175,9 @@ def register_account(account):
             "type": "Personal" if account_type == 1 else "Corporate",
             "region": region,
             "success": False,
-            "error": str(e)
+            "error": str(e),
         }
+
 
 def main():
     """Register all accounts in parallel"""
@@ -175,13 +191,15 @@ def main():
     print(f"  - London: {len([a for a in ACCOUNTS if a['region'] == 'UK'])}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
-    
+
     results = []
-    
+
     print("\nExecuting registrations in parallel...")
     with ThreadPoolExecutor(max_workers=26) as executor:
-        futures = {executor.submit(register_account, account): account for account in ACCOUNTS}
-        
+        futures = {
+            executor.submit(register_account, account): account for account in ACCOUNTS
+        }
+
         for future in as_completed(futures):
             account = futures[future]
             try:
@@ -189,29 +207,31 @@ def main():
                 results.append(result)
             except Exception as e:
                 print(f"✗ [{account['name']}] Unexpected error: {str(e)}")
-                results.append({
-                    "entity": account["name"],
-                    "type": "Personal" if account["type"] == 1 else "Corporate",
-                    "region": account["region"],
-                    "success": False,
-                    "error": str(e)
-                })
-    
+                results.append(
+                    {
+                        "entity": account["name"],
+                        "type": "Personal" if account["type"] == 1 else "Corporate",
+                        "region": account["region"],
+                        "success": False,
+                        "error": str(e),
+                    }
+                )
+
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    output_file = f"/home/ubuntu/repos/KoreNet/investec_all_new_accounts_results_{timestamp}.json"
-    with open(output_file, 'w') as f:
+    output_file = REPO_ROOT + f"/investec_all_new_accounts_results_{timestamp}.json"
+    with open(output_file, "w") as f:
         json.dump(results, f, indent=2)
-    
+
     print("\n" + "=" * 80)
     print("REGISTRATION SUMMARY")
     print("=" * 80)
     successful = [r for r in results if r.get("success")]
     failed = [r for r in results if not r.get("success")]
-    
+
     print(f"\nTotal Accounts: {len(results)}")
     print(f"Successful: {len(successful)}")
     print(f"Failed: {len(failed)}")
-    
+
     if successful:
         print("\n✓ Successful Registrations:")
         for region in ["ZA", "NL", "UK"]:
@@ -220,17 +240,22 @@ def main():
                 print(f"\n  {REGION_CONFIG[region]['country']}:")
                 for r in region_success:
                     result = r.get("result", {})
-                    print(f"    - {r['entity']}: {result.get('accountNumber', 'N/A')} ({result.get('koreId', 'N/A')})")
-    
+                    print(
+                        f"    - {r['entity']}: {result.get('accountNumber', 'N/A')} ({result.get('koreId', 'N/A')})"
+                    )
+
     if failed:
         print("\n✗ Failed Registrations:")
         for r in failed:
-            print(f"  - {r['entity']} ({r['region']}): {r.get('error', 'Unknown error')[:100]}")
-    
+            print(
+                f"  - {r['entity']} ({r['region']}): {r.get('error', 'Unknown error')[:100]}"
+            )
+
     print(f"\nResults saved to: {output_file}")
     print("=" * 80)
-    
+
     return 0 if len(failed) == 0 else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

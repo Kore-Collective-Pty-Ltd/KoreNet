@@ -300,6 +300,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
+        [HttpGet("api/lick/readiness")]
+        [HttpGet("api/v1/lick/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
         {
@@ -314,6 +316,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/lick/metrics")]
+        [HttpGet("api/v1/lick/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
         {

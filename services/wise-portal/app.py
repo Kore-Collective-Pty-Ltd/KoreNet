@@ -145,7 +145,18 @@ def health():
 @app.route("/health/ready")
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'wise-portal', "scope": "process_only", "checks": {}, "blocked": None}), 200
+    return (
+        jsonify(
+            {
+                "status": "ready",
+                "service": "wise-portal",
+                "scope": "process_only",
+                "checks": {},
+                "blocked": None,
+            }
+        ),
+        200,
+    )
 
 
 if __name__ == "__main__":

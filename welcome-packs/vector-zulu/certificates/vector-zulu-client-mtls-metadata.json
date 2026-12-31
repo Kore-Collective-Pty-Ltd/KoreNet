@@ -5,7 +5,7 @@
   "notBefore": "Jun  9 16:05:56 2026 GMT",
   "country": "ZA",
   "organization": "KoreNet Rails",
-  "pfxPassword": "B0zzwell",
+  "pfxPassword": "<redacted:rotate>",
   "clusterSecrets": {
     "korenet/korenet-client-mtls": "updated",
     "default/korenet-client-mtls": "updated",

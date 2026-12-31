@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "lgt-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/lgt.json",
+      "pairingId": "BAP-LGTBLI22-KORE-LI-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -63,9 +69,14 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/44"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/lgt.json",
+      "sha256": "b05dfad3db4fa18b028fb6ed155ae69dc4bd97142e28197f7feb16bd37b9cb9d",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "8b59ac83-b724-5996-a1be-705ced337d6e",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "fa1be842a2f726bc20de39b156f26a676eac5e78c6d00e1235b08f4e61f47bb9"
+  "eventId": "b7ce8ec2-9039-54b8-9bb9-bc9b4ea96101",
+  "eventTimeUtc": "2026-12-26T18:36:00Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "266892261291fa5b68202da72f3567edb0557afee9d6ad7581601dcb0bae6dc6"
 }

@@ -236,7 +236,7 @@ korenet-api:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -836,7 +836,7 @@ fabric-data:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -874,7 +874,7 @@ treasury:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -912,7 +912,7 @@ koreid:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -950,7 +950,7 @@ korevalues:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -988,7 +988,7 @@ lick:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1026,7 +1026,7 @@ korepulse-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1064,7 +1064,7 @@ stablecoin-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1284,7 +1284,7 @@ paylockx-monitor:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     pullPolicy: IfNotPresent
 
@@ -1423,7 +1423,7 @@ koredoctor-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1471,7 +1471,7 @@ koreoracle-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1527,7 +1527,7 @@ korebridge-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1587,7 +1587,7 @@ korerouter-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1641,7 +1641,7 @@ koretunnel-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1705,7 +1705,7 @@ web3-vault-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1773,7 +1773,7 @@ enhanced-compliance-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1841,7 +1841,7 @@ payment-channel-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1917,7 +1917,7 @@ dynamic-liquidity-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -1981,7 +1981,7 @@ korevault-master-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -2184,7 +2184,7 @@ korehq-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -2236,7 +2236,7 @@ koreledger-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 
@@ -2296,7 +2296,7 @@ korenow-module:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/korenet-api:7.7.7
 
     tag: "1.0.8"
 

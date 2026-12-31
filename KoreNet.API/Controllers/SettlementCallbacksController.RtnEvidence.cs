@@ -1,9 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Text.Json;
+using KoreNet.API.Services.Rtn;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using System.Threading;
 using System.Threading.Tasks;
 using Fabric.Data.Data.Models;
+using TransferStatus = Fabric.Data.Data.Models.TransferStatus;
 using KoreNet.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -45,10 +51,12 @@ namespace KoreNet.API.Controllers
         /// an unknown transfer is recorded for reconciliation, never rejected.
         /// </summary>
         [HttpPost("rtn")]
-        [global::KoreNet.API.Services.Rtn.BufferRequestBody]
+        [RequestSizeLimit(1_048_576)]
         public async Task<IActionResult> RtnEvidence(
             [FromBody] RtnEvidenceCallbackRequest request, CancellationToken ct = default)
         {
+            if (request != null && string.IsNullOrWhiteSpace(request.CorrelationId))
+                request.CorrelationId = HttpContext.TraceIdentifier;
             if (!string.IsNullOrWhiteSpace(request?.CorrelationId))
                 Response.Headers["X-Correlation-ID"] = request.CorrelationId;
 
@@ -121,29 +129,57 @@ namespace KoreNet.API.Controllers
                 }
 
                 var scopeErrors = ValidateRtnEvidenceScope(request!, transfer);
-                if (scopeErrors.Count != 0)
+                if (scopeErrors.Count > 0)
+                    return await RejectRtnEvidenceAsync(409, "RTN_EVIDENCE_SCOPE_MISMATCH", request!, transfer.TransferId);
+
+                RtnInstitutionalAttestation? attestation = null;
+                if (isTerminal || isPostingAcceptance)
                 {
-                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_ScopeConflict", new
+                    var verifier = HttpContext.RequestServices.GetService<IRtnCorridorSignatureVerifier>();
+                    if (verifier == null || !Request.Body.CanSeek)
+                        return await RejectRtnEvidenceAsync(503, "RTN_CORRIDOR_VERIFICATION_UNAVAILABLE", request!, transfer.TransferId);
+                    var position = Request.Body.Position;
+                    using var rawBody = new MemoryStream();
+                    try
                     {
-                        rtnClass,
-                        transferId = transfer.TransferId,
-                        instructionId = request!.InstructionId,
-                        koreId = request.KoreId,
-                        uetr = request.Uetr,
-                        amount = request.Amount,
-                        currency = request.Currency,
-                        errors = scopeErrors,
-                        correlationId = request.CorrelationId,
-                        upstreamDigest = request.UpstreamDigest
-                    });
-                    return Conflict(new
+                        Request.Body.Position = 0;
+                        await Request.Body.CopyToAsync(rawBody, ct);
+                    }
+                    finally
                     {
-                        error = "RTN evidence does not match the authorized transfer scope",
-                        transferId = transfer.TransferId,
-                        rtnClass,
-                        errors = scopeErrors
-                    });
+                        Request.Body.Position = position;
+                    }
+                    var verification = verifier.Verify(Request.Headers, rawBody.ToArray(), DateTimeOffset.UtcNow);
+                    if (verification.Verdict != RtnCorridorVerdict.Verified)
+                        return await RejectRtnEvidenceAsync(
+                            verification.Verdict == RtnCorridorVerdict.Unverifiable ? 503 : 401,
+                            verification.Code, request!, transfer.TransferId);
+                    attestation = verification.Attestation;
+                    var issuer = request!.BankCode ?? request.BankId;
+                    if (attestation == null || attestation.Method == RtnInstitutionalAuthMethod.None
+                        || string.IsNullOrWhiteSpace(attestation.AttestedInstitution)
+                        || string.IsNullOrWhiteSpace(attestation.CredentialFingerprint))
+                        return await RejectRtnEvidenceAsync(401, "RTN_INSTITUTIONAL_ATTESTATION_REQUIRED", request, transfer.TransferId);
+                    if (string.IsNullOrWhiteSpace(issuer))
+                        return await RejectRtnEvidenceAsync(400, "RTN_EVIDENCE_ISSUER_MISSING", request, transfer.TransferId);
+                    if (!string.Equals(issuer.Trim(), attestation.AttestedInstitution.Trim(), StringComparison.OrdinalIgnoreCase))
+                        return await RejectRtnEvidenceAsync(403, "RTN_ISSUER_ATTESTATION_MISMATCH", request, transfer.TransferId);
+                    if (!string.Equals(issuer.Trim(), RtnExpectedInstitution(transfer, isCredit)?.Trim(), StringComparison.OrdinalIgnoreCase))
+                        return await RejectRtnEvidenceAsync(409, "RTN_INSTRUCTION_INSTITUTION_MISMATCH", request, transfer.TransferId);
+                    if (isCredit)
+                    {
+                        var assessment = RtnEvidenceAuthority.AssessCredit(
+                            BuildProjectionInput(request, transfer, attestation), transfer.Amount, transfer.Currency);
+                        if (assessment.Disposition != RtnCreditDisposition.Authenticated)
+                            return await RejectRtnEvidenceAsync(409, assessment.Code, request, transfer.TransferId);
+                    }
+                    if ((isCredit && transfer.Status == TransferStatus.Failed)
+                        || (isRejection && transfer.Status == TransferStatus.Completed))
+                        return await RejectRtnEvidenceAsync(409, "RTN_TERMINAL_STATE_CONFLICT", request, transfer.TransferId);
                 }
+
+                EarlyAckReleaseResult? releaseOutcome = null;
+                string? ledgerPostingError = null;
 
                 EarlyAckReleaseResult? releaseOutcome = null;
                 string? ledgerPostingError = null;
@@ -151,11 +187,16 @@ namespace KoreNet.API.Controllers
 
                 if (isCredit && attested)
                 {
-                    await _treasuryTransferService.RecordBeneficiaryCreditAsync(
-                        transfer.TransferId, request!.KoreId, request.Uetr ?? transfer.Uetr,
-                        request.ProviderReference, request.UpstreamDigest, ct);
-                    transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
-                        transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Completed, request.ProviderReference);
+                    if (transfer.Status != TransferStatus.Completed)
+                    {
+                        await _treasuryTransferService.RecordBeneficiaryCreditAsync(
+                            transfer.TransferId, request!.KoreId, request.Uetr ?? transfer.Uetr,
+                            request.ProviderReference, request.UpstreamDigest, ct);
+                    }
+                    ledgerPostingError = await ApplyRtnLedgerPostingAsync(
+                        () => _ledgerPostings.PostSettlementLegsAsync(transfer, request!.KoreId,
+                            request.Uetr ?? transfer.Uetr, request.ProviderReference, request.UpstreamDigest, ct),
+                        request!, transfer.TransferId);
 
                     // SETTLE phase — close the in-transit position on attested bank
                     // truth. Fail-soft: the evidence stands when posting fails; the
@@ -181,15 +222,48 @@ namespace KoreNet.API.Controllers
 
                     // Escrow-side anchor — failure here must not swallow the bank
                     // evidence; it is audited and surfaced, never silent.
+                    var escrowCreditConfirmed = false;
                     try
                     {
-                        await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
+                        escrowCreditConfirmed = await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
                             request.Uetr ?? transfer.Uetr ?? string.Empty,
                             request.ProviderReference, request.UpstreamDigest, ct);
                     }
                     catch (Exception ex)
                     {
                         _logger.LogWarning(ex, "Escrow credit confirmation failed for {Uetr}", request.Uetr);
+                    }
+
+                    // Payroll never completes without the escrow posting — the
+                    // pre-compliance → pre-settlement → settled = posted model
+                    // makes the bank-side posting mandatory for payroll evidence.
+                    if (!escrowCreditConfirmed && IsPayrollEvidence(request, transfer))
+                    {
+                        await _auditTrail.LogAsync("SettlementCallback_RtnEscrowCreditUnmatched", new
+                        {
+                            transferId = transfer.TransferId,
+                            koreId = request.KoreId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            correlationId = request.CorrelationId
+                        });
+                        return Conflict(new
+                        {
+                            error = "ESCROW_POSTING_REQUIRED",
+                            message = "Payroll credit evidence did not match an escrow settlement posting; the transfer is not completed.",
+                            transferId = transfer.TransferId,
+                            rtnClass,
+                            correlationId = request.CorrelationId
+                        });
+                    }
+
+                    // Completion is the LAST mutation — only after the ledger
+                    // settlement legs and the escrow posting have been applied.
+                    // settled = posted: a transfer is never Completed with
+                    // unposted or unconfirmed money movement.
+                    if (transfer.Status != TransferStatus.Completed)
+                    {
+                        transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
+                            transfer.TransferId, TransferStatus.Completed, request.ProviderReference);
                     }
 
                     await ProjectSafelyAsync(
@@ -200,6 +274,9 @@ namespace KoreNet.API.Controllers
                     transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
                         transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Failed,
                         request!.ProviderReference, request.ErrorMessage);
+                    ledgerPostingError = await ApplyRtnLedgerPostingAsync(
+                        () => _ledgerPostings.PostReversalLegsAsync(transfer,
+                            request.ErrorMessage ?? "RTN_REJECTION", true, ct), request, transfer.TransferId);
 
                     // REVERSE phase — restore funding only on an attested rejection;
                     // an unattested rejection restoring funds would invite double spend.
@@ -225,27 +302,6 @@ namespace KoreNet.API.Controllers
                     await ProjectSafelyAsync(
                         p => p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
                 }
-                else if (isTerminal)
-                {
-                    // Unattested terminal evidence (credit or rejection): recorded for
-                    // reconciliation, but never completes, fails, posts ledger legs or
-                    // touches escrow. Only a verified corridor signature may do that.
-                    heldReason = "UNATTESTED_TERMINAL_EVIDENCE";
-                    await _auditTrail.LogAsync("SettlementCallback_RtnTerminalEvidenceHeld", new
-                    {
-                        rtnClass,
-                        transferId = transfer.TransferId,
-                        corridorSignature = corridor.Verdict.ToString(),
-                        corridorCode = corridor.Code,
-                        bankCode = request!.BankCode,
-                        upstreamDigest = request.UpstreamDigest,
-                        correlationId = request.CorrelationId
-                    });
-                    await ProjectSafelyAsync(
-                        p => isCredit
-                            ? p.ProjectBeneficiaryCreditAsync(BuildProjectionInput(request!, transfer, attestation), ct)
-                            : p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
-                }
                 else if (isPostingAcceptance)
                 {
                     var ack = new PostingAcceptanceAck
@@ -265,37 +321,16 @@ namespace KoreNet.API.Controllers
                     await _treasuryTransferService.RecordPostingAcceptanceAsync(
                         transfer.TransferId, ack.KoreId, ack.Uetr,
                         ack.NodeId, ack.AcceptanceReference, ack.UpstreamDigest, ack.BankId, ct);
-
-                    // ACKNOWLEDGED phase — transition ledger_finality off INITIATED.
-                    // Status only: no value moves on acceptance.
-                    try
-                    {
-                        await _ledgerPostings.RecordPostingAcceptanceAsync(
-                            transfer, ack.KoreId, ack.Uetr, ack.NodeId, ack.BankId, ct);
-                    }
-                    catch (Exception ex)
-                    {
-                        ledgerPostingError = ex.Message;
-                        _logger.LogError(ex, "Ledger finality acknowledgement failed for {TransferId}", transfer.TransferId);
-                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
-                        {
-                            transferId = transfer.TransferId,
-                            uetr = ack.Uetr,
-                            error = ex.Message,
-                            correlationId = request.CorrelationId
-                        });
-                    }
+                    ledgerPostingError = await ApplyRtnLedgerPostingAsync(
+                        () => _ledgerPostings.RecordPostingAcceptanceAsync(transfer, ack.KoreId,
+                            ack.Uetr, ack.NodeId, ack.BankId, ct), request!, transfer.TransferId);
 
                     await ProjectSafelyAsync(
                         p => p.ProjectPostingAcceptanceAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
 
-                    if (isEarlyAck && !string.IsNullOrWhiteSpace(ack.Uetr) && !attested)
-                    {
-                        // Escrow release moves value; it requires attested evidence.
-                        heldReason = "UNATTESTED_EARLY_ACK_NO_RELEASE";
-                        releaseOutcome = new EarlyAckReleaseResult { Released = false, Reason = "early ACK not corridor-attested" };
-                    }
-                    else if (isEarlyAck && !string.IsNullOrWhiteSpace(ack.Uetr))
+                    if ((isEarlyAck || global::KoreNet.API.Services.SigningApprovalPolicy.InBand(transfer.Amount, transfer.Currency))
+                        && ledgerPostingError == null && transfer.Status != TransferStatus.Completed
+                        && transfer.Status != TransferStatus.Failed && !string.IsNullOrWhiteSpace(ack.Uetr))
                     {
                         try
                         {
@@ -317,9 +352,8 @@ namespace KoreNet.API.Controllers
 
                 // QGM bank-truth feed — the same evidence is asserted into the
                 // virtual truth root so convergence is evaluated against the
-                // unified boundary, never against a siloed verdict. Held
-                // (unattested) terminal evidence is never asserted as truth.
-                if (!(isTerminal && heldReason != null))
+                // unified boundary, never against a siloed verdict.
+                if (attestation != null)
                     await FeedBankTruthAsync(request!, transfer, rtnClass, ct);
 
                 await _auditTrail.LogAsync("SettlementCallback_RtnEvidence", new
@@ -361,49 +395,99 @@ namespace KoreNet.API.Controllers
                     released = releaseOutcome?.Released,
                     releaseReason = releaseOutcome?.Reason,
                     ledgerPostingError,
-                    corridorSignature = corridor.Verdict.ToString(),
                     correlationId = request.CorrelationId
                 };
                 return isTerminal && heldReason != null ? Accepted(result) : Ok(result);
             }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogWarning(ex, "RTN evidence referenced unknown transfer");
-                return NotFound(new { error = "Transfer not found" });
-            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing RTN evidence for instruction {InstructionId}", request!.InstructionId);
+                await ReportRtnErrorAsync("SettlementCallback_RtnProcessingFailed", new
+                {
+                    correlationId = request.CorrelationId,
+                    causationId = request.InstructionId ?? HttpContext.TraceIdentifier,
+                    timestampUtc = DateTime.UtcNow,
+                    eventType = "SettlementCallback_RtnProcessingFailed",
+                    errorType = ex.GetType().Name
+                });
                 return StatusCode(500, new { error = "Callback processing failed" });
             }
         }
 
-        /// <summary>
-        /// Scope binding for bank-authored evidence. Evidence may update only the
-        /// transfer whose value and identifiers it names; contradictions are retained
-        /// for reconciliation and never mutate state. Fields absent from the callback
-        /// or transfer schema cannot be validated here, but present fields must agree.
-        /// </summary>
-        private static List<string> ValidateRtnEvidenceScope(
-            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+        private async Task ReportRtnErrorAsync(string eventType, object payload)
         {
-            var errors = new List<string>();
-            if (!string.IsNullOrWhiteSpace(request.Uetr)
-                && !string.IsNullOrWhiteSpace(transfer.Uetr)
-                && !string.Equals(request.Uetr, transfer.Uetr, StringComparison.OrdinalIgnoreCase))
+            await _auditTrail.LogAsync(eventType, payload);
+            try
             {
-                errors.Add("UETR_MISMATCH");
+                if (_messageBus != null && await _messageBus.TryPublishAsync("korenet-settlement-errors", payload))
+                    return;
             }
-            if (request.Amount.HasValue && request.Amount.Value != transfer.Amount)
+            catch (Exception ex)
             {
-                errors.Add("AMOUNT_MISMATCH");
+                _logger.LogError(ex, "RTN error routing failed for {EventType}", eventType);
             }
-            if (!string.IsNullOrWhiteSpace(request.Currency)
-                && !string.Equals(request.Currency, transfer.Currency, StringComparison.OrdinalIgnoreCase))
+            await _auditTrail.LogAsync("SettlementCallback_ErrorRoutingUnavailable", new
             {
-                errors.Add("CURRENCY_MISMATCH");
+                correlationId = Response.Headers["X-Correlation-ID"].ToString(),
+                causationId = eventType,
+                timestampUtc = DateTime.UtcNow,
+                eventType = "SettlementCallback_ErrorRoutingUnavailable"
+            });
+        }
+
+        private async Task<IActionResult> RejectRtnEvidenceAsync(
+            int status, string code, RtnEvidenceCallbackRequest request, string transferId)
+        {
+            await ReportRtnErrorAsync("SettlementCallback_RtnEvidence_Rejected", new
+            {
+                transferId, code,
+                correlationId = request.CorrelationId,
+                causationId = string.IsNullOrWhiteSpace(request.UpstreamDigest) ? transferId : request.UpstreamDigest,
+                timestampUtc = DateTime.UtcNow,
+                eventType = "SettlementCallback_RtnEvidence_Rejected"
+            });
+            return StatusCode(status, new { error = code });
+        }
+
+        private async Task<string?> ApplyRtnLedgerPostingAsync(
+            Func<Task> post, RtnEvidenceCallbackRequest request, string transferId)
+        {
+            try
+            {
+                await post();
+                return null;
             }
-            return errors;
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "RTN ledger posting failed for {TransferId}", transferId);
+                await ReportRtnErrorAsync("SettlementCallback_RtnLedgerPostingFailed", new
+                {
+                    transferId,
+                    rtnClass = request.RtnClass,
+                    correlationId = request.CorrelationId,
+                    causationId = string.IsNullOrWhiteSpace(request.UpstreamDigest) ? transferId : request.UpstreamDigest,
+                    timestampUtc = DateTime.UtcNow,
+                    eventType = "SettlementCallback_RtnLedgerPostingFailed",
+                    errorType = ex.GetType().Name
+                });
+                return "LEDGER_POSTING_FAILED";
+            }
+        }
+
+        private static string? RtnExpectedInstitution(TreasuryTransfer transfer, bool beneficiaryCredit)
+        {
+            if (!beneficiaryCredit && string.Equals(transfer.Method, "RTN", StringComparison.OrdinalIgnoreCase))
+                return transfer.Provider;
+            if (!string.IsNullOrWhiteSpace(transfer.DestinationDetails))
+            {
+                using var destination = JsonDocument.Parse(transfer.DestinationDetails);
+                if (destination.RootElement.ValueKind == JsonValueKind.Object)
+                    foreach (var key in new[] { "bic", "bankBic", "beneficiaryBic", "swiftBic", "swift" })
+                        if (destination.RootElement.TryGetProperty(key, out var value)
+                            && value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString()))
+                            return value.GetString();
+            }
+            return transfer.ToRecipientCode;
         }
 
         private static string? NormalizeRtnClass(string? rtnClass)
@@ -428,6 +512,35 @@ namespace KoreNet.API.Controllers
                     matched[transfer.TransferId] = transfer;
             }
             if (!string.IsNullOrWhiteSpace(request.Uetr))
+                return await _treasuryTransferService.GetTransferByUetrAsync(request.Uetr, ct);
+            return null;
+        }
+
+        private static bool IsPayrollEvidence(RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+        {
+            static bool ContainsPayroll(string? value) =>
+                !string.IsNullOrWhiteSpace(value) && value.Contains("PAYROLL", StringComparison.OrdinalIgnoreCase);
+
+            return ContainsPayroll(request.KoreId)
+                || ContainsPayroll(request.InstructionId)
+                || ContainsPayroll(transfer.TransferType)
+                || ContainsPayroll(transfer.Metadata);
+        }
+
+        /// <summary>
+        /// Scope guard: RTN evidence may only mutate the transfer it was
+        /// authorized for. Any economics or identifier the evidence carries
+        /// must equal the instruction of record — a mismatch conflicts and
+        /// mutates nothing.
+        /// </summary>
+        private static List<string> ValidateRtnEvidenceScope(
+            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+        {
+            var errors = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(request.Uetr)
+                && !string.IsNullOrWhiteSpace(transfer.Uetr)
+                && !string.Equals(request.Uetr.Trim(), transfer.Uetr.Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 var transfer = await _treasuryTransferService.GetTransferByUetrAsync(request.Uetr, ct);
                 if (transfer != null)
@@ -438,7 +551,7 @@ namespace KoreNet.API.Controllers
 
         private static RtnFinalityProjectionInput BuildProjectionInput(
             RtnEvidenceCallbackRequest request, TreasuryTransfer transfer,
-            RtnInstitutionalAttestation? attestation)
+            RtnInstitutionalAttestation? attestation = null)
             => new()
             {
                 KoreId = request.KoreId,
@@ -450,12 +563,12 @@ namespace KoreNet.API.Controllers
                 UpstreamDigest = request.UpstreamDigest,
                 BankCode = request.BankCode ?? request.BankId,
                 NodeId = request.NodeId,
-                // Evidence economics are only what the bank evidence carried; the
-                // instruction of record is supplied separately for minting.
                 Amount = request.Amount,
                 Currency = request.Currency,
                 InstructionAmount = transfer.Amount,
                 InstructionCurrency = transfer.Currency,
+                Rail = PaymentRails.USETTL,
+                Attestation = attestation,
                 RtnClass = request.RtnClass,
                 CorrelationId = request.CorrelationId,
                 ObservedAt = request.ObservedAt?.UtcDateTime ?? DateTime.UtcNow,
@@ -556,8 +669,7 @@ namespace KoreNet.API.Controllers
                         SourceSystem = "rtn-evidence-callback",
                         SourceReference = request.ProviderReference ?? request.Uetr,
                         ObservedAt = observedAt,
-                        // A content digest is not a verified bank-node signature.
-                        BankNodeSignature = null
+                        BankNodeSignature = Request.Headers[RtnCorridorSignature.SignatureHeader].ToString()
                     });
 
                 switch (rtnClass)
@@ -603,6 +715,10 @@ namespace KoreNet.API.Controllers
                                 verdict.IsCandidate ? "qgm.banktruth.candidate" : "qgm.banktruth.contradicted",
                                 new
                                 {
+                                    eventType = verdict.IsCandidate ? "qgm.banktruth.candidate" : "qgm.banktruth.contradicted",
+                                    correlationId = transfer.TransferId,
+                                    causationId = request.InstructionId ?? transfer.TransferId,
+                                    timestampUtc = DateTime.UtcNow,
                                     koreId = truthKey,
                                     isCandidate = verdict.IsCandidate,
                                     missing = verdict.MissingConditions,

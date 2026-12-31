@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -51,7 +51,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/de-nederlandse-bank.json",
+      "pairingId": "BAP-FLORNL2A-KORE-CENTRAL-NL-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -65,9 +71,14 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/23"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/de-nederlandse-bank.json",
+      "sha256": "d6a7005221d9eae0c9baf1dd87ba9d7b50ec7530d4a9dcd2cc5d070a17d6a6ad",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
@@ -92,9 +103,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "86569b21-659b-55f8-b8c6-0ac985b616c2",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "a6eb9ce0db7d57e0dc5f631b512368b6411f1f5d0769ce390ce851c63edd4834"
+  "eventId": "87ddcd9b-477f-5eb4-aef2-620312ae6c77",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "9777e5ae7ca6720804617711eb8c9547da6b665da77d5f6b33aeeac3e829bd45"
 }

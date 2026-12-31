@@ -52,3 +52,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: database-connection-string
+  # ServiceAuth/WebhookSecretResolver Key Vault tier — SERVICE-KEY-* and
+  # *-WEBHOOK-SECRET objects resolve via workload identity. URI, not a secret.
+  - name: ServiceAuth__VaultUri
+    value: https://koreconfigsa.vault.azure.net/
+  # Activates BondPortalSessionAuthenticationHandler CSRF/origin gate on
+  # mutating verbs (was warn-and-accept when unset).
+  - name: BondPortal__AllowedOrigins
+    value: https://bonds.korenet.cloud,https://green-bonds.korenet.cloud

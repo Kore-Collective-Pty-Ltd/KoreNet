@@ -69,18 +69,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/5"
     },
     {
       "ref": "config/usettl/pairing-manifests/bangladesh-bank.json",
-      "sha256": "e6a38a661b18c0590725a3f897cef1d7571c69db9f906447c1344c80a6c12a9b",
+      "sha256": "d0b32cdf5da4051de74f63c58b9247b49f21c3637b8a10db10acbd025a37259c",
       "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
-      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
+      "sha256": "c302f07849b3bffad99fd980129d5c4b35f6b3447a4fffccfa2dba6c5e8cae54",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=bangladesh-bank-agent-node]"
     }
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "c136228f-5ade-5487-a6a1-edc82b103eb4",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "404d40db8d40322a24db23ab7610a5c960ba19ae2b2f404dfd0700e613b8b3f5"
+  "eventId": "c57e2fd2-9043-5305-b4ea-7620d1e82d0a",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "012bab5eaa4612fb9294c68cbbcd6e6ee93a7d1e9af3d6dd11b20573f07dd57a"
 }

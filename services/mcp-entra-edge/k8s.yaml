@@ -18,6 +18,8 @@ spec:
           env:
             - { name: ENTRA_TENANT_ID, value: "c44685be-fd01-4433-a3b6-c46d3e11b82c" }
             - { name: ENTRA_CLIENT_ID, value: "40509499-c09d-481f-ba4b-8e514efcad0f" }
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-sbus-alias.servicebus.windows.net
             - name: MCP_UPSTREAM
               value: "https://mcp-sovereign.korenet.cloud/mcp"
             - name: MCP_UPSTREAM_TOKEN

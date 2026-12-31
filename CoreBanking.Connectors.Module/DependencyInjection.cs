@@ -105,6 +105,14 @@ public static class DependencyInjection
     }
 
     private static bool IsConfigured(IConfiguration configuration, string configKey, string envVar)
-        => !string.IsNullOrWhiteSpace(configuration[configKey])
-           || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(envVar));
+        => IsReal(configuration[configKey])
+           || IsReal(Environment.GetEnvironmentVariable(envVar));
+
+    // An unresolved substitution placeholder (${VAR} or #{VAR}#) is not a real
+    // gateway URL — registering a connector against it only manufactures an
+    // unhealthy component that no upstream can ever satisfy.
+    private static bool IsReal(string? value)
+        => !string.IsNullOrWhiteSpace(value)
+           && !(value.StartsWith("${", StringComparison.Ordinal) && value.EndsWith('}'))
+           && !(value.StartsWith("#{", StringComparison.Ordinal) && value.EndsWith("}#"));
 }

@@ -26,11 +26,12 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from qsm_relay import __version__
-from qsm_relay.handoff_matrix import (
-    HandoffMatrixError,
-    HandoffRejected,
-    get_matrix,
-)
+from qsm_relay.handoff_matrix import HandoffMatrixError, HandoffRejected, get_matrix
+
+try:
+    import agent_self_heartbeat as _agent_self_heartbeat
+except ImportError:  # pragma: no cover - copied into the production image
+    _agent_self_heartbeat = None
 
 try:
     import agent_self_heartbeat as _agent_self_heartbeat
@@ -175,12 +176,24 @@ def health() -> Dict[str, Any]:
 
 @app.get("/status")
 def status() -> Dict[str, Any]:
+    matrix_members = None
+    matrix_error = None
+    try:
+        matrix_members = len(get_matrix().banks)
+    except HandoffMatrixError as exc:
+        matrix_error = str(exc)
     return {
         "service": "qsm-relay",
         "version": __version__,
         "startedAt": _state.started_at,
         "peerPattern": os.environ.get("EDGE_PEER_PATTERN", "") or "UNSET",
         "hmacConfigured": bool(_secret()),
+        "matrix": {
+            "configured": True,
+            "loaded": matrix_members is not None,
+            "members": matrix_members,
+            "error": matrix_error,
+        },
         "relays": {
             "ok": _state.relays_ok,
             "failed": _state.relays_failed,
@@ -271,13 +284,18 @@ async def relay(request: Request) -> JSONResponse:
     if not target_bic:
         return JSONResponse({"relayed": False, "error": "no targetBic"}, 422)
     target_slug = str(doc.get("targetSlug") or "")
+    # The handoff matrix is the authoritative target directory: an unknown
+    # BIC/slug is refused outright (never relayed on a guess), a disabled bank
+    # fails closed, and the matrix's slug fills a missing targetSlug.
     try:
         resolution = _resolve_peer(target_bic, target_slug)
         urls = list(resolution.urls)
     except HandoffRejected as exc:
         _state.relays_failed += 1
         _state.last_error = str(exc)
-        return JSONResponse({"relayed": False, "error": exc.code, "message": str(exc)}, 409)
+        return JSONResponse(
+            {"relayed": False, "error": exc.code, "message": str(exc)}, 409
+        )
     except (HandoffMatrixError, RuntimeError) as exc:
         _state.relays_failed += 1
         _state.last_error = str(exc)

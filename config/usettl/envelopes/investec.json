@@ -70,7 +70,7 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/41"
     },
@@ -81,7 +81,7 @@
     },
     {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
-      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "sha256": "6f22262be7ac5f2aa16076bc932924d969acc92241eaa5ab1be86bdd6ec3be09",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=investec-agent-node]"
     }
@@ -102,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "180f65f6-9db3-5eb3-ae91-b2d05d192ab5",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "4c10099ba1535085677a038ab3e866d25a9fbaddd86c6fe374e83ea5f5d84c84"
+  "eventId": "3e7286db-20cc-5640-9b16-f1d81215c982",
+  "eventTimeUtc": "2026-12-26T18:36:00Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "8ca6211c55b6392de6f0c24329c0a0857f41ba59f3fe289670f629c6f60fe50b"
 }

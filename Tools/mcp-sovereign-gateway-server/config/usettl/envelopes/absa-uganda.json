@@ -69,18 +69,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/2"
     },
     {
       "ref": "config/usettl/pairing-manifests/absa-uganda.json",
-      "sha256": "e3813357660e3871f68a906bb3483a86f166ab5cc58567fe1cb7ecfe57144929",
+      "sha256": "8d8fe3dba0c244f81731567370e619f017effccbd3a0d2b67ebd930da975b18c",
       "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
-      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "sha256": "6f22262be7ac5f2aa16076bc932924d969acc92241eaa5ab1be86bdd6ec3be09",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=absa-uganda-agent-node]"
     }
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "75b947a1-8bdf-5ce6-bd30-66a4703e19d8",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "e62365feac11737bdc51d8657151a58efc13cc3842c3b743ecef7e30ac0c7939"
+  "eventId": "ada721ac-ad02-5296-8c23-65398923432e",
+  "eventTimeUtc": "2026-12-26T18:06:50Z",
+  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
+  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
+  "idempotencyKey": "278c35fa09804adddafca6621f89603e3a52636a68f525232075a4198b4b474a"
 }

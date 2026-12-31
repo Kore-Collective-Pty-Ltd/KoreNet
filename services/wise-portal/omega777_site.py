@@ -274,8 +274,17 @@ def _certification_candidates() -> list[str]:
     here = os.path.dirname(os.path.abspath(__file__))
     return [
         os.environ.get("OMEGA_CAPABILITY_CERTIFICATION_PATH", ""),
-        os.path.join(here, "..", "..", "config", "supernodes", "omega-capability-certification.v1.json"),
-        os.path.join("/app", "config", "supernodes", "omega-capability-certification.v1.json"),
+        os.path.join(
+            here,
+            "..",
+            "..",
+            "config",
+            "supernodes",
+            "omega-capability-certification.v1.json",
+        ),
+        os.path.join(
+            "/app", "config", "supernodes", "omega-capability-certification.v1.json"
+        ),
     ]
 
 
@@ -387,7 +396,9 @@ def _tier_label(tier: Any) -> str:
         return f"Tier-{tier}"
 
 
-def _public_capability(cap: Dict[str, Any], reverse: Dict[str, list[str]]) -> Dict[str, Any]:
+def _public_capability(
+    cap: Dict[str, Any], reverse: Dict[str, list[str]]
+) -> Dict[str, Any]:
     cap_id = cap.get("catalogueId") or ""
     public = {
         **cap,
@@ -417,7 +428,13 @@ def _capability_summary(capabilities: list[Dict[str, Any]]) -> Dict[str, Any]:
         label = _tier_label(cap.get("tier"))
         row = tiers.setdefault(
             label,
-            {"tier": cap.get("tier"), "total": 0, "byCertification": {}, "byLiveState": {}, "byVerification": {}},
+            {
+                "tier": cap.get("tier"),
+                "total": 0,
+                "byCertification": {},
+                "byLiveState": {},
+                "byVerification": {},
+            },
         )
         row["total"] += 1
         for field, target in (
@@ -441,9 +458,8 @@ def _capability_summary(capabilities: list[Dict[str, Any]]) -> Dict[str, Any]:
             "total": len(capabilities),
             "byCertification": count("certification"),
             "byLiveState": count("liveState"),
-            "converged": len(capabilities) > 0 and all(
-                cap.get("certification") == "CERTIFIED" for cap in capabilities
-            ),
+            "converged": len(capabilities) > 0
+            and all(cap.get("certification") == "CERTIFIED" for cap in capabilities),
             "canonicalTierNote": "release aggregate over the canonical tiers, not a rewritten catalogue tier",
         },
     }
@@ -484,15 +500,24 @@ def _filter_capabilities(doc: Dict[str, Any], args: Any) -> list[Dict[str, Any]]
 
     def keep(cap: Dict[str, Any]) -> bool:
         haystack = " ".join(
-            [cap.get("catalogueId") or "", cap.get("name") or "", " ".join(cap.get("directiveNames") or [])]
+            [
+                cap.get("catalogueId") or "",
+                cap.get("name") or "",
+                " ".join(cap.get("directiveNames") or []),
+            ]
         ).lower()
         if q and q not in haystack:
             return False
-        if name and name not in (cap.get("name") or "").lower() and not any(
-            name in d.lower() for d in cap.get("directiveNames") or []
+        if (
+            name
+            and name not in (cap.get("name") or "").lower()
+            and not any(name in d.lower() for d in cap.get("directiveNames") or [])
         ):
             return False
-        if tier and tier not in {str(cap.get("tier")).lower(), (cap.get("tierLabel") or "").lower()}:
+        if tier and tier not in {
+            str(cap.get("tier")).lower(),
+            (cap.get("tierLabel") or "").lower(),
+        }:
             return False
         if live_state and (cap.get("liveState") or "").lower() != live_state:
             return False
@@ -511,7 +536,10 @@ def _filter_capabilities(doc: Dict[str, Any], args: Any) -> list[Dict[str, Any]]
 def omega777_catalogue_payload(args: Any) -> Dict[str, Any]:
     loaded = load_omega_certification()
     doc = loaded["document"]
-    all_caps = [_public_capability(c, _directive_reverse(doc)) for c in doc.get("capabilities") or []]
+    all_caps = [
+        _public_capability(c, _directive_reverse(doc))
+        for c in doc.get("capabilities") or []
+    ]
     filtered = _filter_capabilities(doc, args)
     return {
         "artifact": _artifact_meta(loaded),
@@ -555,18 +583,23 @@ def omega777_capability_detail(cap_id: str) -> Optional[Dict[str, Any]]:
         return None
     exact_id = capability.get("catalogueId") or cap_id
     applicable = [
-        sn for sn in doc.get("supernodes") or []
+        sn
+        for sn in doc.get("supernodes") or []
         if exact_id in (sn.get("capabilities") or [])
     ]
     blockers = [
-        blocker for blocker in doc.get("blockers") or []
+        blocker
+        for blocker in doc.get("blockers") or []
         if _blocker_applies(blocker, exact_id)
     ]
     related = [
         _public_capability(c, reverse)
         for c in doc.get("capabilities") or []
         if c.get("catalogueId") != exact_id
-        and (c.get("name") == capability.get("name") or c.get("tier") == capability.get("tier"))
+        and (
+            c.get("name") == capability.get("name")
+            or c.get("tier") == capability.get("tier")
+        )
     ][:12]
     return {
         "artifact": _artifact_meta(loaded),
@@ -581,7 +614,9 @@ def omega777_capability_detail(cap_id: str) -> Optional[Dict[str, Any]]:
     }
 
 
-def _action_evidence(action: str, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def _action_evidence(
+    action: str, extra: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
     env = {
         "correlationId": _correlation_id(),
         "actor": "wise-portal/omega777-site",
@@ -590,9 +625,10 @@ def _action_evidence(action: str, extra: Optional[Dict[str, Any]] = None) -> Dic
     }
     if extra:
         env.update(extra)
-    env["receiptHash"] = "sha256:" + hashlib.sha256(
-        json.dumps(env, sort_keys=True).encode("utf-8")
-    ).hexdigest()
+    env["receiptHash"] = (
+        "sha256:"
+        + hashlib.sha256(json.dumps(env, sort_keys=True).encode("utf-8")).hexdigest()
+    )
     return env
 
 
@@ -636,7 +672,11 @@ def classify_repair_action(action: str) -> Dict[str, Any]:
         "executionAllowed": False,
         "executionPath": "governed runbook-executor only; classification here never executes repairs",
         "repairDoesNotEqualPass": True,
-        "requiredNextState": "HUMAN_REVIEW" if classification in ("AR-3", "AR-4") else "GOVERNED_RUNBOOK_REVIEW",
+        "requiredNextState": (
+            "HUMAN_REVIEW"
+            if classification in ("AR-3", "AR-4")
+            else "GOVERNED_RUNBOOK_REVIEW"
+        ),
     }
 
 
@@ -697,7 +737,10 @@ def register_omega777_site(app: Flask, url_prefix: str = "/api/wise/portal") -> 
                     "summary": (loaded["document"].get("summary") or {}),
                     "evidence": _action_evidence(
                         "reload-omega777-certification-artifact",
-                        {"artifactState": loaded["state"], "artifactHash": meta.get("sha256")},
+                        {
+                            "artifactState": loaded["state"],
+                            "artifactHash": meta.get("sha256"),
+                        },
                     ),
                 }
             ),

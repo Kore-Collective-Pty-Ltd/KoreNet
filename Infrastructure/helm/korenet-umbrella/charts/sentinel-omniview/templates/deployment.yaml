@@ -3,9 +3,7 @@ kind: Deployment
 metadata:
   name: {{ include "sentinel-omniview.fullname" . }}
   labels: {{ include "sentinel-omniview.labels" . | nindent 4 }}
-  annotations:
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -76,11 +74,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
+            {{- if (.Values.workloadIdentity | default dict).enabled }}
+            # Workload identity: DefaultAzureCredential must not see a client secret.
+            {{- else }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            {{- end }}
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET

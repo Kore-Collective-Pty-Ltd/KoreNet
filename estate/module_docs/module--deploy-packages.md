@@ -1,17 +1,17 @@
 # deploy_packages
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-30T03:25:56.729423+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00732 |
+| Module ID | KORE-MOD-00781 |
 | Kind | module |
 | Category | infrastructure |
 | Family | unclassified |
 | Path | `deploy_packages` |
-| Files / size | 17 / 38600 B |
+| Files / size | 17 / 38616 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `deploy_packages`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00732` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00781` for the full
 evidence map backing every truth state above.

@@ -711,6 +711,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 redirect_uri=callback_url,
                 prompt="select_account",
             )
+            # Bind the local target to this OAuth state, including in the
+            # existing server-side fallback if the browser drops its cookie.
+            # The metadata is removed before passing the flow back to MSAL.
+            flow["_korenet_ui_next"] = session["auth_next"]
             # Persist the OAuth state cookie through the round-trip to
             # login.microsoftonline.com; a non-permanent cookie here is the
             # classic cause of "State mismatch"/"OAuth session expired".
@@ -739,6 +743,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
         flow = session.pop("auth_code_flow", None)
+        cookie_flow = bool(flow)
         if not flow:
             # Cookie was dropped on the cross-site return (third-party cookie
             # blocking). Recover the flow from the server-side store using the
@@ -751,6 +756,16 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                     error="OAuth session expired — please sign in again",
                 )
             )
+
+        # Preserve the reviewed local route across the cookie-less recovery
+        # path. Old flows may fall back to the session target only if this
+        # callback actually recovered their flow from the same session.
+        flow = dict(flow)
+        saved_next = flow.pop("_korenet_ui_next", None)
+        session_next = session.pop("auth_next", "/")
+        next_url = _safe_ui_next_url(
+            saved_next if saved_next is not None else session_next if cookie_flow else "/"
+        )
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
@@ -795,7 +810,6 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         session["user"] = identity
         session.pop("auth_state", None)
 
-        next_url = session.pop("auth_next", "/")
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],

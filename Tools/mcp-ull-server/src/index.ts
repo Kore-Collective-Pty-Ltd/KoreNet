@@ -5,6 +5,7 @@
  * validator deployment, CBDC issuance, or other state-changing calls are exposed.
  */
 
+import { readApiBearer, apiDenial } from './apiAuth.js';
 import { DefaultAzureCredential } from '@azure/identity';
 import { ServiceBusClient } from '@azure/service-bus';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -16,7 +17,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import https from 'node:https';
-import fs from 'node:fs';
+import { readClientTls } from './clientTls.js';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -26,7 +27,7 @@ type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-ull-server';
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
-const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
+const tokenFile = process.env['KORENET_API_BEARER_FILE'];
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-settlement-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
@@ -56,24 +57,6 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
 }
 
-const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'];
-const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'];
-const CA_FILE = process.env['KORENET_CA_FILE'];
-
-let mtlsAgent: https.Agent | undefined;
-if (CLIENT_CERT_FILE && CLIENT_KEY_FILE) {
-  try {
-    mtlsAgent = new https.Agent({
-      cert: fs.readFileSync(CLIENT_CERT_FILE),
-      key: fs.readFileSync(CLIENT_KEY_FILE),
-      ...(CA_FILE ? { ca: fs.readFileSync(CA_FILE) } : {}),
-    });
-    log('startup', 'LOW', 'mTLS client certificate loaded for outbound KoreNet API calls', { certFile: CLIENT_CERT_FILE });
-  } catch (err) {
-    log('startup', 'CRITICAL', `Failed to load mTLS client certificate: ${err instanceof Error ? err.message : String(err)}`);
-  }
-}
-
 function korenetRequest(path: string, correlationId: string, token: string): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const url = new URL(`${KORENET_API_BASE_URL}${path}`);
@@ -83,7 +66,7 @@ function korenetRequest(path: string, correlationId: string, token: string): Pro
         port: url.port ? Number(url.port) : 443,
         path: `${url.pathname}${url.search}`,
         method: 'GET',
-        agent: mtlsAgent,
+        ...readClientTls(),
         headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
       },
       (res) => {
@@ -98,13 +81,16 @@ function korenetRequest(path: string, correlationId: string, token: string): Pro
   });
 }
 
-const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
-
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const token = KORENET_API_BEARER ?? (await credential.getToken(KORENET_API_SCOPE))?.token;
-  if (!token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  const token = tokenFile !== undefined
+    ? readApiBearer(KORENET_API_BASE_URL, tokenFile)
+    : process.env['KORENET_API_BEARER'];
+  if (!token || KORENET_API_BASE_URL !== 'https://api.korenet.cloud') {
+    throw new Error('ULL requires a scoped KoreNet API credential and approved origin');
+  }
   const response = await korenetRequest(path, correlationId, token);
+  if (response.status === 401 || response.status === 403) throw apiDenial(response.status, path);
   if (response.status < 200 || response.status >= 300) throw new Error(`KoreNet API error ${response.status} for ${path}: ${response.body}`);
   return JSON.parse(response.body) as unknown;
 }
@@ -324,6 +310,15 @@ const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
 app.get('/readyz', (_req, res) => {
   if (!KORENET_API_BASE_URL) return res.status(503).json({ status: 'not ready', reason: 'KORENET_API_BASE_URL not set' });
+  try {
+    readClientTls();
+    if (tokenFile !== undefined) readApiBearer(KORENET_API_BASE_URL, tokenFile);
+    else if (!process.env['KORENET_API_BEARER'] || KORENET_API_BASE_URL !== 'https://api.korenet.cloud') {
+      throw new Error('Missing ULL credentials');
+    }
+  } catch {
+    return res.status(503).json({ status: 'not ready', reason: 'ULL API credential or client TLS material unavailable or invalid' });
+  }
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
 });
 

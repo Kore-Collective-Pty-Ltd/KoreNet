@@ -129,6 +129,44 @@ def test_no_prohibited_tier_tool_is_exposed():
     ], "prohibited-tier tools must never reach ChatGPT (rule XX.12)"
 
 
+def test_review_required_tools_stay_denied_and_unlisted(tmp_path):
+    def add_pending(raw):
+        raw["tools"]["fixture.pending_review"] = "REVIEW_REQUIRED"
+
+    policy = chatgpt_policy.load_policy(_write(tmp_path, add_pending))
+    pending = {"fixture.pending_review"}
+    assert all(not policy.decide(_call(name)).allowed for name in pending)
+    response = {"result": {"tools": [{"name": name} for name in sorted(pending)]}}
+    filtered, removed = policy.filter_tools_list(response)
+    assert filtered["result"]["tools"] == []
+    assert set(removed) == pending
+
+
+def test_older_policy_without_review_tier_retains_default_denial(tmp_path):
+    def remove_review_tier(raw):
+        raw["tiers"].pop("REVIEW_REQUIRED")
+        # Model a legacy file that predates the tier and its assignments.
+        raw["tools"] = {k: v for k, v in raw["tools"].items() if v != "REVIEW_REQUIRED"}
+
+    policy = chatgpt_policy.load_policy(_write(tmp_path, remove_review_tier))
+    for name in (
+        "fixture.pending_review",
+        "nodedesk.crossing_evidence",
+        "nodedesk.ledger_sync",
+    ):
+        assert policy.tier_of(name) == chatgpt_policy.UNCLASSIFIED
+        assert not policy.decide(_call(name)).allowed
+
+
+def test_dangling_review_assignment_is_invalid(tmp_path):
+    def remove_tier_only(raw):
+        raw["tiers"].pop("REVIEW_REQUIRED")
+        raw["tools"]["fixture.pending_review"] = "REVIEW_REQUIRED"
+
+    with pytest.raises(chatgpt_policy.PolicyError, match="unknown tier"):
+        chatgpt_policy.load_policy(_write(tmp_path, remove_tier_only))
+
+
 def _write(tmp_path, mutate):
     raw = yaml.safe_load(POLICY_FILE.read_text(encoding="utf-8"))
     mutate(raw)
@@ -452,3 +490,500 @@ def test_unverified_external_benjii_query_is_blocked_before_internal_dispatch():
     assert "'BLOCKED_UNVERIFIED_IDENTITY'" in helper
     assert "fetch(" not in helper
     assert "!generalBenjiiConfigured() || !BENJII_LICK_HMAC_KEY" in helper
+
+
+# --- Sovereign Identity Fabric delegated proof ----------------------------
+
+
+def test_workiq_proof_rejects_unauthenticated(edge):
+    _, upstream, client = edge
+    assert client.get("/identity/workiq/me").status_code == 401
+    assert upstream.calls == []
+
+
+def test_workiq_proof_is_opt_in(edge, monkeypatch):
+    monkeypatch.delenv("ENTRA_OBO_CLIENT_SECRET", raising=False)
+    _, upstream, client = edge
+    resp = client.get("/identity/workiq/me", headers=AUTH)
+    assert resp.status_code == 503
+    assert resp.json()["status"] == "OBO_NOT_CONFIGURED"
+    assert upstream.calls == []
+
+
+@pytest.mark.parametrize(
+    "graph_id,expected,state",
+    [
+        ("user", 200, "DELEGATED_IDENTITY_VERIFIED"),
+        ("different-user", 403, "DELEGATED_IDENTITY_MISMATCH"),
+    ],
+)
+def test_workiq_proof_matches_caller(edge, monkeypatch, graph_id, expected, state):
+    module, upstream, client = edge
+    monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET", "test-secret")
+
+    async def graph_me(http_client, assertion, secret):
+        assert assertion == "x.y.z"
+        assert secret == "test-secret"
+        return {"id": graph_id, "userPrincipalName": "test@example.invalid"}
+
+    monkeypatch.setattr(module, "delegated_graph_me", graph_me)
+    resp = client.get("/identity/workiq/me", headers=AUTH)
+    assert resp.status_code == expected
+    assert resp.json()["status"] == state
+    assert "test-secret" not in resp.text and "x.y.z" not in resp.text
+    assert resp.headers["cache-control"] == "no-store"
+    assert upstream.calls == []
+
+
+def test_workiq_proof_never_falls_back(edge, monkeypatch):
+    module, upstream, client = edge
+    monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET", "test-secret")
+
+    async def denied(*args):
+        raise httpx.ConnectError("downstream unavailable")
+
+    monkeypatch.setattr(module, "delegated_graph_me", denied)
+    resp = client.get("/identity/workiq/me", headers=AUTH)
+    assert resp.status_code == 502
+    assert resp.json()["status"] == "DELEGATED_GRAPH_UNAVAILABLE"
+    assert upstream.calls == []
+
+
+def test_workiq_proof_requires_object_id(edge, monkeypatch):
+    module, upstream, client = edge
+    monkeypatch.setattr(module, "verify_token", lambda token: {"tid": TENANT})
+    assert client.get("/identity/workiq/me", headers=AUTH).status_code == 401
+    assert upstream.calls == []
+
+
+def test_unified_operational_tools_remain_read_only():
+    policy = chatgpt_policy.load_policy(POLICY_FILE)
+    for name in (
+        "executor.requirements",
+        "executor.readiness",
+        "finality.requirements",
+        "finality.overview",
+        "ledger.truth",
+        "ledger.finality",
+        "sentinel.overview",
+    ):
+        assert policy.tier_of(name) == "READ"
+        assert policy.is_exposed(name)
+
+
+def test_workiq_tools_never_reach_app_only_upstream(edge, monkeypatch):
+    module, upstream, client = edge
+    monkeypatch.delenv("ENTRA_OBO_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("ENTRA_OBO_CLIENT_SECRET_FILE", raising=False)
+    response = client.post("/mcp", headers=AUTH, json=_call("m365.onedrive_drive"))
+    assert response.status_code == 200
+    result = response.json()["result"]
+    assert result["isError"]
+    assert json.loads(result["content"][0]["text"])["status"] == "OBO_NOT_CONFIGURED"
+    assert not upstream.calls
+
+
+def test_workiq_mixed_batch_denied_before_dispatch(edge):
+    _, upstream, client = edge
+    response = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=[_call("m365.onedrive_drive"), _call("executor.readiness")],
+    )
+    assert response.status_code == 400
+    assert not upstream.calls
+
+
+def test_workiq_dispatch_binds_verified_caller(edge, monkeypatch):
+    module, upstream, client = edge
+    calls = []
+
+    async def delegated(message, assertion, oid, corr_id):
+        calls.append((message["params"]["name"], assertion, oid))
+        return {"jsonrpc": "2.0", "id": message["id"], "result": {"content": []}}
+
+    monkeypatch.setattr(module, "delegated_workiq_call", delegated)
+    response = client.post("/mcp", headers=AUTH, json=_call("m365.onedrive_drive"))
+    assert response.status_code == 200
+    assert calls == [("m365.onedrive_drive", "x.y.z", "user")]
+    assert not upstream.calls
+
+
+def test_workiq_delegated_route_inventory_covers_policy(edge):
+    module, _, _ = edge
+    args = {
+        "teamId": "team",
+        "channelId": "channel",
+        "siteId": "site",
+        "driveId": "drive",
+        "itemId": "item",
+        "query": "test",
+    }
+    names = [n for n in module.POLICY.tools if n.startswith("m365.")]
+    assert len(names) == 20
+    for name in names:
+        method, path, _, _ = module.delegated_workiq.graph_request(name, args, "user")
+        assert path.startswith("/")
+        assert method == "GET" or (method == "POST" and path == "/search/query")
+
+
+def test_workiq_no_cross_user_or_path_injection(edge):
+    module, _, _ = edge
+    with pytest.raises(ValueError):
+        module.delegated_workiq.graph_request(
+            "m365.onedrive_drive", {"userId": "other"}, "user"
+        )
+    with pytest.raises(ValueError):
+        module.delegated_workiq.graph_request(
+            "m365.teams_get", {"teamId": "../me"}, "user"
+        )
+
+
+def test_workiq_mount_is_preferred_and_fails_closed(edge, monkeypatch, tmp_path):
+    module, _, _ = edge
+    path = tmp_path / "obo"
+    monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET_FILE", str(path))
+    monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET", "fallback")
+    assert module.obo_secret() is None
+    path.write_text("test-mounted")
+    assert module.obo_secret() == "test-mounted"
+
+
+def test_workiq_redacts_download_links(edge):
+    module, _, _ = edge
+    value = {"value": [{"@microsoft.graph.downloadUrl": "private", "name": "x"}]}
+    assert module.delegated_workiq.redact_links(value) == {"value": [{"name": "x"}]}
+
+
+@pytest.mark.parametrize(
+    "name,canonical",
+    [
+        ("korenet_discover", "korenet.discover"),
+        ("korenet_system_status", "korenet.system_status"),
+        ("fabric_health", "fabric.health"),
+    ],
+)
+def test_compliant_diagnostic_alias_matches_read_contract(edge, name, canonical):
+    module, upstream, client = edge
+    assert module.POLICY.tier_of(name) == module.POLICY.tier_of(canonical) == "READ"
+    response = client.post("/mcp", headers=AUTH, json=_call(name))
+    assert response.status_code == 200
+    assert len(upstream.calls) == 1
+    assert json.loads(upstream.calls[0]["body"])["params"]["name"] == name
+
+
+@pytest.mark.parametrize(
+    "name", ["payments_initiate", "fabric_execute", "m365_teams_list"]
+)
+def test_other_underscore_aliases_are_not_implicitly_enabled(edge, name):
+    _, upstream, client = edge
+    resp = client.post("/mcp", headers=AUTH, json=_call(name))
+    assert resp.json()["error"]["data"]["status"] == "DENIED_BY_POLICY"
+    assert upstream.calls == []
+
+
+def test_read_aliases_filter_tools_list_without_exposing_write_aliases(edge):
+    _, upstream, client = edge
+    upstream.body = {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+            "tools": [
+                {"name": "korenet_discover"},
+                {"name": "fabric_health"},
+                {"name": "fabric_execute"},
+            ]
+        },
+    }
+    resp = client.post(
+        "/mcp", headers=AUTH, json={"jsonrpc": "2.0", "id": 7, "method": "tools/list"}
+    )
+    assert [t["name"] for t in resp.json()["result"]["tools"]] == [
+        "korenet_discover",
+        "fabric_health",
+    ]
+
+
+@pytest.mark.parametrize(
+    "kind,state",
+    [
+        (httpx.ConnectError, "UPSTREAM_UNAVAILABLE"),
+        (httpx.ReadTimeout, "UPSTREAM_TIMEOUT"),
+    ],
+)
+def test_upstream_transport_error_is_correlated_and_not_retried(edge, kind, state):
+    module, _, client = edge
+    calls = []
+
+    async def fail(method, body, headers):
+        calls.append(body)
+        raise kind("synthetic secret-shaped diagnostic")
+
+    module.forward = fail
+    resp = client.post(
+        "/mcp",
+        headers={**AUTH, "x-correlation-id": CORR},
+        json=_call("korenet_discover"),
+    )
+    assert resp.status_code == 200
+    assert resp.json()["id"] == 7
+    assert resp.json()["error"]["data"] == {
+        "status": state,
+        "correlationId": CORR,
+        "outcome": "UNKNOWN",
+    }
+    assert "synthetic secret" not in resp.text
+    assert resp.headers["x-correlation-id"] == CORR
+    assert len(calls) == 1
+
+
+def test_transport_error_batch_preserves_ids_and_skips_notification(edge):
+    module, _, client = edge
+
+    async def fail(method, body, headers):
+        raise httpx.ConnectError("synthetic")
+
+    module.forward = fail
+    resp = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=[
+            _call("korenet_discover", msg_id=7),
+            _call("fabric_health", msg_id=8),
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        ],
+    )
+    assert [obj["id"] for obj in resp.json()] == [7, 8]
+    assert all(obj["error"]["data"]["outcome"] == "UNKNOWN" for obj in resp.json())
+
+
+def test_diagnostic_aliases_follow_canonical_tiers(edge):
+    module, _, _ = edge
+    raw = yaml.safe_load(POLICY_FILE.read_text(encoding="utf-8"))
+    names = raw["diagnosticAliases"]
+    assert len(names) == 33
+    for name in names:
+        alias = name.replace(".", "_")
+        assert module.POLICY.tier_of(alias) == raw["tools"][name]
+        assert module.POLICY.decide(_call(alias)).allowed
+    for denied in ("korenet_mcp_tools", "agents_ask", "memory_write", "fabric_execute"):
+        assert not module.POLICY.decide(_call(denied)).allowed
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["korenet.mcp_call", "payments.initiate", "fabric.execute", "unknown.tool"],
+)
+def test_diagnostic_alias_cannot_promote_non_read_contract(tmp_path, name):
+    def add_alias(raw):
+        raw["diagnosticAliases"].append(name)
+
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(_write(tmp_path, add_alias))
+
+
+def test_delegated_alias_never_uses_installation_bearer(edge, monkeypatch):
+    module, upstream, client = edge
+    seen = []
+
+    async def delegated(message, assertion, oid, corr_id):
+        seen.append((message["params"]["name"], oid))
+        return {"jsonrpc": "2.0", "id": message["id"], "result": {"content": []}}
+
+    monkeypatch.setattr(module, "delegated_workiq_call", delegated)
+    call = _call("m365_onedrive_drive")
+    assert client.post("/mcp", headers=AUTH, json=call).status_code == 200
+    mixed = [call, _call("fabric_health", msg_id=8)]
+    assert client.post("/mcp", headers=AUTH, json=mixed).status_code == 400
+    assert seen == [("m365.onedrive_drive", "user")]
+    assert not upstream.calls
+
+
+def test_non_object_arguments_are_denied_before_forwarding(edge):
+    _, upstream, client = edge
+    bad = _call("agents_discover", args="invalid")
+    resp = client.post("/mcp", headers=AUTH, json=bad)
+    assert resp.json()["error"]["data"]["status"] == "DENIED_BY_POLICY"
+    assert not upstream.calls
+
+
+@pytest.mark.parametrize("bus_down", [False, True])
+def test_edge_publishes_sanitized_transport_failure_once(edge, monkeypatch, bus_down):
+    module, _, client = edge
+    events = []
+    calls = []
+    namespace = "korenet-sbus-alias.servicebus.windows.net"
+    monkeypatch.setenv("SERVICE_BUS_NAMESPACE_FQDN", namespace)
+
+    async def publish(host, event):
+        events.append((host, event))
+        if bus_down:
+            raise RuntimeError("private bus detail")
+
+    async def fail(*args):
+        calls.append(1)
+        raise httpx.ReadTimeout("private transport detail")
+
+    monkeypatch.setattr(module, "send_infrastructure_event", publish)
+    monkeypatch.setattr(module, "forward", fail)
+    msg = _call("fabric_health", {"correlationId": CORR})
+    resp = client.post("/mcp", headers=AUTH, json=msg)
+    assert calls == [1]
+    assert len(events) == 1
+    assert events[0][0] == namespace
+    assert events[0][1]["correlationId"] == CORR
+    assert events[0][1]["error"]["code"] == "UPSTREAM_TIMEOUT"
+    assert "private" not in json.dumps(events) + resp.text
+    assert resp.json()["error"]["data"]["outcome"] == "UNKNOWN"
+
+
+def test_graph_transport_failure_is_uncertain_and_never_replayed(edge, monkeypatch):
+    module, upstream, client = edge
+    monkeypatch.setattr(module, "obo_secret", lambda: "fixture")
+    monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
+    calls = []
+
+    async def unavailable(*args):
+        calls.append(1)
+        raise httpx.ConnectError("private transport detail")
+
+    monkeypatch.setattr(module, "delegated_graph_token", unavailable)
+    msg = _call("m365_onedrive_drive", {"correlationId": CORR})
+    resp = client.post("/mcp", headers=AUTH, json=msg)
+    info = json.loads(resp.json()["result"]["content"][0]["text"])
+    assert info["correlationId"] == CORR
+    assert info["outcome"] == "UNKNOWN"
+    assert "private" not in resp.text
+    assert calls == [1]
+    assert not upstream.calls
+
+
+@pytest.mark.parametrize("status", [500, 502, 503, 504])
+def test_unstructured_gateway_failure_preserves_read_correlation(edge, status):
+    module, _, client = edge
+    calls = []
+
+    async def fail(method, body, headers):
+        calls.append(json.loads(body))
+        return httpx.Response(status, text="internal diagnostic must not escape")
+
+    module.forward = fail
+    response = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=_call("treasury.reconciliation", {"correlationId": CORR}, msg_id=0),
+    )
+    assert len(calls) == 1
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    error = response.json()["error"]
+    assert response.json()["id"] == 0
+    assert error["code"] == -32001
+    assert error["data"] == {
+        "correlationId": CORR,
+        "outcome": "UNKNOWN",
+        "status": f"UPSTREAM_HTTP_{status}",
+    }
+    assert "internal diagnostic" not in response.text
+
+
+@pytest.mark.parametrize("status", [401, 403, 429])
+def test_auth_and_throttling_status_is_preserved(edge, status):
+    module, _, client = edge
+
+    async def deny(method, body, headers):
+        return httpx.Response(status, json={"error": "denied"})
+
+    module.forward = deny
+    response = client.post("/mcp", headers=AUTH, json=_call("treasury.reconciliation"))
+    assert response.status_code == status
+
+
+def test_gateway_rpc_failure_preserves_stage_and_outcome(edge):
+    module, _, client = edge
+    rpc = {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+            "code": -32603,
+            "message": "Internal MCP transport error",
+            "data": {
+                "stage": "REGISTER",
+                "outcome": "NOT_DISPATCHED",
+                "correlationId": CORR,
+            },
+        },
+    }
+
+    async def fail(method, body, headers):
+        return httpx.Response(500, json=rpc)
+
+    module.forward = fail
+    response = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=_call("treasury.reconciliation", {"correlationId": CORR}),
+    )
+    assert response.status_code == 500
+    assert response.json() == rpc
+
+
+def test_executor_is_closed_by_default_and_never_uses_installation_bearer(edge):
+    module, upstream, client = edge
+    assert module.POLICY.tier_of("executor.execute") == "OPERATIONAL_EXECUTION"
+    response = client.post("/mcp", headers=AUTH, json=_call("executor.execute"))
+    assert response.json()["error"]["data"]["status"] == "DENIED_BY_POLICY"
+    assert not upstream.calls
+
+
+def test_executor_policy_cannot_be_reclassified(tmp_path):
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(_write(tmp_path, lambda raw: raw["tools"].update({"executor.execute": "WORKFLOW_INITIATION"})))
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(_write(tmp_path, lambda raw: raw["tools"].update({"fabric.execute": "OPERATIONAL_EXECUTION"})))
+
+
+def test_execution_delegation_preserves_signed_request_and_original_correlation(monkeypatch, tmp_path):
+    def opened(raw):
+        raw["tiers"]["OPERATIONAL_EXECUTION"]["exposed"] = True
+
+    module = _load_app(monkeypatch, _write(tmp_path, opened))
+    module.verify_token = lambda token: {"oid": "11111111-1111-4111-8111-111111111111", "tid": TENANT}
+    upstream = FakeUpstream()
+    module.forward = upstream
+    calls = []
+
+    async def delegated(assertion):
+        calls.append(assertion)
+        return "fixture-delegated-execution-token"
+
+    module.execution_gateway_token = delegated
+    client = TestClient(module.app)
+    msg = _call("executor.execute", {"request": {"correlationId": CORR, "approvalEnvelope": {"fixture": "immutable"}}})
+    response = client.post("/mcp", headers=AUTH, json=msg)
+    assert response.status_code == 200
+    assert calls == ["x.y.z"]
+    assert len(upstream.calls) == 1
+    sent = upstream.calls[0]
+    assert sent["headers"]["Authorization"] == "Bearer fixture-delegated-execution-token"
+    assert sent["headers"]["X-Correlation-Id"] == CORR
+    assert json.loads(sent["body"]) == msg
+    for payload in ([msg, _call("executor.readiness")], [msg], _call("executor.execute", {"request": {"correlationId": "invalid"}})):
+        assert client.post("/mcp", headers=AUTH, json=payload).status_code == 403
+    assert len(upstream.calls) == 1
+    assert len(calls) == 1
+
+
+def test_execution_delegation_disabled_fails_before_network(monkeypatch, tmp_path):
+    def opened(raw):
+        raw["tiers"]["OPERATIONAL_EXECUTION"]["exposed"] = True
+
+    module = _load_app(monkeypatch, _write(tmp_path, opened))
+    module.verify_token = lambda token: {"oid": "11111111-1111-4111-8111-111111111111", "tid": TENANT}
+    monkeypatch.delenv("CHATGPT_OPERATIONAL_EXECUTION_ENABLED", raising=False)
+    upstream = FakeUpstream()
+    module.forward = upstream
+    client = TestClient(module.app)
+    response = client.post("/mcp", headers=AUTH, json=_call("executor.execute", {"request": {"correlationId": CORR}}))
+    assert response.status_code == 403
+    assert not upstream.calls

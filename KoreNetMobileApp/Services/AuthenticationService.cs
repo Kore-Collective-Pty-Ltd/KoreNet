@@ -141,7 +141,11 @@ public class AuthenticationService : IAuthenticationService
 
         _currentToken = session.EffectiveToken;
         _refreshToken = null;
-        _currentUser = session.User;
+        // The exchange returns identity only. The authenticated profile is
+        // authoritative for the role displayed by all mobile screens.
+        _currentUser = null;
+        if (string.IsNullOrEmpty(tokens.RefreshToken))
+            SecureStorage.Remove(M365RefreshKey);
 
         await SecureStorage.SetAsync(TokenKey, session.EffectiveToken);
         SecureStorage.Remove(RefreshKey);
@@ -149,6 +153,7 @@ public class AuthenticationService : IAuthenticationService
         if (!string.IsNullOrEmpty(tokens.RefreshToken))
             await SecureStorage.SetAsync(M365RefreshKey, tokens.RefreshToken);
 
+        session.User = await GetCurrentUserAsync() ?? session.User;
         return session;
     }
 
@@ -243,6 +248,20 @@ public class AuthenticationService : IAuthenticationService
 
         try
         {
+            if (await SecureStorage.GetAsync(SourceKey) == M365Source)
+            {
+                if (!_config.M365Enabled) return null;
+                var profileUrl = new Uri(new Uri(_config.M365ExchangeUrl!), "profile");
+                using var request = new HttpRequestMessage(HttpMethod.Get, profileUrl);
+                request.Headers.Authorization = new("Bearer", token);
+                using var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode) return null;
+
+                var profile = await response.Content.ReadFromJsonAsync<MobileSsoProfile>(_jsonOptions);
+                if (profile is null || token != _currentToken) return null;
+                return _currentUser = profile.ToUser();
+            }
+
             var jwt = new JsonWebTokenHandler().ReadJsonWebToken(token);
             _currentUser = new UserProfile
             {

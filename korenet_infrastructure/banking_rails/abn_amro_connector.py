@@ -198,11 +198,7 @@ def _build_pain001(request: PaymentRequest) -> bytes:
     def _fi(bic: str) -> str:
         if not bic:
             return ""
-        return (
-            "<FinInstnId><BICFI>"
-            + _xml_escape(bic)
-            + "</BICFI></FinInstnId>"
-        )
+        return "<FinInstnId><BICFI>" + _xml_escape(bic) + "</BICFI></FinInstnId>"
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
@@ -260,6 +256,11 @@ class ABNAmroConnector(InternationalConnector):
         self._ebics_cfg = ABNAmbEbicsConfig.from_env()
         self._ebics_client = None
         self._ebics_btf_cache: Dict[str, Any] = {}
+        # Per-connector mTLS wiring: base._resolve_mtls_cert() reads these
+        # instance attrs first, so ABN AMRO's OV/EV (or sandbox) client cert is
+        # used for this bank's HTTPS calls only — never leaked onto other rails.
+        self._cert_path = _env("ABNAMRO_CERT_PATH")
+        self._cert_key_path = _env("ABNAMRO_KEY_PATH")
 
     # ------------------------------------------------------------------
     # EBICS plumbing
@@ -362,9 +363,7 @@ class ABNAmroConnector(InternationalConnector):
 
     def _fetch_statement_ebics(self, account, *, since=None, until=None):
         client = self._ebics()
-        btf = self._btf_for(
-            client, "camt.053", self._ebics_cfg.stmt_btf_override
-        )
+        btf = self._btf_for(client, "camt.053", self._ebics_cfg.stmt_btf_override)
 
         date_range = None
         if since or until:
@@ -396,9 +395,10 @@ class ABNAmroConnector(InternationalConnector):
         return stmt
 
     def _parse_camt053_for_account(self, xml_text: str, account: str):
+        from defusedxml import ElementTree as SafeET
+
         from .bank_ledger_ingestion import BankStatement, LedgerEntry
         from .csob_sk_camt053 import parse_camt053
-        from defusedxml import ElementTree as SafeET
 
         try:
             root = SafeET.fromstring(xml_text)
@@ -408,18 +408,12 @@ class ABNAmroConnector(InternationalConnector):
         def _local(tag):
             return tag.rsplit("}", 1)[-1]
 
-        stmts = [
-            n
-            for n in root.iter()
-            if _local(n.tag) == "Stmt"
-        ]
+        stmts = [n for n in root.iter() if _local(n.tag) == "Stmt"]
         wanted = account.replace(" ", "").upper()
         chosen = None
         for node in stmts:
             iban = ""
-            acct = next(
-                (c for c in node.iter() if _local(c.tag) == "IBAN"), None
-            )
+            acct = next((c for c in node.iter() if _local(c.tag) == "IBAN"), None)
             if acct is not None and acct.text:
                 iban = acct.text.strip().upper()
             if iban == wanted or not wanted:
@@ -457,12 +451,14 @@ class ABNAmroConnector(InternationalConnector):
     # -- REST statement path --------------------------------------------------
 
     def _rest_configured(self) -> bool:
+        # client_secret is NOT required: ABN AMRO authenticates the client via
+        # the mTLS transport certificate (sandbox `test_client` has no secret at
+        # all). Requiring it here would fail closed on a fully working channel.
         return all(
             not _is_placeholder(v)
             for v in (
                 _env("ABNAMRO_API_BASE"),
                 _env("ABNAMRO_CLIENT_ID"),
-                _env("ABNAMRO_CLIENT_SECRET"),
             )
         )
 
@@ -471,14 +467,21 @@ class ABNAmroConnector(InternationalConnector):
             "ABNAMRO_TOKEN_URL",
             _env("ABNAMRO_API_BASE").rstrip("/") + "/oauth2/token",
         )
-        result = self._http_post_form(
-            token_url,
-            {
-                "grant_type": "client_credentials",
-                "client_id": _env("ABNAMRO_CLIENT_ID"),
-                "client_secret": _env("ABNAMRO_CLIENT_SECRET"),
-            },
-        )
+        form = {
+            "grant_type": "client_credentials",
+            "client_id": _env("ABNAMRO_CLIENT_ID"),
+        }
+        secret = _env("ABNAMRO_CLIENT_SECRET")
+        if not _is_placeholder(secret):
+            form["client_secret"] = secret
+        # ABN AMRO issues scopeless tokens unless the exact product scopes are
+        # requested (e.g. "account:details:read account:balance:read
+        # account:transaction:read"); a scopeless token is rejected with
+        # ERR_3002_001 on every data endpoint.
+        scopes = _env("ABNAMRO_SCOPES")
+        if scopes:
+            form["scope"] = scopes
+        result = self._http_post_form(token_url, form)
         if not result.get("ok"):
             raise ConnectionError(
                 f"ABN AMRO OAuth token failed: HTTP {result.get('status_code')}"
@@ -541,12 +544,199 @@ class ABNAmroConnector(InternationalConnector):
     # ------------------------------------------------------------------
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
-        """Dispatch via EBICS BTU (pain.001) when configured; otherwise defer
+        """Dispatch precedence: EBICS BTU (pain.001) when configured; otherwise
+        the Business Account Payment REST API when configured; otherwise defer
         to the inherited InternationalConnector SWIFT/pacs.008 path (which
         fails closed in production without INTL_BANK_API_*)."""
         if self._ebics_ready():
             return self._dispatch_ebics(request)
+        if self._rest_payment_configured():
+            return self._dispatch_rest_payment(request)
         return super().initiate_payment(request)
+
+    # ------------------------------------------------------------------
+    # Business Account Payment REST API
+    # ------------------------------------------------------------------
+
+    def _rest_payment_configured(self) -> bool:
+        return self._rest_configured() and not _is_placeholder(_env("ABNAMRO_API_KEY"))
+
+    def _rest_payment_token(self) -> str:
+        scopes = _env(
+            "ABNAMRO_PAYMENT_SCOPES",
+            "payment:unsigned:write payment:status:read",
+        )
+        token_url = _env(
+            "ABNAMRO_TOKEN_URL",
+            _env("ABNAMRO_API_BASE").rstrip("/") + "/oauth2/token",
+        )
+        form = {
+            "grant_type": "client_credentials",
+            "client_id": _env("ABNAMRO_CLIENT_ID"),
+            "scope": scopes,
+        }
+        secret = _env("ABNAMRO_CLIENT_SECRET")
+        if not _is_placeholder(secret):
+            form["client_secret"] = secret
+        result = self._http_post_form(token_url, form)
+        if not result.get("ok"):
+            raise ConnectionError(
+                f"ABN AMRO payment-scope token failed: HTTP {result.get('status_code')}"
+            )
+        try:
+            body = (
+                json.loads(result["body"])
+                if isinstance(result.get("body"), str)
+                else result.get("body") or {}
+            )
+        except json.JSONDecodeError as exc:
+            raise ConnectionError("ABN AMRO payment token response not JSON") from exc
+        token = body.get("access_token") if isinstance(body, dict) else None
+        if not token:
+            raise ConnectionError(
+                "ABN AMRO payment token response missing access_token"
+            )
+        return str(token)
+
+    @staticmethod
+    def _build_pain001_03(request: PaymentRequest) -> bytes:
+        """pain.001.001.03 SCT — the exact document shape accepted by the ABN
+        AMRO Business Account Payment API (sandbox-verified 2026-12-16: HTTP 201
+        with bank-assigned paymentId)."""
+        now = datetime.now(timezone.utc)
+        if not (request.uetr or "").strip():
+            raise ValueError(
+                "abn_amro_uetr_required: downstream connectors require the "
+                "caller-supplied UETR; end-to-end identity is never fabricated"
+            )
+        msg_id = (request.idempotency_key or request.uetr)[:35]
+        e2e = (request.payment_reference or request.uetr or msg_id)[:35]
+        amount = _money_str(request.amount)
+        ccy = (request.currency or "EUR").upper()
+        ctrl = amount
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">'
+            "<CstmrCdtTrfInitn><GrpHdr>"
+            f"<MsgId>{_xml_escape(msg_id)}</MsgId>"
+            f"<CreDtTm>{now.strftime('%Y-%m-%dT%H:%M:%S')}</CreDtTm>"
+            f"<NbOfTxs>1</NbOfTxs><CtrlSum>{ctrl}</CtrlSum>"
+            f"<InitgPty><Nm>{_xml_escape(request.sender_name or 'Kore Collective')}</Nm></InitgPty>"
+            "</GrpHdr><PmtInf>"
+            f"<PmtInfId>{_xml_escape(msg_id)}-P1</PmtInfId><PmtMtd>TRF</PmtMtd>"
+            "<BtchBookg>false</BtchBookg>"
+            f"<NbOfTxs>1</NbOfTxs><CtrlSum>{ctrl}</CtrlSum>"
+            "<PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf>"
+            f"<ReqdExctnDt>{now.strftime('%Y-%m-%d')}</ReqdExctnDt>"
+            f"<Dbtr><Nm>{_xml_escape(request.sender_name or 'Kore Collective')}</Nm></Dbtr>"
+            f"<DbtrAcct><Id><IBAN>{_xml_escape(request.sender_account or '')}</IBAN></Id></DbtrAcct>"
+            f"<DbtrAgt><FinInstnId><BIC>{_xml_escape((request.sender_bic or 'ABNANL2A')[:8])}</BIC></FinInstnId></DbtrAgt>"
+            "<CdtTrfTxInf>"
+            f"<PmtId><EndToEndId>{_xml_escape(e2e)}</EndToEndId></PmtId>"
+            f'<Amt><InstdAmt Ccy="{ccy}">{amount}</InstdAmt></Amt>'
+            f"<CdtrAgt><FinInstnId><BIC>{_xml_escape((request.beneficiary_bic or 'ABNANL2A')[:8])}</BIC></FinInstnId></CdtrAgt>"
+            f"<Cdtr><Nm>{_xml_escape(request.beneficiary_name or '')}</Nm></Cdtr>"
+            f"<CdtrAcct><Id><IBAN>{_xml_escape(request.beneficiary_account or '')}</IBAN></Id></CdtrAcct>"
+            f"<RmtInf><Ustrd>{_xml_escape((request.remittance_info or request.payment_reference or '')[:140])}</Ustrd></RmtInf>"
+            "</CdtTrfTxInf></PmtInf></CstmrCdtTrfInitn></Document>"
+        )
+        return xml.encode("utf-8")
+
+    def _dispatch_rest_payment(self, request: PaymentRequest) -> PaymentResponse:
+        errors: List[str] = []
+        if not request.kore_id:
+            errors.append("Missing Kore ID")
+        if not request.uetr:
+            errors.append("Missing UETR")
+        if request.amount <= 0:
+            errors.append(f"Invalid amount: {request.amount}")
+        if not request.beneficiary_account:
+            errors.append("Missing beneficiary account")
+        if errors:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="VALIDATION_FAILED",
+                status_message="; ".join(errors),
+                error_code="VALIDATION_ERROR",
+                rail_type=self._rail_type,
+            )
+
+        import gzip as _gzip
+
+        try:
+            token = self._rest_payment_token()
+        except ConnectionError as exc:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="AUTH_FAILED",
+                status_message=f"ABN AMRO payment token failed: {exc}",
+                error_code="AUTH_FAILED",
+                error_message=str(exc)[:500],
+                rail_type=self._rail_type,
+            )
+
+        pain = self._build_pain001_03(request)
+        file_data = base64.b64encode(_gzip.compress(pain)).decode()
+        base = _env("ABNAMRO_API_BASE").rstrip("/")
+        if not base.endswith("/v1"):
+            base = base + "/v1"
+        rid = str(uuid.uuid4())
+        result = self._http_post(
+            f"{base}/customer-api/payments",
+            {
+                "fileName": f"{request.kore_id or 'payment'}.xml.gz",
+                "fileData": file_data,
+            },
+            token=token,
+            extra_headers={"API-Key": _env("ABNAMRO_API_KEY"), "X-Request-Id": rid},
+            timeout=20,
+        )
+        if not result.get("ok"):
+            logger.error(
+                "REST-RELAY [ABNANL2AXXX]: payment initiation failed uetr=%s http=%s",
+                request.uetr,
+                result.get("status_code"),
+            )
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="SUBMISSION_FAILED",
+                status_message=f"ABN AMRO payment initiation HTTP {result.get('status_code')}",
+                error_code="SUBMISSION_FAILED",
+                error_message=str(result.get("body"))[:500],
+                rail_type=self._rail_type,
+            )
+        try:
+            body = (
+                json.loads(result["body"])
+                if isinstance(result.get("body"), str)
+                else result.get("body") or {}
+            )
+        except json.JSONDecodeError:
+            body = {}
+        payment_id = str(body.get("paymentId") or "")
+        # Honest semantics: the bank has REGISTERED an unsigned payment only.
+        # It executes solely after a human authorizes it in Internet Banking
+        # Business / Access Online — never straight-through.
+        return PaymentResponse(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            rail_payment_id=payment_id,
+            rail_reference=payment_id,
+            status=PaymentStatus.DISPATCHED,
+            rail_status="REGISTERED_UNSIGNED_AWAITING_PORTAL_AUTHORIZATION",
+            status_message=(
+                "ABN AMRO registered the payment as UNSIGNED; a human must "
+                "authorize it in Internet Banking Business / Access Online "
+                "before the bank executes."
+            ),
+            rail_type=self._rail_type,
+        )
 
     def _dispatch_ebics(self, request: PaymentRequest) -> PaymentResponse:
         errors: List[str] = []
@@ -571,9 +761,7 @@ class ABNAmroConnector(InternationalConnector):
 
         try:
             client = self._ebics()
-            btf = self._btf_for(
-                client, "pain.001", self._ebics_cfg.pmt_btf_override
-            )
+            btf = self._btf_for(client, "pain.001", self._ebics_cfg.pmt_btf_override)
             order_data = _build_pain001(request)
             tx_id = client.upload(btf, order_data)
         except Exception as exc:  # noqa: BLE001 — honest failure, no fallback

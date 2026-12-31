@@ -188,7 +188,7 @@
       "defaultBaseUrl": "https://mcp-github.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
-      "description": "GitHub MCP (repo/PR/actions read; commentOnIssue is a gated write)."
+      "description": "GitHub MCP (repo/PR/actions read; exact-SHA Git reconciliation analysis; commentOnIssue is a gated write)."
     },
     {
       "key": "fabric-proxy",

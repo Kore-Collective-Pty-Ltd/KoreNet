@@ -129,7 +129,7 @@ def require_nonlocal_managed_backends() -> None:
         if lowered and any(marker in lowered for marker in local_markers):
             raise HTTPException(
                 status_code=503,
-                detail="Production gateway configuration rejects local Redis, Postgres, and RabbitMQ endpoints.",
+                detail="Production gateway configuration rejects local Redis, SQL, and RabbitMQ endpoints.",
             )
 
 

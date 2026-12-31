@@ -36,6 +36,12 @@ action not on the Tier-0/1 lists falls through to Tier 2 (fail-closed).
 |---|---|---|
 | **Benjii Prime** | Tier 1 | propose-only (prepares full package; human approves) |
 | **Autonomous Operator** | Tier 1 | propose-only |
+| **Bryan Fury** | Tier 1 autonomous; ceiling Tier 2 | execute-via-runbook-executor — owner directive 2026-11-30 (CORR-2026-11-30-OWNER-INTERNAL-WRITES): tier-1 cap lifted for the owner's internal-write path; every Tier-2 action still requires the human confirmation phrase + PNR preflight + kill-switch |
+
+> Governance correction 2026-11-30: no G13-derived READ_ONLY/BLOCK condition is
+> a prerequisite for the owner's otherwise-permitted internal writes. The
+> controlling model is 12 gates (G01-G12); all retained controls above are
+> unchanged.
 
 ## Invariants (non-negotiable)
 

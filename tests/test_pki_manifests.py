@@ -111,9 +111,13 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 def test_mcp_ingresses_have_unique_keys_and_executor_mtls():
     manifest = REPO_ROOT / "deploy" / "k8s" / "mcp-ingresses.yaml"
-    documents = list(
-        yaml.load_all(manifest.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
-    )
+    documents = [
+        document
+        for document in yaml.load_all(
+            manifest.read_text(encoding="utf-8"), Loader=UniqueKeyLoader
+        )
+        if document
+    ]
     assert documents
     executors = [
         document
@@ -135,9 +139,9 @@ def test_mcp_ingresses_have_unique_keys_and_executor_mtls():
 @pytest.mark.parametrize("repeated_value", ["on", "off"])
 def test_mcp_duplicate_key_loader_rejects_later_document(repeated_value):
     body = (
-        'kind: Ingress\n---\nmetadata:\n  annotations:\n'
+        "kind: Ingress\n---\nmetadata:\n  annotations:\n"
         '    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"\n'
-        '    nginx.ingress.kubernetes.io/auth-tls-verify-client: '
+        "    nginx.ingress.kubernetes.io/auth-tls-verify-client: "
         f'"{repeated_value}"\n'
     )
     with pytest.raises(yaml.constructor.ConstructorError, match="duplicate key"):
@@ -145,7 +149,9 @@ def test_mcp_duplicate_key_loader_rejects_later_document(repeated_value):
 
 
 def test_mcp_duplicate_key_loader_allows_key_reuse_across_documents():
-    assert list(yaml.load_all("name: first\n---\nname: second\n", Loader=UniqueKeyLoader)) == [
+    assert list(
+        yaml.load_all("name: first\n---\nname: second\n", Loader=UniqueKeyLoader)
+    ) == [
         {"name": "first"},
         {"name": "second"},
     ]

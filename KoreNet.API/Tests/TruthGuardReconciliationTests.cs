@@ -194,6 +194,8 @@ public sealed class TruthGuardReconciliationTests : IDisposable
         var reloaded = await _context.TreasuryTransfers.FindAsync(transfer.TransferId);
         Assert.Equal("DLQ", reloaded!.MovementStatus); // flagged, never requeued
         Assert.StartsWith("RELEASE_REVIEW_REQUIRED", reloaded.ErrorMessage);
+        Assert.Contains("gate denied", reloaded.ErrorMessage);
+        Assert.Equal(TransferStatus.Failed, reloaded.Status);
         _audit.Verify(a => a.LogAsync("TruthGuardReleaseReviewRequired",
             It.Is<object>(o => o.ToString()!.Contains(transfer.TransferId))), Times.Once);
     }
@@ -226,6 +228,42 @@ public sealed class TruthGuardReconciliationTests : IDisposable
 
         Assert.Equal(0, sweep.Scanned);
         Assert.Equal(0, sweep.ReviewCandidates);
+    }
+
+    [Fact]
+    public async Task SweepLeavesGenuineConflictClosedAndUnchanged()
+    {
+        var transfer = SeedDlqTransfer("TX-GENUINE-CONFLICT");
+        var failedAt = transfer.FailedAt;
+        var ledger = PaymentTruthStores.ResolveDecisionLedger(configuration: StoreConfig());
+        await ledger.DecideAsync(Request(transfer.TransferId, "hash-conflict") with
+        {
+            CandidateAuthorities = Array.Empty<string>()
+        });
+        var sut = new TreasuryTransferService(_context, _audit.Object);
+
+        var result = await sut.SweepTruthGuardConflictsAsync(StoreConfig());
+
+        Assert.Equal(1, result.GenuineConflicts);
+        Assert.Empty(result.ReviewCandidateIds);
+        Assert.Equal("DLQ", transfer.MovementStatus);
+        Assert.Equal(TransferStatus.Failed, transfer.Status);
+        Assert.Equal("gate denied", transfer.ErrorMessage);
+        Assert.Equal(failedAt, transfer.FailedAt);
+        _audit.Verify(a => a.LogAsync("TruthGuardReleaseReviewRequired", It.IsAny<object>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1001)]
+    public async Task SweepRejectsInvalidBatchSize(int batchSize)
+    {
+        var sut = new TreasuryTransferService(_context, _audit.Object);
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            sut.SweepTruthGuardConflictsAsync(StoreConfig(), batchSize));
+
+        _audit.Verify(a => a.LogAsync(It.IsAny<string>(), It.IsAny<object>()), Times.Never);
     }
 
     [Fact]

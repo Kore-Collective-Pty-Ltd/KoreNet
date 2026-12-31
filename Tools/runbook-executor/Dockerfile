@@ -3732,6 +3732,9 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY Scripts/rb_force_settlement_m365_deploy_001.py ./Scripts/rb_force_settlement_m365_deploy_001.py
 # COPY Scripts/rb_fx_image_build_001.py ./Scripts/rb_fx_image_build_001.py
 # COPY Scripts/rb_gadget_audit_backends_repair_001.py ./Scripts/rb_gadget_audit_backends_repair_001.py
+# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
+# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY Scripts/rb_gadget_audit_read_prerequisites_001.py ./Scripts/rb_gadget_audit_read_prerequisites_001.py
 # COPY Scripts/rb_gadget_portal_rollout_001.py ./Scripts/rb_gadget_portal_rollout_001.py
 # COPY Scripts/rb_generic_spec_handler.py ./Scripts/rb_generic_spec_handler.py
@@ -4322,6 +4325,9 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY config/runbooks/RB-FORCE-SETTLEMENT-M365-DEPLOY-001.yaml ./config/runbooks/RB-FORCE-SETTLEMENT-M365-DEPLOY-001.yaml
 # COPY config/runbooks/RB-FX-IMAGE-BUILD-001.yaml ./config/runbooks/RB-FX-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml ./config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml
+# COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
+# COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+# COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
 # COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml ./config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml
 # COPY config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001.yaml ./config/runbooks/RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001.yaml
@@ -4494,6 +4500,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
 # COPY config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml ./config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml
 # COPY config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml ./config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml
+# COPY config/runbooks/RB-USETTL-PAYMENT-EXECUTE-001.yaml ./config/runbooks/RB-USETTL-PAYMENT-EXECUTE-001.yaml
 # COPY config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml ./config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml
 # COPY config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml ./config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml
 # COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml
@@ -4911,6 +4918,7 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY services/crm-portal/migrations/005_crm_oauth_ephemera.sql ./services/crm-portal/migrations/005_crm_oauth_ephemera.sql
 # COPY services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql ./services/crm-portal/migrations/007_crm_card_no_cvv_full_pan.sql
 # COPY services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql ./services/crm-portal/migrations/008_crm_payroll_employees_id_default.sql
+# COPY services/crm-portal/migrations/009_crm_id_newid_defaults.sql ./services/crm-portal/migrations/009_crm_id_newid_defaults.sql
 # COPY services/crm-portal/payroll_card_vault_policy.py ./services/crm-portal/payroll_card_vault_policy.py
 # COPY services/crm-portal/sqlserver_store.py ./services/crm-portal/sqlserver_store.py
 # COPY services/crm-portal/tools/crm_parity.py ./services/crm-portal/tools/crm_parity.py
@@ -5049,6 +5057,7 @@ RUN test -s dist/index.js \
   && test -s dist/bridgeArenaLedgerLiveRunbook.js \
   && test -s config/blockchain/genesis-monetary-layers.v2.json \
   && test -s config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml \
+  && test -s config/runbooks/RB-MCP-SOVEREIGN-GATEWAY-ROLLOUT-001.yaml \
   && test -s config/runbooks/rb-ncd-sidecar-port-repair-001.yaml \
   && test -s config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml \
   && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function'); const mesh = require('./dist/universalNodeMeshOmegaFinalRunbook'); assert.equal(mesh.UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID, 'RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001'); const iolta = require('./dist/mlgIoltaSovereignPayoutRunbook'); assert.equal(iolta.MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID, 'RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001'); const bridge = require('./dist/bridgeArenaLedgerLiveRunbook'); assert.equal(bridge.BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID, 'RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001');"

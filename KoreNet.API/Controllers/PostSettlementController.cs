@@ -55,8 +55,8 @@ namespace KoreNet.API.Controllers
         /// When a secret is configured the timestamped-HMAC scheme
         /// (X-Webhook-Signature / X-Webhook-Timestamp over the raw body) is
         /// enforced and unsigned calls get 401. When NO secret is configured the
-        /// request is accepted with a warning — these ingest endpoints return
-        /// simulated receipts (persisted: false) and mutate nothing.
+        /// request is accepted with a warning; persisted rows are still
+        /// recorded (evidenceClass OPERATOR_RECORDED, never bank-originated).
         /// TODO(owner): provision POST_SETTLEMENT_WEBHOOK_SECRET to fail closed.
         /// </summary>
         private async Task<IActionResult?> VerifyIngestSignatureAsync(string endpoint, CancellationToken ct)
@@ -82,6 +82,49 @@ namespace KoreNet.API.Controllers
                         endpoint, outcome);
                     return Unauthorized(new { error = "invalid_signature", detail = outcome.ToString() });
             }
+        }
+        /// <summary>
+        /// Persist (or update) a settlement_transactions row for an ingested
+        /// event. Keyed by PaymentId, with UETR as secondary match — a row the
+        /// /status and /search/uetr reads actually return. Returns the entity
+        /// and whether it was newly created. Never fabricates fields the caller
+        /// did not supply — unspecified values stay null/default on create.
+        /// </summary>
+        private async Task<(Fabric.Data.Entities.SettlementTransactionEntity? record, bool created)> UpsertSettlementRecordAsync(
+            string? paymentKey, Action<Fabric.Data.Entities.SettlementTransactionEntity> mutate, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(paymentKey)) return (null, false);
+            var strategy = _dbContext.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = _dbContext.Database.IsRelational()
+                    ? await _dbContext.Database.BeginTransactionAsync(ct)
+                    : null;
+                // Use the same database transaction as the record write so the
+                // latch's shared lock protects the write until commit.
+                await global::Fabric.Data.Gates.AutonomyLatch.RequireAutonomyAsync(
+                    _dbContext, "post_settlement_ingest_record", ct);
+                var record = await _dbContext.SettlementTransactions
+                    .Where(t => t.PaymentId == paymentKey || t.Uetr == paymentKey)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+                var created = false;
+                if (record == null)
+                {
+                    record = new Fabric.Data.Entities.SettlementTransactionEntity
+                    {
+                        PaymentId = paymentKey,
+                        Status = "RECORDED",
+                        CreatedAt = DateTime.UtcNow,
+                    };
+                    _dbContext.SettlementTransactions.Add(record);
+                    created = true;
+                }
+                mutate(record);
+                await _dbContext.SaveChangesAsync(ct);
+                if (transaction != null) await transaction.CommitAsync(ct);
+                return (record, created);
+            });
         }
         /// <summary>
         /// Ingest Bank Ack.
@@ -121,7 +164,37 @@ namespace KoreNet.API.Controllers
 
                 var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
 
-                _logger.LogInformation("Bank ACK {AckId} ingested for payment {PaymentId}", ackId, request.PaymentId);
+                // Persist the ack onto the settlement record — created if the
+                // payment was previously unknown. A prior SETTLED status is
+                // never downgraded by a later ack.
+                Fabric.Data.Entities.SettlementTransactionEntity? record = null;
+                var recordCreated = false;
+                try
+                {
+                    (record, recordCreated) = await UpsertSettlementRecordAsync(request.PaymentId ?? request.KoreId, e =>
+                    {
+                        e.BankName = request.BankName ?? e.BankName;
+                        e.BankSwift = request.Swift ?? e.BankSwift;
+                        e.Uetr = request.Uetr ?? e.Uetr;
+                        if (request.Amount.HasValue) e.Amount = request.Amount.Value;
+                        if (!string.IsNullOrEmpty(request.Currency)) e.Currency = request.Currency;
+                        e.AccountNumber = request.AccountNumber ?? e.AccountNumber;
+                        if (e.Status != "SETTLED") e.Status = "BANK_ACCEPTED";
+                    }, ct);
+                }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
+                catch (Exception persistEx)
+                {
+                    _logger.LogError(persistEx, "Bank ACK {AckId} for {PaymentId} could not be persisted", ackId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
+                }
+
+                _logger.LogInformation("Bank ACK {AckId} ingested for payment {PaymentId} (persisted: {Persisted})",
+                    ackId, request.PaymentId, record != null);
 
                 return Ok(new
                 {
@@ -131,12 +204,14 @@ namespace KoreNet.API.Controllers
                     stateChanged = classificationResult.StateChanged,
                     newState = classificationResult.NewState,
                     paymentFrozen = classificationResult.ShouldFreeze,
-                    persisted = false,
-                    simulated = true,
-                    // Anonymous ingest stub: the returned ackId is a simulated
-                    // receipt only — it is NOT bank-originated evidence and must
-                    // never be presented as an acknowledgement of record.
-                    evidenceClass = "NONE_SIMULATED",
+                    persisted = record != null,
+                    recordCreated,
+                    settlementRecordId = record?.Id,
+                    simulated = record == null,
+                    // Operator-ingested record: persisted rows are desk-recorded
+                    // facts, but an ack arriving through this endpoint is still
+                    // not bank-originated evidence of record.
+                    evidenceClass = record != null ? "OPERATOR_RECORDED" : "NONE_SIMULATED",
                     authoritative = false,
                     ingestedAt = now
                 });
@@ -181,8 +256,58 @@ namespace KoreNet.API.Controllers
 
                 var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
 
-                _logger.LogInformation("Settlement confirmation {ConfirmationId} ingested for payment {PaymentId}",
-                    confirmationId, request.PaymentId);
+                // Persist the settlement record — this is what /status and
+                // /search/uetr answer from. SETTLED is only written when the
+                // caller supplies ConfirmedAt/SettledAt (settlement evidence
+                // timestamp), matching the read-side rule that settled requires
+                // SettledAt on the row.
+                Fabric.Data.Entities.SettlementTransactionEntity? record = null;
+                var recordCreated = false;
+                try
+                {
+                    (record, recordCreated) = await UpsertSettlementRecordAsync(request.PaymentId ?? request.KoreId, e =>
+                    {
+                        if (!string.IsNullOrEmpty(request.Status)) e.Status = request.Status;
+                        else if (e.Status == "RECORDED") e.Status = "CONFIRMED";
+                        var settledAt = request.SettledAt ?? request.ConfirmedAt;
+                        if (settledAt.HasValue) e.SettledAt = settledAt;
+                        if (request.Amount.HasValue) e.Amount = request.Amount.Value;
+                        if (!string.IsNullOrEmpty(request.Currency)) e.Currency = request.Currency;
+                        e.Uetr = request.Uetr ?? e.Uetr;
+                        e.SettlementReference = request.SettlementReference ?? request.ClearingRef ?? e.SettlementReference;
+                        e.BankName = request.BankName ?? e.BankName;
+                        e.BankSwift = request.BankSwift ?? e.BankSwift;
+                        e.AccountNumber = request.AccountNumber ?? e.AccountNumber;
+                        e.BranchCode = request.BranchCode ?? e.BranchCode;
+                        e.VaultId = request.VaultId ?? e.VaultId;
+                        e.CustomerName = request.CustomerName ?? e.CustomerName;
+                        e.SenderBic = request.SenderBic ?? e.SenderBic;
+                        e.BeneficiaryBic = request.BeneficiaryBic ?? e.BeneficiaryBic;
+                        e.Description = request.Description ?? e.Description;
+                        e.Metadata = JsonSerializer.Serialize(new
+                        {
+                            clearingSystem = request.ClearingSystem,
+                            clearingRef = request.ClearingRef,
+                            source = request.Source,
+                            correlationId = request.CorrelationId,
+                            payloadHash,
+                        });
+                    }, ct);
+                }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
+                catch (Exception persistEx)
+                {
+                    _logger.LogError(persistEx, "Settlement confirmation {ConfirmationId} for {PaymentId} could not be persisted",
+                        confirmationId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
+                }
+
+                _logger.LogInformation("Settlement confirmation {ConfirmationId} ingested for payment {PaymentId} (persisted: {Persisted})",
+                    confirmationId, request.PaymentId, record != null);
 
                 return Ok(new
                 {
@@ -192,11 +317,14 @@ namespace KoreNet.API.Controllers
                     stateChanged = classificationResult.StateChanged,
                     newState = classificationResult.NewState,
                     paymentFrozen = classificationResult.ShouldFreeze,
-                    persisted = false,
-                    simulated = true,
-                    // Anonymous ingest stub: the returned confirmationId is a
-                    // simulated receipt only — NOT settlement evidence.
-                    evidenceClass = "NONE_SIMULATED",
+                    persisted = record != null,
+                    recordCreated,
+                    settlementRecordId = record?.Id,
+                    simulated = record == null,
+                    // Operator-ingested record: a persisted row is the desk's
+                    // recorded settlement state, not bank-ack evidence. Caller
+                    // must not present it as bank-originated confirmation.
+                    evidenceClass = record != null ? "OPERATOR_RECORDED" : "NONE_SIMULATED",
                     authoritative = false,
                     ingestedAt = now
                 });
@@ -241,8 +369,41 @@ namespace KoreNet.API.Controllers
                 var triggerArmed = !request.IsCustomerVisible;
                 var triggerId = triggerArmed ? Guid.NewGuid() : (Guid?)null;
 
-                _logger.LogInformation("Posting visibility {VisibilityId} ingested for payment {PaymentId}",
-                    visibilityId, request.PaymentId);
+                // Persist posting visibility — stamp PostedAt and carry the
+                // visibility flags on the settlement record's metadata.
+                Fabric.Data.Entities.SettlementTransactionEntity? record = null;
+                var recordCreated = false;
+                try
+                {
+                    (record, recordCreated) = await UpsertSettlementRecordAsync(request.PaymentId ?? request.KoreId, e =>
+                    {
+                        e.PostedAt ??= now;
+                        e.Metadata = JsonSerializer.Serialize(new
+                        {
+                            isCustomerVisible = request.IsCustomerVisible,
+                            availableBalanceIndicated = request.AvailableBalanceIndicated,
+                            holdCode = request.HoldCode,
+                            holdReason = request.HoldReason,
+                            opsTicket = request.OpsTicket,
+                            notes = request.Notes,
+                            correlationId = request.CorrelationId,
+                        });
+                    }, ct);
+                }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
+                catch (Exception persistEx)
+                {
+                    _logger.LogError(persistEx, "Posting visibility {VisibilityId} for {PaymentId} could not be persisted",
+                        visibilityId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
+                }
+
+                _logger.LogInformation("Posting visibility {VisibilityId} ingested for payment {PaymentId} (persisted: {Persisted})",
+                    visibilityId, request.PaymentId, record != null);
 
                 return Ok(new
                 {
@@ -252,11 +413,13 @@ namespace KoreNet.API.Controllers
                     newVisibilityState = visibilityState,
                     triggerArmed = triggerArmed,
                     triggerId = triggerId?.ToString(),
-                    persisted = false,
-                    simulated = true,
-                    // Anonymous ingest stub: visibilityId/triggerId are simulated
-                    // receipts only — they arm nothing and evidence nothing.
-                    evidenceClass = "NONE_SIMULATED",
+                    persisted = record != null,
+                    recordCreated,
+                    settlementRecordId = record?.Id,
+                    simulated = record == null,
+                    // Operator-ingested record: persisted rows are desk-recorded
+                    // facts — the triggerId still arms nothing automatically.
+                    evidenceClass = record != null ? "OPERATOR_RECORDED" : "NONE_SIMULATED",
                     authoritative = false,
                     ingestedAt = now
                 });
@@ -293,7 +456,7 @@ namespace KoreNet.API.Controllers
                 // Report only persisted state — never a fabricated INITIATED
                 // skeleton for an unknown payment.
                 var transaction = await _dbContext.SettlementTransactions
-                    .Where(t => t.PaymentId == koreId)
+                    .Where(t => t.PaymentId == koreId || t.Uetr == koreId)
                     .OrderByDescending(t => t.CreatedAt)
                     .FirstOrDefaultAsync(ct);
 
@@ -949,7 +1112,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
+        [HttpGet("post-settlement/health")]
         [AllowAnonymous]
         public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
@@ -960,7 +1123,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
+        [HttpGet("post-settlement/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
@@ -971,7 +1134,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("post-settlement/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PostSettlement");
 
@@ -989,6 +1152,10 @@ namespace KoreNet.API.Controllers
         public DateTime? AckAt { get; set; }
         public string? RawPayload { get; set; }
         public string? CorrelationId { get; set; }
+        public string? Uetr { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? AccountNumber { get; set; }
     }
 
     public class IngestSettlementConfirmationRequest
@@ -1002,6 +1169,22 @@ namespace KoreNet.API.Controllers
         public string? RawPayload { get; set; }
         public string? Source { get; set; }
         public string? CorrelationId { get; set; }
+        // Settlement-record fields (optional): when present the ingest persists
+        // a settlement_transactions row queryable via /status + /search/uetr.
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? Uetr { get; set; }
+        public string? SettlementReference { get; set; }
+        public string? BankName { get; set; }
+        public string? BankSwift { get; set; }
+        public string? AccountNumber { get; set; }
+        public string? BranchCode { get; set; }
+        public string? VaultId { get; set; }
+        public string? CustomerName { get; set; }
+        public string? SenderBic { get; set; }
+        public string? BeneficiaryBic { get; set; }
+        public string? Description { get; set; }
+        public DateTime? SettledAt { get; set; }
     }
 
     public class IngestPostingVisibilityRequest

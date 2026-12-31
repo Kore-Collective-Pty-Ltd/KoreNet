@@ -64,6 +64,8 @@ class Policy:
         name = params.get("name") if isinstance(params, dict) else None
         if not isinstance(name, str) or not name:
             return Decision(False, method, None, None, "tools/call without a name")
+        if not isinstance(params.get("arguments", {}), dict):
+            return Decision(False, method, name, None, "arguments must be an object")
         tier = self.tier_of(name)
         if tier in self.exposed_tiers:
             return Decision(True, method, name, tier, "tier exposed to ChatGPT")
@@ -147,6 +149,26 @@ def load_policy(path: Path) -> Policy:
     for tool, tier in tools.items():
         if not isinstance(tool, str) or not isinstance(tier, str) or tier not in tiers:
             raise PolicyError(f"tool {tool} has unknown tier {tier!r}")
+
+    # Operational execution is a dedicated exact tool contract, never a generic tier.
+    if "executor.execute" in tools and tools["executor.execute"] != "OPERATIONAL_EXECUTION":
+        raise PolicyError("executor.execute requires its dedicated operational tier")
+    if any(tier == "OPERATIONAL_EXECUTION" and tool != "executor.execute" for tool, tier in tools.items()):
+        raise PolicyError("operational execution tier accepts only executor.execute")
+
+    aliases = raw.get("diagnosticAliases", [])
+    if not isinstance(aliases, list):
+        raise PolicyError("diagnosticAliases must be a list")
+    for canonical in aliases:
+        if not isinstance(canonical, str) or canonical.count(".") != 1:
+            raise PolicyError("invalid diagnostic tool name")
+        tier = tools.get(canonical)
+        if tier not in {"READ", "READ_SENSITIVE", "MEMORY_READ"}:
+            raise PolicyError("diagnostic alias requires a classified read tool")
+        alias = canonical.replace(".", "_")
+        if alias in tools:
+            raise PolicyError("duplicate diagnostic alias")
+        tools[alias] = tier
 
     return Policy(
         version=str(raw.get("version", "")),

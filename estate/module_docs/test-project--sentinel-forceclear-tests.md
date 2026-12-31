@@ -1,17 +1,17 @@
 # Sentinel.ForceClear.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-05T15:23:25.234439+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06877 |
+| Module ID | KORE-MOD-06946 |
 | Kind | test-project |
 | Category | security |
 | Family | unclassified |
 | Path | `Sentinel.ForceClear.Tests` |
-| Files / size | 6 / 43296 B |
+| Files / size | 6 / 29661 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | sentinel.forceclear |
 | Academy families | observability-operations |
@@ -26,5 +26,5 @@ Implementation lives at `Sentinel.ForceClear.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06877` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06946` for the full
 evidence map backing every truth state above.

@@ -503,12 +503,6 @@ def generate_card_number(bank_code: str, card_type: str, index: int) -> str:
     return full_card
 
 
-def generate_cvv(card_number: str) -> str:
-    """Generate deterministic CVV."""
-    hash_val = hashlib.sha256(f"CVV:{card_number}".encode()).hexdigest()
-    return str(int(hash_val[:6], 16) % 1000).zfill(3)
-
-
 def generate_expiry() -> str:
     """Generate card expiry date (5 years from now)."""
     return "01/2031"
@@ -624,7 +618,7 @@ class SovereignTreasuryOrchestrator:
                 {
                     "card_id": f"KORE-CARD-{bank_code}-{card_type}-{hashlib.sha256(card_number.encode()).hexdigest()[:8].upper()}",
                     "card_number": card_number,
-                    "cvv": generate_cvv(card_number),
+                    "cvv": "***",
                     "expiry": generate_expiry(),
                     "card_type": card_type,
                     "cardholder": PRIMARY_CONTACT["name"].upper(),
@@ -993,19 +987,18 @@ class SovereignTreasuryOrchestrator:
 
             # Cards
             elements.append(Paragraph("KoreOne Black Series Cards", normal_style))
-            card_data = [["Card Type", "Card Number", "CVV", "Expiry", "Luhn Valid"]]
+            card_data = [["Card Type", "Card Number", "Expiry", "Luhn Valid"]]
             for card in treasury["cards"]:
                 card_data.append(
                     [
                         card["card_type"],
-                        card["card_number"],
-                        card["cvv"],
+                        f"{card['card_number'][:6]}******{card['card_number'][-4:]}",
                         card["expiry"],
                         "UNVERIFIED" if card["luhn_valid"] else "NO",
                     ]
                 )
 
-            card_table = Table(card_data, colWidths=[100, 130, 50, 60, 70])
+            card_table = Table(card_data, colWidths=[100, 180, 60, 70])
             card_table.setStyle(
                 TableStyle(
                     [
@@ -1093,7 +1086,7 @@ def main():
         logger.info(f"\n{treasury['bank']['name']} ({treasury['region']}):")
         for card in treasury["cards"]:
             logger.info(
-                f"  {card['card_type']}: {card['card_number']} | CVV: {card['cvv']} | Expiry: {card['expiry']} | Luhn: {'VALID' if card['luhn_valid'] else 'INVALID'}"
+                f"  {card['card_type']}: {card['card_number'][:6]}******{card['card_number'][-4:]} | Expiry: {card['expiry']} | Luhn: {'VALID' if card['luhn_valid'] else 'INVALID'}"
             )
 
     return results

@@ -1,6 +1,8 @@
 ﻿using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
+using KoreNet.API.Authorization;
+using Fabric.Data.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -8,6 +10,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
@@ -20,16 +23,19 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<EscrowController> _logger;
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalVisibilityService _visibilityService;
+        private readonly FabricDbContext _dbContext;
 
         public EscrowController(IEscrowService escrowService, ILogger<EscrowController> logger,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            FabricDbContext dbContext)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
 
             _escrowService = escrowService;
             _logger = logger;
+            _dbContext = dbContext;
         }
         private async Task<IActionResult> ExecuteEscrowOperationAsync(
             string operation,
@@ -127,6 +133,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         [HttpGet("{escrowId}")]
         public async Task<IActionResult> GetEscrow(string escrowId, CancellationToken ct)
         {
@@ -198,6 +205,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         [HttpGet("stats")]
         public Task<IActionResult> GetStats(CancellationToken ct)
             => ExecuteEscrowOperationAsync("stats", new Dictionary<string, object>(), ct);
@@ -373,8 +381,104 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         [HttpGet("{escrowId}/audit-trail")]
-        public async Task<IActionResult> GetAuditTrail(string escrowId) => Ok(new { success = true, escrowId, auditEntries = Array.Empty<object>(), totalEntries = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetAuditTrail(string escrowId, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(escrowId))
+                return BadRequest(new { success = false, error = "escrowId is required" });
+
+            var evidence = await EscrowSettlementEvidenceReadStore.FindByEscrowIdAsync(_dbContext, escrowId, ct);
+            if (evidence is null)
+                return NotFound(new { success = false, escrowId, error = "Escrow settlement not found" });
+            var settlement = evidence.Settlement;
+
+            var entries = new List<object>
+            {
+                new
+                {
+                    eventType = "ESCROW_SETTLEMENT_RECORDED",
+                    timestamp = settlement.InitiatedAt.ToString("O"),
+                    amount = settlement.Amount,
+                    currency = settlement.Currency,
+                    purpose = settlement.Purpose,
+                    finalStatus = settlement.FinalStatus,
+                    uetr = settlement.Uetr,
+                    treasuryHoldId = settlement.TreasuryHoldId,
+                    beneficiaryAccountName = settlement.BeneficiaryAccountName,
+                    beneficiaryBankName = settlement.BeneficiaryBankName
+                }
+            };
+
+            if (settlement.TreasurySignedAt.HasValue || !string.IsNullOrEmpty(settlement.TreasurySignature))
+            {
+                entries.Add(new
+                {
+                    eventType = "ESCROW_TREASURY_SIGNOFF_RECORDED",
+                    timestamp = settlement.TreasurySignedAt?.ToString("O"),
+                    signerRole = "Treasury_Signer",
+                    signerName = settlement.TreasurySignerName,
+                    signaturePresent = !string.IsNullOrEmpty(settlement.TreasurySignature)
+                });
+            }
+
+            if (settlement.LegalSignedAt.HasValue || !string.IsNullOrEmpty(settlement.LegalSignature))
+            {
+                entries.Add(new
+                {
+                    eventType = "ESCROW_LEGAL_SIGNOFF_RECORDED",
+                    timestamp = settlement.LegalSignedAt?.ToString("O"),
+                    signerRole = "Legal_Signer",
+                    signerName = settlement.LegalSignerName,
+                    signaturePresent = !string.IsNullOrEmpty(settlement.LegalSignature)
+                });
+            }
+
+            entries.Add(new
+            {
+                eventType = "ESCROW_SETTLEMENT_STATE",
+                timestamp = settlement.UpdatedAt.ToString("O"),
+                finalStatus = settlement.FinalStatus,
+                bankInstructionReference = settlement.BankInstructionReference,
+                clientPortalRef = settlement.ClientPortalRef,
+                vaultDebitSucceeded = settlement.VaultDebitSucceeded,
+                swiftDispatchSucceeded = settlement.SwiftDispatchSucceeded,
+                bankCreditConfirmed = settlement.BankCreditConfirmed
+            });
+
+            if (settlement.CompletedAt.HasValue)
+            {
+                entries.Add(new
+                {
+                    eventType = "ESCROW_SETTLEMENT_COMPLETED",
+                    timestamp = settlement.CompletedAt.Value.ToString("O"),
+                    finalStatus = settlement.FinalStatus,
+                    bankCreditConfirmed = settlement.BankCreditConfirmed
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(settlement.ErrorMessage))
+            {
+                entries.Add(new
+                {
+                    eventType = "ESCROW_SETTLEMENT_ERROR",
+                    timestamp = settlement.UpdatedAt.ToString("O"),
+                    errorMessage = settlement.ErrorMessage
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                auditEntries = entries,
+                totalEntries = entries.Count,
+                evidenceComplete = false,
+                auditSource = evidence.EvidenceSource,
+                persistentAuditTrail = "NOT_QUERYABLE",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Settlement Preview.
         /// </summary>
@@ -384,8 +488,60 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         [HttpGet("{escrowId}/settlement-preview")]
-        public async Task<IActionResult> GetSettlementPreview(string escrowId) => Ok(new { success = true, escrowId, previewId = $"PREV-{Guid.NewGuid().ToString()[..8].ToUpper()}", estimatedSettlement = "T+0", conditions = new { allMet = false, pending = 3, completed = 0 }, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetSettlementPreview(string escrowId, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(escrowId))
+                return BadRequest(new { success = false, error = "escrowId is required" });
+
+            var evidence = await EscrowSettlementEvidenceReadStore.FindByEscrowIdAsync(_dbContext, escrowId, ct);
+            if (evidence is null)
+                return NotFound(new { success = false, escrowId, error = "Escrow settlement not found" });
+            var settlement = evidence.Settlement;
+
+            var treasurySigned = settlement.TreasurySignedAt.HasValue || !string.IsNullOrEmpty(settlement.TreasurySignature);
+            var legalSigned = settlement.LegalSignedAt.HasValue || !string.IsNullOrEmpty(settlement.LegalSignature);
+            var releaseExecuted = settlement.BankCreditConfirmed ||
+                settlement.CompletedAt.HasValue ||
+                (settlement.FinalStatus ?? string.Empty).StartsWith("RELEASED", StringComparison.Ordinal);
+            var conditions = new[]
+            {
+                (Condition: "ESCROW_RECORDED", Met: true, EvidenceTimestamp: (DateTime?)settlement.InitiatedAt),
+                (Condition: "TREASURY_SIGNOFF", Met: treasurySigned, EvidenceTimestamp: settlement.TreasurySignedAt),
+                (Condition: "LEGAL_SIGNOFF", Met: legalSigned, EvidenceTimestamp: settlement.LegalSignedAt),
+                (Condition: "VAULT_DEBIT_RECORDED", Met: settlement.VaultDebitSucceeded, EvidenceTimestamp: settlement.VaultDebitSucceeded ? settlement.UpdatedAt : null),
+                (Condition: "RELEASE_EXECUTED", Met: releaseExecuted, EvidenceTimestamp: releaseExecuted ? settlement.UpdatedAt : null),
+                (Condition: "BANK_CREDIT_CONFIRMED", Met: settlement.BankCreditConfirmed, EvidenceTimestamp: settlement.BankCreditConfirmed ? settlement.CompletedAt ?? settlement.UpdatedAt : null)
+            };
+            var projected = conditions
+                .Select(condition => new
+                {
+                    condition = condition.Condition,
+                    met = condition.Met,
+                    evidenceTimestamp = condition.EvidenceTimestamp?.ToString("O")
+                })
+                .ToArray();
+            var completed = conditions.Count(condition => condition.Met);
+            var allMet = completed == conditions.Length;
+
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                finalStatus = settlement.FinalStatus,
+                estimatedSettlement = allMet ? "SETTLED" : "PENDING_EVIDENCE",
+                conditions = new
+                {
+                    allMet,
+                    pending = conditions.Length - completed,
+                    completed,
+                    items = projected
+                },
+                evidenceSource = evidence.EvidenceSource,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Multisig Approve.
         /// </summary>

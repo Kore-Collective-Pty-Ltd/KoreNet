@@ -1,6 +1,18 @@
 version: '3.8'
 
 services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - korenet-network
+
   korenet-api:
     build:
       context: ..
@@ -208,7 +220,7 @@ services:
       - korenet-network
 
 volumes:
-  postgresql_data:
+  mssql_data:
   bitcoin_data:
 networks:
   korenet-network:

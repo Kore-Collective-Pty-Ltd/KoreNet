@@ -1,19 +1,36 @@
 #!/usr/bin/env python3
 """Rebuild manifest.json from CRM employees and PDFs on disk."""
+
 from __future__ import annotations
 
 import argparse
-import asyncio
 import json
 import os
 import re
 import sys
+from contextlib import nullcontext
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CRM_PORTAL = REPO / "services" / "crm-portal"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
+sys.path.insert(0, str(REPO / "Scripts"))
+
+import pathlib as _sqle_plib
+import sys as _sqle_sys
+
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string  # noqa: E402
+
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
 
 
 def _load_dotenv() -> None:
@@ -31,18 +48,18 @@ def _load_dotenv() -> None:
             os.environ[key] = val
 
 
-def _database_url() -> str:
-    for key in (
-        "CRM_DATABASE_URL",
-        "KORENET_CRM_PG_CONNECTION_STRING",
-        "DATABASE_URL",
-        "KORENET_CRM_DATABASE_URL",
-        "POSTGRES_URL",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
-    raise SystemExit("Set CRM_DATABASE_URL or DATABASE_URL.")
+def _sql_connection_string() -> str:
+    """Resolve the Azure SQL (crm schema) connection string; never printed."""
+    val = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
+    if val:
+        return val
+    val = try_sql_connection_string()
+    if val:
+        return val
+    raise SystemExit(
+        "Set KORENET_SQL_CONNECTION_STRING (or KORENET_CRM_SQL_CONNECTION_STRING) "
+        "to the Azure SQL connection string (crm schema)."
+    )
 
 
 def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> str:
@@ -57,34 +74,39 @@ def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> 
 
 
 async def _build_profile(conn, employee_id: str) -> dict | None:
-    emp = await conn.fetchrow(
-        "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+    # Azure SQL (crm schema) via Scripts/_sql_env.py compat connection: the
+    # fetch/fetchrow (row-dict) helpers translate $n -> ? and return dict
+    # rows; DECIMAL columns arrive as decimal.Decimal (exact).
+    emp = conn.fetchrow(
+        "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
     )
     if not emp:
         return None
     emp_dict = dict(emp)
-    ben_rows = await conn.fetch(
+    ben_rows = conn.fetch(
         """SELECT eb.*, bs.name, bs.category, bs.value_type,
                   COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
-           FROM crm_employee_benefits eb
-           JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+           FROM crm.crm_employee_benefits eb
+           JOIN crm.crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
            WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'""",
         employee_id,
     )
-    salary = float(emp_dict.get("salary_usd") or 0)
+    salary = Decimal(str(emp_dict.get("salary_usd") or 0))
     benefits = [dict(r) for r in ben_rows]
     for r in benefits:
         if r.get("value_type") == "PCT_SALARY":
-            r["effective_value_usd"] = round(
-                salary * float(r.get("pct_salary") or 0) / 100, 2
-            )
+            r["effective_value_usd"] = (
+                salary * Decimal(str(r.get("pct_salary") or 0)) / Decimal(100)
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return {"employee": emp_dict, "benefits": benefits}
 
 
-async def _run(period: str, output_dir: Path) -> dict:
+def _run(period: str, output_dir: Path) -> dict:
     _load_dotenv()
-    import asyncpg
-    from kore_collective_payslip import build_payslip_context, sync_bundled_payslip_template
+    from kore_collective_payslip import (
+        build_payslip_context,
+        sync_bundled_payslip_template,
+    )
     from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
     sync_bundled_payslip_template()
@@ -103,56 +125,40 @@ async def _run(period: str, output_dir: Path) -> dict:
             "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
         ),
     }
-    pool = await asyncpg.create_pool(_database_url(), min_size=1, max_size=4)
+    sql_conn = sql_connect(_sql_connection_string(), timeout=30)
     used: set[str] = set()
     generated = []
     errors = []
     try:
-        async with pool.acquire() as conn:
-            rows = await conn.fetch(
-                """SELECT employee_id, full_name FROM crm_payroll_employees
+        with nullcontext(sql_conn) as conn:
+            rows = conn.fetch(
+                """SELECT employee_id, full_name FROM crm.crm_payroll_employees
                    WHERE status='ACTIVE' ORDER BY employee_id"""
             )
-            for row in rows:
-                eid = row["employee_id"]
-                stem = _employee_pdf_basename(row["full_name"], eid, used)
-                pdf_path = output_dir / f"{stem}.pdf"
-                if not pdf_path.is_file():
-                    errors.append(
-                        {"employee_id": eid, "error": f"missing_pdf:{stem}.pdf"}
-                    )
-                    continue
-                profile = await _build_profile(conn, eid)
-                if not profile:
-                    errors.append({"employee_id": eid, "error": "not_found"})
-                    continue
-                statutory_rows, stat_summary = compute_payslip_statutory_deductions(
-                    profile, funding_vault=funding
-                )
-                pay_run = {
-                    "period_label": period,
-                    "statutory_deductions": statutory_rows,
-                    "compliance_summary": stat_summary,
-                    "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
+            pay_run = {
+                "period_label": period,
+                "statutory_deductions": statutory_rows,
+                "compliance_summary": stat_summary,
+                "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
+            }
+            ctx = build_payslip_context(
+                profile,
+                funding=funding,
+                pay_run=pay_run,
+                statutory_deductions=statutory_rows,
+            )
+            generated.append(
+                {
+                    "employee_id": eid,
+                    "full_name": row["full_name"],
+                    "gross": ctx["gross_total"],
+                    "deductions": ctx["total_deductions"],
+                    "net_pay": ctx["net_pay"],
+                    "files": {"pdf": str(pdf_path)},
                 }
-                ctx = build_payslip_context(
-                    profile,
-                    funding=funding,
-                    pay_run=pay_run,
-                    statutory_deductions=statutory_rows,
-                )
-                generated.append(
-                    {
-                        "employee_id": eid,
-                        "full_name": row["full_name"],
-                        "gross": ctx["gross_total"],
-                        "deductions": ctx["total_deductions"],
-                        "net_pay": ctx["net_pay"],
-                        "files": {"pdf": str(pdf_path)},
-                    }
-                )
+            )
     finally:
-        await pool.close()
+        sql_conn.close()
 
     summary = {
         "period_label": period,
@@ -177,7 +183,7 @@ def main() -> int:
     output_dir = Path(args.output_dir or f"artifacts/payroll_payslips/{args.period}")
     if not output_dir.is_absolute():
         output_dir = REPO / output_dir
-    summary = asyncio.run(_run(args.period, output_dir))
+    summary = _run(args.period, output_dir)
     print(
         json.dumps(
             {

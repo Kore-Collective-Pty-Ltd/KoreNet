@@ -100,6 +100,8 @@
 
 ## Desks declared in DSM with no registry member (discovery issues)
 
+> **RESOLVED 2026-12-07 (owner admission):** all 16 desks now bind to registered members — 15 members admitted to `config/usettl/member-bank-roots.json` (`evidence: owner-admission-2026-12-07`), plus `sbs-eswatini` (SBSWSZMB = SBS Bank Eswatini, formerly Swaziland Building Society — a distinct institution from standard-bank-eswatini SBICSZMX per `RB-ACTIVATE-SBSWSZMB-001`, not the Standard Bank slug first assumed). Registry is now 91 members; every deployed desk resolves to a member. The table below is retained as the dated observation record.
+
 16 desks have no corresponding USETTL member under the current 75-member registry (by BIC or desk-name binding). Per W6-DESK-RECON notes these are live-verified deployed desks awaiting an owner decision: admit a USETTL member or retire the desk; no automatic name-binding.
 
 | Desk | Namespace | Cluster | BIC slug | Flag |
@@ -122,6 +124,8 @@
 | ubs-agent-node | bank-ubswchzh | dsm-bank-westeurope-v1 | UBSWCHZH - UBS Group AG | admitted as unregistered desk (manifest amendment) |
 
 `fnb-agent-node` (namespace `korenet`, `dsm-region-sa-southafricanorth-korenet-v1`) is additionally **UNRESOLVED** rather than unregistered: members `fnb` and `rmb` share BIC FIRNZAJJ; owner must confirm which member the desk serves. See BIC conflicts below.
+
+> **RESOLVED 2026-12-07 (owner instruction):** desk-name binding — `fnb-agent-node` serves member `fnb`, `rmb-agent-node` serves member `rmb`. FIRNZAJJ is the real-world FirstRand group BIC shared by both subsidiaries; DSM notes updated accordingly.
 
 ## Registry members with no desk
 

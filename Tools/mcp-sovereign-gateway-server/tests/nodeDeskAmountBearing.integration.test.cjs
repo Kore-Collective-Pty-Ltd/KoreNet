@@ -4,7 +4,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const { deskFixture } = require('./deskPassportFixture.cjs');
+const { callerContext } = require('../dist/nodeDeskPassport.js');
 const root = path.resolve(__dirname, '..');
+process.env.KORENET_NATIVE_POLICY = fs.readFileSync(
+  path.resolve(root, '../../config/native-settlement/native-routing.json'), 'utf8'
+);
 const storeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nodedesk-amount-bearing-'));
 process.env.NODE_DESK_CROSSING_STORE_DIR = storeDir;
 process.env.NODE_DESK_USETTL_DIR = path.join(root, 'config', 'usettl');
@@ -63,7 +68,13 @@ test('amount-bearing crossing workflow enforces gates, schema, idempotency, reda
     /greater than zero/
   );
 
-  const confirmed = parsed(await nodeDeskCrossingCreate('corr-create', {
+  await assert.rejects(
+    () => nodeDeskCrossingCreate('corr-no-passport', { ...createArgs, confirm: `CONFIRM NODE DESK CROSSING: ${reference}` }),
+    /DELEGATED_WRITE_REQUIRED/
+  );
+  const { caller } = deskFixture(storeDir, reference, legs);
+  const authorized = (fn, ...args) => callerContext.run(caller, () => fn(...args));
+  const confirmed = parsed(await authorized(nodeDeskCrossingCreate, 'corr-create', {
     ...createArgs,
     confirm: `CONFIRM NODE DESK CROSSING: ${reference}`,
   }));
@@ -74,13 +85,13 @@ test('amount-bearing crossing workflow enforces gates, schema, idempotency, reda
   assert.equal(confirmed.crossing.beneficiaryAccount, '******7150');
   assert.equal(confirmed.crossing.bankPostingStatus, 'NOT_SUBMITTED');
 
-  const duplicate = parsed(await nodeDeskCrossingCreate('corr-duplicate', {
+  const duplicate = parsed(await authorized(nodeDeskCrossingCreate, 'corr-duplicate', {
     ...createArgs,
     confirm: `CONFIRM NODE DESK CROSSING: ${reference}`,
   }));
   assert.equal(duplicate.created, false);
 
-  const reservation = parsed(await nodeDeskReservationCreate('corr-reservation', {
+  const reservation = parsed(await authorized(nodeDeskReservationCreate, 'corr-reservation', {
     reference: reservationReference,
     crossingReference: reference,
     bankNodeId: 'capitec',
@@ -93,13 +104,13 @@ test('amount-bearing crossing workflow enforces gates, schema, idempotency, reda
   assert.equal(reservation.reservation.status, 'RESERVED_LOCAL_ONLY');
   assert.equal(reservation.reservation.bankHoldStatus, 'NOT_SUBMITTED');
 
-  const matched = parsed(await nodeDeskCrossingMatch('corr-match', {
+  const matched = parsed(await authorized(nodeDeskCrossingMatch, 'corr-match', {
     reference,
     confirm: `CONFIRM NODE DESK MATCH: ${reference}`,
   }));
   assert.equal(matched.crossing.status, 'MATCHED');
 
-  const registration = parsed(await nodeDeskSettlementRegister('corr-register', {
+  const registration = parsed(await authorized(nodeDeskSettlementRegister, 'corr-register', {
     crossingReference: reference,
     registrationReference,
     confirm: `CONFIRM USETTL REGISTRATION: ${registrationReference}`,
@@ -108,7 +119,7 @@ test('amount-bearing crossing workflow enforces gates, schema, idempotency, reda
   assert.equal(registration.registration.status, 'REGISTERED_LOCAL_ONLY');
   assert.equal(registration.registration.deliveryStatus, 'NOT_DELIVERED');
 
-  const settled = parsed(await nodeDeskCrossingSettle('corr-settle', {
+  const settled = parsed(await authorized(nodeDeskCrossingSettle, 'corr-settle', {
     reference,
     confirm: `CONFIRM NODE DESK SETTLE: ${reference}`,
   }));
@@ -118,19 +129,19 @@ test('amount-bearing crossing workflow enforces gates, schema, idempotency, reda
   assert.equal(settled.crossing.bankPostingStatus, 'NOT_SUBMITTED');
   assert.equal(settled.crossing.beneficiaryCreditEvidence, 'NOT_PRESENT');
 
-  const settledAgain = parsed(await nodeDeskCrossingSettle('corr-settle-again', {
+  const settledAgain = parsed(await authorized(nodeDeskCrossingSettle, 'corr-settle-again', {
     reference,
     confirm: `CONFIRM NODE DESK SETTLE: ${reference}`,
   }));
   assert.equal(settledAgain.settled, false);
 
-  const sync = parsed(await nodeDeskLedgerSync('corr-sync', { crossingReference: reference }));
+  const sync = parsed(await authorized(nodeDeskLedgerSync, 'corr-sync', { crossingReference: reference }));
   assert.equal(sync.count, 2);
   assert.equal(sync.totals[0].debit, amount);
   assert.equal(sync.totals[0].credit, amount);
   assert.equal(sync.truth.evidenceClass, 'MEMBER_LEDGER_LOCAL_ONLY');
 
-  const evidence = parsed(await nodeDeskCrossingEvidence('corr-evidence', reference));
+  const evidence = parsed(await authorized(nodeDeskCrossingEvidence, 'corr-evidence', reference));
   assert.equal(evidence.truth.bankPostingEvidence, 'NOT_PRESENT');
   assert.equal(evidence.truth.beneficiaryCreditEvidence, 'NOT_PRESENT');
   assert.equal(evidence.truth.documentGenerationPermittedAsBankProof, false);

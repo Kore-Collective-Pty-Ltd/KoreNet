@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # W17-TRUTH: asserted payment/settlement statuses in operator/report
-# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED â€” this
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
 """
-Sovereign Stack Data Repair — Seeds transaction_legs, member_accounts,
+Sovereign Stack Data Repair â€” Seeds transaction_legs, member_accounts,
 resets instrument validation, seeds AIML risk scores, then cascades
-settlement finalisation → reconciliation → ledger truth.
+settlement finalisation â†’ reconciliation â†’ ledger truth.
 
 Run in-cluster: kubectl exec <pod> -- env KORENET_PG_CONNECTION_STRING=... python3 /tmp/repair.py
 """
@@ -18,7 +18,9 @@ import os
 import uuid
 from datetime import datetime, timedelta, timezone
 
-# W26 credential scrub: DSN must come from env / Key Vault — no literal fallback.
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
+# W26 credential scrub: DSN must come from env / Key Vault â€” no literal fallback.
 PG = (
     os.environ.get("KORENET_PG_CONNECTION_STRING")
     or os.environ.get("KORENET_PG_DSN")
@@ -27,11 +29,12 @@ PG = (
 if not PG:
     raise RuntimeError(
         "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
-        "env var is required — no hardcoded DSN fallback permitted (W26)."
+        "env var is required â€” no hardcoded DSN fallback permitted (W26)."
     )
 
 
 async def repair():
+    require_autonomy(cursor, "pg_misc__repair_orchestrator_data")
     import asyncpg
 
     conn = await asyncpg.connect(PG)
@@ -47,8 +50,7 @@ async def repair():
     existing_legs = await conn.fetchval("SELECT COUNT(*) FROM transaction_legs")
     if existing_legs == 0:
         # Batch insert using a single SQL statement for efficiency
-        inserted = await conn.fetchval(
-            """
+        inserted = await conn.fetchval("""
             WITH tx_data AS (
                 SELECT id::text as tx_id, uetr, created_at,
                        COALESCE(settled_at, created_at + INTERVAL '24 hours') as settled
@@ -66,11 +68,10 @@ async def repair():
                 RETURNING id
             )
             SELECT (SELECT COUNT(*) FROM debit_insert) + (SELECT COUNT(*) FROM credit_insert)
-        """
-        )
-        print(f"  ✓ Inserted {inserted} legs")
+        """)
+        print(f"  âœ“ Inserted {inserted} legs")
     else:
-        print(f"  → Already has {existing_legs} legs, skipping insert")
+        print(f"  â†’ Already has {existing_legs} legs, skipping insert")
 
     # =====================================================================
     # 2. SEED MEMBER_ACCOUNTS from linked_bank_accounts
@@ -78,11 +79,10 @@ async def repair():
     print("\n[2/8] Seeding member_accounts from linked_bank_accounts...")
     acct_count = await conn.fetchval("SELECT COUNT(*) FROM member_accounts")
     if acct_count == 0:
-        # Seed the FK chain: peoples_bank_networks → network_members → member_accounts
+        # Seed the FK chain: peoples_bank_networks â†’ network_members â†’ member_accounts
         pbn_count = await conn.fetchval("SELECT COUNT(*) FROM peoples_bank_networks")
         if pbn_count == 0:
-            await conn.execute(
-                """
+            await conn.execute("""
                 INSERT INTO peoples_bank_networks (
                     "Id", "Name", "Code", "LegalEntityId", "NetworkCharter", "NetworkCharterHash",
                     "CharterVersion", "TotalNetworkAssets", "TotalNetworkDeposits", "BaseCurrency",
@@ -96,13 +96,11 @@ async def repair():
                     true, 'DIR-001', 'Bryan Maiden',
                     '2024-01-01T00:00:00Z', 'sovereign-orchestrator', NOW(), NOW()
                 )
-            """
-            )
+            """)
 
         nm_count = await conn.fetchval("SELECT COUNT(*) FROM network_members")
         if nm_count == 0:
-            await conn.execute(
-                """
+            await conn.execute("""
                 INSERT INTO network_members (
                     "Id", "NetworkId", "MemberCode", "MemberType",
                     "InstitutionId", "InstitutionName", "InstitutionType",
@@ -120,12 +118,10 @@ async def repair():
                     '2024-01-01T00:00:00Z', true, md5('kore-001'), md5('lick-kore-001'),
                     NOW(), NOW()
                 )
-            """
-            )
+            """)
 
         # Now seed member_accounts with valid FK
-        await conn.execute(
-            """
+        await conn.execute("""
             INSERT INTO member_accounts ("Id", "MemberId", "AccountType", "AccountNumber",
                 "AccountName", "Currency", "SwiftCode", "BranchCode", "IsActive", "CreatedAtUtc")
             SELECT
@@ -140,12 +136,10 @@ async def repair():
                 true,
                 NOW()
             FROM linked_bank_accounts lba
-        """
-        )
+        """)
 
         # Seed corridor accounts
-        await conn.execute(
-            """
+        await conn.execute("""
             INSERT INTO member_accounts ("Id", "MemberId", "AccountType", "AccountNumber",
                 "AccountName", "Currency", "SwiftCode", "BranchCode", "IsActive", "CreatedAtUtc")
             SELECT
@@ -160,26 +154,23 @@ async def repair():
                 true,
                 NOW()
             FROM (SELECT DISTINCT corridor_code, currency FROM transactions LIMIT 20) sub
-        """
-        )
+        """)
         final_count = await conn.fetchval("SELECT COUNT(*) FROM member_accounts")
         print(
-            f"  ✓ Seeded {final_count} member_accounts (FK chain: peoples_bank_networks → network_members → member_accounts)"
+            f"  âœ“ Seeded {final_count} member_accounts (FK chain: peoples_bank_networks â†’ network_members â†’ member_accounts)"
         )
     else:
-        print(f"  → Already has {acct_count} accounts, skipping")
+        print(f"  â†’ Already has {acct_count} accounts, skipping")
 
     # =====================================================================
     # 3. RESET INSTRUMENT VALIDATION (mark 50 as unvalidated for re-check)
     # =====================================================================
     print("\n[3/8] Resetting instrument validation (50 NCDs for re-check)...")
-    reset = await conn.execute(
-        """
+    reset = await conn.execute("""
         UPDATE ncd_issuances SET isin_validated = NULL, updated_at = NOW()
         WHERE id IN (SELECT id FROM ncd_issuances WHERE isin_validated = true ORDER BY id LIMIT 50)
-    """
-    )
-    print(f"  ✓ Reset 50 NCD instruments for re-validation")
+    """)
+    print(f"  âœ“ Reset 50 NCD instruments for re-validation")
 
     # =====================================================================
     # 4. SEED AIML RISK SCORES (populate asset_risk_scores if empty)
@@ -188,8 +179,7 @@ async def repair():
     risk_count = await conn.fetchval("SELECT COUNT(*) FROM asset_risk_scores")
     if risk_count == 0:
         # Seed from ncd_issuances using SQL random
-        await conn.execute(
-            """
+        await conn.execute("""
             INSERT INTO asset_risk_scores (
                 score_id, asset_id, overall_score, risk_tier,
                 volatility_score, liquidity_depth_score, settlement_reliability_score,
@@ -227,19 +217,17 @@ async def repair():
                 md5(random()::text)
             FROM ncd_issuances
             LIMIT 50
-        """
-        )
+        """)
         new_risk = await conn.fetchval("SELECT COUNT(*) FROM asset_risk_scores")
-        print(f"  ✓ Seeded {new_risk} asset_risk_scores")
+        print(f"  âœ“ Seeded {new_risk} asset_risk_scores")
     else:
-        print(f"  → Already has {risk_count} risk scores, skipping")
+        print(f"  â†’ Already has {risk_count} risk scores, skipping")
 
     # =====================================================================
-    # 5. SETTLEMENT FINALISATION — SETTLED → FINALIZED
+    # 5. SETTLEMENT FINALISATION â€” SETTLED â†’ FINALIZED
     # =====================================================================
-    print("\n[5/8] Settlement Finalisation (SETTLED → FINALIZED)...")
-    finalized = await conn.fetch(
-        """
+    print("\n[5/8] Settlement Finalisation (SETTLED â†’ FINALIZED)...")
+    finalized = await conn.fetch("""
         UPDATE transaction_legs
         SET settlement_status = 'FINALIZED',
             finality_at       = NOW(),
@@ -248,31 +236,27 @@ async def repair():
         WHERE settlement_status = 'SETTLED'
           AND finality_at IS NULL
         RETURNING id
-    """
-    )
-    print(f"  ✓ Finalized {len(finalized)} legs")
+    """)
+    print(f"  âœ“ Finalized {len(finalized)} legs")
 
     # Also finalize parent transactions
-    fin_tx = await conn.execute(
-        """
+    fin_tx = await conn.execute("""
         UPDATE transactions
         SET current_state = 'FINAL_SETTLED',
             settled_at    = COALESCE(settled_at, NOW()),
             updated_at    = NOW()
         WHERE current_state = 'SETTLED'
-    """
-    )
+    """)
     tx_fin_count = await conn.fetchval(
         "SELECT COUNT(*) FROM transactions WHERE current_state = 'FINAL_SETTLED'"
     )
-    print(f"  ✓ Transactions UNCONFIRMED: {tx_fin_count}")
+    print(f"  âœ“ Transactions UNCONFIRMED: {tx_fin_count}")
 
     # =====================================================================
-    # 6. RECONCILIATION — set reconciled_at
+    # 6. RECONCILIATION â€” set reconciled_at
     # =====================================================================
     print("\n[6/8] Reconciliation...")
-    reconciled = await conn.fetch(
-        """
+    reconciled = await conn.fetch("""
         UPDATE transaction_legs
         SET reconciled_at     = NOW(),
             settlement_cycle  = 'T0',
@@ -281,33 +265,29 @@ async def repair():
           AND reconciled_at IS NULL
           AND settlement_status IN ('FINALIZED','SETTLED')
         RETURNING id
-    """
-    )
-    print(f"  ✓ Reconciled {len(reconciled)} legs")
+    """)
+    print(f"  âœ“ Reconciled {len(reconciled)} legs")
 
     # =====================================================================
-    # 7. LEDGER TRUTH — compute + anchor hashes
+    # 7. LEDGER TRUTH â€” compute + anchor hashes
     # =====================================================================
     print("\n[7/8] Ledger Truth (hash anchoring)...")
     # Use SQL-side hashing for efficiency
-    hashed = await conn.execute(
-        """
+    hashed = await conn.execute("""
         UPDATE transaction_legs
         SET ledger_hash = encode(sha256((transaction_id || ':' || settlement_status || ':' || finality_at::text)::bytea), 'hex'),
             ledger_truth = 'ANCHORED',
             updated_at = NOW()
         WHERE settlement_status = 'FINALIZED'
           AND (ledger_hash IS NULL OR ledger_hash = '')
-    """
-    )
+    """)
     hashed_count = await conn.fetchval(
         "SELECT COUNT(*) FROM transaction_legs WHERE ledger_hash IS NOT NULL"
     )
-    print(f"  ✓ Anchored {hashed_count} ledger hashes")
+    print(f"  âœ“ Anchored {hashed_count} ledger hashes")
 
     # Anchor to parent transactions
-    await conn.execute(
-        """
+    await conn.execute("""
         UPDATE transactions t
         SET kore_id = tl.ledger_hash,
             updated_at = NOW()
@@ -319,25 +299,22 @@ async def repair():
         ) tl
         WHERE t.id::text = tl.transaction_id
           AND (t.kore_id IS NULL OR t.kore_id != tl.ledger_hash)
-    """
-    )
-    print(f"  ✓ Parent transactions anchored")
+    """)
+    print(f"  âœ“ Parent transactions anchored")
 
     # =====================================================================
-    # 8. UETR SYNC — ensure all legs have reconciliation_ref
+    # 8. UETR SYNC â€” ensure all legs have reconciliation_ref
     # =====================================================================
     print("\n[8/8] UETR Sync (reconciliation_ref propagation)...")
-    synced = await conn.execute(
-        """
+    synced = await conn.execute("""
         UPDATE transaction_legs tl
         SET reconciliation_ref = t.uetr
         FROM transactions t
         WHERE tl.transaction_id = t.id::text
           AND (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
           AND t.uetr IS NOT NULL
-    """
-    )
-    print(f"  ✓ UETR sync complete")
+    """)
+    print(f"  âœ“ UETR sync complete")
 
     # =====================================================================
     # FINAL SUMMARY

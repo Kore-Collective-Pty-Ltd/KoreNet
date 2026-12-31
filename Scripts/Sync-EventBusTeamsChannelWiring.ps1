@@ -137,7 +137,7 @@ $authKvSecrets = [ordered]@{
     'client-id'        = 'teams-client-id'
     'client-secret'    = 'teams-client-secret'
     'bot-app-id'       = 'teams-bot-app-id'
-    'bot-app-password' = 'teams-client-secret'
+    'bot-app-password' = '<redacted:rotate>'
     'card-hmac-secret' = 'teams-card-hmac-secret'
     'azure-openai-key'   = 'azure-openai-key'
 }

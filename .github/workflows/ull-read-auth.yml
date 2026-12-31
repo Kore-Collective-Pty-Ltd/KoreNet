@@ -1,0 +1,30 @@
+name: ULL read authentication
+
+on:
+  pull_request:
+    paths:
+      - 'Tools/mcp-ull-server/**'
+      - 'deploy/k8s/mcp-ull/deployment.yaml'
+      - '.github/workflows/ull-read-auth.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/mcp-ull-server
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile and test API authentication and client TLS
+        working-directory: Tools/mcp-ull-server
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test

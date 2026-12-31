@@ -310,7 +310,7 @@ def generate_card_images(registration_data: dict, output_dir: str):
     expiry_date = datetime.strptime(card_data["estimatedDeliveryDate"][:10], "%Y-%m-%d")
     expiry = expiry_date.strftime("%m/%y")
     
-    cvv = f"{random.randint(100, 999)}"
+    cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
     
     safe_name = entity_name.replace(' ', '_')
     front_path = f"{output_dir}/{safe_name}_Physical_Card_Front.png"
@@ -322,7 +322,7 @@ def generate_card_images(registration_data: dict, output_dir: str):
     print(f"  ✓ Front: {front_path}")
     print(f"  ✓ Back:  {back_path}")
     print(f"    Card Number: {card_number[:4]} **** **** {card_last4}")
-    print(f"    Expiry: {expiry} | CVV: {cvv}")
+    print(f"    Expiry: {expiry}")
     
     return [front_path, back_path]
 

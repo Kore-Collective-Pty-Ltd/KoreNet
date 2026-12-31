@@ -688,3 +688,560 @@ def test_api_scopes(client):
     assert sent["count"] == 1
     mine = client.get("/api/envelopes").get_json()
     assert mine["count"] == 1
+
+
+# Queue remediation: source statuses, actor scope, owner role and history.
+def test_signing_queue_tabs_and_owner_eligibility(client, monkeypatch):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud", name="Owner")
+
+    def item(key, status, treasury=False, legal=False, **extra):
+        return {
+            "escrowId": key,
+            "purpose": key,
+            "finalStatus": status,
+            "treasurySigned": treasury,
+            "legalSigned": legal,
+            "fullySigned": treasury and legal,
+            **extra,
+        }
+
+    stale = item("terminal-row", "AWAITING_SIGNATURE")
+    terminal = item("terminal-row", "SETTLED", True, True)
+    ready = item("unsigned-row", "AWAITING_SIGNATURE")
+    signed = item("signed-not-final", "PENDING_DISPATCH", True, True)
+    mine = item(
+        "other-leg-needed",
+        "AWAITING_SIGNATURE",
+        True,
+        treasurySignerName="Owner <owner@korenet.cloud>",
+    )
+    queue = {
+        "callerRole": "Owner_Signer",
+        "callerSignerId": "owner@korenet.cloud",
+        "callerIsOwner": True,
+        "settlements": [stale, ready, signed, mine],
+        "outbox": [terminal, item("outbox-stale", "PENDING_DISPATCH", True)],
+    }
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+    inbox = client.get("/?tab=inbox").data
+    assert b"unsigned-row" in inbox
+    assert b"signed-not-final" not in inbox
+    assert b"terminal-row" not in inbox
+    assert b"other-leg-needed" not in inbox
+    pending = client.get("/?tab=pending").data
+    assert b"unsigned-row" not in pending
+    assert b"signed-not-final" in pending and b"other-leg-needed" in pending
+    assert b"terminal-row" not in pending and b"outbox-stale" not in pending
+    complete = client.get("/?tab=complete").data
+    assert b"terminal-row" in complete and b"signed-not-final" not in complete
+    called = []
+
+    def sign_off(*args):
+        called.append(args)
+        return {"ok": True, "error": None, "result": {}}
+
+    monkeypatch.setattr(portal.escrow_signoff, "sign_off", sign_off)
+    response = client.post("/escrow/terminal-row/sign", data={"leg": "Treasury_Signer"})
+    assert response.status_code == 302 and not called
+    assert b"Sign Treasury leg" not in client.get("/escrow/terminal-row").data
+    assert b"Sign Treasury leg" in client.get("/escrow/unsigned-row").data
+    assert b"Owner review enabled" in pending
+    assert (
+        client.post(
+            "/escrow/unsigned-row/sign", data={"leg": "Treasury_Signer"}
+        ).status_code
+        == 302
+    )
+    assert called[0][1:] == ("unsigned-row", "Treasury_Signer")
+    assert called[0][0]["email"] == "owner@korenet.cloud"
+
+
+def test_complete_history_only_visible_to_parties(client):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud")
+    for subject, creator in [
+        ("private unrelated", "unrelated@korenet.cloud"),
+        ("my old item", "owner@korenet.cloud"),
+    ]:
+        env = portal.STORE.create_envelope(
+            subject=subject,
+            payload="record",
+            created_by={"email": creator, "name": creator},
+            signers=[{"email": "other@korenet.cloud", "name": "Other"}],
+        )
+        portal.STORE.void_envelope(
+            envelope_id=env["id"], actor_email=creator, reason="withdrawn"
+        )
+    history = client.get("/?tab=complete")
+    assert history.status_code == 200
+    assert b"my old item" in history.data and b"private unrelated" not in history.data
+    assert b"my old item" not in client.get("/?tab=pending").data
+    assert client.get("/api/envelopes?scope=complete").get_json()["count"] == 1
+
+
+def test_queue_unavailable_does_not_claim_empty(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: None)
+    monkeypatch.setattr(portal.escrow_signoff, "configured", lambda: True)
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert b"Counts exclude unavailable escrow records" in resp.data
+
+
+def test_unknown_signature_flags_and_terminal_rows_fail_closed():
+    import escrow_signoff as escrow
+
+    assert (
+        escrow.eligible_legs(
+            {"finalStatus": "SETTLED", "treasurySigned": False, "legalSigned": False},
+            "Owner_Signer",
+            "Owner",
+        )
+        == []
+    )
+    assert (
+        escrow.eligible_legs({"finalStatus": "PENDING"}, "Owner_Signer", "Owner") == []
+    )
+    assert escrow.eligible_legs(
+        {"treasurySigned": False, "legalSigned": False}, "Owner_Signer", "Owner"
+    ) == ["Treasury_Signer", "Legal_Signer"]
+    assert (
+        escrow.eligible_legs(
+            {
+                "treasurySigned": False,
+                "legalSigned": True,
+                "legalSignerName": "Owner <owner@korenet.cloud>",
+            },
+            "Owner_Signer",
+            "Owner",
+            "owner@korenet.cloud",
+        )
+        == []
+    )
+
+
+def test_quorum_projection_requires_verified_votes(client, monkeypatch):
+    import json
+
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.quorum_sign, "EMAIL_TO_SIGNER", {"signer@korenet.cloud": "me"}
+    )
+    monkeypatch.setattr(
+        portal.quorum_sign,
+        "registry_read",
+        lambda request_id: {
+            "signatures": [{"signerId": "me", "signatureB64": "not-a-signature"}]
+        },
+    )
+    request_doc = {
+        "requestId": "q-test",
+        "runbookId": "RB-TEST",
+        "quorumPolicy": {"quorumSize": 1},
+        "canonicalPayloadFields": ["requestId", "runbookId"],
+        "authorizedSigners": [
+            {
+                "signerId": "me",
+                "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            }
+        ],
+    }
+    env = portal.STORE.create_envelope(
+        subject="Projected review",
+        payload=json.dumps(
+            {"kind": "QUORUM_REQUEST_PROJECTION", "request": request_doc}
+        ),
+        created_by={"email": "creator@korenet.cloud"},
+        signers=[{"email": "signer@korenet.cloud"}],
+        trusted_quorum_projection=True,
+    )
+    assert b"Projected review" in client.get("/?tab=inbox").data
+    assert b"Projected review" not in client.get("/?tab=complete").data
+    assert (
+        client.post(
+            f"/envelope/{env['id']}/sign",
+            data={
+                "typed_signature": "Not quorum",
+                "payload_sha256": env["payloadSha256"],
+            },
+        ).status_code
+        == 409
+    )
+
+
+def test_workflow_approval_card_remains_recipient_bound(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    calls = []
+
+    def pending(user):
+        calls.append(user["email"])
+        return [{"requestId": "assigned-approval", "paymentType": "Review"}]
+
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", pending)
+    monkeypatch.delenv("APPROVAL_WORKFLOW_URL", raising=False)
+    inbox = client.get("/?tab=inbox").data
+    assert b"assigned-approval" not in inbox
+    assert b"Inbox (0)" in inbox
+    pending_body = client.get("/?tab=pending").data
+    assert b"assigned-approval" in pending_body
+    assert b"Pending (1)" in pending_body
+    assert b"Workflow assignments" in pending_body
+    assert b"Check exact request in Admin Portal" in pending_body
+    assert (
+        b"https://admin.korenet.cloud/approvals-console?requestId=assigned-approval"
+        in pending_body
+    )
+    assert b"controlcenter.korenet.cloud/approvals-inbox" not in pending_body
+    assert b"does not establish vote authority" in pending_body
+    assert b"assigned-approval" not in client.get("/?tab=complete").data
+    assert calls == ["signer@korenet.cloud"] * 3
+
+
+def test_workflow_approval_read_failure_is_not_zero(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.escrow_signoff, "fetch_pending_approvals", lambda user: None
+    )
+    body = client.get("/").data
+    assert b"Per-user workflow approval queue unavailable" in body
+    assert b"No workflow approvals returned" not in body
+
+
+def test_untrusted_and_malformed_quorum_remain_pending_read_only(client):
+    import json
+
+    import app as portal
+
+    _login(client)
+    payload = json.dumps(
+        {
+            "kind": "QUORUM_REQUEST_PROJECTION",
+            "request": {"authorizedSigners": "malformed"},
+        }
+    )
+    creator = {"email": "signer@korenet.cloud"}
+    for trusted, subject in [(False, "Untrusted legacy"), (True, "Malformed trusted")]:
+        env = portal.STORE.create_envelope(
+            subject=subject,
+            payload=payload,
+            created_by=creator,
+            signers=[creator],
+            trusted_quorum_projection=trusted,
+        )
+        detail = client.get(f"/envelope/{env['id']}")
+        assert (
+            detail.status_code == 200
+            and b"Quorum source verification required" in detail.data
+        )
+        assert (
+            client.post(f"/envelope/{env['id']}/void", data={"reason": "x"}).status_code
+            == 409
+        )
+        assert (
+            client.post(
+                f"/envelope/{env['id']}/decline", data={"reason": "x"}
+            ).status_code
+            == 409
+        )
+        assert subject.encode() in client.get("/?tab=pending").data
+        assert subject.encode() not in client.get("/?tab=complete").data
+    assert (
+        client.post(
+            "/envelope/new",
+            data={
+                "subject": "Forgery",
+                "payload": payload,
+                "signers": "signer@korenet.cloud",
+            },
+        ).status_code
+        == 400
+    )
+
+
+def test_verified_quorum_complete_cannot_be_voided_or_declined(client, monkeypatch):
+    import base64
+    import json
+
+    import app as portal
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    _login(client)
+    key = Ed25519PrivateKey.generate()
+    doc = {
+        "requestId": "trusted-q",
+        "runbookId": "RB-TEST",
+        "canonicalPayloadFields": ["requestId", "runbookId"],
+        "quorumPolicy": {"quorumSize": 1},
+        "authorizedSigners": [
+            {
+                "signerId": "me",
+                "publicKey": base64.b64encode(
+                    key.public_key().public_bytes_raw()
+                ).decode(),
+            }
+        ],
+    }
+    doc["signatures"] = [
+        {
+            "signerId": "me",
+            "signatureB64": base64.b64encode(
+                key.sign(portal.quorum_sign.canonical_message(doc))
+            ).decode(),
+        }
+    ]
+    monkeypatch.setattr(
+        portal.quorum_sign, "EMAIL_TO_SIGNER", {"signer@korenet.cloud": "me"}
+    )
+    monkeypatch.setattr(
+        portal.quorum_sign, "registry_read", lambda request_id: {"signatures": []}
+    )
+    creator = {"email": "signer@korenet.cloud"}
+    env = portal.STORE.create_envelope(
+        subject="Verified Quorum",
+        payload=json.dumps({"kind": "QUORUM_REQUEST_PROJECTION", "request": doc}),
+        created_by=creator,
+        signers=[creator],
+        trusted_quorum_projection=True,
+    )
+    assert b"Verified Quorum" in client.get("/?tab=outbox").data
+    assert b"Verified Quorum" not in client.get("/?tab=pending").data
+    assert b"Void envelope" not in client.get(f"/envelope/{env['id']}").data
+    assert (
+        client.post(f"/envelope/{env['id']}/void", data={"reason": "x"}).status_code
+        == 409
+    )
+    assert (
+        client.post(f"/envelope/{env['id']}/decline", data={"reason": "x"}).status_code
+        == 409
+    )
+    assert (
+        portal.STORE.get(env["id"])["status"] == "sent"
+    )  # projection only; no mutation of source.
+
+
+def test_privileged_attestation_requires_exact_legacy_payload_and_parties(store):
+    from signing_store import StoreError
+
+    spec = {
+        "subject": "Legacy quorum",
+        "payload": "reviewed payload",
+        "created_by": {"email": "creator@korenet.cloud"},
+        "signers": [{"email": "signer@korenet.cloud"}],
+    }
+    env = store.create_envelope(**spec)
+    with pytest.raises(StoreError):
+        store.attest_trusted_quorum_projection(
+            envelope_id=env["id"], reviewed_spec={**spec, "payload": "wrong payload"}
+        )
+    assert "trustedQuorumPayloadSha256" not in store.get(env["id"])
+    result = store.attest_trusted_quorum_projection(
+        envelope_id=env["id"], reviewed_spec=spec
+    )
+    assert result["trustedQuorumPayloadSha256"] == env["payloadSha256"]
+    assert result["status"] == env["status"]
+    assert result["signers"] == env["signers"]
+    assert store.verify_audit_chain(env["id"])["ok"] is True
+
+
+def test_approval_workflow_invalid_config_fails_closed(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    monkeypatch.setenv("APPROVAL_WORKFLOW_URL", "https://approvals.korenet.cloud/")
+    monkeypatch.setattr(
+        portal.escrow_signoff, "fetch_pending_approvals", lambda user: []
+    )
+    body = client.get("/?tab=pending").data
+    assert b"Approval workflow link unavailable" in body
+    assert b'href="https://approvals.korenet.cloud/"' not in body
+
+
+@pytest.mark.parametrize("unsupported", ["missing-fields", "RS256", "rsa-key"])
+def test_projector_rejects_unsupported_request_before_publishing(tmp_path, unsupported):
+    import json
+
+    from project_quorum_request import STORE_SNIPPET, build_spec
+    from quorum_request_validation import validate_projection_spec
+
+    doc = {
+        "requestId": "q-test",
+        "runbookId": "RB-TEST",
+        "canonicalPayloadFields": ["requestId", "runbookId"],
+        "quorumPolicy": {
+            "quorumSize": 1,
+            "signatureScheme": "Ed25519-over-canonical-request",
+        },
+        "authorizedSigners": [
+            {
+                "signerId": "guy",
+                "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            }
+        ],
+    }
+    path = tmp_path / "request.json"
+    path.write_text(json.dumps(doc))
+    spec = build_spec(path)
+    validate_projection_spec(spec)
+    if unsupported == "missing-fields":
+        doc.pop("canonicalPayloadFields")
+    elif unsupported == "RS256":
+        doc["quorumPolicy"]["signatureScheme"] = "RS256"
+    else:
+        doc["authorizedSigners"][0]["publicKey"] = "QUJD"
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError):
+        build_spec(path)
+    payload = json.loads(spec["payload"])
+    payload["request"] = doc
+    spec["payload"] = json.dumps(payload)
+    with pytest.raises(ValueError):
+        validate_projection_spec(spec)
+    assert STORE_SNIPPET.index("validate_projection_spec(spec)") < STORE_SNIPPET.index(
+        "store = EnvelopeStore()"
+    )
+
+
+def test_explicit_rs256_projection_is_pending_not_signable(client, monkeypatch):
+    import json
+
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.quorum_sign, "EMAIL_TO_SIGNER", {"signer@korenet.cloud": "me"}
+    )
+    doc = {
+        "requestId": "rsa-test",
+        "runbookId": "RB-TEST",
+        "canonicalPayloadFields": ["requestId", "runbookId"],
+        "quorumPolicy": {"quorumSize": 1, "signatureScheme": "RS256"},
+        "authorizedSigners": [
+            {
+                "signerId": "me",
+                "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            }
+        ],
+    }
+    env = portal.STORE.create_envelope(
+        subject="Unsupported RSA",
+        payload=json.dumps({"kind": "QUORUM_REQUEST_PROJECTION", "request": doc}),
+        created_by={"email": "signer@korenet.cloud"},
+        signers=[{"email": "signer@korenet.cloud"}],
+        trusted_quorum_projection=True,
+    )
+    assert b"Unsupported RSA" not in client.get("/?tab=inbox").data
+    assert b"Unsupported RSA" in client.get("/?tab=pending").data
+    assert (
+        b"Quorum source verification required"
+        in client.get(f"/envelope/{env['id']}").data
+    )
+
+
+def test_workflow_discovery_rejects_malformed_request_identifiers(monkeypatch):
+    from types import SimpleNamespace
+
+    import escrow_signoff
+
+    monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
+    for value in [17, None, "", " leading", "trailing ", "x" * 201]:
+        monkeypatch.setattr(
+            escrow_signoff,
+            "_request",
+            lambda *args: SimpleNamespace(
+                status_code=200,
+                json=lambda: {"success": True, "approvals": [{"requestId": value}]},
+            ),
+        )
+        assert (
+            escrow_signoff.fetch_pending_approvals({"email": "signer@korenet.cloud"})
+            is None
+        )
+    monkeypatch.setattr(
+        escrow_signoff,
+        "_request",
+        lambda *args: SimpleNamespace(
+            status_code=200,
+            json=lambda: {"success": True, "approvals": [{"requestId": "valid-id"}]},
+        ),
+    )
+    assert escrow_signoff.fetch_pending_approvals(
+        {"email": "signer@korenet.cloud"}
+    ) == [{"requestId": "valid-id"}]
+
+
+def test_inbox_pending_outbox_disjoint(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.escrow_signoff,
+        "fetch_pending_approvals",
+        lambda user: [
+            {"requestId": "my-vote", "canAct": True},
+            {"requestId": "other-vote", "canAct": False},
+        ],
+    )
+    env = portal.STORE.create_envelope(
+        subject="Sign me",
+        payload="text",
+        created_by={"email": "owner@korenet.cloud"},
+        signers=[{"email": "signer@korenet.cloud"}],
+    )
+    inbox, pending = (client.get("/?tab=" + tab).data for tab in ["inbox", "pending"])
+    assert b"Sign me" in inbox and b"my-vote" in inbox and b"other-vote" not in inbox
+    assert (
+        b"Sign me" not in pending
+        and b"my-vote" not in pending
+        and b"other-vote" in pending
+    )
+    client.post(
+        f"/envelope/{env['id']}/sign",
+        data={"typed_signature": "Kore Signer", "payload_sha256": env["payloadSha256"]},
+    )
+    assert b"Sign me" in client.get("/?tab=outbox").data
+    assert client.get("/api/envelopes?scope=outbox").get_json()["count"] == 1
+    assert b"Sign me" not in client.get("/?tab=pending").data
+
+
+def test_approval_is_not_a_signature(client, monkeypatch):
+    import re
+
+    import app as portal
+
+    _login(client)
+    env = portal.STORE.create_envelope(
+        subject="Pending elsewhere",
+        payload="text",
+        created_by={"email": "owner@korenet.cloud"},
+        signers=[{"email": "other@korenet.cloud"}],
+    )
+    url = f"/envelope/{env['id']}"
+    assert client.get(url).status_code == 403
+    assert client.post("/pending/approve").status_code == 403
+    monkeypatch.setattr(
+        portal.approval_policy, "operator", lambda _: "guy@korenet.cloud"
+    )
+    assert client.post("/pending/approve", data={"token": "invalid"}).status_code == 403
+    token = (
+        re.search(rb'name="token" value="([^"]+)"', client.get(url).data)
+        .group(1)
+        .decode()
+    )
+    data = {"token": token, "reason": "Verified", "actor": "impersonator"}
+    assert client.post("/pending/approve", data=data).status_code == 302
+    assert client.post("/pending/approve", data=data).status_code == 409
+    updated = portal.STORE.get(env["id"])
+    assert updated["approval"]["actor"] == "guy@korenet.cloud"
+    assert updated["status"] == "approved" and updated["signers"] == env["signers"]
+    assert b"Pending elsewhere" not in client.get("/?tab=outbox").data

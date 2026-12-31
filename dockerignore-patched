@@ -478,7 +478,20 @@ _all_secrets.json
 # transfer time (100k+ surviving files, 35min+ context loads).
 .stubs
 .stubs/
-**/.stubs
-**/.stubs/
-AFRA_GLOBAL
-AFRA_GLOBAL/
+settlement-evidence/
+estate/
+ultra_genesis_orchestration_results_*.json
+bic_directory_raw.json
+*.eml
+*.aab
+*.trx
+config/*
+!config/sentinel/
+!config/sentinel/**
+!config/krpt/
+!config/krpt/**
+!config/vaults/
+!config/vaults/**
+
+# stray execution worktrees — never build inputs
+kn-*

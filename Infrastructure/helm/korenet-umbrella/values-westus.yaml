@@ -92,7 +92,7 @@ bitcoin-node:
 
     rpcuser: "korenet"
 
-    rpcpassword: "korenet-btc-rpc-prod"
+    rpcpassword: "<redacted:rotate>"
 
     maxconnections: 125
 
@@ -198,10 +198,10 @@ resources:
 
       memory: "4Gi"
 
-  
 
 
-  
+
+
 
   redis:
 
@@ -233,7 +233,7 @@ networking:
 
   serviceType: "LoadBalancer"
 
-  
+
 
 replication:
 
@@ -250,4 +250,3 @@ replication:
     - "westeurope"
 
     - "southafricanorth"
-

@@ -35,10 +35,25 @@ that flows through the runbook-executor confirmation gate.
 | `PNR_PREFLIGHT_URL` | yes* | — | PNR module base; *required unless `PNR_PREFLIGHT_DISABLED=true` |
 | `PNR_PREFLIGHT_DISABLED` | no | `false` | Fail-closed: must be literal `true` to skip preflight |
 | `PNR_PREFLIGHT_TOKEN` | no | — | Bearer for the PNR status endpoint |
+| `GOLIVE_DEPLOYMENT_STATUS_SOURCE` | no | `k8s` | Production uses Kubernetes directly. `api` and `auto` are compatibility modes. |
 | `GOLIVE_DEPLOYMENT_STATUS_PATH` | no | `/api/v1/fleet/deployments` | Read path for deployment status |
 | `GOLIVE_ROLLOUT_HEALTH_PATH` | no | `/api/v1/fleet/deployments` | Read path for rollout health |
 | `MCP_HTTP_ENABLED` | no | `false` | `true` → Streamable HTTP transport at `/mcp`; otherwise stdio |
 | `HEALTH_PORT` | no | `8080` | Health/readiness + MCP HTTP port |
+
+## Production readback
+
+Before rollout, verify the approved image supports the selected source and the
+existing service account can list deployments at the configured scope. The
+Kubernetes reader lists deployments across namespaces. Stop if access is absent.
+Verify a ready rollback image and retain the previous configuration. A ConfigMap
+update alone cannot change the environment of running pods.
+
+After an approved rollout, check both status and health for the exact deployment.
+Require `statusSource=k8s`, the expected namespace and image, an observed current
+generation and matching total, ready, updated and available counts. A name shared
+by multiple namespaces fails the single-service health check. Confirm running pod
+image digests independently. PNR readiness alone does not verify a rollout.
 
 ## Build / run
 

@@ -18,7 +18,7 @@ Single perpetually-running orchestrator that integrates and unifies:
   13. ISIN/CUSIP/CINS Validation — ISO 6166 / ANNA registry compliance checks
 
 All cycles run in parallel asyncio tasks on a configurable cadence.
-Each cycle publishes events to korenet-servicebus and logs LICK-signed
+Each cycle publishes events to korenet-servicebus-premium and logs LICK-signed
 evidence records.
 
 Environment variables consumed:
@@ -46,7 +46,8 @@ from datetime import datetime, timezone
 from typing import Any
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
-    asyncpg_connect,
+    UndefinedTableError,
+    sql_connect,
     resolve_sql_connection_string,
 )
 
@@ -168,7 +169,7 @@ class SovereignStackUnifiedOrchestrator:
             os.environ.get("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "") == "true"
         )
         raw_key = os.environ.get("LICK_HMAC_KEY", "")
-        self._lick_key = raw_key.encode() if raw_key else b"dev-lick-key"
+        self._lick_key = raw_key.encode() if raw_key else os.environ["KORE_LICK_HMAC_KEY"].encode()
         self._running = False
         self._cycle_count = 0
         self._last_results: dict[str, CycleResult] = {}
@@ -400,10 +401,45 @@ class SovereignStackUnifiedOrchestrator:
             uetr_file = os.environ.get("GLOBAL_SYNC_UETR_FILE", "")
             max_uetrs = int(os.environ.get("GLOBAL_SYNC_MAX_UETRS", "200") or 200)
 
+            # UUID-v4 validation identical to the uetr-mirror cycle: seeded /
+            # legacy values that can never resolve on a SWIFT gpi surface are
+            # excluded from tracking instead of pinning the cycle at WARN
+            # forever.
+            from korenet_infrastructure.uetr import canonical_uetr
+
+            def _valid_uetrs(raw_values):
+                valid, dropped = [], 0
+                for raw in raw_values:
+                    try:
+                        valid.append(canonical_uetr(raw))
+                    except ValueError:
+                        dropped += 1
+                if dropped:
+                    result.errors.append(
+                        f"{dropped} uetr values are not valid UUID v4 and were "
+                        "excluded from global-sync tracking"
+                    )
+                return valid
+
             # UETR source: explicit file wins; otherwise pull the live set
-            # from public.transactions (fail-closed on missing DSN).
+            # from dbo.transactions (fail-closed on missing DSN).
+            tracked_uetrs: list[str] = []
             uetr_provider = None
-            if not uetr_file:
+            if uetr_file:
+                from korenet_infrastructure.global_sync.global_ledger_sync_orchestrator import (  # noqa: E501
+                    _read_uetrs,
+                )
+
+                tracked_uetrs = _valid_uetrs(
+                    _read_uetrs(__import__("pathlib").Path(uetr_file))
+                )
+                if not tracked_uetrs:
+                    result.status = "SKIPPED"
+                    result.errors.append(f"no valid UUID v4 UETRs in {uetr_file}")
+                    result.seal(self._lick_key)
+                    return result
+                uetr_provider = lambda: tracked_uetrs  # noqa: E731
+            else:
                 if not self._sql_dsn:
                     result.status = "SKIPPED"
                     result.errors.append(
@@ -411,23 +447,23 @@ class SovereignStackUnifiedOrchestrator:
                     )
                     result.seal(self._lick_key)
                     return result
-                conn = await asyncpg_connect(self._sql_dsn)
+                conn = await sql_connect(self._sql_dsn)
                 try:
                     rows = await conn.fetch(
-                        "SELECT DISTINCT TOP (?) uetr FROM public.transactions "
+                        "SELECT DISTINCT TOP (?) uetr FROM dbo.transactions "
                         "WHERE uetr IS NOT NULL AND uetr <> '' "
                         "ORDER BY uetr",
                         max_uetrs,
                     )
                 finally:
                     await conn.close()
-                uetrs = [r["uetr"] for r in rows]
-                if not uetrs:
+                tracked_uetrs = _valid_uetrs([r["uetr"] for r in rows])
+                if not tracked_uetrs:
                     result.status = "SKIPPED"
-                    result.errors.append("no UETRs present in public.transactions")
+                    result.errors.append("no UETRs present in dbo.transactions")
                     result.seal(self._lick_key)
                     return result
-                uetr_provider = lambda: uetrs  # noqa: E731
+                uetr_provider = lambda: tracked_uetrs  # noqa: E731
 
             from korenet_infrastructure.global_sync.global_ledger_sync_orchestrator import (
                 GlobalLedgerSyncOrchestrator,
@@ -453,6 +489,16 @@ class SovereignStackUnifiedOrchestrator:
                 state_store=store, env=env, uetr_provider=uetr_provider
             )
             report = await orch.run_sync_cycle()
+            # Drop last-seen entries for UETRs no longer in the tracked set
+            # (retired by UUID-v4 validation or aged out of the TOP-N window)
+            # so stale DIVERGED rows cannot linger across restarts.
+            state = store.load()
+            stale = [k for k in state if k not in set(tracked_uetrs)]
+            for key in stale:
+                state.pop(key)
+            if stale:
+                store.save(state)
+                result.errors.append(f"pruned {len(stale)} stale uetr state entries")
             result.items_processed = report.get("synced", 0)
             drift_errors = int(report.get("errors") or 0)
             diverged = int(report.get("diverged") or 0)
@@ -486,42 +532,41 @@ class SovereignStackUnifiedOrchestrator:
                 result.errors.append("No PG DSN")
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
                         result,
                         await self._shadow_count(
                             conn,
-                            "SELECT COUNT(*) FROM public.transactions "
+                            "SELECT COUNT(*) FROM dbo.transactions "
                             "WHERE uetr IS NULL OR uetr = ''",
                         ),
                     )
                 # Assign missing UETRs using ISO 20022 URN format.
-                # fetch(), not fetchval() - the latter returns the first RETURNING
-                # id, which would be reported as if it were the repaired-row count.
-                repaired_rows = await conn.fetch(
+                # execute() rowcount, not fetchval() - the latter returns the first
+                # OUTPUT id, which would be reported as if it were the repaired-row count.
+                repaired_rc = await conn.execute(
                     """
                     WITH missing AS (
-                        SELECT TOP 500 id FROM public.transactions
+                        SELECT TOP 500 id FROM dbo.transactions
                         WHERE uetr IS NULL OR uetr = ''
                     )
                     UPDATE t
                     SET uetr = 'urn:uuid:' + CONVERT(NVARCHAR(36), NEWID()),
                         updated_at = SYSUTCDATETIME()
-                    OUTPUT inserted.id
-                    FROM public.transactions t
+                    FROM dbo.transactions t
                     INNER JOIN missing ON t.id = missing.id
                 """
                 )
-                repaired = len(repaired_rows)
+                repaired = int(repaired_rc.rsplit(" ", 1)[-1])
                 # Sync UETR to transaction_legs
                 await conn.execute(
                     """
                     UPDATE tl
                     SET reconciliation_ref = t.uetr
                     FROM transaction_legs tl
-                    INNER JOIN public.transactions t
+                    INNER JOIN dbo.transactions t
                         ON tl.transaction_id = CONVERT(NVARCHAR(36), t.id)
                     WHERE (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
                       AND t.uetr IS NOT NULL
@@ -538,7 +583,7 @@ class SovereignStackUnifiedOrchestrator:
                     SELECT uetr, kore_id, status, core_status, kore_status,
                            amount, currency, beneficiary_name,
                            beneficiary_account, beneficiary_bic
-                    FROM public.transactions
+                    FROM dbo.transactions
                     WHERE uetr IS NOT NULL AND uetr <> ''
                 """
                 )
@@ -550,12 +595,12 @@ class SovereignStackUnifiedOrchestrator:
             if canonical_rows:
                 from korenet_infrastructure.uetr import canonical_uetr
 
-                sconn = await asyncpg_connect(self._sql_dsn)
+                sconn = await sql_connect(self._sql_dsn)
                 try:
                     existing = {
                         r["uetr"]
                         for r in await sconn.fetch(
-                            "SELECT uetr FROM public.transactions "
+                            "SELECT uetr FROM dbo.transactions "
                             "WHERE uetr IS NOT NULL"
                         )
                     }
@@ -629,9 +674,9 @@ class SovereignStackUnifiedOrchestrator:
                         await sconn.executemany(
                             """
                             IF NOT EXISTS (
-                                SELECT 1 FROM public.transactions WHERE kore_id = $11
+                                SELECT 1 FROM dbo.transactions WHERE kore_id = $11
                             )
-                            INSERT INTO public.transactions
+                            INSERT INTO dbo.transactions
                                 (kore_id, uetr, status, core_status, kore_status,
                                  amount, currency, beneficiary_name,
                                  beneficiary_account, beneficiary_bic,
@@ -693,7 +738,11 @@ class SovereignStackUnifiedOrchestrator:
                 return result
             import aiohttp
 
-            async with aiohttp.ClientSession() as session:
+            # force_close: skip the SSL close_notify handshake on teardown —
+            # a hung peer otherwise leaks "Unclosed client session/connector".
+            async with aiohttp.ClientSession(
+                connector=aiohttp.TCPConnector(force_close=True)
+            ) as session:
                 async with session.post(
                     f"{self._ull_endpoint}/api/v1/ledger/sync",
                     json={
@@ -792,13 +841,13 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 legacy_accounts = await conn.fetchval(
-                    "SELECT CASE WHEN OBJECT_ID(N'public.Accounts', N'U') IS NOT NULL THEN 1 ELSE 0 END"
+                    "SELECT CASE WHEN OBJECT_ID(N'dbo.Accounts') IS NOT NULL THEN 1 ELSE 0 END"
                 )
                 canonical_accounts = await conn.fetchval(
-                    "SELECT CASE WHEN OBJECT_ID(N'ledger.ledger_accounts', N'U') IS NOT NULL THEN 1 ELSE 0 END"
+                    "SELECT CASE WHEN OBJECT_ID(N'ledger.ledger_accounts') IS NOT NULL THEN 1 ELSE 0 END"
                 )
                 if not legacy_accounts and canonical_accounts:
                     duplicate_count = await self._shadow_count(
@@ -832,7 +881,7 @@ class SovereignStackUnifiedOrchestrator:
                 if not legacy_accounts:
                     result.status = "ERROR"
                     result.errors.append(
-                        'neither public."Accounts" nor ledger.ledger_accounts exists'
+                        'neither dbo."Accounts" nor ledger.ledger_accounts exists'
                     )
                     result.seal(self._lick_key)
                     return result
@@ -844,11 +893,11 @@ class SovereignStackUnifiedOrchestrator:
                             """
                             WITH dupes AS (
                                 SELECT MIN(id) AS canonical_id, external_id
-                                FROM public.Accounts
+                                FROM dbo.Accounts
                                 WHERE external_id IS NOT NULL
                                 GROUP BY external_id HAVING COUNT(*) > 1
                             )
-                            SELECT COUNT(*) FROM public.Accounts a
+                            SELECT COUNT(*) FROM dbo.Accounts a
                             JOIN dupes d ON a.external_id = d.external_id
                             WHERE a.id != d.canonical_id
                               AND (a.kore_id IS NULL OR a.kore_id = '')
@@ -856,27 +905,26 @@ class SovereignStackUnifiedOrchestrator:
                         ),
                     )
                 # Merge duplicate accounts by external_id where kore_id is NULL.
-                # fetch(), not fetchval() - the latter returns the first RETURNING
-                # id, which would be reported as if it were the merged-row count.
-                merged_rows = await conn.fetch(
+                # execute() rowcount, not fetchval() - the latter returns the first
+                # OUTPUT id, which would be reported as if it were the merged-row count.
+                merged_rc = await conn.execute(
                     """
                     WITH dupes AS (
                         SELECT MIN(id) AS canonical_id, external_id
-                        FROM public.Accounts
+                        FROM dbo.Accounts
                         WHERE external_id IS NOT NULL
                         GROUP BY external_id HAVING COUNT(*) > 1
                     )
                     UPDATE a
                     SET kore_id = CONVERT(NVARCHAR(64), d.canonical_id),
                         updated_at = SYSUTCDATETIME()
-                    OUTPUT inserted.id
-                    FROM public.Accounts a
+                    FROM dbo.Accounts a
                     INNER JOIN dupes d ON a.external_id = d.external_id
                     WHERE a.id <> d.canonical_id
                       AND (a.kore_id IS NULL OR a.kore_id = '')
                 """
                 )
-                result.items_processed = len(merged_rows)
+                result.items_processed = int(merged_rc.rsplit(" ", 1)[-1])
             finally:
                 await conn.close()
         except Exception as exc:
@@ -896,7 +944,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -912,20 +960,19 @@ class SovereignStackUnifiedOrchestrator:
                         ),
                     )
                 # Mark SETTLED transactions as FINALIZED where finality_at is NULL
-                finalized = await conn.fetch(
+                finalize_rc = await conn.execute(
                     """
                     UPDATE transaction_legs
                     SET settlement_status = 'FINALIZED',
                         finality_at       = SYSUTCDATETIME(),
                         ledger_truth      = 'VERIFIED',
                         updated_at        = SYSUTCDATETIME()
-                    OUTPUT inserted.id
                     WHERE settlement_status = 'SETTLED'
                       AND finality_at IS NULL
                       AND created_at < DATEADD(MINUTE, -5, SYSUTCDATETIME())
                 """
                 )
-                result.items_processed = len(finalized)
+                result.items_processed = int(finalize_rc.rsplit(" ", 1)[-1])
 
                 # Also finalize transactions where all legs are terminally settled
                 # (RELEASED legs are already past settlement; SETTLED/FINALIZED covered)
@@ -935,7 +982,7 @@ class SovereignStackUnifiedOrchestrator:
                     SET current_state = 'FINAL_SETTLED',
                         settled_at    = SYSUTCDATETIME(),
                         updated_at    = SYSUTCDATETIME()
-                    FROM public.transactions t
+                    FROM dbo.transactions t
                     WHERE t.current_state = 'SETTLED'
                       AND NOT EXISTS (
                           SELECT 1 FROM transaction_legs tl
@@ -945,6 +992,56 @@ class SovereignStackUnifiedOrchestrator:
                       AND t.settled_at IS NULL
                 """
                 )
+
+                # Bridge universal-settlement initiation records to finality
+                # for internal vault-to-vault CSRB legs. The initiate path
+                # persists PENDING_SETTLEMENT and no API path ever transitions
+                # it (post/credit endpoints require an external bank
+                # confirmation an internal leg can never produce). Mark the
+                # row SETTLED only when both evidences hold:
+                #   1. KoreChain atomic-settlement id present in metadata, and
+                #   2. the destination fabric vault exists and its balance
+                #      covers the settlement amount.
+                # External legs (treasury payouts, no matching vault) stay
+                # PENDING_SETTLEMENT for the bank-confirmation path.
+                internal_rc = await conn.execute(
+                    """
+                    UPDATE st
+                    SET status            = 'SETTLED',
+                        settlement_status = 'SETTLED',
+                        settled_at        = SYSUTCDATETIME()
+                    FROM fabric.settlement_transactions st
+                    WHERE st.status = 'PENDING_SETTLEMENT'
+                      AND st.metadata LIKE '%atomicSettlementId%'
+                      AND JSON_VALUE(st.metadata,'$.koreId') LIKE 'CSRB-%'
+                      AND EXISTS (
+                          SELECT 1 FROM fabric.Vaults v
+                          WHERE v.Id LIKE 'CSRB-%-' + SUBSTRING(
+                                    JSON_VALUE(st.metadata,'$.koreId'), 6, 50)
+                            AND v.Balance >= st.Amount
+                      )
+                """
+                )
+                internal_count = int(internal_rc.rsplit(" ", 1)[-1])
+                result.items_processed += internal_count
+                if internal_count:
+                    result.errors.append(
+                        f"{internal_count} internal universal-settlement "
+                        "records finalized (atomic evidence + funded vault verified)"
+                    )
+                pending_internal = await conn.fetchval(
+                    """
+                    SELECT COUNT(*) FROM fabric.settlement_transactions st
+                    WHERE st.status = 'PENDING_SETTLEMENT'
+                      AND st.metadata LIKE '%atomicSettlementId%'
+                      AND JSON_VALUE(st.metadata,'$.koreId') LIKE 'CSRB-%'
+                """
+                )
+                if pending_internal:
+                    result.errors.append(
+                        f"{pending_internal} internal CSRB settlement records "
+                        "still pending — vault funding evidence missing"
+                    )
             finally:
                 await conn.close()
         except Exception as exc:
@@ -964,7 +1061,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -980,19 +1077,18 @@ class SovereignStackUnifiedOrchestrator:
                         ),
                     )
                 # Mark legs reconciled where finality_at is set and reconciled_at is not
-                reconciled = await conn.fetch(
+                reconcile_rc = await conn.execute(
                     """
                     UPDATE transaction_legs
                     SET reconciled_at     = SYSUTCDATETIME(),
                         settlement_cycle  = 'T0',
                         updated_at        = SYSUTCDATETIME()
-                    OUTPUT inserted.id
                     WHERE finality_at IS NOT NULL
                       AND reconciled_at IS NULL
                       AND settlement_status IN ('FINALIZED','SETTLED','RELEASED')
                 """
                 )
-                result.items_processed = len(reconciled)
+                result.items_processed = int(reconcile_rc.rsplit(" ", 1)[-1])
 
                 # Cross-check: flag legs where transaction no longer exists
                 await conn.execute(
@@ -1001,7 +1097,7 @@ class SovereignStackUnifiedOrchestrator:
                     SET settlement_status = 'ORPHANED'
                     FROM transaction_legs tl
                     WHERE NOT EXISTS (
-                        SELECT 1 FROM public.transactions t
+                        SELECT 1 FROM dbo.transactions t
                         WHERE CONVERT(NVARCHAR(36), t.id) = tl.transaction_id
                     )
                     AND tl.settlement_status NOT IN ('ORPHANED','REJECTED')
@@ -1026,7 +1122,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -1064,7 +1160,7 @@ class SovereignStackUnifiedOrchestrator:
                 # anchor column is provisioned by the settlement migration)
                 anchor_col = await conn.fetchval(
                     "SELECT CASE WHEN EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS "
-                    "WHERE TABLE_SCHEMA = 'public' AND TABLE_NAME = 'transactions' "
+                    "WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'transactions' "
                     "AND COLUMN_NAME = 'ledger_hash_sha256') THEN 1 ELSE 0 END"
                 )
                 if anchor_col:
@@ -1073,7 +1169,7 @@ class SovereignStackUnifiedOrchestrator:
                         UPDATE t
                         SET ledger_hash_sha256 = tl.ledger_hash,
                             updated_at         = SYSUTCDATETIME()
-                        FROM public.transactions t
+                        FROM dbo.transactions t
                         INNER JOIN (
                             SELECT transaction_id,
                                    STRING_AGG(ledger_hash, '|') WITHIN GROUP (ORDER BY id) AS ledger_hash
@@ -1103,7 +1199,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            conn = await asyncpg_connect(self._sql_dsn)
+            conn = await sql_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -1153,7 +1249,7 @@ class SovereignStackUnifiedOrchestrator:
                     result.status = "WARN"
             finally:
                 await conn.close()
-        except asyncpg.UndefinedTableError:
+        except UndefinedTableError:
             result.status = "SKIPPED"
             result.errors.append("ncd_issuances table does not exist")
         except Exception as exc:
@@ -1174,28 +1270,30 @@ class SovereignStackUnifiedOrchestrator:
             from azure.identity.aio import DefaultAzureCredential
             from azure.servicebus.aio import ServiceBusClient
 
-            cred = DefaultAzureCredential()
-            async with ServiceBusClient(self._sb_fqdn, cred) as client:
-                sender = client.get_topic_sender("korenet-infrastructure-events")
-                async with sender:
-                    from azure.servicebus import ServiceBusMessage
+            async with DefaultAzureCredential() as cred:
+                async with ServiceBusClient(self._sb_fqdn, cred) as client:
+                    sender = client.get_topic_sender("korenet-infrastructure-events")
+                    async with sender:
+                        from azure.servicebus import ServiceBusMessage
 
-                    payload = {
-                        "source": "sovereign-stack-unified-orchestrator",
-                        "cycle": self._cycle_count,
-                        "timestamp": _now_iso(),
-                        "results": [
-                            {
-                                "domain": r.domain,
-                                "status": r.status,
-                                "items_processed": r.items_processed,
-                                "errors": r.errors,
-                                "lick_signature": r.lick_signature,
-                            }
-                            for r in results
-                        ],
-                    }
-                    await sender.send_messages(ServiceBusMessage(json.dumps(payload)))
+                        payload = {
+                            "source": "sovereign-stack-unified-orchestrator",
+                            "cycle": self._cycle_count,
+                            "timestamp": _now_iso(),
+                            "results": [
+                                {
+                                    "domain": r.domain,
+                                    "status": r.status,
+                                    "items_processed": r.items_processed,
+                                    "errors": r.errors,
+                                    "lick_signature": r.lick_signature,
+                                }
+                                for r in results
+                            ],
+                        }
+                        await sender.send_messages(
+                            ServiceBusMessage(json.dumps(payload))
+                        )
         except Exception as exc:
             logger.debug("[publish_results] %s", exc)
 

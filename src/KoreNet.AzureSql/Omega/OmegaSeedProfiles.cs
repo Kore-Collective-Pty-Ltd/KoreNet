@@ -230,7 +230,7 @@ public static class OmegaSeedProfiles
     /// (<see cref="OmegaCapabilityCatalogue"/>) registered as capabilities so
     /// the certification registry covers every probe-able requirement — the
     /// twenty implemented profiles, the directive-numbered OMEGA-21..50
-    /// entries, the tier-20 functional requirements and the OMEGA-A01..A17
+    /// entries, the tier-20 functional requirements and the OMEGA-A01..A34
     /// advanced register — not just the hand-seeded profiles above.
     /// </summary>
     /// <remarks>

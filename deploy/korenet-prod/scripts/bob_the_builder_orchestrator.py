@@ -22,7 +22,7 @@ HYDRATED_FILE = "charts/korenet-umbrella/values.hydrated.yaml"
 # ---------------------------------------------------------------------------
 IMAGE_CATALOGUE = {
     "korenet-api": (
-        f"{ACR}/korenet/api@sha256:"
+        f"{ACR}/korenet-api@sha256:"
         "12854c9239de690299097a39742aa16be37b6c7b953945c9f8fcff5fd70b46fd"
     ),
 }

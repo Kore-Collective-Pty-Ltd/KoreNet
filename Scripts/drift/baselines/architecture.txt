@@ -45,7 +45,6 @@ COMPONENT_LOST_CI_REFERENCE|KoreConsensus.Module|koreconsensus.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreDex.Module|koredex.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreDiplomat.Module|korediplomat.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Service|koreledger.service#0
-COMPONENT_LOST_CI_REFERENCE|KoreIdBankSettlement.Module|koreidbanksettlement.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreNation.Genesis.Module|korenation.genesis.module#0
 COMPONENT_LOST_CI_REFERENCE|KoreNet.API.BounceHarness|korenet.api.bounceharness#0
 COMPONENT_LOST_CI_REFERENCE|KoreNet.API.HealthProbe|korenet.api.healthprobe#0
@@ -100,7 +99,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-fabric-proxy-server|mcp-fabric-proxy-serve
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-forex-server|mcp-forex-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-foundry-toolkit-server|mcp-foundry-toolkit-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-fundstracker-server|mcp-fundstracker-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-golive-server|mcp-golive-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-governance-server|mcp-governance-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-graph-server|mcp-graph-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-koreaudit-server|mcp-koreaudit-server#0
@@ -126,7 +124,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-skills-server|mcp-skills-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-stablecoin-server|mcp-stablecoin-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-suite-products-server|mcp-suite-products-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-testing-server|mcp-testing-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-ull-server|mcp-ull-server#0
 COMPONENT_LOST_CI_REFERENCE|Treaty.Module|treaty.module#0
 COMPONENT_LOST_CI_REFERENCE|USA.Module|usa.module#0
 COMPONENT_LOST_CI_REFERENCE|UnifiedAccountView.Module|unifiedaccountview.module#0
@@ -200,7 +197,6 @@ DUPLICATE_COMPONENT_IDENTITY|SentinelCLI|sentinel#0
 DUPLICATE_COMPONENT_IDENTITY|SentinelDesktop|sentineldesktop#0
 DUPLICATE_COMPONENT_IDENTITY|SentinelWebApi|sentinelwebapi#0
 DUPLICATE_COMPONENT_IDENTITY|SentinelWebApp|sentinelwebapp#0
-DUPLICATE_COMPONENT_IDENTITY|charts/api-gateway|api-gateway#0
 DUPLICATE_COMPONENT_IDENTITY|charts/korenet-umbrella|korenet-umbrella#0
 DUPLICATE_COMPONENT_IDENTITY|charts/monitoring|monitoring#0
 DUPLICATE_COMPONENT_IDENTITY|charts/prometheus/src|prometheus#0
@@ -311,7 +307,6 @@ WORKLOAD_MULTIPLE_OWNERS|deploy|koreoracle#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|koreorchestrator#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korepassport#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korerouter#0
-WORKLOAD_MULTIPLE_OWNERS|deploy|livinci-orchestrator#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|mcp-vectormesh#0
 WORKLOAD_MULTIPLE_OWNERS|infra/helm/bank-overlays|kores2siban#0
 WORKLOAD_MULTIPLE_OWNERS|infra/helm/bank-overlays|rtgs-connector#0

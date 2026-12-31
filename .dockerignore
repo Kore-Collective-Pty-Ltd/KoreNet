@@ -208,19 +208,16 @@ _dossier_*.xml
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
 
-# --- GlobalPipelines card readiness (non-PII issuer attestation only) ---
+# --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
+# above re-ignore these directories; dockerignore is last-match-wins) ---
 !artifacts/
 artifacts/*
+!artifacts/isin_registration_proof_20260424T121636Z.json
 !artifacts/virtual_card_readiness/
 artifacts/virtual_card_readiness/*
 !artifacts/virtual_card_readiness/2026-05/
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
-
-# --- KoreNet.Approvals.Host build context (exact non-PII ISIN proof only) ---
-!artifacts/
-artifacts/*
-!artifacts/isin_registration_proof_20260424T121636Z.json
 
 # --- Duplicate/scratch source trees (last-match-wins) ---
 # korenet-fresh/ is a ~10GB stale copy of the entire repo and no Dockerfile
@@ -361,6 +358,8 @@ ABN_AMRO_KORENET_BRANDED/**
 !KoreNet.Governance/**
 !Directory.Build.props
 !Directory.Build.targets
+!config/onboarding/usettl-five-institution-prepared-pairings.v1.json
+!config/onboarding/usettl-control-plane-bank-terms.v1.json
 
 # --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
 # above re-ignore these directories; dockerignore is last-match-wins) ---
@@ -416,6 +415,10 @@ Sentinel/Mobile/
 !services/korepipeline/ingress.yaml
 !services/sentinel-omniview/
 !services/sentinel-omniview/**
+# USETTL master control plane Dockerfile COPYs its service tree + onboarding JSON
+!services/usettl-control-plane/
+!services/usettl-control-plane/**
+!config/onboarding/
 !Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 !Scripts/execute_emergency_payroll_dispatch.py
 !Scripts/execute_korenet_go_live_prod_001.py
@@ -513,8 +516,32 @@ live-transaction-dashboard/
 global_sovereign_binder_output
 global_sovereign_binder_output/
 .acr-signoff-ctx
-.acr
-.tmp-work
-.tmp
-.wt-*
-logs
+
+# stray execution worktrees — never build inputs
+kn-*
+# --- korenet_portal image build context (appended, last-match-wins) ---
+# The portal Dockerfile (korenet_portal/Dockerfile) builds from the repo root
+# and COPYs these tracked sources, all excluded above via Scripts/, korenet_portal/
+# and the .NET-tuned *.py rules. Re-include exactly what it COPYs.
+!korenet_portal/
+!korenet_portal/pyproject.toml
+!korenet_portal/app
+!korenet_portal/app/**
+!korenet_portal/packs_meta
+!korenet_portal/packs_meta/**
+!Scripts/
+!Scripts/build_welcome_packs.py
+!config/portal/
+!config/portal/visibility_settlements.json
+!config/banks/
+!config/banks/emirates-banks.yaml
+!korenet_infrastructure/
+!korenet_infrastructure/__init__.py
+!korenet_infrastructure/sovereign/
+!korenet_infrastructure/sovereign/__init__.py
+!korenet_infrastructure/sovereign/ncd_registry.py
+!korenet_infrastructure/sovereign/euroclear_report.py
+!korenet_infrastructure/sovereign/swift_field86.py
+!korenet_infrastructure/sovereign/pack_country_registry.py
+!korenet_infrastructure/sovereign/global_institution_registry.py
+!korenet_infrastructure/sovereign/sa_bank_registry.py

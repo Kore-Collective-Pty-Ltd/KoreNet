@@ -44,6 +44,15 @@ sources:
 authorityMatrix:
   masterOrchestrator: benjii-prime
   owner: Bryan Maiden (Kore Collective Pty Ltd)
+  # Domain-scoped orchestration primaries (owner instruction, 2026-12-23):
+  # settlement and treasury-routing orchestration is delegated to Emperor
+  # Satoshi. This delegates planning/routing only - every commit/arm step
+  # remains GATED per the levels matrix below (money movement, settlement,
+  # ledger and vault state stay confirmation-phrase + PNR preflight gated).
+  # Mirrors config/fleet/production-orchestration-quorum.yaml phases.
+  domainOrchestrators:
+    settlementAndTreasuryRouting: emperor-satoshi
+    cryptoTreasury: emperor-satoshi
   # Roles internal agents hold. Every agent not listed is SPECIALIST.
   roles:
     benjii-prime: MASTER_ORCHESTRATOR      # AGENTS.md: "All fleet agents report to it"
@@ -81,7 +90,7 @@ authorityMatrix:
 directiveRoster:
   - { name: Benjii Prime, agent: benjii-prime }
   - { name: KoreNet Prime, agent: copilot-prime }
-  - { name: General Benjii, peer: general-benjii }
+  - { name: General Benjii, peer: general-benjii-external }
   - { name: Bryan Fury, agent: bryan-fury }
   - { name: Admiral Togo, agent: admiral-togo }
   - { name: Inspector Gadget, agent: inspector-gadget }
@@ -100,7 +109,7 @@ directiveRoster:
 # `supernode` the SuperNode registry node that carries identity evidence.
 # Verification is read from the SuperNode node, never asserted here.
 externalPeers:
-  - { id: general-benjii, kalefId: general-benjii, supernode: SN-AI-GENERAL-BENJII-EXTERNAL }
+  - { id: general-benjii-external, kalefId: general-benjii-external, supernode: SN-AI-GENERAL-BENJII-EXTERNAL }
   - { id: chatgpt, kalefId: chatgpt-external, supernode: SN-AI-CHATGPT }
   - { id: m365-copilot, kalefId: m365-copilot, supernode: SN-AI-COPILOT-TEAMS }
   - { id: github-copilot, kalefId: github-copilot }

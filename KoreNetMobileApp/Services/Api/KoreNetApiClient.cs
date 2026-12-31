@@ -69,6 +69,7 @@ public sealed class KoreNetApiClient
     {
         var correlationId = _correlationIds.NewCorrelationId();
         CorrelationId = correlationId;
+        var originalEntity = _actingEntity?.CurrentEntityId;
         var url = ResolveUrl(path);
         var refreshed = false;
         var attempt = 0;
@@ -79,11 +80,14 @@ public sealed class KoreNetApiClient
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.TryAddWithoutValidation(CorrelationHeader, correlationId);
             request.Headers.TryAddWithoutValidation(TraceHeader, correlationId);
-            if (_actingEntity?.CurrentEntityId is { } actingEntity)
+            if (originalEntity is { } actingEntity)
                 request.Headers.TryAddWithoutValidation(ActingEntityHeader, actingEntity);
             var token = await _authService.GetTokenAsync();
             if (!string.IsNullOrEmpty(token))
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            if (!OrganisationScope.Matches(originalEntity, _actingEntity?.CurrentEntityId))
+                return ApiResult<byte[]>.Fail(OrganisationChanged(correlationId));
 
             HttpResponseMessage? response;
             try
@@ -150,6 +154,11 @@ public sealed class KoreNetApiClient
         var correlationId = _correlationIds.NewCorrelationId();
         CorrelationId = correlationId;
         var isMutation = !ApiRetryPolicy.IsSafeMethod(method);
+        // Snapshot before any await, including creation of the idempotency key.
+        var originalEntity = _actingEntity?.CurrentEntityId;
+        var url = ResolveUrl(path);
+        var discovery = string.Equals(new Uri(url).AbsolutePath,
+            "/api/v1/organisations", StringComparison.OrdinalIgnoreCase);
 
         string? idempotencyKey = null;
         if (isMutation)
@@ -165,7 +174,6 @@ public sealed class KoreNetApiClient
             idempotencyKey = await _idempotencyKeys.GetOrCreateKeyAsync(idempotencyScope, cancellationToken);
         }
 
-        var url = ResolveUrl(path);
         var attempt = 0;
         var refreshed = false;
 
@@ -177,7 +185,7 @@ public sealed class KoreNetApiClient
             request.Headers.TryAddWithoutValidation(TraceHeader, correlationId);
             if (idempotencyKey is not null)
                 request.Headers.TryAddWithoutValidation(IdempotencyHeader, idempotencyKey);
-            if (_actingEntity?.CurrentEntityId is { } actingEntity)
+            if (!discovery && originalEntity is { } actingEntity)
                 request.Headers.TryAddWithoutValidation(ActingEntityHeader, actingEntity);
 
             var token = await _authService.GetTokenAsync();
@@ -211,6 +219,11 @@ public sealed class KoreNetApiClient
 
             if (body is not null)
                 request.Content = JsonContent.Create(body, options: _json);
+
+            if (!discovery && !OrganisationScope.Matches(originalEntity, _actingEntity?.CurrentEntityId))
+                return ApiResult<T>.Fail(isMutation && attempt > 1
+                    ? KoreNetError.Indeterminate("Organisation changed after submission", correlationId)
+                    : OrganisationChanged(correlationId));
 
             HttpResponseMessage? response = null;
             try
@@ -262,7 +275,7 @@ public sealed class KoreNetApiClient
                 response.Dispose();
                 return ApiResult<T>.Fail(new KoreNetError(kind,
                     $"HTTP {(int)statusCode} {detail}",
-                    ApiResult.DefaultUserMessage(kind), statusCode, correlationId));
+                    ApiResult.DefaultUserMessage(kind) + $" Reference: {correlationId}", statusCode, correlationId));
             }
 
             try
@@ -299,6 +312,10 @@ public sealed class KoreNetApiClient
         || path.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
             ? path
             : $"{_config.ApiBaseUrl.TrimEnd('/')}/{path.TrimStart('/')}";
+
+    private static KoreNetError OrganisationChanged(string reference) =>
+        new(ApiErrorKind.Conflict, "Organisation changed", "Organisation changed. Refresh before continuing.",
+            ReferenceId: reference);
 
     private async Task<bool> RefreshSingleFlightAsync(CancellationToken cancellationToken)
     {

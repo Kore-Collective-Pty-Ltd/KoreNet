@@ -25,8 +25,8 @@ agents:
     manifest: .github/agents/benjii-prime.agent.md
     capabilityTags: [orchestration, arming, strategy, coordination]
     domains: [operations]
-  - agentId: general-benjii
-    agentName: General Benjii Prime (external)
+  - agentId: general-benjii-external
+    agentName: General Benjii (original external)
     kind: external
     agentRole: Original external orchestrator — retains control of its own knowledge/memory per provider arrangements
     modelProvider: external-provider
@@ -199,8 +199,8 @@ agents:
   - agentId: emperor-satoshi
     agentName: Emperor Satoshi
     manifest: .github/agents/emperor-satoshi.agent.md
-    agentRole: Sovereign Bitcoin/digital-asset settlement authority
-    capabilityTags: [bitcoin, crypto, utxo, settlement]
+    agentRole: Sovereign Bitcoin/digital-asset settlement authority and settlement orchestrator
+    capabilityTags: [bitcoin, crypto, utxo, settlement, orchestration]
     domains: [crypto, settlement]
   - agentId: eternal-dragon-kingdom
     agentName: Eternal Dragon Kingdom

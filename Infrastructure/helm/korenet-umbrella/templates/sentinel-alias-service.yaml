@@ -1,0 +1,52 @@
+{{/*
+Fleet-wide DNS aliases for the Sentinel services.
+Module env vars across the fleet reference http://sentinel.korenet.svc:80
+(SENTINEL_ENDPOINT / Sentinel__TracerEndpoint) and
+http://sentinel-persona.korenet.svc:80, but the sentinel subchart renders its
+Services with the release prefix (korenet-akskoreneet-sentinel). These aliases
+expose the conventional short names in-cluster so every consumer resolves the
+same pods.
+*/}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: sentinel
+    app.kubernetes.io/instance: {{ .Release.Name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-persona
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: sentinel-persona
+    app.kubernetes.io/instance: {{ .Release.Name }}

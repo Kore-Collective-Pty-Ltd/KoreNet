@@ -87,7 +87,7 @@ resource "azurerm_subnet" "acr_pe" {
 }
 
 # ---------------------------------------------------------------------------
-# Private DNS Zones for PG + Key Vault
+# Private DNS Zones for Azure SQL + Key Vault
 # ---------------------------------------------------------------------------
 
 resource "azurerm_private_dns_zone" "pg" {

@@ -84,6 +84,67 @@ def test_rejects_floating_override_tag(tmp_path: Path) -> None:
     )
 
 
+def test_subchart_condition_override_may_resolve_in_umbrella_values(
+    tmp_path: Path,
+) -> None:
+    chart_root = Path("Infrastructure/helm/korenet-umbrella")
+    subchart_values = (
+        tmp_path / chart_root / "charts" / "banking-module" / "values.yaml"
+    )
+    subchart_values.parent.mkdir(parents=True)
+    subchart_values.write_text(
+        yaml.safe_dump({"image": {"tag": "old"}}), encoding="utf-8"
+    )
+    umbrella_values = tmp_path / chart_root / "values.yaml"
+    umbrella_values.write_text(
+        yaml.safe_dump({"banking-module": {"enabled": False}}), encoding="utf-8"
+    )
+    application_set = (
+        tmp_path
+        / "deploy"
+        / "korenet-prod"
+        / "gitops"
+        / "argocd-appset-multicluster.yaml"
+    )
+    application_set.parent.mkdir(parents=True)
+    application_set.write_text(
+        yaml.safe_dump(
+            {
+                "spec": {
+                    "template": {
+                        "spec": {
+                            "source": {
+                                "path": chart_root.as_posix(),
+                                "targetRevision": "a" * 40,
+                                "helm": {
+                                    "parameters": [
+                                        {
+                                            "name": "banking-module.enabled",
+                                            "value": "false",
+                                        }
+                                    ]
+                                },
+                            }
+                        }
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    findings = validate_contract(application_set, chart_root)
+
+    assert {
+        "control": "gitops.override-resolves",
+        "status": "PASS",
+        "detail": "banking-module.enabled",
+    } in [
+        {"control": finding.control, "status": finding.status, "detail": finding.detail}
+        for finding in findings
+    ]
+
+
 def test_hydrated_images_reject_legacy_registry_repository_and_tag(
     tmp_path: Path,
 ) -> None:

@@ -127,7 +127,20 @@ kubectl --context "$CTX" create secret generic pnr-ops-auth -n "$NS" \
 echo "=== 6. Fill the korenet-secrets 88-key surface (real endpoints + placeholders) ==="
 python deploy/staging/fill-korenet-secrets.py
 
-echo "=== 7. Create korenet-deploy SA + placeholder fleet manifest configmaps ==="
+# Ensure the canonical Azure SQL keys in korenet-secrets are authoritative after
+# the filler merges its broader key surface. The patch body is passed via a
+# process-substitution file so the value is not exposed in the process list.
+SQL_CS_B64="$(printf '%s' "$SQL_CS" | base64 | tr -d '
+')"
+kubectl --context "$CTX" patch secret korenet-secrets -n "$NS" --type=merge   --patch-file <(printf '{"data":{"sql-connection-string":"%s","KORENET_SQL_CONNECTION_STRING":"%s"}}'     "$SQL_CS_B64" "$SQL_CS_B64")
+
+echo "=== 7b. Purge copied production backing endpoints and repair secret drift ==="
+python deploy/staging/remediate-backing-secret-drift.py
+
+echo "=== 7c. Apply idempotent staging SQL compatibility migrations ==="
+python deploy/staging/apply-staging-sql-migrations.py ||   echo "WARNING: SQL compatibility migrations could not be applied from this host; apply them before workload validation"
+
+echo "=== 8. Create korenet-deploy SA + placeholder fleet manifest configmaps ==="
 kubectl --context "$CTX" create serviceaccount korenet-deploy -n "$NS" 2>/dev/null || true
 for i in 1 2 3 4 5; do
   kubectl --context "$CTX" create configmap "fleet-agent-manifests-$i" -n "$NS" \

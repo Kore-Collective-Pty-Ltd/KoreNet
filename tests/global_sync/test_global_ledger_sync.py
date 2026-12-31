@@ -218,10 +218,14 @@ def test_resolve_lick_hmac_key_bad_0x_hex_raises():
         ("ACSP", STATUS_POSTED),
         ("RCVD", STATUS_PENDING),
         ("SYNCED", STATUS_POSTED),
+        ("SYNCED_POSTED", STATUS_POSTED),
+        ("SYNCED_SETTLED", STATUS_SETTLED),
+        ("SYNCED_PENDING", STATUS_PENDING),
         ("VERIFIED", STATUS_SETTLED),
         ("VISIBLE", STATUS_PENDING),
         ("SPENDABLE", STATUS_SETTLED),
         ("settled", STATUS_SETTLED),  # case-insensitive
+        ("FINAL", STATUS_SETTLED),  # koreStatus terminal state
         ("  posted  ", STATUS_POSTED),  # trims whitespace
     ],
 )

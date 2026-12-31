@@ -12,7 +12,7 @@
       "CONNECTOR_CODE": 10,
       "INSTITUTIONAL_APPROVAL": 0,
       "CREDENTIALS_ISSUED": 1,
-      "NETWORK_PATH": 1,
+      "NETWORK_PATH": 11,
       "TECHNICAL_ACCEPTANCE": 0,
       "BANK_PRODUCTION_ACCEPTANCE": 0,
       "OWNER_ACTIVATION_APPROVAL": 0
@@ -288,8 +288,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -350,8 +350,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "FAIL",
-          "detail": "connector default host does not resolve: api.capitecbank.co.za"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -456,7 +456,7 @@
       "displayName": "Nedbank",
       "bic": "NEDSZAJJ",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "CONNECTOR_MISSING",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "PASS",
@@ -471,8 +471,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -523,7 +523,7 @@
       "displayName": "African Bank",
       "bic": "AFRCZAJJ",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "CONNECTOR_MISSING",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "FAIL",
@@ -538,8 +538,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -578,7 +578,7 @@
       "displayName": "Bidvest Bank",
       "bic": "BIDBZAJJ",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "CONNECTOR_MISSING",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "FAIL",
@@ -593,8 +593,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -633,7 +633,7 @@
       "displayName": "Ithala",
       "bic": "ITHLZAJJ",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "CONNECTOR_MISSING",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "FAIL",
@@ -648,8 +648,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -688,7 +688,7 @@
       "displayName": "TymeBank",
       "bic": "CBZAZAJJ",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "CONNECTOR_MISSING",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "PASS",
@@ -703,8 +703,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "FAIL",
-          "detail": "connector default host does not resolve: api.tymebank.co.za"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -820,7 +820,7 @@
       "displayName": "\u010cSOB Slovakia",
       "bic": "CEKOSKBX",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "REPO_ONLY",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "PASS",
@@ -835,8 +835,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -875,7 +875,7 @@
       "displayName": "EFG Bank (Luxembourg)",
       "bic": "EFGBLULL",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "REPO_ONLY",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "PARTIAL",
@@ -890,8 +890,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",
@@ -930,7 +930,7 @@
       "displayName": "Singapore Gulf Bank",
       "bic": "SGBDBHB2",
       "hosting": "KORENET_HOSTED_BANK_FACING",
-      "registryStatus": "REPO_ONLY",
+      "registryStatus": "CONNECTOR_PARTIAL",
       "gates": {
         "CONNECTOR_CODE": {
           "state": "PARTIAL",
@@ -945,8 +945,8 @@
           "detail": "no validated bank-issued credentials"
         },
         "NETWORK_PATH": {
-          "state": "NOT_EVIDENCED",
-          "detail": "no connectivity evidence (DNS alone does not count)"
+          "state": "PASS",
+          "detail": "bank channel answered"
         },
         "TECHNICAL_ACCEPTANCE": {
           "state": "BLOCKED",

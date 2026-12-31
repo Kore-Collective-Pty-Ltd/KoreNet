@@ -3,6 +3,8 @@ using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Fabric.Data.Gates;
 using global::Common.Fabric.Audit;
+using global::Common.Fabric.SettlementTruth;
+using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -14,6 +16,7 @@ using System.Text;
 using System.Text.Json;
 namespace KoreNet.API.Services
 {
+
     public class TreasuryTransferService : ITreasuryTransferService
     {
         private readonly FabricDbContext _context;
@@ -78,6 +81,78 @@ namespace KoreNet.API.Services
                 correlationId = result.TransferId, replay = existing != null, movementStatus = result.MovementStatus });
             return result;
         }
+        public async Task<TruthGuardConflictSweep> SweepTruthGuardConflictsAsync(
+            IConfiguration configuration, int batchSize = 200, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(configuration);
+            if (batchSize is < 1 or > 1000)
+                throw new ArgumentOutOfRangeException(nameof(batchSize));
+            // Latch-bound per write: the sweep flags DLQ rows and SaveChangesAsync
+            // persists them — a write that cannot consult the latch cannot be stopped.
+            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_sweep_truth_guard_conflicts", ct);
+            var ledger = PaymentTruthStores.ResolveDecisionLedger(configuration: configuration);
+            var transfers = await _context.TreasuryTransfers
+                .Where(t => t.MovementStatus == "DLQ")
+                .OrderBy(t => t.CreatedAt).ThenBy(t => t.TransferId)
+                .Take(batchSize).ToListAsync(ct);
+            var reviewIds = new List<string>();
+            var conflicts = 0;
+            var noDecision = 0;
+            var clean = 0;
+            foreach (var transfer in transfers)
+            {
+                var verdict = await ReleaseDecisionReconciliation.ResolveAsync(
+                    ledger, transfer.TransferId, "SettlementRelease", ct);
+                switch (verdict.State)
+                {
+                    case ReleaseReconciliationState.ReconcilableConflict:
+                        reviewIds.Add(transfer.TransferId);
+                        if (transfer.ErrorMessage?.StartsWith("RELEASE_REVIEW_REQUIRED", StringComparison.Ordinal) == true)
+                            break;
+                        await _auditTrail.LogAsync("TruthGuardReleaseReviewRequired", new
+                        {
+                            transferId = transfer.TransferId,
+                            correlationId = transfer.TransferId,
+                            causationId = verdict.LatestAcceptedDecisionId,
+                            timestampUtc = DateTime.UtcNow,
+                            eventType = "TruthGuardReleaseReviewRequired",
+                            verdict.Detail
+                        });
+                        transfer.ErrorMessage = $"RELEASE_REVIEW_REQUIRED: {verdict.Detail} | {transfer.ErrorMessage}";
+                        await _context.SaveChangesAsync(ct);
+                        break;
+                    case ReleaseReconciliationState.GenuineConflict:
+                        conflicts++;
+                        break;
+                    case ReleaseReconciliationState.NoDecision:
+                        noDecision++;
+                        break;
+                    default:
+                        clean++;
+                        break;
+                }
+            }
+            var result = new TruthGuardConflictSweep
+            {
+                Scanned = transfers.Count,
+                ReviewCandidates = reviewIds.Count,
+                GenuineConflicts = conflicts,
+                NoDecision = noDecision,
+                Clean = clean,
+            };
+            result.ReviewCandidateIds.AddRange(reviewIds);
+            await _auditTrail.LogAsync("TruthGuardDlqSweep", new
+            {
+                result.Scanned, result.ReviewCandidates, result.GenuineConflicts,
+                result.NoDecision, result.Clean,
+                correlationId = Guid.NewGuid().ToString(),
+                causationId = nameof(SweepTruthGuardConflictsAsync),
+                timestampUtc = DateTime.UtcNow,
+                eventType = "TruthGuardDlqSweep"
+            });
+            return result;
+        }
+
         public async Task<TreasuryTransfer?> GetTransferAsync(string transferId)
         {
             return await _context.TreasuryTransfers.FindAsync(transferId);

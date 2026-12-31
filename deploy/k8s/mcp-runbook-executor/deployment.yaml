@@ -176,6 +176,16 @@ spec:
             # so losing it takes the executor offline rather than opening a gate.
             - name: PNR_PREFLIGHT_URL
               value: "http://koreops-pnr.korenet.svc.cluster.local:8080"
+            # Amount-bearing USETTL node-desk runbooks call the sovereign gateway
+            # through its authenticated in-cluster REST surface. The shared bearer
+            # remains a secretKeyRef only; no token value is embedded in the manifest.
+            - name: MCP_SOVEREIGN_GATEWAY_URL
+              value: "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080"
+            - name: SOVEREIGN_MCP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: sovereign-mcp-auth-token
             # Emergency payroll re-enabled per owner directive 2026-11-26
             # ("enable all movement, rails, money, treasury payroll estate-wise").
             # This ENABLES ELIGIBILITY ONLY: every payroll runbook still requires

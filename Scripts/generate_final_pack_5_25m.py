@@ -74,8 +74,8 @@ RELEASE_CODES = {
 
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
-OUTPUT_DIR = Path(
-    "/home/ubuntu/repos/KoreNet/payment_confirmations/capitec_treasury_5_25m_fnb_legal_trust_mx_t0_1769407033"
+OUTPUT_DIR = Path(__file__).resolve().parent.parent / (
+    "payment_confirmations/capitec_treasury_5_25m_fnb_legal_trust_mx_t0_1769407033"
 )
 
 

@@ -26,7 +26,7 @@ if [[ ! -f "$API_DOCKERFILE" ]]; then
 fi
 
 echo "Building ${ACR_LOGIN_SERVER}/korenet-api:${VERSION}"
-docker build -t "${ACR_LOGIN_SERVER}/korenet/api:${VERSION}" -f "$API_DOCKERFILE" .
+docker build -t "${ACR_LOGIN_SERVER}/korenet-api:${VERSION}" -f "$API_DOCKERFILE" .
 
 echo "Pushing ${ACR_LOGIN_SERVER}/korene-api:${VERSION}"
 docker push "${ACR_LOGIN_SERVER}/korenet-api:${VERSION}"

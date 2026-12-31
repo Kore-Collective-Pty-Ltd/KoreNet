@@ -106,6 +106,16 @@ def test_benjii_autonomy_policy_is_bounded_and_machine_readable(
     ("action", "declared_kind", "expected_kind"),
     [
         ("monitor settlement health", "read", "read"),
+        ("dispatch", None, "dispatch"),
+        ("dispatch", "shadow", "shadow"),
+        ("dispatch", "sandbox", "sandbox"),
+        ("sandbox probe", "read", "sandbox"),
+        ("simulate route", "read", "shadow"),
+        ("deploy service", "sandbox", "commit"),
+        ("dispatch", "commit", "commit"),
+        ("dispatch", "arm", "arm"),
+        ("unknown action", None, "shadow"),
+        ("dispatch payment", None, "shadow"),
         ("simulate liquidity rebalance", "shadow", "shadow"),
         ("create evidence report", "shadow", "shadow"),
         ("mint KORE assets", "read", "commit"),
@@ -146,6 +156,34 @@ def test_orchestration_keeps_sensitive_steps_proposal_only(client_and_app) -> No
         assert step["autoExecutable"] is False
         assert step["status"] == "PROPOSED_AWAITING_CONFIRMATION"
         assert step["pnrPreflightRequired"] is True
+
+
+def test_orchestration_separates_live_dispatch_from_nonproduction(
+    client_and_app,
+) -> None:
+    client, _bpa = client_and_app
+    response = client.post(
+        "/api/v1/prime/orchestrate",
+        json={
+            "objective": "Classification regression",
+            "steps": [
+                {"action": "dispatch", "agent": "ops"},
+                {"action": "dispatch", "kind": "shadow"},
+                {"action": "sandbox probe"},
+                {"action": "unknown action"},
+            ],
+        },
+    )
+    assert response.status_code == 200
+    plan = response.json()["plan"]
+    assert plan[0]["kind"] == "dispatch"
+    assert plan[0]["status"] == "DISPATCH_PLAN_ONLY"
+    assert plan[0]["autoExecutable"] is False
+    assert response.json()["executionVerified"] is False
+    assert [step["kind"] for step in plan[1:]] == ["shadow", "sandbox", "shadow"]
+    for step in plan[1:]:
+        assert step["status"] == "NON_PRODUCTION_ONLY"
+        assert step["autoExecutable"] is False
 
 
 def test_service_index_is_honest_and_read_only(client_and_app) -> None:
@@ -391,3 +429,29 @@ def test_vector_zulu_agent_bootstrap_is_stable_and_genesis_linked(
     assert first["vector-zulu"].startswith("KID-AGT-VZ-20260715-")
     assert vector_zulu["kore_id"] == first["vector-zulu"]
     assert vector_zulu["status"] == "aligned"
+
+
+def test_dispatch_plan_identity_is_stable_and_not_worker_execution(client_and_app):
+    client, _bpa = client_and_app
+    cid = "29047744-de6a-4213-a6bd-8fbfd79606e4"
+    body = {
+        "objective": "Dispatch an evidence request",
+        "correlation_id": cid,
+        "steps": [{
+            "action": "dispatch",
+            "kind": "dispatch",
+            "agent": "benjii-prime",
+            "params": {"messageId": "a" * 32, "correlationId": cid},
+        }],
+    }
+    first = client.post("/api/v1/prime/orchestrate", json=body).json()
+    second = client.post("/api/v1/prime/orchestrate", json=body).json()
+    other = client.post(
+        "/api/v1/prime/orchestrate", json={**body, "objective": "Different intent"}
+    ).json()
+    assert first["planId"] == second["planId"]
+    assert first["planId"] != other["planId"]
+    assert first["correlationId"] == cid
+    assert first["executionVerified"] is False
+    assert first["plan"][0]["status"] == "DISPATCH_PLAN_ONLY"
+    assert first["plan"][0]["autoExecutable"] is False

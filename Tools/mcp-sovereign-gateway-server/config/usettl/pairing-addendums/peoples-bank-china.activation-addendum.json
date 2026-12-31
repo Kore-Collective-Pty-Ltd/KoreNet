@@ -1,0 +1,47 @@
+{
+  "documentType": "USETTL_PAIRING_ACTIVATION_ADDENDUM",
+  "documentVersion": "1.0.0",
+  "signatureState": "UNSIGNED_PENDING_BANK_SIGNATURE",
+  "createdAt": "2026-12-23T00:00:00Z",
+  "pairingId": "BAP-PBOCCNBJ-KORE-TREASURY-CN-001",
+  "baseManifestRef": "config/usettl/pairing-manifests/peoples-bank-china.json",
+  "bank": {
+    "bankNodeId": "peoples-bank-china",
+    "bankName": "People's Bank of China",
+    "bic": "PBOCCNBJ",
+    "jurisdiction": "CN",
+    "bankTenantId": "PBOCCNBJ-TENANT"
+  },
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "activationAccounts": {
+    "nostro": {
+      "accountId": "KORENET-NOSTRO-CNY",
+      "vaultId": "PBOCCNBJ-TENANT-ACC-KORENET-NOSTRO-CNY",
+      "sovereignNostroReference": "OMEGA777-NOSTRO-PBOCCNBJ-CNY",
+      "currency": "CNY",
+      "ownerDirectedSeedAmount": "115000000000000",
+      "allocationId": "ALLOC-215",
+      "bankIssuedAccountNumber": "PENDING_BANK_ISSUE"
+    },
+    "vostroGuarantee": {
+      "accountId": "SOV-PBOCCNBJ-CNY-VOSTRO",
+      "vaultId": "PBOCCNBJ-TENANT-ACC-SOV-PBOCCNBJ-CNY-VOSTRO",
+      "currency": "CNY",
+      "ownerDirectedSeedAmount": "115000000000000",
+      "allocationId": "ALLOC-216",
+      "bankIssuedAccountNumber": "PENDING_BANK_ISSUE"
+    }
+  },
+  "declarationRef": "config/vaults/peoples-bank-china-cny-seed-pair-declaration.yaml",
+  "allocationRegisterRef": "config/blockchain/csrb-allocation-register.v1.31-amendments.json",
+  "requiredBankEvidence": [
+    "executed USETTL participation/correspondent agreement",
+    "bank-signed base pairing manifest and this activation addendum",
+    "bank-issued or bank-confirmed CNY nostro account details",
+    "bank acceptance of the vostro guarantee arrangement",
+    "authorised signatory matrix and verification certificate",
+    "runtime connectivity and secure-channel activation evidence",
+    "agreed statement/status and reconciliation message formats"
+  ],
+  "truthNote": "KoreNet local activation request artifact only. It is unsigned by the bank, does not evidence bank agreement, does not evidence account issuance, and does not execute or prove any ledger funding."
+}

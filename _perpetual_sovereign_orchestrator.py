@@ -36,13 +36,21 @@ urllib3.disable_warnings()
 sys.path.insert(0, os.path.dirname(__file__))
 
 # ── environment defaults ────────────────────────────────────────────────────
-os.environ.setdefault("JWT_SECRET",           "NotMyCircus-NotMyMonkeys")
-os.environ.setdefault("GODMODE_JWT_SECRET",   os.environ["JWT_SECRET"])
-os.environ.setdefault("KORE_LICK_HMAC_KEY", os.environ.get("UNIVERSAL_LICK_HMAC_KEY", ""))
+os.environ.setdefault("JWT_SECRET", os.environ.get("GODMODE_JWT_SECRET", ""))
+if not os.environ.get("JWT_SECRET"):
+    raise RuntimeError(
+        "JWT_SECRET (or GODMODE_JWT_SECRET) env var is required (W26 — no hardcoded fallback)"
+    )
+os.environ.setdefault("GODMODE_JWT_SECRET", os.environ["JWT_SECRET"])
+os.environ.setdefault(
+    "KORE_LICK_HMAC_KEY", os.environ.get("UNIVERSAL_LICK_HMAC_KEY", "")
+)
 if not os.environ.get("KORE_LICK_HMAC_KEY"):
-    raise RuntimeError("KORE_LICK_HMAC_KEY (or UNIVERSAL_LICK_HMAC_KEY) env var is required (W26 — no hardcoded fallback)")
-os.environ.setdefault("LICK_HMAC_KEY",        os.environ["KORE_LICK_HMAC_KEY"])
-os.environ.setdefault("KORENET_API_URL",      "https://api.korenet.cloud/api/v1")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or UNIVERSAL_LICK_HMAC_KEY) env var is required (W26 — no hardcoded fallback)"
+    )
+os.environ.setdefault("LICK_HMAC_KEY", os.environ["KORE_LICK_HMAC_KEY"])
+os.environ.setdefault("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -51,13 +59,14 @@ logging.basicConfig(
 )
 log = logging.getLogger("perpetual-sovereign")
 
-API_BASE    = "https://api.korenet.cloud/api/v1"
-JWT_SECRET  = os.environ["JWT_SECRET"]
-LICK_KEY_B64= os.environ["KORE_LICK_HMAC_KEY"]
-LICK_BYTES  = base64.b64decode(LICK_KEY_B64)
+API_BASE = "https://api.korenet.cloud/api/v1"
+JWT_SECRET = os.environ["JWT_SECRET"]
+LICK_KEY_B64 = os.environ["KORE_LICK_HMAC_KEY"]
+LICK_BYTES = base64.b64decode(LICK_KEY_B64)
 EXECUTION_ID = f"PERPETUAL-SOVEREIGN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}"
 
 # ── helpers ─────────────────────────────────────────────────────────────────
+
 
 def _jwt() -> str:
     try:
@@ -65,28 +74,37 @@ def _jwt() -> str:
     except ImportError:
         raise RuntimeError("PyJWT not installed")
     now = datetime.now(timezone.utc)
-    return jwt.encode({
-        "sub": "perpetual.sovereign@korenet.vip",
-        "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud",
-        "iat": now,
-        "exp": now + timedelta(hours=6),
-        "roles": (
-            "superadmin,sovereign,omniversal,celestial,transcendental,"
-            "totality,omega prime infinity++,apex"
-        ),
-        "superadminOverride": True,
-        "sovereignOverride": True,
-        "godmode": True,
-        "perpetualOrchestration": True,
-        "executionId": EXECUTION_ID,
-    }, JWT_SECRET, algorithm="HS256")
+    return jwt.encode(
+        {
+            "sub": "perpetual.sovereign@korenet.vip",
+            "iss": "korenet.cloud",
+            "aud": "api.korenet.cloud",
+            "iat": now,
+            "exp": now + timedelta(hours=6),
+            "roles": (
+                "superadmin,sovereign,omniversal,celestial,transcendental,"
+                "totality,omega prime infinity++,apex"
+            ),
+            "superadminOverride": True,
+            "sovereignOverride": True,
+            "godmode": True,
+            "perpetualOrchestration": True,
+            "executionId": EXECUTION_ID,
+        },
+        JWT_SECRET,
+        algorithm="HS256",
+    )
 
 
 def _canonicalize(payload: dict) -> str:
     raw = json.dumps(payload, separators=(",", ":"), sort_keys=False)
-    for old, new in (("+", "\\u002B"), ("<", "\\u003C"), (">", "\\u003E"),
-                     ("&", "\\u0026"), ("'", "\\u0027")):
+    for old, new in (
+        ("+", "\\u002B"),
+        ("<", "\\u003C"),
+        (">", "\\u003E"),
+        ("&", "\\u0026"),
+        ("'", "\\u0027"),
+    ):
         raw = raw.replace(old, new)
     return raw
 
@@ -110,8 +128,13 @@ def _post(endpoint: str, payload: dict, token: str, label: str) -> tuple[int, di
     url = f"{API_BASE}/{endpoint}"
     h = _headers(payload, token)
     try:
-        r = requests.post(url, data=_canonicalize(payload).encode(), headers=h,
-                          verify=False, timeout=30)
+        r = requests.post(
+            url,
+            data=_canonicalize(payload).encode(),
+            headers=h,
+            verify=False,
+            timeout=30,
+        )
         ok = r.status_code in (200, 201, 202, 204)
         body = {}
         try:
@@ -133,6 +156,7 @@ def _section(title: str) -> None:
 
 
 # ── module loader ────────────────────────────────────────────────────────────
+
 
 def _load(path: str):
     name = "_perp_" + os.path.splitext(os.path.basename(path))[0]
@@ -161,18 +185,24 @@ results = {
 # ============================================================================
 _section("PHASE 1: Sovereign Topology Orchestrator — Deploy + Hydrate + Sync")
 
-_topo_mod = _load(os.path.join(os.path.dirname(__file__),
-    "korenet_infrastructure", "sovereign", "topology_orchestrator.py"))
+_topo_mod = _load(
+    os.path.join(
+        os.path.dirname(__file__),
+        "korenet_infrastructure",
+        "sovereign",
+        "topology_orchestrator.py",
+    )
+)
 TopologyOrchestrator = _topo_mod.TopologyOrchestrator
 REGIONS = _topo_mod.REGIONS
 
 topo = TopologyOrchestrator()
 topo_result = topo.full_deploy_hydrate_sync()
 
-dep  = topo_result["deployment"]
-hyd  = topo_result["hydration"]
+dep = topo_result["deployment"]
+hyd = topo_result["hydration"]
 sync = topo_result["sync"]
-ull  = topo_result["ull_broadcast"]
+ull = topo_result["ull_broadcast"]
 dash = topo.get_dashboard()
 
 print(f"\n  Banks:            {dep['total_banks']}")
@@ -195,8 +225,14 @@ results["phases"]["phase1_sovereign_topology"] = {
 # ============================================================================
 _section("PHASE 2: Global Topology Orchestrator — Live API Pipeline")
 
-_global_mod = _load(os.path.join(os.path.dirname(__file__),
-    "korenet_infrastructure", "services", "topology_global_orchestrator.py"))
+_global_mod = _load(
+    os.path.join(
+        os.path.dirname(__file__),
+        "korenet_infrastructure",
+        "services",
+        "topology_global_orchestrator.py",
+    )
+)
 TopologyGlobalOrchestrator = _global_mod.TopologyGlobalOrchestrator
 
 global_orch = TopologyGlobalOrchestrator()
@@ -226,23 +262,57 @@ _section("PHASE 3: Global Ledger — Merge + Sync + Integrate (Perpetual)")
 token = _jwt()
 
 LEDGER_PHASES = [
-    ("sa-topology/hydrate",         "SA Topology Hydrate",            {
-        "hydrateAll": True, "perpetual": True, "sovereignOverride": True}),
-    ("sa-topology/sync-ledgers",    "SA Topology Sync Ledgers",       {
-        "syncAll": True, "perpetual": True, "mergeLedgers": True}),
-    ("topology/global/hydration/check", "Global Hydration Check",     {
-        "checkInfinityMesh": True, "checkFleetNodes": True, "perpetual": True}),
-    ("topology/global/mesh/align",  "Global Mesh Align",              {
-        "infinityMesh": True, "alignAllNodes": True, "perpetual": True}),
-    ("topology/global/sync",        "Global Topology Sync",           {
-        "syncAllPartitions": True, "fullSync": True, "perpetual": True,
-        "mergeLedgers": True, "integrateAll": True}),
-    ("topology/global/analyze",     "Global Topology Analyze",        {
-        "analyzeR89": True, "analyzeV3R55": True, "perpetual": True,
-        "deepAnalysis": True}),
-    ("topology/global/orchestrate", "Global Topology Seal/Orchestrate",{
-        "sealTopology": True, "broadcastAll": True, "perpetual": True,
-        "sovereignSeal": True}),
+    (
+        "sa-topology/hydrate",
+        "SA Topology Hydrate",
+        {"hydrateAll": True, "perpetual": True, "sovereignOverride": True},
+    ),
+    (
+        "sa-topology/sync-ledgers",
+        "SA Topology Sync Ledgers",
+        {"syncAll": True, "perpetual": True, "mergeLedgers": True},
+    ),
+    (
+        "topology/global/hydration/check",
+        "Global Hydration Check",
+        {"checkInfinityMesh": True, "checkFleetNodes": True, "perpetual": True},
+    ),
+    (
+        "topology/global/mesh/align",
+        "Global Mesh Align",
+        {"infinityMesh": True, "alignAllNodes": True, "perpetual": True},
+    ),
+    (
+        "topology/global/sync",
+        "Global Topology Sync",
+        {
+            "syncAllPartitions": True,
+            "fullSync": True,
+            "perpetual": True,
+            "mergeLedgers": True,
+            "integrateAll": True,
+        },
+    ),
+    (
+        "topology/global/analyze",
+        "Global Topology Analyze",
+        {
+            "analyzeR89": True,
+            "analyzeV3R55": True,
+            "perpetual": True,
+            "deepAnalysis": True,
+        },
+    ),
+    (
+        "topology/global/orchestrate",
+        "Global Topology Seal/Orchestrate",
+        {
+            "sealTopology": True,
+            "broadcastAll": True,
+            "perpetual": True,
+            "sovereignSeal": True,
+        },
+    ),
 ]
 
 ledger_ok = 0
@@ -265,7 +335,9 @@ for endpoint, label, extra in LEDGER_PHASES:
 
 print(f"\n  Ledger phases complete: {ledger_ok}/{len(LEDGER_PHASES)}")
 results["phases"]["phase3_ledger_merge_sync"] = {
-    "phases_ok": ledger_ok, "phases_total": len(LEDGER_PHASES)}
+    "phases_ok": ledger_ok,
+    "phases_total": len(LEDGER_PHASES),
+}
 
 # ============================================================================
 # PHASE 4 — Rail Bind + UETR Generation + UV Sync (Perpetual)
@@ -303,7 +375,12 @@ rail_payload = {
     "railMap": RAILS,
     "bindAll": True,
 }
-status, _ = _post("topology/global/fleet/bind", rail_payload, token, "Rail Fleet Bind (all currencies)")
+status, _ = _post(
+    "topology/global/fleet/bind",
+    rail_payload,
+    token,
+    "Rail Fleet Bind (all currencies)",
+)
 
 # UETR perpetual generation
 uetr_payload = {
@@ -319,7 +396,9 @@ uetr_payload = {
     "uetrPolicy": "ISO_20022_COMPLIANT",
     "trackAll": True,
 }
-uetr_status, _ = _post("sa-topology/hydrate", uetr_payload, token, "UETR Perpetual Generation")
+uetr_status, _ = _post(
+    "sa-topology/hydrate", uetr_payload, token, "UETR Perpetual Generation"
+)
 
 # UV (Universal Vault) sync
 uv_payload = {
@@ -336,13 +415,20 @@ uv_payload = {
     "reconcileAll": True,
     "broadcastAll": True,
 }
-uv_status, _ = _post("sa-topology/sync-ledgers", uv_payload, token, "Universal Vault (UV) Perpetual Sync")
+uv_status, _ = _post(
+    "sa-topology/sync-ledgers", uv_payload, token, "Universal Vault (UV) Perpetual Sync"
+)
 
-rail_phases_ok = sum(1 for s in [status, uetr_status, uv_status] if s in (200,201,202,204))
+rail_phases_ok = sum(
+    1 for s in [status, uetr_status, uv_status] if s in (200, 201, 202, 204)
+)
 print(f"\n  Rail/UETR/UV phases: {rail_phases_ok}/3 OK")
 results["phases"]["phase4_rail_uetr_uv"] = {
-    "rail_bind": status, "uetr_gen": uetr_status, "uv_sync": uv_status,
-    "phases_ok": rail_phases_ok}
+    "rail_bind": status,
+    "uetr_gen": uetr_status,
+    "uv_sync": uv_status,
+    "phases_ok": rail_phases_ok,
+}
 
 # ============================================================================
 # PHASE 5 — Full Sovereign Stack Seal + Broadcast
@@ -352,18 +438,46 @@ _section("PHASE 5: Full Sovereign Stack — Seal + Broadcast")
 token = _jwt()
 
 SOVEREIGN_PHASES = [
-    ("topology/global/sync",        "Sovereign Stack Sync",   {
-        "sovereignSeal": True, "allLedgers": True, "nostroAccounts": True,
-        "suspenseAccounts": True, "postingQueues": True, "perpetual": True}),
-    ("topology/global/analyze",     "Sovereign Deep Analyze", {
-        "sovereignAnalyze": True, "allCorridors": True, "allRails": True,
-        "uetrValidation": True, "uvCheck": True}),
-    ("topology/global/orchestrate", "Sovereign Perpetual Seal",{
-        "sovereignSeal": True, "perpetualOrchestration": True,
-        "broadcastAll": True, "sealAll": True,
-        "nostroMesh": True, "railMesh": True, "uvMesh": True,
-        "treasurySync": True, "correspondentSync": True,
-        "suspenseFlush": True, "postingQueueFlush": True}),
+    (
+        "topology/global/sync",
+        "Sovereign Stack Sync",
+        {
+            "sovereignSeal": True,
+            "allLedgers": True,
+            "nostroAccounts": True,
+            "suspenseAccounts": True,
+            "postingQueues": True,
+            "perpetual": True,
+        },
+    ),
+    (
+        "topology/global/analyze",
+        "Sovereign Deep Analyze",
+        {
+            "sovereignAnalyze": True,
+            "allCorridors": True,
+            "allRails": True,
+            "uetrValidation": True,
+            "uvCheck": True,
+        },
+    ),
+    (
+        "topology/global/orchestrate",
+        "Sovereign Perpetual Seal",
+        {
+            "sovereignSeal": True,
+            "perpetualOrchestration": True,
+            "broadcastAll": True,
+            "sealAll": True,
+            "nostroMesh": True,
+            "railMesh": True,
+            "uvMesh": True,
+            "treasurySync": True,
+            "correspondentSync": True,
+            "suspenseFlush": True,
+            "postingQueueFlush": True,
+        },
+    ),
 ]
 
 sovereign_ok = 0
@@ -387,14 +501,17 @@ for endpoint, label, extra in SOVEREIGN_PHASES:
 
 print(f"\n  Sovereign seal phases: {sovereign_ok}/{len(SOVEREIGN_PHASES)}")
 results["phases"]["phase5_sovereign_seal"] = {
-    "phases_ok": sovereign_ok, "phases_total": len(SOVEREIGN_PHASES)}
+    "phases_ok": sovereign_ok,
+    "phases_total": len(SOVEREIGN_PHASES),
+}
 
 # ============================================================================
 # FINAL SUMMARY
 # ============================================================================
 results["completed_at"] = datetime.now(timezone.utc).isoformat()
 all_ok = all(
-    v.get("status", "COMPLETED") in ("FULLY_OPERATIONAL", "COMPLETED", "COMPLETED_WITH_WARNINGS")
+    v.get("status", "COMPLETED")
+    in ("FULLY_OPERATIONAL", "COMPLETED", "COMPLETED_WITH_WARNINGS")
     or v.get("phases_ok", 0) > 0
     for v in results["phases"].values()
 )
@@ -411,14 +528,17 @@ print(f"{'#'*70}")
 print("\n  Phase summary:")
 phase_labels = {
     "phase1_sovereign_topology": "Phase 1  Sovereign topology",
-    "phase2_global_topology":    "Phase 2  Global topology API",
-    "phase3_ledger_merge_sync":  "Phase 3  Ledger merge/sync/integrate",
-    "phase4_rail_uetr_uv":       "Phase 4  Rail/UETR/UV sync",
-    "phase5_sovereign_seal":     "Phase 5  Sovereign stack seal",
+    "phase2_global_topology": "Phase 2  Global topology API",
+    "phase3_ledger_merge_sync": "Phase 3  Ledger merge/sync/integrate",
+    "phase4_rail_uetr_uv": "Phase 4  Rail/UETR/UV sync",
+    "phase5_sovereign_seal": "Phase 5  Sovereign stack seal",
 }
 for k, label in phase_labels.items():
     p = results["phases"].get(k, {})
-    st = p.get("status", f"{p.get('phases_ok','?')}/{p.get('phases_total', p.get('phases_ok','?'))} OK")
+    st = p.get(
+        "status",
+        f"{p.get('phases_ok','?')}/{p.get('phases_total', p.get('phases_ok','?'))} OK",
+    )
     print(f"    {label:40s} {st}")
 
 # Persist results

@@ -430,9 +430,11 @@ class TestDuplicateAndFailover:
             f"{granted} concurrent submissions were granted — check-then-put "
             "is not atomic on this store; duplicate execution possible")
 
-    def test_fencing_token_leadership_lifecycle(self, tmp_path):
+    def test_fencing_token_leadership_lifecycle(self, tmp_path, monkeypatch):
         """Leader replacement/restart: only one live lease-holder; takeover
         after expiry bumps the fencing epoch so a stale writer is fenced."""
+        now = [1000.0]
+        monkeypatch.setattr(fencing, "_utc_now", lambda: now[0])
         store = fencing.FileLeaseStore(str(tmp_path))
         leader_a = fencing.LeaderElector("pay-submit", store, holder="node-a", ttl_s=0.05)
         leader_b = fencing.LeaderElector("pay-submit", store, holder="node-b", ttl_s=0.05)
@@ -443,8 +445,7 @@ class TestDuplicateAndFailover:
         with pytest.raises(fencing.NotLeaderError):
             leader_b.require_leader()
         # A dies; lease lapses; B takes over with a strictly higher epoch.
-        import time as _t
-        _t.sleep(0.08)
+        now[0] += 0.08
         assert leader_b.acquire_or_renew()
         token_b = leader_b.require_leader()
         assert token_b > token_a, "fencing epoch must increase on takeover"

@@ -229,7 +229,7 @@ def deploy_korenet_api_if_needed():
 #     print("⚠️ No running korenet-api pods found, attempting deployment...")
 
 
-#     deploy_cmd = '''kubectl run korenet-api-temp --image=korenetsacr.azurecr.io/korenet/api:7.7.7 \\
+#     deploy_cmd = '''kubectl run korenet-api-temp --image=korenetsacr.azurecr.io/korenet-api:7.7.7 \\
 
 #         --restart=Never \\
 
@@ -530,7 +530,7 @@ def main():
 
 # "expiryYear": "28",
 
-# "cvv": "855",
+# "cvv": "***",
 
 # "cardType": "mastercard",
 

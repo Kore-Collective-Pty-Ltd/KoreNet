@@ -260,6 +260,31 @@ Material GitOps hazards discovered:
 
 ### Phase 0 — Pin and make provenance coherent (no fleet restart yet)
 
+> **Status 2026-12-26: source corrections EXECUTED** (commit `26f57b998f6`).
+> Central chart repo corrected to `korenetsacr.azurecr.io/korenet-api` with tag
+> `20261224-main-lickfix1` (contradictory cross-repo digest dropped);
+> `values-appset` universal-settlement tag advanced to `20261224-main-lickfix1`
+> (now matches live); all 73 contradictory `tag@sha256`+digest pairs in
+> `values-adopt` normalized to `tag: "77.7.7"` + digest `7c2f0562…` (verified
+> live under the korenet-api repo, 125 deployments); ~170 legacy `korenet/api`
+> references rewritten across charts, rendered manifests, desired-state JSON and
+> deploy scripts. Historical docs/receipts/evidence deliberately untouched.
+> **Phase 0 continued 2026-12-26 (second pass):**
+> - Canonical manifest generated: `config/images/canonical-korenet-api-manifest.json`
+>   via `Scripts/generate_image_manifest.py` — 341 consumers classified
+>   (11 central-api, 22 bank-connector, 34 settlement-critical, 274 base-dependent).
+>   This doubles as the per-workload owner/criticality enumeration (action 6).
+> - CI admission policy live: `Scripts/validate_image_refs.py` +
+>   `.github/workflows/image-hygiene-guard.yml` — blocks legacy repo, floating
+>   tags, bare refs, contradictory tag@sha256 pairs. Baseline run is CLEAN after
+>   fixing 40 residual violations (mssql 2022-latest, sql-latest, korenet:latest,
+>   six `:latest` estate imageRefs, relayer/onboarding registry typos).
+> - `korenet/korenet-umbrella-korenet-api` advanced to `20261224-main-lickfix1`
+>   (rolled out clean). LICK runtime components verified on purpose-built pinned
+>   images — Phase 1 central-API inventory is now fully on the fixed lineage.
+> Phase 0 actions 1/5/6 delivered; remaining open Phase 0 risk is only
+> accidental-reconciliation blast radius (freeze/diff-gate auto-sync stands).
+
 **Objective:** stop mutable/unknown references and make GitOps incapable of rolling the estate backwards before any broad restart is attempted.
 
 Actions:
@@ -293,6 +318,12 @@ Validation gates per step: pod readiness; `/health` and `/health/ready`; ingress
 Rollback guidance: capture the exact pre-change image, revision and replica state. Revert the single deployment image/reference if validation fails. Do **not** roll back to `20261223-main-overlay2` as a routine action: evidence records that it predates the per-agent LICK validation repair. If the LICK-fixed build itself is bad, roll forward to the next validated build or restore the immediately prior validated digest after owner review.
 
 ### Phase 2 — Settlement-critical alignment
+
+> **Status 2026-12-26: EXECUTED — 28/28 rolled out clean.** Evidence:
+> `docs/evidence/image-hygiene-phase2-settlement-2026-12-26.json`. All four waves
+> (observability, workers, facades/modules, authority/clearing) on
+> `20261224-main-lickfix1`. Exclusions per program: universal-settlement already
+> ahead; ledger-layers/cardtokenvault deferred to Phase 3 high-replica wave.
 
 **Objective:** align settlement services only after central validation is stable and settlement-specific evidence confirms compatibility.
 

@@ -1,12 +1,12 @@
 # asset_reclamation_2025_10_20
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-30T03:25:56.729423+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00664 |
+| Module ID | KORE-MOD-00713 |
 | Kind | module |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `asset_reclamation_2025_10_20`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00664` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00713` for the full
 evidence map backing every truth state above.

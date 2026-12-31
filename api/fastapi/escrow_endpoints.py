@@ -979,7 +979,12 @@ async def release_dispatch(
     record["transmittedAt"] = datetime.now(timezone.utc).isoformat()
     record["releasedBy"] = releasedBy
     _record_dispatch(dispatchId, record)
-    return {"success": True, "dispatchId": dispatchId, "status": "NOT_EVIDENCED", "releasedBy": releasedBy}
+    return {
+        "success": True,
+        "dispatchId": dispatchId,
+        "status": "NOT_EVIDENCED",
+        "releasedBy": releasedBy,
+    }
 
 
 @router.get("/payment/gpi-track/{uetr}")

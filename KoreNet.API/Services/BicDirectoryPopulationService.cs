@@ -14,7 +14,7 @@ namespace KoreNet.API.Services;
 /// <summary>
 /// BIC Directory Population Service — IHostedService that on startup:
 /// 1. Loads all ~45,000 banks from BicDirectoryRegistry
-/// 2. Persists every bank to PostgreSQL bic_directory table with full overlays
+/// 2. Persists every bank to Azure SQL bic_directory table with full overlays
 /// 3. Calls IGlobalBankDeploymentService.DeployAllBanksAsync() to deploy topology
 /// 4. Persists deployment results to bank_deployments + global_deployment_runs
 /// 5. On topology end-state: activates Afri Commodity Nexus + Satoshi

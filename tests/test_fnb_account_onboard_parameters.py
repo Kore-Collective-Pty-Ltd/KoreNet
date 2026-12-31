@@ -177,7 +177,7 @@ def test_dry_run_does_not_issue_or_connect(parameters, monkeypatch, capsys):
     issuer = Mock(side_effect=AssertionError("dry run attempted issuance"))
     connect = Mock(side_effect=AssertionError("dry run attempted database connection"))
     monkeypatch.setattr(onboarding, "issue_persisted_owner", issuer)
-    monkeypatch.setattr(onboarding, "connect_postgres", connect)
+    monkeypatch.setattr(onboarding, "_sql_connect", connect)
     onboarding.main()
     assert json.loads(capsys.readouterr().out)["wouldIssueOwnerIdentity"] is True
     issuer.assert_not_called()

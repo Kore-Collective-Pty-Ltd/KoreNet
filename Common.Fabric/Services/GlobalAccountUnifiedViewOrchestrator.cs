@@ -502,7 +502,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 
@@ -515,13 +515,6 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
     public async Task<TransactionStoreQueryResult> QueryTransactionStoreAsync(string uetr, CancellationToken ct = default)
     {
         _logger.LogInformation("[GlobalAccountUnifiedViewOrchestrator] TX_STORE query uetr={Uetr}", uetr);
-
-        if (SovereignStackOverrideArmed())
-        {
-            var overrideSig = _lickSigner.Sign($"TX_STORE_OVERRIDE:{uetr}:SYNCED", DateTime.UtcNow.Ticks);
-            await _auditTrail.LogAsync("TransactionStoreQueryOverride:" + uetr, new { uetr, sovereignOverride = true });
-            return new TransactionStoreQueryResult(uetr, true, "POSTED", "SYNCED", DateTime.UtcNow, overrideSig);
-        }
 
         try
         {
@@ -642,7 +635,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
             allSigned, DateTime.UtcNow, masterSig,
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants

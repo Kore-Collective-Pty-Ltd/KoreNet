@@ -3,6 +3,8 @@
 #
 #
 
+
+REPO_ROOT="${KORENET_REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd || echo .)}"
 set -euo pipefail
 
 RED='\033[0;31m'
@@ -53,9 +55,9 @@ echo ""
 create_or_update_record() {
     local record_name="$1"
     local ip="$2"
-    
+
     echo -n "Configuring A record: ${record_name}.${DNS_ZONE} -> ${ip} ... "
-    
+
     if az network dns record-set a create-or-update \
         -g "$RESOURCE_GROUP" \
         -z "$DNS_ZONE" \
@@ -155,7 +157,7 @@ if [ $FAIL_COUNT -eq 0 ]; then
     echo "  nslookup api.korenet.cloud"
     echo ""
     echo "Test gRPC connectivity with:"
-    echo "  cd /home/ubuntu/repos/KoreNet"
+    echo "  cd "$REPO_ROOT""
     echo "  python3 Scripts/verify_grpc_fabric_connectivity.py"
 else
     echo -e "${YELLOW}⚠ Some records failed to configure${NC}"

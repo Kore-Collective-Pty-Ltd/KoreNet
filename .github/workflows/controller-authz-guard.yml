@@ -6,6 +6,7 @@ on:
     paths:
       - 'KoreNet.API/Controllers/**'
       - 'KoreNet.API.Tests/FinancialControllerAuthorizationGuardTests.cs'
+      - 'KoreNet.API.Tests/PaymentRuntimeProbeTests.cs'
       - 'config/audit/class-level-anonymous-allowlist.json'
       - 'KoreNet.API/Controllers/ANONYMOUS-ENDPOINT-POSTURE.md'
       - '.github/workflows/controller-authz-guard.yml'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'KoreNet.API/Controllers/**'
       - 'KoreNet.API.Tests/FinancialControllerAuthorizationGuardTests.cs'
+      - 'KoreNet.API.Tests/PaymentRuntimeProbeTests.cs'
       - 'config/audit/class-level-anonymous-allowlist.json'
       - 'KoreNet.API/Controllers/ANONYMOUS-ENDPOINT-POSTURE.md'
       - '.github/workflows/controller-authz-guard.yml'
@@ -33,6 +35,12 @@ jobs:
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
 
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup             /usr/share/swift /usr/local/share/powershell /usr/share/dotnet             /usr/local/graalvm "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune -af || true
+          df -h /
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -41,4 +49,4 @@ jobs:
         run: >-
           dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj
           --configuration Release
-          --filter FullyQualifiedName~FinancialControllerAuthorizationGuardTests
+          --filter "FullyQualifiedName~FinancialControllerAuthorizationGuardTests|FullyQualifiedName~PaymentRuntimeProbeTests"

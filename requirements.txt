@@ -75,6 +75,9 @@ protobuf>=4.24.0
 # Redis (WebSocket pub/sub for multi-worker broadcast)
 redis>=5.0.0
 
+# Safe XML parsing (banking_rails csob_sk_camt053/csob_sk_pain002/h2h_statement_channel)
+defusedxml==0.7.1
+
 # HTTP utilities
 aiohttp>=3.13.5
 httpx>=0.25.0

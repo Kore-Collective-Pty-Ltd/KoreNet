@@ -20,6 +20,10 @@ from typing import Any, Dict, Optional
 
 import requests
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Production API configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 VAULT_API_URL = os.getenv("KORENET_VAULT_URL", "https://vault.korenet.cloud/v1")
@@ -55,11 +59,6 @@ def generate_card_number() -> str:
     check_digit = (10 - (checksum % 10)) % 10
 
     return prefix + middle + str(check_digit)
-
-
-def generate_cvv() -> str:
-    """Generate 3-digit CVV"""
-    return "".join(secrets.choice(string.digits) for _ in range(3))
 
 
 def generate_kore_id() -> str:
@@ -127,7 +126,7 @@ def create_koreone_black_series_card() -> Dict[str, Any]:
     print()
 
     card_number = generate_card_number()
-    cvv = generate_cvv()
+    cvv = "***"  # PCI DSS 3.2: security codes are never generated, rendered or retained
     expiry_date = (datetime.now() + timedelta(days=1825)).strftime("%m/%y")  # 5 years
     kore_id = generate_kore_id()
     vault_id = generate_vault_id()
@@ -169,8 +168,7 @@ def create_koreone_black_series_card() -> Dict[str, Any]:
         ],
     }
 
-    print(f"Card Number: {card_number}")
-    print(f"CVV: {cvv}")
+    print(f"Card Number: {card_number[:6]}******{card_number[-4:]}")
     print(f"Expiry: {expiry_date}")
     print(f"KoreID: {kore_id}")
     print(f"Vault ID: {vault_id}")
@@ -593,7 +591,6 @@ def main():
         "=" * 80,
         f"Card Type: {card_details['card_type']}",
         f"Card Number: {card_details['card_number']}",
-        f"CVV: {card_details['cvv']}",
         f"Expiry: {card_details['expiry_date']}",
         f"KoreID: {card_details['kore_id']}",
         f"Vault ID: {card_details['vault_id']}",
@@ -640,7 +637,9 @@ def main():
     # Digital signatures asserted in documentation are local record fields
     # only — no signature was actually collected.
     for sig in documentation["digital_signatures"]:
-        summary_lines.append(f"  {sig['signatory']} ({sig['role']}): NOT_SIGNED (record only)")
+        summary_lines.append(
+            f"  {sig['signatory']} ({sig['role']}): NOT_SIGNED (record only)"
+        )
 
     summary_lines.extend(
         [
@@ -687,7 +686,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        os.chdir("/home/ubuntu/repos/KoreNet")
+        os.chdir(REPO_ROOT + "")
         result = main()
         print("PRODUCTION EXECUTION RECORD PREPARED — NO DISPATCH PERFORMED")
         sys.exit(0)

@@ -9,6 +9,10 @@ import os
 import subprocess
 from datetime import datetime, timezone
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # GFO Configuration
 GFO_CONFIG = {
     "session_id": f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
@@ -167,9 +171,7 @@ def main():
         "status": "COMPLETED",
     }
 
-    report_file = (
-        f"/home/ubuntu/repos/KoreNet/gfo_report_{GFO_CONFIG['session_id']}.json"
-    )
+    report_file = REPO_ROOT + f"/gfo_report_{GFO_CONFIG['session_id']}.json"
     with open(report_file, "w") as f:
         json.dump(report, f, indent=2)
 

@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 # Copy application + shared modules (app.py imports shared helpers from ../shared)
 COPY services/signing-portal/ /app/
 COPY services/shared/ /shared/
+COPY config/escrow/escrow-signers.roster.json /config/escrow/escrow-signers.roster.json
 RUN chown -R appuser:korenet /app /shared
 
 # Run as non-root

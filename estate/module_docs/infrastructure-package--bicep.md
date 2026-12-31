@@ -1,17 +1,17 @@
 # bicep
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00314 |
+| Module ID | KORE-MOD-00357 |
 | Kind | infrastructure-package |
 | Category | infrastructure |
 | Family | unclassified |
 | Path | `Infrastructure/bicep` |
-| Files / size | 40 / 206780 B |
+| Files / size | 40 / 204467 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/bicep`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00314` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00357` for the full
 evidence map backing every truth state above.

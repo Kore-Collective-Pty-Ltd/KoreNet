@@ -9,9 +9,11 @@ using KoreNet.AzureSql.Grpc;
 //   {
 //     "evidence":    [ { "capabilityId","evidenceType","dimension","provenance",
 //                        "sha256","uri","scope","producer","retentionPolicy",
-//                        "issuedAt","detail" } ],
+//                        "issuedAt","expiresAt","detail" } ],
 //     "assessments": [ { "capabilityId","dimension","outcome",
 //                        "evidenceRootSha256","evaluatedBy","detail" } ],
+//     "drift":       [ { "capabilityId","signalType","severity","source","detail" } ],
+//     "resolveDrift":[ { "capabilityId","signalType","source","resolution" } ],
 //     "evaluate":    [ "OMEGA-01", ... ]
 //   }
 //
@@ -65,6 +67,7 @@ if (root.TryGetProperty("evidence", out var evidence))
             Producer = Str(ev, "producer"),
             RetentionPolicy = Str(ev, "retentionPolicy"),
             IssuedAt = Str(ev, "issuedAt"),
+            ExpiresAt = Str(ev, "expiresAt"),
             Detail = Str(ev, "detail"),
             CorrelationId = $"ev-{Guid.NewGuid():N}",
         };

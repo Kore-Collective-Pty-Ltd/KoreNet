@@ -70,13 +70,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
       "pointer": "/members/39"
     },
     {
       "ref": "config/usettl/pairing-manifests/idbi.json",
-      "sha256": "55358d86a0e3668c6ad61d3c827074e8cd3ebe8db79bdc2138925ee48744a35e",
+      "sha256": "7d4aecfb8015031bbe79bb18148bcd0d18f90d6eaf865d1d641dde67b5ce1093",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/idbi.json",
+      "sha256": "7d4aecfb8015031bbe79bb18148bcd0d18f90d6eaf865d1d641dde67b5ce1093",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -102,9 +107,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "2da5c477-c58d-51d0-98cf-6a18695f0f16",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "9e20994c942931653be20cf6ed211fc4a66cb0d07a2dbc93895b7ca959cb7b24"
+  "eventId": "6cddf0b7-dd3c-512c-90fe-f0f5ae48798e",
+  "eventTimeUtc": "2026-12-25T14:57:43Z",
+  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
+  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
+  "idempotencyKey": "43f7901dcaaa973fab9c973cdba4aced40e335cdafc34c2e8186f9f214b199e9"
 }

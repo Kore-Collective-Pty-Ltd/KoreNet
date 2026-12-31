@@ -124,7 +124,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
+        [HttpGet("seal/health")]
         [AllowAnonymous]
         public IActionResult Health()
         {
@@ -138,7 +138,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
+        [HttpGet("seal/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
         {
@@ -152,7 +152,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("seal/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
         {

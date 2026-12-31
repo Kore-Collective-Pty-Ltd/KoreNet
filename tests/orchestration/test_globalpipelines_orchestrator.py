@@ -28,6 +28,7 @@ from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     PIPELINE_PROJECT_PLANNING_RECORD_PATH,
     PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
     GlobalPipelinesOrchestrator,
+    _validate_pairing_manifest_file,
 )
 from korenet_infrastructure.orchestration.globalpipelines_service import (
     _validate_runtime_config,
@@ -70,8 +71,66 @@ def test_node_desk_cycle_reconciles_usettl_members_and_manifests():
     joined = " ".join(desk.errors)
     assert "USETTL members:" in joined
     assert "signed pairing manifests verified:" in joined
+    assert "pairing activation addenda schema-verified: 1/1" in joined
     assert "node-desk inventory:" in joined
     assert "desk agent manifests:" in joined
+
+
+def test_activation_addendum_validates_against_base_manifest_schema():
+    repo_root = Path(__file__).resolve().parents[2]
+    addendum = (
+        repo_root
+        / "config"
+        / "usettl"
+        / "pairing-addendums"
+        / "peoples-bank-china.activation-addendum.json"
+    )
+
+    assert _validate_pairing_manifest_file(addendum, repo_root) == "activation_addendum"
+
+
+def test_activation_addendum_rejects_pairing_mismatch(tmp_path):
+    manifests_dir = tmp_path / "config" / "usettl" / "pairing-manifests"
+    manifests_dir.mkdir(parents=True)
+    (manifests_dir / "bank.json").write_text(
+        json.dumps({"pairingId": "PAIR-BASE", "bankNodeId": "bank-a"}),
+        encoding="utf-8",
+    )
+    addendum = manifests_dir / "bank.activation-addendum.json"
+    addendum.write_text(
+        json.dumps(
+            {
+                "documentType": "USETTL_PAIRING_ACTIVATION_ADDENDUM",
+                "signatureState": "UNSIGNED_PENDING_BANK_SIGNATURE",
+                "pairingId": "PAIR-DIFFERENT",
+                "baseManifestRef": "config/usettl/pairing-manifests/bank.json",
+                "bank": {"bankNodeId": "bank-a"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="pairingId does not match"):
+        _validate_pairing_manifest_file(addendum, tmp_path)
+
+
+def test_activation_addendum_rejects_base_ref_escape(tmp_path):
+    addendum = tmp_path / "bank.activation-addendum.json"
+    addendum.write_text(
+        json.dumps(
+            {
+                "documentType": "USETTL_PAIRING_ACTIVATION_ADDENDUM",
+                "signatureState": "UNSIGNED_PENDING_BANK_SIGNATURE",
+                "pairingId": "PAIR-BASE",
+                "baseManifestRef": "../outside.json",
+                "bank": {"bankNodeId": "bank-a"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="escapes repo root"):
+        _validate_pairing_manifest_file(addendum, tmp_path)
 
 
 def test_pipelines_cycle_reports_topology_honestly():
@@ -155,7 +214,12 @@ def test_ships_unarmed_and_shadow():
     assert planning["status"] == "planning"
     assert planning["authority"]["humanGovernanceRetained"] is True
     assert planning["authority"]["aiApprovalAuthority"] is False
-    assert not any(planning["verification"].values())
+    assert planning["verification"]["siteVerification"] is True
+    assert not any(
+        value
+        for key, value in planning["verification"].items()
+        if key != "siteVerification"
+    )
     assert planning["equipment_fleet_fabric"]["inventoryPayload"] == "NOT_VERIFIED"
     omega = planning["omega_final"]
     assert omega["observed_software_counts"]["workloads"] == 15397
@@ -199,13 +263,23 @@ def test_pipeline_project_topology_reports_honest_configured_lights():
 
     assert topology["status"] == "CONFIGURED_UNVERIFIED"
     assert topology["trunk_count"] == 9
-    assert topology["green_count"] == 0
-    assert topology["amber_count"] == 9
+    assert topology["green_count"] == 3
+    assert topology["amber_count"] == 6
     assert topology["red_count"] == 0
     assert {item["domain"] for item in topology["trunks"]} == set(
         GlobalPipelinesOrchestrator().status()["pipeline_project"]["domains"]
     )
-    assert all(item["light"] == "AMBER" for item in topology["trunks"])
+    assert {item["domain"]: item["light"] for item in topology["trunks"]} == {
+        "CRM": "GREEN",
+        "Treasury": "AMBER",
+        "SWIFT": "GREEN",
+        "KCM1": "AMBER",
+        "KCM2": "AMBER",
+        "Trading": "GREEN",
+        "Fabric": "AMBER",
+        "Compliance": "AMBER",
+        "NCD": "AMBER",
+    }
 
 
 def test_pipeline_project_topology_fails_closed_on_datasource_drift(tmp_path: Path):
@@ -686,15 +760,19 @@ def test_missing_evidence_builder_is_reported_rather_than_offered_as_config(
     """The disabled message used to invite an operator to configure a mount, but
     the builder #6174 deleted is what is actually missing, and enabling it turns
     the domain ERROR - which fails /readyz."""
-    try:
-        from korenet_infrastructure.reconciliation.payments_population import (  # noqa: F401
-            build_repository_evidence_manifest,
-        )
-    except ImportError:
-        pass
-    else:
-        pytest.skip("evidence builder is present; unavailability path not reachable")
+    import builtins
 
+    real_import = builtins.__import__
+    evidence_module = "korenet_infrastructure.reconciliation.payments_population"
+
+    def import_without_evidence_builder(
+        name, globals=None, locals=None, fromlist=(), level=0
+    ):
+        if name == evidence_module:
+            raise ImportError("payment evidence builder unavailable")
+        return real_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", import_without_evidence_builder)
     monkeypatch.delenv("GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED", raising=False)
     disabled = _run(GlobalPipelinesOrchestrator()._cycle_payment_evidence_ingestion())
     assert disabled.status == "SKIPPED"

@@ -1,0 +1,42 @@
+{
+  "schema": "essl/kalef-evaluation/v1",
+  "classification": "SIMULATED",
+  "scope": {
+    "profile": "standalone",
+    "tenantId": "synthetic-bank-lab",
+    "compartmentId": "za-banking"
+  },
+  "engine": "ALIE",
+  "runId": "za-banking-dry-run-001",
+  "scenarioVersion": "za-liquidity-v1",
+  "hypothesisRef": "synthetic-buffer-adjustment-v1",
+  "datasetDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "baseline": {
+    "version": "baseline-v1",
+    "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "candidate": {
+    "version": "candidate-v2",
+    "evidenceDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "metrics": [
+    {
+      "metricId": "buffer-breach-rate",
+      "split": "holdout",
+      "direction": "lower",
+      "baseline": "0.12",
+      "candidate": "0.08",
+      "maxRegression": "0.01",
+      "minImprovement": "0.02"
+    },
+    {
+      "metricId": "recovery-score",
+      "split": "holdout",
+      "direction": "higher",
+      "baseline": "0.76",
+      "candidate": "0.82",
+      "maxRegression": "0.02",
+      "minImprovement": "0.04"
+    }
+  ]
+}

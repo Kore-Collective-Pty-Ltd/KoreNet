@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using KoreNet.API.Utilities;
 using KoreNet.API.Services;
+using KoreNet.API.Authorization;
 using Microsoft.AspNetCore.Http;
 
 namespace KoreNet.API.Controllers
@@ -34,8 +35,14 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _httpContextAccessor = httpContextAccessor;
         }
+        // Legacy rows inferred debit success from the absence of a failure status.
+        // A hold is a reservation. It is not an independently evidenced debit.
+        [NonAction]
+        public static bool? DebitEvidence(string? status) =>
+            status == "VAULT_DEBIT_FAILED" ? false : null;
+
         [HttpGet("settlement/status")]
-        [AllowAnonymous]
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         public async Task<IActionResult> GetSettlementStatus(
             [FromQuery] string escrowId,
             CancellationToken ct)
@@ -45,12 +52,11 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var entity = await _dbContext.EscrowSettlements
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
+                var evidence = await EscrowSettlementEvidenceReadStore.FindByEscrowIdAsync(_dbContext, escrowId, ct);
 
-                if (entity == null)
+                if (evidence == null)
                     return NotFound(new { error = "Escrow settlement not found", escrowId });
+                var entity = evidence.Settlement;
 
                 return Ok(new
                 {
@@ -69,7 +75,8 @@ namespace KoreNet.API.Controllers
                     currency = entity.Currency,
                     beneficiaryAccountName = entity.BeneficiaryAccountName,
                     beneficiaryBankName = entity.BeneficiaryBankName,
-                    vaultDebitSucceeded = entity.VaultDebitSucceeded,
+                    treasuryHoldRecorded = !string.IsNullOrWhiteSpace(entity.TreasuryHoldId),
+                    vaultDebitSucceeded = DebitEvidence(entity.FinalStatus),
                     swiftDispatchSucceeded = entity.SwiftDispatchSucceeded,
                     bankCreditConfirmed = entity.BankCreditConfirmed,
                     treasurySignerName = entity.TreasurySignerName,
@@ -84,7 +91,7 @@ namespace KoreNet.API.Controllers
             }
         }
         [HttpGet("settlement/status/all")]
-        [AllowAnonymous]
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         public async Task<IActionResult> GetAllSettlementStatuses(
             [FromQuery] int page = 0,
             [FromQuery] int pageSize = 50,
@@ -115,7 +122,8 @@ namespace KoreNet.API.Controllers
                         beneficiaryAccountName = e.BeneficiaryAccountName,
                         beneficiaryBankName = e.BeneficiaryBankName,
                         bankInstructionReference = e.BankInstructionReference,
-                        vaultDebitSucceeded = e.VaultDebitSucceeded,
+                        treasuryHoldRecorded = !string.IsNullOrWhiteSpace(e.TreasuryHoldId),
+                        vaultDebitSucceeded = DebitEvidence(e.FinalStatus),
                         swiftDispatchSucceeded = e.SwiftDispatchSucceeded,
                         bankCreditConfirmed = e.BankCreditConfirmed,
                         initiatedAt = e.InitiatedAt,
@@ -135,16 +143,20 @@ namespace KoreNet.API.Controllers
         /// Read-only; authorization for signing itself stays in EscrowSettlementService.
         /// </summary>
         [HttpGet("settlement/signoff-queue")]
-        [Authorize]
+        [Authorize(Policy = NostroAuthorization.EscrowReadPolicy)]
         public async Task<IActionResult> GetSignOffQueue(CancellationToken ct = default)
         {
             try
             {
-                var entities = await _dbContext.EscrowSettlements
+                // Universal capture (owner instruction 2026-12-25): nothing pending
+                // disappears into limbo. The queue is every non-terminal settlement —
+                // unsigned, half-signed, fully-signed-but-undispatched, internal-only —
+                // each with honest status detail so the signing surface can render what
+                // it is, what it is for, and what it is waiting on. Terminal items the
+                // caller signed are returned in outbox so their own signed work is visible.
+                var terminal = new[] { "SETTLED", "ROLLED_BACK", "ROLLBACK_COMPLETE", "FAILED_ROLLED_BACK" };
+                var all = await _dbContext.EscrowSettlements
                     .AsNoTracking()
-                    .Where(e => e.FinalStatus == "INITIATED_AWAITING_BANK_CONFIRMATION"
-                        && ((e.TreasurySignature == null || e.TreasurySignature == "")
-                            || (e.LegalSignature == null || e.LegalSignature == "")))
                     .OrderBy(e => e.InitiatedAt)
                     .ToListAsync(ct);
 
@@ -154,26 +166,55 @@ namespace KoreNet.API.Controllers
                     ? null
                     : EscrowSignerRoster.MapRosterRoleToSignOffRole(caller.Role);
 
+                bool SignedByCaller(string? recordedName) =>
+                    caller is not null && !string.IsNullOrWhiteSpace(recordedName)
+                    && recordedName.Contains("<" + caller.SignerId + ">", StringComparison.OrdinalIgnoreCase);
+
+                object Shape( global::Fabric.Data.Data.Models.EscrowSettlementEntity e ) => new
+                {
+                    escrowId = e.EscrowId,
+                    revision = SigningApprovalPolicy.EscrowRevision(e),
+                    canOverride = SigningApprovalPolicy.Open(e) &&
+                        (string.IsNullOrEmpty(e.TreasurySignature) || string.IsNullOrEmpty(e.LegalSignature)),
+                    signoffPolicy = SigningApprovalPolicy.Authority(e) ??
+                        (SigningApprovalPolicy.Open(e) && SigningApprovalPolicy.InBand(e.Amount, e.Currency)
+                            ? "Awaiting verified posting evidence or approval" : null),
+                    purpose = e.Purpose,
+                    amount = e.Amount,
+                    currency = e.Currency,
+                    beneficiaryAccountName = e.BeneficiaryAccountName,
+                    beneficiaryBankName = e.BeneficiaryBankName,
+                    uetr = e.Uetr,
+                    finalStatus = e.FinalStatus,
+                    initiatedAt = e.InitiatedAt,
+                    treasurySigned = !string.IsNullOrEmpty(e.TreasurySignature),
+                    treasurySignerName = e.TreasurySignerName,
+                    legalSigned = !string.IsNullOrEmpty(e.LegalSignature),
+                    legalSignerName = e.LegalSignerName,
+                    fullySigned = !string.IsNullOrEmpty(e.TreasurySignature) && !string.IsNullOrEmpty(e.LegalSignature),
+                    signedByCaller = SignedByCaller(e.TreasurySignerName) || SignedByCaller(e.LegalSignerName),
+                };
+
+                var pending = all
+                    .Where(e => !terminal.Contains(e.FinalStatus ?? string.Empty))
+                    .Select(e => Shape(e))
+                    .ToList();
+                var outbox = all
+                    .Where(e => terminal.Contains(e.FinalStatus ?? string.Empty)
+                        || !string.IsNullOrEmpty(e.TreasurySignature) || !string.IsNullOrEmpty(e.LegalSignature))
+                    .Where(e => SignedByCaller(e.TreasurySignerName) || SignedByCaller(e.LegalSignerName))
+                    .Select(e => Shape(e))
+                    .ToList();
+
                 return Ok(new
                 {
-                    count = entities.Count,
+                    count = pending.Count,
                     callerSignerId = caller?.SignerId,
                     callerRole = mappedRole,
-                    settlements = entities.Select(e => new
-                    {
-                        escrowId = e.EscrowId,
-                        purpose = e.Purpose,
-                        amount = e.Amount,
-                        currency = e.Currency,
-                        beneficiaryAccountName = e.BeneficiaryAccountName,
-                        beneficiaryBankName = e.BeneficiaryBankName,
-                        uetr = e.Uetr,
-                        initiatedAt = e.InitiatedAt,
-                        treasurySigned = !string.IsNullOrEmpty(e.TreasurySignature),
-                        treasurySignerName = e.TreasurySignerName,
-                        legalSigned = !string.IsNullOrEmpty(e.LegalSignature),
-                        legalSignerName = e.LegalSignerName
-                    })
+                    callerIsOwner = caller is not null && EscrowSignerRoster.IsOwnerRole(caller.Role),
+                    settlements = pending,
+                    pending,
+                    outbox,
                 });
             }
             catch (Exception ex)

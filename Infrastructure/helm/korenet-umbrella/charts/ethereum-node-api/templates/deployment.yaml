@@ -83,7 +83,7 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
+                  name: korenet-sql-connection
                   key: ConnectionStrings__FabricDb
             - name: HMAC_KEY
               valueFrom:

@@ -4,8 +4,12 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
 export const CRM_PORTAL_ROLLOUT_RUNBOOK_ID = 'RB-CRM-PORTAL-ROLLOUT-001';
+export const KORESETTLE_ROLLOUT_RUNBOOK_ID = 'RB-GOLIVE-ROLLOUT-KORESETTLE';
 export const OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID = 'RB-OMEGAPRIME-API-ROLLOUT-001';
 export const OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID = 'RB-OMEGAPRIME-WORKER-ROLLOUT-001';
+export const KORECARD_FLEET_ROLLOUT_RUNBOOK_ID = 'RB-KORECARD-ROLLOUT-001';
+export const KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID = 'RB-KORECARD-DEFAULT-ROLLOUT-001';
+export const KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KORENET-CARDPORTAL-ROLLOUT-001';
 
 export type PortalDeploymentRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -26,6 +30,8 @@ export type PortalDeploymentSleepRunner = (milliseconds: number) => void;
 
 type PortalDefinition = {
   runbookId: string;
+  // Namespace the target deployment lives in; defaults to 'default' when unset.
+  namespace?: string;
   deployment: string;
   container: string;
   imagePattern: RegExp;
@@ -69,6 +75,10 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
     sourceCommitPattern: /^[0-9a-f]{40}$/,
     approvedSourceImages: {
+      '8e34e53fde368170d8825e0d71f1b6f013c66288':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511',
+      '8646a1bacff543136c7b8de877f9ab404955cd54':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:cb676660d70fac6ba51fcd8c8f13f2276467a916bc594383f49c84d5d63bd894',
       '80e8713767fe433360ed2651049a6213816c7b20':
         'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c',
       '5e457ddab594ea6f88db72c041e56fe965111848':
@@ -85,6 +95,8 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     rollbackImage: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:1dce3695698d692a8b4f41aa23b05f24981a265b44def33350b52afcb3093638',
     rollbackImagePattern: /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:(?:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c|edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1|99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca))$/,
     allowedCurrentImages: [
+      'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:ccdf2fbebda81a2f9a2a58526e6eb6db6750d43cfb03dbac8f193d00119bf698',
+      'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511',
       'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
       'korenetsacr.azurecr.io/korenet/cardportal@sha256:edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1',
       'korenetsacr.azurecr.io/korenet/cardportal@sha256:99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca',
@@ -92,12 +104,12 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       'korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559',
     ],
     attestedCurrentImages: {
+      'korenetsacr.azurecr.io/korenet/cardportal:7.7.8-treasury':
+        'korenetsacr.azurecr.io/korenet/cardportal@sha256:99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca',
       'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3':
         'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
       'korenetsacr.azurecr.io/korenet/cardportal:7.7.8-msal':
         'korenetsacr.azurecr.io/korenet/cardportal@sha256:edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1',
-      'korenetsacr.azurecr.io/korenet/cardportal:7.7.8-treasury':
-        'korenetsacr.azurecr.io/korenet/cardportal@sha256:99af1a75ac9fd51aa2e91d3a3f06d728cf89554f137d9fb1adf64d8e2da537ca',
     },
     podSelector: 'app=cardportal',
     verificationUrls: [
@@ -115,6 +127,95 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       return page.includes('KCM2 | Control Center')
         ? null
         : 'control-center response must contain the KCM2 | Control Center marker';
+    },
+  },
+  [KORECARD_FLEET_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORECARD_FLEET_ROLLOUT_RUNBOOK_ID,
+    namespace: 'korenet',
+    deployment: 'korenet-akskoreneet-korecard',
+    container: 'korecard',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korecard@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/korecard@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      'd32eec36a0db547e1f1e82312e568f5757190414':
+        'korenetsacr.azurecr.io/korecard@sha256:5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691',
+    },
+    rollbackImage: 'korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf',
+    allowedCurrentImages: [
+      'korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf',
+    ],
+    podSelector: 'app.kubernetes.io/instance=korenet-akskoreneet,app.kubernetes.io/name=korecard',
+    verificationUrls: [
+      'http://korenet-akskoreneet-korecard.korenet.svc.cluster.local/health',
+    ],
+    verificationAttempts: 5,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject('health', responses.get('http://korenet-akskoreneet-korecard.korenet.svc.cluster.local/health') ?? '');
+      return health['status'] === 'healthy' && health['module'] === 'KoreCard'
+        ? null
+        : 'health response must report status=healthy and module=KoreCard';
+    },
+  },
+  [KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORECARD_DEFAULT_ROLLOUT_RUNBOOK_ID,
+    deployment: 'korecard',
+    container: 'korecard',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korecard@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/korecard@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      'd32eec36a0db547e1f1e82312e568f5757190414':
+        'korenetsacr.azurecr.io/korecard@sha256:5a11bdff60664ee43c1d65f04534f684c5ed1d38d7c45d416f6e8438dc212691',
+    },
+    rollbackImage: 'korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf',
+    allowedCurrentImages: [
+      'korenetsacr.azurecr.io/korecard@sha256:eb8bce801ed9478e1b0ee514983ec5ca5db7c7c419097cf41a22c0f384f029bf',
+    ],
+    podSelector: 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korecard',
+    verificationUrls: [
+      'http://korecard.default.svc.cluster.local/health',
+    ],
+    verificationAttempts: 5,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject('health', responses.get('http://korecard.default.svc.cluster.local/health') ?? '');
+      return health['status'] === 'healthy' && health['module'] === 'KoreCard'
+        ? null
+        : 'health response must report status=healthy and module=KoreCard';
+    },
+  },
+  [KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
+    namespace: 'korenet',
+    deployment: 'korenet-akskoreneet-cardportal',
+    container: 'cardportal',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      '8e34e53fde368170d8825e0d71f1b6f013c66288':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511',
+      '8646a1bacff543136c7b8de877f9ab404955cd54':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:cb676660d70fac6ba51fcd8c8f13f2276467a916bc594383f49c84d5d63bd894',
+    },
+    rollbackImage: 'korenetsacr.azurecr.io/cardportal@sha256:72bd299cd48f3338f85095187715b17146f9d8f23382557c3cabcf7349bb18c0',
+    allowedCurrentImages: [
+      'korenetsacr.azurecr.io/cardportal@sha256:72bd299cd48f3338f85095187715b17146f9d8f23382557c3cabcf7349bb18c0',
+      'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:8159c1b862ec980a71b0dc405da569d1e701cac2652ad05b535868bdf9191511',
+    ],
+    podSelector: 'app.kubernetes.io/instance=korenet-akskoreneet,app.kubernetes.io/name=cardportal',
+    verificationUrls: [
+      'http://korenet-akskoreneet-cardportal.korenet.svc.cluster.local/health',
+    ],
+    verificationAttempts: 5,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject('health', responses.get('http://korenet-akskoreneet-cardportal.korenet.svc.cluster.local/health') ?? '');
+      return health['status'] === 'healthy' && health['module'] === 'CardManagementPortal'
+        ? null
+        : 'health response must report status=healthy and module=CardManagementPortal';
     },
   },
   [KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID]: {
@@ -242,6 +343,53 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     verificationUrls: [],
     verify: () => null,
   },
+  [KORESETTLE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORESETTLE_ROLLOUT_RUNBOOK_ID,
+    deployment: 'koresettle',
+    container: 'koresettle',
+    // Digest-only immutable target. Tag references are rejected — the golive
+    // orchestrator supplies the ACR-verified digest of the reviewed build.
+    imagePattern: /^korenetsacr\.azurecr\.io\/koresettle@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/koresettle@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      // omega-777-v1.4 decision-3 image: security-remediated + durable UETR
+      // tenant store + ODBC driver (bookworm). ACR build run dfdx2, digest
+      // verified by registry readback (2026-12-24T12:57Z). Bound so the
+      // dispatcher only ever deploys this reviewed image — never the
+      // superseded drafts (67ff6f8e unsafe, fe9f5a49 pre-durable-store).
+      '55c3fb58363aa5fc61ec08efd738d0615ac559d6':
+        'korenetsacr.azurecr.io/koresettle@sha256:1724b27785038c5bedd5b4c02d3873ce63d55edf2131dd772318aabbd159c374',
+    },
+    rollbackImage:
+      'korenetsacr.azurecr.io/koresettle:77.7.7@sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0',
+    rollbackImagePattern: /^korenetsacr\.azurecr\.io\/koresettle(?::77\.7\.7)?@sha256:[a-f0-9]{64}$/,
+    podSelector: 'app=koresettle',
+    // koresettle exposes no public ingress; health verification uses the
+    // in-cluster ClusterIP service (executor runs in the same cluster).
+    verificationUrls: [
+      'http://koresettle.default.svc.cluster.local/healthz',
+      'http://koresettle.default.svc.cluster.local/readyz',
+    ],
+    verificationAttempts: 10,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject(
+        'healthz',
+        responses.get('http://koresettle.default.svc.cluster.local/healthz') ?? '',
+      );
+      if (health['status'] !== 'LIVE' || health['service'] !== 'koresettle') {
+        return 'healthz response must report status=LIVE and service=koresettle';
+      }
+      const ready = parseJsonObject(
+        'readyz',
+        responses.get('http://koresettle.default.svc.cluster.local/readyz') ?? '',
+      );
+      return ready['status'] === 'READY' && ready['service'] === 'koresettle'
+        ? null
+        : 'readyz response must report status=READY and service=koresettle';
+    },
+  },
 };
 
 const defaultKubectlRunner: PortalDeploymentKubectlRunner = (args) => {
@@ -323,7 +471,8 @@ function validateParameters(
   ) {
     return 'executionIntentObject must be a separate object';
   }
-  if (parameters['namespace'] !== NAMESPACE) return `namespace must be ${NAMESPACE}`;
+  const targetNamespace = definition.namespace ?? NAMESPACE;
+  if (parameters['namespace'] !== targetNamespace) return `namespace must be ${targetNamespace}`;
   if (parameters['deployment'] !== definition.deployment) {
     return `deployment must be ${definition.deployment}`;
   }
@@ -376,7 +525,7 @@ function readCurrentImage(
   runner: PortalDeploymentKubectlRunner,
 ): { image: string; result: PortalDeploymentCommandResult } {
   const result = runner([
-    '-n', NAMESPACE, 'get', 'deployment', definition.deployment, '-o', imageJsonPath(definition),
+    '-n', definition.namespace ?? NAMESPACE, 'get', 'deployment', definition.deployment, '-o', imageJsonPath(definition),
   ]);
   return { image: result.stdout.trim(), result };
 }
@@ -387,7 +536,7 @@ function readyPodAttestsImage(
   expectedImage: string,
 ): { attested: boolean; result: PortalDeploymentCommandResult } {
   const result = runner([
-    '-n', NAMESPACE, 'get', 'pods', '-l', definition.podSelector ?? '', '-o', 'json',
+    '-n', definition.namespace ?? NAMESPACE, 'get', 'pods', '-l', definition.podSelector ?? '', '-o', 'json',
   ]);
   if (result.status !== 0) return { attested: false, result };
 
@@ -424,7 +573,7 @@ function setImage(
   image: string,
 ): PortalDeploymentCommandResult {
   return runner([
-    '-n', NAMESPACE, 'set', 'image', `deployment/${definition.deployment}`,
+    '-n', definition.namespace ?? NAMESPACE, 'set', 'image', `deployment/${definition.deployment}`,
     `${definition.container}=${image}`,
   ]);
 }
@@ -434,7 +583,7 @@ function waitForRollout(
   runner: PortalDeploymentKubectlRunner,
 ): PortalDeploymentCommandResult {
   return runner([
-    '-n', NAMESPACE, 'rollout', 'status', `deployment/${definition.deployment}`,
+    '-n', definition.namespace ?? NAMESPACE, 'rollout', 'status', `deployment/${definition.deployment}`,
     `--timeout=${ROLLOUT_TIMEOUT}`,
   ]);
 }

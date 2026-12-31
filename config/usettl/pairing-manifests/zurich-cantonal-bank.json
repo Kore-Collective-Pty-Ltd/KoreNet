@@ -1,14 +1,14 @@
 {
   "manifestVersion": "1.0.0",
-  "pairingId": "BAP-ZKBKCHZZ-KORE-CH-001",
-  "bankNodeId": "zurich-cantonal-bank",
-  "edgeNodeId": "agent-zurich-cantonal-bank",
-  "bankTenantId": "ZKBKCHZZ-TENANT",
+  "pairingId": "BAP-BNORPHMM-KORE-PH-001",
+  "bankNodeId": "bdo",
+  "edgeNodeId": "agent-bdo",
+  "bankTenantId": "BNORPHMM-TENANT",
   "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
-  "trustAnchorId": "TA-BAP-ZKBKCHZZ-KORE-CH-001",
-  "mandateId": "MANDATE-BAP-ZKBKCHZZ-KORE-CH-001",
-  "delegationId": "DEL-BAP-ZKBKCHZZ-KORE-CH-001",
-  "pairingCertificate": "KSSCP-CERT-BAP-ZKBKCHZZ-KORE-CH-001",
+  "trustAnchorId": "TA-BAP-BNORPHMM-KORE-PH-001",
+  "mandateId": "MANDATE-BAP-BNORPHMM-KORE-PH-001",
+  "delegationId": "DEL-BAP-BNORPHMM-KORE-PH-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-BNORPHMM-KORE-PH-001",
   "allowedOperations": [
     "PAYMENT_INSTRUCTION",
     "DELIVERY_STATUS",
@@ -46,7 +46,7 @@
     "treasury",
     "ops"
   ],
-  "jurisdiction": "CH",
+  "jurisdiction": "PH",
   "issuedAt": "2026-12-14T00:00:00Z",
   "expiresAt": "2027-12-14T00:00:00Z"
 }

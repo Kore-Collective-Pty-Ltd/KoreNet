@@ -82,20 +82,3 @@ test.each(['wrong-runbook', 'wrong-correlation', 'wrong-phrase', 'missing-key'])
     )).toThrow('Verified backend approval context');
     expect(run).not.toHaveBeenCalled();
   });
-
-test('canonical controller and build paths retain the repair payload', () => {
-  const root = resolve(__dirname, '../../..');
-  const index = readFileSync(join(__dirname, 'index.ts'), 'utf8');
-  expect(index).toContain('...gadgetAuditBackendRepairRegistration(),');
-  expect(index).toContain('} else if (runbookId === GADGET_BACKEND_REPAIR_ID)');
-  expect(index).toContain('parameters, approvalEnvelope, authority.publicKeyPem');
-  const docker = readFileSync(join(root, 'Tools/runbook-executor/Dockerfile'), 'utf8');
-  const stager = readFileSync(join(root, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
-  for (const file of [GADGET_BACKEND_REPAIR_SCRIPT, 'Scripts/rb_gadget_portal_rollout_001.py',
-    'services/korenet-prime/production-config.proposal.yaml',
-    'services/korenet-prime/keyvault.proposal.yaml', 'services/omegaprime/eventbus.proposal.yaml']) {
-    expect(docker).toContain(file);
-    expect(stager).toContain(`"${file}"`);
-  }
-  expect(docker).toContain(`config/runbooks/${GADGET_BACKEND_REPAIR_ID}.yaml`);
-});

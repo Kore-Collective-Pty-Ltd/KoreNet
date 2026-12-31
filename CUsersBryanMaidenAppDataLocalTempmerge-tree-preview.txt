@@ -1,0 +1,6 @@
+9859a6883386c5e01df462f99ac711333eeb0ff7
+.gitignore
+
+Auto-merging .gitignore
+CONFLICT (content): Merge conflict in .gitignore
+Auto-merging AGENTS.md

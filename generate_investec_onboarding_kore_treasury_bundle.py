@@ -25,7 +25,7 @@ Normal Investec onboarding artifacts for:
 
 Per entity artifacts (matches Complete_Investec_Deliverables_Final/ conventions):
   - Welcome Pack (bank-branded Investec, ZA or UK variant)
-  - KoreOne Card (Black Infinity, Mastercard BIN, CVV, PIN, expiry)
+  - KoreOne Card (Black Infinity, Mastercard BIN, masked PAN, expiry)
   - Credit Line (facility record)
   - Available Balance (APO pipeline state: SPENDABLE)
   - KYC linkage (Kore Collective KYC for corporate entities, per-individual IDs)
@@ -488,8 +488,9 @@ def generate_card_number(seed: str) -> str:
     return f"555555{acct}"
 
 
-def generate_card_cvv(seed: str) -> str:
-    return det_digits(f"CVV|{seed}", 3)
+def mask_card_number(card_number: str) -> str:
+    # PCI DSS 3.3/3.4: persisted artifacts carry at most first-6 / last-4.
+    return f"{card_number[:6]}{'*' * (len(card_number) - 10)}{card_number[-4:]}"
 
 
 def generate_card_expiry() -> str:
@@ -977,10 +978,8 @@ def build_card(ent: Entity, seed: str) -> Dict[str, Any]:
         "network": "Mastercard",
         "product": "KoreOne Black Infinity",
         "bin": "555555",
-        "card_number": generate_card_number(seed),
-        "cvv": generate_card_cvv(seed),
+        "card_number": mask_card_number(generate_card_number(seed)),
         "expiry": generate_card_expiry(),
-        "pin": generate_pin(f"CARD-PIN|{seed}"),
         "currency": ent.bank["currency"],
         "limit": str(ent.card_limit),
         "status": "ISSUED",

@@ -13,7 +13,9 @@ data:
   # Defaults to ${KORENET_API_BASE_URL}/.default if unset.
   KORENET_API_SCOPE: "api://korenet-production/.default"
 
-  # Read-tool API paths (retargetable without rebuild).
+  # Use the Kubernetes reader. The API compatibility routes below return 404.
+  # Verify deployment list access for the existing service account before rollout.
+  GOLIVE_DEPLOYMENT_STATUS_SOURCE: "k8s"
   GOLIVE_DEPLOYMENT_STATUS_PATH: "/api/v1/fleet/deployments"
   GOLIVE_ROLLOUT_HEALTH_PATH: "/api/v1/fleet/deployments"
   # Deployment truth comes from the in-cluster Kubernetes API. The KoreNet

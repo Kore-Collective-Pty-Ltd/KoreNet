@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 namespace KoreNet.OmegaEngine.DesiredState;
@@ -95,7 +94,7 @@ public sealed record ActualStateSnapshot(
         }
 
         return new ActualStateSnapshot(
-            ComputeSnapshotId(clusterContext, captured, components),
+            ComputeSnapshotId(clusterContext, captured, components, warnings),
             clusterContext, captured, components, warnings);
     }
 
@@ -154,7 +153,7 @@ public sealed record ActualStateSnapshot(
         }
 
         return new ActualStateSnapshot(
-            ComputeSnapshotId(clusterContext, captured, components),
+            ComputeSnapshotId(clusterContext, captured, components, warnings),
             clusterContext, captured, components, warnings);
     }
 
@@ -169,12 +168,19 @@ public sealed record ActualStateSnapshot(
         ActualStateSnapshot primary, ActualStateSnapshot? extra)
     {
         if (extra is null) return primary;
-        var components = primary.Components.Concat(extra.Components).ToList();
         var warnings = primary.Warnings.Concat(extra.Warnings).ToList();
         var captured = primary.CapturedAtUtc >= extra.CapturedAtUtc
             ? primary.CapturedAtUtc : extra.CapturedAtUtc;
+        if (!string.Equals(primary.ClusterContext, extra.ClusterContext, StringComparison.Ordinal)
+            || string.IsNullOrWhiteSpace(primary.ClusterContext)
+            || string.Equals(primary.ClusterContext, "unknown", StringComparison.OrdinalIgnoreCase))
+        {
+            warnings.Add($"snapshot context mismatch or unverified identity: '{primary.ClusterContext}' versus '{extra.ClusterContext}' — merge refused");
+            return Empty(primary.ClusterContext, captured, warnings);
+        }
+        var components = primary.Components.Concat(extra.Components).ToList();
         return new ActualStateSnapshot(
-            ComputeSnapshotId(primary.ClusterContext, captured, components),
+            ComputeSnapshotId(primary.ClusterContext, captured, components, warnings),
             primary.ClusterContext, captured, components, warnings);
     }
 
@@ -385,7 +391,7 @@ public sealed record ActualStateSnapshot(
     /// <summary>An empty snapshot still gets a stable id — the warning list is the evidence.</summary>
     private static ActualStateSnapshot Empty(
         string clusterContext, DateTimeOffset captured, List<string> warnings) =>
-        new(ComputeSnapshotId(clusterContext, captured, []), clusterContext, captured,
+        new(ComputeSnapshotId(clusterContext, captured, [], warnings), clusterContext, captured,
             [], warnings);
 
     /// <summary>
@@ -394,12 +400,24 @@ public sealed record ActualStateSnapshot(
     /// in divergence reports.
     /// </summary>
     private static string ComputeSnapshotId(
-        string clusterContext, DateTimeOffset captured, IReadOnlyList<ObservedComponent> components)
+        string clusterContext, DateTimeOffset captured, IReadOnlyList<ObservedComponent> components,
+        IReadOnlyList<string> warnings)
     {
-        var material = string.Join("|",
-            components.Select(c => $"{c.Kind}:{c.Namespace}:{c.Name}:{c.Image}:{c.ReadyReplicas}/{c.DesiredReplicas}"));
-        var bytes = Encoding.UTF8.GetBytes(
-            $"{clusterContext}|{captured.UtcDateTime:O}|{material}");
+        // Canonicalize complete observations, not only replica counts and image.
+        // The existing snap- prefix and length are preserved for consumers.
+        var observations = components.Select(c => JsonSerializer.Serialize(new
+            {
+                kind = c.Kind.ToString(), ns = c.Namespace, c.Name, c.Image,
+                c.ReadyReplicas, c.DesiredReplicas, c.Present,
+                metadata = c.Metadata.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToArray()
+            })).Order(StringComparer.Ordinal).ToArray();
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            clusterContext,
+            captured = captured.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
+            observations,
+            warnings = warnings.Order(StringComparer.Ordinal).ToArray()
+        });
         return $"snap-{Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()[..16]}";
     }
 }

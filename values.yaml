@@ -29,7 +29,7 @@ paymentProcessor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenet/payment-processor
+    repository: korenetsacr.azurecr.io/korenet/payment-processor
     tag: 77.7.7
     pullPolicy: IfNotPresent
   
@@ -52,7 +52,7 @@ quantumV13Router:
   enabled: false
   replicaCount: 1
   image:
-    repository: korenet/quantum-v13-router
+    repository: korenetsacr.azurecr.io/korenet/quantum-v13-router
     tag: "13.0.0"
     pullPolicy: IfNotPresent
 
@@ -72,7 +72,7 @@ quantumV13Router:
     enabled: true
     replicaCount: 1
     image:
-      repository: korenet/mcp-quantum-v13-server
+      repository: korenetsacr.azurecr.io/korenet/mcp-quantum-v13-server
       tag: "1.0.0"
       pullPolicy: IfNotPresent
     resources:
@@ -102,7 +102,7 @@ escrowContracts:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenet/escrow-orchestrator
+    repository: korenetsacr.azurecr.io/korenet/escrow-orchestrator
     tag: 77.7.7
     pullPolicy: IfNotPresent
     
@@ -124,7 +124,7 @@ apiGateway:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenet/api-gateway
+    repository: korenetsacr.azurecr.io/korenet/api-gateway
     tag: 77.7.7
     pullPolicy: IfNotPresent
     

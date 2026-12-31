@@ -34,7 +34,7 @@ CREATE TABLE teams.teams_audit_log (
     user_agent NVARCHAR(512) NULL,
     teams_channel_id NVARCHAR(128) NULL,
     teams_message_id NVARCHAR(128) NULL,
-    [timestamp] DATETIMEOFFSET NOT NULL
+    [timestamp] DATETIME2 NOT NULL
 );
 GO
 
@@ -48,8 +48,8 @@ CREATE TABLE teams.teams_approval_outbox (
     correlation_id UNIQUEIDENTIFIER NOT NULL,
     event_type NVARCHAR(128) NOT NULL,
     is_error BIT NOT NULL,
-    created_at DATETIMEOFFSET NOT NULL,
-    next_attempt_at DATETIMEOFFSET NOT NULL,
+    created_at DATETIME2 NOT NULL,
+    next_attempt_at DATETIME2 NOT NULL,
     bus_delivered BIT NOT NULL CONSTRAINT DF_outbox_bus DEFAULT 0,
     teams_delivered BIT NOT NULL CONSTRAINT DF_outbox_teams DEFAULT 0,
     attempts INT NOT NULL CONSTRAINT DF_outbox_attempts DEFAULT 0,
@@ -85,11 +85,11 @@ CREATE TABLE teams.m365_approval_request (
     resume_token NVARCHAR(128) NULL,
     correlation_id UNIQUEIDENTIFIER NULL,
     causation_id UNIQUEIDENTIFIER NULL,
-    created_at DATETIMEOFFSET NOT NULL CONSTRAINT DF_m365_request_created DEFAULT SYSDATETIMEOFFSET(),
-    expires_at DATETIMEOFFSET NULL,
-    completed_at DATETIMEOFFSET NULL,
+    created_at DATETIME2 NOT NULL CONSTRAINT DF_m365_request_created DEFAULT SYSUTCDATETIME(),
+    expires_at DATETIME2 NULL,
+    completed_at DATETIME2 NULL,
     final_status_reason NVARCHAR(1024) NULL,
-    row_version VARBINARY(MAX) NULL,
+    row_version ROWVERSION,
     CONSTRAINT CK_m365_approval_request_status CHECK (status IN (0, 1, 2, 3, 4, 5, 6))
 );
 GO
@@ -128,8 +128,8 @@ CREATE TABLE teams.m365_approval_stage (
     approvers_json NVARCHAR(MAX) NOT NULL CONSTRAINT DF_m365_stage_approvers DEFAULT '[]',
     condition_json NVARCHAR(MAX) NULL,
     status INT NOT NULL CONSTRAINT DF_m365_stage_status DEFAULT 0,
-    activated_at DATETIMEOFFSET NULL,
-    completed_at DATETIMEOFFSET NULL,
+    activated_at DATETIME2 NULL,
+    completed_at DATETIME2 NULL,
     teams_team_id NVARCHAR(128) NULL,
     teams_channel_id NVARCHAR(128) NULL,
     teams_message_id NVARCHAR(128) NULL,
@@ -164,7 +164,7 @@ CREATE TABLE teams.m365_approval_decision (
     [comment] NVARCHAR(2000) NULL,
     delegated_for_aad_id NVARCHAR(128) NULL,
     decision_hash NVARCHAR(64) NOT NULL,
-    decided_at DATETIMEOFFSET NOT NULL CONSTRAINT DF_m365_decision_decided DEFAULT SYSDATETIMEOFFSET(),
+    decided_at DATETIME2 NOT NULL CONSTRAINT DF_m365_decision_decided DEFAULT SYSUTCDATETIME(),
     correlation_id UNIQUEIDENTIFIER NULL,
     CONSTRAINT CK_m365_approval_decision_decision CHECK (decision IN (1, 2, 3))
 );
@@ -195,7 +195,7 @@ CREATE TABLE teams.m365_approval_audit (
     payload_json NVARCHAR(MAX) NULL,
     prev_hash NVARCHAR(64) NOT NULL,
     event_hash NVARCHAR(64) NOT NULL,
-    timestamp_utc DATETIMEOFFSET NOT NULL CONSTRAINT DF_m365_audit_ts DEFAULT SYSDATETIMEOFFSET(),
+    timestamp_utc DATETIME2 NOT NULL CONSTRAINT DF_m365_audit_ts DEFAULT SYSUTCDATETIME(),
     correlation_id UNIQUEIDENTIFIER NULL
 );
 GO

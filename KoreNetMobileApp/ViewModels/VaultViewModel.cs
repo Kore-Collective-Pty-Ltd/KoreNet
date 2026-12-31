@@ -38,12 +38,12 @@ public partial class VaultViewModel : ObservableObject
         IsBusy = true;
         try
         {
+            Vaults.Clear();
+            SelectedVault = null;
             var user = await _authService.GetCurrentUserAsync();
             IsSuperAdmin = user?.IsSuperAdmin ?? false;
 
             var vaults = await _vaultService.GetAllVaultsAsync();
-
-            Vaults.Clear();
             foreach (var vault in vaults)
             {
                 Vaults.Add(vault);
@@ -77,7 +77,7 @@ public partial class VaultViewModel : ObservableObject
             var endDate = DateTime.UtcNow;
 
             var pdfPath = await _pdfService.GenerateVaultSummaryPdfAsync(SelectedVault, startDate, endDate);
-            
+
             if (!string.IsNullOrEmpty(pdfPath))
             {
                 await ShowAlert($"Vault statement generated: {Path.GetFileName(pdfPath)}");

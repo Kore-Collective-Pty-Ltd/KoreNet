@@ -1,17 +1,17 @@
 # OmegaOmega.KoreNet.PortalModule
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-05T15:23:25.234439+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00574 |
+| Module ID | KORE-MOD-00622 |
 | Kind | module |
 | Category | sovereign |
 | Family | Omega |
 | Path | `OmegaOmega.KoreNet.PortalModule` |
-| Files / size | 93 / 809208 B |
+| Files / size | 90 / 676509 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | common.fabric, korenet.auth, korenet.common, korenet.config, korenet.omegaengine, korenet.shared, omegaomega.korenet.core, omegaomega.korenet.infrastructure |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `OmegaOmega.KoreNet.PortalModule`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00574` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00622` for the full
 evidence map backing every truth state above.

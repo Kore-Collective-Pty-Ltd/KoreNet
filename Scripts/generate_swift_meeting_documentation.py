@@ -17,11 +17,15 @@ import json
 from datetime import datetime, timezone
 from typing import Dict, List, Any
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 
 class SwiftMeetingDocumentationGenerator:
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = "/home/ubuntu/repos/KoreNet/docs/swift_meeting"
+        self.output_dir = REPO_ROOT + "/docs/swift_meeting"
         os.makedirs(self.output_dir, exist_ok=True)
 
     def generate_all_documentation(self):

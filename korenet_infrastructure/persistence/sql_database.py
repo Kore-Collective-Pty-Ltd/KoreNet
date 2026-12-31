@@ -199,6 +199,8 @@ class _InMemoryStore:
         self.auth_users: Dict[str, Dict[str, Any]] = {}
         self.auth_tokens: Dict[str, Dict[str, Any]] = {}
         self.auth_events: List[Dict[str, Any]] = []
+        # Fleet LICK replay window: sig_hash -> first_seen epoch seconds.
+        self.fleet_lick_replay: Dict[str, float] = {}
         self.repair_scans: List[Dict[str, Any]] = []
         self.repair_results: Dict[str, Dict[str, Any]] = {}
         # Entities module: KoreID-anchored profiles, accounts, internet
@@ -484,6 +486,7 @@ class KoreNetSqlDatabase:
         "auth_users",
         "auth_tokens",
         "auth_events",
+        "fleet_lick_replay",
         "repair_scans",
         "repair_results",
         "crm_contacts",
@@ -1875,6 +1878,56 @@ class KoreNetSqlDatabase:
                 return [dict(zip(columns, row)) for row in cur.fetchall()]
         return list(self._mem.auth_users.values())[:limit]
 
+    def consume_fleet_lick_sig(self, sig_hash: str, ttl_seconds: int = 600) -> bool:
+        """Atomically record a fleet LICK signature hash as seen.
+
+        Returns True when the signature is fresh (now consumed) and False
+        when it was already recorded within the replay window — i.e. a
+        replay of a previously accepted request. Rows older than
+        ``ttl_seconds`` are pruned; the TTL must cover the full validity
+        lifetime of a captured signature (the LICK timestamp skew window)
+        so an expired entry can never validate again anyway.
+        """
+        cutoff = datetime.now(timezone.utc).timestamp() - ttl_seconds
+        cutoff_iso = datetime.fromtimestamp(cutoff, tz=timezone.utc).isoformat()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        if self._sql_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                self._exec(
+                    cur,
+                    "DELETE FROM fleet_lick_replay WHERE first_seen < %s",
+                    (cutoff_iso,),
+                )
+                try:
+                    ins = self._exec(
+                        cur,
+                        "INSERT INTO fleet_lick_replay (sig_hash, first_seen) "
+                        "SELECT %s, %s WHERE NOT EXISTS "
+                        "(SELECT 1 FROM fleet_lick_replay WHERE sig_hash = %s)",
+                        (sig_hash, now_iso, sig_hash),
+                    )
+                except Exception as exc:
+                    # Concurrent first-use inserts can both pass the NOT EXISTS
+                    # check before either transaction commits. The primary key
+                    # then makes the loser raise SQLSTATE 23000 (SQL Server
+                    # 2627/2601). That loser is a replay by definition: the
+                    # signature hash is already present, so it must be consumed
+                    # rather than surfaced as a store error (the auth layer
+                    # intentionally fails open on store errors).
+                    if exc.args and str(exc.args[0]) == "23000":
+                        return False
+                    raise
+                return (ins.rowcount or 0) > 0
+        mem = self._mem.fleet_lick_replay
+        for key, seen in list(mem.items()):
+            if seen < cutoff:
+                del mem[key]
+        if sig_hash in mem:
+            return False
+        mem[sig_hash] = datetime.now(timezone.utc).timestamp()
+        return True
+
     def save_auth_token(self, token_id: str, token_data: Dict[str, Any]) -> str:
         """Persist a refresh-token record (auth_tokens table)."""
         ts = datetime.now(timezone.utc).isoformat()
@@ -2495,6 +2548,10 @@ IF OBJECT_ID(N'{s}.auth_events', N'U') IS NULL CREATE TABLE {s}.auth_events (
     username NVARCHAR(255),
     [timestamp] NVARCHAR(255) NOT NULL,
     data NVARCHAR(MAX)
+);
+IF OBJECT_ID(N'{s}.fleet_lick_replay', N'U') IS NULL CREATE TABLE {s}.fleet_lick_replay (
+    sig_hash NVARCHAR(255) PRIMARY KEY,
+    first_seen NVARCHAR(255) NOT NULL
 );
 IF OBJECT_ID(N'{s}.repair_scans', N'U') IS NULL CREATE TABLE {s}.repair_scans (
     scan_id NVARCHAR(255) PRIMARY KEY,

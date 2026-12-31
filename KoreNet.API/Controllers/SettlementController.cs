@@ -80,55 +80,6 @@ namespace KoreNet.API.Controllers
             return Ok(result);
         }
         /// <summary>
-        /// Get Pending For Post.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("/v1/settlement/pending_for_post")]
-        public async Task<IActionResult> GetPendingForPost([FromQuery] int limit = 100)
-        {
-            try
-            {
-                var pendingTransactions = await _settlementRepo.GetPendingForPostAsync(limit);
-                
-                var response = pendingTransactions.Select(t => new
-                {
-                    id = t.Id,
-                    paymentId = t.PaymentId,
-                    status = t.Status,
-                    glPosted = t.GlPosted,
-                    amount = t.Amount,
-                    currency = t.Currency,
-                    customerId = t.CustomerId,
-                    customerName = t.CustomerName,
-                    bankName = t.BankName,
-                    bankSwift = t.BankSwift,
-                    vaultId = t.VaultId,
-                    settlementReference = t.SettlementReference,
-                    uetr = t.Uetr,
-                    accountNumber = t.AccountNumber,
-                    branchCode = t.BranchCode,
-                    glAccount = t.GlAccount,
-                    description = t.Description,
-                    metadata = t.Metadata != null ? JsonSerializer.Deserialize<object>(t.Metadata) : null,
-                    createdAt = t.CreatedAt,
-                    settledAt = t.SettledAt,
-                    retryCount = t.RetryCount
-                }).ToList();
-
-                _logger.LogInformation("Retrieved {Count} pending settlements for GL posting", response.Count);
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving pending settlements");
-                return StatusCode(500, new { error = "Failed to retrieve pending settlements" });
-            }
-        }
-        /// <summary>
         /// Post To Customer And GL.
         /// </summary>
         /// <param name="request">The request payload.</param>
@@ -739,46 +690,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogError(ex, "Error triggering batch treasury booking post query");
                 return StatusCode(500, new { error = "Batch treasury booking post query failed", details = ex.Message });
-            }
-        }
-        /// <summary>
-        /// Gets all transactions that have been released to beneficiary ledger but not yet posted.
-        /// These transactions are candidates for treasury booking post queries.
-        /// </summary>
-        [HttpGet("api/treasury/booking/released-to-beneficiary")]
-        public async Task<IActionResult> GetReleasedToBeneficiaryLedger(
-            [FromQuery] int limit = 100,
-            CancellationToken ct = default)
-        {
-            try
-            {
-                _logger.LogInformation(
-                    "Retrieving transactions released to beneficiary ledger (limit: {Limit})",
-                    limit);
-
-                var transactions = await _treasuryBookingPostQueryService.GetReleasedToBeneficiaryLedgerAsync(limit, ct);
-
-                return Ok(new
-                {
-                    message = "Retrieved transactions released to beneficiary ledger",
-                    count = transactions.Count,
-                    transactions = transactions.Select(t => new
-                    {
-                        koreId = t.KoreId,
-                        uetr = t.Uetr,
-                        amount = t.Amount,
-                        currency = t.Currency,
-                        beneficiaryName = t.BeneficiaryName,
-                        beneficiaryAccount = t.BeneficiaryAccount,
-                        status = t.Status,
-                        releasedAt = t.ReleasedAt
-                    })
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving transactions released to beneficiary ledger");
-                return StatusCode(500, new { error = "Failed to retrieve transactions", details = ex.Message });
             }
         }
         /// <summary>

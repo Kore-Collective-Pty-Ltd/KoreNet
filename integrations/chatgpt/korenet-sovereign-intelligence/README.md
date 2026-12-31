@@ -1,4 +1,10 @@
-# KoreNet Sovereign Intelligence — ChatGPT workspace connector package
+# Current package migration notice
+
+The canonical private gateway endpoint for this package is `https://mcp-sovereign.korenet.cloud/mcp`. The restored `.app.json`, `.mcp.json` and `mcp.json` are the current stored private release declarations; the separate Gateway remains the canonical service. The older Entra-edge endpoint and scope references in the historical material below are not current configuration instructions. Host-level independent authentication and tool discovery still require verification; repository packaging does not publish or activate the plugin.
+
+---
+
+# KoreNet Sovereign Intelligence — 0.20.5
 
 Status: **NOT CONNECTED.** No OpenAI workspace, ChatGPT app or connector
 registration exists yet (`SN-AI-CHATGPT` is `NOT_FOUND` in

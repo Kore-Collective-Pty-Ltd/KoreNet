@@ -1,17 +1,17 @@
 # KoreNet.Teams.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-05T15:23:25.234439+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06850 |
+| Module ID | KORE-MOD-06919 |
 | Kind | test-project |
 | Category | test |
 | Family | KoreNet |
 | Path | `KoreNet.Teams.Tests` |
-| Files / size | 12 / 151771 B |
+| Files / size | 12 / 139296 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korenet.common, korenet.config, korenet.shared, korenet.teams, teams.integration.module |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.Teams.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06850` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06919` for the full
 evidence map backing every truth state above.

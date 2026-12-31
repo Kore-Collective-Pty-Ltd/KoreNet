@@ -12,9 +12,13 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Data sources
 DATA_SOURCES = [
-    "/home/ubuntu/repos/KoreNet/*.json",
+    REPO_ROOT + "/*.json",
     "/home/ubuntu/repos/sentinel-ecosystem/*.json",
     "/home/ubuntu/repos/PayLockx/*.json",
     "/home/ubuntu/repos/ConotrolCenter/*.json",
@@ -167,9 +171,9 @@ def main():
         "transactions": transactions[:10],  # Sample
         "error_details": errors[:10]  # Sample
     }
-    
-    output_file = "/home/ubuntu/repos/KoreNet/historical_migration_summary.json"
-    with open(output_file, 'w') as f:
+
+    output_file = REPO_ROOT + "/historical_migration_summary.json"
+    with open(output_file, "w") as f:
         json.dump(summary, f, indent=2, default=str)
     
     print()

@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import approval_policy
+
 log = logging.getLogger("signing-portal.store")
 
 _LOCK = threading.RLock()
@@ -74,7 +76,8 @@ def _interprocess_lock(lock_path: Path):
         finally:
             fh.close()
 
-ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided")
+
+ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided", "approved")
 SIGNER_STATUSES = ("pending", "signed", "declined")
 
 
@@ -211,7 +214,10 @@ class EnvelopeStore:
             if env.get("status") != "sent":
                 continue
             for s in env.get("signers", []):
-                if _normalise_email(s.get("email")) == target and s.get("status") == "pending":
+                if (
+                    _normalise_email(s.get("email")) == target
+                    and s.get("status") == "pending"
+                ):
                     out.append(env)
                     break
         return out
@@ -234,8 +240,7 @@ class EnvelopeStore:
         signers: List[Dict[str, str]],
         message: str = "",
         creator_signature: Optional[Dict[str, Any]] = None,
-        quorum_size: Optional[int] = None,
-        idempotency_key: Optional[str] = None,
+        trusted_quorum_projection: bool = False,
     ) -> Dict[str, Any]:
         if idempotency_key is not None and (
             not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key.strip()) <= 200
@@ -254,7 +259,9 @@ class EnvelopeStore:
         for i, s in enumerate(signers):
             email = _normalise_email(s.get("email"))
             if not _valid_email(email):
-                raise StoreError(f"signer {i + 1} has an invalid email: {s.get('email')!r}")
+                raise StoreError(
+                    f"signer {i + 1} has an invalid email: {s.get('email')!r}"
+                )
             if email in seen:
                 raise StoreError(f"duplicate signer: {email}")
             seen.add(email)
@@ -299,6 +306,16 @@ class EnvelopeStore:
             payloadSha256=envelope["payloadSha256"],
             signers=[s["email"] for s in norm_signers],
         )
+        # Only the privileged, offline projector passes this argument. Normal
+        # HTTP envelope creation never accepts or sets it.
+        if trusted_quorum_projection:
+            envelope["trustedQuorumPayloadSha256"] = envelope["payloadSha256"]
+            self._audit(
+                envelope,
+                actor,
+                "quorum.projection_published",
+                payloadSha256=envelope["payloadSha256"],
+            )
         if creator_signature:
             envelope["creatorSignature"] = creator_signature
             self._audit(
@@ -352,6 +369,40 @@ class EnvelopeStore:
             self._write(doc)
             return envelope
 
+    def attest_trusted_quorum_projection(
+        self, *, envelope_id: str, reviewed_spec: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Privileged offline projector only. Bind an existing exact legacy
+        envelope to a reviewed request; never change signatures or status."""
+        digest = payload_digest(reviewed_spec["payload"])
+        creator = _normalise_email(reviewed_spec["created_by"]["email"])
+        signers = {_normalise_email(row["email"]) for row in reviewed_spec["signers"]}
+
+        def _apply(env: Dict[str, Any]) -> None:
+            if (
+                env.get("payloadSha256") != digest
+                or payload_digest(env.get("payload") or "") != digest
+                or env.get("subject") != reviewed_spec["subject"]
+                or _normalise_email((env.get("createdBy") or {}).get("email"))
+                != creator
+                or {
+                    _normalise_email(row.get("email")) for row in env.get("signers", [])
+                }
+                != signers
+            ):
+                raise StoreError("legacy projection differs from exact reviewed source")
+            if env.get("trustedQuorumPayloadSha256") == digest:
+                return
+            env["trustedQuorumPayloadSha256"] = digest
+            self._audit(
+                env,
+                "privileged-quorum-projector",
+                "quorum.projection_attested",
+                payloadSha256=digest,
+            )
+
+        return self._mutate(envelope_id, _apply)
+
     def _find_signer(self, envelope: Dict[str, Any], email: str) -> Dict[str, Any]:
         target = _normalise_email(email)
         for s in envelope.get("signers", []):
@@ -389,9 +440,7 @@ class EnvelopeStore:
 
         def _apply(envelope: Dict[str, Any]) -> None:
             if envelope.get("status") != "sent":
-                raise StoreError(
-                    f"envelope is {envelope.get('status')}, cannot sign"
-                )
+                raise StoreError(f"envelope is {envelope.get('status')}, cannot sign")
             signer = self._find_signer(envelope, signer_email)
             if signer["status"] == "signed":
                 raise StoreError("envelope already signed by this signer")
@@ -467,6 +516,46 @@ class EnvelopeStore:
         )
         return env
 
+    def approve_pending(
+        self, *, envelope_id, actor, revision, reason, correlation_id, evidence=None
+    ):
+        """Close an internal approval under lock. Preserve the actual signer records."""
+
+        def apply(env):
+            if (
+                actor not in approval_policy.HUMANS | {approval_policy.AGENT}
+                or not approval_policy.reviewable(env)
+                or (actor == approval_policy.AGENT and not evidence)
+                or any(
+                    s["status"] == "pending" and s["email"] == actor
+                    for s in env["signers"]
+                )
+                or not 0 < len(reason.strip()) <= 500
+                or approval_policy.envelope_revision(env) != revision
+                or payload_digest(env["payload"]) != env["payloadSha256"]
+                or not self.verify_audit_chain(envelope_id)["ok"]
+            ):
+                raise StoreError(
+                    "Approval refused. Refresh the item and review the current state."
+                )
+            env["status"] = "approved"
+            env["approval"] = {
+                "actor": actor,
+                "reason": reason.strip(),
+                "approvedAt": _now_iso(),
+                "evidence": evidence,
+                "revision": revision,
+                "correlationId": correlation_id,
+            }
+            self._audit(
+                env,
+                actor,
+                "envelope.approved",
+                **{k: v for k, v in env["approval"].items() if k != "actor"},
+            )
+
+        return self._mutate(envelope_id, apply)
+
     def void_envelope(
         self, *, envelope_id: str, actor_email: str, reason: str = ""
     ) -> Dict[str, Any]:
@@ -475,9 +564,7 @@ class EnvelopeStore:
             if creator != _normalise_email(actor_email):
                 raise StoreError("only the envelope creator can void it")
             if envelope.get("status") != "sent":
-                raise StoreError(
-                    f"envelope is {envelope.get('status')}, cannot void"
-                )
+                raise StoreError(f"envelope is {envelope.get('status')}, cannot void")
             envelope["status"] = "voided"
             envelope["voidedAt"] = _now_iso()
             self._audit(

@@ -48,6 +48,20 @@ KNOWN_SPOOF_FILES: dict[str, int] = {
     # record the estate as captured, they are not deployment inputs
     "deploy/k8s/rendered/remediated-deployments.yaml": 3,
     "ops/backups/rendered/publication_gate_config_backup_20261120T1840Z.yaml": 1,
+    # publication-gate config export captured 2026-12-05 — records that the live
+    # sentinel-enforce healthStub still carried the perl fake-200 responder at
+    # capture time; a backup snapshot, not a deployment input
+    "ops/backups/publication_gate_config_backup_20261205T1200Z.yaml": 1,
+    # staging prod export restored by the Dec-21 churn: live staging input whose
+    # responders were remediated to honest 503 not_implemented — same
+    # signature-carrying honest-responder class as the koredex entry above
+    "deploy/staging/prod-deploy.yaml": 96,
+    # remediation record of what the responder patch applied — records the
+    # estate, does not cause it (sibling of the rendered/ entry above)
+    # umbrella chart rendered output — generated artifact recording the estate
+    # at render time, not a deployment input; the CQO container carries the
+    # chart's own honest-503 not_implemented responder
+    "Infrastructure/helm/korenet-umbrella/rendered.yaml": 1,
 }
 
 PYTHON_RESPONDER_B64 = (

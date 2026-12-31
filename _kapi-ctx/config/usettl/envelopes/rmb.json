@@ -3,15 +3,15 @@
   "eventType": "usettl.member.node.state",
   "eventVersion": 1,
   "sourceSystem": "usettl",
-  "sourceRecordId": "rmb:BAP-FIRNZAJJ-KORE-RMB-001",
+  "sourceRecordId": "korenet:BAP-KOREZAJJ-KORE-ZA-001",
   "sourceRecordType": "usettl-member-bank-root",
   "category": "usettl-membership",
   "subcategory": "member-node-state",
-  "entityOrCustomerId": "FIRNZAJJ",
+  "entityOrCustomerId": "KOREZAJJ",
   "koreId": null,
   "relationshipIds": [
-    "BAP-FIRNZAJJ-KORE-RMB-001",
-    "FIRNZAJJ"
+    "BAP-KOREZAJJ-KORE-ZA-001",
+    "KOREZAJJ"
   ],
   "projectId": "usettl-member-registry",
   "releaseId": "777.1.1",
@@ -22,56 +22,50 @@
   "evidenceState": "WAITING_FOR_SOURCE",
   "memberNode": {
     "state": "BLOCKED",
-    "institutionId": "FIRNZAJJ",
-    "nodeId": "rmb",
-    "pairingId": "BAP-FIRNZAJJ-KORE-RMB-001",
+    "institutionId": "KOREZAJJ",
+    "nodeId": "korenet",
+    "pairingId": "BAP-KOREZAJJ-KORE-ZA-001",
     "signoffEvidenceRefs": [],
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
       "NO_PAIRING_MANIFEST_ON_DISK",
+      "NO_AGENT_NODE_DESK_DECLARED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
-    ],
-    "agentNode": "rmb-agent-node"
+    ]
   },
   "payload": {
     "member": {
-      "bankNodeId": "rmb",
-      "bic": "FIRNZAJJ",
-      "bankName": "Rmb",
+      "bankNodeId": "korenet",
+      "bic": "KOREZAJJ",
+      "bankName": "KoreNet",
       "jurisdiction": "ZA",
       "membership": "ADMITTED",
-      "pairingId": "BAP-FIRNZAJJ-KORE-RMB-001",
+      "pairingId": "BAP-KOREZAJJ-KORE-ZA-001",
       "routes": [
-        "SWIFT",
+        "USETTL",
         "RTGS"
       ],
-      "registryEvidenceLabel": "signed-manifest"
+      "registryEvidenceLabel": "unsigned-manifest"
     },
     "pairingManifest": {
       "present": false
     },
     "agentNodeDesk": {
-      "declared": true,
-      "name": "rmb-agent-node",
-      "namespace": "bank-firnzajj",
-      "cluster": "aks-korenet-banks-southafricanorth",
-      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "declared": false,
+      "name": null,
+      "namespace": null,
+      "cluster": null,
+      "deploymentEvidence": "NONE",
       "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
     }
   },
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "7af799d5eccc336a5f7bcb63dc7ab19131b6574bc956918be041d34d054fadb0",
+      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
       "kind": "usettl-member-registry",
-      "pointer": "/members/58"
-    },
-    {
-      "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
-      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
-      "kind": "desired-state-bank-desk",
-      "pointer": "Components[Name=rmb-agent-node]"
+      "pointer": "/members/78"
     }
   ],
   "receiptRefs": [],
@@ -83,16 +77,16 @@
   },
   "routing": {
     "subject": "usettl.member.node.state",
-    "partitionKey": "rmb",
-    "namespace": "korenet-servicebus",
+    "partitionKey": "korenet",
+    "namespace": "korenet-servicebus-premium",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "c20e880a-d012-598a-b909-8ed459c725b2",
-  "eventTimeUtc": "2026-12-23T08:48:47Z",
-  "correlationId": "3e6aea5d-6616-5e75-8da5-7fea3d05e53c",
-  "runId": "7663064a-f605-5867-9cb2-b8fd1745e7b7",
-  "idempotencyKey": "a65f6d66effaf2fd19175493399871616397f124986056f581b0c16287fe6c76"
+  "eventId": "81e143ea-6498-5880-904d-0add30e6776c",
+  "eventTimeUtc": "2026-12-25T14:57:43Z",
+  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
+  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
+  "idempotencyKey": "240f70e444c631c181796a82efa9b2f5bd97a6fc3c7e8fecae08f9401bd15e93"
 }

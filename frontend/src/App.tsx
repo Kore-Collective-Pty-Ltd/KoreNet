@@ -165,7 +165,7 @@ function AppContent() {
           <Route
             path="/login"
             element={
-              user ? <Navigate to="/orchestrator" /> : <VIPLogin onLogin={login} />
+              user ? <Navigate to="/orchestrator" replace /> : <VIPLogin onLogin={login} />
             }
           />
           <Route

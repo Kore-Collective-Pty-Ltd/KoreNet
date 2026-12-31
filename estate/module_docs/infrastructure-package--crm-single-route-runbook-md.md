@@ -1,12 +1,12 @@
 # CRM_SINGLE_ROUTE_RUNBOOK.md
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00300 |
+| Module ID | KORE-MOD-00342 |
 | Kind | infrastructure-package |
 | Category | workflow-automation |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/CRM_SINGLE_ROUTE_RUNBOOK.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00300` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00342` for the full
 evidence map backing every truth state above.
