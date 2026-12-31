@@ -1,48 +1,48 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-12-30T03:25:56.729423+00:00",
+ "generated": "2026-12-31T03:25:57.948436+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
-   "checked": 11197,
-   "verified": 11197
+   "checked": 11198,
+   "verified": 11198
   },
-  "Source": 10792,
+  "Source": 10794,
   "Deployment": {
    "deployConfigPresent": 533,
    "deployedObservedK8s": 473,
    "readyReplicasObserved": 464
   },
   "Integration": {
-   "connectedSignal": 1192
+   "connectedSignal": 1193
   },
   "Health": {
    "readyReplicasObserved": 464
   },
   "Security": {
-   "securedSignal": 1590
+   "securedSignal": 1591
   },
   "Testing": {
    "testArtifactsPresent": 525
   },
   "Build": {
-   "buildableManifests": 546,
-   "syntaxVerified": 10780,
-   "pythonFilesChecked": 16142,
+   "buildableManifests": 547,
+   "syntaxVerified": 10781,
+   "pythonFilesChecked": 16154,
    "pythonFilesFailed": 0
   },
   "Documentation": {
-   "documented": 11050,
-   "generatedModuleDocs": 956
+   "documented": 11051,
+   "generatedModuleDocs": 958
   },
   "Academy": {
-   "academyCovered": 11197
+   "academyCovered": 11198
   },
   "Certification": {
-   "certificationCovered": 11197
+   "certificationCovered": 11198
   },
-  "OmegaFull": 11197,
-  "OmegaFinal": 11197
+  "OmegaFull": 11198,
+  "OmegaFinal": 11198
  },
  "integrityFindings": [],
  "integrityFindingCount": 0,
