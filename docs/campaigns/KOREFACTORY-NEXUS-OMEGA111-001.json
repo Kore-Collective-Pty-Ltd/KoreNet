@@ -1,0 +1,459 @@
+{
+  "kind": "PREPARED_CAMPAIGN_PLAN_NOT_RUNTIME_API_PAYLOAD",
+  "version": "1.0.0",
+  "campaignId": "KOREFACTORY-NEXUS-OMEGA111-001",
+  "status": "PLANNED",
+  "trackingIssue": 9907,
+  "objective": "Consolidate the KoreNet factory estate without duplicate runtime systems.",
+  "timezone": "Africa/Johannesburg",
+  "snapshotCommit": "41b6b39cbc8941593c7c89ba821060345262ac95",
+  "observedDate": "2026-12-30",
+  "runtimeBinding": null,
+  "verificationNote": "Source files fetched at the pinned commit; not runtime, certification, or deployment verification. Candidate mappings require M01/M02 reconciliation.",
+  "sourceEvidence": [
+    {
+      "id": "bank-acceptance",
+      "name": "Bank Integration & Acceptance",
+      "path": "bank-acceptance-factory/README.md",
+      "blobSha": "f4b8a3b10bc883c38771ce3e9f07ab07ef57b303",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Documentation for domain pipeline; independent bank acceptance not verified"
+    },
+    {
+      "id": "software",
+      "name": "Autonomous Software",
+      "path": "docs/omega10/autonomous-software-factory/README.md",
+      "blobSha": "b525347f49965e4145bbbaa00bbbc5a9f12da93b",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Read/propose only; separate governed executor"
+    },
+    {
+      "id": "supernode-deployment",
+      "name": "SuperNode Deployment",
+      "path": "Scripts/supernode_deployment_factory.py",
+      "blobSha": "da50354eb3760b5c994ec45eed07683072bf468d",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Renderer only; separate deployment path"
+    },
+    {
+      "id": "academy",
+      "name": "KoreAcademy Curriculum",
+      "path": "services/koreacademy/factory/README.md",
+      "blobSha": "8107f7d3e21c649854981048b8e745e5bae4bf5e",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Build-time pipeline; no live certification inference"
+    },
+    {
+      "id": "credential",
+      "name": "Credential",
+      "path": "Documentation/onboarding/features/credential-factory.md",
+      "blobSha": "7c62279675d313b47effa5f8a341cea93c23fe5f",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Reference issuance; secrets never in records"
+    },
+    {
+      "id": "library",
+      "name": "OMEGAFINAL Library",
+      "path": "OMEGAFINAL-LIBRARY/00_INDEX/FINAL_REPORT.md",
+      "blobSha": "93ce1be60037436769bb26b1ac88164aa791f19c",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Historical inventory report; freshness to verify"
+    },
+    {
+      "id": "agent",
+      "name": "Agent",
+      "path": "Scripts/create_factory_agents.py",
+      "blobSha": "19efdc8f8bb6b65ae6a766100efebb5e327ef003",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Definition generation; gated publish"
+    },
+    {
+      "id": "document",
+      "name": "Document",
+      "path": "evidence_archive/DOC_FACTORY_PROVENANCE_REPORT.md",
+      "blobSha": "dec70140219cc2c28ec667eb1f146ac5de171eb5",
+      "evidenceKind": "SOURCE_PRESENT",
+      "runtimeStatus": "UNVERIFIED",
+      "limits": "Historical provenance; document generation is not external evidence"
+    }
+  ],
+  "reuseReferences": [
+    {
+      "path": "Common.Fabric/Services/KoreNationGoLiveOrchestrator.cs",
+      "blobSha": "74dca29a7c1446d7b8c6aade32b5f2cadc6216a8",
+      "kind": "REPOSITORY_REFERENCE",
+      "runtimeStatus": "UNVERIFIED"
+    },
+    {
+      "path": "services/kalef/mcp_tools.py",
+      "blobSha": "2ba485279bdb83694e58d78ee0654753e51a4f6f",
+      "kind": "REPOSITORY_REFERENCE",
+      "runtimeStatus": "UNVERIFIED"
+    },
+    {
+      "path": "docs/omega-gap-matrix/31_OMEGA_CAPABILITY_REGISTRY_RECONCILIATION.md",
+      "blobSha": "6d35b9ee7d3ebbcfe1a1c9c6b402af0faf18a3cb",
+      "kind": "REPOSITORY_REFERENCE",
+      "runtimeStatus": "UNVERIFIED"
+    },
+    {
+      "path": "config/convergence/campaigns/KALEF-CAMPAIGN-CONVERGENCE-2026-12-11.yaml",
+      "blobSha": "76c79a6c8ef5618b868fb4429176a85725531b4e",
+      "kind": "REPOSITORY_REFERENCE",
+      "runtimeStatus": "UNVERIFIED"
+    }
+  ],
+  "targets": [
+    {
+      "name": "Universal",
+      "priority": "P0",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "MCP",
+      "priority": "P0",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Gateway",
+      "priority": "P0",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Identity",
+      "priority": "P0",
+      "candidateEvidenceIds": [
+        "credential"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Settlement",
+      "priority": "P0",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Payment",
+      "priority": "P0",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Evidence",
+      "priority": "P0",
+      "candidateEvidenceIds": [
+        "document",
+        "library",
+        "bank-acceptance"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Integration",
+      "priority": "P0",
+      "candidateEvidenceIds": [
+        "bank-acceptance"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Deployment",
+      "priority": "P0",
+      "candidateEvidenceIds": [
+        "supernode-deployment",
+        "software"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Incident",
+      "priority": "P0",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Agent",
+      "priority": "P0",
+      "candidateEvidenceIds": [
+        "agent"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "ISO 20022",
+      "priority": "P0",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Vault",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Ledger",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Compliance",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Signing",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Application",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Plugin",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Workflow",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Runbook",
+      "priority": "P1",
+      "candidateEvidenceIds": [
+        "library"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Campaign",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Testing",
+      "priority": "P1",
+      "candidateEvidenceIds": [
+        "software",
+        "academy"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Certification",
+      "priority": "P1",
+      "candidateEvidenceIds": [
+        "academy",
+        "library"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Card",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Treasury",
+      "priority": "P1",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Sovereign",
+      "priority": "P2",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Product",
+      "priority": "P2",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Intelligence",
+      "priority": "P2",
+      "candidateEvidenceIds": [
+        "academy",
+        "library"
+      ],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Data",
+      "priority": "P2",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Simulation",
+      "priority": "P2",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Commercial",
+      "priority": "P2",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "name": "Design",
+      "priority": "P2",
+      "candidateEvidenceIds": [],
+      "status": "RECONCILIATION_REQUIRED"
+    }
+  ],
+  "missions": [
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M01",
+      "title": "Repository and runtime inventory",
+      "dependencies": [],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Evidence references and duplicate candidates; distinguish source, deployment, runtime and entitlement.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M02",
+      "title": "Capability mapping and gap analysis",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M01"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Map all 32 targets to actual existing services and dependencies; no assumed missing systems.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M03",
+      "title": "Versioned canonical registry",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M02"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Schema, ownership, validation and provenance; reuse 100-family register and existing Fabric/Azure SQL models.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M04",
+      "title": "Universal orchestration",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M03"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Existing K-PAEF/Fabric integration; durable queue, idempotency, leases, retry, cancellation, checkpoint and DLQ tests.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M05",
+      "title": "Existing factory integration",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M04"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Adapter and contract test receipts, preserve restrictions.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M06",
+      "title": "Confirmed gap implementation",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M02",
+        "KOREFACTORY-NEXUS-OMEGA111-001-M04"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Reviewed PRs for evidenced gaps only; no stubs.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M07",
+      "title": "MCP, gateway, Fabric, fleet",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M05",
+        "KOREFACTORY-NEXUS-OMEGA111-001-M06"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Authenticated discovery, least privilege and scoped operation tests.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M08",
+      "title": "Durable worker and scheduler",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M07"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Worker and scheduler binding, restart recovery and post-chat checkpoint verification.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M09",
+      "title": "QA and governed deployment",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M08"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "CI/security, integration, independent assessment, rollback rehearsal and separate authorized rollout.",
+      "workerBinding": null,
+      "receipts": []
+    },
+    {
+      "missionId": "KOREFACTORY-NEXUS-OMEGA111-001-M10",
+      "title": "Continuous Sentinel assurance",
+      "dependencies": [
+        "KOREFACTORY-NEXUS-OMEGA111-001-M09"
+      ],
+      "status": "PLANNED",
+      "acceptanceEvidence": "Health checks, alerts, immutable evidence and ongoing delivery readbacks.",
+      "workerBinding": null,
+      "receipts": []
+    }
+  ],
+  "proposedAgentRefs": [
+    "benjii-prime",
+    "copilot-prime",
+    "omegaprime",
+    "kalef",
+    "sentinel"
+  ],
+  "excludedActions": [
+    "Financial transfers or bank postings",
+    "External messages",
+    "Access escalation",
+    "Unapproved production mutations",
+    "Claims of live execution from source presence or heartbeats"
+  ],
+  "rollback": "Cancel through verified job interface; stop future scheduling; preserve checkpoints; revert reviewed branch changes if necessary.",
+  "reportingCadence": "Daily after runtime scheduling is verified"
+}
