@@ -169,7 +169,7 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
             continue
         resolved = False
         try:
-            _get_path(_load_yaml(values_file), lookup_path)
+            _get_path(_load_yaml(values_file), values_path)
             resolved = True
         except KeyError:
             pass
