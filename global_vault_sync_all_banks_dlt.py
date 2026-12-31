@@ -22,6 +22,11 @@ Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 """
 
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated global vault synchronization write. Rebuild as a gated runbook "
+    "(CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
+
 import os
 import sys
 import json
