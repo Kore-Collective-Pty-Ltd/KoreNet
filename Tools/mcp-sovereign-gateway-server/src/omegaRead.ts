@@ -1,5 +1,6 @@
 import { WorkloadIdentityCredential } from '@azure/identity';
 import { createHash } from 'node:crypto';
+import { WorkloadIdentityCredential } from '@azure/identity';
 import { OMEGA_CATALOGUE, MQSGA_GATE_TEMPLATE, CATALOGUE_SOURCE, GATE_SOURCE } from './omegaCatalogue.js';
 
 const PORTAL = 'https://omega-portal.korenet.cloud';
@@ -220,7 +221,28 @@ export function mqsgaRequirements() {
     gates: MQSGA_GATE_TEMPLATE.map(id => ({ id, status: 'NOT_VERIFIED_FOR_CURRENT_RELEASE' })),
     releaseDecision: 'NOT_ASSESSED', note: 'Requires exact release ID, immutable image digest, authenticated evidence, independent audit and applicable approvals. This is not a live gate result.' };
 }
-// Deliberately fixed origin, GET only, no bearer forwarding, no redirects,
+// Optional dedicated workload-identity binding for Omega readiness reads.
+// Never forward a caller's bearer or reuse an unrelated service audience.
+// The deployment owner must verify the portal's exact Entra audience, app-role
+// assignment and ingress policy before enabling this binding.
+let omegaReadCredential: WorkloadIdentityCredential | undefined;
+async function omegaReadAuthorization(origin: typeof PORTAL | typeof SOVEREIGN_API): Promise<string | undefined> {
+  if (origin !== PORTAL || process.env.KORENET_OMEGA_PORTAL_READ_ENABLED !== 'true') return undefined;
+  const audience = (process.env.KORENET_OMEGA_PORTAL_READ_ENTRA_AUDIENCE ?? '').trim();
+  if (!/^(?:api:\/\/)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(audience)) {
+    throw new Error('Omega portal read requires a verified Entra application audience binding');
+  }
+  try {
+    omegaReadCredential ??= new WorkloadIdentityCredential();
+    const token = await omegaReadCredential.getToken(audience + '/.default', { abortSignal: AbortSignal.timeout(12000) });
+    if (!token?.token || !(token.expiresOnTimestamp > Date.now())) throw new Error('Token unavailable');
+    return 'Bearer ' + token.token;
+  } catch {
+    // Do not expose token provider diagnostics or silently retry anonymously.
+    throw new Error('Omega portal workload identity token acquisition failed');
+  }
+}
+// Deliberately fixed origin, GET only, no caller bearer forwarding, no redirects,
 // no user-supplied paths or generic proxy. Bounded response and deadline.
 async function get(path: string, correlationId: string, origin: typeof PORTAL | typeof SOVEREIGN_API = PORTAL) {
   const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': correlationId };
