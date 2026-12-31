@@ -214,7 +214,9 @@ def _pick_sql_driver() -> str:
             "FAIL-CLOSED: no 'ODBC Driver NN for SQL Server' installed "
             f"(have: {pyodbc.drivers()!r})"
         )
-    return sorted(installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True)[0]
+    return sorted(
+        installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True
+    )[0]
 
 
 def _aad_access_token() -> str:
@@ -283,8 +285,11 @@ def _token_attrs_before(token: str):
     import struct
 
     tok_bytes = token.encode("utf-16-le")
-    return {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
-        f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes)}
+    return {
+        _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+            f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes
+        )
+    }
 
 
 def _translate_dollar(sql: str, params):
@@ -588,9 +593,13 @@ def connect(
         attrs_before = _token_attrs_before(token)
         if "Encrypt=" not in odbc:
             odbc += ";Encrypt=yes"
-    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit,
-                          attrs_before=attrs_before) if attrs_before else \
-        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    conn = (
+        pyodbc.connect(
+            odbc, timeout=timeout, autocommit=autocommit, attrs_before=attrs_before
+        )
+        if attrs_before
+        else pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    )
     try:
         conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
     except Exception:
