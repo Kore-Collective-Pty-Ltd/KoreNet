@@ -22,7 +22,7 @@
   },
   "eth_wallet": {
     "address": "0x5abe755abd2aa13f7504ea5fce6ea7d5dc9ae6b6",
-    "private_key": "0xc57f95325232fc84f385a5762592a404b85461e386c8bfb089d356e74d620706"
+    "private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED"
   },
   "blockchain_escrow": {
     "escrow_id": "ESC-KORE-USDT-DB-8D00FCAF-20251227055512",
@@ -38,7 +38,7 @@
       "wallet_id": "KORESAFE-KORE-USDT-DB-8D00FCAF-W1",
       "wallet_name": "KoreSafe Wallet 1",
       "address": "0xd2379cedb980d9285fe025a432d4bf24de0d7164",
-      "private_key": "0x7be19a2aa17ad4f863d2787c3ce0ad936a3e8e4eeaf538e4dce804fb6a5acbe9",
+      "private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED",
       "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-1-KORE-USDT-DB-8D00FCAF",
       "network": "ethereum-mainnet",
       "paired_vault_id": "KORE-USDT-DB-8D00FCAF",
@@ -71,7 +71,7 @@
       "wallet_id": "KORESAFE-KORE-USDT-DB-8D00FCAF-W2",
       "wallet_name": "KoreSafe Wallet 2",
       "address": "0x2a6198738b38e3f67c75eed5241a879947571ce6",
-      "private_key": "0xe15e136baa1f69bf3ae2c5979d339c481515eaaf97f481a74cdfe7337f3164a5",
+      "private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED",
       "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-2-KORE-USDT-DB-8D00FCAF",
       "network": "ethereum-mainnet",
       "paired_vault_id": "KORE-USDT-DB-8D00FCAF",
@@ -104,7 +104,7 @@
       "wallet_id": "KORESAFE-KORE-USDT-DB-8D00FCAF-W3",
       "wallet_name": "KoreSafe Wallet 3",
       "address": "0x8e336f4c5692f2f10d896ce1d7f4eb73dab89312",
-      "private_key": "0x88a32a71aaa1bd557a9c11bb383fca195a3ea44bed31b5a1b06b80a2f20f7294",
+      "private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED",
       "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-3-KORE-USDT-DB-8D00FCAF",
       "network": "ethereum-mainnet",
       "paired_vault_id": "KORE-USDT-DB-8D00FCAF",
@@ -339,7 +339,7 @@
           "wallet_id": "KORESAFE-KORE-USDT-DB-8D00FCAF-W1",
           "wallet_name": "KoreSafe Wallet 1",
           "address": "0xd2379cedb980d9285fe025a432d4bf24de0d7164",
-          "private_key": "0x7be19a2aa17ad4f863d2787c3ce0ad936a3e8e4eeaf538e4dce804fb6a5acbe9",
+          "private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED",
           "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-1-KORE-USDT-DB-8D00FCAF",
           "network": "ethereum-mainnet",
           "paired_vault_id": "KORE-USDT-DB-8D00FCAF",
@@ -372,7 +372,7 @@
           "wallet_id": "KORESAFE-KORE-USDT-DB-8D00FCAF-W2",
           "wallet_name": "KoreSafe Wallet 2",
           "address": "0x2a6198738b38e3f67c75eed5241a879947571ce6",
-          "private_key": "0xe15e136baa1f69bf3ae2c5979d339c481515eaaf97f481a74cdfe7337f3164a5",
+          "private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED",
           "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-2-KORE-USDT-DB-8D00FCAF",
           "network": "ethereum-mainnet",
           "paired_vault_id": "KORE-USDT-DB-8D00FCAF",
@@ -405,7 +405,7 @@
           "wallet_id": "KORESAFE-KORE-USDT-DB-8D00FCAF-W3",
           "wallet_name": "KoreSafe Wallet 3",
           "address": "0x8e336f4c5692f2f10d896ce1d7f4eb73dab89312",
-          "private_key": "0x88a32a71aaa1bd557a9c11bb383fca195a3ea44bed31b5a1b06b80a2f20f7294",
+          "private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED",
           "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-3-KORE-USDT-DB-8D00FCAF",
           "network": "ethereum-mainnet",
           "paired_vault_id": "KORE-USDT-DB-8D00FCAF",
@@ -472,7 +472,7 @@
     "eth_wallet": {
       "vault_id": "KORE-USDT-DB-8D00FCAF",
       "eth_wallet_address": "0x5abe755abd2aa13f7504ea5fce6ea7d5dc9ae6b6",
-      "eth_private_key": "0xc57f95325232fc84f385a5762592a404b85461e386c8bfb089d356e74d620706",
+      "eth_private_key": "REDACTED_COMPROMISED_KEY_ROTATION_REQUIRED",
       "key_vault_reference": "koreconfigsa/secrets/ETH-PRIVATE-KEY-KORE-USDT-DB-8D00FCAF",
       "timestamp": "2025-12-27T05:55:13.398594"
     }
