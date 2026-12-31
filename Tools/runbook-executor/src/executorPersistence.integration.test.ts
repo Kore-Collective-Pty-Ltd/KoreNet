@@ -1,46 +1,67 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { Pool } from 'pg';
-import { ExecutorPersistence } from './executorPersistence';
+import sql from 'mssql';
+import { Pool } from './sqlFacade';
+import { executorSqlConfig, SqlExecutorPersistence } from './executorPersistenceSql';
 import { importExecutorEvidence } from './executorEvidenceImport';
-import { migrateExecutorSchema } from './executorSchemaMigration';
 
-const connectionString = process.env['EXECUTOR_TEST_PG_URL'];
+const connectionString = process.env['EXECUTOR_TEST_SQL_CONNECTION_STRING'];
 const integration = connectionString ? describe : describe.skip;
 
-integration('executor persistence on isolated PostgreSQL', () => {
+function isolatedConfig(value: string): sql.config {
+  const config = executorSqlConfig({ EXECUTOR_SQL_CONNECTION_STRING: value, EXECUTOR_SQL_DATABASE: 'executor_test' });
+  if (config.server !== '127.0.0.1' || config.database !== 'executor_test') {
+    throw new Error('Integration database must be loopback executor_test');
+  }
+  return config;
+}
+
+test('integration configuration refuses non-loopback and non-test databases before connecting', () => {
+  expect(() => isolatedConfig('Server=example.invalid;Database=executor_test;Encrypt=true')).toThrow('loopback');
+  expect(() => isolatedConfig('Server=127.0.0.1;Database=KoreNetProd;Encrypt=true')).toThrow('expected database');
+  expect(() => isolatedConfig('Server=127.0.0.1;Database=executor_test;Encrypt=false')).toThrow('TLS');
+  expect(() => isolatedConfig('Server=127.0.0.1;Database=executor_test;TrustServerCertificate=true')).toThrow('TLS');
+  expect(isolatedConfig('Server=127.0.0.1;Database=executor_test;Encrypt=true')).toMatchObject({
+    server: '127.0.0.1', database: 'executor_test', options: { encrypt: true, trustServerCertificate: false },
+  });
+});
+
+integration('executor persistence on isolated SQL Server', () => {
   let pool: Pool;
-  let store: ExecutorPersistence;
+  let sqlPool: sql.ConnectionPool;
+  let config: sql.config;
+  let store: SqlExecutorPersistence;
+  let initialMigration: Awaited<ReturnType<SqlExecutorPersistence['migrate']>>;
   const tenantId = randomUUID();
-  const schema = readFileSync(path.join(__dirname, '..', 'runtime', 'executor-persistence.sql'), 'utf8');
+  const schema = readFileSync(path.join(__dirname, '..', 'runtime', 'executor-persistence.mssql.sql'), 'utf8');
   const claim = () => ({ tenantId, correlationId: randomUUID(), runbookId: 'RB-INTEGRATION-TEST',
     idempotencyKey: randomUUID(), parametersSha256: 'a'.repeat(64), authorityId: 'test-authority', acceptanceReceipt: { test: true } });
   beforeAll(async () => {
-    const url = new URL(connectionString!);
-    if (url.hostname !== '127.0.0.1' || url.pathname !== '/executor_test') throw new Error('Integration database must be local executor_test');
-    pool = new Pool({ connectionString, ssl: false, max: 12 });
-    store = new ExecutorPersistence(pool, 'executor_test');
-    await pool.query(schema);
+    config = isolatedConfig(connectionString!);
+    sqlPool = new sql.ConnectionPool(config);
+    pool = new Pool(config);
+    store = new SqlExecutorPersistence(sqlPool, 'executor_test');
+    initialMigration = await store.migrate(schema);
     await store.assertReady();
   });
-  afterAll(async () => { await pool?.end(); });
+  afterAll(async () => { await Promise.all([pool?.end(), sqlPool?.close()]); });
 
   test('migration is checksum-bound, repeatable and preserves existing records', async () => {
     const input = claim();
     await store.claim(input);
-    expect(await migrateExecutorSchema(pool, 'executor_test', schema)).toMatchObject({ applied: true, verified: true });
-    expect(await migrateExecutorSchema(pool, 'executor_test', schema)).toMatchObject({ applied: false, verified: true });
+    expect(initialMigration).toMatchObject({ applied: expect.any(Boolean), verified: true });
+    expect(await store.migrate(schema)).toMatchObject({ applied: false, verified: true });
     expect(await store.getRun(tenantId, input.correlationId)).toMatchObject({ phase: 'DISPATCHING' });
-    await expect(migrateExecutorSchema(pool, 'executor_test', schema.replace('COMMIT;', 'SELECT 1;\nCOMMIT;'))).rejects.toThrow('checksum');
-    await expect(migrateExecutorSchema(pool, 'wrong_database', schema)).rejects.toThrow('identity');
+    await expect(store.migrate(schema.replace('COMMIT TRANSACTION;', 'SELECT 1;\nCOMMIT TRANSACTION;'))).rejects.toThrow('checksum');
+    await expect(new SqlExecutorPersistence(sqlPool, 'wrong_database').migrate(schema)).rejects.toThrow('identity');
     expect(await store.getRun(tenantId, input.correlationId)).toMatchObject({ phase: 'DISPATCHING' });
   });
 
   test('schema can be applied repeatedly without losing records', async () => {
     const input = claim();
     await store.claim(input);
-    await pool.query(schema);
+    expect(await store.migrate(schema)).toMatchObject({ applied: false, verified: true });
     expect(await store.getRun(tenantId, input.correlationId)).toMatchObject({ phase: 'DISPATCHING' });
   });
 
@@ -111,15 +132,15 @@ integration('executor persistence on isolated PostgreSQL', () => {
     const content = Buffer.from([0, 1, 255, 100]);
     await store.putArtifact(tenantId, input.correlationId, 'bank-response', content);
     await store.finish(tenantId, input.correlationId, 'UNKNOWN', { submissionAttempted: true, amount: '1.00' });
-    const restartedPool = new Pool({ connectionString, ssl: false });
+    const restartedPool = new sql.ConnectionPool(config);
     try {
-      const restarted = new ExecutorPersistence(restartedPool, 'executor_test');
+      const restarted = new SqlExecutorPersistence(restartedPool, 'executor_test');
       expect(await restarted.getArtifact(tenantId, input.correlationId, 'bank-response')).toEqual(content);
       expect(await restarted.getRun(tenantId, input.correlationId)).toMatchObject({ phase: 'UNKNOWN', result: { amount: '1.00' } });
       expect(await restarted.claim(input)).toBe(false);
       expect(await restarted.getRun(randomUUID(), input.correlationId)).toBeNull();
       expect(await restarted.getArtifact(randomUUID(), input.correlationId, 'bank-response')).toBeNull();
-    } finally { await restartedPool.end(); }
+    } finally { await restartedPool.close(); }
   });
 
   test('evidence is immutable and terminal outcomes cannot be overwritten', async () => {
