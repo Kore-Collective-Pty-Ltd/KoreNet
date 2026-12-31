@@ -270,6 +270,35 @@ class BuilderTests(unittest.TestCase):
         with self.assertRaises(builder.EnvelopeBuildError):
             builder.plan(self.tmp, AS_OF, "production")
 
+    def test_new_admission_without_pairing_evidence_remains_blocked(self):
+        self.build()
+        roots = json.loads((self.tmp / builder.REGISTRY_REL).read_text(encoding="utf-8"))
+        roots["members"].append(
+            {
+                "bankNodeId": "gamma",
+                "bic": "GAMMZZ00",
+                "bankName": "Gamma",
+                "jurisdiction": "ZZ",
+                "membership": "ADMITTED",
+                "pairingId": "BAP-GAMMA-001",
+                "routes": ["SWIFT"],
+                "evidence": "owner-admission",
+            }
+        )
+        self.write(builder.REGISTRY_REL, roots)
+        self.build()
+        envelope = self.envelope("gamma")
+        self.assertEqual(envelope["memberNode"]["state"], "BLOCKED")
+        self.assertFalse(envelope["memberNode"]["live"])
+        self.assertFalse(envelope["memberNode"]["runtimeConnectivityVerified"])
+        index = json.loads(
+            (self.tmp / builder.OUT_DIR_REL / "index.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(index["memberCount"], 3)
+        self.assertEqual(
+            {row["bankNodeId"] for row in index["members"]}, {"alpha", "beta", "gamma"}
+        )
+
     def test_envelopes_route_to_member_topic(self):
         self.build()
         routing = self.envelope("alpha")["routing"]
