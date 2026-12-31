@@ -167,6 +167,7 @@ class Sources:
     schema: SourceFile
     registry: SourceFile
     manifests: dict[str, SourceFile] = field(default_factory=dict)
+    conflicts: dict[str, list[SourceFile]] = field(default_factory=dict)
     dsms: list[SourceFile] = field(default_factory=list)
 
 
@@ -203,12 +204,15 @@ def load_sources(root: Path) -> Sources:
                 continue
             if not node_id:
                 raise EnvelopeBuildError(f"pairing manifest {path} has no bankNodeId")
-            if node_id in sources.manifests:
-                raise EnvelopeBuildError(
-                    f"duplicate pairing manifest for {node_id}: "
-                    f"{sources.manifests[node_id].rel} and {rel_path(root, path)}"
-                )
-            sources.manifests[node_id] = SourceFile(rel_path(root, path), digest, data)
+            candidate = SourceFile(rel_path(root, path), digest, data)
+            if node_id in sources.conflicts:
+                sources.conflicts[node_id].append(candidate)
+            elif node_id in sources.manifests:
+                sources.conflicts[node_id] = [
+                    sources.manifests.pop(node_id), candidate
+                ]
+            else:
+                sources.manifests[node_id] = candidate
 
     dsm_dir = root / DSM_DIR_REL
     if dsm_dir.is_dir():
@@ -339,6 +343,17 @@ def member_body(
         member, manifest, desk, as_of
     )
 
+    conflicts = sources.conflicts.get(member["bankNodeId"], [])
+    if conflicts:
+        reasons = ["DUPLICATE_PAIRING_MANIFEST"] + [
+            reason for reason in reasons if reason != "NO_PAIRING_MANIFEST_ON_DISK"
+        ]
+        manifest_summary = {
+            "present": True,
+            "conflict": True,
+            "refs": [candidate.rel for candidate in conflicts],
+        }
+
     evidence_refs = [
         {
             "ref": sources.registry.rel,
@@ -352,6 +367,14 @@ def member_body(
             {
                 "ref": manifest.rel,
                 "sha256": manifest.sha256,
+                "kind": "ksscp-pairing-manifest",
+            }
+        )
+    for candidate in conflicts:
+        evidence_refs.append(
+            {
+                "ref": candidate.rel,
+                "sha256": candidate.sha256,
                 "kind": "ksscp-pairing-manifest",
             }
         )
@@ -434,7 +457,7 @@ def member_body(
             "namespace": SB_NAMESPACE,
             "topic": MEMBER_TOPIC,
             "messageIdSource": "eventId",
-            "publishState": "PUBLISHABLE",
+            "publishState": "BLOCKED" if sources.conflicts else "PUBLISHABLE",
             "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under "
             + PUBLISH_RECEIPTS_DIR_REL
             + ".",
@@ -462,6 +485,10 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
                 "registry": sources.registry.sha256,
                 "manifests": {
                     k: v.sha256 for k, v in sorted(sources.manifests.items())
+                },
+                "conflicts": {
+                    k: {v.rel: v.sha256 for v in values}
+                    for k, values in sorted(sources.conflicts.items())
                 },
                 "dsms": {d.rel: d.sha256 for d in sources.dsms},
                 "environment": environment,
@@ -641,6 +668,11 @@ def servicebus_sender_factory():  # pragma: no cover - exercised against live Se
 
 def publish(root: Path, result: BuildResult, send) -> dict[str, Any]:
     """Publish committed envelopes. Refuses when they are out of sync with sources."""
+    conflicts = load_sources(root).conflicts
+    if conflicts:
+        raise EnvelopeBuildError(
+            f"refusing to publish unresolved pairing conflicts: {sorted(conflicts)}"
+        )
     problems = check(root, result)
     if problems:
         raise EnvelopeBuildError(
