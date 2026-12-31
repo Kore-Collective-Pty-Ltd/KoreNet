@@ -82,7 +82,7 @@ public sealed class V11_DatabaseHealthVerificationVerifier : ISectionVerifier
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name LIKE 'genesis_%'";
-                var schemaCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
+                var schemaCount = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 schemasDeployed = schemaCount > 0;
                 await conn.CloseAsync();
             }
@@ -102,7 +102,7 @@ public sealed class V11_DatabaseHealthVerificationVerifier : ISectionVerifier
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT COUNT(*) FROM genesis_core.[__EFMigrationsHistory]";
-                var migCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
+                var migCount = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 migrationsPresent = migCount > 0;
                 await conn.CloseAsync();
             }
@@ -126,8 +126,15 @@ public sealed class V11_DatabaseHealthVerificationVerifier : ISectionVerifier
                 using var conn = KoreNet.Common.Persistence.KoreDb.CreateResolved(connectionString);
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT COUNT(*) FROM sys.dm_tran_locks WHERE request_status <> 'GRANT'";
-                var lockCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
+                // Measure actual blocking chains, not mere lock waits: any ungranted lock is
+                // normal transient contention on a production database, so the original count
+                // could never pass in production and carried no signal. A waiting task blocked
+                // by another session is the unit of genuine blocking. Visibility note: without
+                // VIEW DATABASE PERFORMANCE STATE SQL Server exposes only the caller's own
+                // session, which is excluded — full-visibility operation of this control
+                // requires that grant on the workload identity.
+                cmd.CommandText = "SELECT COUNT(*) FROM sys.dm_os_waiting_tasks WHERE blocking_session_id IS NOT NULL AND blocking_session_id <> 0 AND session_id <> @@SPID";
+                var lockCount = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 noBlockingLocks = lockCount == 0;
                 await conn.CloseAsync();
             }

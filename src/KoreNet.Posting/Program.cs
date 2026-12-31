@@ -11,11 +11,20 @@ using Common.Fabric.Genesis.Activation;
 using KoreNet.Common.Persistence;
 using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.GenesisFinalization.Host;
+using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
+
+builder.Services.AddApplicationInsightsTelemetry();
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource
+        .AddService("korenet-posting", serviceVersion: "7.7.7"))
+    .WithTracing(tracing => tracing
+        .AddSource("KoreNet.Posting")
+        .AddAspNetCoreInstrumentation());
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();

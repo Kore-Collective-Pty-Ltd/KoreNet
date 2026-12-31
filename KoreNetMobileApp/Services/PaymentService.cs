@@ -15,7 +15,9 @@ public class PaymentService : IPaymentService
     public async Task<List<Payment>> GetAllPaymentsAsync(CancellationToken cancellationToken = default)
     {
         var result = await _apiService.GetPaymentsAsync(cancellationToken);
-        return result.Success && result.Data != null ? result.Data : new List<Payment>();
+        if (!result.Success || result.Data is null)
+            throw new InvalidOperationException(result.Error?.UserMessage ?? "Payments unavailable.");
+        return result.Data;
     }
 
     public async Task<Payment?> GetPaymentByIdAsync(Guid paymentId, CancellationToken cancellationToken = default)

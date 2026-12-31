@@ -49,6 +49,8 @@ def test_missing_identity():
         {},
         {"subject": {"agent_id": "other", "recipients": ["me"]}},
         {"subject": {"agent_id": "agent", "recipients": ["*"]}},
+        {"subject": {"agent_id": "agent", "recipients": ["FLEET"]}},
+        {"subject": {"agent_id": "agent", "recipients": [" me "]}},
     ],
 )
 def test_invalid_binding(bindings):
@@ -100,3 +102,41 @@ def test_recipient_and_correlation_isolation():
     assert len(result["changes"]) == 1
     assert result["changes"][0]["value"]["verified"] is False
     assert result["completeness"] == "UNKNOWN"
+
+
+def test_historical_ack_is_diagnostic_only():
+    from datetime import datetime, timezone
+
+    def record(kind, recipient):
+        return SimpleNamespace(
+            stored_at=datetime.now(timezone.utc),
+            payload={
+                "key": "ack",
+                "value": {
+                    "kind": kind,
+                    "to": recipient,
+                    "inReplyTo": "target",
+                    "verified": True,
+                },
+            },
+        )
+
+    with patch.dict(
+        os.environ,
+        AGENT_MAIL_RECIPIENT_BINDINGS=json.dumps(
+            {"subject": {"agent_id": "agent", "recipients": ["me"]}}
+        ),
+    ):
+        result = handler(
+            [
+                record("agent-ack", "me"),
+                record("agent-ack", "other"),
+                record("agent-ack", ["me"]),
+                record("agent-ack", "fleet"),
+                record("memory", "me"),
+            ]
+        )(request(), "target")
+    assert len(result["changes"]) == 1
+    assert result["changes"][0]["value"]["kind"] == "agent-ack"
+    assert result["changes"][0]["value"]["verified"] is False
+    assert result["senderVerification"] == "UNVERIFIED"
