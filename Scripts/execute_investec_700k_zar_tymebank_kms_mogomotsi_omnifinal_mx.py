@@ -105,7 +105,7 @@ from payment_idempotency import (  # noqa: E402
     wire_idempotency_key,
 )
 
-from scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
+from Scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -69,7 +69,7 @@ from payment_idempotency import (  # noqa: E402
     wire_idempotency_key,
 )
 
-from scripts.pay_pack_v7_7_7_locked_template import (
+from Scripts.pay_pack_v7_7_7_locked_template import (
     FinalPackPDFGenerator,
     generate_final_pack_for_transaction,
 )
