@@ -98,6 +98,20 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: benjii-lick-hmac-key
+            # Recipient receipt trust is public-key-only and independently provisioned.
+            # Missing configuration leaves commit mode off; no private key is mounted here.
+            - name: BENJII_AGENT_MAIL_COMMIT_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-agent-mail-receipt-trust
+                  key: commit-enabled
+                  optional: true
+            - name: AGENT_MAIL_RECEIPT_KEYS
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-agent-mail-receipt-trust
+                  key: public-keys.json
+                  optional: true
             # Internal-authoritative General Benjii Command Center
             # (GeneralBenjii.CommandCenter.Module, service `benjii`).
             - name: GENERAL_BENJII_URL
