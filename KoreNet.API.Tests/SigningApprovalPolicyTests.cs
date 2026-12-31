@@ -1,8 +1,12 @@
+using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Services;
 using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using Xunit;
 
 namespace KoreNet.API.Tests;
@@ -100,6 +104,47 @@ public class SigningApprovalPolicyTests
             Assert.False(SigningApprovalPolicy.OwnerInitiated(config, null, SigningApprovalPolicy.Owner));
         }
         finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void ApprovalVerifierRejectsIdenticalRsaKeysInDifferentPemEncodings()
+    {
+        using var agent = RSA.Create(2048);
+        using var portal = RSA.Create(2048);
+        var now = DateTime.UtcNow.AddSeconds(-1);
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, SigningApprovalPolicy.Agent),
+            new Claim(JwtRegisteredClaimNames.Iat, EpochTime.GetIntDate(now).ToString(CultureInfo.InvariantCulture),
+                ClaimValueTypes.Integer64),
+            new Claim("reason", "Synthetic read-only verification"),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new Claim("kind", "queue"),
+            new Claim("item", "synthetic-test-item"),
+            new Claim("revision", "synthetic-test-revision"),
+            new Claim("decision", "READ")
+        };
+        var token = new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+            issuer: SigningApprovalPolicy.Agent,
+            audience: "korenet-internal-approval",
+            claims: claims,
+            notBefore: now,
+            expires: now.AddSeconds(90),
+            signingCredentials: new SigningCredentials(new RsaSecurityKey(agent), SecurityAlgorithms.RsaSha256)));
+
+        var agentPem = agent.ExportSubjectPublicKeyInfoPem();
+        IConfiguration Trust(string? portalPem) => new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Signing:IronSheikhPublicKey"] = agentPem,
+                ["Signing:PortalPublicKey"] = portalPem
+            }).Build();
+
+        Assert.NotNull(SigningApprovalPolicy.Verify(Trust(portal.ExportSubjectPublicKeyInfoPem()), token, read: true));
+        Assert.NotNull(SigningApprovalPolicy.Verify(Trust(null), token, read: true));
+        Assert.Null(SigningApprovalPolicy.Verify(Trust(agentPem), token, read: true));
+        Assert.Null(SigningApprovalPolicy.Verify(Trust(agent.ExportRSAPublicKeyPem()), token, read: true));
+        Assert.Null(SigningApprovalPolicy.Verify(Trust("invalid-test-public-key"), token, read: true));
     }
 
     [Fact]

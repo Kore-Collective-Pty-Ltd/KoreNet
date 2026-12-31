@@ -169,11 +169,22 @@ public static class SigningApprovalPolicy
             if (issuer is not ("signing-portal" or Agent)) return null;
             var agent = issuer == Agent;
             var pem = config[agent ? "Signing:IronSheikhPublicKey" : "Signing:PortalPublicKey"];
-            if (string.IsNullOrWhiteSpace(pem) || config["Signing:IronSheikhPublicKey"] == config["Signing:PortalPublicKey"])
+            var otherPem = config[agent ? "Signing:PortalPublicKey" : "Signing:IronSheikhPublicKey"];
+            if (string.IsNullOrWhiteSpace(pem) || pem == otherPem)
                 return null;
             using var rsa = RSA.Create();
             rsa.ImportFromPem(pem);
             if (rsa.KeySize < 2048) return null;
+            // PEM text can differ while representing the same RSA public key.
+            // Compare canonical public-key encodings, not the supplied text.
+            if (!string.IsNullOrWhiteSpace(otherPem))
+            {
+                using var other = RSA.Create();
+                other.ImportFromPem(otherPem);
+                if (CryptographicOperations.FixedTimeEquals(
+                    rsa.ExportSubjectPublicKeyInfo(), other.ExportSubjectPublicKeyInfo()))
+                    return null;
+            }
             var claims = handler.ValidateToken(token, new TokenValidationParameters
             {
                 ValidateIssuer = true, ValidateAudience = true, RequireExpirationTime = true,
