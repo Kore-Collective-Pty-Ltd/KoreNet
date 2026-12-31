@@ -161,6 +161,13 @@ namespace KoreNet.API.Services.Gateway
                     BaseUrlEnvVar = "KORS_URL",
                     DefaultBaseUrl = "http://kors-golive.default.svc.cluster.local:8080",
                     StatusPath = "/health", Description = "KORS go-live readiness control plane (read status only; no go-live via gateway)." },
+
+            // Signing portal readiness only. Signing, approval and override stay
+            // behind the portal's own Entra session and are never gateway-invocable.
+            new() { Key = "signing-portal", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "SIGNING_PORTAL_URL",
+                    DefaultBaseUrl = "http://signing-portal.default.svc.cluster.local:8080",
+                    StatusPath = "/health/ready", Description = "Signing portal readiness (read status only; no signing via gateway)." },
         };
 
         public static SovereignEndpoint? Find(string key)

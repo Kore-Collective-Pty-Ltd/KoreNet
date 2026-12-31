@@ -137,8 +137,11 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
         "http://koreoracle.korenet.svc.cluster.local:8080",
         "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local",
         "http://korenet-watchdog.korenet.svc.cluster.local:8080",
+        "http://signing-portal.default.svc.cluster.local:8080",
     ):
         assert endpoint in compiled_registry
+    # #9971: readiness must stay a control-plane (GET-only) surface, never POSTable.
+    assert 'Key = "signing-portal", Kind = SovereignSurfaceKind.ControlPlane' in compiled_registry
     assert "http://apex-elite.default.svc.cluster.local" not in compiled_registry
     assert "http://koreops-pnr.default.svc.cluster.local" not in compiled_registry
 
