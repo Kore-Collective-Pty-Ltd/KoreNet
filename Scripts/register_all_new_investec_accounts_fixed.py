@@ -4,14 +4,15 @@ Register ALL NEW Investec Accounts Across Multiple Regions
 Uses the same format as the successful register_investec_accounts.py script
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+import requests
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

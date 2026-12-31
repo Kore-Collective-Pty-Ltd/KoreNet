@@ -97,8 +97,6 @@ from requests.exceptions import RequestException
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import urllib3
-from scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
-
 from payment_idempotency import (  # noqa: E402
     DuplicateSubmission,
     IndeterminateSubmission,
@@ -106,6 +104,8 @@ from payment_idempotency import (  # noqa: E402
     payment_post,
     wire_idempotency_key,
 )
+
+from scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

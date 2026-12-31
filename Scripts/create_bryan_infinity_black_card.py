@@ -6,11 +6,12 @@ Physical card for collection at Investec Grayston + Virtual card + Portal creden
 
 import json
 import os
-import sys
 import secrets
 import string
-import requests
+import sys
 from datetime import datetime, timedelta
+
+import requests
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

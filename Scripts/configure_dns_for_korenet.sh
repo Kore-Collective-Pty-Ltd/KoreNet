@@ -55,9 +55,9 @@ echo ""
 create_or_update_record() {
     local record_name="$1"
     local ip="$2"
-    
+
     echo -n "Configuring A record: ${record_name}.${DNS_ZONE} -> ${ip} ... "
-    
+
     if az network dns record-set a create-or-update \
         -g "$RESOURCE_GROUP" \
         -z "$DNS_ZONE" \

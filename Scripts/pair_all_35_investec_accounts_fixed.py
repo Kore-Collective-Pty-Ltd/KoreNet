@@ -4,14 +4,15 @@ Pair ALL 35 Investec Accounts with Investec Node
 Creates institutional vaults and pairs each account with its vault
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+import requests
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -3,13 +3,14 @@
 Register Aloysius Christopher Obinna Grandson at Investec
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
 from datetime import datetime, timezone
+
+import requests
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

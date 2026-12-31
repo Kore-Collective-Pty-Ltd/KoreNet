@@ -8,14 +8,15 @@ Registers 28 new accounts at Investec with LICK authentication:
 - 3 company accounts at Investec South Africa (Ambient, Morrison Connect, Strategic Five)
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+import requests
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

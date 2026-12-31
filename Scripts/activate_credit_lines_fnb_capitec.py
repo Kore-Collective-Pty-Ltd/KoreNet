@@ -46,17 +46,18 @@ Generates comprehensive confirmation documentation with sovereign certificates a
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
 from datetime import datetime, timezone
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+
+import requests
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
 REPO_ROOT = os.environ.get(

@@ -66,11 +66,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import jwt
 import requests
-
-from payment_idempotency import (  # noqa: E402
-    PaymentAlreadyExecuted,
-    PaymentIdempotency,
-)
+from payment_idempotency import PaymentAlreadyExecuted, PaymentIdempotency  # noqa: E402
 from reportlab.graphics.barcode import code128
 
 # PDF generation

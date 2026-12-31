@@ -4,9 +4,9 @@ Comprehensive script to apply omniversal integration across all 73 KoreNet modul
 This script enhances all modules with AI/ML, monitoring, orchestration, and validation capabilities.
 """
 
+import glob
 import os
 import re
-import glob
 from pathlib import Path
 
 REPO_ROOT = os.environ.get(
@@ -119,11 +119,11 @@ app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "'
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "'''
             + module_name.replace(".Module", "")
             + '''", version = "7.7.7" }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
     module = "'''
             + module_name.replace(".Module", "")
-            + """", 
+            + """",
     version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,

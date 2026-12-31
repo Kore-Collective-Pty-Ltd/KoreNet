@@ -24,42 +24,42 @@ UV Variants:
 - Standard, Universal, Visibility, OmniVision, Celestial, Sovereign
 """
 
-import json
+import base64
 import hashlib
 import hmac
-import base64
-import uuid
-import time
+import json
 import os
 import sys
-from datetime import datetime, timezone, timedelta
-from pathlib import Path
-from typing import Dict, List, Any, Optional
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 REPO_ROOT = os.environ.get(
     "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
 
 try:
+    from reportlab.graphics import renderPDF
+    from reportlab.graphics.shapes import Drawing, Line, Rect, String
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.units import inch, cm, mm
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        HRFlowable,
+        Image,
+        KeepTogether,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
-        HRFlowable,
-        KeepTogether,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-    from reportlab.graphics.shapes import Drawing, Rect, String, Line
-    from reportlab.graphics import renderPDF
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -67,7 +67,8 @@ except ImportError:
     print("WARNING: reportlab not available, PDF generation will be limited")
 
 try:
-    from PIL import Image as PILImage, ImageDraw, ImageFont
+    from PIL import Image as PILImage
+    from PIL import ImageDraw, ImageFont
 
     PIL_AVAILABLE = True
 except ImportError:
@@ -1031,16 +1032,16 @@ def generate_pdf_statement(
 
     compliance_text = """
     This Open Banking Statement has been generated in compliance with:
-    
+
     - South African Reserve Bank (SARB) regulations
     - Financial Intelligence Centre Act (FICA)
     - Protection of Personal Information Act (POPIA)
     - Open Banking Standards (PSD2 equivalent)
     - KoreNet Financial Infrastructure Standards
-    
-    All transactions have been authenticated using the complete LICK authentication 
+
+    All transactions have been authenticated using the complete LICK authentication
     stack (15 variants) and UV (Universal Visibility) authentication stack (6 variants).
-    
+
     Digital signatures and cryptographic proofs are available for audit purposes.
     """
     elements.append(Paragraph(compliance_text, normal_style))

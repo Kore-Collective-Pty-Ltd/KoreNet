@@ -16,35 +16,36 @@ All operations are authenticated with Universal LICK (HMAC-SHA256) signatures
 and executed via production APIs.
 """
 
-import os
-import sys
-import json
-import hmac
 import hashlib
-import uuid
+import hmac
+import json
+import os
 import random
-import requests
-from datetime import datetime, timezone, timedelta
+import sys
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch
+from datetime import datetime, timedelta, timezone
+
+import requests
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
 
 sys.path.insert(0, REPO_ROOT + "/scripts")
 from generate_genuine_hsbc_account_confirmation import (
-    generate_valid_uk_account_number,
     calculate_iban_check_digits,
     generate_lick_signature,
+    generate_valid_uk_account_number,
 )
 
 REPO_ROOT = os.environ.get(

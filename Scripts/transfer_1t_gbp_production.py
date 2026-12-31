@@ -11,11 +11,11 @@ This script executes:
 All operations are authenticated with Universal LICK (HMAC-SHA256) signatures.
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import uuid
 from datetime import datetime, timezone
 
