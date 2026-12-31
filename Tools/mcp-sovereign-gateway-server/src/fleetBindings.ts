@@ -8,6 +8,9 @@ const SERVICE_ALIASES: Record<string, string> = {
 
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(server)) throw new Error('Invalid fleet MCP server name');
+  // Bob is the dedicated mTLS executor only — it has no generic fleet endpoint.
+  // Surface the correct path rather than an opaque upstream 401.
+  if (server === 'bob') throw new Error('bob is the dedicated mTLS executor — use executor.readiness / executor.requirements, not a generic fleet call');
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
   // K-ALEF and MQSGA share Service kalef but expose distinct MCP paths
   // (services/kalef/k8s.yaml, config/fleet/mcp-hub.json). Keep overrides

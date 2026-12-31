@@ -72,6 +72,11 @@ spec:
               value: "http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/mcp"
             - name: SOVEREIGN_GATEWAY_URL
               value: "http://korenet-api.default.svc.cluster.local"
+            # Call the portal over its ClusterIP Service. The public ingress
+            # zero-trust gate probe rejects the workload-identity token
+            # contract; in-cluster traffic is already inside the trusted CIDR.
+            - name: OMEGA_PORTAL_BASE_URL
+              value: "http://omegaomega-korenet-portal.default.svc.cluster.local"
             # SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and
             # SOVEREIGN_MCP_AUTH_TOKEN are injected from Key Vault via the
             # Secrets Store CSI driver — never hardcoded here.
