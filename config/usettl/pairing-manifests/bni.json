@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-BNINIDJA-KORE-ID-001",
   "bankNodeId": "bni",
   "edgeNodeId": "agent-bni",

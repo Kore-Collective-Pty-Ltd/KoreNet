@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-HAMRKN22-KORE-KN-001",
   "bankNodeId": "hamilton-reserve",
   "edgeNodeId": "agent-hamilton-reserve",

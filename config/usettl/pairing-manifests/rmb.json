@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-FIRNZAJJ-KORE-RMB-001",
   "bankNodeId": "rmb",
   "edgeNodeId": "agent-rmb",

@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-MACQAU2S-KORE-AU-001",
   "bankNodeId": "macquarie",
   "edgeNodeId": "agent-macquarie",
