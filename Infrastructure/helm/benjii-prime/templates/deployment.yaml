@@ -1,3 +1,6 @@
+{{- if .Values.autoscaling.enabled }}
+{{- fail "Benjii Prime authority cannot use HPA; use a separate consumer deployment" }}
+{{- end }}
 {{- if .Values.agentMailCommit.enabled }}
 {{- if not .Values.persistence.enabled }}
 {{- fail "agentMailCommit requires durable persistence" }}
