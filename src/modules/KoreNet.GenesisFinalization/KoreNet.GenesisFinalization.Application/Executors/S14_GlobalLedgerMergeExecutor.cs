@@ -80,6 +80,29 @@ public sealed class S14_GlobalLedgerMergeExecutor : ISectionExecutor
                 ErrorJson = JsonSerializer.Serialize(new { error = "reconciliation_set_incomplete_or_conflicting" })
             };
         }
+        // Stamp the truthful merge strategy on any reconciliation job that
+        // predates strategy recording (S13 now sets it at creation). The S14
+        // executor verifies reconciliation records only; no merge is executed.
+        var unstamped = allJobs.Where(j => string.IsNullOrWhiteSpace(j.MergeStrategyJson)).ToList();
+        foreach (var job in unstamped)
+        {
+            job.SetMergeStrategy(JsonSerializer.Serialize(new
+            {
+                strategy = "verification-only-reconciliation",
+                mergeExecuted = false,
+                verificationOnly = true,
+                ledgerType = job.LedgerType.ToString(),
+                runId = job.RunId,
+                designedBy = "S14_GlobalLedgerMergeExecutor",
+                note = "retroactive stamp: reconciliation record verified, no merge executed"
+            }));
+            await _mergeJobRepo.UpdateAsync(job, ct);
+        }
+        if (unstamped.Count > 0)
+        {
+            await _mergeJobRepo.SaveChangesAsync(ct);
+        }
+
         var detail = JsonSerializer.Serialize(new
         {
             recordsVerified = allJobs.Count, evidenceSource = evidence.Source,
