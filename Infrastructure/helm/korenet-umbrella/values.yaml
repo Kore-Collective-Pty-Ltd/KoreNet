@@ -2370,7 +2370,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261231-b223b48f5604"
   service:
     type: ClusterIP
     http:
@@ -2417,7 +2417,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261231-b223b48f5604"
   service:
     type: ClusterIP
     http:
