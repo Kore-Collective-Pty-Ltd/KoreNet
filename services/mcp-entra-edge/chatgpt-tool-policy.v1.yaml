@@ -53,6 +53,10 @@ tiers:
     exposed: true
     prohibited: false
     description: Starts orchestration. Opened to ChatGPT by owner decision 2026-11-29.
+  ENTITLEMENT_REQUEST:
+    exposed: false
+    prohibited: false
+    description: Prepares independently approved Entra entitlement requests or revocations. Never performs consent or role assignment.
   UNBOUNDED_PROXY:
     exposed: false
     prohibited: true
@@ -68,6 +72,15 @@ tools:
   korenet.discover: READ
   executor.readiness: READ
   executor.requirements: READ
+  entra.entitlement.discover: READ
+  entra.entitlement.status: READ
+  entra.entitlement.plan: READ
+  entra.entitlement.validate: READ
+  entra.entitlement.request: ENTITLEMENT_REQUEST
+  entra.entitlement.approval_status: READ
+  entra.entitlement.reconcile: READ
+  entra.entitlement.audit: READ
+  entra.entitlement.revocation_request: ENTITLEMENT_REQUEST
   sentinel.health: READ
   sentinel.overview: READ
   finality.requirements: READ

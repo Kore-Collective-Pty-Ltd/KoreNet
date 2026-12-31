@@ -45,6 +45,8 @@ import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { createSecretlessOAuthRouter, parseRedirectUris } from './secretlessOAuth.js';
+import { entraEntitlementOperation, type EntitlementOperation } from './entraEntitlement.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
@@ -1990,6 +1992,50 @@ function createMcpServer(): McpServer {
     }
   );
 
+  const entitlementOperations: EntitlementOperation[] = [
+    'entra.entitlement.discover',
+    'entra.entitlement.status',
+    'entra.entitlement.plan',
+    'entra.entitlement.validate',
+    'entra.entitlement.request',
+    'entra.entitlement.approval_status',
+    'entra.entitlement.reconcile',
+    'entra.entitlement.audit',
+    'entra.entitlement.revocation_request',
+  ];
+  for (const operation of entitlementOperations) {
+    const readOnly = ['entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan', 'entra.entitlement.validate', 'entra.entitlement.approval_status', 'entra.entitlement.reconcile', 'entra.entitlement.audit'].includes(operation);
+    (mcpServer.tool as any)(
+      operation,
+      readOnly
+        ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
+        : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
+      z.object({
+        correlationId: z.string().uuid().optional(),
+        tenantId: z.string().uuid().optional(),
+        principalId: z.string().uuid().optional(),
+        scopes: z.union([z.string(), z.array(z.string())]).optional(),
+        roles: z.union([z.string(), z.array(z.string())]).optional(),
+        audience: z.string().optional(),
+        issuer: z.string().optional(),
+        tokenTenantId: z.string().uuid().optional(),
+        exp: z.number().optional(),
+      }).passthrough(),
+      async (args: Record<string, unknown>) => {
+        const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
+        return tool(operation, corrId, async () => toolResult(
+          corrId,
+          'LOCAL_IMPLEMENTATION',
+          'microsoft-graph',
+          `/v1.0/applications`,
+          readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
+          'No automatic consent, grant, approval or revocation',
+          await entraEntitlementOperation(operation, args, corrId),
+        ));
+      },
+    );
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.catalogue',
@@ -3359,6 +3405,21 @@ async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): 
 }
 
 const app = express();
+if (process.env['SOVEREIGN_SECRETLESS_OAUTH_ENABLED'] === 'true') {
+  const redirectUris = parseRedirectUris(process.env['OAUTH_REDIRECT_URIS']);
+  if (!redirectUris.length) throw new Error('Secretless OAuth requires an approved redirect URI');
+  app.use(createSecretlessOAuthRouter({
+    tenantId: ENTRA_TENANT_ID,
+    clientId: ENTRA_CLIENT_ID,
+    publicBaseUrl: PUBLIC_BASE_URL,
+    redirectUris,
+    tokenFile: process.env['AZURE_FEDERATED_TOKEN_FILE'],
+    verifyAccessToken: entraTokenClaims,
+    onFailure: (action, reason) => {
+      void routeError(uuidv4(), 'OAUTH_FAILURE', 'Sovereign Gateway OAuth failed', { action, reason });
+    },
+  }));
+}
 
 // ---------------------------------------------------------------------------
 // REST bridge for ChatGPT Custom GPT Actions (Plus-tier path: no custom MCP
@@ -3434,6 +3495,18 @@ async function omegaReadDispatch(name: string, args: Record<string, unknown>, co
 }
 
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
+  if (name.startsWith('entra.entitlement.')) {
+    const readOnly = ['entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan', 'entra.entitlement.validate', 'entra.entitlement.approval_status', 'entra.entitlement.reconcile', 'entra.entitlement.audit'].includes(name);
+    return toolResult(
+      corrId,
+      'LOCAL_IMPLEMENTATION',
+      'microsoft-graph',
+      '/v1.0/applications',
+      readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
+      'No automatic consent, grant, approval or revocation',
+      await entraEntitlementOperation(name as EntitlementOperation, args, corrId),
+    );
+  }
   switch (name) {
     case 'cards.health':
     case 'atomic.metrics':
@@ -3673,6 +3746,9 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 
 const REST_TOOLS = [
   'executor.readiness', 'executor.requirements',
+  'entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan',
+  'entra.entitlement.validate', 'entra.entitlement.request', 'entra.entitlement.approval_status',
+  'entra.entitlement.reconcile', 'entra.entitlement.audit', 'entra.entitlement.revocation_request',
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
@@ -3881,6 +3957,15 @@ type ToolSpec = { desc: string; props: Record<string, unknown>; required?: strin
 const TOOL_SPECS: Record<string, ToolSpec> = {
   'executor.readiness': { desc: 'Query the real mTLS-protected Bob production executor readiness using a dedicated provisioned gateway credential; never execute.', props: {} },
   'executor.requirements': { desc: 'Describe the existing production executor authorization contract and supported operational runbooks; not a live approval.', props: {} },
+  'entra.entitlement.discover': { desc: 'Discover the canonical KoreNet.Execute Entra application and service-principal definitions. Read-only; no consent or role assignment.', props: { tenantId: { type: 'string', format: 'uuid' } } },
+  'entra.entitlement.status': { desc: 'Read effective assignment status for one Entra principal. Read-only; no approval or grant inference.', props: { tenantId: { type: 'string', format: 'uuid' }, principalId: { type: 'string', format: 'uuid' } }, required: ['principalId'] },
+  'entra.entitlement.plan': { desc: 'Create a non-provisioning canonical entitlement plan with exact scope and role requirements.', props: { tenantId: { type: 'string', format: 'uuid' }, principalId: { type: 'string', format: 'uuid' } } },
+  'entra.entitlement.validate': { desc: 'Validate token tenant, audience, issuer, scope, role and expiry against the canonical execution entitlement.', props: { tenantId: { type: 'string', format: 'uuid' }, tokenTenantId: { type: 'string', format: 'uuid' }, audience: { type: 'string' }, issuer: { type: 'string' }, scopes: { type: 'array', items: { type: 'string' } }, roles: { type: 'array', items: { type: 'string' } }, exp: { type: 'integer' } } },
+  'entra.entitlement.request': { desc: 'Prepare an independently approved Entra entitlement request. It performs no grant or consent.', props: { tenantId: { type: 'string', format: 'uuid' }, principalId: { type: 'string', format: 'uuid' } } },
+  'entra.entitlement.approval_status': { desc: 'Report whether an independently supplied approval record is available. No live approval inference.', props: {} },
+  'entra.entitlement.reconcile': { desc: 'Compare a canonical entitlement plan with independently supplied live assignment evidence. No mutation.', props: { tenantId: { type: 'string', format: 'uuid' }, principalId: { type: 'string', format: 'uuid' } } },
+  'entra.entitlement.audit': { desc: 'Return entitlement audit posture and explicit missing evidence. No mutation.', props: { tenantId: { type: 'string', format: 'uuid' } } },
+  'entra.entitlement.revocation_request': { desc: 'Prepare an independently approved revocation request. It performs no revocation.', props: { tenantId: { type: 'string', format: 'uuid' }, principalId: { type: 'string', format: 'uuid' } } },
   'sentinel.health': { desc: 'Read fixed Sentinel control-plane health with minimized operational fields; not a finality certificate.', props: {} },
   'sentinel.overview': { desc: 'Correlate Sentinel, finality, atomic, Node Desk and ledger operational observations; unavailable sources are explicit.', props: {} },
   'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
@@ -4476,6 +4561,7 @@ if (require.main === module) {
 }
 
 export {
+  app,
   loadUsettlRegistry,
   requestCorrelationId,
   AGENT_MAIL_NAMESPACE,
