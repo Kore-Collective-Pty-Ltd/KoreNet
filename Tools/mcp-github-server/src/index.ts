@@ -54,6 +54,12 @@ import {
   createCachedReadinessProbe,
 } from './stability.js';
 import { createToolFailureResult } from './toolFailureResult.js';
+import {
+  GitReconciliationService,
+  prRequestSchema,
+  reconcileRequestSchema,
+  repoRequestSchema,
+} from './gitReconciliation.js';
 
 
 type StatefulMcpSession = {
@@ -301,6 +307,7 @@ function createMcpServer(): McpServer {
     name: 'mcp-github-server',
     version: '1.0.0',
   });
+  const gitReconciliation = new GitReconciliationService(octokit, GITHUB_APP_INSTALLATION_ID);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
@@ -487,6 +494,142 @@ function createMcpServer(): McpServer {
         return createToolFailureResult('github.listWorkflowRuns', corrId, { repo: input.repo, status: input.status }, err);
       }
     }
+  );
+
+  const registerGitReadTool = (
+    name: string,
+    description: string,
+    schema: Record<string, z.ZodTypeAny>,
+    operation: (input: Record<string, unknown>) => Promise<Record<string, unknown>>,
+  ): void => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (mcpServer.tool as any)(name, description, schema, async (rawInput: Record<string, unknown>) => {
+      const correlationId = typeof rawInput['correlationId'] === 'string' ? rawInput['correlationId'] : uuidv4();
+      try {
+        const input = { ...rawInput, correlationId };
+        const payload = await operation(input);
+        log(correlationId, 'LOW', name, { readOnly: true });
+        return { content: [{ type: 'text', text: JSON.stringify({ success: true, correlationId, ...payload }) }] };
+      } catch (error: unknown) {
+        log(correlationId, 'HIGH', `${name} failed`, {
+          error: error instanceof Error ? error.message : 'Unknown Git reconciliation error',
+        });
+        await publishInfrastructureError(
+          correlationId,
+          'HIGH',
+          'GIT_RECONCILIATION_READ_FAILED',
+          error instanceof Error ? error.message : 'Git reconciliation read failed',
+          { operation: name },
+        );
+        return createToolFailureResult(name, correlationId, { readOnly: true }, error);
+      }
+    });
+  };
+
+  const requiredCorrelationId = z.string().uuid();
+  const reconcileShape = {
+    repo: z.string().regex(REPO_REGEX),
+    sourceBranch: z.string().min(1).max(240),
+    targetBranch: z.string().min(1).max(240),
+    sourceSha: z.string().regex(/^[0-9a-f]{40}$/i),
+    targetSha: z.string().regex(/^[0-9a-f]{40}$/i),
+    correlationId: requiredCorrelationId,
+  };
+  const repositoryShape = { repo: RepoFullNameSchema, correlationId: requiredCorrelationId };
+  const pullRequestShape = {
+    repo: RepoFullNameSchema,
+    pullNumber: z.number().int().min(1),
+    correlationId: requiredCorrelationId,
+  };
+
+  registerGitReadTool(
+    'git.reconcile.plan',
+    'Analyze an exact source/target SHA pair for ancestor, divergence, changed paths and unresolved merge conflicts. Read-only; no branch refs are changed.',
+    reconcileShape,
+    async (raw) => {
+      const input = reconcileRequestSchema.parse(raw);
+      return { ...(await gitReconciliation.reconcilePlan(input)), planOnly: true };
+    },
+  );
+  registerGitReadTool(
+    'git.reconcile.preview',
+    'Preview a three-way merge in an isolated ephemeral worktree pinned to exact source and target SHAs. No commit, push or branch mutation is performed.',
+    reconcileShape,
+    async (raw) => {
+      const input = reconcileRequestSchema.parse(raw);
+      const plan = await gitReconciliation.reconcilePlan(input);
+      return {
+        repository: plan.repository,
+        sourceSha: plan.sourceSha,
+        targetSha: plan.targetSha,
+        commonAncestorSha: plan.commonAncestorSha,
+        changedPaths: [...new Set([...plan.sourceChangedPaths, ...plan.targetChangedPaths])],
+        conflicts: plan.conflicts,
+        mergeable: plan.mergeable,
+        previewOnly: true,
+      };
+    },
+  );
+  registerGitReadTool(
+    'git.reconcile.conflicts',
+    'Return the exact unresolved path inventory and classification for an exact pinned three-way merge. No automatic conflict resolution is attempted.',
+    reconcileShape,
+    async (raw) => {
+      const input = reconcileRequestSchema.parse(raw);
+      const plan = await gitReconciliation.reconcilePlan(input);
+      return {
+        repository: plan.repository,
+        sourceSha: plan.sourceSha,
+        targetSha: plan.targetSha,
+        commonAncestorSha: plan.commonAncestorSha,
+        conflicts: plan.conflicts,
+        unresolvedCount: plan.conflicts.length,
+        requiresSecurityOwnerReview: plan.conflicts.some((conflict) => conflict.classification === 'SECURITY_OWNER_REVIEW'),
+      };
+    },
+  );
+  registerGitReadTool(
+    'git.reconcile.dependencies',
+    'Build a dependency graph from explicit Depends-On / Blocked-By pull-request body lines and return a topological sequence plus cycles.',
+    repositoryShape,
+    async (raw) => gitReconciliation.pullRequestDependencies(repoRequestSchema.parse(raw)),
+  );
+  registerGitReadTool(
+    'git.reconcile.validate',
+    'Validate the exact requested source/target branch heads, merge base and conflict-free three-way merge preview. A clean preview is not CI or merge approval.',
+    reconcileShape,
+    async (raw) => {
+      const plan = await gitReconciliation.reconcilePlan(reconcileRequestSchema.parse(raw));
+      return {
+        repository: plan.repository,
+        sourceSha: plan.sourceSha,
+        targetSha: plan.targetSha,
+        commonAncestorSha: plan.commonAncestorSha,
+        valid: plan.mergeable && plan.conflicts.length === 0,
+        status: plan.mergeable ? 'VALID_PREVIEW_ONLY' : 'BLOCKED_UNRESOLVED_CONFLICTS',
+        conflicts: plan.conflicts,
+        ciValidated: false,
+        executionPerformed: false,
+      };
+    },
+  );
+  registerGitReadTool(
+    'git.reconcile.status',
+    'Read the configured repository default branch and open pull-request divergence using GitHub compare results. Read-only snapshot.',
+    repositoryShape,
+    async (raw) => gitReconciliation.repositoryStatus(repoRequestSchema.parse(raw)),
+  );
+  registerGitReadTool(
+    'git.estate.inspect',
+    'Inspect only repositories explicitly configured in GIT_RECONCILE_ALLOWED_REPOSITORIES and visible to this GitHub App installation.',
+    { correlationId: requiredCorrelationId },
+    async () => gitReconciliation.inspectEstate(),
+  );
+  registerGitReadTool(
+    'git.pr.readiness',
+    'Evaluate exact-current-head checks, branch protection, review approvals and GitHub mergeability for a pull request. Any missing evidence is NOT READY.',
+    pullRequestShape,
+    async (raw) => gitReconciliation.pullRequestReadiness(prRequestSchema.parse(raw)),
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
