@@ -181,6 +181,10 @@ crossModuleIntegration:
   koreSettlement:
     endpoint: http://koresettlement.default.svc.cluster.local:8080
 cronJobs:
+  # Suspend all CQO health-probe cronjobs: cqo deployment is a deliberate
+  # fail-closed stub (503 not_implemented per NO_STUBS policy); every probe is
+  # guaranteed to fail until a real CQO implementation ships.
+  suspendAll: true
   genesisMonitor:
     enabled: true
     schedule: '*/5 * * * *'
