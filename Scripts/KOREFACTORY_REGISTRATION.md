@@ -45,3 +45,25 @@ registry, establish the requester and owner authority, externally approve
 the exact reviewed delta, and use a governed existing execution interface.
 Verify persisted program, all ten missions and the dependency graph after
 any approved registration. Lifecycle transitions remain separate.
+
+## Internal create-only programme primitive
+
+The existing OmegaPrime store and registry now provide `create_program_only`.
+It is deliberately internal; no HTTP or MCP tool, caller entitlement,
+execution permission, or gateway binding changed. The existing upsert route
+is unchanged and must not be used for the factory create-only handoff.
+
+The in-memory adapter uses the store lock; the Azure SQL adapter uses a
+single transaction with a key-range lock, conditional insert, and durable
+`prime.AuditEvents` insert. Matching or conflicting existing IDs are both
+rejected without updating them. The operation requires an explicit
+correlation ID and does not retry a potentially committed transaction.
+An uncertain outcome requires independent program/audit reconciliation.
+Broker emission after commit is not evidence of broker delivery.
+
+The unit tests include eight concurrent in-memory contenders and controlled
+SQL cursor contract tests. A real Azure SQL concurrency, rollback and
+transport-loss integration test is still required in an isolated approved
+staging database. Gateway wiring must independently verify requester,
+resource entitlement, exact signed approval, PNR, and durable evidence;
+this primitive does not authorize a call or register any factory missions.
