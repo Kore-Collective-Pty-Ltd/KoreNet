@@ -172,6 +172,14 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: fabric-facade-lick-key
+            # Entra exposes the admin-only delegated scope. Allow explicit
+            # OAuth requests without adding it to the default scopes.
+            - name: KORENET_EXECUTE_SCOPE_REGISTERED
+              value: "true"
+            # Keep Bob closed pending a separate execution identity, mTLS,
+            # exact grants, signed approval and production preflight.
+            - name: KORENET_BOB_EXECUTE_ENABLED
+              value: "false"
             # Dedicated read-only Bob executor readiness binding. The secret is
             # gateway-owned mTLS material only; it is never Bob's downstream identity.
             - name: KORENET_BOB_READ_ENABLED
