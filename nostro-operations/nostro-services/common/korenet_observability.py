@@ -88,8 +88,9 @@ def mint_service_jwt(subject=None, ttl_seconds=None) -> str:
     return f"{header}.{payload}.{signature}"
 
 
-def api_request(method, base_url, path, correlation_id=None,
-                json_body=None, params=None, timeout=30):
+def api_request(
+    method, base_url, path, correlation_id=None, json_body=None, params=None, timeout=30
+):
     """Authenticated, LICK-signed, correlation-tagged call to the KoreNet API.
 
     Returns the parsed JSON body on 2xx. Raises DependencyError on any
@@ -105,28 +106,27 @@ def api_request(method, base_url, path, correlation_id=None,
     if correlation_id:
         headers["X-Correlation-Id"] = correlation_id
     headers.update(
-        lick_sign_headers(
-            json.dumps(json_body) if json_body is not None else ""
-        )
+        lick_sign_headers(json.dumps(json_body) if json_body is not None else "")
     )
     try:
         resp = requests.request(
-            method.upper(), url, headers=headers,
-            json=json_body, params=params, timeout=timeout,
+            method.upper(),
+            url,
+            headers=headers,
+            json=json_body,
+            params=params,
+            timeout=timeout,
         )
     except requests.RequestException as exc:
         raise DependencyError(f"{method} {url} failed: {exc}") from exc
     if not (200 <= resp.status_code < 300):
         raise DependencyError(
-            f"{method} {url} returned HTTP {resp.status_code}: "
-            f"{resp.text[:300]}"
+            f"{method} {url} returned HTTP {resp.status_code}: " f"{resp.text[:300]}"
         )
     try:
         return resp.json()
     except ValueError as exc:
-        raise DependencyError(
-            f"{method} {url} returned non-JSON response"
-        ) from exc
+        raise DependencyError(f"{method} {url} returned non-JSON response") from exc
 
 
 def _lick_key_bytes() -> bytes:
@@ -161,7 +161,9 @@ def lick_inbound_headers(body: str = "") -> dict:
         try:
             canonical = json.dumps(
                 json.loads(body),
-                separators=(",", ":"), ensure_ascii=False, default=str,
+                separators=(",", ":"),
+                ensure_ascii=False,
+                default=str,
             )
         except (ValueError, TypeError):
             canonical = body.strip()
@@ -178,8 +180,15 @@ def lick_inbound_headers(body: str = "") -> dict:
     }
 
 
-def raw_request(method, url, json_body=None, headers=None, timeout=30,
-                lick=False, correlation_id=None):
+def raw_request(
+    method,
+    url,
+    json_body=None,
+    headers=None,
+    timeout=30,
+    lick=False,
+    correlation_id=None,
+):
     """Unauthenticated-by-default request for non-KoreNet.API services.
 
     ``lick=True`` attaches inbound LICK headers (infra-fastapi / C#
@@ -198,8 +207,11 @@ def raw_request(method, url, json_body=None, headers=None, timeout=30,
         hdrs.update(lick_inbound_headers(body_str or ""))
     try:
         resp = requests.request(
-            method.upper(), url, headers=hdrs,
-            data=body_str, timeout=timeout,
+            method.upper(),
+            url,
+            headers=hdrs,
+            data=body_str,
+            timeout=timeout,
         )
     except requests.RequestException as exc:
         return 0, str(exc)
@@ -207,6 +219,7 @@ def raw_request(method, url, json_body=None, headers=None, timeout=30,
         return resp.status_code, resp.json()
     except ValueError:
         return resp.status_code, resp.text
+
 
 # propose  -> gated actions emit proposal events + Teams approval cards only
 # armed    -> gated actions execute, but only if ARM_ENVELOPE is present
@@ -292,8 +305,7 @@ def send_teams_alert(title, payload, severity="warning") -> bool:
         logger.warning("TEAMS_ALERT %s %s", title, body)
         return False
     try:
-        resp = requests.post(TEAMS_WEBHOOK_URL, json={"text": text},
-                             timeout=10)
+        resp = requests.post(TEAMS_WEBHOOK_URL, json={"text": text}, timeout=10)
         if resp.status_code not in (200, 201, 202, 204):
             logger.error("Teams webhook returned %s", resp.status_code)
             return False
@@ -303,8 +315,9 @@ def send_teams_alert(title, payload, severity="warning") -> bool:
         return False
 
 
-def emit_event(event_type, payload, correlation_id=None, causation_id=None,
-               teams_severity=None):
+def emit_event(
+    event_type, payload, correlation_id=None, causation_id=None, teams_severity=None
+):
     """Emit a KoreNet event: log always, EventBus first, Teams on alert.
 
     Returns the event envelope so callers can reuse its correlationId as a
@@ -330,7 +343,9 @@ def report_error(event_type, exc, correlation_id=None, **context):
     payload = {"error": str(exc), "errorType": type(exc).__name__}
     payload.update(context)
     return emit_event(
-        event_type, payload, correlation_id=correlation_id,
+        event_type,
+        payload,
+        correlation_id=correlation_id,
         teams_severity="error",
     )
 
