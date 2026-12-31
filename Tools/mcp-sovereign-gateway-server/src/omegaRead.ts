@@ -229,8 +229,14 @@ async function get(path: string, correlationId: string, origin: typeof PORTAL | 
     if (!scope || !/^api:\/\/[a-zA-Z0-9._:/-]+\/\.default$/.test(scope)) {
       throw new Error('Omega portal Entra resource scope is missing or invalid');
     }
-    const credential = new WorkloadIdentityCredential();
-    const token = await credential.getToken(scope, { abortSignal: AbortSignal.timeout(12000) });
+    const token = await (async () => {
+      try {
+        const credential = new WorkloadIdentityCredential();
+        return await credential.getToken(scope, { abortSignal: AbortSignal.timeout(12000) });
+      } catch {
+        throw new Error('Omega portal workload identity token acquisition failed');
+      }
+    })();
     if (!token?.token || token.expiresOnTimestamp <= Date.now() + 30000) {
       throw new Error('Omega portal workload token unavailable or expiring');
     }
