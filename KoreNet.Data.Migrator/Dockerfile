@@ -1,10 +1,13 @@
-# GENERATED Dockerfile — produced by remediate_estate_gaps.py
-# Review entrypoint, ports and secrets before any deployment.
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# Build from the repository root using the project's declared .NET 10 SDK.
+# This image is build-verified only; deploying or running database jobs remains governed.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY . .
-RUN dotnet publish "KoreNet.Data.Migrator.csproj" -c Release -o /app/publish
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+COPY Directory.Build.props Directory.Build.targets ./
+COPY KoreNet.Data.Migrator/ KoreNet.Data.Migrator/
+RUN dotnet publish "KoreNet.Data.Migrator/KoreNet.Data.Migrator.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
+USER $APP_UID
 ENTRYPOINT ["dotnet", "KoreNet.Data.Migrator.dll"]

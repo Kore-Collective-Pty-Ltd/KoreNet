@@ -1,0 +1,232 @@
+name: ESSL K-ALEF offline integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: 'Exact reviewed main commit SHA for candidate publication (no deployment)'
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - 'ESSL/integration/**'
+      - 'services/kalef/**'
+      - 'ALIE.Module/Services/ScenarioRiskMath.cs'
+      - 'ALIE.Module/Services/PredictiveLiquidityService.cs'
+      - 'db/azure-sql/131_kalef_essl_worker.sql'
+      - '.github/workflows/essl-kalef-integration.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'ESSL/integration/**'
+      - 'services/kalef/**'
+      - 'ALIE.Module/Services/ScenarioRiskMath.cs'
+      - 'ALIE.Module/Services/PredictiveLiquidityService.cs'
+      - 'db/azure-sql/131_kalef_essl_worker.sql'
+      - '.github/workflows/essl-kalef-integration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ESSL/integration
+            services/kalef
+            ALIE.Module/Services
+            db/azure-sql
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install canonical model dependency
+        run: python -m pip install pydantic==2.10.4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build native ALIE scenario producer
+        run: dotnet build ESSL/integration/alie-producer/AlieScenarioProducer.csproj --configuration Release --output "$RUNNER_TEMP/alie-producer"
+      - name: Run offline K-ALEF evaluation and computed source integration tests
+        run: |
+          export ESSL_TEST_ALIE_DRIVER="$RUNNER_TEMP/alie-producer/AlieScenarioProducer"
+          python -m unittest discover -s ESSL/integration/tests -p 'test_kalef*.py' -v
+
+  sql-inbox-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ESSL/integration/tests
+            db/azure-sql
+          persist-credentials: false
+      - name: Exercise additive migration and lease fencing on disposable SQL Server
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 24)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          trap 'docker rm -f kalef-test-sql >/dev/null 2>&1 || true' EXIT
+          docker run -d --name kalef-test-sql -e ACCEPT_EULA=Y \
+            -e MSSQL_SA_PASSWORD -e MSSQL_PID=Developer \
+            mcr.microsoft.com/mssql/server:2022-latest@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
+          sql() {
+            docker exec -e SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" -i kalef-test-sql \
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b "$@"
+          }
+          ready=0
+          for i in $(seq 1 60); do
+            if sql -Q 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
+            sleep 3
+          done
+          test "$ready" = 1
+          sql -Q 'CREATE DATABASE KalefInboxTest'
+          sql -d KalefInboxTest < db/azure-sql/130_kalef.sql
+          sql -d KalefInboxTest < db/azure-sql/131_kalef_essl_worker.sql
+          sql -d KalefInboxTest < db/azure-sql/131_kalef_essl_worker.sql
+          sql -d KalefInboxTest < ESSL/integration/tests/kalef_sql_inbox_test.sql
+
+  container-build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ESSL/integration
+            ALIE.Module/Services
+            services/kalef
+            services/shared
+            db/azure-sql
+          persist-credentials: false
+      - name: Build isolated producer and canonical K-ALEF worker images (no push)
+        run: |
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -f ESSL/integration/Dockerfile -t essl-producer-ci .
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -f services/kalef/Dockerfile -t kalef-worker-ci services
+      - name: Verify all three computed exports and disabled-by-default worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          for engine in essl rce alie; do
+            docker run --rm --network none --read-only --cap-drop ALL \
+              essl-producer-ci --profile standalone --tenant synthetic-bank-lab \
+              --compartment za-banking --alie-driver /app/alie/AlieScenarioProducer \
+              "/app/ESSL/integration/examples/za-banking-${engine}-run.json" \
+              > "$RUNNER_TEMP/${engine}-paired.json"
+            PYTHONPATH=services/kalef python - "$RUNNER_TEMP/${engine}-paired.json" <<'PY'
+          import json, sys
+          from essl_artifacts import build_manifest
+          from essl_evaluation import Scope, evaluate
+          bundle = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert bundle["classification"] == "SIMULATED"
+          receipt = evaluate(build_manifest(bundle, Scope("standalone", "synthetic-bank-lab", "za-banking")), Scope("standalone", "synthetic-bank-lab", "za-banking"))
+          assert not receipt["productionPromotionAllowed"]
+          print(bundle["engine"], receipt["receiptDigest"])
+          PY
+          done
+          docker run --rm --network none --read-only --cap-drop ALL \
+            kalef-worker-ci python -c 'from essl_worker import configured_inbox; assert configured_inbox() is None'
+          docker image inspect --format '{{.Id}}' essl-producer-ci kalef-worker-ci
+      - name: Archive the exact smoke-tested images for approved candidate publication
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/essl-images"
+          docker save -o "$RUNNER_TEMP/essl-images/images.tar" essl-producer-ci kalef-worker-ci
+          docker image inspect --format '{{.Id}}' essl-producer-ci kalef-worker-ci > "$RUNNER_TEMP/essl-images/image-ids.txt"
+          sha256sum db/azure-sql/131_kalef_essl_worker.sql | cut -d' ' -f1 > "$RUNNER_TEMP/essl-images/migration-sha256.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/essl-images/source-commit.txt"
+          cd "$RUNNER_TEMP/essl-images"
+          sha256sum images.tar image-ids.txt migration-sha256.txt source-commit.txt > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          name: essl-tested-images
+          path: ${{ runner.temp }}/essl-images/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  # Manual, reviewed main only. Uses the existing Azure federation and writes
+  # two candidate image repositories, never cluster/SQL/Entra state. It does
+  # not certify the models or satisfy the signed production rollout gate.
+  publish-candidates:
+    needs: [offline-evaluation, sql-inbox-contract, container-build-and-smoke]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: essl-tested-images
+          path: ${{ runner.temp }}/essl-images
+      - name: Validate source and restore the exact tested images
+        shell: bash
+        env:
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/essl-images"
+          sha256sum --strict -c SHA256SUMS
+          test "$(cat source-commit.txt)" = "$GITHUB_SHA"
+          [[ "$(cat migration-sha256.txt)" =~ ^[a-f0-9]{64}$ ]]
+          docker load -i images.tar
+          docker image inspect --format '{{.Id}}' essl-producer-ci kalef-worker-ci > actual-ids.txt
+          diff -u image-ids.txt actual-ids.txt
+          for image in essl-producer-ci kalef-worker-ci; do
+            test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" = "$GITHUB_SHA"
+          done
+      - name: Azure login using existing approved federation
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Publish candidates and record immutable ACR readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          registry=korenetsacr.azurecr.io
+          az acr login --name korenetsacr
+          tag="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$RUNNER_TEMP/essl-release"
+          for mapping in essl-producer-ci:essl-producer kalef-worker-ci:kalef; do
+            local_image="${mapping%%:*}"
+            repository="${mapping#*:}"
+            target="$registry/$repository:$tag"
+            docker tag "$local_image" "$target"
+            docker push "$target" | tee "$RUNNER_TEMP/$repository-push.log"
+            pushed=$(sed -nE 's/.*digest: (sha256:[a-f0-9]{64}) .*/\1/p' "$RUNNER_TEMP/$repository-push.log" | tail -n 1)
+            [[ "$pushed" =~ ^sha256:[a-f0-9]{64}$ ]]
+            digest=$(az acr repository show --name korenetsacr --image "$repository:$tag" --query digest -o tsv)
+            test "$digest" = "$pushed"
+            printf '%s/%s@%s\n' "$registry" "$repository" "$digest" > "$RUNNER_TEMP/essl-release/$repository-image.txt"
+          done
+          cp "$RUNNER_TEMP/essl-images/"{source-commit.txt,image-ids.txt,migration-sha256.txt,SHA256SUMS} "$RUNNER_TEMP/essl-release/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: essl-production-candidates
+          path: ${{ runner.temp }}/essl-release/
+          if-no-files-found: error
+      - name: Logout
+        if: always()
+        run: |
+          docker logout korenetsacr.azurecr.io || true
+          az logout || true

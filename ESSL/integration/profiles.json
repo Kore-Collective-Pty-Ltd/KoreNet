@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "profiles": {
+    "standalone": {
+      "korenetAdapter": false,
+      "externalDataPlane": false,
+      "tenantIsolation": "single-tenant",
+      "privateIngress": false,
+      "executionEnabled": false
+    },
+    "saas": {
+      "korenetAdapter": false,
+      "externalDataPlane": false,
+      "tenantIsolation": "logical-with-dedicated-option",
+      "privateIngress": false,
+      "executionEnabled": false
+    },
+    "sovereign": {
+      "korenetAdapter": false,
+      "externalDataPlane": false,
+      "tenantIsolation": "agency-compartment",
+      "privateIngress": true,
+      "executionEnabled": false
+    },
+    "hybrid": {
+      "korenetAdapter": false,
+      "externalDataPlane": true,
+      "tenantIsolation": "customer-data-plane",
+      "privateIngress": true,
+      "executionEnabled": false
+    }
+  },
+  "optionalAdapters": {
+    "korenet": {
+      "enabledByDefault": false,
+      "allowedOperations": [
+        "read"
+      ],
+      "dataClassificationRequired": true,
+      "productionExecution": false
+    }
+  },
+  "outputClassification": "SIMULATED"
+}

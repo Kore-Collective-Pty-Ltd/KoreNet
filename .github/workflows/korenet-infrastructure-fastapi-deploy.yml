@@ -30,6 +30,8 @@ on:
       - 'Infrastructure/k8s/ingress/api-visibility-routes.yaml'
       - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
       - 'tests/test_bank_onboarding_compat_routes.py'
+      - 'tests/test_fastapi_rollout_guard.py'
+      - 'Scripts/deploy/fastapi-rollout-guard.sh'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
       - 'tests/test_power_automate_responsive_cards.py'
@@ -76,6 +78,7 @@ jobs:
           KORENET_DEV_VOLATILE: "1"
         run: |
           . .venv/bin/activate
+          python -m unittest discover -s tests -p test_fastapi_rollout_guard.py -v
           pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py tests/test_vector_zulu_proxy_routes.py tests/test_power_automate_responsive_cards.py tests/test_benjii_mesh_fanout.py tests/test_benjii_mesh_fusion.py tests/test_nexus_and_gateway.py tests/test_nexus_hub.py tests/test_benjii_twin_federation.py tests/test_benjii_vectormesh.py -q
 
   build-push:
@@ -163,6 +166,9 @@ jobs:
     needs: build-push
     runs-on: ubuntu-latest
     environment: production
+    concurrency:
+      group: korenet-infrastructure-fastapi-production
+      cancel-in-progress: false
     env:
       FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID }}
     steps:
@@ -196,7 +202,13 @@ jobs:
           kubelogin convert-kubeconfig -l azurecli
           kubectl config current-context
 
+      - name: Capture both FastAPI rollback baselines
+        id: fastapi_baseline
+        run: |
+          bash Scripts/deploy/fastapi-rollout-guard.sh capture "$RUNNER_TEMP/fastapi-rollback-baseline.tsv"
+
       - name: Apply FastAPI deployment manifests
+        id: fastapi_apply
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
         run: |
@@ -244,43 +256,38 @@ jobs:
             azure.workload.identity/client-id="${FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID}"
 
       - name: Roll out FastAPI deployment
+        id: fastapi_rollout
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
-          NAMESPACES: ${{ github.event.inputs.deploy_namespaces || 'default,korenet' }}
         run: |
           set -euo pipefail
-          ROLLED=0
-          IFS=',' read -ra NS_LIST <<< "${NAMESPACES}"
-          for NS in "${NS_LIST[@]}"; do
-            NS="$(echo "${NS}" | xargs)"
-            [ -n "${NS}" ] || continue
-            if kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" >/dev/null 2>&1; then
-              echo "Updating ${DEPLOYMENT_NAME} in namespace ${NS} -> ${IMAGE_REF}"
-              kubectl -n "${NS}" set image "deployment/${DEPLOYMENT_NAME}" \
-                "${CONTAINER_NAME}=${IMAGE_REF}"
-              DESIRED="$(kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" -o jsonpath='{.spec.replicas}')"
-              if [ "${DESIRED}" = "0" ]; then
-                echo "Deployment ${DEPLOYMENT_NAME} in ${NS} is intentionally scaled to 0; image updated, skipping rollout wait"
-                ROLLED=$((ROLLED + 1))
-                continue
-              fi
-              if ! kubectl -n "${NS}" rollout status "deployment/${DEPLOYMENT_NAME}" --timeout=1000s; then
-                echo "Rollout failed in namespace ${NS}; collecting diagnostics and rolling back" >&2
-                kubectl -n "${NS}" describe "deployment/${DEPLOYMENT_NAME}" || true
-                kubectl -n "${NS}" get pods -l app=korenet-infrastructure-fastapi -o wide || true
-                kubectl -n "${NS}" rollout undo "deployment/${DEPLOYMENT_NAME}"
-                kubectl -n "${NS}" rollout status "deployment/${DEPLOYMENT_NAME}" --timeout=300s || true
-                exit 1
-              fi
-              ROLLED=$((ROLLED + 1))
-            else
-              echo "Deployment ${DEPLOYMENT_NAME} not found in namespace ${NS}; skipping"
+          # The apply step changes both namespaces, so both must pass the same
+          # image and readiness gates. Never set image again over a concurrent update.
+          for NS in default korenet; do
+            ACTUAL="$(kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" -o "jsonpath={.spec.template.spec.containers[?(@.name==\"$CONTAINER_NAME\")].image}")"
+            if [ "${ACTUAL}" != "${IMAGE_REF}" ]; then
+              echo "Unexpected FastAPI image in ${NS}; operator reconciliation required" >&2
+              exit 1
+            fi
+            DESIRED="$(kubectl -n "${NS}" get deployment "${DEPLOYMENT_NAME}" -o jsonpath='{.spec.replicas}')"
+            if [ "${DESIRED}" = "0" ]; then
+              echo "Deployment in ${NS} intentionally scaled to 0; image verified"
+              continue
+            fi
+            if ! kubectl -n "${NS}" rollout status "deployment/${DEPLOYMENT_NAME}" --timeout=1000s; then
+              echo "FastAPI rollout failed in ${NS}" >&2
+              kubectl -n "${NS}" describe "deployment/${DEPLOYMENT_NAME}" || true
+              kubectl -n "${NS}" get pods -l app=korenet-infrastructure-fastapi -o wide || true
+              exit 1
             fi
           done
-          if [ "${ROLLED}" -eq 0 ]; then
-            echo "No deployments updated. Apply Infrastructure/k8s/korenet-infrastructure-fastapi.yaml first."
-            exit 1
-          fi
+
+      - name: Reconcile both FastAPI deployments after failed apply or rollout
+        if: failure() && steps.fastapi_baseline.outcome == 'success' && (steps.fastapi_apply.outcome == 'failure' || steps.fastapi_rollout.outcome == 'failure')
+        env:
+          IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
+        run: |
+          bash Scripts/deploy/fastapi-rollout-guard.sh rollback "$RUNNER_TEMP/fastapi-rollback-baseline.tsv"
 
       - name: Sync default-namespace FastAPI service
         run: |

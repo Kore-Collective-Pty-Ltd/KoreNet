@@ -20,6 +20,10 @@ from typing import Any, Dict, Optional
 
 import requests
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Production API configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 VAULT_API_URL = os.getenv("KORENET_VAULT_URL", "https://vault.korenet.cloud/v1")
@@ -633,7 +637,9 @@ def main():
     # Digital signatures asserted in documentation are local record fields
     # only — no signature was actually collected.
     for sig in documentation["digital_signatures"]:
-        summary_lines.append(f"  {sig['signatory']} ({sig['role']}): NOT_SIGNED (record only)")
+        summary_lines.append(
+            f"  {sig['signatory']} ({sig['role']}): NOT_SIGNED (record only)"
+        )
 
     summary_lines.extend(
         [
@@ -680,7 +686,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        os.chdir("/home/ubuntu/repos/KoreNet")
+        os.chdir(REPO_ROOT + "")
         result = main()
         print("PRODUCTION EXECUTION RECORD PREPARED — NO DISPATCH PERFORMED")
         sys.exit(0)

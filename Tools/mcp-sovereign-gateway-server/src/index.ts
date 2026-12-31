@@ -1825,16 +1825,16 @@ function buildAgentMailValue(opts: {
 }
 
 function connectorAddrs(): Set<string> {
-  return new Set([CHATGPT_KOREID, 'chatgpt-sovereign-connector', 'fleet', '*'].filter(Boolean) as string[]);
+  return new Set([CHATGPT_KOREID, 'chatgpt-sovereign-connector'].filter((address): address is string => typeof address === 'string' && address.length > 0 && address.trim() === address && !['fleet', '*'].includes(address.toLowerCase())));
 }
 
 function agentMailRecipient(change: unknown): string | null {
   const value = (change as Record<string, unknown>)?.['value'];
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const v = value as Record<string, unknown>;
-  if (v['kind'] !== 'agent-message') return null;
-  const to = String(v['to'] ?? '');
-  return connectorAddrs().has(to) ? to : null;
+  if (v['kind'] !== 'agent-message' && v['kind'] !== 'agent-ack') return null;
+  const to = v['to'];
+  return typeof to === 'string' && connectorAddrs().has(to) ? to : null;
 }
 
 async function agentMailPost(corrId: string, key: string, value: Record<string, unknown>, tags: string[]): Promise<{ httpStatus: number; payload: unknown }> {
@@ -1909,16 +1909,12 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
-
-  const accepted = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
-    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
-  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus, key, messageId,
-    deliveryState: 'FEED_ACCEPTED', mailboxPersisted: Boolean(accepted.persisted && accepted.value?.persisted),
-    recipientAcknowledged: false };
-  if (!accepted.persisted || !accepted.value?.persisted)
-    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Feed accepted but local delivery commit uncertain; do not retry',
-      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'FEED_ACCEPTED', delivery });
-
+  const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
+  const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
+  const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
+  const recipientAcknowledged = mailEvidence?.['mailboxPersisted'] === true && mailEvidence?.['recipientAcknowledged'] === true;
+  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
+  // Leg 2 — governance record: message-dispatch plan (does not execute the payload).
   const body = {
     objective: `Dispatch to fleet agent "${agent}": ${message}`,
     correlation_id: corrId,
@@ -1926,30 +1922,29 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       messageId, message, replyTo: CHATGPT_KOREID || 'chatgpt-sovereign-connector', correlationId: corrId } }],
   };
   try {
-    const result = await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId);
-    const p = (result.payload ?? {}) as Record<string, unknown>;
-    const steps = Array.isArray(p['plan']) ? p['plan'] : [];
-    const step = steps.length === 1 && steps[0] && typeof steps[0] === 'object'
-      ? steps[0] as Record<string, unknown> : null;
-    const params = step?.['params'] as Record<string, unknown> | undefined;
-    const matches = p['correlationId'] === corrId && typeof p['planId'] === 'string' && p['planId'].length > 0
-      && p['executionVerified'] === false && step?.['kind'] === 'dispatch' &&
-      step['status'] === 'DISPATCH_PLAN_ONLY' && step['autoExecutable'] === false &&
-      step['agent'] === agent && params?.['messageId'] === messageId && params?.['correlationId'] === corrId;
-    delivery['orchestrate'] = { httpStatus: result.httpStatus, plan: p['planId'] ?? null,
-      contractVerified: matches, classification: step?.['kind'] ?? null };
-    return report(matches ? 'DISPATCH_PLAN_RETURNED' : 'PARTIAL_ORCHESTRATION',
-      matches ? 'Mailbox feed accepted and linked dispatch-only plan returned; worker execution unverified'
-        : 'Mailbox feed accepted but deployed orchestration contract mismatched; reconcile instead of retrying',
-      { status: matches ? 'PLAN_RETURNED' : 'RECONCILE_REQUIRED', dispatchedTo: agent,
-        messageId, dispatchState: 'FEED_ACCEPTED', planState: matches ? 'PLAN_ONLY' : 'CONTRACT_MISMATCH',
-        orchestrationCorrelationId: p['correlationId'] ?? null, planId: p['planId'] ?? null, delivery });
+    const result = questConfigured()
+      ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
+      : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
+    const planAccepted = result.httpStatus >= 200 && result.httpStatus < 300;
+    delivery['orchestrate'] = { httpStatus: result.httpStatus, accepted: planAccepted, plan: planAccepted ? (result.payload as Record<string, unknown>)?.['planId'] ?? null : null };
+    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries',
+      mailboxAccepted ? (planAccepted ? 'DELEGATED_DISPATCH' : 'MAILBOX_ACCEPTED_ORCHESTRATION_UNVERIFIED') : 'MAILBOX_WRITE_UNVERIFIED',
+      mailboxAccepted ? 'Mailbox transport accepted the envelope; authenticated recipient acknowledgement is separate' : 'Mailbox acceptance unverified; an orchestration plan cannot establish delivery',
+      { ...((result.payload ?? {}) as Record<string, unknown>), ...dispatchEvidence,
+        status: dispatchStatus, orchestrationAccepted: planAccepted,
+        orchestrationCorrelationId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['correlationId'] ?? null : null });
   } catch (e) {
-    const status = (e as { httpStatus?: number }).httpStatus ?? null;
-    delivery['orchestrate'] = { httpStatus: status, contractVerified: false };
-    return report('PARTIAL_ORCHESTRATION', 'Feed accepted, plan unverified; no repeat dispatch',
-      { status: 'RECONCILE_REQUIRED', dispatchedTo: agent, messageId, dispatchState: 'FEED_ACCEPTED',
-        planState: 'OUTCOME_UNKNOWN', delivery });
+    const err = e as Error & { httpStatus?: number; payload?: unknown };
+    delivery['orchestrate'] = { error: err.message, httpStatus: err.httpStatus ?? null, accepted: false };
+    if (err.httpStatus === 401 || err.httpStatus === 403) {
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'GATED_QUEST_REJECTED', 'real QUEST-gate rejection evidence — the enforcement is working',
+        { ...dispatchEvidence, status: 'GATED', orchestrationAccepted: false, httpStatus: err.httpStatus, gateEvidence: err.payload });
+    }
+    // Orchestrate failed but the mail leg may have landed — report both honestly.
+    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries',
+      mailboxAccepted ? 'MAILBOX_ACCEPTED_ORCHESTRATION_UNVERIFIED' : 'MAILBOX_WRITE_UNVERIFIED',
+      'Orchestration plan failed; mailbox acceptance is reported separately and is not recipient acknowledgement',
+      { ...dispatchEvidence, status: dispatchStatus, orchestrationAccepted: false, orchestrateError: err.message });
   }
 }
 

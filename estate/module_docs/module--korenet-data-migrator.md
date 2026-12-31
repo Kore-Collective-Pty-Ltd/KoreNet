@@ -1,17 +1,17 @@
 # KoreNet.Data.Migrator
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-30T03:25:56.729423+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00536 |
+| Module ID | KORE-MOD-00535 |
 | Kind | module |
 | Category | data |
 | Family | KoreNet |
 | Path | `KoreNet.Data.Migrator` |
-| Files / size | 11 / 63024 B |
+| Files / size | 11 / 63219 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.Data.Migrator`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00536` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00535` for the full
 evidence map backing every truth state above.

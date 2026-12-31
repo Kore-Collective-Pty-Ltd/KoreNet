@@ -1,6 +1,6 @@
 # testing-payment-packs
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | payment |
 | Family | unclassified |
 | Path | `.agents/skills/testing-payment-packs` |
-| Files / size | 1 / 4979 B |
+| Files / size | 1 / 5111 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |

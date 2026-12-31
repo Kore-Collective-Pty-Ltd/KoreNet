@@ -33,6 +33,10 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 CORPORATE_ACCOUNT_NUMBER = "40-05-16-64704371"
 CORPORATE_IBAN = "GB78HBUK40051664704371"
@@ -435,12 +439,10 @@ def main():
         print(f"  ✓ User ID: {user_id}")
         print()
 
-    output_pdf = "/home/ubuntu/repos/KoreNet/KoreOne_Global_Black_Series_All_Login_Credentials.pdf"
+    output_pdf = REPO_ROOT + "/KoreOne_Global_Black_Series_All_Login_Credentials.pdf"
     generate_credentials_document(all_credentials, output_pdf)
 
-    json_output = (
-        "/home/ubuntu/repos/KoreNet/KoreOne_Global_Black_Series_All_Credentials.json"
-    )
+    json_output = REPO_ROOT + "/KoreOne_Global_Black_Series_All_Credentials.json"
     with open(json_output, "w") as f:
         json.dump(all_credentials, f, indent=2)
     print(f"✓ Credentials JSON saved: {json_output}")

@@ -94,25 +94,37 @@ namespace KoreNet.API.Controllers
             string? paymentKey, Action<Fabric.Data.Entities.SettlementTransactionEntity> mutate, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(paymentKey)) return (null, false);
-            var record = await _dbContext.SettlementTransactions
-                .Where(t => t.PaymentId == paymentKey || t.Uetr == paymentKey)
-                .OrderByDescending(t => t.CreatedAt)
-                .FirstOrDefaultAsync(ct);
-            var created = false;
-            if (record == null)
+            var strategy = _dbContext.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
             {
-                record = new Fabric.Data.Entities.SettlementTransactionEntity
+                await using var transaction = _dbContext.Database.IsRelational()
+                    ? await _dbContext.Database.BeginTransactionAsync(ct)
+                    : null;
+                // Use the same database transaction as the record write so the
+                // latch's shared lock protects the write until commit.
+                await global::Fabric.Data.Gates.AutonomyLatch.RequireAutonomyAsync(
+                    _dbContext, "post_settlement_ingest_record", ct);
+                var record = await _dbContext.SettlementTransactions
+                    .Where(t => t.PaymentId == paymentKey || t.Uetr == paymentKey)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+                var created = false;
+                if (record == null)
                 {
-                    PaymentId = paymentKey,
-                    Status = "RECORDED",
-                    CreatedAt = DateTime.UtcNow,
-                };
-                _dbContext.SettlementTransactions.Add(record);
-                created = true;
-            }
-            mutate(record);
-            await _dbContext.SaveChangesAsync(ct);
-            return (record, created);
+                    record = new Fabric.Data.Entities.SettlementTransactionEntity
+                    {
+                        PaymentId = paymentKey,
+                        Status = "RECORDED",
+                        CreatedAt = DateTime.UtcNow,
+                    };
+                    _dbContext.SettlementTransactions.Add(record);
+                    created = true;
+                }
+                mutate(record);
+                await _dbContext.SaveChangesAsync(ct);
+                if (transaction != null) await transaction.CommitAsync(ct);
+                return (record, created);
+            });
         }
         /// <summary>
         /// Ingest Bank Ack.
@@ -170,9 +182,15 @@ namespace KoreNet.API.Controllers
                         if (e.Status != "SETTLED") e.Status = "BANK_ACCEPTED";
                     }, ct);
                 }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
                 catch (Exception persistEx)
                 {
                     _logger.LogError(persistEx, "Bank ACK {AckId} for {PaymentId} could not be persisted", ackId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
                 }
 
                 _logger.LogInformation("Bank ACK {AckId} ingested for payment {PaymentId} (persisted: {Persisted})",
@@ -276,10 +294,16 @@ namespace KoreNet.API.Controllers
                         });
                     }, ct);
                 }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
                 catch (Exception persistEx)
                 {
                     _logger.LogError(persistEx, "Settlement confirmation {ConfirmationId} for {PaymentId} could not be persisted",
                         confirmationId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
                 }
 
                 _logger.LogInformation("Settlement confirmation {ConfirmationId} ingested for payment {PaymentId} (persisted: {Persisted})",
@@ -366,10 +390,16 @@ namespace KoreNet.API.Controllers
                         });
                     }, ct);
                 }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
                 catch (Exception persistEx)
                 {
                     _logger.LogError(persistEx, "Posting visibility {VisibilityId} for {PaymentId} could not be persisted",
                         visibilityId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
                 }
 
                 _logger.LogInformation("Posting visibility {VisibilityId} ingested for payment {PaymentId} (persisted: {Persisted})",

@@ -98,6 +98,20 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: benjii-lick-hmac-key
+            # Recipient receipt trust is public-key-only and independently provisioned.
+            # Missing configuration leaves commit mode off; no private key is mounted here.
+            - name: BENJII_AGENT_MAIL_COMMIT_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-agent-mail-receipt-trust
+                  key: commit-enabled
+                  optional: true
+            - name: AGENT_MAIL_RECEIPT_KEYS
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-agent-mail-receipt-trust
+                  key: public-keys.json
+                  optional: true
             # Internal-authoritative General Benjii Command Center
             # (GeneralBenjii.CommandCenter.Module, service `benjii`).
             - name: GENERAL_BENJII_URL
@@ -145,6 +159,8 @@ spec:
             # in the image at ./config/usettl/pairing-manifests.
             - name: NODE_DESK_REGISTRY_DIR
               value: "./config/usettl/pairing-manifests"
+            - name: NODE_DESK_USETTL_MEMBER_REGISTRY_PATH
+              value: /etc/usettl-members/members.json
             - name: NODE_DESK_CROSSING_STORE_DIR
               value: "/var/lib/nodedesk-crossings"
             # Payroll connector — CRM service key for the read-only payroll.*
@@ -170,6 +186,14 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: fabric-facade-lick-key
+            # Entra exposes the admin-only delegated scope. Allow explicit
+            # OAuth requests without adding it to the default scopes.
+            - name: KORENET_EXECUTE_SCOPE_REGISTERED
+              value: "true"
+            # Keep Bob closed pending a separate execution identity, mTLS,
+            # exact grants, signed approval and production preflight.
+            - name: KORENET_BOB_EXECUTE_ENABLED
+              value: "false"
             # Dedicated read-only Bob executor readiness binding. The secret is
             # gateway-owned mTLS material only; it is never Bob's downstream identity.
             - name: KORENET_BOB_READ_ENABLED
@@ -211,6 +235,9 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
           volumeMounts:
+            - name: ksscp-members
+              mountPath: /etc/usettl-members
+              readOnly: true
             - name: node-desk-trust
               mountPath: /mnt/node-desk-trust
               readOnly: true
@@ -225,6 +252,13 @@ spec:
               mountPath: /mnt/bob-read-mtls
               readOnly: true
       volumes:
+        - name: ksscp-members
+          secret:
+            secretName: usettl-ksscp-member-registry
+            optional: false
+            items:
+              - key: members.json
+                path: members.json
         # Allow status/readiness without the issuer. All mutations deny on missing or stale state.
         - name: node-desk-trust
           secret:

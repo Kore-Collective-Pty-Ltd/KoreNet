@@ -27,6 +27,10 @@ public class EscrowSettlementEntity
     public string BankInstructionReference { get; set; } = string.Empty;
     public string ClientPortalRef { get; set; } = string.Empty;
 
+    [ConcurrencyCheck]
+    public string? SignoffApproval { get; set; }
+
+    [ConcurrencyCheck]
     public string FinalStatus { get; set; } = string.Empty;
     public string ErrorMessage { get; set; } = string.Empty;
 
@@ -48,6 +52,7 @@ public class EscrowSettlementEntity
     public string ComprehensivePdfPath { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }
+    [ConcurrencyCheck]
     public DateTime UpdatedAt { get; set; }
 }
 

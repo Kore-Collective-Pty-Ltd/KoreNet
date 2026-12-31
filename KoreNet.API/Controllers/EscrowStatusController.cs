@@ -173,6 +173,12 @@ namespace KoreNet.API.Controllers
                 object Shape( global::Fabric.Data.Data.Models.EscrowSettlementEntity e ) => new
                 {
                     escrowId = e.EscrowId,
+                    revision = SigningApprovalPolicy.EscrowRevision(e),
+                    canOverride = SigningApprovalPolicy.Open(e) &&
+                        (string.IsNullOrEmpty(e.TreasurySignature) || string.IsNullOrEmpty(e.LegalSignature)),
+                    signoffPolicy = SigningApprovalPolicy.Authority(e) ??
+                        (SigningApprovalPolicy.Open(e) && SigningApprovalPolicy.InBand(e.Amount, e.Currency)
+                            ? "Awaiting verified posting evidence or approval" : null),
                     purpose = e.Purpose,
                     amount = e.Amount,
                     currency = e.Currency,

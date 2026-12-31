@@ -16,7 +16,7 @@ public sealed class CorridorInfo
     [JsonPropertyName("status")] public string Status { get; set; } = string.Empty;
     [JsonPropertyName("supported_rails")] public List<string> SupportedRails { get; set; } = new();
     [JsonPropertyName("settlement_currencies")] public List<string> SettlementCurrencies { get; set; } = new();
-    [JsonPropertyName("max_transaction_amount")] public double MaxTransactionAmount { get; set; }
+    [JsonPropertyName("max_transaction_amount")] public decimal MaxTransactionAmount { get; set; }
     [JsonPropertyName("estimated_settlement_time")] public string EstimatedSettlementTime { get; set; } = string.Empty;
     [JsonPropertyName("activated_at")] public string? ActivatedAt { get; set; }
 

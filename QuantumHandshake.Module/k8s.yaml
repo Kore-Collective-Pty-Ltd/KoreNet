@@ -81,6 +81,9 @@ spec:
               value: "Production"
             - name: ASPNETCORE_HTTP_PORTS
               value: "8080"
+            # Durable, replica-shared handshake session journal (RWX PVC below).
+            - name: QH_SESSIONS_PATH
+              value: "/var/lib/qh/qh-sessions.jsonl"
           resources:
             requests:
               cpu: "200m"
@@ -115,9 +118,29 @@ spec:
           volumeMounts:
             - name: tmp-dir
               mountPath: /tmp
+            - name: qh-state
+              mountPath: /var/lib/qh
       volumes:
         - name: tmp-dir
           emptyDir: {}
+        - name: qh-state
+          persistentVolumeClaim:
+            claimName: quantum-handshake-state
+---
+# RWX session journal — both replicas see the same handshake sessions.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: quantum-handshake-state
+  namespace: default
+  labels:
+    app.kubernetes.io/name: quantum-handshake
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
 ---
 apiVersion: v1
 kind: Service

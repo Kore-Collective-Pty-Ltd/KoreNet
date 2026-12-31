@@ -1,4 +1,6 @@
 #!/bin/bash
+
+REPO_ROOT="${KORENET_REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd || echo .)}"
 set -e
 
 
@@ -544,7 +546,7 @@ echo "======================================================================"
 echo "✓ All modules generated successfully!"
 echo "======================================================================"
 echo "Next steps:"
-echo "1. Build all images: cd /home/ubuntu/repos/KoreNet && find . -name 'Dockerfile' -exec dirname {} \; | xargs -P 20 -I {} docker build -t $REGISTRY/{}:$VERSION {}"
+echo "1. Build all images: cd "$REPO_ROOT" && find . -name 'Dockerfile' -exec dirname {} \; | xargs -P 20 -I {} docker build -t $REGISTRY/{}:$VERSION {}"
 echo "2. Push all images: docker images $REGISTRY --format '{{.Repository}}:{{.Tag}}' | xargs -P 20 -I {} docker push {}"
 echo "3. Deploy with Helm: helm upgrade --install korenet-enterprise ./Infrastructure/helm/korenet-umbrella"
 echo "======================================================================"

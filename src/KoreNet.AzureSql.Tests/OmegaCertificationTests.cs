@@ -977,7 +977,6 @@ public class OmegaCertificationTests
         // machine-marked as probe-owned rather than external evidence.
         var expectedRoot = OmegaEvidenceRoot.Compute([digest]);
         var assessments = await db.OmegaDimensionAssessments.ToListAsync();
-        var expectedRoot = OmegaEvidenceRoot.Compute([digest]);
         assessments.Should().HaveCount(2);
         assessments.Should().OnlyContain(a =>
             a.Outcome == OmegaOutcome.Pass

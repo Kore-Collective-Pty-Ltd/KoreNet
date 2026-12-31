@@ -5,8 +5,8 @@ namespace KoreNet.OmegaEngine.DesiredState;
 /// means every required desired component is present and within its asserted
 /// bounds. <see cref="Diverged"/> means at least one required component is
 /// missing or drifted (or, under strict mode, an undeclared component exists).
-/// <see cref="Incomplete"/> means the snapshot carried no observations at
-/// all — an empty capture is evidence of a broken feed, never of convergence.
+/// <see cref="Incomplete"/> means the capture or manifest is empty or the capture has warnings without
+/// concrete drift — incomplete evidence is never convergence.
 /// </summary>
 public enum ConvergenceStatus { Converged, Diverged, Incomplete }
 
@@ -79,17 +79,26 @@ public static class DesiredStateComparator
         ActualStateSnapshot snapshot,
         bool strict = false)
     {
-        var observed = new Dictionary<ComponentKey, ObservedComponent>();
         var warnings = new List<string>(snapshot.Warnings);
-        foreach (var component in snapshot.Components)
-        {
-            var key = new ComponentKey(component.Kind, component.Namespace, component.Name);
-            if (!observed.TryAdd(key, component))
-            {
-                warnings.Add(
-                    $"duplicate observed component {component.Kind}/{component.Namespace}/{component.Name} — first observation kept");
-            }
-        }
+        var observedGroups = snapshot.Components
+            .GroupBy(c => new ComponentKey(c.Kind, c.Namespace, c.Name)).ToArray();
+        var desiredGroups = manifest.Components
+            .GroupBy(c => new ComponentKey(c.Kind, c.Namespace, c.Name)).ToArray();
+        var duplicateObserved = observedGroups.Where(g => g.Count() > 1)
+            .Select(g => g.Key).ToHashSet();
+        var duplicateDesired = desiredGroups.Where(g => g.Count() > 1)
+            .Select(g => g.Key).ToHashSet();
+
+        foreach (var key in duplicateObserved.OrderBy(k => k.Kind.ToString(), StringComparer.Ordinal)
+                     .ThenBy(k => k.Namespace, StringComparer.Ordinal).ThenBy(k => k.Name, StringComparer.Ordinal))
+            warnings.Add($"duplicate observed component {key.Kind}/{key.Namespace}/{key.Name} — all claims quarantined");
+        foreach (var key in duplicateDesired.OrderBy(k => k.Kind.ToString(), StringComparer.Ordinal)
+                     .ThenBy(k => k.Namespace, StringComparer.Ordinal).ThenBy(k => k.Name, StringComparer.Ordinal))
+            warnings.Add($"duplicate desired component {key.Kind}/{key.Namespace}/{key.Name} — all claims quarantined");
+
+        // Neither declaration order nor observation order may choose a winner.
+        var observed = observedGroups.Where(g => g.Count() == 1)
+            .ToDictionary(g => g.Key, g => g.Single());
 
         var missing = new List<MissingComponent>();
         var drifted = new List<DriftedComponent>();
@@ -100,6 +109,8 @@ public static class DesiredStateComparator
                      .ThenBy(c => c.Name, StringComparer.Ordinal))
         {
             var key = new ComponentKey(desired.Kind, desired.Namespace, desired.Name);
+            if (duplicateDesired.Contains(key) || duplicateObserved.Contains(key))
+                continue;
             if (!observed.TryGetValue(key, out var actual) || !actual.Present)
             {
                 missing.Add(new MissingComponent(desired));
@@ -117,20 +128,25 @@ public static class DesiredStateComparator
             .Select(d => new ComponentKey(d.Kind, d.Namespace, d.Name))
             .ToHashSet();
         var extras = snapshot.Components
-            .Where(c => c.Present && !declaredKeys.Contains(new ComponentKey(c.Kind, c.Namespace, c.Name)))
+            .Where(c => c.Present && !declaredKeys.Contains(new ComponentKey(c.Kind, c.Namespace, c.Name))
+                && !duplicateObserved.Contains(new ComponentKey(c.Kind, c.Namespace, c.Name)))
             .OrderBy(c => c.Kind.ToString(), StringComparer.Ordinal)
             .ThenBy(c => c.Namespace, StringComparer.Ordinal)
             .ThenBy(c => c.Name, StringComparer.Ordinal)
             .Select(c => new ExtraComponent(c))
             .ToList();
 
-        var status = snapshot.Components.Count == 0
-            ? ConvergenceStatus.Incomplete
-            : missing.Any(m => m.Desired.Required)
-              || drifted.Count > 0
-              || (strict && extras.Count > 0)
-                ? ConvergenceStatus.Diverged
-                : ConvergenceStatus.Converged;
+        var hasDivergence = duplicateObserved.Count > 0 || duplicateDesired.Count > 0
+            || missing.Any(m => m.Desired.Required) || drifted.Count > 0
+            || (strict && extras.Count > 0);
+        // Empty/partial evidence cannot prove convergence. Preserve concrete
+        // conflicts and drift even when other parts of the feed are incomplete.
+        var status = duplicateObserved.Count > 0 || duplicateDesired.Count > 0
+            ? ConvergenceStatus.Diverged
+            : snapshot.Components.Count == 0 || manifest.Components.Count == 0
+                ? ConvergenceStatus.Incomplete
+                : hasDivergence ? ConvergenceStatus.Diverged
+                : warnings.Count > 0 ? ConvergenceStatus.Incomplete : ConvergenceStatus.Converged;
 
         return new DivergenceReport(
             status,

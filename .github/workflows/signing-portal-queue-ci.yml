@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'services/signing-portal/**'
+      - 'config/escrow/escrow-signers.roster.json'
       - 'services/shared/**'
       - 'services/admin-portal/**'
       - 'AdminPortal/**'
@@ -26,13 +27,14 @@ jobs:
           sparse-checkout: |
             services/signing-portal
             services/shared
+            config/escrow
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install portal dependencies
         run: python -m pip install -r services/signing-portal/requirements.txt pytest
       - name: Verify signing portal regression suite in isolation
-        run: python -m pytest -c /dev/null --noconftest services/signing-portal/test_signing_portal.py -q
+        run: python -m pytest -c /dev/null --noconftest services/signing-portal/test_signing_portal.py services/signing-portal/test_internal_approval.py -q
       - name: Build portal candidate without deployment credentials
         run: docker build -f services/signing-portal/Dockerfile -t signing-portal-ci .
 
