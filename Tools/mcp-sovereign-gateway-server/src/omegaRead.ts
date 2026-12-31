@@ -3,12 +3,6 @@ import { createHash } from 'node:crypto';
 import { OMEGA_CATALOGUE, MQSGA_GATE_TEMPLATE, CATALOGUE_SOURCE, GATE_SOURCE } from './omegaCatalogue.js';
 
 const PORTAL = 'https://omega-portal.korenet.cloud';
-// In-cluster deployments call the portal Service directly; the public ingress
-// front of it sits behind the korenet-api zero-trust gate probe, which rejects
-// the workload-identity token contract. Internal ClusterIP traffic is already
-// inside the trusted CIDR perimeter — never relax the public-origin path.
-const PORTAL_BASE = (process.env['OMEGA_PORTAL_BASE_URL'] ?? PORTAL).replace(/\/+$/, '');
-const PORTAL_IN_CLUSTER = PORTAL_BASE !== PORTAL;
 const SOVEREIGN_API = 'https://api.korenet.cloud';
 const PROFILE_PATH = '/health/sovereign-tier';
 const SOVEREIGN_PROFILE_SOURCE = 'KoreNet.API/Services/SovereignTierService.cs';
@@ -252,9 +246,6 @@ async function omegaReadAuthorization(origin: typeof PORTAL | typeof SOVEREIGN_A
 async function get(path: string, correlationId: string, origin: typeof PORTAL | typeof SOVEREIGN_API = PORTAL) {
   const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': correlationId };
   if (origin === PORTAL) {
-    if (PORTAL_IN_CLUSTER) {
-      // Cluster-local Service: no bearer — the trusted-CIDR boundary is the gate.
-    } else {
     const scope = process.env.OMEGA_PORTAL_ENTRA_SCOPE?.trim();
     if (!scope || !/^api:\/\/[a-zA-Z0-9._:/-]+\/\.default$/.test(scope)) {
       throw new Error('Omega portal Entra resource scope is missing or invalid');
@@ -271,10 +262,8 @@ async function get(path: string, correlationId: string, origin: typeof PORTAL | 
       throw new Error('Omega portal workload token unavailable or expiring');
     }
     headers.Authorization = 'Bearer ' + token.token;
-    }
   }
-  const target = origin === PORTAL ? PORTAL_BASE : origin;
-  const response = (await fetch(target + path, { method: 'GET', redirect: 'error',
+  const response = (await fetch(origin + path, { method: 'GET', redirect: 'error',
     headers, signal: AbortSignal.timeout(12000) })) as unknown as OmegaResponse;
   if (!response.ok) { await response.body?.cancel(); throw new Error('Omega portal HTTP ' + response.status); }
   if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
@@ -295,7 +284,7 @@ async function get(path: string, correlationId: string, origin: typeof PORTAL | 
   } finally { await reader.cancel().catch(() => undefined); reader.releaseLock(); }
   const bytes = Buffer.concat(parts);
   return { value: JSON.parse(bytes.toString('utf8')) as unknown,
-    evidence: { endpoint: target + path, observedAt: new Date().toISOString(),
+    evidence: { endpoint: origin + path, observedAt: new Date().toISOString(),
       sha256: createHash('sha256').update(bytes).digest('hex'), classification: 'HTTPS_UPSTREAM_RESPONSE_NOT_INDEPENDENT_CERTIFICATION' } };
 }
 export function compareCatalogue(value: unknown) {
