@@ -1,12 +1,12 @@
 # LIFE.Orchestrator
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-30T03:25:56.729423+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00606 |
+| Module ID | KORE-MOD-00605 |
 | Kind | module |
 | Category | workflow-automation |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `LIFE.Orchestrator`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00606` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00605` for the full
 evidence map backing every truth state above.

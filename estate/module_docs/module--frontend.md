@@ -1,17 +1,17 @@
 # frontend
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-30T03:25:56.729423+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00788 |
+| Module ID | KORE-MOD-00789 |
 | Kind | module |
 | Category | platform |
 | Family | unclassified |
 | Path | `frontend` |
-| Files / size | 93 / 1859390 B |
+| Files / size | 95 / 1866039 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `frontend`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00788` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00789` for the full
 evidence map backing every truth state above.
