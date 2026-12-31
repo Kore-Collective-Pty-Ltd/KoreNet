@@ -100,6 +100,7 @@ except Exception:
     pass
 
 STORE = EnvelopeStore()
+BULK_MAX_ITEMS = 100
 
 
 # ---------------------------------------------------------------------------
@@ -686,12 +687,12 @@ _DASHBOARD_BODY = """
     <a class="btn {{ 'primary' if tab == key else '' }}" {% if tab == key %}aria-current="page"{% endif %} href="{{ url_for('dashboard', tab=key) }}">{{ label }} ({{ counts[key] }})</a>
     {% endfor %}
 </nav>
-{% if tab in ('inbox', 'pending') %}<div class="card"><a class="btn primary" href="{{ url_for('bulk_actions') }}">Bulk sign / approve / override</a><p>Inbox: actions available to you. Pending: waiting on another person or downstream processing.</p>{% if reviewer and not approval_key_ready %}<p class="flash err">Internal override signing key is not configured. Your normal signature actions remain available; an operator must provision the approved signing-key reference.</p>{% endif %}</div>{% endif %}
+{% if tab in ('inbox', 'pending') %}<div class="card"><a class="btn primary" href="{{ url_for('bulk_actions') }}">Bulk sign / approve / override</a><p>Inbox: actions available to you. Pending: waiting on another person, required configuration, or downstream processing.</p>{% if reviewer and not approval_key_ready %}<p class="flash err">Internal override signing key is not configured. Your normal signature actions remain available; an operator must provision the approved signing-key reference.</p>{% endif %}</div>{% endif %}
 {% if escrow_error %}<div class="flash err">Escrow queue unavailable: {{ escrow_error }}. Counts exclude unavailable escrow records.</div>{% endif %}
 {% if workflow_error %}<div class="flash err">Per-user workflow approval queue unavailable. Pending coverage cannot be verified. Counts exclude that source.</div>{% endif %}
 {% if tab == 'pending' %}
 <div class="card"><h2>Pending review</h2><p>Other open items in your scope. Select an item to review it.</p>
-{% if reviewer %}<p>Override approval is available for eligible internal requests. Your name and reason will be recorded.</p>{% endif %}
+{% if reviewer and approval_key_ready %}<p>Override approval is available for eligible internal requests. Your name and reason will be recorded.</p>{% endif %}
 {% if escrow_role == 'Owner_Signer' %}<p>Owner review enabled</p>{% endif %}</div>
 {% elif tab == 'outbox' %}
 <div class="card"><h2>Signed envelopes</h2><p>All required signatures or verified quorum votes are present.</p></div>
@@ -953,7 +954,7 @@ _ESCROW_DASH_BODY = """
             <td>{{ e.beneficiaryAccountName or '—' }}<div class="hint">{{ e.beneficiaryBankName or '' }}</div></td>
             <td>{% if e.signoffPolicy and not e.treasurySigned %}—{% elif e.treasurySigned %}<span style="color:#00ff88">signed{% if e.treasurySignerName %} · {{ e.treasurySignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
             <td>{% if e.signoffPolicy and not e.legalSigned %}—{% elif e.legalSigned %}<span style="color:#00ff88">signed{% if e.legalSignerName %} · {{ e.legalSignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
-            <td>{{ e.finalStatus or 'Unknown' }}{% if e.possibleDuplicate is sameas true %}<div class="flash err">Possible duplicate escrow — reconcile before signing. This is a review flag, not a confirmed duplicate.</div>{% endif %}{% if e.signoffPolicy %}<div class="hint">{{ e.signoffPolicy }}</div>{% endif %}{% if e.treasurySigned and e.legalSigned and tab != 'complete' %}<div class="hint">Signatures recorded; workflow not terminal</div>{% endif %}</td>
+            <td>{{ e.finalStatus or 'Unknown' }}{% if e.possibleDuplicate is sameas true %}<div class="flash err">Possible duplicate escrow — reconcile before signing. This is a review flag, not a confirmed duplicate.</div>{% endif %}{% if e.signoffPolicy %}<div class="hint">{{ e.signoffPolicy }}</div>{% endif %}{% if e.pendingExplanations %}<div class="hint"><b>Why is this pending?</b><ul>{% for reason in e.pendingExplanations %}<li>{{ reason }}</li>{% endfor %}</ul></div>{% endif %}</td>
             <td>{{ (e.initiatedAt or '')[:19].replace('T',' ') }} UTC</td>
             <td><a class="btn small {{ 'primary' if tab == 'inbox' else '' }}" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">{{ 'Review & Sign' if e.legs else 'View / review' }}</a>{% for leg in e.legs %}<form method="post" action="{{ url_for('escrow_sign', escrow_id=e.escrowId) }}"><input type="hidden" name="leg" value="{{ leg }}"><button class="btn primary small" type="submit">Sign {{ 'Treasury' if leg == 'Treasury_Signer' else 'Legal' }}</button></form>{% endfor %}{% if e.formToken %}{{ approval_form(e.formToken) }}{% endif %}</td>
         </tr>
@@ -983,6 +984,8 @@ _ESCROW_DETAIL_BODY = """
     </div>
 </div>
 
+{% if pending_explanations %}<div class="card"><h2>Why is this pending?</h2>
+<ul>{% for reason in pending_explanations %}<li>{{ reason }}</li>{% endfor %}</ul></div>{% endif %}
 <div class="card">
     {% if form_token %}{{ approval_form(form_token) }}{% endif %}
     {% if item.signoffPolicy %}<h2>Sign-off policy</h2><p>{{ item.signoffPolicy }}</p>{% else %}
@@ -1145,12 +1148,26 @@ def dashboard():
                 user["name"],
                 (escrow_queue or {}).get("callerSignerId"),
             )
+            row["pendingExplanations"] = escrow_signoff.pending_explanations(
+                row,
+                in_queue=not escrow_signoff.terminal(row),
+                legs=row["legs"],
+                role=escrow_signoff.caller_role(escrow_queue),
+                reviewer=approval_policy.operator(user),
+                key_ready=bool(os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")),
+                form_ready=bool(row["formToken"]),
+            )
     for row in workflow or []:
         target = (
             "inbox"
             if (
                 row.get("canAct") is True
-                or (row.get("canOverride") is True and approval_policy.operator(user))
+                or (
+                    row.get("canOverride") is True
+                    and row.get("revision")
+                    and approval_policy.operator(user)
+                    and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
+                )
                 or ("canAct" not in row and "canOverride" not in row)
             )
             else "pending"
@@ -1205,11 +1222,67 @@ _BULK_BODY = """
 {% if batch.status == 'processing' %}<p>Processing or interrupted. Results not yet recorded are unconfirmed; do not blindly resubmit.</p>{% endif %}
 {% endif %}
 {% else %}
-<form action="{{ url_for('bulk_review') }}" method="post"><table><tr><th>Select one action per item</th><th>Request</th><th>Value / beneficiary</th></tr>
+<form id="bulk-selection" data-limit="{{ max_items }}" action="{{ url_for('bulk_review') }}" method="post"><table><tr><th>Select one action per item</th><th>Request</th><th>Value / beneficiary</th></tr>
 {% for row in actions %}<tr><td><input type="checkbox" name="selection" value="{{ row.token }}" data-source="{{ row.source }}" data-duplicate="{{ 'true' if row.possibleDuplicate is sameas true else 'false' }}" aria-label="{{ row.label }} {{ row.item }}">{{ row.label }}</td><td>{{ row.subject }}<br>{{ row.item }}{% if row.possibleDuplicate is sameas true %}<div class="flash err">Possible duplicate escrow — reconcile before signing.</div>{% endif %}</td><td>{{ row.amount or '' }} {{ row.currency or '' }}<br>{{ row.beneficiary or '' }} {{ row.account or '' }} {{ row.bank or '' }}</td></tr>{% else %}<tr><td colspan="3">No currently authorized actions returned. Check your identity, signer designation and source-service configuration.</td></tr>{% endfor %}</table>
-<button type="button" class="btn" onclick="const seen=new Set();document.querySelectorAll('input[name=selection]').forEach(e=>{e.checked=e.dataset.duplicate!=='true'&&!seen.has(e.dataset.source);if(e.checked)seen.add(e.dataset.source)})">Select all unflagged primary actions</button>
-<button class="btn primary" type="submit">Review selected items</button></form>
-{% endif %}<a class="btn" href="{{ url_for('dashboard') }}">Return to Inbox</a></div>
+{% if actions %}
+<p id="bulk-selection-count" role="status" aria-live="polite">Select 1–{{ max_items }} distinct items per batch.</p>
+<button type="button" class="btn" id="bulk-select-all">Select all unflagged primary actions (up to {{ max_items }})</button>
+<button type="button" class="btn" id="bulk-clear">Clear selection</button>
+<button class="btn primary" type="submit">Review selected items</button>
+{% else %}
+<p>No eligible items can be submitted. Return to Pending to inspect the reason for each escrow.</p>
+{% endif %}</form>
+{% if actions %}<script>
+(() => {
+    const form = document.getElementById('bulk-selection');
+    const fields = Array.from(form.querySelectorAll('input[name=selection]'));
+    const limit = Number(form.dataset.limit);
+    const status = document.getElementById('bulk-selection-count');
+    const selected = () => fields.filter(field => field.checked);
+    const update = (message = '') => {
+        status.textContent = selected().length + ' / ' + limit + ' selected. ' + message;
+    };
+    document.getElementById('bulk-select-all').addEventListener('click', () => {
+        const seen = new Set();
+        fields.forEach(field => {
+            field.checked = field.dataset.duplicate !== 'true' &&
+                !seen.has(field.dataset.source) && seen.size < limit;
+            if (field.checked) seen.add(field.dataset.source);
+        });
+        update('Flagged duplicates are excluded from select-all. Review any remaining items in a separate batch.');
+    });
+    document.getElementById('bulk-clear').addEventListener('click', () => {
+        fields.forEach(field => { field.checked = false; });
+        update();
+    });
+    fields.forEach(field => field.addEventListener('change', () => {
+        if (field.checked) {
+            const others = selected().filter(item => item !== field);
+            if (others.some(item => item.dataset.source === field.dataset.source)) {
+                field.checked = false;
+                update('Choose only one action per item.');
+                return;
+            }
+            if (others.length >= limit) {
+                field.checked = false;
+                update('Batch limit reached. Review this batch before selecting more items.');
+                return;
+            }
+        }
+        update();
+    }));
+    form.addEventListener('submit', event => {
+        const items = selected();
+        if (!items.length || items.length > limit ||
+            new Set(items.map(item => item.dataset.source)).size !== items.length) {
+            event.preventDefault();
+            update('Select between 1 and ' + limit + ' distinct items.');
+        }
+    });
+    update();
+})();
+</script>{% endif %}
+{% endif %}<a class="btn" href="{{ url_for('dashboard') }}">Return to Inbox</a> <a class="btn" href="{{ url_for('dashboard', tab='pending') }}">Return to Pending</a></div>
 """
 
 
@@ -1232,6 +1305,7 @@ def bulk_actions():
         "Bulk actions",
         _BULK_BODY,
         actions=actions,
+        max_items=BULK_MAX_ITEMS,
         batch=None,
         queue_unavailable=unavailable,
     )
@@ -1241,8 +1315,10 @@ def bulk_actions():
 def bulk_review():
     user = _current_user()
     selections = request.form.getlist("selection")
-    if not user["sub"] or not 0 < len(selections) <= 100:
+    if not user["sub"]:
         abort(400)
+    if not 0 < len(selections) <= BULK_MAX_ITEMS:
+        abort(400, f"Select between 1 and {BULK_MAX_ITEMS} distinct items per batch.")
     catalog, unavailable = _bulk_catalog(user)
     items, seen = [], set()
     for token in selections:
@@ -1776,6 +1852,11 @@ def escrow_detail(escrow_id: str):
         else []
     )
     done = bool(item.get("treasurySigned")) and bool(item.get("legalSigned"))
+    form_token = (
+        _form_token(user, "escrow", escrow_id, item.get("revision"))
+        if in_queue and item.get("canOverride") is True
+        else None
+    )
     return _page(
         f"Escrow {escrow_id[:14]}",
         _ESCROW_DETAIL_BODY,
@@ -1783,10 +1864,15 @@ def escrow_detail(escrow_id: str):
         user=user,
         pill=_pill,
         legs=legs,
-        form_token=(
-            _form_token(user, "escrow", escrow_id, item.get("revision"))
-            if in_queue and not legs and item.get("canOverride") is True
-            else None
+        form_token=form_token,
+        pending_explanations=escrow_signoff.pending_explanations(
+            item,
+            in_queue=in_queue,
+            legs=legs,
+            role=role,
+            reviewer=approval_policy.operator(user),
+            key_ready=bool(os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")),
+            form_ready=bool(form_token),
         ),
         done=done,
         in_queue=in_queue,
