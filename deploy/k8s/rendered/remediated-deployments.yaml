@@ -239,7 +239,7 @@ spec:
         envFrom:
         - secretRef:
             name: korenet-servicebus-secret
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: bonds
         resources: {}
@@ -430,7 +430,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: bridge-bsc-polygon
         resources: {}
@@ -602,7 +602,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: bridge-tron-eth
         resources: {}
@@ -773,7 +773,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: carbon-credits
         resources: {}
@@ -938,7 +938,7 @@ spec:
         envFrom:
         - secretRef:
             name: korenet-servicebus-secret
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: certifications
         resources: {}
@@ -1130,7 +1130,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: community-projects-tax
         resources: {}
@@ -1314,7 +1314,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: diamond-certification
         resources: {}
@@ -1485,7 +1485,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: digitalbridge
         resources: {}
@@ -1645,7 +1645,7 @@ spec:
         - configMapRef:
             name: messaging-config
             optional: true
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: flashloan
         ports:
@@ -1803,7 +1803,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: gfv-tokens
         resources: {}
@@ -1997,7 +1997,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: grafana-dashboard
         resources: {}
@@ -2181,7 +2181,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: green-bonds
         resources: {}
@@ -2352,7 +2352,7 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: iot-rfid-tracking
         resources: {}
@@ -2504,7 +2504,7 @@ spec:
         envFrom:
         - secretRef:
             name: korenet-servicebus-secret
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: koredex
         resources: {}
@@ -2676,7 +2676,7 @@ spec:
         envFrom:
         - secretRef:
             name: korenet-servicebus-secret
-        image: korenetsacr.azurecr.io/korenet-api:20261024-f019f005
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: IfNotPresent
         name: korefleet
         resources: {}
@@ -4707,7 +4707,7 @@ spec:
             name: korenet-topology-hydration
         - configMapRef:
             name: korenet-uv-hydration
-        image: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+        image: korenetsacr.azurecr.io/korenet-api@sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
         imagePullPolicy: Always
         name: celestial-quantum-orchestrator
         ports:
