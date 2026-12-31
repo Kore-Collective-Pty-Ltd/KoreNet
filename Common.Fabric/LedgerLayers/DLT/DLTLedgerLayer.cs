@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.LedgerLayers.Interfaces;
 using Common.Fabric.LedgerLayers.Models;
+using Common.Fabric.LedgerLayers.Persistence;
 using Common.Fabric.Services;
 
 namespace Common.Fabric.LedgerLayers.DLT
@@ -19,12 +20,15 @@ namespace Common.Fabric.LedgerLayers.DLT
         private readonly ILogger<DLTLedgerLayer> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly ILedgerLayerStore? _store;
 
         private readonly ConcurrentDictionary<string, LedgerEntry> _entries = new();
         private readonly ConcurrentDictionary<string, DLTBlock> _blocks = new();
         private readonly ConcurrentDictionary<string, ConsensusState> _consensusStates = new();
         private long _blockNumber;
         private string _currentMerkleRoot = string.Empty;
+        private bool _hydrated;
+        private readonly SemaphoreSlim _hydrateLock = new(1, 1);
 
         private static readonly string[] DistributedNodes = new[]
         {
@@ -37,14 +41,51 @@ namespace Common.Fabric.LedgerLayers.DLT
         public DLTLedgerLayer(
             ILogger<DLTLedgerLayer> logger,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            ILedgerLayerStore? store = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _store = store;
             _currentMerkleRoot = ComputeHash("GENESIS_BLOCK");
-            _logger.LogInformation("DLT LEDGER LAYER: Initialized - Distributed Ledger Technology active with {NodeCount} nodes",
-                DistributedNodes.Length);
+            _logger.LogInformation("DLT LEDGER LAYER: Initialized - Distributed Ledger Technology active with {NodeCount} nodes (persistence={Persistence})",
+                DistributedNodes.Length, store != null ? "durable" : "memory-only");
+        }
+
+        private async Task EnsureHydratedAsync(CancellationToken ct)
+        {
+            if (_store == null || _hydrated) return;
+            await _hydrateLock.WaitAsync(ct);
+            try
+            {
+                if (_hydrated) return;
+                var snapshot = await _store.LoadSnapshotAsync(LedgerLayerType.DLT, ct);
+                foreach (var entry in snapshot.Entries)
+                    _entries[entry.EntryId] = entry;
+                foreach (var block in snapshot.Blocks)
+                {
+                    _blocks[block.BlockKey] = new DLTBlock
+                    {
+                        BlockNumber = block.BlockNumber,
+                        PreviousHash = block.PreviousHash,
+                        BlockHash = block.BlockHash,
+                        Entries = block.Entries,
+                        Timestamp = block.Timestamp
+                    };
+                }
+                foreach (var kv in snapshot.ConsensusStates)
+                    _consensusStates[kv.Key] = kv.Value;
+                if (snapshot.HeadNumber > _blockNumber)
+                    _blockNumber = snapshot.HeadNumber;
+                if (!string.IsNullOrEmpty(snapshot.HeadHash))
+                    _currentMerkleRoot = snapshot.HeadHash;
+                _hydrated = true;
+            }
+            finally
+            {
+                _hydrateLock.Release();
+            }
         }
 
         public async Task<LayerPostingResult> PostEntryAsync(LedgerPostingRequest request, CancellationToken ct = default)
@@ -60,6 +101,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
             try
             {
+                await EnsureHydratedAsync(ct);
                 var blockNum = Interlocked.Increment(ref _blockNumber);
                 var previousHash = _currentMerkleRoot;
 
@@ -83,6 +125,24 @@ namespace Common.Fabric.LedgerLayers.DLT
                 _consensusStates[request.TransactionId] = ConsensusState.PENDING;
 
                 var consensusResult = await RunConsensusAsync(request.TransactionId, block, ct);
+
+                if (_store != null)
+                {
+                    await _store.AppendEntriesAsync(LayerType, new[] { debitEntry, creditEntry }, ct);
+                    await _store.SaveBlockAsync(LayerType, new PersistedBlock
+                    {
+                        BlockKey = $"BLOCK-{blockNum}",
+                        BlockNumber = blockNum,
+                        PreviousHash = previousHash,
+                        BlockHash = block.BlockHash,
+                        MerkleRoot = _currentMerkleRoot,
+                        TransactionId = request.TransactionId,
+                        Entries = new List<string> { debitEntry.EntryId, creditEntry.EntryId },
+                        ConsensusState = consensusResult,
+                        Timestamp = block.Timestamp
+                    }, ct);
+                    await _store.SaveHeadAsync(LayerType, blockNum, _currentMerkleRoot, ct);
+                }
 
                 var result = new LayerPostingResult
                 {
@@ -137,13 +197,13 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<LedgerEntry?> GetEntryAsync(string entryId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return _entries.TryGetValue(entryId, out var entry) ? entry : null;
         }
 
         public async Task<LedgerQueryResult> QueryEntriesAsync(LedgerQueryRequest query, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             var queryId = $"DLT-Q-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var filtered = _entries.Values.AsEnumerable();
@@ -179,6 +239,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<LedgerVerificationResult> VerifyEntryAsync(string transactionId, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var verificationId = $"DLT-VER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var entries = _entries.Values.Where(e => e.TransactionId == transactionId).ToList();
@@ -224,7 +285,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<LayerReconciliationResult> ReconcileAsync(string accountId, DateTime fromDate, DateTime toDate, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             var reconId = $"DLT-RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var entries = _entries.Values
@@ -251,6 +312,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<LedgerLayerState> AdvanceStateAsync(string transactionId, LedgerLayerState targetState, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var entries = _entries.Values.Where(e => e.TransactionId == transactionId).ToList();
 
             foreach (var entry in entries)
@@ -258,6 +320,9 @@ namespace Common.Fabric.LedgerLayers.DLT
                 entry.State = targetState;
                 entry.UpdatedAt = DateTime.UtcNow;
             }
+
+            if (_store != null && entries.Count > 0)
+                await _store.UpdateEntriesAsync(LayerType, entries, ct);
 
             await _auditTrail.LogAsync("DLTStateAdvanced", new
             {
@@ -275,7 +340,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<LedgerLayerHealthStatus> GetHealthStatusAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return new LedgerLayerHealthStatus
             {
                 Layer = LedgerLayerType.DLT,
@@ -302,12 +367,13 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<ConsensusState> GetConsensusStateAsync(string transactionId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return _consensusStates.TryGetValue(transactionId, out var state) ? state : ConsensusState.PENDING;
         }
 
         public async Task<CrossLayerSyncResult> SyncWithLedgerAsync(string targetLedger, string transactionId, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var syncId = $"DLT-SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation("DLT: Syncing transaction {TransactionId} with {TargetLedger}", transactionId, targetLedger);
@@ -338,13 +404,13 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<string> GetMerkleRootAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             return _currentMerkleRoot;
         }
 
         public async Task<bool> ValidateConsensusAsync(string transactionId, int requiredConfirmations, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await EnsureHydratedAsync(ct);
             if (!_consensusStates.TryGetValue(transactionId, out var state))
                 return false;
 
@@ -353,6 +419,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         public async Task<CrossLayerSyncResult> SyncCrossLayerAsync(LedgerLayerType targetLayer, string transactionId, CancellationToken ct = default)
         {
+            await EnsureHydratedAsync(ct);
             var syncId = $"DLT-XSYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation("DLT: Cross-layer sync from DLT to {TargetLayer} for transaction {TransactionId}",
