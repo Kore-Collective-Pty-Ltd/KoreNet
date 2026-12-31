@@ -5,6 +5,15 @@ All live checks were read-only. No Entra, Azure, Kubernetes or financial state w
 
 Statuses: VERIFIED, IMPLEMENTED_NOT_DEPLOYED, BLOCKED, FAILED, NOT_VERIFIED.
 
+## Critical: raw private keys committed on `main`
+
+The repository's credential guard reports 24 raw private keys (8 in each file) in
+`kore_usdt_vault_creation_20251227_055108.json`, `kore_usdt_vault_creation_20251227_055513.json`
+and `kore_usdt_vault_creation_20251227_160517.json` at the repository root. Status: **FAILED**.
+The files were not opened and nothing was changed. Treat the keys as compromised: the vault owner
+must rotate them and decide on any asset movement, then remove the files and purge history.
+Deleting the files alone does not remove the keys from history.
+
 ## Execution authorization defect
 
 | Reported | Observed | Status |
