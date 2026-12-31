@@ -1,3 +1,20 @@
+{{- if .Values.autoscaling.enabled }}
+{{- fail "Benjii Prime authority cannot use HPA; use a separate consumer deployment" }}
+{{- end }}
+{{- if .Values.agentMailCommit.enabled }}
+{{- if not .Values.persistence.enabled }}
+{{- fail "agentMailCommit requires durable persistence" }}
+{{- end }}
+{{- if ne (toString .Values.config.QUEST_ENFORCE) "true" }}
+{{- fail "agentMailCommit requires QUEST_ENFORCE=true" }}
+{{- end }}
+{{- if ne (int .Values.replicaCount) 1 }}
+{{- fail "agentMailCommit requires one recipient authority" }}
+{{- end }}
+{{- if ne .Values.strategy.type "Recreate" }}
+{{- fail "agentMailCommit requires Recreate strategy" }}
+{{- end }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -74,11 +91,21 @@ spec:
                   key: {{ $secretKey }}
                   optional: true
             {{- end }}
+            - name: BENJII_AGENT_MAIL_COMMIT_ENABLED
+              value: {{ .Values.agentMailCommit.enabled | toString | quote }}
+            {{- if .Values.agentMailCommit.enabled }}
+            - name: BENJII_AGENT_MAIL_COMMIT_DIR
+              value: {{ printf "%s/agent-mail-commits" .Values.persistence.mountPath | quote }}
+            - name: BENJII_AGENT_MAIL_SIGNING_KEY_FILE
+              value: /var/run/korenet/agent-mail-signer/signing-key.pem
+            - name: BENJII_AGENT_MAIL_SIGNING_KID
+              value: {{ required "agentMailCommit.signingKid is required" .Values.agentMailCommit.signingKid | quote }}
+            {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext.container | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if or .Values.persistence.enabled .Values.fabricProxyClientTlsSecret }}
+          {{- if or .Values.persistence.enabled .Values.fabricProxyClientTlsSecret .Values.agentMailCommit.enabled }}
           volumeMounts:
             {{- if .Values.persistence.enabled }}
             - name: data
@@ -87,6 +114,11 @@ spec:
             {{- if .Values.fabricProxyClientTlsSecret }}
             - name: fabric-proxy-client-tls
               mountPath: /var/run/korenet/fabric-proxy
+              readOnly: true
+            {{- end }}
+            {{- if .Values.agentMailCommit.enabled }}
+            - name: agent-mail-signer
+              mountPath: /var/run/korenet/agent-mail-signer
               readOnly: true
             {{- end }}
           {{- end }}
@@ -109,7 +141,7 @@ spec:
               port: http
             initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
-      {{- if or .Values.persistence.enabled .Values.fabricProxyClientTlsSecret }}
+      {{- if or .Values.persistence.enabled .Values.fabricProxyClientTlsSecret .Values.agentMailCommit.enabled }}
       volumes:
         {{- if .Values.persistence.enabled }}
         - name: data
@@ -123,5 +155,15 @@ spec:
             defaultMode: 0440
             # Keep Prime available while Fabric writes fail closed without a cert.
             optional: true
+        {{- end }}
+        {{- if .Values.agentMailCommit.enabled }}
+        - name: agent-mail-signer
+          secret:
+            secretName: {{ required "agentMailCommit.existingSigningSecret is required" .Values.agentMailCommit.existingSigningSecret | quote }}
+            optional: false
+            defaultMode: 0440
+            items:
+              - key: signing-key.pem
+                path: signing-key.pem
         {{- end }}
       {{- end }}
