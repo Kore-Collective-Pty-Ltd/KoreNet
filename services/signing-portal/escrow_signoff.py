@@ -326,6 +326,107 @@ def eligible_legs(
     return legs
 
 
+def pending_explanation(
+    item: Dict[str, Any],
+    *,
+    in_queue: bool,
+    legs: List[str],
+    override_available: bool,
+    operator: bool,
+    approval_key_ready: bool,
+    role: Optional[str],
+) -> str:
+    """Explain the observed state, not a release decision or evidence of finality."""
+    status = str(item.get("finalStatus") or "").strip().upper()
+    policy = item.get("signoffPolicy")
+    if terminal(item):
+        return "Terminal source record; verify bank finality separately."
+    if not in_queue:
+        return (
+            "No active queue record available. "
+            "Reconcile with the escrow service before acting."
+        )
+    if status == "RELEASED_PENDING_CREDIT":
+        return "Source reports release; beneficiary bank credit remains unconfirmed."
+    if status == "SETTLED_INTERNAL":
+        return (
+            "Source reports internal settlement; external bank credit "
+            "is not established by this status."
+        )
+    if legs:
+        labels = {"Treasury_Signer": "Treasury", "Legal_Signer": "Legal"}
+        return (
+            "Available signature for your review: "
+            + " / ".join(labels[leg] for leg in legs)
+            + "."
+        )
+    if override_available:
+        return (
+            "Internal approval available for your review; "
+            "release and bank credit are separate."
+        )
+    if policy in (
+        "OWNER_INITIATED",
+        "IRON_SHEIKH_APPROVED",
+        "INTERNAL_OVERRIDE_APPROVED",
+    ):
+        return (
+            "Source records an approval policy decision. Check downstream processing "
+            "and bank evidence; no further signature action is offered."
+        )
+    if item.get("fullySigned") is True or (
+        item.get("treasurySigned") is True and item.get("legalSigned") is True
+    ):
+        return (
+            "Both signatures recorded; reconcile downstream processing "
+            "and bank evidence."
+        )
+    if item.get("canOverride") is True:
+        if not operator:
+            return "Internal approval requires an authorised operator."
+        if not approval_key_ready:
+            return (
+                "Internal approval unavailable: "
+                "approved portal signing-key configuration is missing."
+            )
+        if not item.get("revision"):
+            return (
+                "Internal approval unavailable: "
+                "the source did not return a review revision."
+            )
+    if policy == "Awaiting verified posting evidence or approval":
+        return "Source requires verified posting evidence or an authorised approval."
+    if policy:
+        return (
+            "Source policy requires review by the escrow service; "
+            "no eligible action is offered."
+        )
+    if not isinstance(item.get("treasurySigned"), bool) or not isinstance(
+        item.get("legalSigned"), bool
+    ):
+        return (
+            "Signature evidence is incomplete; "
+            "reconcile the source record before acting."
+        )
+    missing = [
+        label
+        for label, field in (
+            ("Treasury", "treasurySigned"),
+            ("Legal", "legalSigned"),
+        )
+        if item.get(field) is False
+    ]
+    if not role:
+        return (
+            "Missing " + " / ".join(missing)
+            + " signature; your account has no escrow signer designation."
+        )
+    return (
+        "Missing " + " / ".join(missing)
+        + " signature; another eligible signer is required "
+        "(roster and distinct-signer rules apply)."
+    )
+
 def fetch_pending_approvals(user: Dict[str, Any]) -> Dict[str, Any]:
     """Read assigned work, plus eligible reviews only with a signed operator proof."""
     unavailable = {"approvals": [], "error": "Approval queue unavailable"}
