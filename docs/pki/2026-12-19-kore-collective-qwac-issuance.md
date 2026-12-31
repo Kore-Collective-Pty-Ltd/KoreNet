@@ -1,7 +1,7 @@
 # Kore Collective QWAC-class Certificate — Issuance Record
 
-**Issued:** 2026-12-19T19:49:19Z  
-**Requested by:** Bryan Maiden (owner instruction, same session)  
+**Issued:** 2026-12-19T19:49:19Z
+**Requested by:** Bryan Maiden (owner instruction, same session)
 **Issued by:** KoreNet Sovereign PKI — `KoreNet mTLS CA G3` (cert-manager ClusterIssuer `korenet-mtls-ca-g3`, CA secret in `cert-manager` namespace)
 
 ## Certificate
