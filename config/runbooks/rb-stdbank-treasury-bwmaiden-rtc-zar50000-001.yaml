@@ -1,0 +1,83 @@
+# Standard Bank Treasury -> BW Maiden RTC R50,000 T+0 — RB-STDBANK-TREASURY-BWMAIDEN-RTC-ZAR50000-001
+# Gated by exact confirmation phrase and PNR preflight (Armed, kill-switch clear).
+
+runbookId: RB-STDBANK-TREASURY-BWMAIDEN-RTC-ZAR50000-001
+title: Standard Bank Treasury -> BW Maiden RTC ZAR 50,000 (T+0 Instant)
+version: "1.0.0"
+risk: CRITICAL
+status: EXECUTABLE
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STDBANK-TREASURY-BWMAIDEN-RTC-ZAR50000-001"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-12-29
+  executablePosture: live-production
+
+description: |
+  Immediate T+0 RTC (Real-Time Clearing) transfer of ZAR 50,000 from Kore
+  Collective Treasury Account - Standard Bank ZAR (TREASURY-STB-ZAR-001) to
+  BRYAN WAYNE MAIDEN Standard Bank Signature account 10277185279 (branch
+  051001). Fail-closed on PNR preflight, confirmation phrase, and RTC
+  production backend availability.
+
+phases:
+  preflight:
+    name: Policy and PNR gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - rtc_backend_configured
+      - rtc_amount_within_limit
+  execute:
+    name: RTC instant credit transfer submission
+    endpoint: /api/v1/rtc/submit
+    note: Skipped when parameters.dryRun is true
+  postflight:
+    name: Rail receipt and audit publication
+    emits:
+      - rtc_submission_receipt
+      - lick_signed_payment_payload
+      - payment_rail_sitrep
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-payment-errors
+  paymentTopic: korenet-payment-errors
+
+payment:
+  amount: 50000
+  currency: ZAR
+  rail: RTC
+  settlementType: T+0 Immediate
+  sourceBank: Standard Bank
+  sourceAccount: TREASURY-STB-ZAR-001
+  sourceAccountName: Kore Collective Treasury Account - Standard Bank ZAR
+  beneficiaryName: BRYAN WAYNE MAIDEN
+  beneficiaryAccount: "10277185279"
+  beneficiaryBank: Standard Bank
+  beneficiaryBranch: "051001"
+  beneficiaryBic: SBZAZAJJ
+  sovereignProfile: OMEGA777 GODMODE SUPREME ETERNAL LIFE APEX SOVEREIGN QUANTUM GLOBAL
+
+parameters:
+  required:
+    - correlationId
+  optional:
+    - dryRun
+    - execute
+    - beneficiaryAccount
+    - beneficiaryName
+    - amount
+    - reference
+    - koreId
+    - uetr
+
+scriptPath: Scripts/execute_stdbank_treasury_bwmaiden_rtc_50000zar_t0_runbook.py

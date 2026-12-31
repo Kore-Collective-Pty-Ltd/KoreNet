@@ -232,6 +232,8 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-SPLIT-BRAIN-CONVERGE-001': 'Scripts/rb_split_brain_converge_001.py',
   'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001': 'Scripts/rb_standardbank_credential_identity_provision_001.py',
   'RB-STANDARDBANK-EDGE-LETSENCRYPT-001': 'Scripts/rb_standardbank_edge_letsencrypt_001.py',
+  'RB-STDBANK-TREASURY-BWMAIDEN-RTC-ZAR50000-001': 'Scripts/execute_stdbank_treasury_bwmaiden_rtc_50000zar_t0_runbook.py',
+  'RB-STDBANK-TREASURY-OLIVER-PAYSHAP-ZAR2500-001': 'Scripts/execute_stdbank_treasury_oliver_payshap_2500zar_t0_runbook.py',
   'RB-STRIPE-CARD-ISSUING-001': 'runbooks/RB-STRIPE-CARD-ISSUING-001.py',
   'RB-SWIFT-CONFIRMATION-ESCALATION-TX-001': 'Scripts/rb_swift_confirmation_escalation_tx_001.py',
   'RB-SWIFT-MX-PDP-KORE-20260430-001': 'runbooks/RB-SWIFT-MX-PDP-KORE-20260430-001.py',
