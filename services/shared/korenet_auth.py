@@ -881,8 +881,15 @@ def register_auth(
 
         returned_state = request.args.get("state", "")
         cookie_flow = session.get("auth_code_flow")
-        flow = cookie_flow if (returned_state and isinstance(cookie_flow, dict)
-                               and cookie_flow.get("state") == returned_state) else None
+        flow = (
+            cookie_flow
+            if (
+                returned_state
+                and isinstance(cookie_flow, dict)
+                and cookie_flow.get("state") == returned_state
+            )
+            else None
+        )
         if flow:
             session.pop("auth_code_flow", None)
             _load_oauth_flow(returned_state)
@@ -891,7 +898,11 @@ def register_auth(
             # blocking). Recover the flow from the server-side store using the
             # `state` that Microsoft echoes back in the query string.
             flow = _load_oauth_flow(returned_state)
-        if not isinstance(flow, dict) or not returned_state or flow.get("state") != returned_state:
+        if (
+            not isinstance(flow, dict)
+            or not returned_state
+            or flow.get("state") != returned_state
+        ):
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
@@ -899,7 +910,12 @@ def register_auth(
                 )
             )
 
-        next_url = _safe_ui_next_url(flow.pop("_korenet_ui_next", session.get("auth_next", "/") if cookie_flow is flow else "/"))
+        next_url = _safe_ui_next_url(
+            flow.pop(
+                "_korenet_ui_next",
+                session.get("auth_next", "/") if cookie_flow is flow else "/",
+            )
+        )
         if cookie_flow is flow:
             session.pop("auth_next", None)
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)

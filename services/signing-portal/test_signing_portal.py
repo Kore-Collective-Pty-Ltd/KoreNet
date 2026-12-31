@@ -71,8 +71,9 @@ def _login(client, email="signer@korenet.cloud", name="Kore Signer"):
     ],
 )
 def test_workflow_queue_uses_authenticated_user(monkeypatch, status, payload):
-    import escrow_signoff
     from unittest.mock import Mock
+
+    import escrow_signoff
 
     user = {"sub": "user-1", "email": "signer@korenet.cloud"}
     upstream = Mock(return_value=Mock(status_code=status, json=lambda: payload))
@@ -94,8 +95,9 @@ def test_workflow_queue_uses_authenticated_user(monkeypatch, status, payload):
     ],
 )
 def test_workflow_queue_failure_is_not_reported_as_empty(monkeypatch, status, payload):
-    import escrow_signoff
     from unittest.mock import Mock
+
+    import escrow_signoff
 
     monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
     monkeypatch.setattr(
@@ -109,8 +111,9 @@ def test_workflow_queue_failure_is_not_reported_as_empty(monkeypatch, status, pa
 
 
 def test_workflow_queue_unconfigured_does_not_call_api(monkeypatch):
-    import escrow_signoff
     from unittest.mock import Mock
+
+    import escrow_signoff
 
     upstream = Mock()
     monkeypatch.setattr(escrow_signoff, "configured", lambda: False)
@@ -120,9 +123,10 @@ def test_workflow_queue_unconfigured_does_not_call_api(monkeypatch):
 
 
 def test_workflow_queue_transport_failure(monkeypatch):
+    from unittest.mock import Mock
+
     import escrow_signoff
     import requests
-    from unittest.mock import Mock
 
     monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
     monkeypatch.setattr(
@@ -247,8 +251,9 @@ def test_submission_retries_preserve_completed_state(store):
 
 def test_quorum_publisher_uses_safe_authenticated_intake(tmp_path, monkeypatch):
     import json
-    import project_quorum_request as publisher
     from unittest.mock import Mock
+
+    import project_quorum_request as publisher
 
     request_path = tmp_path / "request.json"
     request_path.write_text(
@@ -289,6 +294,7 @@ def test_quorum_publisher_uses_safe_authenticated_intake(tmp_path, monkeypatch):
 
 def test_quorum_allowlist_excludes_unselected_files_and_rejects_escape(tmp_path):
     import json
+
     import project_quorum_request as publisher
 
     selected = tmp_path / "selected.json"
@@ -794,8 +800,9 @@ def test_non_party_forbidden(client):
 def test_oauth_callback_matches_flow_by_returned_state(
     monkeypatch, tmp_path, cookie_state, returned_state, expected
 ):
-    import korenet_auth as auth
     from flask import Flask
+
+    import korenet_auth as auth
 
     monkeypatch.setenv("AZURE_TENANT_ID", "test-tenant")
     monkeypatch.setenv("M365_CLIENT_ID", "test-client")
@@ -850,6 +857,7 @@ def test_oauth_callback_matches_flow_by_returned_state(
 def _prepare_bulk(client, kinds=None):
     import re
     from html import unescape
+
     import app as portal
 
     page = client.get("/bulk")
@@ -995,8 +1003,9 @@ def test_bulk_partial_results_do_not_replay_successful_items(client, monkeypatch
 
 
 def test_bulk_workflow_vote_binds_review_revision_and_actor(client, monkeypatch):
-    import app as portal
     from types import SimpleNamespace
+
+    import app as portal
 
     _login(client)
     monkeypatch.setattr(
