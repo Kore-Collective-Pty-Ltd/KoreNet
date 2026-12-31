@@ -31,6 +31,9 @@ from pydantic import BaseModel, Field
 _SHARED = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _SHARED not in sys.path:
     sys.path.insert(0, _SHARED)
+_APP_DIR = os.path.dirname(__file__)
+if _APP_DIR not in sys.path:
+    sys.path.insert(0, _APP_DIR)
 
 from datetime import datetime, timedelta  # noqa: E402
 
