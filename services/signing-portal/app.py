@@ -480,11 +480,14 @@ def _forms():
     return URLSafeTimedSerializer(app.secret_key, salt="internal-approval-v1")
 
 
-def _form_token(user, kind, item, revision):
+def _form_token(user, kind, item, revision, *, key_ready=None):
     if not approval_policy.operator(user) or not revision:
         return None
-    if kind != "envelope" and not os.getenv("SIGNING_APPROVAL_PRIVATE_KEY"):
-        return None
+    if kind != "envelope":
+        if key_ready is None:
+            key_ready = approval_policy.portal_approval_key_ready()
+        if not key_ready:
+            return None
     return _forms().dumps([user["sub"], kind, item, revision])
 
 
@@ -498,6 +501,7 @@ def _workflow_rows(user):
 def _bulk_catalog(user):
     actions = {}
     reviewer = approval_policy.operator(user)
+    key_ready = bool(reviewer) and approval_policy.portal_approval_key_ready()
 
     def add(kind, item, revision, label, **detail):
         if not revision:
@@ -557,7 +561,7 @@ def _bulk_catalog(user):
         if (
             reviewer
             and item.get("canOverride") is True
-            and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
+            and key_ready
         ):
             add(
                 "escrow",
@@ -589,7 +593,7 @@ def _bulk_catalog(user):
         if (
             reviewer
             and row.get("canOverride") is True
-            and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
+            and key_ready
         ):
             add(
                 "workflow",
@@ -687,7 +691,7 @@ _DASHBOARD_BODY = """
     <a class="btn {{ 'primary' if tab == key else '' }}" {% if tab == key %}aria-current="page"{% endif %} href="{{ url_for('dashboard', tab=key) }}">{{ label }} ({{ counts[key] }})</a>
     {% endfor %}
 </nav>
-{% if tab in ('inbox', 'pending') %}<div class="card"><a class="btn primary" href="{{ url_for('bulk_actions') }}">Bulk sign / approve / override</a><p>Inbox: actions available to you. Pending: waiting on another person, required configuration, or downstream processing.</p>{% if reviewer and not approval_key_ready %}<p class="flash err">Internal override signing key is not configured. Your normal signature actions remain available; an operator must provision the approved signing-key reference.</p>{% endif %}</div>{% endif %}
+{% if tab in ('inbox', 'pending') %}<div class="card"><a class="btn primary" href="{{ url_for('bulk_actions') }}">Bulk sign / approve / override</a><p>Inbox: actions available to you. Pending: waiting on another person, required configuration, or downstream processing.</p>{% if reviewer and not approval_key_ready %}<p class="flash err">Internal override signing key configuration is missing or invalid. Your normal signature actions remain available; an operator must provision the approved signing-key reference.</p>{% endif %}</div>{% endif %}
 {% if escrow_error %}<div class="flash err">Escrow queue unavailable: {{ escrow_error }}. Counts exclude unavailable escrow records.</div>{% endif %}
 {% if workflow_error %}<div class="flash err">Per-user workflow approval queue unavailable. Pending coverage cannot be verified. Counts exclude that source.</div>{% endif %}
 {% if tab == 'pending' %}
@@ -1116,6 +1120,7 @@ def dashboard():
     tab = request.args.get("tab", "inbox")
     if tab not in ("inbox", "pending", "outbox", "complete"):
         abort(400)
+    key_ready = approval_policy.portal_approval_key_ready()
     envelopes = _envelope_queues(user)
     escrow_queue = escrow_signoff.fetch_queue(user)
     escrows = escrow_signoff.split_queue(escrow_queue, user)
@@ -1138,7 +1143,7 @@ def dashboard():
     for rows in escrows.values():
         for row in rows:
             row["formToken"] = (
-                _form_token(user, "escrow", row["escrowId"], row.get("revision"))
+                _form_token(user, "escrow", row["escrowId"], row.get("revision"), key_ready=key_ready)
                 if row.get("canOverride") is True
                 else None
             )
@@ -1154,7 +1159,7 @@ def dashboard():
                 legs=row["legs"],
                 role=escrow_signoff.caller_role(escrow_queue),
                 reviewer=approval_policy.operator(user),
-                key_ready=bool(os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")),
+                key_ready=key_ready,
                 form_ready=bool(row["formToken"]),
             )
     for row in workflow or []:
@@ -1166,7 +1171,7 @@ def dashboard():
                     row.get("canOverride") is True
                     and row.get("revision")
                     and approval_policy.operator(user)
-                    and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
+                    and key_ready
                 )
                 or ("canAct" not in row and "canOverride" not in row)
             )
@@ -1175,7 +1180,7 @@ def dashboard():
         counts[target] += 1
         if target == tab:
             token = (
-                _form_token(user, "workflow", row["requestId"], row.get("revision"))
+                _form_token(user, "workflow", row["requestId"], row.get("revision"), key_ready=key_ready)
                 if row.get("canOverride") is True
                 else None
             )
@@ -1192,7 +1197,7 @@ def dashboard():
         counts=counts,
         workflow_approvals=assignments,
         reviewer=approval_policy.operator(user),
-        approval_key_ready=bool(os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")),
+        approval_key_ready=key_ready,
         workflow_error=bool(workflow_error),
         envelopes=envelopes[tab],
         pill=_pill,
@@ -1871,7 +1876,7 @@ def escrow_detail(escrow_id: str):
             legs=legs,
             role=role,
             reviewer=approval_policy.operator(user),
-            key_ready=bool(os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")),
+            key_ready=approval_policy.portal_approval_key_ready(),
             form_ready=bool(form_token),
         ),
         done=done,

@@ -112,10 +112,22 @@ def local_approval_key_status():
     }
 
 
+def portal_approval_key_ready():
+    """Local capability only; the API must still authenticate and authorize each proof."""
+    status = local_approval_key_status()
+    return (
+        status["portalKey"] == "configured"
+        and status["agentKey"] != "invalid"
+        and status["keySeparation"] != "same-key"
+    )
+
+
 def portal_proof(user, kind, item_id, revision, reason):
     actor = operator(user)
     if not actor:
         raise ValueError("unauthorized")
+    if not portal_approval_key_ready():
+        raise ValueError("portal approval key configuration unavailable")
     now = int(time.time())
     return jwt.encode(
         {

@@ -123,11 +123,14 @@ class InternalApprovalTests(unittest.TestCase):
                 "portalKey": "configured", "agentKey": "configured",
                 "keySeparation": "separate", "apiTrust": "unverified",
             })
+            self.assertTrue(policy.portal_approval_key_ready())
         with patch.dict(os.environ, SIGNING_APPROVAL_PRIVATE_KEY=private_pem,
                         IRON_SHEIKH_APPROVAL_PUBLIC_KEY=public_pem(portal)):
             self.assertEqual(policy.local_approval_key_status()["keySeparation"], "same-key")
+            self.assertFalse(policy.portal_approval_key_ready())
         with patch.dict(os.environ, SIGNING_APPROVAL_PRIVATE_KEY=public_pem(portal),
                         IRON_SHEIKH_APPROVAL_PUBLIC_KEY=private_pem):
+            self.assertFalse(policy.portal_approval_key_ready())
             self.assertEqual(policy.local_approval_key_status()["portalKey"], "invalid")
             self.assertEqual(policy.local_approval_key_status()["agentKey"], "invalid")
 

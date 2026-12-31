@@ -84,6 +84,23 @@ def test_workflow_queue_uses_authenticated_user(monkeypatch, status, payload):
     upstream.assert_called_once_with("GET", "/api/approval/pending", user)
 
 
+
+def test_malformed_portal_key_preserves_assigned_queue(monkeypatch):
+    from unittest.mock import Mock
+
+    import escrow_signoff
+
+    user = {"sub": "user-1", "email": "reviewer@example.test"}
+    payload = {"success": True, "approvals": [{"requestId": "synthetic-assigned"}]}
+    upstream = Mock(return_value=Mock(status_code=200, json=lambda: payload))
+    monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", "invalid-test-key")
+    monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
+    monkeypatch.setattr(escrow_signoff.approval_policy, "operator", lambda user: user["email"])
+    monkeypatch.setattr(escrow_signoff, "_request", upstream)
+    assert escrow_signoff.fetch_pending_approvals(user) == {"approvals": payload["approvals"], "error": None}
+    upstream.assert_called_once_with("GET", "/api/approval/pending", user)
+
+
 @pytest.mark.parametrize(
     "status,payload",
     [
@@ -1687,12 +1704,16 @@ def test_approval_is_not_a_signature(client, monkeypatch):
     assert b"Pending elsewhere" not in client.get("/?tab=outbox").data
 
 
-def test_pending_escrow_explains_missing_override_key_and_evidence(client, monkeypatch):
+@pytest.mark.parametrize("approval_key", [None, "invalid-test-key"])
+def test_pending_escrow_explains_missing_override_key_and_evidence(client, monkeypatch, approval_key):
     import app as portal
 
     _login(client, email="owner@korenet.cloud", name="Owner")
     monkeypatch.setattr(portal.approval_policy, "operator", lambda user: user["email"])
-    monkeypatch.delenv("SIGNING_APPROVAL_PRIVATE_KEY", raising=False)
+    if approval_key is None:
+        monkeypatch.delenv("SIGNING_APPROVAL_PRIVATE_KEY", raising=False)
+    else:
+        monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", approval_key)
     approval_only = {
         "escrowId": "approval-blocked",
         "purpose": "approval-blocked",

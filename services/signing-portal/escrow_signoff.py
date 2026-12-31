@@ -250,14 +250,16 @@ def split_queue(
             by_id[key] = item
     role = caller_role(queue)
     signer_id = queue.get("callerSignerId")
+    reviewer = approval_policy.operator(user)
+    key_ready = bool(reviewer) and approval_policy.portal_approval_key_ready()
     for item in by_id.values():
         if terminal(item):
             result["complete"].append(item)
         elif eligible_legs(item, role, user.get("name") or "", signer_id) or (
             item.get("canOverride") is True
             and item.get("revision")
-            and approval_policy.operator(user)
-            and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
+            and reviewer
+            and key_ready
         ):
             result["inbox"].append(item)
         else:
@@ -369,7 +371,7 @@ def pending_explanations(item, *, in_queue, legs, role, reviewer, key_ready, for
         elif not item.get("revision"):
             reasons.append("Internal approval unavailable: source revision missing. Refresh or contact the owning service.")
         elif not key_ready:
-            reasons.append("Internal approval unavailable: approved portal signing-key configuration missing. Contact the platform operator.")
+            reasons.append("Internal approval unavailable: approved portal signing-key configuration missing or invalid. Contact the platform operator.")
         elif form_ready:
             reasons.append("An internal approval review is available in your name; it does not release funds or prove settlement.")
     return reasons
@@ -381,7 +383,7 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Dict[str, Any]:
     if not configured() or not user.get("email"):
         return unavailable
     try:
-        if approval_policy.operator(user) and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY"):
+        if approval_policy.operator(user) and approval_policy.portal_approval_key_ready():
             proof = approval_policy.portal_proof(
                 user, "queue", "pending", "current", "Review"
             )
