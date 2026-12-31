@@ -10,7 +10,7 @@ Using locked-in template with originator branding.
 import os
 import sys
 
-sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import hashlib
 import uuid
@@ -20,6 +20,10 @@ from pathlib import Path
 from generate_final_pack_locked_template import (
     FinalPackPDFGenerator,
     generate_final_pack_for_transaction,
+)
+
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
 
 # ============================================================================
@@ -74,7 +78,10 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-10m-20251002-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_10m_usd_20251002_115715",
+        "output_dir": str(
+            Path(__file__).resolve().parent.parent
+            / "stanbic_uganda_sunex_10m_usd_20251002_115715"
+        ),
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -106,7 +113,10 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-100m-20251002-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_100m_usd_20251002_115715",
+        "output_dir": str(
+            Path(__file__).resolve().parent.parent
+            / "stanbic_uganda_sunex_100m_usd_20251002_115715"
+        ),
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -138,7 +148,7 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-25m-20251002-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_25m_usd_20251002_115715",
+        "output_dir": REPO_ROOT + "/stanbic_uganda_sunex_25m_usd_20251002_115715",
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -170,7 +180,7 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-100m-20251008-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_100m_usd_20251008_132151",
+        "output_dir": REPO_ROOT + "/stanbic_uganda_sunex_100m_usd_20251008_132151",
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -202,7 +212,7 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-25m-20251008-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_25m_usd_20251008_132151",
+        "output_dir": REPO_ROOT + "/stanbic_uganda_sunex_25m_usd_20251008_132151",
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -234,7 +244,7 @@ STANBIC_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"stanbic-10m-20251008-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/stanbic_uganda_sunex_10m_usd_20251008_132151",
+        "output_dir": REPO_ROOT + "/stanbic_uganda_sunex_10m_usd_20251008_132151",
         **REAL_SUNNEX_BENEFICIARY,
         **STANBIC_ORIGINATOR,
     },
@@ -287,7 +297,8 @@ ABSA_PAYMENTS = [
         "blockchain_anchor": hashlib.sha256(
             b"absa-150k-20251219-blockchain"
         ).hexdigest(),
-        "output_dir": "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/absa_uganda_150k_usd_joel_cox",
+        "output_dir": REPO_ROOT
+        + "/docs/treasury_transfers/absa_uganda_150k_usd_joel_cox",
         **ABSA_ORIGINATOR,
     },
     # Payment 2: 100K USD - Joel Cox Advocate
@@ -319,7 +330,7 @@ ABSA_PAYMENTS = [
         "secondary_pid": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
         "verification_hash": "5eaf33c262687b2bd3cada2d3f22e2e7f15a34914e2143fea696b6acb6f7cd43",
         "blockchain_anchor": "5eaf33c262687b2bd3cada2d3f22e2e7f15a34914e2143fea696b6acb6f7cd43",
-        "output_dir": "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/absa_uganda_100k_joel_cox",
+        "output_dir": REPO_ROOT + "/docs/treasury_transfers/absa_uganda_100k_joel_cox",
         **ABSA_ORIGINATOR,
     },
 ]

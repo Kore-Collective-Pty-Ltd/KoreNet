@@ -14,6 +14,7 @@ LABEL org.opencontainers.image.source="https://github.com/Kore-Collective-Pty-Lt
 LABEL org.opencontainers.image.description="KoreNet MCP GitHub Webhook Receiver"
 
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
+RUN apk add --no-cache git
 
 WORKDIR /app
 COPY package*.json ./

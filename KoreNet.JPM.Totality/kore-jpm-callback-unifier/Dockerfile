@@ -1,3 +1,6 @@
+# Build context: REPOSITORY ROOT (required — project references resolve by
+# relative path; matches the GSSC.Module staged-copy convention).
+#   docker build -f KoreNet.JPM.Totality/kore-jpm-callback-unifier/Dockerfile .
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 LABEL version="7.7.7"
 WORKDIR /app
@@ -8,10 +11,13 @@ EXPOSE 50051
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["kore-jpm-callback-unifier.csproj", "."]
-RUN dotnet restore "./kore-jpm-callback-unifier.csproj"
-COPY . .
-WORKDIR "/src/."
+COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "NuGet.config", "./"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["KoreNet.JPM.Totality/kore-jpm-callback-unifier/kore-jpm-callback-unifier.csproj", "KoreNet.JPM.Totality/kore-jpm-callback-unifier/"]
+RUN dotnet restore "KoreNet.JPM.Totality/kore-jpm-callback-unifier/kore-jpm-callback-unifier.csproj"
+COPY KoreNet.Common/ KoreNet.Common/
+COPY KoreNet.JPM.Totality/kore-jpm-callback-unifier/ KoreNet.JPM.Totality/kore-jpm-callback-unifier/
+WORKDIR "/src/KoreNet.JPM.Totality/kore-jpm-callback-unifier"
 RUN dotnet build "./kore-jpm-callback-unifier.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
@@ -31,7 +37,6 @@ LABEL org.opencontainers.image.description="Unified Webhook and Callback Managem
 LABEL org.opencontainers.image.version="7.7.7"
 LABEL org.opencontainers.image.vendor="Kore Collective Pty Ltd"
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8080/health || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3     CMD curl -f http://localhost:8080/health || exit 1
 
 ENTRYPOINT ["dotnet", "kore-jpm-callback-unifier.dll"]

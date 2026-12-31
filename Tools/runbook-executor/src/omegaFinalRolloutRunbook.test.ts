@@ -4,6 +4,7 @@ import {
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
   KORENET_API_ROLLOUT_RUNBOOK_ID,
+  KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
   KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
@@ -160,6 +161,32 @@ describe('OmegaFinal exact-target rollouts', () => {
     const writes = harness.runner.mock.calls.filter(([args]) => args.includes('set') && !args.includes('--dry-run=server'));
     expect(writes).toEqual([[['--context', 'akskoreneet', '-n', 'korenet-copilot', 'set', 'image', 'deployment/mcp-bob', `mcp-bob=${harness.image}`]]]);
     expect(harness.runner.mock.calls.filter(([args]) => args.includes('pods'))).toHaveLength(2);
+  });
+
+  test('targets only korenet/korenet-api for the korenet-namespace API rollout', () => {
+    const rollbackImage = digest('korenet-api', 'a');
+    const image = digest('korenet-api', 'b');
+    const kubectl = jest.fn(runnerFor('korenet-api', rollbackImage));
+    const result = dispatchOmegaFinalRolloutRunbook(
+      'cid',
+      KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
+      {
+        ...parameters(KORENET_NS_API_ROLLOUT_RUNBOOK_ID, image, rollbackImage),
+        executionIntentObject: {
+          runbookId: KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
+          requestedAction: 'ROLLOUT_KORENET_NS_API',
+          verificationOnly: false,
+          movesMoney: false,
+        },
+      },
+      kubectl,
+    );
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('DRY_RUN');
+    const calls = kubectl.mock.calls.map(([args]) => args);
+    expect(calls.every((args) => args.join(' ').startsWith('-n korenet '))).toBe(true);
+    expect(calls[0]).toContain('app.kubernetes.io/name=korenet-api,app.kubernetes.io/instance=korenet-api');
+    expect(calls.some((args) => args.includes('set') && !args.includes('--dry-run=server'))).toBe(false);
   });
 
   test.each(['{"items":[]}', 'invalid-json'])('rejects missing or malformed rollback attestation: %s', (stdout) => {

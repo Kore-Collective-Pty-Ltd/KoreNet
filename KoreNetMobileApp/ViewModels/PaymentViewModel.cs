@@ -61,16 +61,24 @@ public partial class PaymentViewModel : ObservableObject
         IsBusy = true;
         try
         {
+            Vaults.Clear();
+            SelectedVault = null;
+            Payments.Clear();
             var user = await _authService.GetCurrentUserAsync();
             IsSuperAdmin = user?.IsSuperAdmin ?? false;
 
-            var payments = await _paymentService.GetAllPaymentsAsync();
-            Payments.Clear();
-            foreach (var payment in payments) Payments.Add(payment);
-
-            var vaults = await _vaultService.GetAllVaultsAsync();
-            Vaults.Clear();
-            foreach (var vault in vaults) Vaults.Add(vault);
+            var errors = new List<string>();
+            try
+            {
+                foreach (var payment in await _paymentService.GetAllPaymentsAsync()) Payments.Add(payment);
+            }
+            catch (InvalidOperationException ex) { errors.Add($"Payments: {ex.Message}"); }
+            try
+            {
+                foreach (var vault in await _vaultService.GetAllVaultsAsync()) Vaults.Add(vault);
+            }
+            catch (InvalidOperationException ex) { errors.Add($"Vaults: {ex.Message}"); }
+            if (errors.Count > 0) await ShowAlert(string.Join(Environment.NewLine, errors));
         }
         catch (Exception ex)
         {

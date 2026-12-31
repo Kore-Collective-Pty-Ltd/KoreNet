@@ -1,0 +1,65 @@
+runbookId: RB-KORENET-NS-API-ROLLOUT-001
+title: KoreNet-Namespace API Immutable Image Rollout
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORENET-NS-API-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  existingDeploymentRequired: true
+  imageOnly: true
+  modifiesCredentials: false
+  modifiesRbac: false
+  modifiesConfiguration: false
+
+target:
+  namespace: korenet
+  deployment: korenet-api
+  container: korenet-api
+  imageRepository: korenetsacr.azurecr.io/korenet-api
+
+requiredParameters:
+  - image
+  - rollbackImage
+  - sourceCommit
+  - rollbackOnFailure
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ROLLOUT_KORENET_NS_API
+  verificationOnly: false
+  movesMoney: false
+
+verification:
+  - rollbackDigestAttestedByReadyPod
+  - serverSideImageDryRun
+  - rolloutStatus
+  - exactTargetDigest
+  - http://korenet-api.korenet.svc.cluster.local:8080/health/ready
+  - bodyEqualsHealthy
+
+limitations:
+  - Readiness does not attest downstream dependencies (databases, Service Bus, Key Vault, upstream intel feeds).
+  - Source commit and image provenance must be reviewed before signing approval.
+  - A later Helm upgrade of release korenet-api can replace the image.
+
+rollback:
+  restoreImage: rollbackImage
+  verifyRollout: true
+  verifyReadyPodDigest: true
+  reportVerifiedOrFailed: true
+
+implementation:
+  executionPath: in-process-exact-target-rollout
+  module: Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts

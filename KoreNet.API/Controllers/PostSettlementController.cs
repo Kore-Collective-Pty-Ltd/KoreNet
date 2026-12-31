@@ -15,7 +15,6 @@ using Microsoft.Extensions.Configuration;
 using KoreNet.Common.Enums;
 using global::Common.Fabric.Services;
 using Fabric.Data.Data;
-using Fabric.Data.Gates;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
@@ -94,29 +93,38 @@ namespace KoreNet.API.Controllers
         private async Task<(Fabric.Data.Entities.SettlementTransactionEntity? record, bool created)> UpsertSettlementRecordAsync(
             string? paymentKey, Action<Fabric.Data.Entities.SettlementTransactionEntity> mutate, CancellationToken ct)
         {
-            // Latch-bound per write: this method persists a SettlementTransactions row,
-            // and a write that cannot consult the latch cannot be stopped.
-            await AutonomyLatch.RequireAutonomyAsync(_dbContext, "post_settlement_upsert_record", ct);
             if (string.IsNullOrWhiteSpace(paymentKey)) return (null, false);
-            var record = await _dbContext.SettlementTransactions
-                .Where(t => t.PaymentId == paymentKey || t.Uetr == paymentKey)
-                .OrderByDescending(t => t.CreatedAt)
-                .FirstOrDefaultAsync(ct);
-            var created = false;
-            if (record == null)
+            var strategy = _dbContext.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
             {
-                record = new Fabric.Data.Entities.SettlementTransactionEntity
+                await using var transaction = _dbContext.Database.IsRelational()
+                    ? await _dbContext.Database.BeginTransactionAsync(ct)
+                    : null;
+                // Use the same database transaction as the record write so the
+                // latch's shared lock protects the write until commit.
+                await global::Fabric.Data.Gates.AutonomyLatch.RequireAutonomyAsync(
+                    _dbContext, "post_settlement_ingest_record", ct);
+                var record = await _dbContext.SettlementTransactions
+                    .Where(t => t.PaymentId == paymentKey || t.Uetr == paymentKey)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+                var created = false;
+                if (record == null)
                 {
-                    PaymentId = paymentKey,
-                    Status = "RECORDED",
-                    CreatedAt = DateTime.UtcNow,
-                };
-                _dbContext.SettlementTransactions.Add(record);
-                created = true;
-            }
-            mutate(record);
-            await _dbContext.SaveChangesAsync(ct);
-            return (record, created);
+                    record = new Fabric.Data.Entities.SettlementTransactionEntity
+                    {
+                        PaymentId = paymentKey,
+                        Status = "RECORDED",
+                        CreatedAt = DateTime.UtcNow,
+                    };
+                    _dbContext.SettlementTransactions.Add(record);
+                    created = true;
+                }
+                mutate(record);
+                await _dbContext.SaveChangesAsync(ct);
+                if (transaction != null) await transaction.CommitAsync(ct);
+                return (record, created);
+            });
         }
         /// <summary>
         /// Ingest Bank Ack.
@@ -174,9 +182,15 @@ namespace KoreNet.API.Controllers
                         if (e.Status != "SETTLED") e.Status = "BANK_ACCEPTED";
                     }, ct);
                 }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
                 catch (Exception persistEx)
                 {
                     _logger.LogError(persistEx, "Bank ACK {AckId} for {PaymentId} could not be persisted", ackId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
                 }
 
                 _logger.LogInformation("Bank ACK {AckId} ingested for payment {PaymentId} (persisted: {Persisted})",
@@ -280,10 +294,16 @@ namespace KoreNet.API.Controllers
                         });
                     }, ct);
                 }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
                 catch (Exception persistEx)
                 {
                     _logger.LogError(persistEx, "Settlement confirmation {ConfirmationId} for {PaymentId} could not be persisted",
                         confirmationId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
                 }
 
                 _logger.LogInformation("Settlement confirmation {ConfirmationId} ingested for payment {PaymentId} (persisted: {Persisted})",
@@ -370,10 +390,16 @@ namespace KoreNet.API.Controllers
                         });
                     }, ct);
                 }
+                catch (global::Fabric.Data.Gates.AutonomyHaltedException halted)
+                {
+                    _logger.LogWarning(halted, "Settlement ingest persistence refused by autonomy latch");
+                    return StatusCode(503, new { error = "autonomy_halted", persisted = false });
+                }
                 catch (Exception persistEx)
                 {
                     _logger.LogError(persistEx, "Posting visibility {VisibilityId} for {PaymentId} could not be persisted",
                         visibilityId, request.PaymentId);
+                    return StatusCode(503, new { error = "settlement_persistence_unavailable", persisted = false });
                 }
 
                 _logger.LogInformation("Posting visibility {VisibilityId} ingested for payment {PaymentId} (persisted: {Persisted})",
@@ -1086,7 +1112,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
+        [HttpGet("post-settlement/health")]
         [AllowAnonymous]
         public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
@@ -1097,7 +1123,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
+        [HttpGet("post-settlement/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
@@ -1108,7 +1134,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("post-settlement/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PostSettlement");
 

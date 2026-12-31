@@ -10,6 +10,7 @@ export type SecretlessOAuthOptions = {
   publicBaseUrl: string;
   redirectUris: string[];
   tokenFile?: string;
+  executeScopeRegistered?: boolean;
   readAssertion?: () => Promise<string>;
   fetchToken?: (url: string, init: RequestInit) => Promise<TokenResponse>;
   verifyAccessToken: (token: string) => Promise<Record<string, unknown> | null>;
@@ -54,7 +55,8 @@ export function createSecretlessOAuthRouter(options: SecretlessOAuthOptions): ex
   const callback = `${base}/auth/callback`;
   const authority = `https://login.microsoftonline.com/${options.tenantId}/oauth2/v2.0`;
   const scopes = ['openid', 'profile', 'email', 'offline_access', `api://${options.clientId}/KoreNet.Read`, `api://${options.clientId}/KoreNet.Write`];
-  const allowedScopes = new Set([...scopes, `${base}/KoreNet.Read`, `${base}/KoreNet.Write`]);
+  const advertisedScopes = [...scopes, ...(options.executeScopeRegistered === true ? [`api://${options.clientId}/KoreNet.Execute`] : [])];
+  const allowedScopes = new Set([...advertisedScopes, `${base}/KoreNet.Read`, `${base}/KoreNet.Write`, ...(options.executeScopeRegistered === true ? [`${base}/KoreNet.Execute`] : [])]);
   const readAssertion = options.readAssertion ?? (async () => {
     if (!options.tokenFile) throw new Error('Workload identity token file is not configured');
     // Re-read on every exchange: the AKS webhook rotates the projected token.
@@ -103,6 +105,10 @@ export function createSecretlessOAuthRouter(options: SecretlessOAuthOptions): ex
     }
     const token = field(result.access_token);
     const claims = token ? await options.verifyAccessToken(token) : null;
+    if (params.get('scope')?.split(' ').includes(`api://${options.clientId}/KoreNet.Execute`) &&
+        !field(claims?.scp).split(/\s+/).includes('KoreNet.Execute')) {
+      return { status: 502, body: { error: 'invalid_token_response' } };
+    }
     if (!claims || !field(claims.scp).split(' ').some(s => s === 'KoreNet.Read' || s === 'KoreNet.Write')) {
       return { status: 502, body: { error: 'invalid_token_response' } };
     }
@@ -112,14 +118,14 @@ export function createSecretlessOAuthRouter(options: SecretlessOAuthOptions): ex
     res.set({ 'Cache-Control': 'no-store', Pragma: 'no-cache', 'Referrer-Policy': 'no-referrer' }); next();
   });
   router.get(['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'], (_req, res) => res.json({
-    resource: base, authorization_servers: [base], scopes_supported: scopes.slice(4), bearer_methods_supported: ['header'],
+    resource: base, authorization_servers: [base], scopes_supported: advertisedScopes.slice(4), bearer_methods_supported: ['header'],
     resource_name: 'KoreNet Sovereign Intelligence',
   }));
   router.get('/.well-known/oauth-authorization-server', (_req, res) => res.json({
     issuer: base,
     authorization_endpoint: `${base}/oauth/authorize`, token_endpoint: `${base}/oauth/token`,
     // Clients use the existing app explicitly; do not imply open dynamic registration.
-    scopes_supported: scopes,
+    scopes_supported: advertisedScopes,
     response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'],
   }));

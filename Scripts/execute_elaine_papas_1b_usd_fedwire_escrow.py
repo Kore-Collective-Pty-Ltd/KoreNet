@@ -44,6 +44,10 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -195,9 +199,7 @@ def get_auth_headers() -> Dict[str, str]:
     }
 
 
-def dispatch_to_korenet_rail(
-    transfer_id: str, uetr: str, imad: str
-) -> Dict[str, Any]:
+def dispatch_to_korenet_rail(transfer_id: str, uetr: str, imad: str) -> Dict[str, Any]:
     """W25: dispatch the Fedwire instruction to the KoreNet-internal
     production rail (``POST {KORENET_API_URL}/api/v1/payments/settle`` —
     KoreNet.API BounceBackController ``AcceptHandOff("production_rail")``).
@@ -778,7 +780,7 @@ def execute_release_workflow(transfer_id: str, uetr: str) -> Dict[str, Any]:
 def generate_kip_pack(transfer_data: Dict[str, Any]) -> str:
     """Generate KIP documentation pack"""
     try:
-        sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+        sys.path.insert(0, REPO_ROOT + "")
         from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
         context = PaymentContext(
@@ -882,9 +884,7 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
         return {
             "success": False,
             "status": (
-                "ALREADY_DISPATCHED"
-                if claim.status == "duplicate"
-                else "INDETERMINATE"
+                "ALREADY_DISPATCHED" if claim.status == "duplicate" else "INDETERMINATE"
             ),
             "detail": claim.detail,
             "dedupeSkipped": claim.status == "duplicate",
@@ -1182,9 +1182,7 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
         "aba_routing": BENEFICIARY["aba_routing"],
         "bank_officer": BENEFICIARY["bank_officer"]["name"],
         "status": (
-            "RAIL_DISPATCHED"
-            if dispatch_outcome == "acknowledged"
-            else "INDETERMINATE"
+            "RAIL_DISPATCHED" if dispatch_outcome == "acknowledged" else "INDETERMINATE"
         ),
         "dispatchPerformed": True,
         "rail": "KORENET_PRODUCTION",

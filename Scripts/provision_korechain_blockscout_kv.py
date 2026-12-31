@@ -28,6 +28,10 @@ from typing import Any
 
 from eth_account import Account
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 # Repo root is one level above /scripts — make it importable so we can
 # reuse the canonical LICK key resolver from the arming package.
 _REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -51,9 +55,7 @@ if not PG_ADMIN_USER:
     )
 BLOCKSCOUT_DB = "blockscout"
 
-EVIDENCE_DIR = Path(
-    "/home/ubuntu/repos/KoreNet/deployments/sovereign_evidence/korechain_keys"
-)
+EVIDENCE_DIR = Path(REPO_ROOT + "/deployments/sovereign_evidence/korechain_keys")
 
 
 def _az(args: list[str]) -> str:

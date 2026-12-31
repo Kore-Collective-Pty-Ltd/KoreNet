@@ -64,11 +64,12 @@ public partial class TransferViewModel : ObservableObject
         IsBusy = true;
         try
         {
+            Vaults.Clear();
+            FromVault = ToVault = null;
             var user = await _authService.GetCurrentUserAsync();
             IsSuperAdmin = user?.IsSuperAdmin ?? false;
 
             var vaults = await _vaultService.GetAllVaultsAsync();
-            Vaults.Clear();
             foreach (var vault in vaults)
             {
                 Vaults.Add(vault);

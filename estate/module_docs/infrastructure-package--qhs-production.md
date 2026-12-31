@@ -1,17 +1,17 @@
 # qhs-production
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-26T03:24:25.622072+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00654 |
+| Module ID | KORE-MOD-00395 |
 | Kind | infrastructure-package |
 | Category | platform |
 | Family | unclassified |
 | Path | `Infrastructure/qhs-production` |
-| Files / size | 16 / 135916 B |
+| Files / size | 16 / 135989 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/qhs-production`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00654` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00395` for the full
 evidence map backing every truth state above.

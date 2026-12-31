@@ -1,0 +1,17 @@
+runbookId: RB-USETTL-PAYMENT-EXECUTE-001
+title: Submit one authorised EUR Unified Settlement instruction
+version: "1.0.0"
+risk: CRITICAL
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  dualApprovalRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: false
+  retryOnUnknown: false
+  disabledByDefault: true
+  reserveBeforeInstruction: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-USETTL-PAYMENT-EXECUTE-001"

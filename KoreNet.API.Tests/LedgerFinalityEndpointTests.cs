@@ -16,10 +16,13 @@ namespace KoreNet.API.Tests;
 
 public sealed class LedgerFinalityEndpointTests
 {
-    [Fact]
-    public async Task FinalityQueryFailureFailsClosedAndPublishesSettlementError()
+    [Theory]
+    [InlineData("finality")]
+    [InlineData("monitoring")]
+    [InlineData("reporting")]
+    public async Task QueryFailureFailsClosedAndPublishesSettlementError(string operation)
     {
-        // The in-memory provider has no relational connection, so the finality query cannot run.
+        // The in-memory provider has no relational connection, so the ledger query cannot run.
         var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
             .Options;
@@ -35,7 +38,13 @@ public sealed class LedgerFinalityEndpointTests
         };
         controller.HttpContext.Request.Headers["X-Correlation-Id"] = "corr-finality-test";
 
-        var result = await controller.GetFinality(CancellationToken.None);
+        var result = operation switch
+        {
+            "finality" => await controller.GetFinality(CancellationToken.None),
+            "monitoring" => await controller.GetMonitoring(CancellationToken.None),
+            "reporting" => await controller.GetReportingSnapshot(CancellationToken.None),
+            _ => throw new ArgumentOutOfRangeException(nameof(operation))
+        };
 
         var status = Assert.IsType<ObjectResult>(result);
         Assert.Equal(503, status.StatusCode);

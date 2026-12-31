@@ -46,6 +46,10 @@ register_currency_controls(app)
 from uk_modulus import register_uk_modulus  # noqa: E402
 
 register_uk_modulus(app)
+
+from wise_payments import register_wise_payments  # noqa: E402
+
+register_wise_payments(app)
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 WISE_INFO_PATH = "/api/wise/portal/info"
 
@@ -141,7 +145,18 @@ def health():
 @app.route("/health/ready")
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'wise-portal', "scope": "process_only", "checks": {}, "blocked": None}), 200
+    return (
+        jsonify(
+            {
+                "status": "ready",
+                "service": "wise-portal",
+                "scope": "process_only",
+                "checks": {},
+                "blocked": None,
+            }
+        ),
+        200,
+    )
 
 
 if __name__ == "__main__":

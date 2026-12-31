@@ -1,0 +1,17 @@
+# Dedicated root-context allowlist: no unrelated source, secrets or estate files.
+**
+!ALIE.Module/
+!ALIE.Module/Services/
+!ALIE.Module/Services/ScenarioRiskMath.cs
+!ESSL/
+!ESSL/integration/
+!ESSL/integration/alie-producer/
+!ESSL/integration/alie-producer/AlieScenarioProducer.csproj
+!ESSL/integration/alie-producer/Program.cs
+!ESSL/integration/scenario_runtime.py
+!ESSL/integration/examples/
+!ESSL/integration/examples/za-banking-*-run.json
+!services/
+!services/kalef/
+!services/kalef/essl_evaluation.py
+!services/kalef/essl_artifacts.py

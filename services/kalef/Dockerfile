@@ -23,6 +23,8 @@ COPY kalef/adapters.py kalef/approvals.py kalef/db.py kalef/events.py \
      kalef/evolution.py kalef/feedback.py kalef/knowledge.py kalef/learning.py \
      kalef/mcp_tools.py kalef/models.py kalef/predictive.py kalef/registry.py \
      kalef/release.py kalef/routing.py kalef/store.py kalef/app.py kalef/worker.py \
+     kalef/essl_evaluation.py kalef/essl_artifacts.py kalef/essl_local_bridge.py \
+     kalef/essl_worker.py kalef/essl_bindings.py \
      shared/agent_self_heartbeat.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser

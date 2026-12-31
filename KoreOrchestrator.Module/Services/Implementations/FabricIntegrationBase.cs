@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Grpc.Net.Client;
 using Azure.Messaging.ServiceBus;
 using StackExchange.Redis;
@@ -20,6 +21,33 @@ public abstract class FabricIntegrationBase
     protected readonly string _serviceName;
     protected readonly string _serviceBusNamespace;
 
+    // Shared by every integration service in the process: one multiplexer per connection
+    // string, otherwise ~30 services each open their own connections to Azure Redis.
+    private static readonly ConcurrentDictionary<string, Lazy<IConnectionMultiplexer>> SharedRedis =
+        new(StringComparer.Ordinal);
+
+    private static IConnectionMultiplexer GetSharedRedis(string connectionString)
+    {
+        var shared = SharedRedis.GetOrAdd(connectionString, static cs => new Lazy<IConnectionMultiplexer>(() =>
+        {
+            var redisConfig = ConfigurationOptions.Parse(cs);
+            redisConfig.AbortOnConnectFail = false;
+            redisConfig.ConnectTimeout = 5000;
+            redisConfig.SyncTimeout = 5000;
+            return ConnectionMultiplexer.Connect(redisConfig);
+        }));
+
+        try
+        {
+            return shared.Value;
+        }
+        catch
+        {
+            SharedRedis.TryRemove(connectionString, out _);
+            throw;
+        }
+    }
+
     protected FabricIntegrationBase(
         string serviceName,
         string fabricGrpcEndpoint,
@@ -34,7 +62,7 @@ public abstract class FabricIntegrationBase
         _grpcChannel = GrpcChannel.ForAddress(fabricGrpcEndpoint);
 
         // Initialize Azure Service Bus client
-        if (!string.IsNullOrWhiteSpace(serviceBusConnectionString) && 
+        if (!string.IsNullOrWhiteSpace(serviceBusConnectionString) &&
             !serviceBusConnectionString.StartsWith("amqp://"))
         {
             try
@@ -54,11 +82,7 @@ public abstract class FabricIntegrationBase
         {
             try
             {
-                var redisConfig = StackExchange.Redis.ConfigurationOptions.Parse(redisConnectionString);
-                redisConfig.AbortOnConnectFail = false;
-                redisConfig.ConnectTimeout = 5000;
-                redisConfig.SyncTimeout = 5000;
-                _redis = ConnectionMultiplexer.Connect(redisConfig);
+                _redis = GetSharedRedis(redisConnectionString);
             }
             catch (Exception ex)
             {
@@ -79,7 +103,7 @@ public abstract class FabricIntegrationBase
     protected async Task<bool> PublishEventAsync<T>(string eventType, T payload, CancellationToken ct = default)
     {
         var correlationId = Guid.NewGuid().ToString("N");
-        
+
         // Try Azure Service Bus first
         if (_serviceBusClient != null)
         {
@@ -92,7 +116,7 @@ public abstract class FabricIntegrationBase
                 _logger.LogWarning(sbEx, "Azure Service Bus publish failed for {ServiceName}, falling back to Redis", _serviceName);
             }
         }
-        
+
         // Fallback to Redis
         try
         {
@@ -101,7 +125,7 @@ public abstract class FabricIntegrationBase
         catch (Exception redisEx)
         {
             _logger.LogWarning(redisEx, "Redis publish failed for {ServiceName}, falling back to gRPC", _serviceName);
-            
+
             try
             {
                 return await PublishViaGrpcAsync(eventType, payload, correlationId, ct);
@@ -120,7 +144,7 @@ public abstract class FabricIntegrationBase
             throw new InvalidOperationException("Azure Service Bus client not initialized"); // Production: operation guard
 
         var topicName = $"korenet-{_serviceName.ToLower()}";
-        
+
         await using var sender = _serviceBusClient.CreateSender(topicName);
 
         var envelope = new
@@ -219,7 +243,7 @@ public abstract class FabricIntegrationBase
                 _logger.LogWarning(sbEx, "Azure Service Bus subscribe failed for {ServiceName}, falling back to Redis", _serviceName);
             }
         }
-        
+
         // Fallback to Redis
         try
         {
@@ -228,7 +252,7 @@ public abstract class FabricIntegrationBase
         catch (Exception redisEx)
         {
             _logger.LogWarning(redisEx, "Redis subscribe failed for {ServiceName}, falling back to gRPC", _serviceName);
-            
+
             try
             {
                 return await SubscribeViaGrpcAsync<T>(eventType, timeout, ct);
@@ -252,7 +276,7 @@ public abstract class FabricIntegrationBase
         await using var receiver = _serviceBusClient.CreateReceiver(topicName, subscriptionName);
 
         var message = await receiver.ReceiveMessageAsync(timeout, ct);
-        
+
         if (message != null)
         {
             var body = message.Body.ToString();
@@ -288,12 +312,12 @@ public abstract class FabricIntegrationBase
 
         using var timeoutCts = new CancellationTokenSource(timeout);
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
-        
+
         linkedCts.Token.Register(() => tcs.TrySetCanceled());
 
         var result = await tcs.Task;
         await subscriber.UnsubscribeAsync(channel);
-        
+
         return result;
     }
 
@@ -342,7 +366,6 @@ public abstract class FabricIntegrationBase
         if (disposing)
         {
             _serviceBusClient?.DisposeAsync().AsTask().Wait();
-            _redis?.Dispose();
             _grpcChannel?.Dispose();
         }
     }

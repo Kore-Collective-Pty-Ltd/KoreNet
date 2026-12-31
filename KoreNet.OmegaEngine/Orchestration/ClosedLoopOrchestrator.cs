@@ -45,6 +45,12 @@ public sealed class ClosedLoopOrchestrator
     public async Task<LoopReport> RunAsync(
         CascadeFamily family, CascadeEvent evt, CancellationToken ct = default)
     {
+        // Sparse client events may omit evidenceRefs — System.Text.Json leaves
+        // positional record members null even when non-nullable. Normalize once
+        // here so the engine, stage handlers and the seal step all see an honest
+        // empty list instead of an unhandled NullReference/ArgumentNull 500.
+        evt = evt with { EvidenceRefs = evt.EvidenceRefs ?? [] };
+
         // 1. Cascade — the propagation must actually complete.
         var run = await _cascades.ExecuteAsync(_definitions.For(family), evt, ct: ct);
         if (run.Status == RunStatus.AwaitingApproval)

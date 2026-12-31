@@ -18,10 +18,12 @@ public class KoreNetApiService : IKoreNetApiService
 {
     private readonly KoreNetApiClient _client;
     private readonly string _identityBase;
+    private readonly Uri _apiBase;
 
     public KoreNetApiService(KoreNetApiClient client, MobileEnvironmentConfig config)
     {
         _client = client;
+        _apiBase = new Uri(config.ApiBaseUrl.TrimEnd('/') + "/");
         _identityBase = config.IdentityBaseUrl.TrimEnd('/');
     }
 
@@ -129,16 +131,32 @@ public class KoreNetApiService : IKoreNetApiService
             bank_name = string.Empty,
         }, idempotencyScope, requireLick: true, cancellationToken);
 
-    /// <summary>No verified upstream surface for pending approvals — the
-    /// power-automate/payment-multi-approval families are a different
-    /// approval domain. Wired calls fail closed with classified NotFound.</summary>
-    public Task<ApiResult<List<ApprovalItem>>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default) =>
-        GetListAsync<ApprovalItem>("approvals/pending", "approvals", "items", cancellationToken);
+    // ApprovalController filters by authenticated aliases, maker and prior votes.
+    // Never substitute the global queue when the scoped inbox is unavailable.
+    public async Task<ApiResult<List<ApprovalItem>>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default)
+    {
+        var inbox = await _client.GetAsync<MobileInbox>(
+            new Uri(_apiBase, "/api/approval/pending").AbsoluteUri, cancellationToken);
+        return inbox.Success
+            ? MobileInbox.Read(inbox.Data)
+            : ApiResult<List<ApprovalItem>>.Fail(inbox.Error!);
+    }
 
-    public Task<ApiResult<ApprovalItem>> DecideApprovalAsync(string approvalId, bool approve, string? comment,
-        string idempotencyScope, CancellationToken cancellationToken = default) =>
-        _client.PostAsync<ApprovalItem>($"approvals/{approvalId}/decision",
-            new { approve, comment }, idempotencyScope, requireLick: true, cancellationToken);
+    public async Task<ApiResult<ApprovalItem>> DecideApprovalAsync(string approvalId, bool approve, string? comment,
+        string idempotencyScope, CancellationToken cancellationToken = default)
+    {
+        var route = MobileInbox.DecisionPath(approvalId, approve);
+        if (route is null)
+            return ApiResult<ApprovalItem>.Fail(new KoreNetError(ApiErrorKind.Validation,
+                "Invalid approval id", "Refresh the approvals inbox before deciding."));
+
+        var response = await _client.PostAsync<MobileVoteReceipt>(route, new { reason = comment },
+            idempotencyScope, requireLick: true, cancellationToken);
+        if (!response.Success) return ApiResult<ApprovalItem>.Fail(response.Error!);
+        if (response.Data?.RequestId != approvalId || string.IsNullOrWhiteSpace(response.Data.Status))
+            return ApiResult<ApprovalItem>.Fail(KoreNetError.Indeterminate("Unmatched vote receipt"));
+        return ApiResult<ApprovalItem>.Ok(new ApprovalItem { Id = approvalId });
+    }
 
     /// <summary>Verified route — settlement/confirmations/{kore_id}
     /// (confirmations/payments/* is absent upstream).</summary>
@@ -278,7 +296,7 @@ public class KoreNetApiService : IKoreNetApiService
                     break;
                 }
             }
-            if (!found)
+            if (!found && typeof(T) != typeof(Payment))
             {
                 foreach (var prop in el.EnumerateObject())
                 {
@@ -367,4 +385,75 @@ public class KoreNetApiService : IKoreNetApiService
         string idempotencyScope, CancellationToken cancellationToken = default) =>
         _client.PostAsync<WorkflowExecutionResult>("workflows/execute", request, idempotencyScope,
             requireLick: true, cancellationToken);
+
+    // ---------- Network operations (read-only, routes verified against the
+    // deployed swagger spec + korenet_infrastructure/api/app.py contracts) ----------
+
+    /// <summary>GET /api/v1/topology/corridors → { corridors: [...], dashboard }.</summary>
+    public Task<ApiResult<List<CorridorInfo>>> GetCorridorsAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeListAsync<CorridorInfo>("topology/corridors", "corridors", cancellationToken);
+
+    /// <summary>GET /api/v1/pipeline/dashboard → orchestrator counters + step map.</summary>
+    public Task<ApiResult<PipelineDashboardInfo>> GetPipelineDashboardAsync(CancellationToken cancellationToken = default) =>
+        _client.GetAsync<PipelineDashboardInfo>("pipeline/dashboard", cancellationToken);
+
+    /// <summary>GET /api/v1/pipeline/executions → { total, executions: [...] }.</summary>
+    public Task<ApiResult<List<PipelineExecutionInfo>>> GetPipelineExecutionsAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeListAsync<PipelineExecutionInfo>("pipeline/executions", "executions", cancellationToken);
+
+    /// <summary>GET /api/v1/fleet/dashboard → agent-fleet counters.</summary>
+    public Task<ApiResult<FleetDashboardInfo>> GetFleetDashboardAsync(CancellationToken cancellationToken = default) =>
+        _client.GetAsync<FleetDashboardInfo>("fleet/dashboard", cancellationToken);
+
+    /// <summary>GET /api/v1/fleet/agents → { agents: [...], manifestHealth, ... }.</summary>
+    public Task<ApiResult<List<FleetAgentInfo>>> GetFleetAgentsAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeListAsync<FleetAgentInfo>("fleet/agents", "agents", cancellationToken);
+
+    /// <summary>GET /api/v1/fleet/campaigns → bare array of marketing campaigns.</summary>
+    public Task<ApiResult<List<MarketingCampaignInfo>>> GetMarketingCampaignsAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeListAsync<MarketingCampaignInfo>("fleet/campaigns", "campaigns", cancellationToken);
+
+    /// <summary>Fetch a JSON payload and deserialize the first recognisable array
+    /// under the given envelope keys (or a bare array) — never fabricates items.</summary>
+    private async Task<ApiResult<List<T>>> GetEnvelopeListAsync<T>(string path, string envelopeKey,
+        CancellationToken cancellationToken)
+    {
+        var result = await _client.GetAsync<JsonElement>(path, cancellationToken);
+        if (!result.Success) return ApiResult<List<T>>.Fail(result.Error!);
+
+        var el = result.Data;
+        JsonElement array = default;
+        var found = el.ValueKind == JsonValueKind.Array;
+        if (found) array = el;
+        else if (el.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var key in new[] { envelopeKey, "data", "items", "results" })
+            {
+                if (el.TryGetProperty(key, out var inner) && inner.ValueKind == JsonValueKind.Array)
+                {
+                    array = inner;
+                    found = true;
+                    break;
+                }
+            }
+        }
+
+        if (!found)
+            return ApiResult<List<T>>.Fail(new KoreNetError(ApiErrorKind.Server,
+                $"Endpoint {path} returned no recognisable array.",
+                "Received an unexpected response from KoreNet services."));
+
+        try
+        {
+            var items = array.Deserialize<List<T>>(new JsonSerializerOptions
+            { PropertyNameCaseInsensitive = true }) ?? new List<T>();
+            return ApiResult<List<T>>.Ok(items);
+        }
+        catch (JsonException ex)
+        {
+            return ApiResult<List<T>>.Fail(new KoreNetError(ApiErrorKind.Server,
+                $"List endpoint {path} parse failure: {ex.Message}",
+                "Received an unexpected response from KoreNet services."));
+        }
+    }
 }

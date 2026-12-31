@@ -90,7 +90,7 @@ authorityMatrix:
 directiveRoster:
   - { name: Benjii Prime, agent: benjii-prime }
   - { name: KoreNet Prime, agent: copilot-prime }
-  - { name: General Benjii, peer: general-benjii }
+  - { name: General Benjii, peer: general-benjii-external }
   - { name: Bryan Fury, agent: bryan-fury }
   - { name: Admiral Togo, agent: admiral-togo }
   - { name: Inspector Gadget, agent: inspector-gadget }
@@ -109,7 +109,7 @@ directiveRoster:
 # `supernode` the SuperNode registry node that carries identity evidence.
 # Verification is read from the SuperNode node, never asserted here.
 externalPeers:
-  - { id: general-benjii, kalefId: general-benjii, supernode: SN-AI-GENERAL-BENJII-EXTERNAL }
+  - { id: general-benjii-external, kalefId: general-benjii-external, supernode: SN-AI-GENERAL-BENJII-EXTERNAL }
   - { id: chatgpt, kalefId: chatgpt-external, supernode: SN-AI-CHATGPT }
   - { id: m365-copilot, kalefId: m365-copilot, supernode: SN-AI-COPILOT-TEAMS }
   - { id: github-copilot, kalefId: github-copilot }

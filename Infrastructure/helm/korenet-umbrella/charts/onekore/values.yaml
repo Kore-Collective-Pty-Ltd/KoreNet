@@ -308,6 +308,24 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: SERVICEBUS_CONNECTION_STRING
+  - name: AZURE_AD_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: AZURE_AD_TENANT_ID
+        optional: true
+  - name: AZURE_AD_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: AZURE_AD_CLIENT_ID
+        optional: true
+  - name: AZURE_AD_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: AZURE_AD_CLIENT_SECRET
+        optional: true
 livenessProbe: {}
 readinessProbe:
   httpGet:

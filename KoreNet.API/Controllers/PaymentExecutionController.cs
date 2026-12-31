@@ -133,38 +133,6 @@ namespace KoreNet.API.Controllers
             });
         }
         /// <summary>
-        /// Get Payment Status.
-        /// </summary>
-        /// <param name="null">The null parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("status")]
-        [HttpGet("status/{paymentId}")]
-        [Authorize(Policy = "TransfersRead")]
-        public async Task<IActionResult> GetPaymentStatus(string paymentId = null)
-        {
-            if (string.IsNullOrWhiteSpace(paymentId))
-            {
-                return BadRequest(new { success = false, error = "paymentId is required" });
-            }
-
-            var status = await _transferHandler.GetTransferStatusAsync(paymentId);
-            return Ok(new
-            {
-                success = true,
-                paymentId = status.TransferId,
-                status = status.Status,
-                error = status.Error,
-                createdAt = status.CreatedAt,
-                completedAt = status.CompletedAt,
-                service = "PaymentExecution",
-                timestamp = DateTime.UtcNow,
-            });
-        }
-        /// <summary>
         /// Settle Payment.
         /// </summary>
         /// <param name="request">The request payload.</param>
@@ -226,17 +194,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow,
             });
         }
-        /// <summary>
-        /// Health Check.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult HealthCheck() => LiveHealthResponses.Health(this, "PaymentExecution");
         /// <summary>
         /// Get Cross Integration Status.
         /// </summary>
@@ -337,30 +294,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => ProductionEndpointUnavailable("payment/orchestrator/execute");
-        /// <summary>
-        /// Readiness.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness() => LiveHealthResponses.Readiness(this, "PaymentExecution");
-        /// <summary>
-        /// Metrics.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics() => LiveHealthResponses.Metrics(this, "PaymentExecution");
-
-}
+    }
 
     public class PaymentExecutionRequest
     {

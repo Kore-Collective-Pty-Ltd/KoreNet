@@ -10,6 +10,10 @@ import sys
 import time
 from datetime import datetime, timezone
 
+REPO_ROOT = os.environ.get(
+    "KORENET_REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 
 class BSUKIWiseFinalCompletionReport:
     def __init__(self):
@@ -261,7 +265,7 @@ class BSUKIWiseFinalCompletionReport:
             "file_locations": {
                 "pdf_proofs": f"{self.pdf_dir}/*.pdf",
                 "json_reports": f"{self.reports_dir}/bsuki_wise_*.json",
-                "scripts": "/home/ubuntu/repos/KoreNet/scripts/bsuki_wise_*.py",
+                "scripts": REPO_ROOT + "/scripts/bsuki_wise_*.py",
             },
             "user_instructions": {
                 "pdf_access": f"All proof PDFs are available in {self.pdf_dir}",

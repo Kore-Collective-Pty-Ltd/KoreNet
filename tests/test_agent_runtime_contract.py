@@ -31,10 +31,20 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
         for path in (REPO / ".github" / "agents").glob("*.agent.md")
     }
 
+    contract = yaml.safe_load(
+        (REPO / "config" / "fleet" / "agent-runtime-contract.v1.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    candidates = {item["slug"]: item for item in contract["candidateAgents"]}
+    assert len(candidates) == len(contract["candidateAgents"])
     assert runtime["productionCount"] == 56
-    assert runtime["candidateCount"] == 15
+    assert runtime["candidateCount"] == 34 == len(candidates)
     assert set(records) == manifests
-    for slug in {
+    assert {
+        slug for slug, record in records.items() if record["lifecycle"] == "candidate"
+    } == set(candidates)
+    assert {
         "builder-agent",
         "deployer-agent",
         "worker-swarm",
@@ -44,7 +54,13 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
         "efg-lu-bank",
         "efg-lu-edge",
         "efg-lu-rail",
-    }:
+        "standardbank-za-bank",
+        "standardbank-za-edge",
+        "standardbank-za-rail",
+    } <= set(candidates)
+    for slug, candidate in candidates.items():
+        assert candidate["identityProvisioned"] is False
+        assert "agentId" not in candidate
         assert records[slug]["lifecycle"] == "candidate"
         assert records[slug]["identityRegistered"] is False
         assert records[slug]["governanceEmbedded"] is True
@@ -148,3 +164,20 @@ def test_deployer_manifest_has_no_direct_infrastructure_mutation_grants() -> Non
     assert "kubernetes/*" not in tools
     assert "azure-mcp/*" not in tools
     assert "execute" not in tools
+
+
+def test_princess_toadstool_has_only_owner_approved_graph_grants() -> None:
+    text = (REPO / ".github/agents" / "princess-toadstool.agent.md").read_text(
+        encoding="utf-8"
+    )
+    tools = set(yaml.safe_load(text.split("---", 2)[1])["tools"])
+    graph_grants = {
+        tool for tool in tools if tool == "graph-mcp" or tool.startswith("graph-mcp/")
+    }
+    assert graph_grants == {
+        "graph-mcp/msgraph_listSubscriptions",
+        "graph-mcp/msgraph_postTeamsMessage",
+    }
+    assert not any(
+        tool == "runbook-mcp" or tool.startswith("runbook-mcp/") for tool in tools
+    )

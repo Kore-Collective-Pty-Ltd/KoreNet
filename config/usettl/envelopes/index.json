@@ -703,14 +703,13 @@
       "bic": "CHASUS33",
       "membership": "FOUNDING",
       "file": "jpmorgan.json",
-      "eventId": "d588a88d-82d9-538e-8eb7-f06fdfdb2288",
+      "eventId": "1f9e4292-36ec-52ef-acd7-0cf546915d66",
       "evidenceState": "WAITING_FOR_SOURCE",
       "memberNodeState": "BLOCKED",
       "agentNode": "jpmorgan-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
-        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "NO_PAIRING_MANIFEST_ON_DISK",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },

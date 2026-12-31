@@ -1,4 +1,6 @@
 using KoreNet.API.Services.Wise;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
@@ -51,13 +53,15 @@ public class WisePortalController : ControllerBase
     private readonly IWiseBusinessService _wiseBusinessService;
     private readonly IUniversalWiseService _universalWiseService;
     private readonly IConfiguration _configuration;
+    private readonly FabricDbContext _db;
     public WisePortalController(
         ILogger<WisePortalController> logger,
         IAuditTrail auditTrail,
         IKoreIdService koreIdService,
         IWiseBusinessService wiseBusinessService,
         IUniversalWiseService universalWiseService,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        FabricDbContext db)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -65,6 +69,7 @@ public class WisePortalController : ControllerBase
         _wiseBusinessService = wiseBusinessService;
         _universalWiseService = universalWiseService;
         _configuration = configuration;
+        _db = db;
     }
     // ───────────────────────────────────────────────────
     // PORTAL INFO
@@ -807,6 +812,181 @@ public class WisePortalController : ControllerBase
         });
     }
     // ───────────────────────────────────────────────────
+    // PROVIDER PASSTHROUGH — SEND/RECEIVE FORMS
+    // Real Wise API reads/writes for the portal forms. Provider payloads are
+    // returned verbatim; nothing is reshaped or invented client-side.
+    // ───────────────────────────────────────────────────
+
+    private IActionResult WiseProviderResponse(WiseProviderResult result)
+        => result.Success
+            ? Ok(new { success = true, statusCode = result.StatusCode, provider = result.Payload, timestamp = result.Timestamp })
+            : StatusCode(result.StatusCode >= 400 && result.StatusCode < 600 ? result.StatusCode : 502,
+                new { success = false, statusCode = result.StatusCode, provider = result.Payload, message = result.Message, timestamp = result.Timestamp });
+
+    /// <summary>List Wise recipient accounts (beneficiaries) for the configured profile.</summary>
+    [HttpGet("recipients")]
+    public async Task<IActionResult> GetRecipients()
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetRecipientsAsync()); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise recipients list failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Create a Wise recipient account. <c>details</c> must be the provider-native object returned by account-requirements.</summary>
+    [HttpPost("recipients")]
+    public async Task<IActionResult> CreateRecipient([FromBody] WisePortalRecipientRequest request)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.AccountHolderName)
+            || string.IsNullOrWhiteSpace(request.Currency) || request.Details.ValueKind is JsonValueKind.Undefined)
+            return BadRequest(new { error = "accountHolderName, currency and provider-native details are required" });
+        try
+        {
+            var result = await _universalWiseService.CreateRecipientAsync(new WiseRecipientRequest
+            {
+                AccountHolderName = request.AccountHolderName,
+                Currency = request.Currency,
+                Type = request.Type,
+                LegalType = request.LegalType,
+                Details = request.Details,
+                Address = request.Address,
+                Email = request.Email
+            });
+            return WiseProviderResponse(result);
+        }
+        catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise recipient create failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Provider-driven recipient field requirements for a source→target corridor.</summary>
+    [HttpGet("account-requirements")]
+    public async Task<IActionResult> GetAccountRequirements([FromQuery] string? source, [FromQuery] string? target, [FromQuery] decimal? sourceAmount)
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetAccountRequirementsAsync(source, target, sourceAmount)); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise account-requirements failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Real provider transfer status readback by Wise transfer id.</summary>
+    [HttpGet("transfer-status/{transferId}")]
+    public async Task<IActionResult> GetTransferStatus(string transferId)
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetTransferStatusAsync(transferId)); }
+        catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise transfer-status failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Wise multi-currency (borderless) account details for inbound receipts — provider data only.</summary>
+    [HttpGet("receive/account-details")]
+    public async Task<IActionResult> GetReceiveAccountDetails()
+    {
+        try { return WiseProviderResponse(await _universalWiseService.GetReceiveAccountDetailsAsync()); }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise receive account-details failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>Receive capabilities derived solely from provider account-details/balance payloads.</summary>
+    [HttpGet("receive/capabilities")]
+    public async Task<IActionResult> GetReceiveCapabilities()
+    {
+        try
+        {
+            var details = await _universalWiseService.GetReceiveAccountDetailsAsync();
+            var currencies = new List<string>();
+            if (details.Success && details.Payload.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var acct in details.Payload.EnumerateArray())
+                {
+                    if (acct.TryGetProperty("currency", out var c) && c.ValueKind == JsonValueKind.String)
+                        currencies.Add(c.GetString()!);
+                }
+            }
+            return Ok(new
+            {
+                success = details.Success,
+                statusCode = details.StatusCode,
+                receiveCurrencies = currencies.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(c => c).ToArray(),
+                accountDetails = details.Payload,
+                message = details.Message,
+                timestamp = details.Timestamp
+            });
+        }
+        catch (InvalidOperationException ex) { return StatusCode(503, new { error = ex.Message }); }
+        catch (Exception ex) { _logger.LogError(ex, "Wise receive capabilities failed"); return StatusCode(500, new { error = ex.Message }); }
+    }
+
+    /// <summary>
+    /// Funding-source surface for the portal send flow. Composes the vault
+    /// registry balances (VaultBalances available/reserved split) with the live
+    /// Wise profile balances. Every row carries an honest evidence block:
+    /// recorded balances are NOT bank-confirmed spendable funds — spendability
+    /// requires the LedgerFinality/ledger-confirmation path, which this read
+    /// does not substitute for.
+    /// </summary>
+    [HttpGet("funding-sources")]
+    public async Task<IActionResult> GetFundingSources()
+    {
+        try
+        {
+            var balances = await _db.VaultBalances.AsNoTracking()
+                .Join(_db.Vaults.AsNoTracking(),
+                    b => b.VaultId,
+                    v => v.Id,
+                    (b, v) => new { Balance = b, Vault = v })
+                .OrderBy(x => x.Vault.VaultName)
+                .Take(200)
+                .ToListAsync();
+
+            var vaultSources = balances.Select(x => new
+            {
+                kind = "VAULT",
+                vaultId = x.Vault.Id,
+                name = x.Vault.VaultName,
+                ownerId = x.Vault.OwnerId,
+                currency = x.Balance.Currency,
+                recordedBalance = x.Vault.Balance,
+                availableBalance = x.Balance.AvailableBalance,
+                reservedBalance = x.Balance.ReservedBalance,
+                locked = x.Vault.IsLocked,
+                custody = x.Vault.Custodian,
+                evidence = new
+                {
+                    bankConfirmed = false,
+                    spendableVerified = false,
+                    evidenceClass = "RECORDED_ONLY_NOT_BANK_CONFIRMED",
+                    spendabilityPath = "ledger/balance + LedgerFinality attestation",
+                    note = "Recorded vault balances are not spendable evidence. A funding selection must still pass settled + bank-confirmed checks before any transfer."
+                }
+            }).ToList();
+
+            WiseProviderResult wiseBalances;
+            try { wiseBalances = await _universalWiseService.GetBalancesAsync(); }
+            catch { wiseBalances = new WiseProviderResult { Success = false, StatusCode = 503, Message = "Wise balance read unavailable" }; }
+
+            return Ok(new
+            {
+                success = true,
+                timestamp = DateTime.UtcNow,
+                vaultSources,
+                wiseProfile = new
+                {
+                    success = wiseBalances.Success,
+                    statusCode = wiseBalances.StatusCode,
+                    balances = wiseBalances.Payload,
+                    message = wiseBalances.Message
+                },
+                fundingRule = "A source is spendable only when settled, bank-confirmed (inward confirmation matched) and authorised under the USETTL pairing manifest. Recorded balances alone never qualify."
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Wise funding-sources read failed");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+    // ───────────────────────────────────────────────────
     // PRIVATE HELPERS
     // ───────────────────────────────────────────────────
     private static string[] DetermineRails(string sourceCurrency, string targetCurrency)
@@ -895,4 +1075,14 @@ public class WisePortalBatchRequest
 public class WisePortalGfoRequest
 {
     public string[]? Operations { get; set; }
+}
+public class WisePortalRecipientRequest
+{
+    public string AccountHolderName { get; set; } = string.Empty;
+    public string Currency { get; set; } = string.Empty;
+    public string? Type { get; set; }
+    public string? LegalType { get; set; }
+    public JsonElement Details { get; set; }
+    public JsonElement? Address { get; set; }
+    public string? Email { get; set; }
 }

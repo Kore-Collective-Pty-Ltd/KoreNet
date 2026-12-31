@@ -414,8 +414,9 @@ def main():
             traceback.print_exc()
             continue
 
-    master_zip = (
-        "/home/ubuntu/repos/KoreNet/KoreOne_Global_Black_Series_31_Cardholders.zip"
+    master_zip = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "KoreOne_Global_Black_Series_31_Cardholders.zip",
     )
     print(f"\n\nCreating master ZIP file with all {len(all_packs)} welcome packs...")
     with zipfile.ZipFile(master_zip, "w", zipfile.ZIP_DEFLATED) as zipf:

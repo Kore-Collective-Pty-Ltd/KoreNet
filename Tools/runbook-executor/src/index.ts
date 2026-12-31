@@ -1,3 +1,4 @@
+import { PAYMENT_ID, executeUnifiedPayment } from './unifiedPayment';
 /**
  * KoreNet Runbook Executor MCP Server
  *
@@ -368,6 +369,7 @@ import {
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
   KORENET_API_ROLLOUT_RUNBOOK_ID,
+  KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
   KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
   KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
@@ -3172,6 +3174,7 @@ function ensureExecutorSchema(): Promise<unknown> {
 }
 
 type RunbookExecutionResult =
+  | Awaited<ReturnType<typeof executeUnifiedPayment>>
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
   | PhaseZeroExecutorBringupResult
@@ -3387,6 +3390,17 @@ function isFnbKoreCollectiveR25mResult(
 }
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: PAYMENT_ID, title: 'EUR Unified Settlement payment submission',
+    registered: true, disabledForExecution: process.env.UNIFIED_PAYMENT_ENABLED !== 'true',
+    eligibleOnlyAfterArming: true, executable: true, executionIntentRequired: true,
+    executionPath: 'in-process-unified-payment', movesMoney: true, idempotent: true,
+    requiredParams: ['tenantId', 'operatorId', 'crossingReference', 'registrationReference',
+      'instructionSha256', 'releaseSha256', 'amount', 'currency', 'executionFlag', 'executionIntentObject', 'execute', 'dryRun'],
+    pnrPreflightRequired: true, approvalEnvelopeRequired: true, directExecutionSupported: false,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: ' + PAYMENT_ID, risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-USETTL-PAYMENT-EXECUTE-001.yaml', implementationStatus: 'READY_IN_SOURCE',
+  },
   {
     runbookId: FNB_SYNC_PREREQUISITES_ID,
     title: 'FNB Canonical Reconciliation Database Prerequisites',
@@ -7419,6 +7433,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Exact target default/korenet-api only. Image-only upgrade of the api.korenet.cloud YARP/FastAPI gateway. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster http://korenet-api.default.svc.cluster.local:8080/health/ready verification (Healthy), and automatic rollback. Never changes credentials, RBAC, replicas, or configuration.',
   },
   {
+    runbookId: KORENET_NS_API_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreNet-Namespace API Immutable Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORENET_NS_API_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-NS-API-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet/korenet-api only (the Fabric proxy backend). Image-only upgrade. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster http://korenet-api.korenet.svc.cluster.local:8080/health/ready verification (Healthy), and automatic rollback. Never changes credentials, RBAC, replicas, or configuration.',
+  },
+  {
     runbookId: KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
     title: 'KoreNet ArgoCD Wise Portal Immutable Image Rollout',
     registered: true,
@@ -9998,6 +10035,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Dry-run by default; only korenet-copilot/mcp-redis, immutable digest and signed provenance inputs, atomic baseline fencing, public stateless MCP verification, and guarded rollback. No Redis writes or GitOps bypass.',
   },
   {
+    runbookId: 'RB-MCP-GOLIVE-ROLLOUT-001',
+    title: 'Fixed-target Go-Live MCP immutable image rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_GOLIVE_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_mcp_golive_rollout_001.py',
+    specPath: 'config/runbooks/RB-MCP-GOLIVE-ROLLOUT-001.yaml',
+    requiredParams: ['image', 'sourceSha', 'verificationReceiptSha256', 'expectedCurrentImage', 'expectedDeploymentUid', 'expectedGeneration', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default; only korenet-copilot/mcp-golive, immutable digest and signed provenance inputs, atomic baseline fencing, public stateless MCP verification, and guarded rollback. No rollout proposal, PNR or GitOps bypass.',
+  },
+  {
     runbookId: 'RB-INSPECTORGADGET-ROLLOUT-001',
     title: 'Inspector Gadget canonical Benjii route repair',
     registered: true,
@@ -11196,6 +11255,8 @@ function buildRunbookExecutionMessage(
 }
 
 function runbookResultLogSummary(result: RunbookExecutionResult): Record<string, unknown> {
+  if ('instructionSha256' in result) return { status: result.status, runbookId: result.runbookId,
+    correlationId: result.correlationId, receiptSha256: result.receiptSha256 };
   if (isInstitutionalWalletAccessResult(result)) {
     return {
       status: result.status,
@@ -14741,7 +14802,13 @@ function createMcpServer(): McpServer {
     }
 
     let result: RunbookExecutionResult;
-    if (runbookId === GENESIS_RECONCILE_BANK_RUNBOOK_ID) {
+    if (runbookId === PAYMENT_ID) {
+      if (!checkerApproval || severity !== 'CRITICAL' || confirmationPhrase !== 'CONFIRM RUNBOOK EXECUTION: ' + PAYMENT_ID)
+        throw Error('PAYMENT_DUAL_APPROVAL_REQUIRED');
+      const armed = await checkPnrPreflight({ ...loadPreflightConfigFromEnv(), pnrPreflightDisabled: false });
+      if (!armed.allowed) throw Error('PAYMENT_PNR_BLOCKED');
+      result = await executeUnifiedPayment(parameters, corrId, executionTenant);
+    } else if (runbookId === GENESIS_RECONCILE_BANK_RUNBOOK_ID) {
       const dispatched = await dispatchGenesisReconcileBankRunbook(corrId, confirmationPhrase, runbookId, parameters);
       if (dispatched.status !== 'COMPLETED') {
         throw new Error(`[RUNBOOK] ${GENESIS_RECONCILE_BANK_RUNBOOK_ID} failed (exit ${dispatched.exitCode})`);
@@ -17066,6 +17133,7 @@ function createMcpServer(): McpServer {
       || runbookId === WATCHDOG_ROLLOUT_RUNBOOK_ID
       || runbookId === WISE_PORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KORENET_API_ROLLOUT_RUNBOOK_ID
+      || runbookId === KORENET_NS_API_ROLLOUT_RUNBOOK_ID
       || runbookId === KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = dispatchOmegaFinalRolloutRunbook(
@@ -19896,6 +19964,24 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated Redis rollout diagnostics`);
+      }
+    } else if (runbookId === 'RB-MCP-GOLIVE-ROLLOUT-001') {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        'Scripts/rb_mcp_golive_rollout_001.py', corrId, confirmationPhrase, runbookId, parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated Go-Live MCP rollout diagnostics`);
       }
     } else if (runbookId === INVESTEC_PB_DIAGNOSTIC_ROLLOUT_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(

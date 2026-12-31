@@ -160,3 +160,19 @@ test('legacy scope aliases are normalized before authorization and token redempt
   assert.ok(scope.includes(`api://${clientId}/KoreNet.Read`));
   assert.ok(!scope.includes('https://mcp-sovereign.korenet.cloud/KoreNet.'));
 });
+
+test('Execute is absent by default and must be explicitly registered and returned by Entra',async t=>{
+  const scope='api://'+clientId+'/KoreNet.Read api://'+clientId+'/KoreNet.Write api://'+clientId+'/KoreNet.Execute';
+  const disabled=await fixture(t);
+  assert.equal((await disabled.post('/oauth/token',{...disabled.code,scope})).status,400);
+  assert.equal(disabled.calls.length,0);
+  const missing=await fixture(t,{executeScopeRegistered:true});
+  const meta=await (await fetch(missing.origin+'/.well-known/oauth-authorization-server')).json();
+  assert.ok(meta.scopes_supported.includes('api://'+clientId+'/KoreNet.Execute'));
+  assert.equal((await missing.post('/oauth/token',{...missing.code,scope})).status,502);
+  const enabled=await fixture(t,{executeScopeRegistered:true,verifyAccessToken:async()=>({oid:'fixture',scp:'KoreNet.Read KoreNet.Write KoreNet.Execute'})});
+  assert.equal((await enabled.post('/oauth/token',{...enabled.code,scope})).status,200);
+  assert.ok(enabled.calls[0].params.get('scope').includes('KoreNet.Execute'));
+  assert.equal((await enabled.post('/oauth/token',enabled.code)).status,200);
+  assert.ok(!enabled.calls[1].params.get('scope').includes('KoreNet.Execute'));
+});

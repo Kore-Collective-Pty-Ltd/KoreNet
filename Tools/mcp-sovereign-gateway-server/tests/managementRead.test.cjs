@@ -57,3 +57,23 @@ test('finality overview does not promote healthy layers or missing sources to se
   assert.equal(report.sections.find(x=>x.name==='ledger.truth').status,'UNAVAILABLE');
   assert.equal(report.transactionFinality,'NOT_ASSESSED');
 });
+
+
+test('vault reads expose only fixed reported HTTP auth classification', async()=>{
+  const envelope=(failure)=>({jsonrpc:'2.0',result:{isError:true,content:[{type:'text',text:JSON.stringify(failure)}]}});
+  const fault=(operation,message)=>({success:false,status:'ERROR',operation,message,context:{token:'never-return-this'}});
+  const statusOp='korevaults_getStatus';
+  const overviewOp='korevaults_getOverview';
+  await assert.rejects(namedManagementRead('vaults.status','correlation',async()=>envelope(fault(statusOp,'KoreNet API GET /api/v1/vault/operations -> HTTP 401'))), {message:'Downstream vault API authentication rejected (reported HTTP 401)'});
+  await assert.rejects(namedManagementRead('vaults.overview','correlation',async()=>envelope(fault(overviewOp,'KoreNet API response HTTP 403'))), {message:'Downstream vault API authorization denied (reported HTTP 403)'});
+  for(const value of [
+    fault(overviewOp,'KoreNet API response HTTP 401'),
+    fault(statusOp,'KoreNet API GET /wrong/path -> HTTP 401'),
+    fault(statusOp,'KoreNet API response HTTP 401 secret=never-return-this'),
+    {...fault(statusOp,'KoreNet API response HTTP 401'),success:true}
+  ]) assert.throws(()=>extractMcpRead(envelope(value),statusOp), {message:'Downstream MCP tool error'});
+  assert.throws(()=>extractMcpRead(envelope(fault(statusOp,'KoreNet API response HTTP 401'))), {message:'Downstream MCP tool error'});
+  assert.throws(()=>extractMcpRead({jsonrpc:'2.0',result:{isError:true,content:[{type:'text',text:'{malformed'}]}},statusOp), {message:'Downstream MCP tool error'});
+  assert.throws(()=>extractMcpRead({jsonrpc:'2.0',result:{isError:true,content:[{type:'text',text:'x'.repeat(8193)}]}},statusOp), {message:'Downstream MCP tool error'});
+  assert.throws(()=>extractMcpRead({jsonrpc:'2.0',result:{isError:true,content:[{type:'text',text:'{}'},{type:'text',text:'{}'}]}},statusOp), {message:'Downstream MCP tool error'});
+});
