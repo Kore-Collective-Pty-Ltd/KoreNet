@@ -1,10 +1,11 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Enforces managed-service-only posture for Redis, PostgreSQL, and RabbitMQ (no in-cluster pods).
+    Enforces the managed-service-only posture; legacy in-cluster workloads remain cleanup targets.
 
 .DESCRIPTION
     Removes in-cluster Redis, PostgreSQL, and RabbitMQ workloads from Kubernetes.
+    The authoritative persistence target is Azure SQL (KoreNetProd).
     Does not modify Azure managed resources.
 #>
 [CmdletBinding()]
@@ -18,9 +19,9 @@ $ErrorActionPreference = 'Continue'
 
 $labels = @('redis', 'postgresql', 'rabbitmq')
 
-Write-Host "Managed-services-only enforcement (Redis, PostgreSQL, RabbitMQ)" -ForegroundColor Cyan
+Write-Host "Managed-services-only enforcement (legacy in-cluster workload cleanup)" -ForegroundColor Cyan
 Write-Host "  Redis:      korenet-redis.redis.cache.windows.net:6380"
-Write-Host "  PostgreSQL: korenetprog.postgres.database.azure.com:5432"
+Write-Host "  Persistence: Azure SQL (KoreNetProd; approved Key Vault binding)"
 Write-Host "  Messaging:  korenet-servicebus.servicebus.windows.net (Azure Service Bus)`n"
 
 if (-not (Get-Command kubectl -ErrorAction SilentlyContinue)) {
