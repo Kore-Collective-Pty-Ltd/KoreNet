@@ -40,7 +40,7 @@ import { Octokit } from '@octokit/rest';
 import { createAppAuth } from '@octokit/auth-app';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import { z } from 'zod';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 
 import {
   buildBusEnvelope,
@@ -315,7 +315,7 @@ function createMcpServer(): McpServer {
     'Fetch metadata for a single repository the GitHub App is installed on. Returns owner, default branch, visibility, archived state, and the latest commit on the default branch.',
     GetRepoInputSchema.shape,
     async (input: z.infer<typeof GetRepoInputSchema>) => {
-      const corrId = input.correlationId ?? uuidv4();
+      const corrId = input.correlationId ?? randomUUID();
       try {
         const { owner, name } = splitRepo(input.repo);
         const { data } = await octokit.repos.get({ owner, repo: name });
@@ -352,7 +352,7 @@ function createMcpServer(): McpServer {
     'List pull requests on a repository the GitHub App is installed on. Returns minimal PR metadata (number, title, state, head/base, author).',
     ListPullRequestsInputSchema.shape,
     async (input: z.infer<typeof ListPullRequestsInputSchema>) => {
-      const corrId = input.correlationId ?? uuidv4();
+      const corrId = input.correlationId ?? randomUUID();
       try {
         const { owner, name } = splitRepo(input.repo);
         const { data } = await octokit.pulls.list({
@@ -398,7 +398,7 @@ function createMcpServer(): McpServer {
     'List issues on a repository the GitHub App is installed on. Pull requests are filtered out (Octokit returns both).',
     ListIssuesInputSchema.shape,
     async (input: z.infer<typeof ListIssuesInputSchema>) => {
-      const corrId = input.correlationId ?? uuidv4();
+      const corrId = input.correlationId ?? randomUUID();
       try {
         const { owner, name } = splitRepo(input.repo);
         const { data } = await octokit.issues.listForRepo({
@@ -452,7 +452,7 @@ function createMcpServer(): McpServer {
     'List recent GitHub Actions workflow runs on a repository. Useful for the operational SITREP agents to correlate CI failures with bus events.',
     ListWorkflowRunsInputSchema.shape,
     async (input: z.infer<typeof ListWorkflowRunsInputSchema>) => {
-      const corrId = input.correlationId ?? uuidv4();
+      const corrId = input.correlationId ?? randomUUID();
       try {
         const { owner, name } = splitRepo(input.repo);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -504,7 +504,7 @@ function createMcpServer(): McpServer {
   ): void => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (mcpServer.tool as any)(name, description, schema, async (rawInput: Record<string, unknown>) => {
-      const correlationId = typeof rawInput['correlationId'] === 'string' ? rawInput['correlationId'] : uuidv4();
+      const correlationId = typeof rawInput['correlationId'] === 'string' ? rawInput['correlationId'] : randomUUID();
       try {
         const input = { ...rawInput, correlationId };
         const payload = await operation(input);
@@ -638,7 +638,7 @@ function createMcpServer(): McpServer {
     'Post a comment on an issue or PR (issues and PRs share the same comment endpoint). GATED \u2014 only the scribe / runbook agents should declare this tool; AGENTS.md lists the authorized set.',
     CommentOnIssueInputSchema.shape,
     async (input: z.infer<typeof CommentOnIssueInputSchema>) => {
-      const corrId = input.correlationId ?? uuidv4();
+      const corrId = input.correlationId ?? randomUUID();
       try {
         const { owner, name } = splitRepo(input.repo);
         const { data } = await octokit.issues.createComment({
@@ -709,7 +709,7 @@ async function handleMcpHttpRequest(
     const server = createMcpServer();
     let createdSession: StatefulMcpSession | undefined = undefined;
     const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => uuidv4(),
+      sessionIdGenerator: () => randomUUID(),
       onsessioninitialized: (newSessionId) => {
         sessions.add(newSessionId, createdSession!);
       },
@@ -777,7 +777,7 @@ app.get('/readyz', (_req, res) => {
     if (!result.ready) {
       const sample = readinessFailureCounter.record();
       if (sample.emit) {
-        const correlationId = uuidv4();
+        const correlationId = randomUUID();
         log(correlationId, 'HIGH', 'GitHub App authentication readiness check failed', {
           reason: result.reason,
           checkedAt: result.checkedAt,
@@ -976,7 +976,7 @@ async function main(): Promise<void> {
         if (err instanceof Error && err.message === 'MCP_SESSION_CAPACITY_EXCEEDED') {
           const sample = capacityFailureCounter.record();
           if (sample.emit) {
-            const correlationId = uuidv4();
+            const correlationId = randomUUID();
             log(correlationId, 'HIGH', 'MCP session capacity exceeded', {
               maxSessions: MCP_MAX_SESSIONS,
               suppressedSinceLastEvent: sample.suppressed,

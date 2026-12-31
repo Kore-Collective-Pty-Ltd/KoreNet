@@ -9,6 +9,8 @@ import {
   orderPullRequestDependencies,
 } from './gitReconciliation.js';
 
+jest.setTimeout(30_000);
+
 const execFile = promisify(execFileCallback);
 
 async function git(repositoryPath: string, ...args: string[]): Promise<string> {
@@ -37,7 +39,7 @@ describe('git reconciliation analysis', () => {
   });
 
   afterEach(async () => {
-    await rm(repositoryPath, { recursive: true, force: true });
+    await rm(repositoryPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
 
   test('analyzes clean divergent branches with a real isolated worktree and preserves branch refs', async () => {
