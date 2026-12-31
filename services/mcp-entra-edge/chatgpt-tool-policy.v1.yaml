@@ -173,6 +173,8 @@ tools:
   korenet.service_health: READ
   agents.discover: READ
   treasury.transaction_status: READ
+  # New account-level finality evidence: deny exposure until data-entitlement review.
+  treasury.finality_status: REVIEW_REQUIRED
   treasury.settlement_totals: READ
   treasury.settlement_pending: READ
   treasury.reconciliation: READ
