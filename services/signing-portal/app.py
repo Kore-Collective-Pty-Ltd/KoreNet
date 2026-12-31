@@ -536,6 +536,8 @@ def _bulk_catalog(user):
             "bank": item.get("beneficiaryBankName"),
             "uetr": item.get("uetr"),
         }
+        if item.get("possibleDuplicate") is True:
+            detail["possibleDuplicate"] = True
         legs = escrow_signoff.eligible_legs(
             item,
             escrow_signoff.caller_role(queue),
@@ -951,7 +953,7 @@ _ESCROW_DASH_BODY = """
             <td>{{ e.beneficiaryAccountName or '—' }}<div class="hint">{{ e.beneficiaryBankName or '' }}</div></td>
             <td>{% if e.signoffPolicy and not e.treasurySigned %}—{% elif e.treasurySigned %}<span style="color:#00ff88">signed{% if e.treasurySignerName %} · {{ e.treasurySignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
             <td>{% if e.signoffPolicy and not e.legalSigned %}—{% elif e.legalSigned %}<span style="color:#00ff88">signed{% if e.legalSignerName %} · {{ e.legalSignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
-            <td>{{ e.finalStatus or 'Unknown' }}{% if e.signoffPolicy %}<div class="hint">{{ e.signoffPolicy }}</div>{% endif %}{% if e.treasurySigned and e.legalSigned and tab != 'complete' %}<div class="hint">Signatures recorded; workflow not terminal</div>{% endif %}</td>
+            <td>{{ e.finalStatus or 'Unknown' }}{% if e.possibleDuplicate is sameas true %}<div class="flash err">Possible duplicate escrow — reconcile before signing. This is a review flag, not a confirmed duplicate.</div>{% endif %}{% if e.signoffPolicy %}<div class="hint">{{ e.signoffPolicy }}</div>{% endif %}{% if e.treasurySigned and e.legalSigned and tab != 'complete' %}<div class="hint">Signatures recorded; workflow not terminal</div>{% endif %}</td>
             <td>{{ (e.initiatedAt or '')[:19].replace('T',' ') }} UTC</td>
             <td><a class="btn small {{ 'primary' if tab == 'inbox' else '' }}" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">{{ 'Review & Sign' if e.legs else 'View / review' }}</a>{% for leg in e.legs %}<form method="post" action="{{ url_for('escrow_sign', escrow_id=e.escrowId) }}"><input type="hidden" name="leg" value="{{ leg }}"><button class="btn primary small" type="submit">Sign {{ 'Treasury' if leg == 'Treasury_Signer' else 'Legal' }}</button></form>{% endfor %}{% if e.formToken %}{{ approval_form(e.formToken) }}{% endif %}</td>
         </tr>
@@ -970,6 +972,7 @@ _ESCROW_DASH_BODY = """
 _ESCROW_DETAIL_BODY = """
 <div class="card">
     <h2>Escrow settlement &nbsp; {{ item.finalStatus or ('Signatures recorded' if done else 'Pending review') }}</h2>
+    {% if item.possibleDuplicate is sameas true %}<p class="flash err">Possible duplicate escrow — reconcile before signing. This is a review flag, not a confirmed duplicate.</p>{% endif %}
     <div class="row">
         <div><label>Escrow ID</label><div style="font-size:12px;word-break:break-all">{{ item.escrowId }}</div></div>
         <div><label>Purpose</label><div style="font-size:13px">{{ item.purpose or '—' }}</div></div>
@@ -1190,7 +1193,7 @@ _BULK_BODY = """
 <p>Batch {{ batch.id }} · {{ batch.status }}</p>
 {% if batch.status == 'prepared' %}
 <table><tr><th>Action</th><th>Request and reviewed payload</th><th>Value / beneficiary</th></tr>
-{% for row in batch['items'] %}<tr><td>{{ row.label }}</td><td>{{ row.subject }}<br>{{ row.item }}{% if row.payload %}<pre class="payload-box">{{ row.payload }}</pre>{% endif %}</td><td>{{ row.amount or '' }} {{ row.currency or '' }}<br>{{ row.beneficiary or '' }} {{ row.account or '' }} {{ row.bank or '' }}</td></tr>{% endfor %}</table>
+{% for row in batch['items'] %}<tr><td>{{ row.label }}</td><td>{{ row.subject }}<br>{{ row.item }}{% if row.possibleDuplicate is sameas true %}<div class="flash err">Possible duplicate escrow — reconcile before signing.</div>{% endif %}{% if row.payload %}<pre class="payload-box">{{ row.payload }}</pre>{% endif %}</td><td>{{ row.amount or '' }} {{ row.currency or '' }}<br>{{ row.beneficiary or '' }} {{ row.account or '' }} {{ row.bank or '' }}</td></tr>{% endfor %}</table>
 <form method="post" action="{{ url_for('bulk_confirm', batch_id=batch.id) }}">
 <input type="hidden" name="token" value="{{ batch_token }}">
 <label>Reason<input name="reason" required maxlength="500"></label>
@@ -1203,8 +1206,8 @@ _BULK_BODY = """
 {% endif %}
 {% else %}
 <form action="{{ url_for('bulk_review') }}" method="post"><table><tr><th>Select one action per item</th><th>Request</th><th>Value / beneficiary</th></tr>
-{% for row in actions %}<tr><td><input type="checkbox" name="selection" value="{{ row.token }}" data-source="{{ row.source }}" aria-label="{{ row.label }} {{ row.item }}">{{ row.label }}</td><td>{{ row.subject }}<br>{{ row.item }}</td><td>{{ row.amount or '' }} {{ row.currency or '' }}<br>{{ row.beneficiary or '' }} {{ row.account or '' }} {{ row.bank or '' }}</td></tr>{% else %}<tr><td colspan="3">No currently authorized actions returned. Check your identity, signer designation and source-service configuration.</td></tr>{% endfor %}</table>
-<button type="button" class="btn" onclick="const seen=new Set();document.querySelectorAll('input[name=selection]').forEach(e=>{e.checked=!seen.has(e.dataset.source);seen.add(e.dataset.source)})">Select all primary actions</button>
+{% for row in actions %}<tr><td><input type="checkbox" name="selection" value="{{ row.token }}" data-source="{{ row.source }}" data-duplicate="{{ 'true' if row.possibleDuplicate is sameas true else 'false' }}" aria-label="{{ row.label }} {{ row.item }}">{{ row.label }}</td><td>{{ row.subject }}<br>{{ row.item }}{% if row.possibleDuplicate is sameas true %}<div class="flash err">Possible duplicate escrow — reconcile before signing.</div>{% endif %}</td><td>{{ row.amount or '' }} {{ row.currency or '' }}<br>{{ row.beneficiary or '' }} {{ row.account or '' }} {{ row.bank or '' }}</td></tr>{% else %}<tr><td colspan="3">No currently authorized actions returned. Check your identity, signer designation and source-service configuration.</td></tr>{% endfor %}</table>
+<button type="button" class="btn" onclick="const seen=new Set();document.querySelectorAll('input[name=selection]').forEach(e=>{e.checked=e.dataset.duplicate!=='true'&&!seen.has(e.dataset.source);if(e.checked)seen.add(e.dataset.source)})">Select all unflagged primary actions</button>
 <button class="btn primary" type="submit">Review selected items</button></form>
 {% endif %}<a class="btn" href="{{ url_for('dashboard') }}">Return to Inbox</a></div>
 """

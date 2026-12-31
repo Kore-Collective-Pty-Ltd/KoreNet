@@ -1166,6 +1166,39 @@ def test_signing_queue_tabs_and_owner_eligibility(client, monkeypatch):
     assert called[0][0]["email"] == "owner@korenet.cloud"
 
 
+def test_possible_duplicate_warning_is_read_only_on_signing_surfaces(client, monkeypatch):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud", name="Owner")
+    row = {
+        "escrowId": "synthetic-duplicate-review",
+        "purpose": "Synthetic duplicate candidate",
+        "finalStatus": "AWAITING_SIGNATURE",
+        "treasurySigned": False,
+        "legalSigned": False,
+        "possibleDuplicate": True,
+    }
+    queue = {
+        "callerRole": "Owner_Signer",
+        "callerSignerId": "owner@korenet.cloud",
+        "pending": [row],
+    }
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+
+    def unexpected_sign(*args, **kwargs):
+        pytest.fail("A read-only warning must not call the sign-off API")
+
+    monkeypatch.setattr(portal.escrow_signoff, "sign_off", unexpected_sign)
+    for path in ("/?tab=inbox", "/escrow/synthetic-duplicate-review", "/bulk"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert b"Possible duplicate escrow" in response.data
+    bulk = client.get("/bulk").data
+    assert b'data-duplicate="true"' in bulk
+    assert b"Select all unflagged primary actions" in bulk
+    assert row["treasurySigned"] is False
+
+
 def test_complete_history_only_visible_to_parties(client):
     import app as portal
 

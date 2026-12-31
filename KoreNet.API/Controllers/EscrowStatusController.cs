@@ -170,9 +170,13 @@ namespace KoreNet.API.Controllers
                     caller is not null && !string.IsNullOrWhiteSpace(recordedName)
                     && recordedName.Contains("<" + caller.SignerId + ">", StringComparison.OrdinalIgnoreCase);
 
+                var active = all.Where(e => !terminal.Contains(e.FinalStatus ?? string.Empty)).ToList();
+                var duplicateCandidates = EscrowDuplicateReview.FindCandidates(active);
+
                 object Shape( global::Fabric.Data.Data.Models.EscrowSettlementEntity e ) => new
                 {
                     escrowId = e.EscrowId,
+                    possibleDuplicate = duplicateCandidates.Contains(e.EscrowId),
                     revision = SigningApprovalPolicy.EscrowRevision(e),
                     canOverride = SigningApprovalPolicy.Open(e) &&
                         (string.IsNullOrEmpty(e.TreasurySignature) || string.IsNullOrEmpty(e.LegalSignature)),
@@ -195,8 +199,7 @@ namespace KoreNet.API.Controllers
                     signedByCaller = SignedByCaller(e.TreasurySignerName) || SignedByCaller(e.LegalSignerName),
                 };
 
-                var pending = all
-                    .Where(e => !terminal.Contains(e.FinalStatus ?? string.Empty))
+                var pending = active
                     .Select(e => Shape(e))
                     .ToList();
                 var outbox = all
