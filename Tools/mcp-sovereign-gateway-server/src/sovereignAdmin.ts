@@ -7,7 +7,7 @@ import { HUB_REGISTRY } from './managementRegistry.js';
 import { compareGatewayCatalogue } from './managementRead.js';
 import { gatewayAccessModes, executorRequirements } from './executorRead.js';
 import { executeGovernedOperation } from './executorExecute.js';
-import { agentMailboxSummary, reconcileAgentMailbox, upsertAgentMailMessage, type AgentMailboxRecord } from './agentMailbox.js';
+import { agentMailboxSummary, reconcileAgentMailbox, type AgentMailboxRecord } from './agentMailbox.js';
 import type { CallerIdentity } from './nodeDeskPassport.js';
 
 /**
@@ -135,10 +135,8 @@ export interface AdminDeps {
   fleetMcp: (server: string, method: string, params: Record<string, unknown>, correlationId: string) => Promise<unknown>;
   /** GET/POST against the sovereign API gateway (/api/v1/...). */
   gatewayRequest: (method: 'GET' | 'POST', path: string, body: unknown, correlationId: string) => Promise<unknown>;
-  /** Authenticated agent-mail feed write (for fleet.response redelivery). */
-  agentMailPost?: (corrId: string, key: string, value: Record<string, unknown>, tags: string[]) => Promise<{ httpStatus: number; payload: unknown }>;
   /** Agent-mail feed read (raw change entries) for response reconciliation. */
-  agentMailFeed?: (corrId: string) => Promise<unknown[]>;
+  agentMailFeed?: (corrId: string, filterCorrelationId?: string) => Promise<unknown[]>;
   /** Durable agent mailbox store shared with agents.ask/reply/inbox. */
   agentMailboxStore?: NodeDeskCrossingStore;
 }
@@ -559,42 +557,51 @@ export function classificationRepairApply(args: Obj, corrId: string, caller?: Ca
 export async function fleetResponseInspect(deps: AdminDeps, corrId: string) {
   const store = deps.agentMailboxStore;
   if (!store) return { storeAvailable: false, status: 'MAILBOX_STORE_NOT_CONFIGURED' };
-  const feed = deps.agentMailFeed ? await deps.agentMailFeed(corrId).catch(() => null) : null;
-  const reconciled = feed ? reconcileAgentMailbox(store, feed) : { outbound: store.values() as unknown as AgentMailboxRecord[], inboundCount: 0, persisted: true };
+  const historical = new Map((store.values() as unknown as AgentMailboxRecord[])
+    .filter(r => r.direction === 'outbound').map(r => [r.messageId, r]));
+  // Read-only projection: verify previously persisted signatures; a live feed
+  // read on its own does not write or establish recipient acknowledgement.
+  const view = reconcileAgentMailbox(store, []);
   return {
-    storeAvailable: true,
-    feedObserved: feed !== null,
-    summary: agentMailboxSummary(reconciled.outbound, reconciled.inboundCount),
-    outbound: reconciled.outbound.map(r => ({
-      messageId: r.messageId, to: r.to, state: r.state, attempts: r.attempts,
-      deadLettered: r.deadLettered, correlationId: r.correlationId,
-      ackedAtUtc: r.ackedAtUtc, respondedAtUtc: r.respondedAtUtc, updatedAt: r.updatedAt,
+    storeAvailable: true, receiptSourceConfigured: Boolean(deps.agentMailFeed), feedObserved: false,
+    summary: agentMailboxSummary(view.outbound, view.inboundCount),
+    outbound: view.outbound.map(r => ({
+      messageId: r.messageId, to: r.to, state: r.state,
+      historicalState: historical.get(r.messageId)?.state ?? null,
+      attempts: r.attempts, deadLettered: r.deadLettered, correlationId: r.correlationId,
+      ackedAtUtc: r.ackedAtUtc, respondedAtUtc: null, updatedAt: r.updatedAt,
+      recipientAcknowledged: r.state === 'ACKED', executionVerified: false,
     })),
-    note: 'RESPONDED/ACKED only ever reflect an observed recipient envelope on the authenticated feed — never a delivery assumption.',
+    note: 'Only pinned recipient signatures bind a durable receipt. Historical terminal labels are not proof of acknowledgement or execution.',
   };
 }
 
-export function fleetResponseReconcilePlan(deps: AdminDeps, caller?: CallerIdentity) {
+export function fleetResponseReconcilePlan(deps: AdminDeps, caller?: CallerIdentity, filter?: unknown) {
   const store = deps.agentMailboxStore;
   if (!store) throw new Error('Agent mailbox store not configured');
-  const outbound = (store.values() as unknown as AgentMailboxRecord[]).filter(r => r.direction === 'outbound');
-  const operations: Obj[] = outbound
-    .filter(r => r.state === 'FAILED' || r.deadLettered)
-    .map(r => ({
-      op: r.deadLettered ? 'REVIEW_DEAD_LETTER' : 'REDELIVER',
-      messageId: r.messageId, to: r.to, correlationId: r.correlationId,
-      attempts: r.attempts, dedupKey: r.dedupKey,
-      note: 'Redelivery reuses the recorded dedupKey — replay is idempotent and cannot double-dispatch',
-    }));
-  const staleUnacked = outbound.filter(r => r.state === 'DELIVERED' || r.state === 'QUEUED');
-  const plan = newPlan('fleet-response', operations, outbound.map(r => r.messageId),
+  const correlation = filter === undefined ? undefined : z.string().uuid().parse(filter);
+  const historical = new Map((store.values() as unknown as AgentMailboxRecord[])
+    .filter(r => r.direction === 'outbound' && (!correlation || r.correlationId === correlation))
+    .map(r => [r.messageId, r]));
+  const outbound = reconcileAgentMailbox(store, [], correlation).outbound;
+  const candidates = outbound.filter(r => r.state !== 'ACKED');
+  const operations: Obj[] = candidates.slice(0, 100).map(r => ({
+    op: 'RECONCILE_SIGNED_RECEIPT_ONLY', messageId: r.messageId,
+    to: r.to, correlationId: r.correlationId, state: r.state,
+    historicalState: historical.get(r.messageId)?.state ?? null,
+    mailboxPreimageSha256: sha256(historical.get(r.messageId)),
+    note: 'No automatic redispatch: an uncertain transport outcome may have reached the recipient.',
+  }));
+  const plan = newPlan('fleet-response', operations, operations.map(op => op.mailboxPreimageSha256),
     creatorOf(caller));
   const persisted = persistPlan(adminStore('fleet-response'), plan);
+  const canApply = persisted.persisted && operations.length > 0 && Boolean(deps.agentMailFeed);
   return {
-    plan, candidateCount: operations.length, unackedStillWaiting: staleUnacked.length,
-    persisted: persisted.persisted,
-    requiredPhrase: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}`,
-    note: 'DELIVERED-but-unacked messages are flagged for observation, not redispatched — prevents duplicate dispatch.',
+    plan, candidateCount: operations.length, remainingCandidates: candidates.length - operations.length,
+    unackedStillWaiting: candidates.filter(r => r.state === 'DELIVERED' || r.state === 'QUEUED').length,
+    persisted: persisted.persisted, canApply,
+    requiredPhrase: canApply ? `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` : null,
+    note: 'Resolve authenticated recipient-commit receipts only; never replay the original dispatch.',
   };
 }
 
@@ -603,44 +610,60 @@ export async function fleetResponseReconcileApply(args: Obj, deps: AdminDeps, co
   const planId = z.string().min(1).max(200).parse(args.planId);
   const store = adminStore('fleet-response');
   const plan = storeGet(store, planId) as unknown as PlanRecord | undefined;
-  if (!plan) throw new Error(`Fleet response plan '${planId}' not found`);
-  if (plan.state !== 'PLANNED' && plan.state !== 'BLOCKED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable`);
+  if (!store || !plan || plan.domain !== 'fleet-response') throw new Error(`Fleet response plan '${planId}' not found`);
+  if (plan.state !== 'PLANNED') throw new Error(`Plan '${planId}' is ${plan.state}; not applicable without reconciliation`);
   requireConfirm(`CONFIRM FLEET RESPONSE APPLY: ${planId}`, args.confirm);
-  if (!deps.agentMailboxStore || !deps.agentMailPost) throw new Error('Redelivery channel unavailable');
-
+  const mailbox = deps.agentMailboxStore;
+  const feedReader = deps.agentMailFeed;
+  if (!mailbox || !feedReader) throw new Error('Authenticated recipient receipt channel unavailable');
+  if (!plan.operations.length || sha256(plan.operations) !== plan.planSha256 ||
+      plan.operations.some(op => op.op !== 'RECONCILE_SIGNED_RECEIPT_ONLY')) {
+    throw new Error('Invalid, legacy redelivery, or empty fleet response plan');
+  }
+  // Every target is bound to the durable record. Existing correlations must
+  // never be resubmitted, even if the previous HTTP request returned an error.
+  const validate = (op: Obj) => {
+    const raw = mailbox.get(String(op.messageId)) as unknown as AgentMailboxRecord | undefined;
+    if (!raw || raw.direction !== 'outbound' || raw.to !== op.to || raw.correlationId !== op.correlationId ||
+        sha256(raw) !== op.mailboxPreimageSha256) throw new Error('Fleet response mailbox preimage stale or unavailable');
+    return raw;
+  };
+  for (const op of plan.operations) validate(op);
+  const reserved = appendEvent({ ...plan, state: 'BLOCKED' as const, blocker: 'RECEIPT_RECONCILIATION_IN_PROGRESS' },
+    'RECEIPT_RECONCILIATION_RESERVED', { correlationId: corrId });
+  store.update(planId, prior => {
+    if (prior.state !== 'PLANNED' || sha256(prior) !== sha256(plan)) throw new Error('Fleet response plan changed');
+    return reserved as unknown as Record<string, unknown>;
+  });
   const results: Obj[] = [];
   for (const op of plan.operations) {
-    if (op.op !== 'REDELIVER') { results.push({ messageId: op.messageId, action: 'SKIPPED_REQUIRES_REVIEW' }); continue; }
     const messageId = String(op.messageId);
-    const original = deps.agentMailboxStore.get(messageId) as unknown as AgentMailboxRecord | undefined;
-    if (!original) { results.push({ messageId, action: 'ORIGINAL_NOT_FOUND' }); continue; }
-    if (original.state === 'ACKED' || original.state === 'RESPONDED') { results.push({ messageId, action: 'ALREADY_TERMINAL' }); continue; }
-    // Same dedupKey + body => same messageId: the feed write is a new attempt on
-    // the SAME durable record, so a crash cannot produce a duplicate dispatch.
-    const postCorrId = original.correlationId || corrId;
     try {
-      const r = await deps.agentMailPost(postCorrId, `to::${original.to}::${postCorrId}`, {
-        kind: 'agent-message', to: original.to, correlationId: postCorrId,
-        message: original.body, redeliveryOf: messageId,
-      }, ['agent-mail', 'redelivery', original.to, postCorrId]);
-      upsertAgentMailMessage(deps.agentMailboxStore, {
-        dedupKey: original.dedupKey, direction: 'outbound', kind: 'agent-message',
-        to: original.to, from: original.from, correlationId: original.correlationId,
-        body: original.body, feedHttpStatus: r.httpStatus,
+      const original = validate(op);
+      const feed = await feedReader(corrId, original.correlationId);
+      if (!Array.isArray(feed)) throw new Error('Invalid recipient feed');
+      validate(op);
+      // A receipt must select this precise record. The mailbox verifier then
+      // verifies cryptographic identity, recipient, message, timing and correlation.
+      const exact = feed.filter(entry => {
+        const value = (entry as { value?: Obj } | null)?.value;
+        return value?.['inReplyTo'] === original.correlationId &&
+          typeof value['message'] === 'string' && value['message'].startsWith('agent-ack:' + messageId + ':');
       });
-      results.push({ messageId, action: 'REDELIVERED', httpStatus: r.httpStatus });
-    } catch (err) {
-      upsertAgentMailMessage(deps.agentMailboxStore, {
-        dedupKey: original.dedupKey, direction: 'outbound', kind: 'agent-message',
-        to: original.to, from: original.from, correlationId: original.correlationId,
-        body: original.body, feedHttpStatus: 0,
-      });
-      results.push({ messageId, action: 'REDELIVERY_FAILED', error: err instanceof Error ? err.message.slice(0, 200) : String(err) });
+      reconcileAgentMailbox(mailbox, exact, original.correlationId);
+      const readback = reconcileAgentMailbox(mailbox, [], original.correlationId).outbound.find(r => r.messageId === messageId);
+      results.push({ messageId, action: readback?.state === 'ACKED' ? 'AUTHENTICATED_RECEIPT_VERIFIED' : 'RECEIPT_NOT_VERIFIED',
+        recipientAcknowledged: readback?.state === 'ACKED', executionVerified: false, redispatched: false });
+    } catch {
+      results.push({ messageId, action: 'RECEIPT_RECONCILIATION_REQUIRED', recipientAcknowledged: false,
+        executionVerified: false, redispatched: false });
     }
   }
-  const updated = appendEvent({ ...plan, state: 'APPLY_APPROVED' as const }, 'RECONCILE_APPLIED', { results });
+  const allVerified = results.every(r => r.recipientAcknowledged === true);
+  const updated = appendEvent({ ...reserved, state: allVerified ? 'APPLY_APPROVED' as const : 'BLOCKED' as const,
+    blocker: allVerified ? null : 'AUTHENTICATED_RECIPIENT_RECEIPT_REQUIRED' }, 'SIGNED_RECEIPT_READBACK', { results });
   persistPlan(store, updated);
-  return { planId, results, state: updated.state };
+  return { planId, results, state: updated.state, blocker: updated.blocker, redispatched: false, executionVerified: false };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -907,7 +930,7 @@ export async function dispatchAdminTool(name: string, args: Obj, corrId: string,
     case 'orchestration.classification.repair.plan': return classificationRepairPlan(args, caller);
     case 'orchestration.classification.repair.apply': return classificationRepairApply(args, corrId, caller);
     case 'fleet.response.inspect': return fleetResponseInspect(deps, corrId);
-    case 'fleet.response.reconcile.plan': return fleetResponseReconcilePlan(deps, caller);
+    case 'fleet.response.reconcile.plan': return fleetResponseReconcilePlan(deps, caller, args.filterCorrelationId);
     case 'fleet.response.reconcile.apply': return fleetResponseReconcileApply(args, deps, corrId, caller);
     case 'ledger.provision.inspect': return ledgerProvisionInspect(args);
     case 'ledger.provision.plan': return ledgerProvisionPlan(args, caller);
@@ -941,8 +964,8 @@ export const ADMIN_TOOL_SPECS: Record<string, { desc: string; props: Record<stri
   'orchestration.classification.repair.plan': { desc: 'Plan conservative local classification demotions; supplied evidence references are unverified', props: { observations: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['observations'] },
   'orchestration.classification.repair.apply': { desc: 'STATE-CHANGING — append local classification projection demotions only, with matched durable preimage. Requires KoreNet.Write + exact confirm: "CONFIRM CLASSIFICATION REPAIR APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
   'fleet.response.inspect': { desc: 'Inspect durable agent response mailbox: delivery/ack/response states, dead letters', props: {} },
-  'fleet.response.reconcile.plan': { desc: 'Plan redelivery/dead-letter review for failed outbound agent messages (idempotent)', props: {} },
-  'fleet.response.reconcile.apply': { desc: 'STATE-CHANGING — redeliver failed outbound messages. Requires KoreNet.Write + exact confirm: "CONFIRM FLEET RESPONSE APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
+  'fleet.response.reconcile.plan': { desc: 'Plan authenticated recipient receipt reconciliation without redispatch', props: { filterCorrelationId: { type: 'string' } } },
+  'fleet.response.reconcile.apply': { desc: 'STATE-CHANGING — reconcile signed recipient commits only; no redispatch. Requires KoreNet.Write + exact confirm: "CONFIRM FLEET RESPONSE APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
   'ledger.provision.inspect': { desc: 'Inspect ledger provisioning plans and the allowed/forbidden artifact model', props: { namespace: { type: 'string' } } },
   'ledger.provision.plan': { desc: 'Plan governed ledger infrastructure provisioning (no balances, postings or parallel ledger)', props: { namespace: { type: 'string' }, steps: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['namespace', 'steps'] },
   'ledger.provision.apply': { desc: 'STATE-CHANGING — apply a provision plan. Requires KoreNet.Write + exact confirm: "CONFIRM LEDGER PROVISION APPLY: <planId>"', props: { planId: { type: 'string' }, confirm: { type: 'string' } }, required: ['planId'] },
