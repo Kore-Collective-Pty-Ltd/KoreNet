@@ -105,13 +105,13 @@ resources:
     cpu: "500m"
     memory: "256Mi"
 
-# HPA is defined for completeness. DISABLED by default: the Prime authority is
-# single-instance (SINGLE_AUTHORITY). Enable only for a separate stateless
-# consumer tier, never for the authority pod.
+# The authority chart rejects HPA activation to preserve SINGLE_AUTHORITY.
+# Dormant HPA parameters comply with the estate floor; scale a separately
+# deployed stateless consumer tier using its own chart.
 autoscaling:
   enabled: false
-  minReplicas: 1
-  maxReplicas: 1
+  minReplicas: 2
+  maxReplicas: 2
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
 
