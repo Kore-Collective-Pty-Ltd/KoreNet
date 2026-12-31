@@ -50,6 +50,7 @@ import { entraEntitlementOperation, type EntitlementOperation } from './entraEnt
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
+import { upsertAgentMailMessage, reconcileAgentMailbox, agentMailboxSummary } from './agentMailbox.js';
 import {
   appendNodeDeskAudit,
   ledgerEntry,
@@ -1037,6 +1038,7 @@ const nodeDeskCrossings = new NodeDeskCrossingStore(NODE_DESK_STORE_ROOT);
 const nodeDeskReservations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('reservations'));
 const nodeDeskLedgerEntries = new NodeDeskCrossingStore(nodeDeskDurableSubstore('ledger'));
 const nodeDeskSettlementRegistrations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('settlement-registrations'));
+const agentMailboxStore = new NodeDeskCrossingStore(nodeDeskDurableSubstore('agent-mailbox'));
 const NODE_DESK_AUDIT_DIR = nodeDeskDurableSubstore('audit');
 const nodeDeskAdmissionRequests = new Map<string, Record<string, unknown>>();
 
@@ -1724,7 +1726,18 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     const key = agentMailKey(agent, corrId);
     const value = buildAgentMailValue({ to: agent, fromAgent: 'chatgpt-sovereign-connector', message, correlationId: corrId });
     const r = await agentMailPost(corrId, key, value, ['agent-mail', 'dispatch', agent, corrId]);
-    delivery['agentMail'] = { written: r.httpStatus >= 200 && r.httpStatus < 300, httpStatus: r.httpStatus, key, namespace: AGENT_MAIL_NAMESPACE, response: r.payload };
+    const written = r.httpStatus >= 200 && r.httpStatus < 300;
+    const mailbox = upsertAgentMailMessage(agentMailboxStore, {
+      dedupKey: `out::${agentMailSlug(agent)}::${corrId}`,
+      direction: 'outbound',
+      kind: 'agent-message',
+      to: agent,
+      from: 'chatgpt-sovereign-connector',
+      correlationId: corrId,
+      body: message,
+      feedHttpStatus: r.httpStatus,
+    });
+    delivery['agentMail'] = { written, httpStatus: r.httpStatus, key, namespace: AGENT_MAIL_NAMESPACE, mailbox, response: r.payload };
   } catch (e) {
     delivery['agentMail'] = { written: false, error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus ?? null };
   }
@@ -1783,6 +1796,8 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
   const changes = await benjiiDelegateGet(`/api/v1/memory/${AGENT_MAIL_NAMESPACE}/changes`, corrId);
   const payload = (changes.payload ?? {}) as Record<string, unknown>;
   const raw = Array.isArray(payload['changes']) ? payload['changes'] as unknown[] : [];
+  const reconciled = reconcileAgentMailbox(agentMailboxStore, raw);
+  const mailboxSummary = agentMailboxSummary(reconciled.outbound, reconciled.inboundCount);
   let messages = raw.filter((c) => {
     if (agentMailRecipient(c) === null) return false;
     if (!filterCorrId) return true;
@@ -1790,7 +1805,13 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
     return v['correlationId'] === filterCorrId || v['inReplyTo'] === filterCorrId;
   });
   if (verifiedOnly === true) {
-    messages = messages.filter((c) => (((c as Record<string, unknown>)['value'] ?? {}) as Record<string, unknown>)['verified'] === true);
+    messages = messages.filter((c) => {
+      const v = ((c as Record<string, unknown>)['value'] ?? {}) as Record<string, unknown>;
+      return v['kind'] === 'authenticated-recipient-receipt'
+        && v['receiptVerified'] === true
+        && typeof v['receiptId'] === 'string'
+        && typeof v['signature'] === 'string';
+    });
   }
   const cap = limit ?? 20;
   const page = messages.slice(-cap);
@@ -1804,6 +1825,8 @@ async function agentsInbox(corrId: string, filterCorrId: string | undefined, lim
       cursor: payload['cursor'] ?? null,
       connectorAddresses: [...connectorAddrs()],
       replyChannel: { write: 'agents.reply (or POST /api/v1/memory/agent-mail/entries)', read: 'agents.inbox' },
+      receiptVerification: reconciled.receiptVerification,
+      mailboxSummary,
     });
 }
 
