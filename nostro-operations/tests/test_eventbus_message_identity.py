@@ -52,8 +52,9 @@ def test_correlated_events_have_distinct_broker_ids_and_exact_resend_is_stable()
     # Same envelope re-sent, not a new logical event.
     events = [started, gap_a, gap_b, completed, started]
 
-    with patch.dict(sys.modules, {"azure.servicebus": sdk}), patch.object(
-        kobs, "SERVICEBUS_CONNECTION_STRING", "fixture-only"
+    with (
+        patch.dict(sys.modules, {"azure.servicebus": sdk}),
+        patch.object(kobs, "SERVICEBUS_CONNECTION_STRING", "fixture-only"),
     ):
         assert all(kobs._publish_servicebus(event) for event in events)
         client.__enter__.return_value.get_topic_sender.assert_called_with(
@@ -80,8 +81,9 @@ def test_publish_failure_stays_false_without_retrying_or_claiming_delivery():
     )
     sdk.ServiceBusMessage = MagicMock()
     event = kobs.build_event("nostro.reconcile.dependency_failed", {}, "fixture-cycle")
-    with patch.dict(sys.modules, {"azure.servicebus": sdk}), patch.object(
-        kobs, "SERVICEBUS_CONNECTION_STRING", "fixture-only"
+    with (
+        patch.dict(sys.modules, {"azure.servicebus": sdk}),
+        patch.object(kobs, "SERVICEBUS_CONNECTION_STRING", "fixture-only"),
     ):
         assert kobs._publish_servicebus(event) is False
     sdk.ServiceBusClient.from_connection_string.assert_called_once()
