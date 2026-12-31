@@ -1,6 +1,5 @@
 import { WorkloadIdentityCredential } from '@azure/identity';
 import { createHash } from 'node:crypto';
-import { WorkloadIdentityCredential } from '@azure/identity';
 import { OMEGA_CATALOGUE, MQSGA_GATE_TEMPLATE, CATALOGUE_SOURCE, GATE_SOURCE } from './omegaCatalogue.js';
 
 const PORTAL = 'https://omega-portal.korenet.cloud';
