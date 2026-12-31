@@ -590,11 +590,13 @@ function adminDeps(): AdminDeps {
   return {
     fleetMcp: (server, method, params, correlationId) => fleetMcpCallOnce(server, method, params, correlationId),
     gatewayRequest: (method, path, body, correlationId) => gatewayRequest(method, path, body, correlationId),
-    agentMailPost,
-    agentMailFeed: async (correlationId) => {
-      const reply = await benjiiDelegateGet('/api/v1/agent-mail/inbox', correlationId);
+    agentMailFeed: async (correlationId, filterCorrelationId) => {
+      if (!questConfigured()) throw new Error('Signed recipient mailbox binding unavailable');
+      const filter = filterCorrelationId ? '?correlation_id=' + encodeURIComponent(z.string().uuid().parse(filterCorrelationId)) : '';
+      const reply = await benjiiDelegateGet('/api/v1/agent-mail/inbox' + filter, correlationId);
       const payload = (reply.payload ?? {}) as Record<string, unknown>;
-      return Array.isArray(payload['changes']) ? (payload['changes'] as unknown[]) : [];
+      if (payload['recipientBound'] !== true || !Array.isArray(payload['changes'])) throw new Error('Authenticated recipient feed unavailable');
+      return payload['changes'] as unknown[];
     },
     agentMailboxStore,
   };
