@@ -254,7 +254,10 @@ def split_queue(
         if terminal(item):
             result["complete"].append(item)
         elif eligible_legs(item, role, user.get("name") or "", signer_id) or (
-            item.get("canOverride") is True and approval_policy.operator(user)
+            item.get("canOverride") is True
+            and item.get("revision")
+            and approval_policy.operator(user)
+            and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
         ):
             result["inbox"].append(item)
         else:
