@@ -3,8 +3,8 @@ acquisition-bond:
   fullnameOverride: acquisition-bond
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 afri-commodity-nexus:
   enabled: true
   env:
@@ -272,8 +272,8 @@ afri-commodity-nexus:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -549,8 +549,8 @@ afri-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -808,7 +808,7 @@ africa-dashboard:
         name: kore-security-secrets
         optional: false
   image:
-    digest: sha256:89800eb7e174437ce8bcc4d2c16c2626f818d94e17837610bf37cba520750c73
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/africa-dashboard
   replicaCount: 1
   resources:
@@ -1115,8 +1115,8 @@ alie:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '2'
@@ -1366,7 +1366,7 @@ azureaifoundry:
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
   image:
-    digest: sha256:aab0ae1657f764f9991789d78f9dbef1ddfc6dc7180973c65e20c6c7dd1db537
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/azureaifoundry
   resources:
     limits:
@@ -1717,8 +1717,8 @@ benjii-allocation:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 benjii-commandcenter:
   enabled: true
   env:
@@ -1841,8 +1841,8 @@ benjii-commandcenter:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 benjii-dashboard:
   enabled: true
   env:
@@ -1899,7 +1899,7 @@ benjii-dashboard:
         name: korenet-secrets
   fullnameOverride: benjii-dashboard
   image:
-    digest: sha256:f09556e750af6018a42dd967500fc8636846a4cbbab2c9a9461208d339c760c6
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/korenet/benjii-dashboard
 benjii-frontend:
   enabled: true
@@ -2282,12 +2282,12 @@ binance:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 bitcoin-service:
   enabled: true
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 bitcoinservice:
   enabled: true
   env:
@@ -2565,8 +2565,8 @@ bitcoinservice:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '2'
@@ -2847,8 +2847,8 @@ bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -3110,7 +3110,7 @@ bridge-bsc-polygon:
         name: kore-security-secrets
         optional: false
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/bridge-bsc-polygon
   replicaCount: 1
   resources:
@@ -3242,8 +3242,8 @@ bridge-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 bridge-eth-btc:
   enabled: true
   env:
@@ -3511,8 +3511,8 @@ bridge-eth-btc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -3788,8 +3788,8 @@ bridge-tron-eth:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -4067,8 +4067,8 @@ bullion-backed-carbon:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -4346,8 +4346,8 @@ carbon-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -4603,8 +4603,8 @@ cardcorrespondence:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
 cardprocessor:
   enabled: true
@@ -4877,8 +4877,8 @@ cardprocessor:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 10
   resources:
     limits:
@@ -5158,8 +5158,8 @@ cardtokenvault:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 10
   resources:
     limits:
@@ -5441,8 +5441,8 @@ certifications:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -5572,8 +5572,8 @@ chain-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 command-dashboard:
   enabled: true
   env:
@@ -5838,7 +5838,7 @@ command-dashboard:
     value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud,thabiso.mokoena@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud,lara@korenet.cloud,luke@korenet.cloud,francis@korenet.cloud,kris@korenet.cloud,michael@korenet.cloud,morrisonbank@korenet.cloud
   fullnameOverride: command-dashboard
   image:
-    digest: sha256:8f64a4b8473100f8e825015982eee1e4a275a72d1cc225536c346499b17107ba
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/command-dashboard
   replicaCount: 2
 community-projects-tax:
@@ -6108,8 +6108,8 @@ community-projects-tax:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -6385,8 +6385,8 @@ deploy-job:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -6456,7 +6456,7 @@ dex-dashboard:
         name: korenet-secrets
   fullnameOverride: dex-dashboard
   image:
-    digest: sha256:428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/dex-dashboard
 dex2:
   enabled: true
@@ -6793,8 +6793,8 @@ diamond-certification:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -7076,8 +7076,8 @@ digitalbridge:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -7357,8 +7357,8 @@ emirates-islamic-bank-module:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 energy-credits:
   enabled: true
   env:
@@ -7625,8 +7625,8 @@ energy-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -7930,8 +7930,8 @@ ethereum-node-api:
   fullnameOverride: korenet-akskoreneet-ethereum-node
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   ingress:
     backendProtocol: HTTP
     enabled: true
@@ -8194,7 +8194,7 @@ extensions:
         name: kore-security-secrets
         optional: false
   image:
-    digest: sha256:cb6fb481818c4f18b0cc855a4bca5cc511e3fc0a597f8be6d706223b93dc1e6e
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/extensions
   resources:
     limits:
@@ -8320,8 +8320,8 @@ flashloan-service:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 0
 flashmint:
   enabled: true
@@ -8575,8 +8575,8 @@ flashmint:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   service:
     http:
       targetPort: 80
@@ -8848,8 +8848,8 @@ form-43-101:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -9131,8 +9131,8 @@ frontliners:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -9407,8 +9407,8 @@ fux-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -9422,7 +9422,7 @@ genesis-reconcile:
   staticPV:
     enabled: true
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 gfv-tokens:
   enabled: true
   env:
@@ -9690,8 +9690,8 @@ gfv-tokens:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -9710,7 +9710,7 @@ globalmesh:
           - path: /
             pathType: Prefix
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -9991,8 +9991,8 @@ globalpassport:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -10267,8 +10267,8 @@ gold-tourism:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -10384,8 +10384,8 @@ governance-dashboard:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 grafana-dashboard:
   enabled: true
   env:
@@ -10653,8 +10653,8 @@ grafana-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -10668,8 +10668,8 @@ grandmaster:
   fullnameOverride: grandmaster
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 green-bonds:
   enabled: true
   env:
@@ -10952,8 +10952,8 @@ green-bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -11052,7 +11052,7 @@ gssc:
         name: korenet-sql-connection
         optional: true
   image:
-    digest: sha256:2a6b763d5669369e6a9bde8bef50bdbbea5b02571a4ea47e1551a2a50356d8d9
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/gssc
   resources:
     limits:
@@ -11328,8 +11328,8 @@ help-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -11574,7 +11574,7 @@ ifich:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: sha256:b494a0012f7be4fecf81a50be8715f5b9897e20ac2f411a676f4d9d1a6b7664f
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/ifich
 inspectorgadget:
   enabled: true
@@ -12131,8 +12131,8 @@ iot-rfid-tracking:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -12414,8 +12414,8 @@ itt:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -12959,8 +12959,8 @@ jurist:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -13259,8 +13259,8 @@ kcsa:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 10
   resources:
     limits:
@@ -13510,7 +13510,7 @@ kesf:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: sha256:bf2e5e15979f2cc8ada8921a7169f17084b4208c7d3219d70072c1c34f0ed7da
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/kesf
 kip:
   enabled: true
@@ -13785,8 +13785,8 @@ kip:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -13798,7 +13798,7 @@ kma:
   enabled: true
   fullnameOverride: kma
   image:
-    digest: sha256:c88931b475d44da7ca61591fab9d19e3cc283cf6f41a863fb2a6fd1c6d9d63b1
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/kma
 kore-aegis:
   enabled: true
@@ -13994,7 +13994,7 @@ kore-jpm-simulator-multiverse:
   - name: ORCHESTRATION_LEVEL
     value: Military
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     registry: korenetsacr.azurecr.io
   livenessProbe:
     failureThreshold: 3
@@ -14345,8 +14345,8 @@ korecardgateway:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -14359,7 +14359,7 @@ korecardorchestrator:
   enabled: true
   fullnameOverride: korecardorchestrator
   image:
-    digest: sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/korecardorchestrator
 korechain-besu:
   enabled: true
@@ -14910,8 +14910,8 @@ koredex:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -15192,8 +15192,8 @@ koreexchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -15474,8 +15474,8 @@ korefleet:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -15726,7 +15726,7 @@ korepaymentmirror:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: sha256:0fb262ec4d21e7448709f4eac2962d4e8319558f572001c7d315a429e0683941
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/korepaymentmirror
     tag: sql-latest
 korevirtualcardmanager:
@@ -15976,8 +15976,8 @@ korevirtualcardmanager:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
 kraken:
   enabled: true
@@ -16101,8 +16101,8 @@ kraken:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 morrison:
   enabled: true
   env:
@@ -16370,8 +16370,8 @@ morrison:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -16512,7 +16512,7 @@ network-token-service:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
   image:
-    digest: sha256:e20b825c21f8692976676361e381cb57ccbf15843e5dcbb48ac92c3f7867d3f1
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/network-token-service
   replicaCount: 2
   resources:
@@ -16644,8 +16644,8 @@ nft:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 nomfc-community:
   enabled: true
   env:
@@ -16912,8 +16912,8 @@ nomfc-community:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -17198,8 +17198,8 @@ nvidiaaifoundry-integration:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -17328,8 +17328,8 @@ okx:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 onofframp:
   enabled: true
   env:
@@ -17579,7 +17579,7 @@ onofframp:
         key: ENCRYPTION_KEY
         name: kore-security-secrets
   image:
-    digest: sha256:6f86fbe8b1d782d3c34d1e0b1c7ec002e625a687093c15b7af10c83ac6d06e4a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/onofframp
   replicaCount: 1
   resources:
@@ -17862,8 +17862,8 @@ payblockx:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -18107,7 +18107,7 @@ paylocksx:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: sha256:ebdce9f7dd485a502197cc95da30f5f06d076f63206b1abeb1ba36dc2a044b9e
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/paylocksx
 paystack:
   enabled: true
@@ -18382,8 +18382,8 @@ paystack:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -18658,8 +18658,8 @@ physical-storage-network:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -18941,8 +18941,8 @@ rememberme:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -19223,8 +19223,8 @@ revolut:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -19516,8 +19516,8 @@ rrr:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -19798,8 +19798,8 @@ sahara:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -20073,8 +20073,8 @@ skr-issuance:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -20355,8 +20355,8 @@ smartcity:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   resources:
     limits:
       cpu: '1'
@@ -20631,8 +20631,8 @@ spot-commodity-exchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -20916,8 +20916,8 @@ stablecoin:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -20929,11 +20929,11 @@ stablecoin:
 stripe-webhook-injector:
   enabled: true
   image:
-    digest: sha256:1e703cdcb7a498621defe9258ed03dc7a73f9c76cf6ce5deee9c1b2249246ad6
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 stripehook:
   enabled: true
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sustainable-gold:
   enabled: true
   env:
@@ -21201,8 +21201,8 @@ sustainable-gold:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 1
   resources:
     limits:
@@ -21308,8 +21308,8 @@ toggle-management:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 token-launch:
   enabled: true
   env:
@@ -21432,8 +21432,8 @@ token-launch:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 tokenization:
   enabled: true
   env:
@@ -21711,8 +21711,8 @@ tokenization:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 10
   resources:
     limits:
@@ -21819,7 +21819,7 @@ ual:
   - name: FABRIC_DATA_API_ENDPOINT
     value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local/api/v1
   image:
-    digest: sha256:6c824d86d469abd938d249b0a340bbc2af5a8bd294742704586d18a95085d1f2
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/ual
   replicaCount: 1
   resources:
@@ -22106,8 +22106,8 @@ ucc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 10
   resources:
     limits:
@@ -22393,8 +22393,8 @@ ufg:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   replicaCount: 10
   resources:
     limits:
@@ -22525,8 +22525,8 @@ usa:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    tag: "20261231-b223b48f5604"
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 vale:
   enabled: true
   env:
@@ -22888,7 +22888,7 @@ vip-portal:
   ingress:
     enabled: true
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 wise:
   enabled: true
   env:
@@ -23186,7 +23186,7 @@ wise:
   - name: FABRIC_GATEWAY_CREDENTIAL_SECRET_REF
     value: korenet-secrets/fabric-gateway-credential
   image:
-    digest: sha256:e120e02bc72dfb037b67a46c14d7250d99d765a777e8f850c515ff2582f3d07e
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
     repository: korenetsacr.azurecr.io/wise-portal
   readinessProbe:
     failureThreshold: 3
@@ -23964,7 +23964,7 @@ korenet-api:
     timeoutSeconds: 10
     failureThreshold: 6
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreops:
   readinessProbe:
     httpGet:
@@ -23975,7 +23975,7 @@ koreops:
     timeoutSeconds: 10
     failureThreshold: 6
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 quest-dashboard:
   image:
     tag: 817f4a243a
@@ -23988,22 +23988,22 @@ accounts-orchestrator:
     digest: sha256:8b96b0ed7a31e4fdc5d4cb124f3074e7ddce954205a89fda62bd3468561786ca
 activation:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 admin-portal:
   image:
     digest: sha256:de74256ee57e1e55afe938f1f546c2404f04b5545df632de6a07f8789b595dd8
 admin:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 alchemy-node:
   image:
     digest: sha256:064b7b61f5ffe4cb2acd88fe3a647029f17176fc9ff38d4e849fe4a63d1d0cf8
 apikoremesh:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 approvals:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 atomic-settlement-service:
   image:
     digest: sha256:415deac984a0d1ca86adad0a76e044a28a7dcfd398e55c61d7e354e55a5fc830
@@ -24012,7 +24012,7 @@ atomic-settlement:
     digest: sha256:8a636b068dfa7a8754676b7d359d61bbcf06251539b919f687280484108a9f91
 atomicswap:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 auth:
   image:
     digest: sha256:f46135337f9c94d2c46ea00bdc965f6bb20a8b69c698cd4e6af7679a852c8da2
@@ -24021,19 +24021,19 @@ autoheal-monitoring:
     digest: sha256:de73b9c0ce4ab5531313a454138dd2a8eef7b402c11f118e7f8bdf93e1ebe204
 azureeventgrid-integration:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 balkc-ledger:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 bank-dashboard:
   image:
     digest: sha256:2b53d6585d94ff1084b67a01f95e60edc89ff3a99eaa8bfad0068ae90f8e064f
 bank-documentation:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 bank-onboarding-enhanced:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   env:
   - name: ConnectionStrings__Redis
     valueFrom:
@@ -24052,37 +24052,37 @@ bank-onboarding:
     digest: sha256:d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8
 banks:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 bankserv-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 blockchain-monitor:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 blockchainmonitor:
   image:
     digest: sha256:02303cb3d81a9744a2ad01f57ebb399b290e7fd366f20fe4deb226590d5c98d0
 blockchainswiftbridge:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 card-pairing-portal:
   image:
     digest: sha256:5975174eb117f6bc8dca5dee612ad313a3bc707409863e2f37d8e208fa6583c5
 cardportal:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 cards-portal:
   image:
     digest: sha256:fb5a4c61b09680e2baa8d006804a657425ea6e37766dab06f9925d30ff2a1f15
 cards:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 cases:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 celestial-quantum-orchestrator:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 central-orchestration:
   image:
     digest: sha256:aad49011c671dec887cc5d559f869df4ee4087fc4c9402a611adb1a5c5e5739b
@@ -24110,46 +24110,46 @@ central-orchestration:
         optional: false
 channel-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 values.yaml:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 clearing-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 common-fabric:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 compliance-dashboard:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 compliance-policy:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 compliance-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 compliance:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 configmap-governance:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 controlcenter:
   image:
     digest: sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7
 corridor-management:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 credential-lifecycle:
   image:
     digest: sha256:9b61fea92e5678671d83ba07c964cd60936df746ebb4891a43195513d76df2a8
 credit-reconciler:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 credit-settlement:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 crypto:
   image:
     digest: sha256:e5260f0dd1629fa28a10373243d663b99d18784b3924be7c3e27d9e6c9d37e1b
@@ -24173,10 +24173,10 @@ deployment-orchestrator:
     digest: sha256:1d74806814222dd2c604b947249ddc06afd8e4a0e255b6c9ef186d078e775c90
 devinai-integration:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 docs:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 elite-bank:
   image:
     digest: sha256:da50c6e5a6315a6a4e7c424ec38df535bf921b10cf2c9e7d1d0293b567ff59e1
@@ -24191,49 +24191,49 @@ ethereum-beacon:
     digest: sha256:6ada53d72ec1e2cc52aa800a02da007a18fd37216eca7eb7dc55d1818d52886e
 exchangeliquidity:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 fabric-data:
   image:
     digest: sha256:53709b141af3c6870d626a9557ed7e96e898b3d68fb1c85fe12aa118ada488e9
 fiatbridge:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 financialdataproviders:
   image:
     digest: sha256:e7b9cc500e226a6143f27e7142c4841bd49b3eee5557255bc1f7ad28935c0840
 flashloan:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 forensic-pack:
   image:
     digest: sha256:fda13e62304d2d575782041b3ea80341f623a0ab8886e3cd30811fd9e932f8b9
 frontend-server:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 fx:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 gbcc-transactionflow:
   image:
     digest: sha256:050a020bd91eba555d2ceb01205817a70f345bf0059bbd0e20b3520b34a1e06c
 gbcc:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 genesisblock07:
   image:
     digest: sha256:d9129e2b4c0d1a1dcd48a3260c0e3b8b69dfabe5de598f004c5ba51be939677a
 glcontrol-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 global-restriction-revocation:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 governance-audit:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 governance:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 hummingbird:
   image:
     digest: sha256:38d27a09dce99259c5b6ed11cabde15efee6a8e7794bf1ecb73f1a92c9d9cdb6
@@ -24245,16 +24245,16 @@ international-receptors:
     digest: sha256:2c59eab8dcae69f96c276762dde9f2cf480ccad8a9f4d5ebe642bc6771c2f1b3
 isdo:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 iso20022:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 jpm-genesis:
   image:
     digest: sha256:ac5286267efe74dc5563cd9cb1af2a10671a93dfaa71fa2ba2d4e88382a0d15e
 jpm-primeval-source:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 jpm:
   image:
     digest: sha256:cf39c7d373938b943660c813b49165846ffc32e0cd54bce1eb0f488878353f13
@@ -24263,10 +24263,10 @@ kcm1-launch:
     digest: sha256:81ceaaa52751db7c182b1f5174f5172652110a0760ef04c0a9cc9802a6986bf5
 keymanagement:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 keymanager:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 kore-jpm-callback-unifier:
   image:
     digest: sha256:2f0b39effc839e783b31ca31e81c35b799f2e158a0e8e963164d41562e6e9c26
@@ -24287,10 +24287,10 @@ kore-jpm-visibility-godmode:
     digest: sha256:93c8fb41500acc65b30c82337718bb7fb2387690c7be39d93908b25bec56230a
 kore-orch:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 kore-reconcile:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreai-integration:
   image:
     digest: sha256:1f2d63954d5767fdc4bd0d542552f9a848b72c22d4137e5410a0e3e1d945127a
@@ -24302,7 +24302,7 @@ korebridge:
     digest: sha256:5caf45dc21d660a755c52bb9ea8033835ea51efab1547939d4a56ce7b6fec7c3
 korecard:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korechain-api:
   image:
     # 77.7.7-utcfix-20261230: anchor responses emitted malformed timestamps
@@ -24314,28 +24314,28 @@ korechain-listener:
     digest: sha256:93ba095827a341717943f5d4c96e5f05949594df3b9070d67d042c3f6e952fda
 korechain-orchestration:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korechain-validators:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koredoctor:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreglobal:
   image:
     digest: sha256:687b5792a8bab36a3e5fd808a34847f0a80096526e9a81ef24af0560ef41c2cc
 koreguard:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreid:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreiso20022-module:
   image:
     digest: sha256:418bed8b48294a0e57a4be36e19d18a9b4bbb6e7e3e7d72a6ded0289de2cd170
 koreledger:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koremesh:
   image:
     digest: sha256:130f722452aef95e79a07f062ec1bfa94df96537fc3ddc02653568578b09380b
@@ -24344,25 +24344,25 @@ korenation:
     digest: sha256:0879329b61f4df788a8473a847552641d42f1b8f5b8641438ca38c055da240f9
 korenet-api-client:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korenet-data:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korenet-msteams:
   image:
     digest: sha256:1e523d7c87f109c2d65911905dc564c3bade24eb557d4e7ab9a2b8e6e051a1f9
 korenet:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korenext:
   image:
     digest: sha256:dc4661abb48dcdf62612008f5528fe4321190e842380f4fa66d379e7779cdf44
 korenow:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreone-card-issuance:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreoracle:
   image:
     digest: sha256:e38bda79704e3a4df4e4993b7a54f9ae3783b49edfe0f10e65afa9b8d073b1af
@@ -24371,10 +24371,10 @@ koreorchestrator:
     digest: sha256:e35b52421903af0a1f8fbd4ad16eb7b164421fe867fdcb2b460c31d693e07b0e
 korepay:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korepayx:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korepulse:
   image:
     digest: sha256:8c411a6118f066e86ceabfb7712dd2fe1b7730bba55f30014fa1b4969e52c4af
@@ -24383,40 +24383,40 @@ korequantum:
     digest: sha256:9465973b048d884aa9d01915c261edf4444dddd31f14a00dc51b8d42acc3a27c
 korerouter:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 kores2siban:
   image:
     digest: sha256:3c85b77571bf805395d6f9872d7b0755fa05de2ca8944743b019bacc3ea93282
 koresettlement:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koresshdelivery:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koreswiftnet:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 koretradex:
   image:
     digest: sha256:933754385c4618cdfca14955eb615f33f2a1a34d108f6b5584c65fbfdb656717
 koretunnel:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korevalues:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korevault-credit-reconciliation:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korevault-ledger:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korevault-master:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 korevaultdao:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 kors-golive:
   image:
     digest: sha256:77499004681d1a1ea893c56468911574268240b654b53d771356dc5a149ad594
@@ -24428,16 +24428,16 @@ ksscp-sidecar:
     digest: sha256:77dbf88e5080e2bad4f10e9ab6bf29838e06e28882d260a8fc4f99fd3874960b
 ledger-core:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 ledger-dashboard:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 ledger-layers:
   serviceAccount:
     annotations:
       azure.workload.identity/client-id: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 ledger-truth:
   image:
     digest: sha256:615626486a1dda8af22884cbce9e41d4075bfcfd616039bd7b9dee5ef354e6a3
@@ -24455,7 +24455,7 @@ liquiditycard:
     digest: sha256:1e45b61cb5bf3cffafb294584bc443e13958332039356d6a9509641322d45284
 m1tokendeployment:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 mesh:
   image:
     digest: sha256:f3ce45145257907dbe1c70f61b8897495e9ceffada7738cdf2c414ad17e36af9
@@ -24483,7 +24483,7 @@ mlg-anomaly-hunt:
     digest: sha256:437d370305d47c9c9fd9c1fab07e10475537215c350828932e663f09c1ccdb43
 module-registry:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 monetary-v2-evidence:
   image:
     digest: sha256:d3209c53b1668d577f547580456760e17608ca0c1000abb462ea130986af60e1
@@ -24495,7 +24495,7 @@ monitoring:
     digest: sha256:daed4867150a8d037a83e3e7a669beff3f79c5ece9e8769f572fe2dddcb56264
 node-management:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 nodedesk:
   ingress:
     apiPaths: []
@@ -24503,10 +24503,10 @@ nodedesk:
     digest: sha256:16d85f62d51e6d6db4b90c0eec617925395abfac6f2854bed8610cc89801dc20
 nostro-management:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 nostro:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 omega-engine:
   image:
     digest: sha256:bf263cacc2aedf8ce4205bea23cadb595b885a46528d14e27bc7d55521001ea8
@@ -24518,25 +24518,25 @@ omegaomega-korenet-portal:
     digest: sha256:02907ad0fec3c38e20d5244e13c6742763af716c8ac100bde462c9b4d21393c7
 omnibridge:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 omnifinal-mx:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 omniview:
   image:
     digest: sha256:241115a3e79e5c490f57b7a06ec1bae577a9b71614ce12f90ba54082b88d884e
 onboarding-portal:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 one-dashboard:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 one-korenet:
   image:
     digest: sha256:e6e4f0102322988965835e694bce50289d1f1c7625d1954ce81537d034a7d5a5
 onekore:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 optimization-engine:
   image:
     digest: sha256:aad49011c671dec887cc5d559f869df4ee4087fc4c9402a611adb1a5c5e5739b
@@ -24546,13 +24546,13 @@ optimization-engine:
   - *id003
 orchestration:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 paylockx-monitor:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 payment-diagnostics:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 payment-reconciliation:
   image:
     digest: sha256:438fca369b841d3114f1adff5ed08a1a5d4abad20e40a31546709f6e7fc225f7
@@ -24561,25 +24561,25 @@ paymentdiagnostics:
     digest: sha256:0bcfad8a6a389c671921df357a8fbfe19ddff0d016d8d4659fe72b72d09fa8f2
 paymentreconciliation:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 payments-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 payments:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 playbook-service:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 post-genesis-verification:
   image:
     digest: sha256:2bc5ed14aba848c2ef963276c6841873e8941e1feda2ceaa09a144dfa6e35374
 posting:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 postpaymentreport:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 pre-genesis-readiness:
   image:
     digest: sha256:ae4f8e433eb771e1cb230c8b017cb3e53a4feed6222059eccbed85f5f0925412
@@ -24588,46 +24588,46 @@ prometheus:
     digest: sha256:53a3a49d27affbef68e991266533f13cd15f299e32c374f7c26613027f64a9ba
 quantum-handshake:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 quantumhandshake:
   image:
     digest: sha256:0fb31c563d91b525aa4626e6e9b3a2de68d725f5d1fa697c65373e509813e8af
 quest:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 rail-maturity-scoring:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 rails-provisioning:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 rails:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 reconciliation-cron:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 regulatory-gateway:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 reliability-service:
   image:
     digest: sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e
 reporting-platform:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 risk-engine:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sa-payment-visibility:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sars-efiling:
   image:
     digest: sha256:e5013fd7fff5621985c842ca1d7fd944584baa447b5a37f76f78e4e7c1f3663a
 satellite-feed:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 satellite-verification:
   image:
     digest: sha256:91c74ce4e0722e17e1a5bad75d397209df3eeafcd781fe833bcfcb6fcafc6a84
@@ -24636,19 +24636,19 @@ satellitemesh:
     digest: sha256:c12c7a46b4750773a9a663b481ab7e1f8252871bbae68a8bf3fb5e2a4b8849cf
 security-enforcement:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 security:
   serviceAccount:
     annotations:
       azure.workload.identity/client-id: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sentinel-chat:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sentinel-dashboard:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sentinel-enforce:
   image:
     digest: sha256:3a8f7622bd3d1e98cee53991a880416d71dc3bba6d097cd7ba114e66165db615
@@ -24660,16 +24660,16 @@ sentinel-krpt-api:
     digest: sha256:e8648a9d8d9fb8b28ac89dc5f98e05a454d0aca54e0d6adc1045683065e0e4d0
 sentinel-ledger-finality:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sentinel-live-monitor:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sentinel-omniview:
   image:
     digest: sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc
 sentinel-persona:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sentinel-sa:
   image:
     digest: sha256:016e55e20270fcf062be6d1b64fd34afc9f0fcd34232a7b22703568d387bda9c
@@ -24681,86 +24681,86 @@ sentinel:
     digest: sha256:0e8ca9d0a595721c2bfade369b0b4ad60fa5d8d5ed743f85f1fbb35d96c90400
 sentinelcli:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 settlement-authority:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 settlement-clearing:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 settlements-dashboard:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 shadow-balancing:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 signalr-integration:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 smart-contract-deployment:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 smart-contracts:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 smartcontract:
   serviceAccount:
     annotations:
       azure.workload.identity/client-id: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 smartcontracts:
   image:
     digest: sha256:b9b429a9d842e4545521787dc537f63f7ea2181b3f3990554bceb60dd2d00a59
 sniffsniff:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sovereign-core:
   image:
     digest: sha256:cf8a8b0cf28c0c1a166fb2ba26f417768b0f9b623191648dc3295a239f97bdef
 sovereign-escrow:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sovereignbridge:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 sre-monitoring:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 superadmin-dashboard:
   image:
     digest: sha256:e175d01761ff974a27f38ecd6e0602701d5251b40f3f5876927ee68d5e74a2d4
 supersonic:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 teams-approval-integration:
   image:
     digest: sha256:f89bf1e4a9e95f24d05c0830d7a96a9cbcfe0fff5988a8927dc01a8f925f6d84
 teams-integration:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 tenant-identity:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 tenant-provisioning:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 threat-defense:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 togglemanagement:
   image:
     digest: sha256:6c3fef22dad869158e1d2e6568dabc5fe78f4a0067085e95b82d1d335372e38c
 topology:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   env:
   - *id001
   - *id002
   - *id003
 transaction-gate:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
   env:
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
@@ -24785,10 +24785,10 @@ treasury-dashboard-build:
     digest: sha256:69b276972a3b01ce718be94e152ef9dbd3cc3eec57c0ebf76d1494962baa0b41
 treasury-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 treasury:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 ull:
   image:
     digest: sha256:b436541c1b56322fb2abf9e629d5f7aac2169a64d149372ef66227e7b38fc093
@@ -24797,25 +24797,25 @@ uma:
     digest: sha256:94dc1b59a453d03bfde6e8ae325f10f8030d5bc49c01eb5d02fb42bdf6eb7442
 unified-account-view:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 unify:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 universal-settlement:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 uv:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 validation-gate:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 validation:
   image:
     digest: sha256:3aab0328a948c63d4c45ca33640733e8790448ddfce3dc490ae9befb30e0b4b3
 visibility-engine-sa:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
 watchdog:
   image:
     digest: sha256:92125ac9a108efca0798900c49044e02cfe45e5cf7887f2272951a309a4119ac
@@ -24824,4 +24824,4 @@ whitepapers:
     digest: sha256:ba841b6402029d178a2caa042de27e15b7ad6563283e29b42e44407d03d320fc
 workflow-job:
   image:
-    digest: sha256:7c2f0562933c7f7d3cc6b44bbeb685045ee8da50f7531f489bee813b88db351a
+    digest: sha256:84d9cf270740e3571f55acbf3398fefbac237a2807b7359ce7ad0143e274ec57
