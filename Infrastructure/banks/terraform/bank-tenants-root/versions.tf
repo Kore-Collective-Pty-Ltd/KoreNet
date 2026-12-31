@@ -6,9 +6,9 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 3.110"
     }
-    postgresql = {
-      source  = "cyrilgdn/postgresql"
-      version = "~> 1.22"
+    mssql = {
+      source  = "PGurnig/mssql"
+      version = "~> 0.7"
     }
     random = {
       source  = "hashicorp/random"
@@ -38,17 +38,16 @@ provider "azurerm" {
   subscription_id = var.subscription_id
 }
 
-# PostgreSQL provider — points at the regional flexible server. The connection
-# is brokered through the AKS cluster's private link, so this root must run
+# MSSQL provider — points at the regional Azure SQL server. The connection
+# is brokered through the AKS cluster's private endpoint, so this root must run
 # from a host that can reach the private endpoint (jumpbox / pipeline agent in
 # the same VNet, or via Azure Bastion).
-provider "postgresql" {
-  host            = local.pg_host
-  port            = 5432
-  username        = local.pg_admin_login
-  password        = local.pg_admin_password
-  superuser       = false
-  sslmode         = "require"
-  connect_timeout = 30
-  database        = "postgres"
+provider "mssql" {
+  hostname = local.mssql_host
+  port     = 1433
+  sql_auth = {
+    username = local.mssql_admin_login
+    password = local.mssql_admin_password
+  }
 }
+

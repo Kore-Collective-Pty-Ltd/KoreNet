@@ -15,11 +15,11 @@ param baseName string = 'korenet-sa-vis'
 
 @description('PostgreSQL administrator login')
 @secure()
-param postgresAdminLogin string
+param sqlAdminLogin string
 
 @description('PostgreSQL administrator password')
 @secure()
-param postgresAdminPassword string
+param sqlAdminPassword string
 
 @description('Tags for all resources')
 param tags object = {
@@ -38,50 +38,30 @@ var redisName = '${baseName}-redis-${uniqueSuffix}'
 param existingKeyVaultName string = 'korenet-kv'
 
 
-// Azure Database for PostgreSQL Flexible Server
-resource postgresServer 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview' = {
-  name: pgServerName
+// Azure SQL Server (KoreNetProd target family — Epic #7978)
+resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
+  name: sqlServerName
   location: location
   tags: tags
-  sku: {
-    name: environment == 'production' ? 'Standard_D4ds_v5' : 'Standard_B2ms'
-    tier: environment == 'production' ? 'GeneralPurpose' : 'Burstable'
-  }
   properties: {
-    version: '16'
-    administratorLogin: postgresAdminLogin
-    administratorLoginPassword: postgresAdminPassword
-    storage: {
-      storageSizeGB: environment == 'production' ? 256 : 32
-      autoGrow: 'Enabled'
-    }
-    backup: {
-      backupRetentionDays: environment == 'production' ? 35 : 7
-      geoRedundantBackup: environment == 'production' ? 'Enabled' : 'Disabled'
-    }
-    highAvailability: {
-      mode: environment == 'production' ? 'ZoneRedundant' : 'Disabled'
-    }
-    maintenanceWindow: {
-      customWindow: 'Enabled'
-      dayOfWeek: 0
-      startHour: 2
-      startMinute: 0
-    }
+    administratorLogin: sqlAdminLogin
+    administratorLoginPassword: sqlAdminPassword
+    minimalTlsVersion: '1.2'
+    publicNetworkAccess: 'Disabled'
   }
 }
 
-resource postgresDatabase 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12-01-preview' = {
-  parent: postgresServer
+resource sqlDatabase 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
+  parent: sqlServer
   name: 'sa_payment_visibility'
-  properties: {
-    charset: 'UTF8'
-    collation: 'en_US.utf8'
+  location: location
+  sku: {
+    name: environment == 'production' ? 'S2' : 'Basic'
   }
 }
 
-resource postgresFirewall 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2023-12-01-preview' = {
-  parent: postgresServer
+resource sqlFirewall 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = {
+  parent: sqlServer
   name: 'AllowAzureServices'
   properties: {
     startIpAddress: '0.0.0.0'
@@ -242,7 +222,7 @@ resource pgConnectionStringSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01'
   parent: keyVault
   name: 'sa-visibility-pg-connection'
   properties: {
-    value: 'Host=${postgresServer.properties.fullyQualifiedDomainName};Database=sa_payment_visibility;Username=${postgresAdminLogin};Password=${postgresAdminPassword};SSL Mode=Require;Trust Server Certificate=true'
+    value: 'Server=${sqlServer.properties.fullyQualifiedDomainName};Database=sa_payment_visibility;User ID=${sqlAdminLogin};Password=${sqlAdminPassword};Encrypt=True'
   }
 }
 
@@ -271,7 +251,7 @@ resource redisConnectionStringSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-
 }
 
 // Outputs
-output postgresServerFqdn string = postgresServer.properties.fullyQualifiedDomainName
+output sqlServerFqdn string = sqlServer.properties.fullyQualifiedDomainName
 output serviceBusNamespace string = serviceBusNamespace.name
 output storageAccountName string = storageAccount.name
 output redisCacheHostName string = redisCache.properties.hostName

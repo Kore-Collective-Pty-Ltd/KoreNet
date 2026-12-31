@@ -12,7 +12,7 @@ locals {
 # ---------------------------------------------------------------------------
 # Per-bank PostgreSQL role (login) — Terraform creates the role on the
 # regional PG flexible server. The schema bootstrap (ledger tables +
-# hash-chain triggers) runs as a follow-on apply via the postgresql provider
+# hash-chain triggers) runs as a follow-on apply via the mssql provider
 # in `bank-tenants-root` once the role + database exist.
 # ---------------------------------------------------------------------------
 
@@ -26,30 +26,24 @@ resource "random_password" "pg_role" {
   override_special = "!@#$%^&*()-_=+"
 }
 
-resource "postgresql_role" "bank" {
-  name                      = var.bank.pg_role_name
-  login                     = true
-  password                  = random_password.pg_role.result
-  encrypted_password        = true
-  create_database           = false
-  create_role               = false
-  inherit                   = true
-  superuser                 = false
-  bypass_row_level_security = false
-
-  search_path = ["korenet_ledger", "public"]
+resource "mssql_login" "bank" {
+  server {
+    host = var.mssql_host
+    port = 1433
+    login {
+      username = var.mssql_admin_login
+      password = var.mssql_admin_password
+    }
+  }
+  login_name = var.bank.pg_role_name
+  password   = random_password.pg_role.result
 }
 
-resource "postgresql_database" "bank" {
-  name              = var.bank.pg_database_name
-  owner             = postgresql_role.bank.name
-  encoding          = "UTF8"
-  lc_collate        = "en_US.utf8"
-  lc_ctype          = "en_US.utf8"
-  connection_limit  = 50
-  allow_connections = true
+resource "azurerm_mssql_database" "bank" {
+  name      = var.bank.pg_database_name
+  server_id = var.mssql_server_id
 
-  depends_on = [postgresql_role.bank]
+  depends_on = [mssql_login.bank]
 }
 
 # Stash the per-bank PG role password in the regional Key Vault so KoreNet

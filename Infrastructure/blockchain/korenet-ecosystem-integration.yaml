@@ -415,8 +415,8 @@ state:
     ssl: true
   postgresql:
     enabled: false
-    host: korenetprog.postgres.database.azure.com
-    port: 5432
+    host: "korenet-sql-san-prod.database.windows.net"
+    port: 1433  # Azure SQL (KoreNetProd)
     sslMode: require
   messageBus:
     type: azureServiceBus
