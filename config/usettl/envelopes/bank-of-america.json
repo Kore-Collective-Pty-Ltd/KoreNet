@@ -70,7 +70,7 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/6"
     },
@@ -96,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bank-of-america",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "1eb3b7fc-b8e4-5bc7-8cb6-299561dfaccb",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "7c77ed2b4e625356172e25604d63ea512ab4d685ce5798160ea4efe866f71f37"
+  "eventId": "9749b46b-ecce-5edc-b840-380d5e600ea6",
+  "eventTimeUtc": "2026-12-31T22:54:00Z",
+  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
+  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
+  "idempotencyKey": "f0de9fe744c17f92060f3c77989e00d42aa4dcac07280e6bc34defc20a79ac8c"
 }
