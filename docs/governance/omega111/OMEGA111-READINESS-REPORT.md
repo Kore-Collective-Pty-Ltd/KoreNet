@@ -22,9 +22,10 @@ The chain in the directive is already implemented: `executorExecute.ts` in the g
 
 | Item | Status |
 |---|---|
-| `main` could not serve MCP: registering the `entra.entitlement.*` tools threw in `createMcpServer`, which runs on every request. Fixed here. | IMPLEMENTED_NOT_DEPLOYED |
-| Image-publication test set (three files): 37/38 on `main`, 38/38 with the fix | VERIFIED (local) |
-| Full gateway suite: 16 of 192 still fail locally on Windows. Six are a test harness missing `agentDispatchIntentStore`; the rest (payment initiation, orchestration contract, USETTL bundle, gateway validation, OAuth inbox) were not diagnosed. | FAILED |
+| `main` cannot serve MCP: registering the `entra.entitlement.*` tools throws in `createMcpServer`, which runs on every request. Do not publish a gateway image from `main` until PR #9964 is merged. | FAILED |
+| `main` records no successful dispatch: the `agentsAsk` success path is missing, so agent delivery always reports unverified (#9415). Fixed in PR #9964. | IMPLEMENTED_NOT_DEPLOYED |
+| `main` edge app uses `delegated_workiq` without importing it. Fixed in PR #9964. | IMPLEMENTED_NOT_DEPLOYED |
+| USETTL admission test pins 80 members; the registry has 97 since `9e552f3c17b8`. The roster owner must confirm the 17 admissions before the pin changes. | BLOCKED |
 | Required Secret `usettl-ksscp-member-registry` is absent from `korenet-copilot`, so applying the manifest would stall | BLOCKED |
 | Eight manifest env vars are not live, and the live image differs from the manifest | IMPLEMENTED_NOT_DEPLOYED |
 
@@ -98,7 +99,7 @@ They are NOT_VERIFIED, and no substitutes were written.
 1. **KSSCP publisher:** reconcile `members.json` into Secret `usettl-ksscp-member-registry` in
    `korenet-copilot` and check it with `Scripts/verify_ksscp_registry.py`
    (`docs/incident-9589/KSSCP-RECOVERY.md`).
-2. **Release approver:** merge this change, then roll out the gateway manifest and an image built
+2. **Release approver:** merge PR #9964, then roll out the gateway manifest and an image built
    from reviewed `main`. Execute is then advertised while execution stays disabled.
 3. **Platform identity owner:** provision a separate execution workload identity, mTLS certificate
    and exact grant policy (`Tools/mcp-sovereign-gateway-server/PLUGIN-BOUNDARY.md`).
@@ -108,4 +109,5 @@ They are NOT_VERIFIED, and no substitutes were written.
 6. **Owner:** decide on assignment-required (finding 1) and on `korenet-korenet-api` replicas (G03).
 
 Not changed here: #9415 and #9589 (authenticated fleet delivery) and #8558 (SQL-only closure)
-remain open. PR #9964's duplicate-import fix is already on `main` through #9966.
+remain open. `PLUGIN-BOUNDARY.md` still says `KoreNet.Execute` is not registered in Entra; that is
+out of date.

@@ -74,7 +74,9 @@ def evaluate_capabilities(registry: dict, snapshot: dict) -> list[dict]:
     for cap in registry["capabilities"]:
         item = {"id": cap["id"], "tier": cap["tier"], "binding": cap["binding"]}
         if cap["binding"] is None:
-            item.update(status="NOT_VERIFIED", reason="PROPOSED: no contract provisioned")
+            item.update(
+                status="NOT_VERIFIED", reason="PROPOSED: no contract provisioned"
+            )
             results.append(item)
             continue
         contract = registry["existingContracts"][cap["binding"]]
@@ -82,16 +84,30 @@ def evaluate_capabilities(registry: dict, snapshot: dict) -> list[dict]:
             cap["binding"]
         )
         if not defined or not defined.get("enabled"):
-            item.update(status="BLOCKED", reason=f"{contract['entra']} not defined in Entra")
+            item.update(
+                status="BLOCKED", reason=f"{contract['entra']} not defined in Entra"
+            )
         elif contract["entra"] == "appRole":
             if defined["id"] in assigned:
                 item.update(status="VERIFIED", reason="role defined and assigned")
             else:
-                item.update(status="IMPLEMENTED_NOT_DEPLOYED", reason="role defined, no assignment")
+                item.update(
+                    status="IMPLEMENTED_NOT_DEPLOYED",
+                    reason="role defined, no assignment",
+                )
         elif contract.get("consent") == "Admin" and cap["binding"] not in consented:
-            item.update(status="IMPLEMENTED_NOT_DEPLOYED", reason="scope defined, no admin consent grant")
-        elif cap["binding"] == "KoreNet.Execute" and env.get("KORENET_BOB_EXECUTE_ENABLED") != "true":
-            item.update(status="IMPLEMENTED_NOT_DEPLOYED", reason="consented, gateway execution binding disabled")
+            item.update(
+                status="IMPLEMENTED_NOT_DEPLOYED",
+                reason="scope defined, no admin consent grant",
+            )
+        elif (
+            cap["binding"] == "KoreNet.Execute"
+            and env.get("KORENET_BOB_EXECUTE_ENABLED") != "true"
+        ):
+            item.update(
+                status="IMPLEMENTED_NOT_DEPLOYED",
+                reason="consented, gateway execution binding disabled",
+            )
         else:
             item.update(status="VERIFIED", reason="scope defined and enabled")
         results.append(item)
@@ -120,7 +136,10 @@ def required_objects(pod_spec: dict) -> set[tuple[str, str]]:
             needed.add(("configmap", config["name"]))
     for container in pod_spec.get("containers", []):
         for entry in container.get("env", []):
-            for key, kind in (("secretKeyRef", "secret"), ("configMapKeyRef", "configmap")):
+            for key, kind in (
+                ("secretKeyRef", "secret"),
+                ("configMapKeyRef", "configmap"),
+            ):
                 ref = entry.get("valueFrom", {}).get(key)
                 if ref and not ref.get("optional"):
                     needed.add((kind, ref["name"]))
@@ -137,18 +156,29 @@ def evaluate_drift(manifest_spec: dict, live_spec: dict, present: set) -> dict:
     running = live_spec["containers"][0]
     want = {e["name"]: _env_signature(e) for e in declared.get("env", [])}
     have = {e["name"]: _env_signature(e) for e in running.get("env", [])}
-    missing_objects = sorted(f"{k}/{n}" for k, n in required_objects(manifest_spec) - present)
+    missing_objects = sorted(
+        f"{k}/{n}" for k, n in required_objects(manifest_spec) - present
+    )
     drift = {
         "envMissingInLive": sorted(want.keys() - have.keys()),
         "envOnlyInLive": sorted(have.keys() - want.keys()),
-        "envDifferent": sorted(n for n in want.keys() & have.keys() if want[n] != have[n]),
+        "envDifferent": sorted(
+            n for n in want.keys() & have.keys() if want[n] != have[n]
+        ),
         "imageDiffers": declared.get("image") != running.get("image"),
         "requiredObjectsMissing": missing_objects,
     }
     if missing_objects:
         drift["status"] = "BLOCKED"
         drift["reason"] = "applying the manifest would stall: required objects missing"
-    elif any((drift["envMissingInLive"], drift["envOnlyInLive"], drift["envDifferent"], drift["imageDiffers"])):
+    elif any(
+        (
+            drift["envMissingInLive"],
+            drift["envOnlyInLive"],
+            drift["envDifferent"],
+            drift["imageDiffers"],
+        )
+    ):
         drift["status"] = "IMPLEMENTED_NOT_DEPLOYED"
         drift["reason"] = "live deployment differs from repository manifest"
     else:
@@ -160,23 +190,30 @@ def evaluate_drift(manifest_spec: dict, live_spec: dict, present: set) -> dict:
 def findings(snapshot: dict) -> list[dict]:
     found = []
     preauthorized = snapshot["application"].get("preAuthorizedScopes", [])
-    if not snapshot.get("appRoleAssignmentRequired") and "KoreNet.Write" in preauthorized:
-        found.append({
-            "id": "ENTRA-OPEN-WRITE",
-            "severity": "MEDIUM",
-            "status": "NOT_VERIFIED",
-            "detail": "Assignment is not required and pre-authorized clients receive KoreNet.Write, "
-            "so tenant users outside the assignment list can obtain Write tokens. Per-operation "
-            "checks still apply. Owner decision: require assignment.",
-        })
+    if (
+        not snapshot.get("appRoleAssignmentRequired")
+        and "KoreNet.Write" in preauthorized
+    ):
+        found.append(
+            {
+                "id": "ENTRA-OPEN-WRITE",
+                "severity": "MEDIUM",
+                "status": "NOT_VERIFIED",
+                "detail": "Assignment is not required and pre-authorized clients receive KoreNet.Write, "
+                "so tenant users outside the assignment list can obtain Write tokens. Per-operation "
+                "checks still apply. Owner decision: require assignment.",
+            }
+        )
     assigned = snapshot.get("appRoleAssignments", [])
     if assigned and all(a["appRoleId"] == DEFAULT_ROLE_ID for a in assigned):
-        found.append({
-            "id": "ENTRA-DEFAULT-ROLE-ONLY",
-            "severity": "LOW",
-            "status": "NOT_VERIFIED",
-            "detail": f"{len(assigned)} assignments, all the default role; none carries an operation role.",
-        })
+        found.append(
+            {
+                "id": "ENTRA-DEFAULT-ROLE-ONLY",
+                "severity": "LOW",
+                "status": "NOT_VERIFIED",
+                "detail": f"{len(assigned)} assignments, all the default role; none carries an operation role.",
+            }
+        )
     return found
 
 
@@ -184,7 +221,9 @@ def build_report(registry: dict, snapshot: dict, manifest_spec: dict) -> dict:
     validate_registry(registry)
     capabilities = evaluate_capabilities(registry, snapshot)
     drift = evaluate_drift(
-        manifest_spec, snapshot["liveSpec"], {tuple(o) for o in snapshot["presentObjects"]}
+        manifest_spec,
+        snapshot["liveSpec"],
+        {tuple(o) for o in snapshot["presentObjects"]},
     )
     counts: dict[str, int] = {}
     for item in capabilities:
@@ -202,7 +241,11 @@ def build_report(registry: dict, snapshot: dict, manifest_spec: dict) -> dict:
 
 def manifest_pod_spec(path: Path = MANIFEST) -> dict:
     for doc in yaml.safe_load_all(path.read_text(encoding="utf-8")):
-        if doc and doc.get("kind") == "Deployment" and doc["metadata"]["name"] == DEPLOYMENT:
+        if (
+            doc
+            and doc.get("kind") == "Deployment"
+            and doc["metadata"]["name"] == DEPLOYMENT
+        ):
             return doc["spec"]["template"]["spec"]
     raise ValueError("gateway Deployment not found in manifest")
 
@@ -221,14 +264,20 @@ def _run(command: list[str]) -> subprocess.CompletedProcess:
     if not executable:
         raise RuntimeError(f"{command[0]} not found on PATH")
     return subprocess.run(
-        [executable, *command[1:]], capture_output=True, text=True, timeout=90, check=False
+        [executable, *command[1:]],
+        capture_output=True,
+        text=True,
+        timeout=90,
+        check=False,
     )
 
 
 def _json(command: list[str]) -> Any:
     result = _run(command)
     if result.returncode:
-        raise RuntimeError(f"{' '.join(command[:4])} failed: {result.stderr.strip()[:300]}")
+        raise RuntimeError(
+            f"{' '.join(command[:4])} failed: {result.stderr.strip()[:300]}"
+        )
     return json.loads(result.stdout)
 
 
@@ -236,16 +285,42 @@ def _graph_list(url: str) -> list:
     items: list = []
     for _ in range(50):
         # az on Windows is a .cmd shim, so '&' in a nextLink would be split by cmd.exe.
-        page = _json(["az", "rest", "--method", "get", "--url", url.replace("&", "^^^&") if sys.platform == "win32" else url, "-o", "json"])
+        page = _json(
+            [
+                "az",
+                "rest",
+                "--method",
+                "get",
+                "--url",
+                url.replace("&", "^^^&") if sys.platform == "win32" else url,
+                "-o",
+                "json",
+            ]
+        )
         items.extend(page["value"])
         url = page.get("@odata.nextLink")
         if not url:
             return items
-    raise RuntimeError("Graph paging limit exceeded; refusing to evaluate a partial list")
+    raise RuntimeError(
+        "Graph paging limit exceeded; refusing to evaluate a partial list"
+    )
 
 
 def _exists(context: str, kind: str, name: str) -> bool:
-    result = _run(["kubectl", "--context", context, "-n", NAMESPACE, "get", kind, name, "-o", "name"])
+    result = _run(
+        [
+            "kubectl",
+            "--context",
+            context,
+            "-n",
+            NAMESPACE,
+            "get",
+            kind,
+            name,
+            "-o",
+            "name",
+        ]
+    )
     if result.returncode == 0:
         return True
     if "NotFound" in result.stderr:
@@ -262,8 +337,23 @@ def collect_live(registry: dict, manifest_spec: dict, context: str) -> dict:
     sp = _json(["az", "ad", "sp", "show", "--id", app_id, "-o", "json"])
     graph = "https://graph.microsoft.com/v1.0"
     assignments = _graph_list(f"{graph}/servicePrincipals/{sp['id']}/appRoleAssignedTo")
-    grants = _graph_list(f"{graph}/oauth2PermissionGrants?$filter=resourceId eq '{sp['id']}'")
-    live = _json(["kubectl", "--context", context, "-n", NAMESPACE, "get", "deploy", DEPLOYMENT, "-o", "json"])
+    grants = _graph_list(
+        f"{graph}/oauth2PermissionGrants?$filter=resourceId eq '{sp['id']}'"
+    )
+    live = _json(
+        [
+            "kubectl",
+            "--context",
+            context,
+            "-n",
+            NAMESPACE,
+            "get",
+            "deploy",
+            DEPLOYMENT,
+            "-o",
+            "json",
+        ]
+    )
     live_spec = live["spec"]["template"]["spec"]
 
     api = app.get("api") or {}
@@ -271,25 +361,45 @@ def collect_live(registry: dict, manifest_spec: dict, context: str) -> dict:
     return {
         "observedAt": datetime.now(timezone.utc).isoformat(),
         "application": {
-            "scopes": [{"value": s["value"], "enabled": s["isEnabled"]} for s in api.get("oauth2PermissionScopes", [])],
-            "appRoles": [{"id": r["id"], "value": r["value"], "enabled": r["isEnabled"]} for r in app.get("appRoles", [])],
-            "preAuthorizedScopes": sorted({
-                scope_names.get(i, i)
-                for p in api.get("preAuthorizedApplications", [])
-                for i in p.get("delegatedPermissionIds", [])
-            }),
+            "scopes": [
+                {"value": s["value"], "enabled": s["isEnabled"]}
+                for s in api.get("oauth2PermissionScopes", [])
+            ],
+            "appRoles": [
+                {"id": r["id"], "value": r["value"], "enabled": r["isEnabled"]}
+                for r in app.get("appRoles", [])
+            ],
+            "preAuthorizedScopes": sorted(
+                {
+                    scope_names.get(i, i)
+                    for p in api.get("preAuthorizedApplications", [])
+                    for i in p.get("delegatedPermissionIds", [])
+                }
+            ),
         },
         "appRoleAssignmentRequired": sp.get("appRoleAssignmentRequired", False),
         "appRoleAssignments": [
-            {"appRoleId": a["appRoleId"], "principalType": a["principalType"]} for a in assignments
+            {"appRoleId": a["appRoleId"], "principalType": a["principalType"]}
+            for a in assignments
         ],
-        "consentGrants": [{"scope": g.get("scope", ""), "consentType": g["consentType"]} for g in grants],
-        "liveEnv": {e["name"]: e["value"] for e in live_spec["containers"][0].get("env", [])
-                    if e["name"].startswith("KORENET_") and "value" in e},
+        "consentGrants": [
+            {"scope": g.get("scope", ""), "consentType": g["consentType"]}
+            for g in grants
+        ],
+        "liveEnv": {
+            e["name"]: e["value"]
+            for e in live_spec["containers"][0].get("env", [])
+            if e["name"].startswith("KORENET_") and "value" in e
+        },
         # Only env names/references and literal values; never Secret data.
-        "liveSpec": {"containers": [{k: live_spec["containers"][0].get(k) for k in ("image", "env")}]},
+        "liveSpec": {
+            "containers": [
+                {k: live_spec["containers"][0].get(k) for k in ("image", "env")}
+            ]
+        },
         "presentObjects": sorted(
-            [kind, name] for kind, name in required_objects(manifest_spec)
+            [kind, name]
+            for kind, name in required_objects(manifest_spec)
             if (kind, name) in manifest_objects() or _exists(context, kind, name)
         ),
     }
@@ -298,7 +408,9 @@ def collect_live(registry: dict, manifest_spec: dict, context: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--context", default="akskoreneet")
-    parser.add_argument("--snapshot", type=Path, help="evaluate a saved snapshot offline")
+    parser.add_argument(
+        "--snapshot", type=Path, help="evaluate a saved snapshot offline"
+    )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
 
@@ -311,8 +423,16 @@ def main(argv: list[str] | None = None) -> int:
             else collect_live(registry, manifest_spec, args.context)
         )
         report = build_report(registry, snapshot, manifest_spec)
-    except (RuntimeError, ValueError, KeyError, OSError, subprocess.TimeoutExpired) as exc:
-        print(json.dumps({"status": "FAILED", "error": str(exc)[:400]}), file=sys.stderr)
+    except (
+        RuntimeError,
+        ValueError,
+        KeyError,
+        OSError,
+        subprocess.TimeoutExpired,
+    ) as exc:
+        print(
+            json.dumps({"status": "FAILED", "error": str(exc)[:400]}), file=sys.stderr
+        )
         return 1
 
     rendered = json.dumps(report, indent=2) + "\n"
@@ -321,7 +441,9 @@ def main(argv: list[str] | None = None) -> int:
         args.output.write_text(rendered, encoding="utf-8")
     else:
         print(rendered, end="")
-    statuses = [c["status"] for c in report["capabilities"]] + [report["gatewayBinding"]["status"]]
+    statuses = [c["status"] for c in report["capabilities"]] + [
+        report["gatewayBinding"]["status"]
+    ]
     return 2 if {"BLOCKED", "FAILED"} & set(statuses) else 0
 
 
