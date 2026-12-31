@@ -357,11 +357,7 @@ def init(app: FastAPI, *, tenants: dict, resolve_tenant=None) -> None:
                 "flow": _msal_app().initiate_auth_code_flow(
                     scopes=_m365_scopes(),
                     redirect_uri=_callback_url(request),
-                    prompt=(
-                        "select_account"
-                        if request.query_params.get("switch") == "1"
-                        else None
-                    ),
+                    prompt="select_account",
                 ),
                 "audience": audience,
                 "next": _safe_next(next),

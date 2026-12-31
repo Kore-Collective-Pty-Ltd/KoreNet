@@ -4,9 +4,12 @@
 #   python tests/test_no_unreachable_bank_endpoints.py --update-baseline
 Infrastructure/k8s/korenation/bridges/universal-vale-bridge.yaml::api.capitecbank.co.za
 KoreNet.API/Services/BankOverdraftActivationService.cs::api.capitecbank.co.za
+KoreNet.API/Services/BankOverdraftActivationService.cs::api.standardbank.co.za
 KoreNet.API/Services/BankOverdraftActivationService.cs::api.tymebank.co.za
 KoreNet.API/Services/CapitecApiService.cs::api.capitecbank.co.za
+KoreNet.API/Services/StandardBank/StandardBankPortalCredentialsService.cs::api.standardbank.co.za
 KoreNet.API/Services/TransactionProcessorService.cs::api.capitecbank.co.za
+KoreNet.API/Services/TransactionProcessorService.cs::api.standardbank.co.za
 KoreNet.API/Services/TymebankApiService.cs::api.tymebank.co.za
 KoreNet.API/appsettings.json::api.capitecbank.co.za
 KoreNet.API/appsettings.json::api.standardbank.co.za

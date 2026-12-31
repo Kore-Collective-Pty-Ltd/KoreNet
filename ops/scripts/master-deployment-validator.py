@@ -111,9 +111,6 @@ class MasterDeploymentValidator:
 
     def _check_infrastructure(self) -> Tuple[bool, str, Dict]:
         """Check infrastructure services"""
-        # Azure SQL is managed (KORENET_SQL_CONNECTION_STRING via secret
-        # korenet-secrets / sql-connection-string, checked in _check_secrets);
-        # there is no in-cluster database Service to require.
         required_services = [
             "korenet-rabbitmq",
             "korenet-redis-master",

@@ -2840,7 +2840,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
             'amount', 'currency', 'rail', 'corridor', 'purpose',
             'clearedFundsAttested', 'complianceCleared', 'executionIntentObject',
         ],
-        optionalParams: ['riskAttestations', 'sourceVaultId'],
+        optionalParams: ['riskAttestations'],
         movesMoney: true,
         setsCustomerVisible: false,
         directExecutionSupported: true,

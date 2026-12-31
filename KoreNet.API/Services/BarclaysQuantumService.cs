@@ -372,7 +372,7 @@ namespace KoreNet.API.Services
             try
             {
                 var keyVaultUrl = _configuration["Azure:KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net";
-                var secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+                var secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
                 var secret = await secretClient.GetSecretAsync("KORE-LICK-HMAC-KEY");
                 return secret.Value.Value;
             }
@@ -393,7 +393,7 @@ namespace KoreNet.API.Services
             try
             {
                 var keyVaultUrl = _configuration["Azure:KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net";
-                var secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+                var secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
                 var secret = await secretClient.GetSecretAsync("jwt-secret");
                 
                 var jwtSecret = secret.Value.Value;

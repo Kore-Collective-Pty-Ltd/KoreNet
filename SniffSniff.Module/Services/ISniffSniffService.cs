@@ -4,30 +4,28 @@ public interface ISniffSniffService
 {
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
     Task<HealthCheckResult> GetHealthAsync();
-
+    
     // Trace operations
     Task<CreateTraceResult> CreateTraceAsync(CreateTraceRequest request, CancellationToken ct = default);
     Task<GetTraceResult> GetTraceAsync(string traceId, CancellationToken ct = default);
     Task<QueryTracesResult> QueryTracesAsync(QueryTracesRequest request, CancellationToken ct = default);
-
+    
     // Span operations
     Task<StartSpanResult> StartSpanAsync(StartSpanRequest request, CancellationToken ct = default);
     Task<EndSpanResult> EndSpanAsync(EndSpanRequest request, CancellationToken ct = default);
     Task<AddSpanEventResult> AddSpanEventAsync(AddSpanEventRequest request, CancellationToken ct = default);
-
+    
     // Route tracking
     Task<TrackRouteResult> TrackRouteAsync(TrackRouteRequest request, CancellationToken ct = default);
     Task<GetRouteTraceResult> GetRouteTraceAsync(string routeId, CancellationToken ct = default);
-
+    
     // Performance analysis
     Task<GetPerformanceMetricsResult> GetPerformanceMetricsAsync(GetPerformanceMetricsRequest request, CancellationToken ct = default);
     Task<AnalyzeBottlenecksResult> AnalyzeBottlenecksAsync(AnalyzeBottlenecksRequest request, CancellationToken ct = default);
-
+    
     // Alerting
     Task<CreateAlertResult> CreateAlertAsync(CreateAlertRequest request, CancellationToken ct = default);
     Task<GetActiveAlertsResult> GetActiveAlertsAsync(GetActiveAlertsRequest request, CancellationToken ct = default);
-
-    Task<ScanTelemetryResult> ScanTelemetryAsync(double windowMinutes, double threshold, CancellationToken ct = default);
 }
 
 // Common records
@@ -68,7 +66,4 @@ public record CreateAlertRequest(string AlertName, string Severity, string Messa
 public record CreateAlertResult(bool Success, string AlertId, string Status, DateTime CreatedAt, string? ErrorMessage);
 public record GetActiveAlertsRequest(string? Severity = null);
 public record GetActiveAlertsResult(bool Success, int Count, List<AlertSummary> Alerts, string? ErrorMessage);
-public record AlertSummary(string AlertId, string AlertName, string Severity, string Message, string Status, DateTime CreatedAt, Dictionary<string, string>? Context = null);
-
-public record ScanTelemetryResult(bool Success, int ScannedTraceCount, List<ScanTelemetryAnomaly> Anomalies, string? ErrorMessage);
-public record ScanTelemetryAnomaly(Guid Id, string Type, string Description, double Severity, DateTime DetectedAt, Dictionary<string, object> Data);
+public record AlertSummary(string AlertId, string AlertName, string Severity, string Message, string Status, DateTime CreatedAt);

@@ -18,6 +18,9 @@ data:
   GOLIVE_DEPLOYMENT_STATUS_SOURCE: "k8s"
   GOLIVE_DEPLOYMENT_STATUS_PATH: "/api/v1/fleet/deployments"
   GOLIVE_ROLLOUT_HEALTH_PATH: "/api/v1/fleet/deployments"
+  # Deployment truth comes from the in-cluster Kubernetes API. The KoreNet
+  # API fleet deployment route is not part of the deployed API contract.
+  GOLIVE_DEPLOYMENT_STATUS_SOURCE: "k8s"
 
   # PNR preflight gate. Use the in-mesh service to avoid public ingress/DNS
   # dependencies. The go-live tools fail closed unless PNR is Armed and the

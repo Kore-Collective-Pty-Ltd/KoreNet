@@ -693,6 +693,7 @@
           "Google.Protobuf": "[3.36.2, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.Extensions.Configuration": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.3, )",
@@ -703,7 +704,14 @@
           "Polly": "[8.2.0, )",
           "Polly.Extensions": "[8.2.0, )",
           "StackExchange.Redis": "[2.7.33, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+        }
+      },
+      "korenet.sentinel.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[11.9.2, )"
         }
       },
       "korenet.sentinel.contracts": {

@@ -11,7 +11,7 @@
 | Category | monitoring-observability |
 | Family | KoreNet |
 | Path | `Infrastructure/koredoctor_bundle` |
-| Files / size | 13 / 27936 B |
+| Files / size | 13 / 28350 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | observability-operations |

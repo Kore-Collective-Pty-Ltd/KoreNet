@@ -79,7 +79,7 @@ parameters:
 phases:
   - name: preflight
     description: Confirm the defect is still present and the blast radius is unchanged.
-    script: retired/pg-scripts/rb_restore_vault_array_notnull.py
+    script: Scripts/rb_restore_vault_array_notnull.py
     args: ["--correlation-id", "{{correlationId}}"]
     expect:
       result: DRY_RUN
@@ -92,7 +92,7 @@ phases:
   - name: apply
     description: Backfill NULLs, restore DEFAULT, restore NOT NULL, record migration history.
     requiresConfirmation: true
-    script: retired/pg-scripts/rb_restore_vault_array_notnull.py
+    script: Scripts/rb_restore_vault_array_notnull.py
     args: ["--execute", "--correlation-id", "{{correlationId}}"]
     expect:
       result: APPLIED

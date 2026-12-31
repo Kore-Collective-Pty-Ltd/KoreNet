@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { NodeDeskCrossingStore } = require('../src/nodeDeskCrossingStore.ts');
+const { NodeDeskCrossingStore } = require('../dist/nodeDeskCrossingStore.js');
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nodedesk-test-'));

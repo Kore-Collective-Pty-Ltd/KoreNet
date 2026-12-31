@@ -101,6 +101,17 @@ namespace KoreNet.API.Services.Gateway
             req.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
             req.Headers.TryAddWithoutValidation("X-Kore-Gateway", "sovereign-gateway");
 
+            // Internal hop auth: downstream sovereign surfaces (e.g. the
+            // fleet-topology mesh endpoint) sit behind Bearer/AgentApiKey. The
+            // gateway authenticates itself with the same agent key the
+            // AgentApiKey scheme resolves (SOVEREIGN_GATEWAY_AGENT_KEY override,
+            // else KORENET_AGENT_AUTH_KEY). Absent key → request goes unsigned
+            // and the downstream fails closed, never fake-OK.
+            var agentKey = Environment.GetEnvironmentVariable("SOVEREIGN_GATEWAY_AGENT_KEY")
+                ?? Environment.GetEnvironmentVariable("KORENET_AGENT_AUTH_KEY");
+            if (!string.IsNullOrWhiteSpace(agentKey))
+                req.Headers.TryAddWithoutValidation("X-Api-Key", agentKey.Trim());
+
             try
             {
                 var client = _httpClientFactory.CreateClient(HttpClientName);

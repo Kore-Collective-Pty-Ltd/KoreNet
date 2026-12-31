@@ -11,7 +11,7 @@
 | Category | platform |
 | Family | unclassified |
 | Path | `.github/skills` |
-| Files / size | 4 / 3805 B |
+| Files / size | 4 / 3712 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED |
 | Dependencies | none detected |
 | Academy families | core-platform |

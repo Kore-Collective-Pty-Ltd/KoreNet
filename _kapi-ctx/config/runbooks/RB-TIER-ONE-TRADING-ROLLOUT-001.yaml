@@ -1,0 +1,95 @@
+runbookId: RB-TIER-ONE-TRADING-ROLLOUT-001
+version: "1.1.0"
+status: ACTIVE
+title: Tier One Trading Platform Host Cutover
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TIER-ONE-TRADING-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+scope:
+  namespace: default
+  deployment: tier-one-trading
+  service: tier-one-trading
+  ingresses:
+    tierOne: korenet-trading
+    koreTradeX: koretradex
+  hosts:
+    tierOne: trading.korenet.cloud
+    koreTradeX: koretradex.korenet.cloud
+
+requiredParameters:
+  - image
+  - workloadIdentityClientId
+  - manifestSha256
+  - koretradexIngressSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+forbiddenCapabilities:
+  - direct asset mint
+  - direct asset burn
+  - direct trade execution
+  - direct cross-chain bridge
+  - direct settlement
+  - payment or ledger mutation
+
+verification:
+  - image is an immutable korenetsacr.azurecr.io/korenet/tier-one-trading digest
+  - Tier One and KoreTradeX artifacts match reviewed SHA-256 values
+  - scoped conflict reconciliation and full desired-state server-side dry-runs succeed
+  - deployment rollout completes
+  - internal readyz reports ready=true
+  - internal readyz reports workspace.writable=true
+  - internal readyz reports workspace.durable=true and backend=postgresql
+  - internal readyz reports eventRouting.ready=true
+  - internal readyz reports rbac.enforced=true with tier_one_operator write access
+  - internal readyz exposes activate, validate, request-review, cancel, and reopen orchestration commands
+  - internal auth status reports m365_configured=true with the approved tenant and korenet.cloud domain restriction
+  - M365 login redirects to login.microsoftonline.com with https://trading.korenet.cloud/auth/callback
+  - Tier One root contains Tier One Trading Platform and does not contain KoreTradeX
+
+rollback:
+  trigger: anyMutationOrVerificationFailure
+  restoreExactly:
+    - secretproviderclass/tier-one-trading-keyvault
+    - serviceaccount/tier-one-trading
+    - deployment/tier-one-trading
+    - service/tier-one-trading
+    - ingress/korenet-trading
+    - ingress/koretradex
+
+applyStrategy:
+  fieldManager: tier-one-trading-rollout
+  forcedOwnership:
+    scope: approved ConfigMap creation plus exact partial fields only
+    fields:
+      - configmap/tier-one-trading-upstreams complete approved data contract
+      - secretproviderclass/tier-one-trading-keyvault spec.parameters.clientID
+      - serviceaccount/tier-one-trading metadata.annotations.azure.workload.identity/client-id
+      - deployment/tier-one-trading container image, envFrom, and M365_* secret references
+  fullManifestApply:
+    forceConflicts: false
+    excludes:
+      - ConfigMap
+      - SecretProviderClass
+      - ServiceAccount
+      - Deployment
+  rationale: create required upstream configuration before reconciling the approved identity, image, and envFrom fields while preserving unrelated ownership
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_tier_one_trading_rollout_001.py

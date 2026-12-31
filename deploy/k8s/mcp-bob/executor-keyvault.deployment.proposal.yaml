@@ -19,7 +19,7 @@ spec:
             - name: BOB_EXECUTOR_TOKEN_FILE
               value: /var/run/bob-executor-keyvault/token
             - name: BOB_EXECUTOR_CA_FILE
-              value: /var/run/bob-executor-ca/ca.crt
+              value: /etc/ssl/certs/ca-certificates.crt
           volumeMounts:
             - name: executor-client-keyvault
               mountPath: /var/run/bob-executor-keyvault

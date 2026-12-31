@@ -38,6 +38,9 @@ param storageAccountName string = 'korenetgenesis'
 @description('Service Bus namespace for Genesis messaging')
 param serviceBusNamespace string = 'korenet-genesis-sb'
 
+@description('PostgreSQL server name')
+param postgresServerName string = 'korenet-postgres'
+
 @description('Redis cache name')
 param redisCacheName string = 'korenet-redis'
 

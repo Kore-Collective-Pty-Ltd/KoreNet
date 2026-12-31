@@ -49,9 +49,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { createSecretlessOAuthRouter, parseRedirectUris } from './secretlessOAuth.js';
-import { prepareHubToolPalette } from './hubToolPalette.js';
-import { createSessionfulMcpHandler } from './hubSessions.js';
-import { HUB_REGISTRY } from './managementRegistry.js';
+import { entraEntitlementOperation, type EntitlementOperation } from './entraEntitlement.js';
 import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { executeGovernedOperation, executionRequestSchema } from './executorExecute.js';
 import { withGoLiveDiscovery, goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
@@ -457,6 +455,20 @@ function questConfigured(): boolean {
 // driven directly at their cluster-local /mcp endpoints — initialize, send
 // notifications/initialized, call, done. One short-lived session per call.
 // ---------------------------------------------------------------------------
+
+// Short names callers use whose Service is deployed under a different name.
+const FLEET_SERVICE_ALIASES: Record<string, string> = { fabric: 'fabric-proxy', treasury: 'treasury-ops' };
+
+function fleetMcpUrls(server: string): string[] {
+  const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
+  const service = FLEET_SERVICE_ALIASES[server] ?? server;
+  const urls = [
+    process.env[envKey],
+    `http://mcp-${service}.korenet-copilot.svc.cluster.local:8080/mcp`,
+    `http://mcp-${service}.default.svc.cluster.local:8080/mcp`,
+  ];
+  return urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, ''));
+}
 
 function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
@@ -1085,6 +1097,7 @@ const nodeDeskCrossings = new NodeDeskCrossingStore(NODE_DESK_STORE_ROOT);
 const nodeDeskReservations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('reservations'));
 const nodeDeskLedgerEntries = new NodeDeskCrossingStore(nodeDeskDurableSubstore('ledger'));
 const nodeDeskSettlementRegistrations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('settlement-registrations'));
+const agentMailboxStore = new NodeDeskCrossingStore(nodeDeskDurableSubstore('agent-mailbox'));
 const NODE_DESK_AUDIT_DIR = nodeDeskDurableSubstore('audit');
 const AGENT_MAILBOX_DIR = nodeDeskDurableSubstore('agent-mailbox');
 const agentMailboxStore = AGENT_MAILBOX_DIR ? new NodeDeskCrossingStore(AGENT_MAILBOX_DIR) : undefined;
@@ -2222,22 +2235,8 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
     'Teams app webhook relay', { sent: res.ok, httpStatus: res.status });
 }
 
-// Both the MCP and REST entry points use the same bounded, read-only canonical route.
-async function treasuryFinalityStatus(uetr: unknown, correlationId: string) {
-  const validatedUetr = z.string().uuid().parse(uetr);
-  const endpoint = `/api/payment/uetr/${encodeURIComponent(validatedUetr)}/finality`;
-  const result = await gatewayRequest('GET', endpoint, null, correlationId);
-  return toolResult(
-    correlationId, 'LOCAL_IMPLEMENTATION', 'payment-finality',
-    '/api/payment/uetr/{uetr}/finality', 'ALLOW_READ',
-    'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
-    result
-  );
-}
-
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
-  const palette = prepareHubToolPalette(mcpServer);
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -2264,10 +2263,54 @@ function createMcpServer(): McpServer {
     }
   );
 
+  const entitlementOperations: EntitlementOperation[] = [
+    'entra.entitlement.discover',
+    'entra.entitlement.status',
+    'entra.entitlement.plan',
+    'entra.entitlement.validate',
+    'entra.entitlement.request',
+    'entra.entitlement.approval_status',
+    'entra.entitlement.reconcile',
+    'entra.entitlement.audit',
+    'entra.entitlement.revocation_request',
+  ];
+  for (const operation of entitlementOperations) {
+    const readOnly = ['entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan', 'entra.entitlement.validate', 'entra.entitlement.approval_status', 'entra.entitlement.reconcile', 'entra.entitlement.audit'].includes(operation);
+    (mcpServer.tool as any)(
+      operation,
+      readOnly
+        ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
+        : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
+      z.object({
+        correlationId: z.string().uuid().optional(),
+        tenantId: z.string().uuid().optional(),
+        principalId: z.string().uuid().optional(),
+        scopes: z.union([z.string(), z.array(z.string())]).optional(),
+        roles: z.union([z.string(), z.array(z.string())]).optional(),
+        audience: z.string().optional(),
+        issuer: z.string().optional(),
+        tokenTenantId: z.string().uuid().optional(),
+        exp: z.number().optional(),
+      }).passthrough(),
+      async (args: Record<string, unknown>) => {
+        const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
+        return tool(operation, corrId, async () => toolResult(
+          corrId,
+          'LOCAL_IMPLEMENTATION',
+          'microsoft-graph',
+          `/v1.0/applications`,
+          readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
+          'No automatic consent, grant, approval or revocation',
+          await entraEntitlementOperation(operation, args, corrId),
+        ));
+      },
+    );
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.catalogue',
-    'Read the canonical 94 Omega capability requirements; not a live deployment claim.',
+    'Read the canonical 77 Omega capability requirements; not a live deployment claim.',
     { id: z.string().min(1).max(64).optional(), correlationId: z.string().uuid().optional() },
     async (args: { id?: string; correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -2278,7 +2321,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'omega.live_catalogue',
-    'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.',
+    'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.',
     { correlationId: z.string().uuid().optional() },
     async (args: { correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -2920,10 +2963,26 @@ function createMcpServer(): McpServer {
   (mcpServer.tool as any)(
     'treasury.finality_status',
     'Look up canonical PaymentFinality status by UETR. Read-only; reports the KoreNet finality state machine and separately never claims bank-side beneficiary credit.',
-    { uetr: z.string().uuid(), correlationId: z.string().uuid().optional() },
+    { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('treasury.finality_status', corrId, () => treasuryFinalityStatus(uetr, corrId));
+      return tool('treasury.finality_status', corrId, async () => {
+        const result = await gatewayRequest(
+          'GET',
+          `/api/v1/finality/uetr/${encodeURIComponent(uetr.trim())}`,
+          null,
+          corrId
+        );
+        return toolResult(
+          corrId,
+          'INTERNAL_AUTHORITATIVE',
+          'payment-finality',
+          '/api/v1/finality/uetr/{uetr}',
+          'ALLOW_READ',
+          'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
+          result
+        );
+      }, { uetr });
     }
   );
 
@@ -3651,18 +3710,6 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
-  palette.install({
-    enabled: process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true',
-    discover: async (server, cursor, correlationId) => {
-      if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
-      const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
-      if (rpc.error || !rpc.result) throw new Error('Fleet discovery failed');
-      const page = rpc.result;
-      return page as { tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[]; nextCursor?: string };
-    },
-    call: (server, name, args, correlationId) => fleetMcpCall(server, name, args, correlationId),
-    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
-  });
   return mcpServer;
 }
 
@@ -3682,7 +3729,7 @@ function createMcpServer(): McpServer {
  * never surfaces the M365 sign-in prompt. */
 function oauthChallenge(res: ExpressResponse): void {
   res.set('WWW-Authenticate',
-    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="api://${ENTRA_CLIENT_ID}/KoreNet.Read api://${ENTRA_CLIENT_ID}/KoreNet.Write"`);
+    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write"`);
 }
 
 function unauthorizedJsonRpc(res: ExpressResponse): void {
@@ -3754,10 +3801,6 @@ export function endFailedMcpResponse(res: ExpressResponse, body: unknown, correl
 }
 
 async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
-  if (process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true') {
-    await handleHubSession(req, res);
-    return;
-  }
   if (req.method !== 'POST') {
     res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
     return;
@@ -3788,6 +3831,21 @@ async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): 
 }
 
 const app = express();
+if (process.env['SOVEREIGN_SECRETLESS_OAUTH_ENABLED'] === 'true') {
+  const redirectUris = parseRedirectUris(process.env['OAUTH_REDIRECT_URIS']);
+  if (!redirectUris.length) throw new Error('Secretless OAuth requires an approved redirect URI');
+  app.use(createSecretlessOAuthRouter({
+    tenantId: ENTRA_TENANT_ID,
+    clientId: ENTRA_CLIENT_ID,
+    publicBaseUrl: PUBLIC_BASE_URL,
+    redirectUris,
+    tokenFile: process.env['AZURE_FEDERATED_TOKEN_FILE'],
+    verifyAccessToken: entraTokenClaims,
+    onFailure: (action, reason) => {
+      void routeError(uuidv4(), 'OAUTH_FAILURE', 'Sovereign Gateway OAuth failed', { action, reason });
+    },
+  }));
+}
 
 // ---------------------------------------------------------------------------
 // REST bridge for ChatGPT Custom GPT Actions (Plus-tier path: no custom MCP
@@ -3901,6 +3959,18 @@ async function goLiveDispatch(name:string,args:Record<string,unknown>,corrId:str
 }
 
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
+  if (name.startsWith('entra.entitlement.')) {
+    const readOnly = ['entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan', 'entra.entitlement.validate', 'entra.entitlement.approval_status', 'entra.entitlement.reconcile', 'entra.entitlement.audit'].includes(name);
+    return toolResult(
+      corrId,
+      'LOCAL_IMPLEMENTATION',
+      'microsoft-graph',
+      '/v1.0/applications',
+      readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
+      'No automatic consent, grant, approval or revocation',
+      await entraEntitlementOperation(name as EntitlementOperation, args, corrId),
+    );
+  }
   switch (name) {
     case 'cards.issuers.list':
     case 'cards.binSponsors.list':
@@ -3990,7 +4060,8 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
         await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
     case 'treasury.finality_status':
-      return treasuryFinalityStatus(args.uetr, corrId);
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'payment-finality', '/api/v1/finality/uetr/{uetr}', 'ALLOW_READ', 'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
+        await gatewayRequest('GET', `/api/v1/finality/uetr/${encodeURIComponent(String(args.uetr ?? '').trim())}`, null, corrId));
     case 'governance.pnr_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway',
         await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId));
@@ -4164,7 +4235,7 @@ const REST_TOOLS = [
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
   'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.reply', 'agents.presence',
   'memory.write', 'memory.shared', 'teams.notify',
-  'treasury.transaction_status', 'treasury.finality_status',
+  'treasury.transaction_status',
   'governance.pnr_status',
   'benjii.identify', 'benjii.status', 'benjii.memory_records', 'benjii.ask',
   'global_benjii.identify', 'global_benjii.status', 'global_benjii.ask', 'global_benjii.command_status', 'global_benjii.command_history',
@@ -4408,8 +4479,8 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'gateways.inventory': { desc: 'Repository gateway and bridge inventory, including Vale contract; not runtime proof.', props: {} },
   'management.dashboard': { desc: 'Bounded parallel operational dashboard; counts/status only, no execution.', props: {} },
   'management.report': { desc: 'Read-only operational report with source receipts and explicit missing data.', props: {} },
-  'omega.catalogue': { desc: 'Read the canonical 94 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
-  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 94 canonical IDs and detect drift.', props: {} },
+  'omega.catalogue': { desc: 'Read the canonical 77 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
+  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.', props: {} },
   'omega.endstate': { desc: 'Read current reported OmegaOmega end-state and missing capability IDs; not independent certification.', props: {} },
   'omega.lights': { desc: 'Read live reported Omega readiness lights, counts and blockers.', props: {} },
   'omega.probe': { desc: 'Run the existing read-only portal self-verification probe for one canonical capability ID.', props: { id: { type: 'string' } }, required: ['id'] },
@@ -4555,7 +4626,7 @@ function openApiDoc() {
         bearerAuth: { type: 'http', scheme: 'bearer' },
         entraOAuth: ENTRA_CLIENT_ID ? {
           type: 'oauth2',
-          description: 'Microsoft Entra delegated sign-in with PKCE and gateway workload federation. Public client registration accepts only preapproved callbacks and returns no secret.',
+          description: 'Microsoft Entra delegated sign-in (M365). Client registration is self-service via the DCR shim discovered through RFC 9728 resource metadata.',
           flows: {
             authorizationCode: {
               authorizationUrl: `${PUBLIC_BASE_URL}/oauth/authorize`,
@@ -4567,7 +4638,7 @@ function openApiDoc() {
         } : { type: 'http', scheme: 'bearer' },
       },
     },
-    security: [{ bearerAuth: [] }, { entraOAuth: [`api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`] }],
+    security: [{ bearerAuth: [] }, { entraOAuth: [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`] }],
   };
 }
 
@@ -4617,6 +4688,226 @@ if (ENTRA_CLIENT_ID && ENTRA_TENANT_ID) {
   }));
 }
 
+async function ensureRedirectUris(uris: string[]): Promise<string[]> {
+  const token = await graphAccessToken();
+  const appUrl = `https://graph.microsoft.com/v1.0/applications(appId='${ENTRA_CLIENT_ID}')`;
+  const getRes = (await fetch(`${appUrl}?$select=web,spa`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) })) as unknown as FetchResponse;
+  const app = JSON.parse(await getRes.text()) as { web?: { redirectUris?: string[] }; spa?: { redirectUris?: string[] } };
+  const webMerged = [...new Set([...(app.web?.redirectUris ?? []), ...uris])];
+  const spaMerged = [...new Set([...(app.spa?.redirectUris ?? []), ...uris])];
+  const patch = (await fetch(appUrl, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ web: { redirectUris: webMerged }, spa: { redirectUris: spaMerged } }),
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  if (!patch.ok && patch.status !== 204) throw new Error(`Graph PATCH failed: ${patch.status}`);
+  return webMerged;
+}
+
+app.post('/oauth/register', express.json(), async (req, res) => {
+  if (req.body && typeof req.body['grant_type'] === 'string') {
+    return oauthTokenProxy(req, res);
+  }
+  const redirects = Array.isArray(req.body?.redirect_uris) && req.body.redirect_uris.length
+    ? req.body.redirect_uris
+    : ['https://chatgpt.com/connector_platform_oauth'];
+  let registered = redirects;
+  let autoRegistered = false;
+  let warning: string | undefined;
+  try {
+    registered = await ensureRedirectUris(redirects);
+    autoRegistered = true;
+  } catch (e) {
+    warning = `Redirect auto-registration failed: ${(e as Error).message}. Add the callback to the app registration manually.`;
+  }
+  res.status(201).json({
+    client_id: ENTRA_CLIENT_ID,
+    client_secret: process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '',
+    client_id_issued_at: Math.floor(Date.now() / 1000),
+    redirect_uris: registered,
+    redirect_auto_registered: autoRegistered,
+    ...(warning ? { warning } : {}),
+    grant_types: ['authorization_code', 'refresh_token'],
+    response_types: ['code'],
+    token_endpoint_auth_method: 'client_secret_post',
+    scope: ENTRA_CLIENT_ID ? `${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write` : '',
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plugin-OAuth shims (legacy ai-plugin + GPT "Connect" button contract).
+// The plugin spec requires the auth URLs to live on the API host, so these
+// bounce to Entra: /oauth/authorize forwards every client param (state,
+// redirect_uri, PKCE challenge) and opportunistically self-registers the
+// caller's redirect_uri on the app registration; /oauth/token proxies the
+// code/refresh exchange, injecting the confidential client secret.
+// /oauth/register also accepts grant_type posts (some clients exchange there).
+// ---------------------------------------------------------------------------
+const OAUTH_SCOPE_DEFAULT = `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`;
+
+app.get('/oauth/authorize', async (req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) return res.status(503).json({ error: 'entra not configured' });
+  const q = req.query as Record<string, string>;
+  const redirectUri = String(q['redirect_uri'] ?? '');
+  if (redirectUri) {
+    try { await ensureRedirectUris([redirectUri]); }
+    catch (e) { log('auth', 'MEDIUM', `plugin redirect auto-registration skipped: ${(e as Error).message}`); }
+  }
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  params.set('response_type', q['response_type'] || 'code');
+  params.set('redirect_uri', redirectUri || AUTH_CALLBACK_URI);
+  params.set('response_mode', q['response_mode'] || 'query');
+  params.set('scope', q['scope'] || OAUTH_SCOPE_DEFAULT);
+  params.set('prompt', q['prompt'] || 'select_account');
+  for (const k of ['state', 'nonce', 'code_challenge', 'code_challenge_method', 'login_hint', 'domain_hint']) {
+    if (q[k]) params.set(k, String(q[k]));
+  }
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+async function oauthTokenProxy(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  const secret = process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '';
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  if (secret) params.set('client_secret', secret);
+  for (const k of ['grant_type', 'code', 'redirect_uri', 'code_verifier', 'refresh_token', 'scope', 'assertion']) {
+    if (b[k]) params.set(k, String(b[k]));
+  }
+  if (!params.get('grant_type')) params.set('grant_type', 'authorization_code');
+  const tokenRes = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString(), signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await tokenRes.text()) as Record<string, unknown>;
+  res.status(tokenRes.status).json(body);
+}
+
+app.post('/oauth/token', express.urlencoded({ extended: true }), express.json(), oauthTokenProxy);
+
+// ---------------------------------------------------------------------------
+// Interactive Entra login surface — real M365 sign-in served by the gateway.
+// /auth/login always passes prompt=select_account, so the Microsoft account
+// picker appears every time and the signed-in identity can be CHANGED at
+// will. /auth/callback exchanges the code server-side and renders the
+// verified identity + connector-usable access token. /auth/logout hits the
+// Entra end_session endpoint. Stateless: HMAC-signed state, no server session.
+// ---------------------------------------------------------------------------
+const AUTH_CALLBACK_URI = `${PUBLIC_BASE_URL}/auth/callback`;
+const AUTH_STATE_TTL_MS = 10 * 60 * 1000;
+let authCallbackEnsured = false;
+
+function authStateKey(): string {
+  return process.env['CHATGPT_ENTRA_CLIENT_SECRET'] || INBOUND_AUTH_TOKEN || 'korenet-auth-state';
+}
+
+function signAuthState(payload: Record<string, unknown>): string {
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = createHmac('sha256', authStateKey()).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifyAuthState(raw: string): Record<string, unknown> | null {
+  const [body, sig] = String(raw ?? '').split('.');
+  if (!body || !sig) return null;
+  const expected = createHmac('sha256', authStateKey()).update(body).digest('base64url');
+  try { if (!timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) return null; } catch { return null; }
+  try {
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as Record<string, unknown>;
+    if (typeof payload['t'] !== 'number' || Date.now() - (payload['t'] as number) > AUTH_STATE_TTL_MS) return null;
+    return payload;
+  } catch { return null; }
+}
+
+const authPage = (title: string, inner: string) => `<!doctype html><html><head><meta charset="utf-8"><title>${title} — KoreNet Sovereign Intelligence</title>
+<style>body{font-family:Segoe UI,system-ui,sans-serif;background:#0b1526;color:#e8eef7;display:flex;justify-content:center;padding:48px 16px}
+.card{max-width:560px;width:100%;background:#12203a;border:1px solid #2a3f63;border-radius:14px;padding:36px}
+h1{font-size:20px;margin:0 0 8px;color:#d4af37}p{color:#9fb2cf;font-size:14px;line-height:1.6}
+a.btn{display:inline-block;margin:12px 8px 0 0;padding:11px 20px;border-radius:8px;background:#d4af37;color:#0b1526;font-weight:600;text-decoration:none}
+a.ghost{background:transparent;border:1px solid #2a3f63;color:#e8eef7}
+code{background:#0b1526;border:1px solid #2a3f63;border-radius:6px;padding:2px 8px;word-break:break-all;display:block;margin:8px 0;color:#8fd6a0;font-size:12px}
+.kv{font-size:14px;margin:4px 0}.kv b{color:#9fb2cf;font-weight:600}</style></head>
+<body><div class="card">${inner}</div></body></html>`;
+
+app.get('/auth', (_req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) {
+    return res.status(503).send(authPage('Sign in', `<h1>Entra sign-in not configured</h1><p>ENTRA_TENANT_ID / ENTRA_CLIENT_ID are unset on this gateway.</p>`));
+  }
+  res.send(authPage('Sign in', `<h1>KoreNet Sovereign Intelligence</h1>
+    <p>Sign in with your Microsoft 365 / Entra account. The account picker is shown on every sign-in, so you can always switch to a different login.</p>
+    <a class="btn" href="/auth/login">Sign in with Microsoft</a>
+    <a class="btn ghost" href="/auth/login?switch=1">Use a different account</a>
+    <p style="margin-top:24px">After sign-in the identity is verified server-side against Entra — nothing is stored.</p>`));
+});
+
+app.get('/auth/login', async (req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) {
+    return res.status(503).send(authPage('Sign in', `<h1>Entra sign-in not configured</h1>`));
+  }
+  if (!authCallbackEnsured) {
+    try { await ensureRedirectUris([AUTH_CALLBACK_URI]); authCallbackEnsured = true; }
+    catch (e) { log('auth', 'MEDIUM', `callback auto-registration skipped: ${(e as Error).message}`); }
+  }
+  const state = signAuthState({ t: Date.now(), n: randomBytes(8).toString('hex') });
+  const loginHint = String(req.query['login_hint'] ?? '');
+  const params = new URLSearchParams({
+    client_id: ENTRA_CLIENT_ID,
+    response_type: 'code',
+    redirect_uri: AUTH_CALLBACK_URI,
+    response_mode: 'query',
+    scope: `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`,
+    prompt: 'select_account',
+    state,
+    ...(loginHint ? { login_hint: loginHint } : {}),
+  });
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+app.get('/auth/callback', async (req, res) => {
+  const errParam = String(req.query['error'] ?? '');
+  if (errParam) {
+    return res.status(400).send(authPage('Sign-in failed', `<h1>Sign-in failed</h1><p><code>${errParam}: ${String(req.query['error_description'] ?? '').slice(0, 300)}</code></p><a class="btn" href="/auth/login">Try again</a><a class="btn ghost" href="/auth">Back</a>`));
+  }
+  const code = String(req.query['code'] ?? '');
+  if (!code || !verifyAuthState(String(req.query['state'] ?? ''))) {
+    return res.status(400).send(authPage('Sign-in failed', `<h1>Invalid or expired state</h1><p>Restart the sign-in.</p><a class="btn" href="/auth/login">Sign in</a>`));
+  }
+  const secret = process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '';
+  const tokenRes = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: ENTRA_CLIENT_ID, client_secret: secret, grant_type: 'authorization_code',
+      code, redirect_uri: AUTH_CALLBACK_URI,
+    }).toString(),
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const tokenBody = JSON.parse(await tokenRes.text()) as { access_token?: string; id_token?: string; expires_in?: number; error?: string; error_description?: string };
+  if (!tokenRes.ok || !tokenBody.access_token) {
+    return res.status(400).send(authPage('Token exchange failed', `<h1>Token exchange failed</h1><p><code>${tokenBody.error ?? tokenRes.status}: ${String(tokenBody.error_description ?? '').slice(0, 300)}</code></p><a class="btn" href="/auth/login">Try again</a>`));
+  }
+  let claims: Record<string, unknown> = {};
+  try { claims = JSON.parse(Buffer.from(String(tokenBody.id_token ?? '').split('.')[1], 'base64url').toString('utf8')) as Record<string, unknown>; } catch { /* claims optional */ }
+  const name = String(claims['name'] ?? claims['preferred_username'] ?? 'signed-in user');
+  const upn = String(claims['preferred_username'] ?? claims['upn'] ?? '');
+  const masked = `${tokenBody.access_token.slice(0, 18)}…${tokenBody.access_token.slice(-8)}`;
+  res.send(authPage('Signed in', `<h1>Signed in as ${name}</h1>
+    <div class="kv"><b>Account:</b> ${upn}</div>
+    <div class="kv"><b>Tenant:</b> ${String(claims['tid'] ?? ENTRA_TENANT_ID)}</div>
+    <div class="kv"><b>Token expires:</b> in ${tokenBody.expires_in ?? '?'}s</div>
+    <div class="kv"><b>Access token (masked):</b><code>${masked}</code></div>
+    <p>This Entra token is accepted by the gateway as a bearer credential — the same identity the OAuth connector path uses.</p>
+    <a class="btn" href="/auth/login?switch=1">Switch account</a>
+    <a class="btn ghost" href="/auth/logout">Sign out</a>
+    <a class="btn ghost" href="/auth">Back</a>`));
+});
+
+app.get('/auth/logout', (_req, res) => {
+  const post = encodeURIComponent(`${PUBLIC_BASE_URL}/auth`);
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/logout?post_logout_redirect_uri=${post}`);
+});
+
 // Channel 3 — legacy ChatGPT plugin manifest (ai-plugin.json discovery).
 app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   schema_version: 'v1',
@@ -4627,7 +4918,7 @@ app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
   auth: {
     type: 'oauth',
     client_url: 'https://mcp-sovereign.korenet.cloud/oauth/register',
-    scope: 'openid profile email offline_access api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write',
+    scope: 'openid profile email offline_access https://mcp-sovereign.korenet.cloud/KoreNet.Read https://mcp-sovereign.korenet.cloud/KoreNet.Write',
     authorization_url: 'https://mcp-sovereign.korenet.cloud/oauth/authorize',
     authorization_content_type: 'application/json',
   },

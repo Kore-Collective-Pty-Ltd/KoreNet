@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-15T16:39:47.334803+00:00",
+  "endpoint": "http://127.0.0.1:18087/api/universal/ledger/post",
+  "payload": {
+    "transactionId": "NCD-MER2SARB-JEB-PA000925-ZAR10B-20261215",
+    "amount": 10000000000,
+    "currency": "ZAR",
+    "debitAccountId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
+    "creditAccountId": "SARBZAJP-TENANT-ACC-PA000925",
+    "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
+    "debtorBank": "mercantile",
+    "creditorBank": "sarb",
+    "rail": "rtn",
+    "settlementRef": "NCD-MER2SARB-JEB-PA000925-ZAR10B-20261215-SETTLE",
+    "description": "Node desk crossing XNG-MXOTSVZJ-26CD95E2 purpose OTHR",
+    "requestedBy": "node-desk-remediated-replay"
+  },
+  "response": {
+    "success": true,
+    "trn": "15122602/01140001-3484-cd87-efbb-ab57312ab58f",
+    "transferRegistered": true,
+    "koreId": "15122602/01140001-3484-cd87-efbb-ab57312ab58f",
+    "transactionId": "NCD-MER2SARB-JEB-PA000925-ZAR10B-20261215",
+    "orchestrationId": "ORCH-202612151639436526",
+    "consolidatedHash": "5f53c686f491a39c0cd34eeb6be5734156074b885aba18e94b96e92138986ea1",
+    "lickSignature": "Ve3pYKTDCdf7cEruo3PI2Cz37bbQKjVXqoEWhN8CFbI=",
+    "reconciled": true,
+    "broadcastTopic": "core-ledger-entries",
+    "postedAt": "2026-12-15T16:39:45.7450885Z"
+  }
+}

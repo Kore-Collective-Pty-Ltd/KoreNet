@@ -1,0 +1,240 @@
+# First National Bank (FNB) - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for FNB (config/banks/fnb.yaml)
+
+bankCode: FNB
+bankName: "First National Bank Limited"
+swiftCode: "FIRNZAJJ"
+baseCurrency: "ZAR"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "FNB-TREASURY-ZAR"
+    accountName: "FNB Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "ZAR"
+    glCode: "GL-FNB-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-TREASURY-ZAR-001"
+    visibilityState: "NOT_EVIDENCED"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: true
+    overdraftLimit: 50000000
+    minimumBalance: 10000
+    dailyLimit: 2000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-SETTLEMENT-ZAR"
+    accountName: "FNB Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "ZAR"
+    glCode: "GL-FNB-CR-EFT"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-SETTLEMENT-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-NOSTRO-ZAR"
+    accountName: "FNB Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-FNB-CR-SWIFT"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-NOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: true
+    overdraftLimit: 50000000
+    minimumBalance: 10000
+    dailyLimit: 2000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-VOSTRO-ZAR"
+    accountName: "FNB Vostro Account"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-FNB-CR-INT"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-VOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-SUSPENSE-ZAR"
+    accountName: "FNB Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "ZAR"
+    glCode: "GL-FNB-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-SUSPENSE-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-ESCROW-ZAR"
+    accountName: "FNB Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "ZAR"
+    glCode: "GL-FNB-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-ESCROW-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-FEE-ZAR"
+    accountName: "FNB Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "ZAR"
+    glCode: "GL-FNB-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-FEE-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 100000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-NOSTRO-USD"
+    accountName: "FNB Nostro USD Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-FNB-CR-SWIFT-USD"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 100000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-NOSTRO-EUR"
+    accountName: "FNB Nostro EUR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-FNB-CR-SWIFT-EUR"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 100000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "FNB-NOSTRO-GBP"
+    accountName: "FNB Nostro GBP Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-FNB-CR-SWIFT-GBP"
+    status: "ACTIVE"
+    koreId: "KORE-FNB-NOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 100000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
+  lastReviewDate: "2026-02-20"

@@ -1,0 +1,23 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# PHAROAH AUTO INVESTMENTS — R100,000,000 ZAR, T+0 local book transfer
+# Owner instruction 2026-12-16: source = ABSA treasury account
+# 4110296083 (SOV-ABSAZAJJ-4110296083, sovereign_treasury, vault
+# ABSAZAJJ_CORRIDOR); rail = INTRA_BANK_BOOK_TRANSFER (on-us ABSA->ABSA,
+# instruction pack emitted for placement at ABSA — KoreNet transmits nothing).
+# Destination: PHAROAH AUTO INVESTMENTS, Absa 4066977251, branch 632005.
+
+runbookId: RB-ABSA-PHAROAH-AUTO-ZAR100M-T0-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ABSA-PHAROAH-AUTO-ZAR100M-T0-001"
+
+payment:
+  amount: "100000000"
+  currency: ZAR
+  rail: INTRA_BANK_BOOK_TRANSFER    # on-us book transfer — T+0 on placement
+  reference: "PHAROAH-AUTO-ZAR100M-T0"
+  sourceVault: ABSAZAJJ_CORRIDOR
+  sourceBank: "Absa Bank Limited"
+  sourceBic: ABSAZAJJ
+  sourceAccount: "4110296083"
+
+beneficiary:
+  beneficiaryId: BEN-ABSAZAJJ-4066977251   # PHAROAH AUTO INVESTMENTS, Absa 4066977251

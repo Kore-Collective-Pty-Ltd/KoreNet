@@ -53,6 +53,10 @@ tiers:
     exposed: true
     prohibited: false
     description: Starts orchestration. Opened to ChatGPT by owner decision 2026-11-29.
+  ENTITLEMENT_REQUEST:
+    exposed: false
+    prohibited: false
+    description: Prepares independently approved Entra entitlement requests or revocations. Never performs consent or role assignment.
   UNBOUNDED_PROXY:
     exposed: false
     prohibited: true
@@ -171,7 +175,6 @@ tools:
   treasury.transaction_status: READ
   treasury.settlement_totals: READ
   treasury.settlement_pending: READ
-  treasury.finality_status: READ
   treasury.reconciliation: READ
   treasury.exceptions: READ
   treasury.sla_status: READ

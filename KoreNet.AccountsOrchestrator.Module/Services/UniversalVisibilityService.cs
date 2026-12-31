@@ -51,7 +51,7 @@ public class UniversalVisibilityService : IUniversalVisibilityService
             var keyVaultUri = _configuration["Azure:VaultUri"] ?? "https://koreconfigsa.vault.azure.net";
             _logger.LogInformation("Fetching UV keys from Azure Key Vault: {KeyVaultUri}", keyVaultUri);
 
-            var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
+            var credential = new DefaultAzureCredential();
             var client = new SecretClient(new Uri(keyVaultUri), credential);
 
             // Fetch UV keys - derive from LICK key if specific UV keys not available

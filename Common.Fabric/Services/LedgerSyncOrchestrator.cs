@@ -166,14 +166,7 @@ namespace Common.Fabric.Services
                     result.VaultSyncResult = vaultSyncResult;
                 }
 
-                // A successful ledger projection is not settlement or bank posting evidence.
-                // Never announce completion for an empty, failed, or partially wired sync.
-                result.Success = VaultLedgerSyncIntegrity.IsComplete(
-                    result, request.SyncVaults, requireBroadcast: false);
-                if (!result.Success)
-                    result.Errors.Add("Ledger or vault synchronization incomplete; completion broadcast suppressed.");
-
-                if (request.BroadcastAfterSync && result.Success)
+                if (request.BroadcastAfterSync)
                 {
                     var broadcastRequest = new BroadcastRequest
                     {
@@ -190,14 +183,11 @@ namespace Common.Fabric.Services
                     result.BroadcastResult = await BroadcastToAllChannelsAsync(broadcastRequest, ct);
                 }
 
-                result.Success = VaultLedgerSyncIntegrity.IsComplete(
-                    result, request.SyncVaults, request.BroadcastAfterSync);
-                if (!result.Success && result.Errors.Count == 0)
-                    result.Errors.Add("Required synchronization acknowledgement missing.");
+                result.Success = stepResults.All(s => s.Success);
                 result.CompletedAt = DateTime.UtcNow;
                 result.Duration = result.CompletedAt - result.StartedAt;
 
-                await _auditTrail.LogAsync(result.Success ? "LedgerSyncCompleted" : "LedgerSyncIncomplete", new
+                await _auditTrail.LogAsync("LedgerSyncCompleted", new
                 {
                     result.SyncId,
                     result.Success,

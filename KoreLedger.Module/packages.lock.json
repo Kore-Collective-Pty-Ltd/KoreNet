@@ -748,12 +748,10 @@
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
           "KoreNet.Sentinel.Contracts": "[7.7.7, )",
-          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
-          "RailSync.Contracts": "[7.7.7, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+          "RailSync.Contracts": "[7.7.7, )"
         }
       },
       "korechain.validators": {
@@ -761,24 +759,20 @@
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
-          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Nethereum.Contracts": "[4.*, )",
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "Swashbuckle.AspNetCore": "[10.2.3, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+          "Swashbuckle.AspNetCore": "[10.2.3, )"
         }
       },
       "korenet.common": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.Data.SqlClient": "[6.1.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.messaging": {
@@ -786,7 +780,7 @@
         "dependencies": {
           "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "Google.Protobuf": "[3.36.2, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",

@@ -1,0 +1,20 @@
+{
+  "schema": "korenet.regulatory-application-evidence/v1",
+  "applicationId": "SARB-DCSP-DESIGNATION-KORE-COLLECTIVE",
+  "authority": "SOUTH_AFRICAN_RESERVE_BANK_NPSD",
+  "instrument": "NPS_ACT_S4_2_D_I_CLEARING_SYSTEM_PARTICIPANT_DESIGNATION",
+  "entity": "Kore Collective Pty Ltd",
+  "country": "ZA",
+  "document": "deliverables/regulatory-submissions-2026-12-28/sarb-designation-application-signed-2026-12-28.pdf",
+  "state": "SIGNED_NOT_SUBMITTED",
+  "preparedAt": "2026-12-28",
+  "submittedAt": null,
+  "authorityReference": null,
+  "designationNoticeReference": null,
+  "required": true,
+  "requiredWhen": "DIRECT_PCH_PARTICIPATION_SOUGHT",
+  "blockingCondition": "REQUIRED_BEFORE_PASA_PAYINC_DIRECT_PCH_MEMBERSHIP",
+  "submissionChannel": "email to NPSDIRECTIVES@resbank.co.za (SARB Starter Pack, July 2024), cc NPS-CSC@resbank.co.za",
+  "secretsInRecordProhibited": true,
+  "notes": "2026-12-28: owner instructed submission; drafted with factual entity status (Pty Ltd, not SARB-licensed/designated). Held for owner review + signature before dispatch. NPS Act s6 allows revocation where false or misleading information is furnished. 2026-12-28: rendered on Kore Collective letterhead and signed with the owner signature image (assets/bryan_signature.jpg) on owner instruction; companion SAMOS sponsored-access request to Standard Bank signed the same day (deliverables/regulatory-submissions-2026-12-28/samos-sponsored-access-request-signed-2026-12-28.pdf). Not yet dispatched."
+}

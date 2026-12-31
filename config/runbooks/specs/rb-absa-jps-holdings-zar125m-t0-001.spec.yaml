@@ -1,0 +1,30 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# JPS Holdings Pty Ltd tax invoice INV-122601/1 (PO 1211/03) — R125,000,000 ZAR
+# Owner instruction 2026-12-16 (amended again): rail = INTRA_BANK_BOOK_TRANSFER,
+# local on-us book transfer at ABSA, T+0 on placement.
+# Source: ABSA nostro account 4078012345 (NOSTRO ZAR per
+# deliverables/nostro-vostro/2026-08-26 register, balance on file R125M).
+# Destination: JPS HOLDINGS (PTY) LTD, Absa 4127092603, branch 632005.
+# NOTE: this rail emits a bank instruction pack only — KoreNet transmits
+# nothing; a human places the instruction at ABSA. Settlement evidence
+# returns via pacs.002/MT910 against the bank reference.
+# SUPERSEDED: prior SAMOS_RTGS submission (Mercantile nostro 77777777,
+# crossing PASA-X-FF8523046F01) recorded FINAL_SETTLED/AGENT_NODE_ACCEPTED
+# but produced no UETR ledger record, SARB reference or credit advice —
+# treat as unproven; do not double-pay if bank-side evidence later lands.
+
+runbookId: RB-ABSA-JPS-HOLDINGS-ZAR125M-T0-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ABSA-JPS-HOLDINGS-ZAR125M-T0-001"
+
+payment:
+  amount: "125000000"
+  currency: ZAR
+  rail: INTRA_BANK_BOOK_TRANSFER    # on-us book transfer — T+0 on placement
+  reference: "INV-122601-1-PO-1211-03"
+  sourceVault: ABSAZAJJ_CORRIDOR
+  sourceBank: "Absa Bank Limited"
+  sourceBic: ABSAZAJJ
+  sourceAccount: "4078012345"
+
+beneficiary:
+  beneficiaryId: BEN-ABSAZAJJ-4127092603   # JPS HOLDINGS (PTY) LTD, Absa 4127092603

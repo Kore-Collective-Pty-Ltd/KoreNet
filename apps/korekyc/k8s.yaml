@@ -117,7 +117,7 @@ spec:
             - name: KYC_DATA_KEY_FILE
               value: "/secrets/korekyc/data-key"
             - name: KYC_SERVICEBUS_NAMESPACE
-              value: "korenet-servicebus-premium"
+              value: "korenet-servicebus"
             - name: KYC_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

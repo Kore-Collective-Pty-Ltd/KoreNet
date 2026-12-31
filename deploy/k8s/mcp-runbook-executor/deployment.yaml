@@ -314,17 +314,12 @@ spec:
               value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
             - name: FNB_FOURONE7_ALLOWED_HOSTS
               value: "korenet-korenet-api.default.svc.cluster.local"
-            # Sign with the SAME key material the KoreNet API verifier uses
-            # (korenet-secrets/UNIVERSAL_LICK_HMAC_KEY, mirrored into this
-            # namespace). The legacy kore-lick-hmac secret held stale,
-            # double-base64-encoded material from 2026-05-28 — every LICK-signed
-            # dispatch failed 401 invalid-signature at the API auth middleware.
             - name: KORE_LICK_HMAC_KEY
               value: null
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: UNIVERSAL_LICK_HMAC_KEY
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
             # --- LIFE ladder F (Finality) rung ---
             # Use the in-cluster governance dry-run URL so the probe bypasses the
             # nginx edge mTLS requirement (the cause of the "400 No required SSL

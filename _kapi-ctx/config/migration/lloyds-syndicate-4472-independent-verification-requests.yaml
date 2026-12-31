@@ -1,0 +1,196 @@
+# Lloyd's Syndicate 4472 — Independent Verification Request Pack
+# ---------------------------------------------------------------------------
+# Reviewable governance ARTIFACT. These are DRAFT outbound requests for a HUMAN
+# to execute through channels INDEPENDENT of the supplied binder PDF, to move
+# checklist items LLOYD-01..06 from PENDING toward CONFIRMED.
+#
+# It certifies NOTHING, contacts no one, and moves NO funds. An agent authored
+# it; only a human sends these and records the responses.
+#
+# Doctrine: no_fabricated_verification + anti-self-reference. Do NOT use any
+# email/phone/URL/seal printed in the binder as a channel — those are part of
+# the CLAIM being tested. Obtain the managing agent + broker + reinsurer contacts
+# from the Lloyd's Market Directory (independent source) first.
+
+requestPackId: LLOYDS-SYNDICATE-4472-VERIFICATION-REQUESTS-001
+version: "0.1.0"
+status: DRAFT
+reviewStatus: UNDER_REVIEW
+authoredBy: "Benjii Prime (agent) — request templates only, no certification"
+mode: FAIL_CLOSED
+governs: config/migration/lloyds-syndicate-4472-independent-confirmation.checklist.yaml
+
+subject:
+  insurerStated: "Lloyd's of London"
+  syndicateStated: "Syndicate 4472"
+  policiesStated:
+    - "KoreNet-Lloyds-Comprehensive-20250103"
+    - "INS-CSB-EUR-50B-1753118916"
+  note: "All identifiers above are AS-STATED in the binder and UNVERIFIED. They are inputs to the questions below, not assertions of fact."
+
+# --- Anti-self-reference: forbidden channels (from the suspect binder) -------
+forbiddenChannels:
+  reason: "Derived from the document under test — not independent."
+  doNotUse:
+    - "claims.syndicate4472@lloyds.com"
+    - "policy.admin@syndicate4472.lloyds.com"
+    - "technical.claims@syndicate4472.lloyds.com"
+    - "https://claims.lloyds.com/syndicate4472"
+    - "+44-20-7327-4472"
+    - "any 'Lloyd's Seal: VERIFIED' / PKI statement printed in the binder"
+
+# --- Step 0: establish the independent channel BEFORE sending anything -------
+independentChannelBootstrap:
+  - "Look up 'Syndicate 4472' in the Lloyd's Market Directory (https://www.lloyds.com/market-directory) to obtain the MANAGING AGENT of record and its published contact details."
+  - "Confirm the placing broker/coverholder via the Lloyd's broker/coverholder registry."
+  - "Use ONLY the directory-published contacts for every request below. If the directory has no active Syndicate 4472, STOP — the binder fails at the first gate."
+
+# --- Per-item requests (map 1:1 to checklist items) --------------------------
+requests:
+  - forItem: LLOYD-01
+    to: "Lloyd's Market Services / managing agent (directory-sourced)"
+    channel: "Lloyd's Market Directory lookup + written enquiry to the managing agent"
+    ask:
+      - "Does an active Lloyd's syndicate bearing the number 4472 exist?"
+      - "Which managing agent operates it, and what is its FCA/Lloyd's reference?"
+    acceptableEvidence: "Directory entry screenshot/reference + managing-agent letterhead reply."
+
+  - forItem: LLOYD-02
+    to: "Managing agent / Lloyd's broker registry"
+    channel: "Independent registry + written enquiry"
+    ask:
+      - "Name the placing broker / coverholder for the KoreNet risk and confirm it is a Lloyd's-approved intermediary."
+      - "Provide the binding authority reference (if placed under a binder)."
+    acceptableEvidence: "Registry entry + binding-authority reference confirmed by the managing agent."
+
+  - forItem: LLOYD-03
+    to: "Managing agent (directory-sourced)"
+    channel: "Written confirmation citing the UMR"
+    ask:
+      - "Is policy 'KoreNet-Lloyds-Comprehensive-20250103' actually bound at Lloyd's?"
+      - "Provide the Unique Market Reference (UMR), inception date, expiry date, and limits."
+      - "Confirm the risk appears on the Lloyd's platform (PPL/Whitespace or equivalent)."
+    acceptableEvidence: "Managing-agent written confirmation citing a valid UMR that resolves on the Lloyd's platform."
+
+  - forItem: LLOYD-04
+    to: "Managing agent + named reinsurers (directory/registry-sourced)"
+    channel: "Reinsurer confirmations + managing-agent attestation"
+    ask:
+      - "Confirm surety-wrap 'INS-CSB-EUR-50B-1753118916' exists and its stated limit (binder states EUR 50B / EUR 100B*)."
+      - "Confirm the stated reinsurance panel (Swiss Re, Munich Re, Berkshire Hathaway Re; binder states EUR 300B*) and each participation."
+    acceptableEvidence: "Direct written confirmations from EACH named reinsurer + managing-agent attestation. Contact reinsurers via their own published channels, not the binder."
+    caution: "Binder headline figures are asterisked with no definition (LLOYD-07). Treat all amounts as unverified until each reinsurer confirms its own line."
+
+  - forItem: LLOYD-05
+    to: "Placing broker / managing agent"
+    channel: "Statement of account"
+    ask:
+      - "Confirm premium status for both policies (the binder self-asserts 'PAID IN FULL')."
+      - "Provide the broker/managing-agent statement of account or receipt reference."
+    acceptableEvidence: "Broker/managing-agent statement of account; 'PAID IN FULL' printed in the binder is NOT evidence."
+
+  - forItem: LLOYD-06
+    to: "Managing agent (schedule) + KoreNet legal/KoreID"
+    channel: "Policy schedule named-insured reconciliation"
+    ask:
+      - "Provide the named insured of record on the policy schedule."
+      - "Confirm it matches the KoreNet legal entity and is KoreID-anchored (compulsory KoreID gate)."
+    acceptableEvidence: "Independently-supplied policy schedule named-insured == KoreNet legal entity + minted KoreID."
+
+# --- Draft outbound message (managing agent) — human fills [BRACKETS] --------
+draftManagingAgentLetter: |
+  Subject: Independent verification request - alleged Lloyd's cover for KoreNet (Syndicate 4472)
+
+  To: [Managing agent of Syndicate 4472, as listed in the Lloyd's Market Directory]
+
+  We hold a document presented as a Lloyd's Syndicate 4472 insurance binder for KoreNet
+  and are performing independent due diligence BEFORE relying on it. We are NOT using any
+  contact detail printed in that document. Please confirm or deny, on your letterhead:
+
+    1. That Syndicate 4472 is an active Lloyd's syndicate you manage.
+    2. That policy "KoreNet-Lloyds-Comprehensive-20250103" is bound - with its UMR,
+       inception, expiry and limits - and appears on the Lloyd's platform.
+    3. That surety-wrap "INS-CSB-EUR-50B-1753118916" exists, with its true limit and
+       the reinsurers/participations behind it.
+    4. The named insured of record.
+    5. The premium status per your statement of account.
+
+  If any of the above is not recognised, please state so explicitly. A response is
+  requested via your directory-published channel only.
+
+  [KoreNet contact name / title / independent return address]
+
+# --- Draft reinsurer-confirmation letters (LLOYD-04) — human fills [BRACKETS] -
+# One per named reinsurer. Send ONLY via each reinsurer's own officially-published
+# channel (their corporate site / regulator filing) - NEVER via the binder or the
+# managing agent's say-so. A reinsurer confirms ONLY its own participation.
+draftReinsurerLetters:
+  - reinsurerStated: "Swiss Re"
+    role: "Primary Reinsurer (as stated in binder)"
+    channel: "Swiss Re officially-published corporate contact (independently sourced)"
+    body: |
+      Subject: Independent verification - alleged reinsurance participation (KoreNet / Lloyd's Syndicate 4472)
+
+      To: [Swiss Re - officially published corporate/legal contact]
+
+      We are performing independent due diligence on a document presented as reinsurance
+      support for a Lloyd's Syndicate 4472 policy for KoreNet. We are not relying on that
+      document's contents. Please confirm or deny, on your letterhead:
+        1. Whether Swiss Re participates on surety-wrap "INS-CSB-EUR-50B-1753118916".
+        2. If so, your exact line/participation amount and the treaty/contract reference.
+        3. Whether the stated aggregate reinsurance figure is one your records support.
+      If Swiss Re has no such participation, please state so explicitly.
+
+      [KoreNet contact name / title / independent return address]
+  - reinsurerStated: "Munich Re"
+    role: "Secondary Reinsurer (as stated in binder)"
+    channel: "Munich Re officially-published corporate contact (independently sourced)"
+    body: |
+      Subject: Independent verification - alleged reinsurance participation (KoreNet / Lloyd's Syndicate 4472)
+
+      To: [Munich Re - officially published corporate/legal contact]
+
+      We are independently verifying a document presented as reinsurance support for a
+      Lloyd's Syndicate 4472 policy for KoreNet, without relying on that document. Please
+      confirm or deny, on your letterhead:
+        1. Whether Munich Re participates on surety-wrap "INS-CSB-EUR-50B-1753118916".
+        2. If so, your exact line/participation amount and the treaty/contract reference.
+        3. Whether the stated aggregate reinsurance figure is one your records support.
+      If Munich Re has no such participation, please state so explicitly.
+
+      [KoreNet contact name / title / independent return address]
+  - reinsurerStated: "Berkshire Hathaway Re"
+    role: "Tertiary Reinsurer (as stated in binder)"
+    channel: "Berkshire Hathaway Reinsurance officially-published corporate contact (independently sourced)"
+    body: |
+      Subject: Independent verification - alleged reinsurance participation (KoreNet / Lloyd's Syndicate 4472)
+
+      To: [Berkshire Hathaway Reinsurance - officially published corporate/legal contact]
+
+      We are independently verifying a document presented as reinsurance support for a
+      Lloyd's Syndicate 4472 policy for KoreNet, without relying on that document. Please
+      confirm or deny, on your letterhead:
+        1. Whether Berkshire Hathaway Re participates on surety-wrap "INS-CSB-EUR-50B-1753118916".
+        2. If so, your exact line/participation amount and the treaty/contract reference.
+        3. Whether the stated aggregate reinsurance figure is one your records support.
+      If Berkshire Hathaway Re has no such participation, please state so explicitly.
+
+      [KoreNet contact name / title / independent return address]
+
+# --- Reinsurer confirmation gate (LLOYD-04) ---------------------------------
+reinsurerCaution: >-
+  LLOYD-04 reaches CONFIRMED only when EACH named reinsurer independently confirms its
+  OWN line on its OWN letterhead. Managing-agent assertion, binder text, or a single
+  reinsurer's reply does not confirm the panel. Silence or non-recognition => LLOYD-04
+  stays PENDING/FAILED and the wrap stays blocked.
+
+# --- Gate reminder -----------------------------------------------------------
+onResponsesReceived:
+  - "Record each response against its LLOYD-0X item; set status CONFIRMED only on a genuine, directory-sourced, letterhead confirmation."
+  - "Any non-recognition, silence, or reliance on binder-printed channels => item stays PENDING/FAILED and the wrap stays blocked."
+  - "LLOYD-07 (authenticity) resolves only after LLOYD-03 yields an independently-confirmed schedule to reconcile against."
+
+verdict: >-
+  These are unsent DRAFT requests. Until a human executes them through independent
+  channels and records genuine confirmations, every LLOYD-0X item stays PENDING, the
+  Lloyd's wrap stays AS-STATED-UNVERIFIED, and it must not be marked ACTIVE or funded.

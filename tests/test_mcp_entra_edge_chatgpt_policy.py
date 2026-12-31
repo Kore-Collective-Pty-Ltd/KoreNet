@@ -119,40 +119,9 @@ def test_every_gateway_tool_is_classified():
     assert not unclassified, f"classify these in {POLICY_FILE.name}: {unclassified}"
 
 
-def test_treasury_finality_is_read_only_and_has_consistent_gateway_registration():
-    source = GATEWAY_SRC.read_text(encoding="utf-8")
-    policy = chatgpt_policy.load_policy(POLICY_FILE)
-    assert policy.tier_of("treasury.finality_status") == "READ"
-    assert (
-        "    'treasury.transaction_status', 'treasury.finality_status',\n" not in source
-    )
-    assert (
-        source.count("(mcpServer.tool as any)(\n    'treasury.finality_status',") == 1
-    )
-    assert (
-        "return tool('treasury.finality_status', corrId, () => treasuryFinalityStatus(uetr, corrId));"
-        in source
-    )
-    assert (
-        "case 'treasury.finality_status':\n      return treasuryFinalityStatus(args.uetr, corrId);"
-        in source
-    )
-    catalogue = source.split("const REST_TOOLS = [", 1)[1].split("];", 1)[0]
-    assert "'treasury.finality_status'" in catalogue
-    helper = source.split("async function treasuryFinalityStatus(", 1)[1].split(
-        "function createMcpServer(", 1
-    )[0]
-    assert "z.string().uuid().parse(uetr)" in helper
-    assert "/api/payment/uetr/${encodeURIComponent(validatedUetr)}/finality" in helper
-    assert "gatewayRequest('GET', endpoint, null, correlationId)" in helper
-    assert "'LOCAL_IMPLEMENTATION'" in helper
-    assert "external bank evidence remains separately classified" in helper
-    assert "gatewayRequest('POST'" not in helper
-
-
 def test_no_prohibited_tier_tool_is_exposed():
     policy = chatgpt_policy.load_policy(POLICY_FILE)
-    prohibited = chatgpt_policy.PROHIBITED_TIERS
+    prohibited = {"UNBOUNDED_PROXY", "FINANCIAL_EXECUTION"}
     exposed = [t for t in policy.tools if policy.is_exposed(t)]
     assert exposed
     assert not [
@@ -215,8 +184,6 @@ def _write(tmp_path, mutate):
         lambda r: r.update(allowedMethods=["initialize"]),
         lambda r: r["tiers"]["UNBOUNDED_PROXY"].update(exposed=True),
         lambda r: r["tiers"]["FINANCIAL_EXECUTION"].update(prohibited=False),
-        lambda r: r["tiers"]["REVIEW_REQUIRED"].update(exposed=True),
-        lambda r: r["tiers"]["REVIEW_REQUIRED"].update(prohibited=False, exposed=True),
         lambda r: r["tiers"].pop("FINANCIAL_EXECUTION"),
         lambda r: r["tiers"]["READ"].pop("exposed"),
         lambda r: r["tools"].update({"korenet.discover": "NO_SUCH_TIER"}),

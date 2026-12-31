@@ -733,6 +733,33 @@ _ENVELOPE_BODY = """
 """
 
 
+_APPROVAL_DASH_BODY = """
+<div class="card">
+    <h2>Workflow approvals for you</h2>
+    {% if approval_error %}
+    <div class="empty">Approval queue unavailable: {{ approval_error }}. Pending coverage cannot be verified.</div>
+    {% elif approval_items %}
+    <table>
+        <tr><th>Request</th><th>Type</th><th>Amount</th><th>Votes</th><th>Expires</th></tr>
+        {% for item in approval_items %}
+        <tr>
+            <td>{{ item.requestId }}</td>
+            <td>{{ item.paymentType or '—' }}</td>
+            <td>{{ item.amount }} {{ item.currency }}</td>
+            <td>{{ item.currentVotes }} / {{ item.requiredVotes }}</td>
+            <td>{{ item.expiresAt or '—' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty">No workflow approvals returned for your authenticated identity.</div>
+    {% endif %}
+    <p><a class="btn small" href="https://approvals.korenet.cloud/">Open authoritative approval workflow</a></p>
+    <div class="hint">This is the live per-user workflow queue, not a global inventory. Decisions remain subject to source-system authorization, maker-checker and signature requirements. Portal envelope signatures do not approve these requests.</div>
+</div>
+"""
+
+
 _ESCROW_DASH_BODY = """
 <div class="card">
     <h2>{{ 'Escrows needing your signature' if tab == 'inbox' else ('Escrow workflows pending' if tab == 'pending' else 'Terminal escrow record history') }} <span class="count">({{ escrow_items|length }})</span></h2>
@@ -1409,6 +1436,52 @@ def escrow_sign(escrow_id: str):
 # ---------------------------------------------------------------------------
 # JSON API
 # ---------------------------------------------------------------------------
+
+
+@app.route("/api/envelopes", methods=["POST"])
+def api_create_envelope():
+    user = _current_user()
+    if not user["email"]:
+        abort(403)
+    if not request.is_json:
+        return jsonify({"error": "application/json required"}), 415
+    if request.content_length is None or request.content_length > 262144:
+        return jsonify({"error": "request must have a bounded body of at most 256 KiB"}), 413
+    spec = request.get_json(silent=True)
+    allowed = {"subject", "payload", "message", "signers", "quorum_size"}
+    key = request.headers.get("Idempotency-Key", "").strip()
+    if not isinstance(spec, dict) or set(spec) - allowed or not key:
+        return jsonify({"error": "valid envelope fields and Idempotency-Key required"}), 400
+    if not all(isinstance(spec.get(k, ""), str) for k in ("subject", "payload", "message")):
+        return jsonify({"error": "subject, payload and message must be strings"}), 400
+    signers = spec.get("signers")
+    if not isinstance(signers, list) or not 1 <= len(signers) <= 100 or any(
+        not isinstance(s, dict)
+        or set(s) - {"email", "name", "order"}
+        or not isinstance(s.get("email"), str)
+        or not isinstance(s.get("name", ""), str)
+        or ("order" in s and (type(s["order"]) is not int or s["order"] < 1))
+        for s in signers
+    ):
+        return jsonify({"error": "one to 100 valid signers required"}), 400
+    if "quorum_size" in spec and type(spec["quorum_size"]) is not int:
+        return jsonify({"error": "quorum_size must be an integer"}), 400
+    try:
+        env = STORE.create_envelope(
+            **spec, created_by={"email": user["email"], "name": user["name"]},
+            idempotency_key=key,
+        )
+    except StoreError as exc:
+        status = 409 if "idempotency key already used" in str(exc) else 400
+        return jsonify({"error": str(exc)}), status
+    cid = _correlation_id()
+    log.info("envelope submission accepted id=%s correlationId=%s", env["id"], cid)
+    return jsonify({
+        "id": env["id"], "status": env["status"],
+        "reviewPath": url_for("envelope_detail", envelope_id=env["id"]),
+        "correlationId": cid, "causationId": key, "timestampUtc": _now_iso(),
+        "eventType": "signing.envelope.submitted",
+    })
 
 
 @app.route("/api/envelopes")

@@ -81,11 +81,6 @@
       "signerId": "luke@korenet.cloud",
       "keyName": "escrow-signing-luke-lee",
       "entraObjectId": "ebc4a742-af77-4bbe-baf4-b52832e5db03"
-    },
-    {
-      "signerId": "luke.maiden@korenet.cloud",
-      "keyName": "escrow-signing-luke-maiden",
-      "role": "dual"
     }
   ]
 }

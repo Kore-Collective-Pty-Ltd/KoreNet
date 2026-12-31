@@ -1,0 +1,58 @@
+# Beneficiary Linked Account - Standard Bank 011730927
+# QUILLON FUND MANAGERS - onboarded 2026-12-23, PENDING verification
+#
+# Source: owner instruction in VS Code session 2026-12-23 ("standard bank
+# 011730927 pre approved sbzazajj, 010945 Quillon Fund Managers").
+# Pre-approval is OWNER-STATED. No Standard Bank account confirmation letter,
+# company registration number or KYC pack is on file yet, so the account is
+# not bank-confirmed and must not be treated as trusted for dispatch.
+
+beneficiaryId: BEN-SBZAZAJJ-011730927
+beneficiaryRef: SBZAZAJJ-011730927-QUILLON-FUND-MANAGERS
+status: PENDING_VERIFICATION
+onboardedAt: "2026-12-23T00:00:00Z"
+
+accountHolder:
+  fullName: "Quillon Fund Managers"
+  registrationNumber: PENDING
+  entityType: COMPANY
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+
+account:
+  accountNumber: "011730927"
+  accountName: "Quillon Fund Managers"
+  accountType: PENDING
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Standard Bank of South Africa Limited"
+  swiftCode: SBZAZAJJ
+  bic: SBZAZAJJ
+  branchCode: "010945"
+  country: ZA
+
+approval:
+  approvalSource: OWNER_STATED
+  approvedBy: "Bryan Maiden"
+  approvedAt: "2026-12-23T00:00:00Z"
+  bankConfirmation: PENDING
+  bankConfirmationEvidenceRef: ""
+
+paymentPurpose:
+  category: PENDING
+  description: PENDING
+  supportingAgreement: PENDING
+
+trustProfile:
+  trusted: false
+  approvedPayout: true
+  approvedPayoutBasis: OWNER_STATED_PENDING_BANK_CONFIRMATION
+  allowedRails:
+    - USETTL_NODE_CROSSING
+    - SAMOS_RTGS
+    - SWIFT_GPI
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED

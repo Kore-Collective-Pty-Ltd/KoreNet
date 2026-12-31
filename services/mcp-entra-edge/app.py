@@ -21,11 +21,9 @@ from pathlib import Path
 from uuid import UUID
 
 import chatgpt_policy
-import delegated_workiq
 import httpx
 import jwt
-from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Request, Response
 from jwt import PyJWKClient
 
 logging.basicConfig(level=logging.INFO)
@@ -164,10 +162,6 @@ def health():
 def readyz():
     if POLICY is None:
         return _json(503, {"status": "not ready", "reason": POLICY_ERROR})
-    if os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE") and not obo_secret():
-        return _json(
-            503, {"status": "not ready", "reason": "OBO credential unavailable"}
-        )
     return {"status": "ready", "policyVersion": POLICY.version}
 
 
@@ -251,68 +245,6 @@ def ai_plugin_manifest():
         "contact_email": "ops@korenet.cloud",
         "legal_info_url": f"{base}/health",
     }
-
-
-PLUGIN_DIR = Path(
-    os.environ.get("PLUGIN_PACKAGE_DIR", Path(__file__).resolve().parent / "plugin")
-).resolve()
-PLUGIN_ZIP = "korenet-sovereign-intelligence.zip"
-
-
-@app.get("/plugin")
-@app.get("/plugin/")
-def plugin_index():
-    """Public plugin-creator index: package URLs and connector OAuth values.
-
-    The package carries no secrets; the client secret is entered once in
-    the connector form and is never served here.
-    """
-    base = "https://mcp-sovereign-entra.korenet.cloud/plugin"
-    manifest = json.loads((PLUGIN_DIR / "plugin.json").read_text("utf-8"))
-    skills = sorted(p.parent.name for p in (PLUGIN_DIR / "skills").glob("*/SKILL.md"))
-    return {
-        "name": manifest.get("name"),
-        "version": manifest.get("version"),
-        "package": f"{base}/{PLUGIN_ZIP}",
-        "pluginJson": f"{base}/plugin.json",
-        "mcpJson": f"{base}/mcp.json",
-        "skills": {s: f"{base}/skills/{s}/SKILL.md" for s in skills},
-        "mcpServer": {
-            "url": CONNECTOR_RESOURCE,
-            "transport": "streamable-http",
-            "auth": {
-                "type": "oauth",
-                "clientId": CLIENT_ID,
-                "clientSecret": "entered in the connector form; never served",
-                "tokenEndpointAuthMethod": "client_secret_post",
-                "authorizationUrl": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
-                "tokenUrl": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
-                "scopes": [
-                    "openid",
-                    "profile",
-                    "email",
-                    "offline_access",
-                    CONNECTOR_SCOPE,
-                ],
-                "resource": CONNECTOR_RESOURCE,
-                "protectedResourceMetadata": RESOURCE_METADATA,
-            },
-        },
-    }
-
-
-@app.get("/plugin/{path:path}")
-def plugin_file(path: str):
-    target = (PLUGIN_DIR / path).resolve()
-    if PLUGIN_DIR not in target.parents or not target.is_file():
-        raise HTTPException(status_code=404)
-    media = {
-        ".json": "application/json",
-        ".md": "text/markdown; charset=utf-8",
-        ".zip": "application/zip",
-        ".png": "image/png",
-    }.get(target.suffix)
-    return FileResponse(target, media_type=media)
 
 
 def verify_token(token: str) -> dict:
@@ -600,7 +532,19 @@ async def mcp_proxy(request: Request):
     token = auth[7:].strip()
     try:
         claims = verify_token(token)
-    except Exception:
+    except Exception as exc:
+        try:
+            unverified = jwt.decode(token, options={"verify_signature": False})
+            log.warning(
+                "token rejected: %s | iss=%s aud=%s tid=%s azp=%s",
+                exc,
+                unverified.get("iss"),
+                unverified.get("aud"),
+                unverified.get("tid"),
+                unverified.get("azp"),
+            )
+        except Exception:
+            log.warning("token rejected: %s", exc)
         audit("chatgpt.auth.denied", corr_id, reason="invalid bearer token")
         return oauth_challenge(corr_id, invalid=True)
 

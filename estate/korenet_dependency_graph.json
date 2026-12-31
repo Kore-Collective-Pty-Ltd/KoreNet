@@ -42623,7 +42623,7 @@
    "moduleId": "KORE-MOD-07102",
    "name": "_check_three_hosts.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "ai-agent"
   },
   {
    "moduleId": "KORE-MOD-07103",
@@ -42641,7 +42641,7 @@
    "moduleId": "KORE-MOD-07105",
    "name": "_check_wallet_balances.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "audit"
   },
   {
    "moduleId": "KORE-MOD-07106",
@@ -42653,7 +42653,7 @@
    "moduleId": "KORE-MOD-07107",
    "name": "_classify_responders.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "reconciliation"
   },
   {
    "moduleId": "KORE-MOD-07108",
@@ -42689,13 +42689,13 @@
    "moduleId": "KORE-MOD-07113",
    "name": "_co2_setup.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "monitoring-observability"
   },
   {
    "moduleId": "KORE-MOD-07114",
    "name": "_co2_setup2.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07115",
@@ -42785,7 +42785,7 @@
    "moduleId": "KORE-MOD-07129",
    "name": "_crm_screen_all.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07130",
@@ -42803,7 +42803,7 @@
    "moduleId": "KORE-MOD-07132",
    "name": "_cx_setup2.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07133",
@@ -42833,7 +42833,7 @@
    "moduleId": "KORE-MOD-07137",
    "name": "_deploy_brain_layer_mcps.ps1",
    "kind": "utility-script",
-   "category": "infrastructure"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07138",
@@ -43061,7 +43061,7 @@
    "moduleId": "KORE-MOD-07175",
    "name": "_enable-autoheal-all.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-07176",
@@ -43217,7 +43217,7 @@
    "moduleId": "KORE-MOD-07201",
    "name": "_fix_502_services.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "utility"
   },
   {
    "moduleId": "KORE-MOD-07202",
@@ -43271,7 +43271,7 @@
    "moduleId": "KORE-MOD-07210",
    "name": "_fix_all_stubs.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07211",
@@ -43284,6 +43284,12 @@
    "name": "_fix_apex_malformation.py",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07212",
+   "name": "_generate_citibank_ny_pdfs_only.py",
+   "kind": "utility-script",
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-07213",
@@ -43373,7 +43379,7 @@
    "moduleId": "KORE-MOD-07227",
    "name": "_fix_grpc_catchblocks.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "monitoring-observability"
   },
   {
    "moduleId": "KORE-MOD-07228",
@@ -43385,7 +43391,7 @@
    "moduleId": "KORE-MOD-07229",
    "name": "_fix_grpc_remaining3.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-07230",
@@ -43397,13 +43403,13 @@
    "moduleId": "KORE-MOD-07231",
    "name": "_fix_ingress_backend_ports.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-07232",
    "name": "_fix_ingress_ports.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07233",
@@ -43487,25 +43493,25 @@
    "moduleId": "KORE-MOD-07246",
    "name": "_fix_named_ports_and_missing.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "ai-agent"
   },
   {
    "moduleId": "KORE-MOD-07247",
    "name": "_fix_namespace.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-07248",
    "name": "_fix_namespace2.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-07249",
    "name": "_fix_namespace3.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-07250",
@@ -43518,6 +43524,12 @@
    "name": "_fix_registry_eids.ps1",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07251",
+   "name": "_kc_audit_fix_conf.py",
+   "kind": "utility-script",
+   "category": "audit"
   },
   {
    "moduleId": "KORE-MOD-07252",
@@ -43547,7 +43559,7 @@
    "moduleId": "KORE-MOD-07256",
    "name": "_fix_sovereign_remaining.ps1",
    "kind": "utility-script",
-   "category": "sovereign"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07257",
@@ -43595,7 +43607,7 @@
    "moduleId": "KORE-MOD-07264",
    "name": "_fix_svc_ports.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07265",
@@ -43679,7 +43691,7 @@
    "moduleId": "KORE-MOD-07278",
    "name": "_gen_compare.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-07279",
@@ -43697,7 +43709,7 @@
    "moduleId": "KORE-MOD-07281",
    "name": "_gen_hunks.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "analytics-ai-ml"
   },
   {
    "moduleId": "KORE-MOD-07282",
@@ -43709,7 +43721,7 @@
    "moduleId": "KORE-MOD-07283",
    "name": "_gen_korebtc_key.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-07284",
@@ -43721,7 +43733,7 @@
    "moduleId": "KORE-MOD-07285",
    "name": "_gen_stub_patches.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-07286",
@@ -43823,7 +43835,7 @@
    "moduleId": "KORE-MOD-07302",
    "name": "_generate_paypack_987m_yapeal.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-07303",
@@ -43841,7 +43853,7 @@
    "moduleId": "KORE-MOD-07305",
    "name": "_generate_uganda_payments_summary.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07306",
@@ -43853,13 +43865,19 @@
    "moduleId": "KORE-MOD-07307",
    "name": "_get_all_images.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-07308",
    "name": "_grant_kore_minter.py",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07308",
+   "name": "_pipeline_repair_recon.py",
+   "kind": "utility-script",
+   "category": "reconciliation"
   },
   {
    "moduleId": "KORE-MOD-07309",
@@ -43910,6 +43928,18 @@
    "category": "banking"
   },
   {
+   "moduleId": "KORE-MOD-07315",
+   "name": "_probe_all_hosts.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07316",
+   "name": "_probe_as_deployed.py",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
    "moduleId": "KORE-MOD-07317",
    "name": "_import_payments.py",
    "kind": "utility-script",
@@ -43925,7 +43955,7 @@
    "moduleId": "KORE-MOD-07319",
    "name": "_ingress_affinity_apply_verify.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07320",
@@ -43955,7 +43985,7 @@
    "moduleId": "KORE-MOD-07324",
    "name": "_inspect3.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-07325",
@@ -44033,7 +44063,7 @@
    "moduleId": "KORE-MOD-07337",
    "name": "_inspect_workload.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "audit"
   },
   {
    "moduleId": "KORE-MOD-07338",
@@ -44126,6 +44156,30 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-07349",
+   "name": "_recon_check.py",
+   "kind": "utility-script",
+   "category": "reconciliation"
+  },
+  {
+   "moduleId": "KORE-MOD-07350",
+   "name": "_reconcile_777.ps1",
+   "kind": "utility-script",
+   "category": "reconciliation"
+  },
+  {
+   "moduleId": "KORE-MOD-07351",
+   "name": "_regen_blackstone.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07352",
+   "name": "_register_instruments.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
    "moduleId": "KORE-MOD-07353",
    "name": "_kore_diag2.ps1",
    "kind": "utility-script",
@@ -44189,7 +44243,7 @@
    "moduleId": "KORE-MOD-07363",
    "name": "_log_regulator.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-07364",
@@ -44249,7 +44303,7 @@
    "moduleId": "KORE-MOD-07373",
    "name": "_migrate_ncd.py",
    "kind": "utility-script",
-   "category": "data"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07374",
@@ -44291,7 +44345,7 @@
    "moduleId": "KORE-MOD-07380",
    "name": "_ncd_sample.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-07381",
@@ -44315,19 +44369,19 @@
    "moduleId": "KORE-MOD-07384",
    "name": "_p48_prep.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-07385",
    "name": "_pair_vz_wf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-07386",
    "name": "_pair_wf_all.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-07387",
@@ -44393,7 +44447,7 @@
    "moduleId": "KORE-MOD-07397",
    "name": "_patch_ingresses_merge.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-07398",
@@ -44555,7 +44609,7 @@
    "moduleId": "KORE-MOD-07424",
    "name": "_probe_daily_limit.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-07425",
@@ -44609,7 +44663,7 @@
    "moduleId": "KORE-MOD-07433",
    "name": "_pub5.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-07434",
@@ -44657,7 +44711,7 @@
    "moduleId": "KORE-MOD-07441",
    "name": "_push_template.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "test"
   },
   {
    "moduleId": "KORE-MOD-07442",
@@ -44705,7 +44759,37 @@
    "moduleId": "KORE-MOD-07449",
    "name": "_query_sa_vaults.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-07446",
+   "name": "_test_lick_minimal.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-07447",
+   "name": "_test_lick_single.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-07448",
+   "name": "_test_nostro_api.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-07449",
+   "name": "_test_perl_cmd.py",
+   "kind": "utility-script",
+   "category": "test"
+  },
+  {
+   "moduleId": "KORE-MOD-07450",
+   "name": "_tmp_graph_callback_update.ps1",
+   "kind": "utility-script",
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07450",
@@ -44951,13 +45035,13 @@
    "moduleId": "KORE-MOD-07490",
    "name": "_rollout_live5.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07491",
    "name": "_rollout_pending.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07492",
@@ -44969,7 +45053,7 @@
    "moduleId": "KORE-MOD-07493",
    "name": "_rollout_restart_all.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-07494",
@@ -44987,7 +45071,7 @@
    "moduleId": "KORE-MOD-07496",
    "name": "_rollout_sp1.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-07497",
@@ -45011,7 +45095,7 @@
    "moduleId": "KORE-MOD-07500",
    "name": "_run_epr_ssl.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-07501",
@@ -45059,7 +45143,7 @@
    "moduleId": "KORE-MOD-07508",
    "name": "_run_sqgsl.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-07509",
@@ -45077,7 +45161,7 @@
    "moduleId": "KORE-MOD-07511",
    "name": "_scan_bus_orphans.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-07512",
@@ -45095,7 +45179,7 @@
    "moduleId": "KORE-MOD-07514",
    "name": "_scan_ingress_503_scoped.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-07515",
@@ -45125,7 +45209,7 @@
    "moduleId": "KORE-MOD-07519",
    "name": "_scan_sovereign_mesh.ps1",
    "kind": "utility-script",
-   "category": "sovereign"
+   "category": "data"
   },
   {
    "moduleId": "KORE-MOD-07520",
@@ -45281,7 +45365,7 @@
    "moduleId": "KORE-MOD-07545",
    "name": "_stray_cleanup_owner_approval.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07546",
@@ -45348,6 +45432,18 @@
    "name": "_test_beneficiary.py",
    "kind": "utility-script",
    "category": "test"
+  },
+  {
+   "moduleId": "KORE-MOD-07555",
+   "name": "build-push-deploy-parallel.sh",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07556",
+   "name": "build-remaining-v777.sh",
+   "kind": "utility-script",
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07557",
@@ -45449,7 +45545,7 @@
    "moduleId": "KORE-MOD-07573",
    "name": "_v777_artifacts.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-07574",
@@ -45473,19 +45569,19 @@
    "moduleId": "KORE-MOD-07577",
    "name": "_verify_503_canary.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07578",
    "name": "_verify_blockchain_failclosed.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07579",
    "name": "_verify_crm_cases.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07580",
@@ -45503,7 +45599,7 @@
    "moduleId": "KORE-MOD-07582",
    "name": "_verify_new5.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07583",
@@ -45527,13 +45623,19 @@
    "moduleId": "KORE-MOD-07586",
    "name": "_verify_routing.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
+  },
+  {
+   "moduleId": "KORE-MOD-07586",
+   "name": "capitec_number_linking_system.py",
+   "kind": "utility-script",
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-07587",
    "name": "_verify_seed.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-07588",
@@ -45737,7 +45839,7 @@
    "moduleId": "KORE-MOD-07621",
    "name": "add_military_security.sh",
    "kind": "utility-script",
-   "category": "security"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07622",
@@ -45845,7 +45947,7 @@
    "moduleId": "KORE-MOD-07639",
    "name": "apply_bryan_contact_to_all_accounts.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-07640",
@@ -45911,7 +46013,7 @@
    "moduleId": "KORE-MOD-07650",
    "name": "apply_treasury_omnivision_enforcement_global.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07651",
@@ -45929,7 +46031,7 @@
    "moduleId": "KORE-MOD-07653",
    "name": "appoint_apollo_ndiritu_bank_officer_abc.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07654",
@@ -45971,7 +46073,25 @@
    "moduleId": "KORE-MOD-07660",
    "name": "authority_artifact_guard.py",
    "kind": "utility-script",
-   "category": "security"
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07655",
+   "name": "create-all-77-validators.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07656",
+   "name": "create-all-programs.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07657",
+   "name": "create-enhancement-modules.sh",
+   "kind": "utility-script",
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07661",
@@ -46037,7 +46157,7 @@
    "moduleId": "KORE-MOD-07671",
    "name": "barclays_consolidated_drawdown_200m.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07672",
@@ -46079,7 +46199,7 @@
    "moduleId": "KORE-MOD-07678",
    "name": "bryan-fury-deploy-r2.ps1",
    "kind": "utility-script",
-   "category": "infrastructure"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07679",
@@ -46091,7 +46211,7 @@
    "moduleId": "KORE-MOD-07680",
    "name": "build-all-enhancement-images.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-07681",
@@ -46187,13 +46307,13 @@
    "moduleId": "KORE-MOD-07696",
    "name": "build_blockchain_images_parallel.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07697",
    "name": "build_missing_images_parallel.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07698",
@@ -46211,13 +46331,13 @@
    "moduleId": "KORE-MOD-07700",
    "name": "build_ufg_from_root.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07701",
    "name": "build_ufg_images_clean_parallel.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07702",
@@ -46235,7 +46355,13 @@
    "moduleId": "KORE-MOD-07704",
    "name": "calculate_gb_iban.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-07704",
+   "name": "create_kore_collective_sovereign_treasury_comprehensive.py",
+   "kind": "utility-script",
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-07705",
@@ -46373,7 +46499,7 @@
    "moduleId": "KORE-MOD-07727",
    "name": "check-acr-tags.ps1",
    "kind": "utility-script",
-   "category": "infrastructure"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07728",
@@ -46499,7 +46625,7 @@
    "moduleId": "KORE-MOD-07748",
    "name": "check_vault_balance_quick.ps1",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07749",
@@ -46529,7 +46655,7 @@
    "moduleId": "KORE-MOD-07753",
    "name": "citibank_200m_payment_trace.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07754",
@@ -46565,7 +46691,19 @@
    "moduleId": "KORE-MOD-07759",
    "name": "cluster_transfer_final.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07756",
+   "name": "demonstrate_certificates.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07757",
+   "name": "demonstrate_sa_compliance.py",
+   "kind": "utility-script",
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-07760",
@@ -46625,7 +46763,7 @@
    "moduleId": "KORE-MOD-07769",
    "name": "comprehensive_auth_debug.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "ledger"
   },
   {
    "moduleId": "KORE-MOD-07770",
@@ -46643,13 +46781,13 @@
    "moduleId": "KORE-MOD-07772",
    "name": "comprehensive_multi_bank_hidden_withdrawals_investigation.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07773",
    "name": "comprehensive_topology_validation.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07774",
@@ -46697,7 +46835,67 @@
    "moduleId": "KORE-MOD-07781",
    "name": "consolidate_payment_docs.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07770",
+   "name": "deploy-superadmin-auth.ps1",
+   "kind": "utility-script",
+   "category": "identity"
+  },
+  {
+   "moduleId": "KORE-MOD-07771",
+   "name": "deploy-to-production.sh",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07772",
+   "name": "deploy-transaction-processor-v7.7.7-clean.ps1",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07773",
+   "name": "deploy-transaction-processor-v7.7.7-fixed.ps1",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07774",
+   "name": "deploy-transaction-processor-v7.7.7-simple.ps1",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07775",
+   "name": "deploy-transaction-processor-v7.7.7.ps1",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07776",
+   "name": "deploy-treasury-and-repair-modules.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-07777",
+   "name": "deploy-treasury-dashboard.sh",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-07778",
+   "name": "deploy-v13-simple.sh",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07779",
+   "name": "deploy-v13-to-azure-kubernetes.sh",
+   "kind": "utility-script",
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07782",
@@ -46739,7 +46937,31 @@
    "moduleId": "KORE-MOD-07788",
    "name": "convert_kip_json_to_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07785",
+   "name": "deploy_all_ufg_kubectl_parallel.sh",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07786",
+   "name": "deploy_all_ufg_parallel.sh",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07787",
+   "name": "deploy_bastion_and_execute.sh",
+   "kind": "utility-script",
+   "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07788",
+   "name": "deploy_celestial_prime_infinity.py",
+   "kind": "utility-script",
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07789",
@@ -46751,7 +46973,7 @@
    "moduleId": "KORE-MOD-07790",
    "name": "create-21-bitcoin-validators.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-07791",
@@ -46805,13 +47027,13 @@
    "moduleId": "KORE-MOD-07799",
    "name": "create_2b_usd_joint_escrow.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-07800",
    "name": "create_30b_euro_international_vaults.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-07801",
@@ -47021,7 +47243,7 @@
    "moduleId": "KORE-MOD-07835",
    "name": "create_hsbc_hk_50b_vault.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07836",
@@ -47087,7 +47309,7 @@
    "moduleId": "KORE-MOD-07846",
    "name": "create_lick_signatures_and_jwt.py",
    "kind": "utility-script",
-   "category": "security"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07847",
@@ -47105,7 +47327,7 @@
    "moduleId": "KORE-MOD-07849",
    "name": "create_master_wallet_5b_production.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07850",
@@ -47117,7 +47339,7 @@
    "moduleId": "KORE-MOD-07851",
    "name": "create_multi_bank_sovereign_treasuries.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07852",
@@ -47153,7 +47375,7 @@
    "moduleId": "KORE-MOD-07857",
    "name": "create_nsg_rule_fixed.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07858",
@@ -47231,7 +47453,7 @@
    "moduleId": "KORE-MOD-07870",
    "name": "create_stanbic_uganda_comprehensive_system.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-07871",
@@ -47321,7 +47543,7 @@
    "moduleId": "KORE-MOD-07885",
    "name": "deadman_switch_checkin.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "bridge"
   },
   {
    "moduleId": "KORE-MOD-07886",
@@ -47406,6 +47628,12 @@
    "name": "demonstrate_sa_compliance.py",
    "kind": "utility-script",
    "category": "compliance"
+  },
+  {
+   "moduleId": "KORE-MOD-07899",
+   "name": "execute_100k_usd_wf_ach_debit_archangel_group_boa_t0.py",
+   "kind": "utility-script",
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07900",
@@ -47532,6 +47760,24 @@
    "name": "deploy-transaction-processor-v7.7.7.ps1",
    "kind": "utility-script",
    "category": "infrastructure"
+  },
+  {
+   "moduleId": "KORE-MOD-07918",
+   "name": "execute_10b_transfer_to_63143136273.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-07919",
+   "name": "execute_10btc_external_api.py",
+   "kind": "utility-script",
+   "category": "api"
+  },
+  {
+   "moduleId": "KORE-MOD-07920",
+   "name": "execute_10btc_from_master_wallet.py",
+   "kind": "utility-script",
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-07921",
@@ -47747,7 +47993,7 @@
    "moduleId": "KORE-MOD-07956",
    "name": "diagnose_100btc_transfer.sh",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-07957",
@@ -48020,6 +48266,60 @@
    "category": "vault-custody"
   },
   {
+   "moduleId": "KORE-MOD-07993",
+   "name": "execute_2.5m_zar_dr_li_strydom_universal_lick_fixed.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-07994",
+   "name": "execute_2.5m_zar_dr_li_strydom_universal_lick_samos.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-07995",
+   "name": "execute_2.5m_zar_grpc_real_transfer.sh",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-07996",
+   "name": "execute_200k_dr_li_strydom_comprehensive_release_workflow.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
+  },
+  {
+   "moduleId": "KORE-MOD-07997",
+   "name": "execute_200m_barclays_with_mt199_nudge_and_force_credit.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07998",
+   "name": "execute_200m_jpmorgan_consummate_investments_comprehensive.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-07999",
+   "name": "execute_200m_usd_consummate_investments_internal_ledger.py",
+   "kind": "utility-script",
+   "category": "edge"
+  },
+  {
+   "moduleId": "KORE-MOD-08000",
+   "name": "execute_200m_usd_escrow_settlement_khadija_emirates.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08001",
+   "name": "execute_200m_usd_jpm_chase_consummate_investments_e2e.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
    "moduleId": "KORE-MOD-08002",
    "name": "execute-abn-amro-final-solution.py",
    "kind": "utility-script",
@@ -48119,7 +48419,7 @@
    "moduleId": "KORE-MOD-08018",
    "name": "execute-production-transfers-final.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-08019",
@@ -48238,6 +48538,60 @@
   {
    "moduleId": "KORE-MOD-08038",
    "name": "execute_100btc_ovex_from_vaults.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08030",
+   "name": "execute_250b_usd_surety_bond_catherine_mcleod.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
+   "moduleId": "KORE-MOD-08031",
+   "name": "execute_250k_gbp_barclays_treasury_fps_fitzgerald_rea.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08032",
+   "name": "execute_250k_gbp_blackstone_transfer.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08033",
+   "name": "execute_250k_gbp_blackstone_transfer_fixed.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08034",
+   "name": "execute_250m_mt103_full_lick_uv_ledger_merge.py",
+   "kind": "utility-script",
+   "category": "edge"
+  },
+  {
+   "moduleId": "KORE-MOD-08035",
+   "name": "execute_250m_mt103_omniview_uv_resend.py",
+   "kind": "utility-script",
+   "category": "portal-ux"
+  },
+  {
+   "moduleId": "KORE-MOD-08036",
+   "name": "execute_250m_zar_capitec_awanprop_vertex_aerospace_t0.py",
+   "kind": "utility-script",
+   "category": "api"
+  },
+  {
+   "moduleId": "KORE-MOD-08037",
+   "name": "execute_25b_usd_distribution_marjorie_nostro.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08038",
+   "name": "execute_25k_eur_bper_comprehensive_vault_release.py",
    "kind": "utility-script",
    "category": "vault-custody"
   },
@@ -48407,7 +48761,7 @@
    "moduleId": "KORE-MOD-08066",
    "name": "execute_100m_usd_wf_mx_fedwire_indistry_media_choice_t0.py",
    "kind": "utility-script",
-   "category": "iso20022"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08067",
@@ -48419,7 +48773,7 @@
    "moduleId": "KORE-MOD-08068",
    "name": "execute_100m_usdt_trc20_dual_transfers_production.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-08069",
@@ -48443,7 +48797,7 @@
    "moduleId": "KORE-MOD-08072",
    "name": "execute_10_banks_forced_ops.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-08073",
@@ -48467,7 +48821,7 @@
    "moduleId": "KORE-MOD-08076",
    "name": "execute_10btc_direct_bitcoin_core.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-08077",
@@ -48497,7 +48851,7 @@
    "moduleId": "KORE-MOD-08081",
    "name": "execute_10btc_production_direct.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-08082",
@@ -48539,7 +48893,7 @@
    "moduleId": "KORE-MOD-08088",
    "name": "execute_10k_zar_bw_maiden_entry_to_entry_comprehensive.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08089",
@@ -48617,7 +48971,7 @@
    "moduleId": "KORE-MOD-08101",
    "name": "execute_10m_usd_equity_uganda_drawdown.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08102",
@@ -48665,7 +49019,13 @@
    "moduleId": "KORE-MOD-08109",
    "name": "execute_110m_wells_fargo_melissa_mcginnis_comprehensive.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08109",
+   "name": "execute_4400k_zar_settlement_parkar_attorneys_fnb.py",
+   "kind": "utility-script",
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08110",
@@ -48683,7 +49043,7 @@
    "moduleId": "KORE-MOD-08112",
    "name": "execute_12_payments_bastion_production.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08113",
@@ -48737,7 +49097,7 @@
    "moduleId": "KORE-MOD-08121",
    "name": "execute_150k_eur_stefano_revolut_kip_withdrawal.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "mesh-fabric"
   },
   {
    "moduleId": "KORE-MOD-08122",
@@ -48768,6 +49128,12 @@
    "name": "execute_150m_settlement_webhook.py",
    "kind": "utility-script",
    "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08126",
+   "name": "execute_4_eth_liquidity_bridge_transfer.py",
+   "kind": "utility-script",
+   "category": "bridge"
   },
   {
    "moduleId": "KORE-MOD-08127",
@@ -49115,7 +49481,7 @@
    "moduleId": "KORE-MOD-08184",
    "name": "execute_221m_zar_ward_capital_flash_settlement.py",
    "kind": "utility-script",
-   "category": "settlement"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-08185",
@@ -49151,7 +49517,7 @@
    "moduleId": "KORE-MOD-08190",
    "name": "execute_2500btc_grpc_fabric.py",
    "kind": "utility-script",
-   "category": "mesh-fabric"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08191",
@@ -49187,7 +49553,7 @@
    "moduleId": "KORE-MOD-08196",
    "name": "execute_2500btc_with_bitcoin_core_rpc.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08197",
@@ -49532,6 +49898,78 @@
    "category": "bridge"
   },
   {
+   "moduleId": "KORE-MOD-08242",
+   "name": "execute_980070_usd_chase_business_flash_settlement.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08243",
+   "name": "execute_98m_eur_abn_amro_piraeus_nyath_gpi_mt103.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08244",
+   "name": "execute_98m_zar_royal_sikhomo.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08245",
+   "name": "execute_99m_usd_pacs008_transfer_marjorie_investec.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08246",
+   "name": "execute_Barclays-5B-GBP_PROD_JWT.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08247",
+   "name": "execute_Barclays-Suisse-5B-GBP.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08248",
+   "name": "execute_Barclays-Suisse-5B-GBP_FINAL.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08249",
+   "name": "execute_Barclays-Suisse-5B-GBP_corrected.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08250",
+   "name": "execute_Emirates-25M-USD_PROD_JWT.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08251",
+   "name": "execute_Emirates-50M-USD_PROD_JWT.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08252",
+   "name": "execute_Emirates-Islamic-25M-USD.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08253",
+   "name": "execute_Emirates-Islamic-25M-USD_FINAL.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
    "moduleId": "KORE-MOD-08254",
    "name": "execute_30k_usd_wf_ach_debit_leslie_vierheilig_regions_t0.py",
    "kind": "utility-script",
@@ -49553,7 +49991,7 @@
    "moduleId": "KORE-MOD-08257",
    "name": "execute_30m_zar_trust_payment_marjorie_bingham.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08258",
@@ -49632,6 +50070,24 @@
    "name": "execute_3_transfers_with_LICK_auth.py",
    "kind": "utility-script",
    "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-08268",
+   "name": "execute_absa_259m_zar_zola_taxi_treasury_t0_transfer.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08269",
+   "name": "execute_absa_2m_zar_reson18_sa.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08270",
+   "name": "execute_absa_blanket_lift_korerouter_workflow.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-08271",
@@ -49757,7 +50213,7 @@
    "moduleId": "KORE-MOD-08291",
    "name": "execute_497m_wells_fargo_hal_hirsch_iolta_t0_transfer.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-08292",
@@ -49800,6 +50256,138 @@
    "name": "execute_49m_usdt_trc20_fabric_production.py",
    "kind": "utility-script",
    "category": "mesh-fabric"
+  },
+  {
+   "moduleId": "KORE-MOD-08277",
+   "name": "execute_absa_settlements_via_grpc.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08278",
+   "name": "execute_absa_sovereign_vault_pairing_z_botha.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08279",
+   "name": "execute_absa_three_payments_comprehensive_settlement.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08280",
+   "name": "execute_absa_treasury_100k_zar_nedbank_nelmaimela_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08281",
+   "name": "execute_absa_treasury_10k_zar_justin_perreira.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08282",
+   "name": "execute_absa_treasury_1b_zar_rosina_mashaba_fnb_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08283",
+   "name": "execute_absa_treasury_20m_zar_kgori_core_holdings_fnb_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08284",
+   "name": "execute_absa_treasury_48m_zar_sagadevan_chetty_fnb_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08285",
+   "name": "execute_absa_treasury_4b_zar_adv_rm_loader.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08286",
+   "name": "execute_absa_treasury_500k_zar_zizhou_fnb_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08287",
+   "name": "execute_absa_treasury_50m_usd_khadija_perfume_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08288",
+   "name": "execute_absa_treasury_8m_zar_wimalia_fnb_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08289",
+   "name": "execute_absa_treasury_mj_laas_100m_gfo.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08290",
+   "name": "execute_absa_treasury_mj_laas_30m_gfo.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08291",
+   "name": "execute_absa_treasury_nelmaimela_holdings_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08292",
+   "name": "execute_absa_treasury_t0_sovereign_gfo_777.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08293",
+   "name": "execute_absa_treasury_to_fnb_bw_maiden_5m_zar.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08294",
+   "name": "execute_absa_uganda_treasury_100k_usd_joel_cox.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08295",
+   "name": "execute_absa_uganda_treasury_transfer_150k_usd_joel_cox.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08296",
+   "name": "execute_access_bank_sa_treasury_300b_coreledger.py",
+   "kind": "utility-script",
+   "category": "edge"
+  },
+  {
+   "moduleId": "KORE-MOD-08297",
+   "name": "execute_access_bank_treasury_10m_usd_infinite_phoenix_local_book_t0.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08298",
+   "name": "execute_access_institutional_vaults.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-08299",
@@ -49860,6 +50448,48 @@
    "name": "execute_4x1_7t_grpc_omniversal.py",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08302",
+   "name": "execute_african_bank_rails_sync.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08303",
+   "name": "execute_african_uk_comprehensive_settlements.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08304",
+   "name": "execute_all_3_transfers_FIXED_AUTH.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08305",
+   "name": "execute_all_3_transfers_production.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08306",
+   "name": "execute_all_3_transfers_via_grpc_fabric.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08307",
+   "name": "execute_all_6_payments_from_1560706447.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08308",
+   "name": "execute_all_767_payments.py",
+   "kind": "utility-script",
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08309",
@@ -50027,13 +50657,13 @@
    "moduleId": "KORE-MOD-08336",
    "name": "execute_50btc_ovex_deposit.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-08337",
    "name": "execute_50btc_ovex_live_production.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08338",
@@ -50102,6 +50732,42 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-08343",
+   "name": "execute_awanprop_2x10m_final_release_workflow.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
+  },
+  {
+   "moduleId": "KORE-MOD-08344",
+   "name": "execute_awanprop_auth_override_lick_uv_gemini.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-08345",
+   "name": "execute_awanprop_kore_router_transfers.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08346",
+   "name": "execute_awanprop_sentinel_terminal_state.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-08347",
+   "name": "execute_awanprop_terminal_state_20251230.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08348",
+   "name": "execute_awanprop_terminal_state_sentinel.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
    "moduleId": "KORE-MOD-08349",
    "name": "execute_50k_zar_bw_maiden_fnb_nostro_comprehensive.py",
    "kind": "utility-script",
@@ -50153,7 +50819,7 @@
    "moduleId": "KORE-MOD-08357",
    "name": "execute_50k_zar_fnb_mt910_credit_settlement.py",
    "kind": "utility-script",
-   "category": "settlement"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08358",
@@ -50417,7 +51083,7 @@
    "moduleId": "KORE-MOD-08401",
    "name": "execute_6_deals_forced_ops.py",
    "kind": "utility-script",
-   "category": "operations-support"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08402",
@@ -50651,7 +51317,7 @@
    "moduleId": "KORE-MOD-08440",
    "name": "execute_Emirates-Islamic-25M-USD_FINAL.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-08441",
@@ -50663,19 +51329,19 @@
    "moduleId": "KORE-MOD-08442",
    "name": "execute_Emirates-Islamic-50M-USD.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08443",
    "name": "execute_Emirates-Islamic-50M-USD_FINAL.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08444",
    "name": "execute_Emirates-Islamic-50M-USD_corrected.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-08445",
@@ -50780,6 +51446,42 @@
    "category": "vault-custody"
   },
   {
+   "moduleId": "KORE-MOD-08456",
+   "name": "execute_card_5456_comprehensive_repair.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08457",
+   "name": "execute_card_5456_kcsa_vault_comprehensive_pairing.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08458",
+   "name": "execute_card_5456_kcsa_vault_grpc_pairing.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08459",
+   "name": "execute_card_credit_liquidity_omega_orchestrator.py",
+   "kind": "utility-script",
+   "category": "liquidity"
+  },
+  {
+   "moduleId": "KORE-MOD-08460",
+   "name": "execute_cbk_treasury_148m_usd_premier_bank_nostro_yma_law_advocates.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08461",
+   "name": "execute_certified_payments_emirates_barclays.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
    "moduleId": "KORE-MOD-08462",
    "name": "execute_absa_openbanking_coreledger_transfer.py",
    "kind": "utility-script",
@@ -50849,7 +51551,7 @@
    "moduleId": "KORE-MOD-08473",
    "name": "execute_absa_treasury_4b_zar_adv_rm_loader.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-08474",
@@ -50891,7 +51593,7 @@
    "moduleId": "KORE-MOD-08480",
    "name": "execute_absa_treasury_t0_sovereign_gfo_777.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-08481",
@@ -51032,10 +51734,70 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-08494",
+   "name": "execute_comprehensive_forced_credits_batch.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08495",
+   "name": "execute_comprehensive_forced_operations.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08496",
+   "name": "execute_comprehensive_global_operations.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08497",
+   "name": "execute_comprehensive_kip_resync_with_release_workflow.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
+  },
+  {
+   "moduleId": "KORE-MOD-08498",
+   "name": "execute_comprehensive_kipp_resync.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08499",
+   "name": "execute_comprehensive_kore_fnb_vault_operations.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08500",
+   "name": "execute_comprehensive_ledger_sync_orchestrator.py",
+   "kind": "utility-script",
+   "category": "edge"
+  },
+  {
+   "moduleId": "KORE-MOD-08501",
+   "name": "execute_comprehensive_lick_withdrawal_reconciliation_workflow.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-08502",
+   "name": "execute_comprehensive_multi_transaction_release.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08503",
+   "name": "execute_comprehensive_multi_transfer_release_workflow.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
    "moduleId": "KORE-MOD-08504",
    "name": "execute_all_payments.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-08505",
@@ -51059,7 +51821,7 @@
    "moduleId": "KORE-MOD-08508",
    "name": "execute_all_six_curl.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-08509",
@@ -51254,6 +52016,54 @@
    "category": "payment"
   },
   {
+   "moduleId": "KORE-MOD-08533",
+   "name": "execute_direct_api_calls.py",
+   "kind": "utility-script",
+   "category": "api"
+  },
+  {
+   "moduleId": "KORE-MOD-08534",
+   "name": "execute_direct_blockchain_service_calls.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08535",
+   "name": "execute_direct_blockchain_transfers.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08536",
+   "name": "execute_direct_production_blockchain.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08537",
+   "name": "execute_dissolve_barclays_100b_gbp_georgia_both_transfers.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08538",
+   "name": "execute_dissolve_two_escrows_marjorie_bingham.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08539",
+   "name": "execute_dixon_fnb_0_zar_test.py",
+   "kind": "utility-script",
+   "category": "test"
+  },
+  {
+   "moduleId": "KORE-MOD-08540",
+   "name": "execute_dnb_treasury_garlem_gee_investments_transfer.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
    "moduleId": "KORE-MOD-08541",
    "name": "execute_awanprop_sentinel_terminal_state.py",
    "kind": "utility-script",
@@ -51347,7 +52157,7 @@
    "moduleId": "KORE-MOD-08556",
    "name": "execute_barclays_hsbc_sidney_phillips_gfo_t0_omnifinal_mx.py",
    "kind": "utility-script",
-   "category": "iso20022"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08557",
@@ -51378,6 +52188,30 @@
    "name": "execute_barclays_treasury_25m_gbp_sidney_phillips_omnifinal_mx_t0.py",
    "kind": "utility-script",
    "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08558",
+   "name": "execute_elaine_pappas_250m_payment.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08559",
+   "name": "execute_emergency_500k_bw_maiden.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08560",
+   "name": "execute_emergency_lara_150k_usd.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08561",
+   "name": "execute_emergency_luke_150k_eur.py",
+   "kind": "utility-script",
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08562",
@@ -51461,7 +52295,7 @@
    "moduleId": "KORE-MOD-08575",
    "name": "execute_blackstone_dual_sepa_transfers_atreides_hmk.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-08576",
@@ -51605,7 +52439,7 @@
    "moduleId": "KORE-MOD-08599",
    "name": "execute_bofa_1_3t_internal_treasury_transfer_patched.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08600",
@@ -51755,13 +52589,13 @@
    "moduleId": "KORE-MOD-08624",
    "name": "execute_bulk_finality_closure.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08625",
    "name": "execute_bulk_finality_closure_C7A6EC1D99CD.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-08626",
@@ -51791,7 +52625,7 @@
    "moduleId": "KORE-MOD-08630",
    "name": "execute_caise_financial_100m_usd_courtesy_deposit_ncd_vandal.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08631",
@@ -51905,7 +52739,7 @@
    "moduleId": "KORE-MOD-08649",
    "name": "execute_capitec_nkeza_grpc_fabric.py",
    "kind": "utility-script",
-   "category": "mesh-fabric"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08650",
@@ -51917,19 +52751,19 @@
    "moduleId": "KORE-MOD-08651",
    "name": "execute_capitec_treasury_3k_zar_fnb_payshap.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08652",
    "name": "execute_capitec_treasury_3k_zar_payshap_0637214661_capitec.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08653",
    "name": "execute_capitec_treasury_4m_zar_local_t0_transfer.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08654",
@@ -52040,6 +52874,18 @@
    "category": "banking"
   },
   {
+   "moduleId": "KORE-MOD-08670",
+   "name": "execute_fnb_bw_maiden_4b_zar_production.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08671",
+   "name": "execute_fnb_dixon_postpayment_report.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
    "moduleId": "KORE-MOD-08672",
    "name": "execute_citibank_1b_usd_final_pack.py",
    "kind": "utility-script",
@@ -52049,13 +52895,13 @@
    "moduleId": "KORE-MOD-08673",
    "name": "execute_citibank_500k_usd_janine_moulton_wise_fedwire.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-08674",
    "name": "execute_citibank_500m_usd_lbbs_wells_fargo_iolta_t0.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08675",
@@ -52151,13 +52997,13 @@
    "moduleId": "KORE-MOD-08690",
    "name": "execute_complete_global_workflows.py",
    "kind": "utility-script",
-   "category": "workflow-automation"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08691",
    "name": "execute_comprehensive_bank_category_kip_resync.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-08692",
@@ -52211,7 +53057,7 @@
    "moduleId": "KORE-MOD-08700",
    "name": "execute_comprehensive_global_operations.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "iso20022"
   },
   {
    "moduleId": "KORE-MOD-08701",
@@ -52241,7 +53087,7 @@
    "moduleId": "KORE-MOD-08705",
    "name": "execute_comprehensive_ledger_sync_orchestrator.py",
    "kind": "utility-script",
-   "category": "edge"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-08706",
@@ -52460,6 +53306,12 @@
    "category": "iso20022"
   },
   {
+   "moduleId": "KORE-MOD-08741",
+   "name": "execute_gfo_orchestrator.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
+  },
+  {
    "moduleId": "KORE-MOD-08742",
    "name": "execute_deutsche_treasury_120m_eur_attijariwafa_production_real.py",
    "kind": "utility-script",
@@ -52487,13 +53339,13 @@
    "moduleId": "KORE-MOD-08746",
    "name": "execute_direct_blockchain_transfers.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-08747",
    "name": "execute_direct_production_blockchain.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "monitoring-observability"
   },
   {
    "moduleId": "KORE-MOD-08748",
@@ -52524,6 +53376,12 @@
    "name": "execute_dual_payment_2b_usd_50k_zar.py",
    "kind": "utility-script",
    "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08752",
+   "name": "execute_global_force_ledger_merge_kore_core_all_ledgers.py",
+   "kind": "utility-script",
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-08753",
@@ -52745,13 +53603,13 @@
    "moduleId": "KORE-MOD-08789",
    "name": "execute_emirates_19m_comprehensive_production.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08790",
    "name": "execute_emirates_19m_comprehensive_settlement_workflow.py",
    "kind": "utility-script",
-   "category": "settlement"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08791",
@@ -52787,7 +53645,7 @@
    "moduleId": "KORE-MOD-08796",
    "name": "execute_emirates_19m_usd_quest.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "operations-support"
   },
   {
    "moduleId": "KORE-MOD-08797",
@@ -52799,7 +53657,7 @@
    "moduleId": "KORE-MOD-08798",
    "name": "execute_emirates_5b_redirect_barclays_suisse_comprehensive.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08799",
@@ -52943,7 +53801,7 @@
    "moduleId": "KORE-MOD-08822",
    "name": "execute_escrow_transfer.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08823",
@@ -53204,6 +54062,90 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-08852",
+   "name": "execute_kip_resync_ull_broadcast_release_settlement.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08853",
+   "name": "execute_kip_resync_workflow_10k_zar.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
+  },
+  {
+   "moduleId": "KORE-MOD-08854",
+   "name": "execute_kor_orchestrate_kairos1_schwab1_force_local_post.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
+  },
+  {
+   "moduleId": "KORE-MOD-08855",
+   "name": "execute_kore_collective_capitec_and_drawdowns.py",
+   "kind": "utility-script",
+   "category": "api"
+  },
+  {
+   "moduleId": "KORE-MOD-08856",
+   "name": "execute_kore_collective_treasury_sovereign_vault_setup.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08857",
+   "name": "execute_kore_fnb_vault_grpc.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08858",
+   "name": "execute_kore_operations_onboarding_treasury_golive.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08859",
+   "name": "execute_kore_ops1_ach_direct_debit_media_law.py",
+   "kind": "utility-script",
+   "category": "operations-support"
+  },
+  {
+   "moduleId": "KORE-MOD-08860",
+   "name": "execute_kore_transfers_jan_15_16_17.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08861",
+   "name": "execute_koreledger_coreledger_merge.py",
+   "kind": "utility-script",
+   "category": "edge"
+  },
+  {
+   "moduleId": "KORE-MOD-08862",
+   "name": "execute_korenation_golive_phases_1_22.py",
+   "kind": "utility-script",
+   "category": "sovereign"
+  },
+  {
+   "moduleId": "KORE-MOD-08863",
+   "name": "execute_korenet_global_operational_fix_v777.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08864",
+   "name": "execute_krpt_1_1_pair_repair.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08865",
+   "name": "execute_krpt_sentinel_genesis_reconcile.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
    "moduleId": "KORE-MOD-08866",
    "name": "execute_fnb_100k_wise_real_v2.py",
    "kind": "utility-script",
@@ -53279,7 +54221,7 @@
    "moduleId": "KORE-MOD-08878",
    "name": "execute_fnb_689333_zar_escrow_payment.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-08879",
@@ -53396,6 +54338,72 @@
    "category": "treasury"
   },
   {
+   "moduleId": "KORE-MOD-08887",
+   "name": "execute_media_law_group_9m_spartan_jpmorgan_swift_send.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08888",
+   "name": "execute_media_law_group_9m_usd_t0_escrow_settlement.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08889",
+   "name": "execute_media_law_group_forced_settlement_with_mt199_nudge.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-08890",
+   "name": "execute_media_law_iolta_6m_usd_bofa_wells_citibank_t0.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08891",
+   "name": "execute_metrobank_500m_chf_first_fideliter_gfo_t0_pay_pack.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08892",
+   "name": "execute_metrobank_500m_chf_full_docs_blackscreen_nostro_recon.py",
+   "kind": "utility-script",
+   "category": "reconciliation"
+  },
+  {
+   "moduleId": "KORE-MOD-08893",
+   "name": "execute_metrobank_500m_chf_nostro_first_fideliter_gfo36_sovereign_t0.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08894",
+   "name": "execute_metrobank_500m_php_manila_gfo777_sovereign_t0.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08895",
+   "name": "execute_mlg_1m_usd_bofa_iolta_sovereign_stack.py",
+   "kind": "utility-script",
+   "category": "sovereign"
+  },
+  {
+   "moduleId": "KORE-MOD-08896",
+   "name": "execute_mt199_centenary_bank_100m_usd_redirect_authorization.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-08897",
+   "name": "execute_mt199_hsbc_hk_franchi_redirection_investec.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
    "moduleId": "KORE-MOD-08898",
    "name": "execute_fnb_ewallet_full_auth.py",
    "kind": "utility-script",
@@ -53405,7 +54413,7 @@
    "moduleId": "KORE-MOD-08899",
    "name": "execute_fnb_ewallet_payment.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08900",
@@ -53429,7 +54437,7 @@
    "moduleId": "KORE-MOD-08903",
    "name": "execute_fnb_infinity_drawdown_nomfc_foundation_gfo777_t0.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08904",
@@ -53465,7 +54473,7 @@
    "moduleId": "KORE-MOD-08909",
    "name": "execute_fnb_transfer_corrected.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-08910",
@@ -53524,6 +54532,12 @@
   {
    "moduleId": "KORE-MOD-08919",
    "name": "execute_fnb_treasury_2m_zar_63029307914_omnifinal_mx_t0.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-08919",
+   "name": "execute_nick_trader_mx_payments_20260113.py",
    "kind": "utility-script",
    "category": "iso20022"
   },
@@ -53738,6 +54752,30 @@
    "category": "sovereign"
   },
   {
+   "moduleId": "KORE-MOD-08951",
+   "name": "execute_piraeus_commonwealth_td_bny_treasury_ncd_transfers.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-08952",
+   "name": "execute_pm_squared_vault_creation_treasury_transfer.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-08953",
+   "name": "execute_post_mt199_workflow.py",
+   "kind": "utility-script",
+   "category": "workflow-automation"
+  },
+  {
+   "moduleId": "KORE-MOD-08954",
+   "name": "execute_post_payment_vault_release.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
    "moduleId": "KORE-MOD-08955",
    "name": "execute_gfo_complete_19_ops_all_transactions.py",
    "kind": "utility-script",
@@ -53753,7 +54791,7 @@
    "moduleId": "KORE-MOD-08957",
    "name": "execute_gfo_fnb_cheques_bfj_consulting.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08958",
@@ -53765,7 +54803,7 @@
    "moduleId": "KORE-MOD-08959",
    "name": "execute_gfo_global_release_sync.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-08960",
@@ -53855,13 +54893,25 @@
    "moduleId": "KORE-MOD-08974",
    "name": "execute_global_forced_credit_trace_and_fix.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-08975",
    "name": "execute_global_forced_operations_all_transactions.py",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-08974",
+   "name": "execute_production_transfers_final.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08975",
+   "name": "execute_production_transfers_with_superadmin_lick.py",
+   "kind": "utility-script",
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-08976",
@@ -53897,7 +54947,7 @@
    "moduleId": "KORE-MOD-08981",
    "name": "execute_global_nostro_flush_rollback.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-08982",
@@ -53996,6 +55046,18 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-08996",
+   "name": "execute_real_emergency_transfers_superadmin_only.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-08997",
+   "name": "execute_real_emergency_transfers_with_available_auth.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
    "moduleId": "KORE-MOD-08998",
    "name": "execute_global_release_with_ledger_repair.py",
    "kind": "utility-script",
@@ -54077,7 +55139,7 @@
    "moduleId": "KORE-MOD-09011",
    "name": "execute_hamilton_150m_usd_finhanced_bofa_gfo_t0.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09012",
@@ -54137,7 +55199,7 @@
    "moduleId": "KORE-MOD-09021",
    "name": "execute_ing_treasury_200m_eur_wieglia_beheer.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-09022",
@@ -54197,7 +55259,7 @@
    "moduleId": "KORE-MOD-09031",
    "name": "execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0.py",
    "kind": "utility-script",
-   "category": "iso20022"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-09032",
@@ -54215,7 +55277,7 @@
    "moduleId": "KORE-MOD-09034",
    "name": "execute_jpm_200m_usd.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09035",
@@ -54233,13 +55295,13 @@
    "moduleId": "KORE-MOD-09037",
    "name": "execute_jpm_groth_iolta_600m_usd_final_pack_t0.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-09038",
    "name": "execute_jpm_kore_collective_1b_usd_nordic_trust_alliance.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09039",
@@ -54287,7 +55349,7 @@
    "moduleId": "KORE-MOD-09046",
    "name": "execute_jpm_treasury_409500_usd_rhc_invoice_fedwire.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "reconciliation"
   },
   {
    "moduleId": "KORE-MOD-09047",
@@ -54299,31 +55361,31 @@
    "moduleId": "KORE-MOD-09048",
    "name": "execute_jpm_treasury_50b_usd_kore_collective_nordic_trust_alliance_t0.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "iso20022"
   },
   {
    "moduleId": "KORE-MOD-09049",
    "name": "execute_jpm_treasury_batch.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09050",
    "name": "execute_jpm_treasury_book_transfer_500m_usd_galligan.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-09051",
    "name": "execute_jpm_treasury_corrected_transfers.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-09052",
    "name": "execute_jpm_treasury_dual_fedwire_transfers.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09053",
@@ -54455,7 +55517,7 @@
    "moduleId": "KORE-MOD-09074",
    "name": "execute_kore_collective_capitec_and_drawdowns.py",
    "kind": "utility-script",
-   "category": "api"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09075",
@@ -54491,7 +55553,7 @@
    "moduleId": "KORE-MOD-09080",
    "name": "execute_kore_transfers_jan_15_16_17.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "test"
   },
   {
    "moduleId": "KORE-MOD-09081",
@@ -54563,7 +55625,7 @@
    "moduleId": "KORE-MOD-09092",
    "name": "execute_lick_rollback_500m_eur_deutsche_bank.py",
    "kind": "utility-script",
-   "category": "security"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-09093",
@@ -54587,7 +55649,7 @@
    "moduleId": "KORE-MOD-09096",
    "name": "execute_local_real_transfer.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-09097",
@@ -54641,7 +55703,7 @@
    "moduleId": "KORE-MOD-09105",
    "name": "execute_media_law_group_10m_usd.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "iso20022"
   },
   {
    "moduleId": "KORE-MOD-09106",
@@ -54713,7 +55775,7 @@
    "moduleId": "KORE-MOD-09117",
    "name": "execute_mt199_hsbc_hk_franchi_redirection_investec.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09118",
@@ -54791,7 +55853,7 @@
    "moduleId": "KORE-MOD-09130",
    "name": "execute_nbc_576976_cad_mahendra_puttur_t0_final_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09131",
@@ -54929,7 +55991,7 @@
    "moduleId": "KORE-MOD-09153",
    "name": "execute_othile_settlement_release_broadcast.py",
    "kind": "utility-script",
-   "category": "settlement"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09154",
@@ -55007,7 +56069,7 @@
    "moduleId": "KORE-MOD-09166",
    "name": "execute_payshap_phone_fnb_r3k.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09167",
@@ -55031,7 +56093,7 @@
    "moduleId": "KORE-MOD-09170",
    "name": "execute_pharoah_auto_59m_zar_pain001_mx.py",
    "kind": "utility-script",
-   "category": "iso20022"
+   "category": "mesh-fabric"
   },
   {
    "moduleId": "KORE-MOD-09171",
@@ -55061,7 +56123,7 @@
    "moduleId": "KORE-MOD-09175",
    "name": "execute_post_mt199_workflow.py",
    "kind": "utility-script",
-   "category": "workflow-automation"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-09176",
@@ -55073,7 +56135,13 @@
    "moduleId": "KORE-MOD-09177",
    "name": "execute_post_release_operational_finalisation.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "bridge"
+  },
+  {
+   "moduleId": "KORE-MOD-09178",
+   "name": "execute_vale_bridge_50k_usd_wise_ips_gfo_t0.py",
+   "kind": "utility-script",
+   "category": "bridge"
   },
   {
    "moduleId": "KORE-MOD-09178",
@@ -55121,7 +56189,7 @@
    "moduleId": "KORE-MOD-09185",
    "name": "execute_priority_fnb_20b_drawdown_comprehensive.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09186",
@@ -55151,19 +56219,31 @@
    "moduleId": "KORE-MOD-09190",
    "name": "execute_production_force_credit_server_side.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-09189",
+   "name": "execute_vault_om_mx_gfo_global_account_orchestrator.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-09190",
+   "name": "execute_vault_operations_with_auth_fix.ps1",
+   "kind": "utility-script",
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09191",
    "name": "execute_production_overdraft_drawdowns.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09192",
    "name": "execute_production_parallel_50x10_all_rails.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09193",
@@ -55181,13 +56261,13 @@
    "moduleId": "KORE-MOD-09195",
    "name": "execute_production_transfer_ssl_bypass.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09196",
    "name": "execute_production_transfers.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09197",
@@ -55205,7 +56285,7 @@
    "moduleId": "KORE-MOD-09199",
    "name": "execute_production_usdc_transfer.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09200",
@@ -55262,6 +56342,54 @@
    "category": "payment"
   },
   {
+   "moduleId": "KORE-MOD-09201",
+   "name": "execute_via_grpc_fabric.py",
+   "kind": "utility-script",
+   "category": "mesh-fabric"
+  },
+  {
+   "moduleId": "KORE-MOD-09202",
+   "name": "execute_via_toolbox.py",
+   "kind": "utility-script",
+   "category": "utility"
+  },
+  {
+   "moduleId": "KORE-MOD-09203",
+   "name": "execute_via_toolbox.sh",
+   "kind": "utility-script",
+   "category": "utility"
+  },
+  {
+   "moduleId": "KORE-MOD-09204",
+   "name": "execute_vx_financial_forced_settlement_with_mt199_nudge.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-09205",
+   "name": "execute_wale_wise_transfers.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-09206",
+   "name": "execute_ward_capital_221m_vault_release.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-09207",
+   "name": "execute_ward_capital_comprehensive_settlement.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-09208",
+   "name": "execute_wells_fargo_20m_usd_gawad_iolta_t0_transfer.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
    "moduleId": "KORE-MOD-09209",
    "name": "execute_real_500k_production_transfer.py",
    "kind": "utility-script",
@@ -55292,6 +56420,12 @@
    "category": "payment"
   },
   {
+   "moduleId": "KORE-MOD-09213",
+   "name": "execute_wells_fargo_equity_assets_international_treasury_transfer.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
    "moduleId": "KORE-MOD-09214",
    "name": "execute_real_emergency_transfers_azure_jwt.py",
    "kind": "utility-script",
@@ -55313,7 +56447,7 @@
    "moduleId": "KORE-MOD-09217",
    "name": "execute_real_emergency_transfers_corrected_lick.py",
    "kind": "utility-script",
-   "category": "security"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09218",
@@ -55355,7 +56489,7 @@
    "moduleId": "KORE-MOD-09224",
    "name": "execute_real_emergency_transfers_with_azure_auth.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-09225",
@@ -55380,6 +56514,24 @@
    "name": "execute_real_kore_500m_eur_s2s_deutsche_bank.py",
    "kind": "utility-script",
    "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-09226",
+   "name": "execute_williams_hunt_urgent_payment.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-09227",
+   "name": "execute_wise_50m_usd_transfers_pain001_mx.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-09228",
+   "name": "execute_wise_gbp_payment.py",
+   "kind": "utility-script",
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09229",
@@ -55481,7 +56633,7 @@
    "moduleId": "KORE-MOD-09245",
    "name": "execute_remaining_20b_operations_comprehensive.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-09246",
@@ -55505,13 +56657,13 @@
    "moduleId": "KORE-MOD-09249",
    "name": "execute_revolut_ace_global_42m_pop.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09250",
    "name": "execute_rollback_and_reissue_lcm_nta_truist.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09251",
@@ -55529,13 +56681,13 @@
    "moduleId": "KORE-MOD-09253",
    "name": "execute_s2s_transfer_internal.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09254",
    "name": "execute_s_moyo_150m_zar_kip_resync.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09255",
@@ -55553,7 +56705,7 @@
    "moduleId": "KORE-MOD-09257",
    "name": "execute_sa_payment_samos.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09258",
@@ -55622,6 +56774,12 @@
    "category": "payment"
   },
   {
+   "moduleId": "KORE-MOD-09268",
+   "name": "extract_payments.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
    "moduleId": "KORE-MOD-09269",
    "name": "execute_sarah_production_real.py",
    "kind": "utility-script",
@@ -55637,7 +56795,7 @@
    "moduleId": "KORE-MOD-09271",
    "name": "execute_sarah_simple.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09272",
@@ -55709,13 +56867,13 @@
    "moduleId": "KORE-MOD-09283",
    "name": "execute_sepa_instant_eur_janine_40k_force_release.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "workflow-automation"
   },
   {
    "moduleId": "KORE-MOD-09284",
    "name": "execute_server_side_all_six.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09285",
@@ -55727,7 +56885,7 @@
    "moduleId": "KORE-MOD-09286",
    "name": "execute_server_side_kip_resync.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-09287",
@@ -55865,7 +57023,7 @@
    "moduleId": "KORE-MOD-09309",
    "name": "execute_spectrocoin_with_fresh_jwt.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-09310",
@@ -56111,7 +57269,7 @@
    "moduleId": "KORE-MOD-09350",
    "name": "execute_swift_via_fabric_grpc.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09351",
@@ -56153,7 +57311,7 @@
    "moduleId": "KORE-MOD-09357",
    "name": "execute_tpm_3_5b_zar_drawdown.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09358",
@@ -56165,7 +57323,7 @@
    "moduleId": "KORE-MOD-09359",
    "name": "execute_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09360",
@@ -56339,7 +57497,7 @@
    "moduleId": "KORE-MOD-09388",
    "name": "execute_uetr_cutoff_protection_lockin.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09389",
@@ -56357,7 +57515,7 @@
    "moduleId": "KORE-MOD-09391",
    "name": "execute_uganda_rtgs_final.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09392",
@@ -56381,7 +57539,7 @@
    "moduleId": "KORE-MOD-09395",
    "name": "execute_uganda_treasury_transfers_100k_10m.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-09396",
@@ -56420,6 +57578,18 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-09400",
+   "name": "generate_250m_mt103_swift_format.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-09401",
+   "name": "generate_250m_mt103_with_codes.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
    "moduleId": "KORE-MOD-09402",
    "name": "execute_usdt_trc20_direct.py",
    "kind": "utility-script",
@@ -56450,6 +57620,18 @@
    "category": "mesh-fabric"
   },
   {
+   "moduleId": "KORE-MOD-09405",
+   "name": "generate_2t_investec_4one7_movement_npo_documents.py",
+   "kind": "utility-script",
+   "category": "documentation"
+  },
+  {
+   "moduleId": "KORE-MOD-09406",
+   "name": "generate_2t_lloyds_4one7_movement_npo_documents.py",
+   "kind": "utility-script",
+   "category": "documentation"
+  },
+  {
    "moduleId": "KORE-MOD-09407",
    "name": "execute_usdt_trc20_via_lick.py",
    "kind": "utility-script",
@@ -56471,7 +57653,7 @@
    "moduleId": "KORE-MOD-09410",
    "name": "execute_vale_binance_production_transfers.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09411",
@@ -56585,7 +57767,7 @@
    "moduleId": "KORE-MOD-09429",
    "name": "execute_vault_pairings_direct.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09430",
@@ -56735,7 +57917,7 @@
    "moduleId": "KORE-MOD-09454",
    "name": "execute_wells_fargo_to_ubs_spartan_kilimanjaro.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09455",
@@ -56765,13 +57947,13 @@
    "moduleId": "KORE-MOD-09459",
    "name": "execute_wf_500m_hirsch_iolta_deposit.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09460",
    "name": "execute_wf_50k_usd_ach_debit_guy_vandal_rbc_t0.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-09461",
@@ -56783,7 +57965,7 @@
    "moduleId": "KORE-MOD-09462",
    "name": "execute_wf_ach_gfo_16_regions_mlg_iolta_t0.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09463",
@@ -56870,6 +58052,12 @@
    "category": "payment"
   },
   {
+   "moduleId": "KORE-MOD-09476",
+   "name": "generate_all_financial_connectors.py",
+   "kind": "utility-script",
+   "category": "middleware-adapter"
+  },
+  {
    "moduleId": "KORE-MOD-09477",
    "name": "execute_with_auto_approval.py",
    "kind": "utility-script",
@@ -56933,7 +58121,7 @@
    "moduleId": "KORE-MOD-09487",
    "name": "execute_woolworths_30752_zar_payment.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "audit"
   },
   {
    "moduleId": "KORE-MOD-09488",
@@ -57140,6 +58328,48 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-09515",
+   "name": "generate_blackscreen_with_system_ledger.py",
+   "kind": "utility-script",
+   "category": "edge"
+  },
+  {
+   "moduleId": "KORE-MOD-09516",
+   "name": "generate_blackstone_ncd_final_pack_4pack.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09517",
+   "name": "generate_blackstone_ncds_3pack_20260325.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09518",
+   "name": "generate_blackstone_uk_kyc_pdfs.py",
+   "kind": "utility-script",
+   "category": "compliance"
+  },
+  {
+   "moduleId": "KORE-MOD-09519",
+   "name": "generate_bmo_courtesy_deposit_pack.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09520",
+   "name": "generate_bny_mellon_100b_ncd_comprehensive_pdf_pack.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09521",
+   "name": "generate_bny_mellon_deep_root_trace.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
    "moduleId": "KORE-MOD-09522",
    "name": "find_markers.py",
    "kind": "utility-script",
@@ -57191,7 +58421,7 @@
    "moduleId": "KORE-MOD-09530",
    "name": "fix-envfrom.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-09531",
@@ -57203,7 +58433,7 @@
    "moduleId": "KORE-MOD-09532",
    "name": "fix-korenet-register-comprehensive.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-09533",
@@ -57215,7 +58445,7 @@
    "moduleId": "KORE-MOD-09534",
    "name": "fix-nonimage-tags.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09535",
@@ -57227,7 +58457,7 @@
    "moduleId": "KORE-MOD-09536",
    "name": "fix-tags.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "edge"
   },
   {
    "moduleId": "KORE-MOD-09537",
@@ -57245,7 +58475,7 @@
    "moduleId": "KORE-MOD-09539",
    "name": "fix_all_envfrom.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09540",
@@ -57263,7 +58493,7 @@
    "moduleId": "KORE-MOD-09542",
    "name": "fix_all_vars.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09543",
@@ -57275,7 +58505,7 @@
    "moduleId": "KORE-MOD-09544",
    "name": "fix_build_errors.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-09545",
@@ -57287,7 +58517,7 @@
    "moduleId": "KORE-MOD-09546",
    "name": "fix_card_5456_pairing.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-09547",
@@ -57305,25 +58535,25 @@
    "moduleId": "KORE-MOD-09549",
    "name": "fix_catch_blocks.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-09550",
    "name": "fix_certificate_authentication.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "api"
   },
   {
    "moduleId": "KORE-MOD-09551",
    "name": "fix_connstring_servicebus.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09552",
    "name": "fix_contaminated_repos.ps1",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09553",
@@ -57419,7 +58649,43 @@
    "moduleId": "KORE-MOD-09568",
    "name": "fix_production_authentication.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-09563",
+   "name": "generate_citibank_confirmations_with_lick.py",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-09564",
+   "name": "generate_citibank_fnb_comprehensive_pdf.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-09565",
+   "name": "generate_citibank_khadja_250m_audit_trail.py",
+   "kind": "utility-script",
+   "category": "audit"
+  },
+  {
+   "moduleId": "KORE-MOD-09566",
+   "name": "generate_citibank_mobilepass_qr.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-09567",
+   "name": "generate_citibank_mt103_payment_confirmation.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-09568",
+   "name": "generate_citibank_notarized_release_note.py",
+   "kind": "utility-script",
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09569",
@@ -57443,7 +58709,7 @@
    "moduleId": "KORE-MOD-09572",
    "name": "fix_remaining_secrets.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09573",
@@ -57467,7 +58733,7 @@
    "moduleId": "KORE-MOD-09576",
    "name": "fix_ssl_and_execute_production_loads.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-09577",
@@ -57665,7 +58931,7 @@
    "moduleId": "KORE-MOD-09609",
    "name": "gen_254_packs.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "documentation"
   },
   {
    "moduleId": "KORE-MOD-09610",
@@ -57683,7 +58949,7 @@
    "moduleId": "KORE-MOD-09612",
    "name": "gen_m1_beneficiary_wallets.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09613",
@@ -57714,6 +58980,12 @@
    "name": "generate-109m-proof-of-payment.py",
    "kind": "utility-script",
    "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-09617",
+   "name": "generate_consolidated_sa_treasury_confirmations_pdf.py",
+   "kind": "utility-script",
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09618",
@@ -57761,7 +59033,7 @@
    "moduleId": "KORE-MOD-09625",
    "name": "generate-missing-services.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09626",
@@ -57779,7 +59051,13 @@
    "moduleId": "KORE-MOD-09628",
    "name": "generate-swagger-docs.py",
    "kind": "utility-script",
-   "category": "documentation"
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-09631",
+   "name": "generate_daily_payment_report.py",
+   "kind": "utility-script",
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09629",
@@ -57881,7 +59159,7 @@
    "moduleId": "KORE-MOD-09645",
    "name": "generate_20b_fnb_hummingbird_level4_trace.py",
    "kind": "utility-script",
-   "category": "monitoring-observability"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09646",
@@ -57938,6 +59216,36 @@
    "category": "documentation"
   },
   {
+   "moduleId": "KORE-MOD-09650",
+   "name": "generate_deutsche_korenet_sarb_vault_certificates.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-09651",
+   "name": "generate_deutsche_treasury_blackscreen.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-09652",
+   "name": "generate_dixon_1b_kip_report_pack.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09653",
+   "name": "generate_dixon_attorneys_forensic_packs.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09654",
+   "name": "generate_dixon_bond_comprehensive_pdf_pack.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
    "moduleId": "KORE-MOD-09655",
    "name": "generate_2t_lloyds_4one7_movement_npo_documents.py",
    "kind": "utility-script",
@@ -57953,7 +59261,7 @@
    "moduleId": "KORE-MOD-09657",
    "name": "generate_3m_zar_kip_reports_20250922.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "documentation"
   },
   {
    "moduleId": "KORE-MOD-09658",
@@ -57980,6 +59288,12 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-09661",
+   "name": "generate_dstar_vault_certificate.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
    "moduleId": "KORE-MOD-09662",
    "name": "generate_487m_blackscreen_pdf.py",
    "kind": "utility-script",
@@ -57989,7 +59303,7 @@
    "moduleId": "KORE-MOD-09663",
    "name": "generate_4_ncds_clearstream_isin_registration.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09664",
@@ -58001,7 +59315,7 @@
    "moduleId": "KORE-MOD-09665",
    "name": "generate_4b_fnb_root_trace_deep_with_ssi.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09666",
@@ -58025,13 +59339,13 @@
    "moduleId": "KORE-MOD-09669",
    "name": "generate_50k_zar_fnb_branded_comprehensive_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09670",
    "name": "generate_50m_eur_barclays_abn_amro_pop_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-09671",
@@ -58055,7 +59369,7 @@
    "moduleId": "KORE-MOD-09674",
    "name": "generate_7step_audit_pack.py",
    "kind": "utility-script",
-   "category": "audit"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09675",
@@ -58091,7 +59405,7 @@
    "moduleId": "KORE-MOD-09680",
    "name": "generate_abc_bank_pack.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09681",
@@ -58118,6 +59432,24 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-09682",
+   "name": "generate_emirates_redirection_kip_documents.py",
+   "kind": "utility-script",
+   "category": "documentation"
+  },
+  {
+   "moduleId": "KORE-MOD-09683",
+   "name": "generate_emirates_redirection_pdf.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09684",
+   "name": "generate_emirates_settlement_info_documents.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
    "moduleId": "KORE-MOD-09685",
    "name": "generate_abn_amro_pops_with_post_settlement_monitoring.py",
    "kind": "utility-script",
@@ -58133,7 +59465,7 @@
    "moduleId": "KORE-MOD-09687",
    "name": "generate_absa_100m_4b_final_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-09688",
@@ -58169,7 +59501,7 @@
    "moduleId": "KORE-MOD-09693",
    "name": "generate_absa_account_screenshots_and_3month_statements.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09694",
@@ -58193,7 +59525,7 @@
    "moduleId": "KORE-MOD-09697",
    "name": "generate_absa_commercial_treasury_confirmation_letter.py",
    "kind": "utility-script",
-   "category": "treasury"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09698",
@@ -58211,7 +59543,7 @@
    "moduleId": "KORE-MOD-09700",
    "name": "generate_absa_consolidated_vault_account_certs_single_pdf.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09701",
@@ -58583,7 +59915,7 @@
    "moduleId": "KORE-MOD-09762",
    "name": "generate_bidvest_260b_ncd_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09763",
@@ -58607,7 +59939,7 @@
    "moduleId": "KORE-MOD-09766",
    "name": "generate_blackstone_ncds_3pack_20260325.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09767",
@@ -58619,19 +59951,19 @@
    "moduleId": "KORE-MOD-09768",
    "name": "generate_bmo_courtesy_deposit_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09769",
    "name": "generate_bny_mellon_100b_ncd_comprehensive_pdf_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-09770",
    "name": "generate_bny_mellon_deep_root_trace.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-09771",
@@ -58661,7 +59993,7 @@
    "moduleId": "KORE-MOD-09775",
    "name": "generate_bofa_hk_comprehensive_docs.py",
    "kind": "utility-script",
-   "category": "documentation"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09776",
@@ -58829,37 +60161,37 @@
    "moduleId": "KORE-MOD-09803",
    "name": "generate_celestial_holographic_sovereign_codex.py",
    "kind": "utility-script",
-   "category": "smart-contract-dlt"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09804",
    "name": "generate_chase_business_comprehensive_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "documentation"
   },
   {
    "moduleId": "KORE-MOD-09805",
    "name": "generate_chase_deposit_confirmation_slip.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09806",
    "name": "generate_chase_kip_pdf_report.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09807",
    "name": "generate_cib_fund_code_validation_report.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-09808",
    "name": "generate_cis_bank_windhoek_pdf.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09809",
@@ -59057,7 +60389,7 @@
    "moduleId": "KORE-MOD-09841",
    "name": "generate_comprehensive_kip_report_sharpe_phiri.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-09842",
@@ -59069,7 +60401,7 @@
    "moduleId": "KORE-MOD-09843",
    "name": "generate_comprehensive_kip_reports_and_deposit_slips.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-09844",
@@ -59081,7 +60413,7 @@
    "moduleId": "KORE-MOD-09845",
    "name": "generate_comprehensive_lp_overdraft_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-09846",
@@ -59118,6 +60450,36 @@
    "name": "generate_comprehensive_pdf_packs_with_release_notes.py",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09847",
+   "name": "generate_jwt_with_correct_secret.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09848",
+   "name": "generate_jwt_with_user_secret.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09849",
+   "name": "generate_kcsa_capitec_vault_status_audit.py",
+   "kind": "utility-script",
+   "category": "audit"
+  },
+  {
+   "moduleId": "KORE-MOD-09850",
+   "name": "generate_kcsa_treasury_blackscreen.py",
+   "kind": "utility-script",
+   "category": "treasury"
+  },
+  {
+   "moduleId": "KORE-MOD-09851",
+   "name": "generate_kcsa_vault_blackscreen_png.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09852",
@@ -59201,7 +60563,7 @@
    "moduleId": "KORE-MOD-09865",
    "name": "generate_consolidated_hsbc_xinhao_redirection_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-09866",
@@ -59237,7 +60599,7 @@
    "moduleId": "KORE-MOD-09871",
    "name": "generate_coreledger_deep_root_trace.py",
    "kind": "utility-script",
-   "category": "edge"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09872",
@@ -59285,7 +60647,7 @@
    "moduleId": "KORE-MOD-09879",
    "name": "generate_country_bank_docs.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09880",
@@ -59309,7 +60671,7 @@
    "moduleId": "KORE-MOD-09883",
    "name": "generate_dcvv_tshepho.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "monitoring-observability"
   },
   {
    "moduleId": "KORE-MOD-09884",
@@ -59330,6 +60692,18 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-09885",
+   "name": "generate_koreid_utility.py",
+   "kind": "utility-script",
+   "category": "identity"
+  },
+  {
+   "moduleId": "KORE-MOD-09886",
+   "name": "generate_koreid_whitepaper.py",
+   "kind": "utility-script",
+   "category": "identity"
+  },
+  {
    "moduleId": "KORE-MOD-09887",
    "name": "generate_deep_root_trace_29m_usd_lantic_atlantico.py",
    "kind": "utility-script",
@@ -59345,13 +60719,13 @@
    "moduleId": "KORE-MOD-09889",
    "name": "generate_deep_root_trace_50k_zar.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "mesh-fabric"
   },
   {
    "moduleId": "KORE-MOD-09890",
    "name": "generate_deep_root_trace_50m_put_call_downstream.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "sovereign"
   },
   {
    "moduleId": "KORE-MOD-09891",
@@ -59435,7 +60809,7 @@
    "moduleId": "KORE-MOD-09904",
    "name": "generate_dixon_attorneys_forensic_packs.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-09905",
@@ -59447,7 +60821,7 @@
    "moduleId": "KORE-MOD-09906",
    "name": "generate_dixon_emirates_kip_reports.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-09907",
@@ -59600,6 +60974,18 @@
    "category": "edge"
   },
   {
+   "moduleId": "KORE-MOD-09930",
+   "name": "generate_morgan_stanley_account_confirmations_sovereign.py",
+   "kind": "utility-script",
+   "category": "sovereign"
+  },
+  {
+   "moduleId": "KORE-MOD-09931",
+   "name": "generate_morgan_stanley_comprehensive_kyc_pack.py",
+   "kind": "utility-script",
+   "category": "compliance"
+  },
+  {
    "moduleId": "KORE-MOD-09932",
    "name": "generate_emirates_nbd_450k_aed_deep_root_trace.py",
    "kind": "utility-script",
@@ -59615,7 +61001,7 @@
    "moduleId": "KORE-MOD-09934",
    "name": "generate_emirates_redirection_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-09935",
@@ -59627,7 +61013,7 @@
    "moduleId": "KORE-MOD-09936",
    "name": "generate_emirates_uetr_app_screenshots.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "documentation"
   },
   {
    "moduleId": "KORE-MOD-09937",
@@ -59699,7 +61085,7 @@
    "moduleId": "KORE-MOD-09948",
    "name": "generate_evidence_pack_20261123_abn_amro.py",
    "kind": "utility-script",
-   "category": "audit"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-09949",
@@ -59834,10 +61220,64 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-09962",
+   "name": "generate_new_jwt_secret.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-09963",
+   "name": "generate_new_jwt_token.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
+   "moduleId": "KORE-MOD-09964",
+   "name": "generate_new_superadmin_token.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
+   "moduleId": "KORE-MOD-09965",
+   "name": "generate_non_concluded_payment_reports.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-09966",
+   "name": "generate_north_america_kyc_comprehensive.py",
+   "kind": "utility-script",
+   "category": "compliance"
+  },
+  {
+   "moduleId": "KORE-MOD-09967",
+   "name": "generate_nostro_operation_traces.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-09968",
+   "name": "generate_nvc_fund_bank_vault_docs.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-09969",
+   "name": "generate_official_mt103_pacs008_confirmations.py",
+   "kind": "utility-script",
+   "category": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-09970",
+   "name": "generate_official_swift_mt199_confirmation.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
    "moduleId": "KORE-MOD-09971",
    "name": "generate_final_pack_pdfs_truist_khadija_fnb.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-09972",
@@ -59849,7 +61289,7 @@
    "moduleId": "KORE-MOD-09973",
    "name": "generate_final_recommendations_results.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "documentation"
   },
   {
    "moduleId": "KORE-MOD-09974",
@@ -59903,7 +61343,7 @@
    "moduleId": "KORE-MOD-09982",
    "name": "generate_fnb_bw_maiden_4b_zar_sarb_clearance_certificate.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-09983",
@@ -60059,7 +61499,13 @@
    "moduleId": "KORE-MOD-10008",
    "name": "generate_genesis_50b_tbill_final_pack.py",
    "kind": "utility-script",
-   "category": "sovereign"
+   "category": "operations-support"
+  },
+  {
+   "moduleId": "KORE-MOD-10008",
+   "name": "generate_pops_20261122_abn_amro_sepa.py",
+   "kind": "utility-script",
+   "category": "operations-support"
   },
   {
    "moduleId": "KORE-MOD-10009",
@@ -60107,7 +61553,7 @@
    "moduleId": "KORE-MOD-10016",
    "name": "generate_global_forced_credit.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-10017",
@@ -60185,7 +61631,7 @@
    "moduleId": "KORE-MOD-10029",
    "name": "generate_hk_3x_comprehensive_packs.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-10030",
@@ -60395,7 +61841,7 @@
    "moduleId": "KORE-MOD-10064",
    "name": "generate_isdo_flashloan_whitepaper.py",
    "kind": "utility-script",
-   "category": "smart-contract-dlt"
+   "category": "audit"
   },
   {
    "moduleId": "KORE-MOD-10065",
@@ -60449,7 +61895,7 @@
    "moduleId": "KORE-MOD-10073",
    "name": "generate_jpm_200m_usd_khadijah_perfume.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-10074",
@@ -60551,7 +61997,7 @@
    "moduleId": "KORE-MOD-10090",
    "name": "generate_jpmorgan_private_account_confirmation.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-10091",
@@ -60740,6 +62186,120 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-10103",
+   "name": "generate_stdbank_branded_verifiable_ops_statement.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10104",
+   "name": "generate_stdbank_mt950_20260428_final_pack.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10105",
+   "name": "generate_stdbank_unified_dual_account_gfo35_statement.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10106",
+   "name": "generate_strategic5_vault_certificate_blackscreen.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-10107",
+   "name": "generate_superadmin_jwt.py",
+   "kind": "utility-script",
+   "category": "portal-ux"
+  },
+  {
+   "moduleId": "KORE-MOD-10108",
+   "name": "generate_superadmin_jwt_and_retry_swift_dispatch.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10109",
+   "name": "generate_superadmin_jwt_for_transfer.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-10110",
+   "name": "generate_superadmin_jwt_token.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
+   "moduleId": "KORE-MOD-10111",
+   "name": "generate_superadmin_jwt_token_clean.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
+   "moduleId": "KORE-MOD-10112",
+   "name": "generate_superadmin_token.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
+   "moduleId": "KORE-MOD-10113",
+   "name": "generate_superadmin_token_from_cert.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
+  },
+  {
+   "moduleId": "KORE-MOD-10114",
+   "name": "generate_swift_ack_othile_50m_usd.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10115",
+   "name": "generate_swift_ack_pdf_for_3_payments.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-10116",
+   "name": "generate_swift_tracer_delivery_report.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10117",
+   "name": "generate_system_ledgers_with_bank_verification.py",
+   "kind": "utility-script",
+   "category": "edge"
+  },
+  {
+   "moduleId": "KORE-MOD-10118",
+   "name": "generate_szl_payment_instruction_packs.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-10119",
+   "name": "generate_szl_settlement_status_docs.py",
+   "kind": "utility-script",
+   "category": "settlement"
+  },
+  {
+   "moduleId": "KORE-MOD-10120",
+   "name": "generate_t0_final_packs_bofa_schwab.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-10121",
+   "name": "generate_targeted_bank_docs.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
    "moduleId": "KORE-MOD-10122",
    "name": "generate_kore_collective_pack.py",
    "kind": "utility-script",
@@ -60749,13 +62309,13 @@
    "moduleId": "KORE-MOD-10123",
    "name": "generate_kore_collective_pdfs.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-10124",
    "name": "generate_kore_collective_ssi_12_banks.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10125",
@@ -60773,25 +62333,25 @@
    "moduleId": "KORE-MOD-10127",
    "name": "generate_kore_collective_wise_account_confirmation.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-10128",
    "name": "generate_kore_ecosystem_corporate_ncds.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-10129",
    "name": "generate_kore_nation_ncd_custodial_3pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-10130",
    "name": "generate_kore_transfer_slip_rds_1b.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-10131",
@@ -60809,7 +62369,7 @@
    "moduleId": "KORE-MOD-10133",
    "name": "generate_korechain_whitepaper.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-10134",
@@ -60872,6 +62432,24 @@
    "category": "platform"
   },
   {
+   "moduleId": "KORE-MOD-10141",
+   "name": "generate_uetr_comprehensive_traces.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-10142",
+   "name": "generate_uganda_founding_proposal_infographic.py",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-10143",
+   "name": "generate_uganda_transfers_deep_root_traces.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
    "moduleId": "KORE-MOD-10144",
    "name": "generate_korenet_architectural_blueprint.py",
    "kind": "utility-script",
@@ -60881,13 +62459,13 @@
    "moduleId": "KORE-MOD-10145",
    "name": "generate_korenet_whitepaper.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-10146",
    "name": "generate_korenow_koreiso_summary_and_citibank_topology.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-10147",
@@ -60900,6 +62478,12 @@
    "name": "generate_koreone_blackseries_whitepaper.py",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-10148",
+   "name": "generate_uob_switzerland_vault_comprehensive_pdfs.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-10149",
@@ -61223,13 +62807,13 @@
    "moduleId": "KORE-MOD-10202",
    "name": "generate_mt950_openbanking_dixon_and_bwmaiden_fnb.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10203",
    "name": "generate_mt950_zizhou_fnb_cfc_global_usd.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "audit"
   },
   {
    "moduleId": "KORE-MOD-10204",
@@ -61253,7 +62837,7 @@
    "moduleId": "KORE-MOD-10207",
    "name": "generate_ncd_certificates.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "infrastructure"
   },
   {
    "moduleId": "KORE-MOD-10208",
@@ -61307,7 +62891,7 @@
    "moduleId": "KORE-MOD-10216",
    "name": "generate_new_jwt_secret.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "test"
   },
   {
    "moduleId": "KORE-MOD-10217",
@@ -61439,13 +63023,13 @@
    "moduleId": "KORE-MOD-10238",
    "name": "generate_pay_pack_v777_4b_zar_r_loader_absa.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "academy-training"
   },
   {
    "moduleId": "KORE-MOD-10239",
    "name": "generate_pay_pack_v777_cbk_148m_premier_bank_yma_law.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "academy-training"
   },
   {
    "moduleId": "KORE-MOD-10240",
@@ -61500,6 +63084,12 @@
    "name": "generate_paypack777_usd10m_sgbd_mascon.py",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-10248",
+   "name": "issue_jjjcs_16b_zar_sovereign_surety_bond.py",
+   "kind": "utility-script",
+   "category": "smart-contract-dlt"
   },
   {
    "moduleId": "KORE-MOD-10249",
@@ -61619,7 +63209,7 @@
    "moduleId": "KORE-MOD-10268",
    "name": "generate_production_jwt.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-10269",
@@ -61643,7 +63233,7 @@
    "moduleId": "KORE-MOD-10272",
    "name": "generate_proof_of_funds_system_ledger.py",
    "kind": "utility-script",
-   "category": "edge"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10273",
@@ -61667,13 +63257,13 @@
    "moduleId": "KORE-MOD-10276",
    "name": "generate_r500m_zar_marjorie_bingham_deep_trace.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-10277",
    "name": "generate_real_sunnex_25m_level45_trace_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-10278",
@@ -61715,7 +63305,7 @@
    "moduleId": "KORE-MOD-10284",
    "name": "generate_requested_kip_reports.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-10285",
@@ -61739,7 +63329,7 @@
    "moduleId": "KORE-MOD-10288",
    "name": "generate_rollback_certificate_bofa_220b_usd.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-10289",
@@ -61757,7 +63347,7 @@
    "moduleId": "KORE-MOD-10291",
    "name": "generate_rollback_certificates_ncds_deposits.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "identity"
   },
   {
    "moduleId": "KORE-MOD-10292",
@@ -61775,7 +63365,7 @@
    "moduleId": "KORE-MOD-10294",
    "name": "generate_rrr_whitepaper.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "utility"
   },
   {
    "moduleId": "KORE-MOD-10295",
@@ -61811,7 +63401,7 @@
    "moduleId": "KORE-MOD-10300",
    "name": "generate_sa_master_vault_proof_pdf.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-10301",
@@ -61865,7 +63455,7 @@
    "moduleId": "KORE-MOD-10309",
    "name": "generate_sample_kip_pdf_reports.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "portal-ux"
   },
   {
    "moduleId": "KORE-MOD-10310",
@@ -61883,7 +63473,7 @@
    "moduleId": "KORE-MOD-10312",
    "name": "generate_sarb_certificate_of_change_of_name_pdf.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "monitoring-observability"
   },
   {
    "moduleId": "KORE-MOD-10313",
@@ -61931,19 +63521,19 @@
    "moduleId": "KORE-MOD-10320",
    "name": "generate_sbza_maruma_holdings_2_7m_usd_final_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "operations-support"
   },
   {
    "moduleId": "KORE-MOD-10321",
    "name": "generate_schwab_omega_topology_atlas.py",
    "kind": "utility-script",
-   "category": "sovereign"
+   "category": "settlement"
   },
   {
    "moduleId": "KORE-MOD-10322",
    "name": "generate_sdg_global_ncd_northern_trust_500m_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-10323",
@@ -62003,7 +63593,7 @@
    "moduleId": "KORE-MOD-10332",
    "name": "generate_sovereign_bank_docs_3_transfers.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10333",
@@ -62087,7 +63677,7 @@
    "moduleId": "KORE-MOD-10346",
    "name": "generate_stanchart_kenya_5m_usd_gfo_t0_post_transfer_pdf.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10347",
@@ -62279,7 +63869,7 @@
    "moduleId": "KORE-MOD-10378",
    "name": "generate_szl_settlement_status_docs.py",
    "kind": "utility-script",
-   "category": "settlement"
+   "category": "banking"
   },
   {
    "moduleId": "KORE-MOD-10379",
@@ -62291,7 +63881,7 @@
    "moduleId": "KORE-MOD-10380",
    "name": "generate_targeted_bank_docs.py",
    "kind": "utility-script",
-   "category": "banking"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-10381",
@@ -62399,13 +63989,13 @@
    "moduleId": "KORE-MOD-10398",
    "name": "generate_tshepho_package.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-10399",
    "name": "generate_ucc_deed_kip_pack.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-10400",
@@ -62465,13 +64055,13 @@
    "moduleId": "KORE-MOD-10409",
    "name": "generate_urgent_absa_payment_documentation.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10410",
    "name": "generate_usettl_transfer_slip_rds_1b.py",
    "kind": "utility-script",
-   "category": "payment"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10411",
@@ -62507,7 +64097,7 @@
    "moduleId": "KORE-MOD-10416",
    "name": "generate_vantonder_comprehensive_pdfs.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-10417",
@@ -62777,7 +64367,13 @@
    "moduleId": "KORE-MOD-10461",
    "name": "grpc_execute_Barclays-5B-GBP.sh",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-10461",
+   "name": "process_usd_55m_255m_payments.py",
+   "kind": "utility-script",
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-10462",
@@ -62796,6 +64392,18 @@
    "name": "grpc_execute_JPMorgan-200M-USD.sh",
    "kind": "utility-script",
    "category": "platform"
+  },
+  {
+   "moduleId": "KORE-MOD-10463",
+   "name": "process_wise_eur_transfer.py",
+   "kind": "utility-script",
+   "category": "payment"
+  },
+  {
+   "moduleId": "KORE-MOD-10464",
+   "name": "production_compliance_audit.py",
+   "kind": "utility-script",
+   "category": "compliance"
   },
   {
    "moduleId": "KORE-MOD-10465",
@@ -62861,7 +64469,7 @@
    "moduleId": "KORE-MOD-10475",
    "name": "inject_redis_secret.py",
    "kind": "utility-script",
-   "category": "platform"
+   "category": "payment"
   },
   {
    "moduleId": "KORE-MOD-10476",
@@ -62873,7 +64481,7 @@
    "moduleId": "KORE-MOD-10477",
    "name": "integrate_capitec_vault_1560706447_complete.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "platform"
   },
   {
    "moduleId": "KORE-MOD-10478",
@@ -63038,6 +64646,36 @@
    "category": "payment"
   },
   {
+   "moduleId": "KORE-MOD-10500",
+   "name": "register_all_lick_keys.sh",
+   "kind": "utility-script",
+   "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-10501",
+   "name": "register_and_deploy_access_vaults.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
+  },
+  {
+   "moduleId": "KORE-MOD-10502",
+   "name": "register_bank_account_api.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10503",
+   "name": "register_citibank_internet_mobile_banking.py",
+   "kind": "utility-script",
+   "category": "banking"
+  },
+  {
+   "moduleId": "KORE-MOD-10504",
+   "name": "register_credit_line_internal.sh",
+   "kind": "utility-script",
+   "category": "platform"
+  },
+  {
    "moduleId": "KORE-MOD-10505",
    "name": "issue_comprehensive_credentials.py",
    "kind": "utility-script",
@@ -63059,7 +64697,7 @@
    "moduleId": "KORE-MOD-10508",
    "name": "issue_emirates_islamic_35b_usd_ncd_coreledger.py",
    "kind": "utility-script",
-   "category": "edge"
+   "category": "security"
   },
   {
    "moduleId": "KORE-MOD-10509",
@@ -63191,7 +64829,7 @@
    "moduleId": "KORE-MOD-10530",
    "name": "join-vault-mesh-infinity-collateral.py",
    "kind": "utility-script",
-   "category": "vault-custody"
+   "category": "treasury"
   },
   {
    "moduleId": "KORE-MOD-10531",
@@ -63342,6 +64980,12 @@
    "name": "kore_lick_key_shim.py",
    "kind": "utility-script",
    "category": "security"
+  },
+  {
+   "moduleId": "KORE-MOD-10555",
+   "name": "retrieve_abn_amro_statements_treasury_ops_vaults.py",
+   "kind": "utility-script",
+   "category": "vault-custody"
   },
   {
    "moduleId": "KORE-MOD-10556",
@@ -67328,7 +68972,7 @@
    "to": "KORE-MOD-00430",
    "rel": "project-reference",
    "evidence": {
-    "ref": "common.fabric"
+    "ref": "fabric.data"
    }
   },
   {
@@ -67540,6 +69184,22 @@
    }
   },
   {
+   "from": "KORE-MOD-00419",
+   "to": "KORE-MOD-00409",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "fabric.data"
+   }
+  },
+  {
+   "from": "KORE-MOD-00419",
+   "to": "KORE-MOD-00593",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "railsync.module"
+   }
+  },
+  {
    "from": "KORE-MOD-00420",
    "to": "KORE-MOD-00430",
    "rel": "project-reference",
@@ -67640,7 +69300,7 @@
    "to": "KORE-MOD-00456",
    "rel": "project-reference",
    "evidence": {
-    "ref": "fabric.data"
+    "ref": "korechain.validators"
    }
   },
   {
@@ -67673,6 +69333,14 @@
    "rel": "project-reference",
    "evidence": {
     "ref": "common.fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00425",
+   "to": "KORE-MOD-00409",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "fabric.data"
    }
   },
   {
@@ -67848,7 +69516,7 @@
    "to": "KORE-MOD-00503",
    "rel": "project-reference",
    "evidence": {
-    "ref": "korechain.validators"
+    "ref": "fabric.data"
    }
   },
   {
@@ -68252,6 +69920,14 @@
    }
   },
   {
+   "from": "KORE-MOD-00468",
+   "to": "KORE-MOD-00409",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "fabric.data"
+   }
+  },
+  {
    "from": "KORE-MOD-00469",
    "to": "KORE-MOD-00456",
    "rel": "project-reference",
@@ -68448,7 +70124,7 @@
    "to": "KORE-MOD-00456",
    "rel": "project-reference",
    "evidence": {
-    "ref": "fabric.data"
+    "ref": "common.fabric"
    }
   },
   {
@@ -68856,7 +70532,7 @@
    "to": "KORE-MOD-00503",
    "rel": "project-reference",
    "evidence": {
-    "ref": "korechain.validators"
+    "ref": "koreops.pnr.module"
    }
   },
   {
@@ -68937,6 +70613,62 @@
    "rel": "project-reference",
    "evidence": {
     "ref": "common.fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00518",
+   "to": "KORE-MOD-00386",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "controlplaneevents"
+   }
+  },
+  {
+   "from": "KORE-MOD-00518",
+   "to": "KORE-MOD-00409",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "fabric.data"
+   }
+  },
+  {
+   "from": "KORE-MOD-00518",
+   "to": "KORE-MOD-00416",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "fleettoolsclient"
+   }
+  },
+  {
+   "from": "KORE-MOD-00518",
+   "to": "KORE-MOD-00446",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "koreaegis.module"
+   }
+  },
+  {
+   "from": "KORE-MOD-00518",
+   "to": "KORE-MOD-00525",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "korepraetor.module"
+   }
+  },
+  {
+   "from": "KORE-MOD-00518",
+   "to": "KORE-MOD-00549",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "koreveritas.module"
+   }
+  },
+  {
+   "from": "KORE-MOD-00518",
+   "to": "KORE-MOD-00626",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "sovereignenvelope"
    }
   },
   {
@@ -69168,7 +70900,23 @@
    "to": "KORE-MOD-00579",
    "rel": "project-reference",
    "evidence": {
-    "ref": "korereconcile.data"
+    "ref": "korereconcile.core"
+   }
+  },
+  {
+   "from": "KORE-MOD-00532",
+   "to": "KORE-MOD-00384",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "common.fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00532",
+   "to": "KORE-MOD-00483",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "korenet.common"
    }
   },
   {
@@ -69444,6 +71192,22 @@
    }
   },
   {
+   "from": "KORE-MOD-00536",
+   "to": "KORE-MOD-00384",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "common.fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00536",
+   "to": "KORE-MOD-00456",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "korechain.validators"
+   }
+  },
+  {
    "from": "KORE-MOD-00538",
    "to": "KORE-MOD-00530",
    "rel": "project-reference",
@@ -69692,6 +71456,14 @@
    }
   },
   {
+   "from": "KORE-MOD-00555",
+   "to": "KORE-MOD-00384",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "common.fabric"
+   }
+  },
+  {
    "from": "KORE-MOD-00556",
    "to": "KORE-MOD-00430",
    "rel": "project-reference",
@@ -69756,6 +71528,22 @@
    }
   },
   {
+   "from": "KORE-MOD-00560",
+   "to": "KORE-MOD-00409",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "fabric.data"
+   }
+  },
+  {
+   "from": "KORE-MOD-00560",
+   "to": "KORE-MOD-00554",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "lick.module"
+   }
+  },
+  {
    "from": "KORE-MOD-00561",
    "to": "KORE-MOD-00430",
    "rel": "project-reference",
@@ -69793,6 +71581,14 @@
    "rel": "project-reference",
    "evidence": {
     "ref": "common.fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00563",
+   "to": "KORE-MOD-00456",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "korechain.validators"
    }
   },
   {
@@ -70265,6 +72061,46 @@
    "rel": "project-reference",
    "evidence": {
     "ref": "common.fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00593",
+   "to": "KORE-MOD-00483",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "korenet.common"
+   }
+  },
+  {
+   "from": "KORE-MOD-00593",
+   "to": "KORE-MOD-00592",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "railsync.contracts"
+   }
+  },
+  {
+   "from": "KORE-MOD-00594",
+   "to": "KORE-MOD-00384",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "common.fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00594",
+   "to": "KORE-MOD-00456",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "korechain.validators"
+   }
+  },
+  {
+   "from": "KORE-MOD-00595",
+   "to": "KORE-MOD-00483",
+   "rel": "project-reference",
+   "evidence": {
+    "ref": "korenet.common"
    }
   },
   {
@@ -74712,7 +76548,7 @@
    "to": "KORE-MOD-00782",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bryan-fury.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74720,7 +76556,7 @@
    "to": "KORE-MOD-00787",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bryan-fury.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74728,7 +76564,7 @@
    "to": "KORE-MOD-00790",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bryan-fury.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74736,7 +76572,7 @@
    "to": "KORE-MOD-00791",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bryan-fury.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74744,7 +76580,7 @@
    "to": "KORE-MOD-00792",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bryan-fury.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74752,7 +76588,7 @@
    "to": "KORE-MOD-00818",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bryan-fury.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74760,7 +76596,7 @@
    "to": "KORE-MOD-00827",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bryan-fury.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74984,7 +76820,7 @@
    "to": "KORE-MOD-06848",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bunny.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -74992,7 +76828,7 @@
    "to": "KORE-MOD-00627",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bunny.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -75000,7 +76836,7 @@
    "to": "KORE-MOD-00649",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/bunny.agent.md"
+    "mentionIn": ".github/agents/benjii-prime.agent.md"
    }
   },
   {
@@ -75144,7 +76980,7 @@
    "to": "KORE-MOD-00341",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75152,7 +76988,7 @@
    "to": "KORE-MOD-00441",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75160,7 +76996,7 @@
    "to": "KORE-MOD-00537",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75168,7 +77004,7 @@
    "to": "KORE-MOD-06848",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75176,7 +77012,7 @@
    "to": "KORE-MOD-00627",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75184,7 +77020,7 @@
    "to": "KORE-MOD-00649",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75192,7 +77028,7 @@
    "to": "KORE-MOD-00688",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75200,7 +77036,7 @@
    "to": "KORE-MOD-00708",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75208,7 +77044,7 @@
    "to": "KORE-MOD-00717",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75216,7 +77052,7 @@
    "to": "KORE-MOD-00774",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
@@ -75224,12 +77060,348 @@
    "to": "KORE-MOD-00775",
    "rel": "agent-references",
    "evidence": {
-    "mentionIn": ".github/agents/captain-balto.agent.md"
+    "mentionIn": ".github/agents/bob-the-builder.agent.md"
    }
   },
   {
    "from": "KORE-MOD-00255",
    "to": "KORE-MOD-00777",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/builder-agent.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00227",
+   "to": "KORE-MOD-06696",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/builder-agent.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00227",
+   "to": "KORE-MOD-06800",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/builder-agent.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00299",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00394",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00490",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-06780",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00579",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00601",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00639",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00657",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00659",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00668",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00725",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00726",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00728",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00740",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00741",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00768",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00776",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00785",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-00797",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-06696",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-06754",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-06769",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00228",
+   "to": "KORE-MOD-06784",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/bunny.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00299",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00394",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00490",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-06780",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00579",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00601",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00639",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00657",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00659",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00668",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00725",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00726",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00728",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00740",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00741",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00768",
+   "rel": "agent-references",
+   "evidence": {
+    "mentionIn": ".github/agents/captain-balto.agent.md"
+   }
+  },
+  {
+   "from": "KORE-MOD-00229",
+   "to": "KORE-MOD-00776",
    "rel": "agent-references",
    "evidence": {
     "mentionIn": ".github/agents/captain-balto.agent.md"
@@ -75942,7 +78114,7 @@
   {
    "from": "KORE-MOD-00258",
    "to": "KORE-MOD-06768",
-   "rel": "agent-references",
+   "rel": "academy-covers",
    "evidence": {
     "mentionIn": ".github/agents/copilot-prime.agent.md"
    }
@@ -78028,9 +80200,9 @@
    }
   },
   {
-   "from": "KORE-MOD-00280",
-   "to": "KORE-MOD-00708",
-   "rel": "agent-references",
+   "from": "KORE-MOD-00019",
+   "to": "KORE-MOD-01043",
+   "rel": "academy-covers",
    "evidence": {
     "mentionIn": ".github/agents/fab-ae-rail.agent.md"
    }
@@ -161085,7 +163257,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-00424",
+   "to": "KORE-MOD-00425",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161157,7 +163329,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-00480",
+   "to": "KORE-MOD-00470",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161173,7 +163345,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-00499",
+   "to": "KORE-MOD-00489",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161229,7 +163401,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-00536",
+   "to": "KORE-MOD-00533",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161341,7 +163513,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-00631",
+   "to": "KORE-MOD-00620",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161493,7 +163665,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-00879",
+   "to": "KORE-MOD-00849",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161573,7 +163745,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-00970",
+   "to": "KORE-MOD-00968",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161661,7 +163833,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-01017",
+   "to": "KORE-MOD-00983",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -161813,7 +163985,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-01197",
+   "to": "KORE-MOD-01180",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -187725,7 +189897,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-04837",
+   "to": "KORE-MOD-04838",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189029,7 +191201,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06460",
+   "to": "KORE-MOD-06453",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189085,7 +191257,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06488",
+   "to": "KORE-MOD-06481",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189109,7 +191281,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06494",
+   "to": "KORE-MOD-06492",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189141,7 +191313,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06525",
+   "to": "KORE-MOD-06517",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189149,7 +191321,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06527",
+   "to": "KORE-MOD-06526",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189189,7 +191361,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06556",
+   "to": "KORE-MOD-06545",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189381,7 +191553,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06755",
+   "to": "KORE-MOD-06746",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189389,7 +191561,7 @@
   },
   {
    "from": "KORE-MOD-00034",
-   "to": "KORE-MOD-06756",
+   "to": "KORE-MOD-06757",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189605,7 +191777,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-00424",
+   "to": "KORE-MOD-00425",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189677,7 +191849,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-00480",
+   "to": "KORE-MOD-00470",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189693,7 +191865,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-00499",
+   "to": "KORE-MOD-00489",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189749,7 +191921,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-00536",
+   "to": "KORE-MOD-00533",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -189861,7 +192033,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-00631",
+   "to": "KORE-MOD-00620",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -190013,7 +192185,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-00879",
+   "to": "KORE-MOD-00849",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -190093,7 +192265,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-00970",
+   "to": "KORE-MOD-00968",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -190181,7 +192353,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-01017",
+   "to": "KORE-MOD-00983",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -190333,7 +192505,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-01197",
+   "to": "KORE-MOD-01180",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -216245,7 +218417,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-04837",
+   "to": "KORE-MOD-04838",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217549,7 +219721,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06460",
+   "to": "KORE-MOD-06453",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217605,7 +219777,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06488",
+   "to": "KORE-MOD-06481",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217629,7 +219801,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06494",
+   "to": "KORE-MOD-06492",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217661,7 +219833,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06525",
+   "to": "KORE-MOD-06517",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217669,7 +219841,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06527",
+   "to": "KORE-MOD-06526",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217709,7 +219881,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06556",
+   "to": "KORE-MOD-06545",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217901,7 +220073,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06755",
+   "to": "KORE-MOD-06746",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -217909,7 +220081,7 @@
   },
   {
    "from": "KORE-MOD-00035",
-   "to": "KORE-MOD-06756",
+   "to": "KORE-MOD-06757",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218125,7 +220297,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-00424",
+   "to": "KORE-MOD-00425",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218197,7 +220369,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-00480",
+   "to": "KORE-MOD-00470",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218213,7 +220385,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-00499",
+   "to": "KORE-MOD-00489",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218269,7 +220441,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-00536",
+   "to": "KORE-MOD-00533",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218381,7 +220553,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-00631",
+   "to": "KORE-MOD-00620",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218533,7 +220705,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-00879",
+   "to": "KORE-MOD-00849",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218613,7 +220785,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-00970",
+   "to": "KORE-MOD-00968",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218701,7 +220873,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-01017",
+   "to": "KORE-MOD-00983",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -218853,7 +221025,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-01197",
+   "to": "KORE-MOD-01180",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -244765,7 +246937,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-04837",
+   "to": "KORE-MOD-04838",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246069,7 +248241,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06460",
+   "to": "KORE-MOD-06453",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246125,7 +248297,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06488",
+   "to": "KORE-MOD-06481",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246149,7 +248321,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06494",
+   "to": "KORE-MOD-06492",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246181,7 +248353,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06525",
+   "to": "KORE-MOD-06517",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246189,7 +248361,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06527",
+   "to": "KORE-MOD-06526",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246229,7 +248401,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06556",
+   "to": "KORE-MOD-06545",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246421,7 +248593,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06755",
+   "to": "KORE-MOD-06746",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246429,7 +248601,7 @@
   },
   {
    "from": "KORE-MOD-00036",
-   "to": "KORE-MOD-06756",
+   "to": "KORE-MOD-06757",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246645,7 +248817,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-00424",
+   "to": "KORE-MOD-00425",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246717,7 +248889,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-00480",
+   "to": "KORE-MOD-00470",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246733,7 +248905,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-00499",
+   "to": "KORE-MOD-00489",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246789,7 +248961,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-00536",
+   "to": "KORE-MOD-00533",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -246901,7 +249073,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-00631",
+   "to": "KORE-MOD-00620",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -247053,7 +249225,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-00879",
+   "to": "KORE-MOD-00849",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -247133,7 +249305,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-00970",
+   "to": "KORE-MOD-00968",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -247221,7 +249393,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-01017",
+   "to": "KORE-MOD-00983",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -247373,7 +249545,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-01197",
+   "to": "KORE-MOD-01180",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -273285,7 +275457,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-04837",
+   "to": "KORE-MOD-04838",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274589,7 +276761,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06460",
+   "to": "KORE-MOD-06453",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274645,7 +276817,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06488",
+   "to": "KORE-MOD-06481",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274669,7 +276841,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06494",
+   "to": "KORE-MOD-06492",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274701,7 +276873,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06525",
+   "to": "KORE-MOD-06517",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274709,7 +276881,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06527",
+   "to": "KORE-MOD-06526",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274749,7 +276921,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06556",
+   "to": "KORE-MOD-06545",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274941,7 +277113,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06755",
+   "to": "KORE-MOD-06746",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"
@@ -274949,7 +277121,7 @@
   },
   {
    "from": "KORE-MOD-00037",
-   "to": "KORE-MOD-06756",
+   "to": "KORE-MOD-06757",
    "rel": "academy-covers",
    "evidence": {
     "family": "settlement-card-rails"

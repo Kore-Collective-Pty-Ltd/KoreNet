@@ -409,6 +409,8 @@ run-artifacts/
 
 # Case-collision guard: lowercase scripts/ was a duplicate of Scripts/ (removed)
 /scripts/
+!/Scripts/
+!/Scripts/provision_gateway_execution_definitions.py
 
 # Nested scratch clone of this repo (not a real submodule) - untracked
 korenet-fresh/

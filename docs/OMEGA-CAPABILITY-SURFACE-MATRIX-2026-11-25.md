@@ -7,7 +7,7 @@ files; nothing is asserted that a file does not show.
 
 | Source | File |
 |---|---|
-| Canonical 77-capability catalogue | `KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs` (`All()`, lines 45–296) |
+| Canonical Omega capability catalogue (77 entries at this snapshot; extensible) | `KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs` (`All()`, lines 45–296) |
 | Probe services (`IOmegaCapabilityService`) | `KoreNet.OmegaEngine/Capabilities/*.cs`; DI registration `KoreNet.OmegaEngine/Extensions/OmegaEngineServiceCollectionExtensions.cs:52-142` (`AddOmegaCapabilities`) |
 | Probe runner | `KoreNet.OmegaEngine/Capabilities/OmegaProbeRunner.cs:16-51` (transport-free; results feed the certification boundary `SubmitOmegaProbe`) |
 | Capability contract | `KoreNet.OmegaEngine/Capabilities/OmegaCapabilityContracts.cs:31-41` |
@@ -45,8 +45,9 @@ files; nothing is asserted that a file does not show.
   shared host where no stronger mapping exists.
 - **Test coverage** — "generic" = the all-capabilities suites in
   `OmegaCapabilityTests.cs` (registration/consistency L47-59; probe
-  self-verification L62-74; probe digest L74+; runner order/count L400-415,
-  asserting `HaveCount(77)` at L406). "dedicated" = capability-specific `[Fact]`s.
+  self-verification L62-74; probe digest L74+; runner order/completeness L400-415,
+  asserting that every registered capability has exactly one probe). "dedicated" =
+  capability-specific `[Fact]`s.
 - **Status** — `IMPLEMENTED`: dedicated live endpoint(s) beyond the generic
   registry routes. `PROBE-ONLY`: reachable and probe-verified but no dedicated
   live endpoint or desk pairing identified. `GAP`: no registered service or no

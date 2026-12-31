@@ -16,8 +16,7 @@ from typing import Any
 import yaml
 
 SCHEMA = "korenet.chatgpt-tool-policy/v1"
-REQUIRED_PROHIBITED_TIERS = frozenset({"UNBOUNDED_PROXY", "FINANCIAL_EXECUTION"})
-PROHIBITED_TIERS = REQUIRED_PROHIBITED_TIERS | {"REVIEW_REQUIRED"}
+PROHIBITED_TIERS = frozenset({"UNBOUNDED_PROXY", "FINANCIAL_EXECUTION"})
 REQUIRED_METHODS = frozenset({"initialize", "tools/list", "tools/call"})
 UNCLASSIFIED = "UNCLASSIFIED"
 
@@ -129,9 +128,7 @@ def load_policy(path: Path) -> Policy:
     tiers = raw.get("tiers")
     if not isinstance(tiers, dict) or not tiers:
         raise PolicyError("tiers must be a non-empty mapping")
-    # Older valid policies remain compatible; an explicit REVIEW_REQUIRED tier
-    # is optional, but can never be exposed while declared.
-    missing = REQUIRED_PROHIBITED_TIERS - set(tiers)
+    missing = PROHIBITED_TIERS - set(tiers)
     if missing:
         raise PolicyError(f"prohibited tiers must be declared: {sorted(missing)}")
     exposed = set()

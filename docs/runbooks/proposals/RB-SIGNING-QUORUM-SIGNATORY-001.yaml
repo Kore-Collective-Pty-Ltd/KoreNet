@@ -1,0 +1,115 @@
+runbookId: RB-SIGNING-QUORUM-SIGNATORY-001
+version: "0.1.0"
+status: PROPOSED
+title: Signing signatory removal and treasury quorum review
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SIGNING-QUORUM-SIGNATORY-001"
+
+contract:
+  intendedEnvironment: production
+  executable: false
+  dryRunByDefault: true
+  directExecutionSupported: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  killSwitchHonored: true
+  correlationIdRequired: true
+  causationIdRequired: true
+  tenantBoundaryRequired: true
+  movesMoney: false
+  submitsPayments: false
+  signsOnBehalfOfUsers: false
+  releasesSettlements: false
+
+scope:
+  service: signing.korenet.cloud
+  requestedSignatory: Luke Maiden
+  principalIdentifierInput: signatoryPrincipal
+  treasuryQuorum: 4
+  requestedCoverage: [previous, pending, future]
+  completedRecords: reassessment-only
+  preserveOriginalSignaturesAndAudit: true
+  pendingCompletion: requires-separate-authorized-decision
+
+requiredParameters:
+  - tenantId
+  - signatoryPrincipal
+  - authoritativeIdentityId
+  - expectedPolicyVersion
+  - inventoryEvidenceRef
+  - eligibleSignerEvidenceRef
+  - roleRequirementsEvidenceRef
+  - approvedScopeEvidenceRef
+  - signedApprovalEnvelopeRef
+  - rollbackPlanRef
+  - correlationId
+  - causationId
+
+preflight:
+  - Verify the principal and immutable identity against the authoritative identity provider.
+  - Inventory all in-scope signing assignments, pending envelopes, completed records and authoritative approval workflows.
+  - Verify tenant boundaries, owners, policy versions, existing signed evidence and applicable approval requirements.
+  - Verify at least five eligible distinct treasury signers remain if the four-person quorum must be less than unanimous.
+  - Preserve applicable distinct Treasury and Legal requirements and all maker-checker restrictions.
+  - Verify each counted signature, signer eligibility, role, payload binding and approval validity at the relevant time.
+  - Identify how the portal envelope and authoritative approval workflow interact without assuming either approves the other.
+  - Resolve and independently test the signing-store merge conflicts and verify the deployed version before relying on local code.
+  - Require a reviewed supported mutation path, authenticated readback, durable audit and a version-checked rollback plan.
+  - Stop if any required evidence, approval, role requirement, control or authoritative interface is unavailable or ambiguous.
+
+dryRun:
+  purpose: Pre-change review only; does not change or replace the live workflow.
+  writesPermitted: false
+  output:
+    - Scoped counts and masked identifiers for affected records.
+    - Current and proposed signer membership and policy versions.
+    - Pending records with four valid eligible signatures and their outstanding role requirements.
+    - Historical reassessment candidates, unresolved cases and potential downstream effects.
+    - A parameter-bound change plan, rollback plan and evidence references for human review.
+
+authorizedChange:
+  preconditions:
+    - Register and publish a reviewed handler through the approved executor process.
+    - Obtain parameter-bound signed approval and the exact confirmation phrase for this runbook.
+    - Pass PNR preflight and all existing authorization, separation-of-duties and kill-switch controls.
+    - Revalidate the inventory, identity, policy versions and rollback preconditions immediately before mutation.
+  actions:
+    - Remove only the identified principal from in-scope signatory assignments using the authoritative supported interface.
+    - Set the approved future treasury quorum to four without weakening independent role or compliance requirements.
+    - Apply the approved pending-record policy only through supported, audited version-checked operations.
+    - Reassess completed records without rewriting their original signatures, decisions or audit history.
+  unknownOutcome: reread-authoritative-state-and-reconcile-before-retry
+  concurrentChange: stop-and-require-a-new-review
+  prohibitions:
+    - Do not synthesize, alter or delete signatures, audit events or historical decisions.
+    - Do not switch production signing or approval workflows to shadow mode.
+    - Do not automatically approve, release or settle a transaction.
+    - Do not write directly to the database or bypass the authoritative approval service.
+    - Do not change unrelated signers, permissions, policies, PNR or kill-switch controls.
+    - Do not log personal data, credentials, signature material or payment details.
+
+verification:
+  - Read back the identified principal's assignments and the treasury quorum from authoritative systems.
+  - Verify pending records individually against the approved policy and role requirements.
+  - Verify completed records and their original audit history remain unchanged.
+  - Verify separate workflow approvals and settlement states have not been changed by this runbook.
+  - Record signed, correlation-linked evidence and notify the authorized operations channel.
+  - Report discrepancies as BLOCKED and route errors to the appropriate EventBus topic and Teams.
+
+rollback:
+  - Restore only the approved prior assignments and policy versions through the authorized path.
+  - Refuse rollback if identity or version checks detect an intervening change; escalate for review.
+  - Never erase signatures, decisions or audit events during rollback.
+  - Verify restored settings and record a separate rollback receipt.
+
+activationRequirements:
+  - Approved owner decision on how completed records are reassessed and how pending records are handled.
+  - Verified authoritative interfaces and deployed behavior for both signing and approval workflows.
+  - Reviewed handler with dry-run, concurrency, idempotency, role-validation and failure-path tests.
+  - Separately approved registration, publication and deployment with authenticated readback.
+  - Verified audit and alert delivery and a tested rollback path.
+deploymentStatus:
+  handlerImplemented: false
+  registrationVerified: false
+  handlerPublished: false
+  productionExecuted: false

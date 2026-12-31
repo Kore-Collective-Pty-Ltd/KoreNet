@@ -50,16 +50,9 @@ RUN pip install --no-cache-dir \
     requests \
     azure-storage-blob
 
-# Bake the repository source tree. Build context MUST be the complete repo
-# root, not a hand-filtered project closure. Runtime 'dotnet ef' builds span
-# transitive project references and Content/None copy items; an incomplete
-# closure surfaces only as generic 'Build failed' errors inside the job.
-# Preferred local-context form:
+# Bake the repository source tree. Build context MUST be the repo root:
 #   az acr build -r korenetsacr -f Infrastructure/migration-runner/Dockerfile \
 #       -t korenet/migration-runner:<tag> .
-# For large local trees use ACR remote source / task build against the pushed
-# commit instead of packing the local checkout, while preserving this same
-# complete-root context contract.
 # The runner executes 'dotnet ef database update' for every project in
 # EF_PROJECTS and applies SQL/Python scripts discovered under SCRIPTS_DIR,
 # which defaults to /app/korenet - the repo root baked here. Without this the

@@ -32,7 +32,7 @@ data:
 ---
 # Secrets are provided by the Key Vault CSI driver in production. This
 # SecretProviderClass mounts KORENET_JWT_SECRET, KORENET_JWT_PUBLIC_KEY,
-# SIE_LICK_KEY, and KORENET_SQL_CONNECTION_STRING as a synced Kubernetes Secret.
+# SIE_LICK_KEY, and KORENET_PG_CONNECTION_STRING as a synced Kubernetes Secret.
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:

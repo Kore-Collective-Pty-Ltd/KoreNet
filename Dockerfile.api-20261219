@@ -1,0 +1,24 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 443
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy full source first — the project graph references dozens of sibling
+# projects; restoring before the full copy fails on missing csproj files.
+COPY . .
+
+RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
+
+WORKDIR "/src/KoreNet.API"
+RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build --no-restore
+
+FROM build AS publish
+RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish /p:UseAppHost=false --no-restore
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "KoreNet.API.dll"]

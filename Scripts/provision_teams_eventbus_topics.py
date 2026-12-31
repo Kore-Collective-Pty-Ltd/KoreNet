@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Provision all EventBus topics mapped to Teams channels on korenet-servicebus-premium.
+"""Provision all EventBus topics mapped to Teams channels on korenet-servicebus.
 
 Creates topics from TOPIC_CHANNEL_MAP + MCP wireup + bus registry + channel
 catalog. Ensures teams-dispatcher subscription on every Teams-routed topic.
@@ -122,7 +122,7 @@ def run() -> int:
         return 1
 
     topics = sorted(_collect_topics())
-    log.info("Provisioning %d topics on korenet-servicebus-premium...", len(topics))
+    log.info("Provisioning %d topics on korenet-servicebus...", len(topics))
 
     try:
         from azure.servicebus.management import ServiceBusAdministrationClient

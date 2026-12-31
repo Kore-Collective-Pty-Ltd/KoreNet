@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/escrow
-  tag: "92aa1d8bce09c45e378999abcb4901eb58ffbfc3"
+  tag: "sql-latest"
   pullPolicy: Always
 service:
   type: ClusterIP

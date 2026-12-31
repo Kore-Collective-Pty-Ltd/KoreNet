@@ -81,7 +81,7 @@ export GBCC_STATE_ENDPOINT="http://127.0.0.1:18080/gbcc/state"
 export GOVERNANCE_STATE_ENDPOINT="http://127.0.0.1:18080/governance/state"
 
 # ---------------------------------------------------------------------------
-# Service Bus + Event Hub (korenet-servicebus-premium)
+# Service Bus + Event Hub (korenet-servicebus)
 # ---------------------------------------------------------------------------
 _kv_optional() {
     local secret_name="$1"

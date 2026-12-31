@@ -21,6 +21,9 @@ services:
       - "5001:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+    depends_on:
+      - postgresql
     networks:
       - korenet-network
 

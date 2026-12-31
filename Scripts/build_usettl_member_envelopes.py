@@ -47,7 +47,7 @@ MANIFEST_DIR_REL = "config/usettl/pairing-manifests"
 DSM_DIR_REL = "config/desired-state"
 DSM_GLOB = "cluster-*.banks.json"
 OUT_DIR_REL = "config/usettl/envelopes"
-SB_NAMESPACE = "korenet-servicebus-premium"
+SB_NAMESPACE = "korenet-servicebus"
 SB_FQDN = f"{SB_NAMESPACE}.servicebus.windows.net"
 MEMBER_TOPIC = "usettl-member-events"
 PUBLISH_RECEIPTS_DIR_REL = "artifacts/usettl/member-envelope-publish"
@@ -621,9 +621,10 @@ def servicebus_sender_factory():  # pragma: no cover - exercised against live Se
 
     def send(messages: list[dict[str, Any]]) -> None:
         credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
-        with ServiceBusClient(SB_FQDN, credential) as client, client.get_topic_sender(
-            MEMBER_TOPIC
-        ) as sender:
+        with (
+            ServiceBusClient(SB_FQDN, credential) as client,
+            client.get_topic_sender(MEMBER_TOPIC) as sender,
+        ):
             for m in messages:
                 msg = ServiceBusMessage(
                     m["body"],

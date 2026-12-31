@@ -447,13 +447,10 @@ async def discover_accounts(connector_id: str, request: Request):
     return {"success": True, "accounts": accounts, "totalCount": len(accounts)}
 
 
-@app.post("/api/v1/connectors/{connector_id}/ledger/state")
-async def ledger_state(connector_id: str, request: Request):
+async def _ledger_state_impl(connector_id: str, account_id: str, currency: str = ""):
     inst = _institution(connector_id)
     if not inst:
         return _err(404, f"Connector '{connector_id}' not found")
-    r = await request.json()
-    account_id = str(r.get("accountId") or "")
     vault = _resolve_vault(inst, account_id, "", "DEBIT")
     if not vault:
         return _err(
@@ -463,6 +460,12 @@ async def ledger_state(connector_id: str, request: Request):
         )
     entries = await _posting_history(vault)
     balance = entries[0]["balanceAfter"] if entries else 0
+    effective_currency = (
+        currency
+        or (str(entries[0].get("currency") or "") if entries else "")
+        or str((inst.get("accounts") or {}).get(account_id, {}).get("currency") or "")
+        or "USD"
+    )
     return {
         "success": True,
         "accountId": account_id,
@@ -475,6 +478,19 @@ async def ledger_state(connector_id: str, request: Request):
         "asOfUtc": datetime.now(timezone.utc).isoformat(),
         "postingCount": len(entries),
     }
+
+
+@app.post("/api/v1/connectors/{connector_id}/ledger/state")
+async def ledger_state(connector_id: str, request: Request):
+    r = await request.json()
+    return await _ledger_state_impl(
+        connector_id, str(r.get("accountId") or ""), str(r.get("currency") or "")
+    )
+
+
+@app.get("/api/v1/connectors/{connector_id}/ledger/state")
+async def ledger_state_get(connector_id: str, accountId: str = "", currency: str = ""):
+    return await _ledger_state_impl(connector_id, accountId, currency)
 
 
 @app.post("/api/v1/connectors/{connector_id}/transactions")

@@ -86,26 +86,29 @@ def _params() -> dict:
 
 
 def _mint_jwt() -> str | None:
-    token = os.getenv("KORENET_PAYROLL_DISPATCH_JWT", "").strip()
-    if token:
-        return token
     import base64
     import hashlib
     import hmac
 
     secret = os.getenv("KORENET_JWT_SECRET", "")
     if not secret:
-        return None
+        token = os.getenv("KORENET_PAYROLL_DISPATCH_JWT", "").strip()
+        return token or None
+    if secret.startswith("base64:"):
+        key = base64.b64decode(secret[len("base64:"):])
+    else:
+        key = secret.encode("utf-8")
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
         "sub": "payroll-batch-signoff",
         "name": "payroll-batch-signoff",
-        "iss": "korenet",
-        "aud": "korenet",
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "role": "superadmin",
         "iat": now,
         "nbf": now,
-        "exp": now + 7200,
+        "exp": now + 3600,
         "scope": "korenet.fleet.onboard",
     }
 
@@ -113,7 +116,7 @@ def _mint_jwt() -> str | None:
         return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
 
     signing = f"{b64(header)}.{b64(payload)}"
-    sig = hmac.new(secret.encode(), signing.encode(), hashlib.sha256).digest()
+    sig = hmac.new(key, signing.encode(), hashlib.sha256).digest()
     return f"{signing}.{base64.urlsafe_b64encode(sig).decode().rstrip('=')}"
 
 

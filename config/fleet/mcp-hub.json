@@ -11,7 +11,7 @@
       "statusPath": "/health",
       "tier": "Read",
       "deployed": true,
-      "description": "Benjii Prime control-plane host (governed orchestration). Verified 2026-11-24 (W3-MCP-HUB): upstream exposes gated writes (memory/remember LICK-sealed, governance/override, incidents, evidence packs, /api/messages) but the gateway serves ControlPlane kind as GET {statusPath} only â€” no mutation path via the hub surface; tier Read confirmed."
+      "description": "Benjii Prime control-plane host (governed orchestration). Verified 2026-11-24 (W3-MCP-HUB): upstream exposes gated writes (memory/remember LICK-sealed, governance/override, incidents, evidence packs, /api/messages) but the gateway serves ControlPlane kind as GET {statusPath} only \u00e2\u20ac\u201d no mutation path via the hub surface; tier Read confirmed."
     },
     {
       "key": "mcp-control-plane",
@@ -41,7 +41,7 @@
       "statusPath": "/health",
       "tier": "Read",
       "deployed": true,
-      "description": "Apex Elite master control plane (health and governed topology surface). Verified 2026-11-24 (W3-MCP-HUB): upstream apex-elite exposes gated POST mutations under /api/apex-elite/* (toggles, corridors, connectors, trading/crypto, teams send, eventbus publish, fabric execute, payments) behind a fail-closed service-key write gate, but the gateway serves ControlPlane kind as GET {statusPath} only â€” no mutation path via the hub surface; tier Read confirmed."
+      "description": "Apex Elite master control plane (health and governed topology surface). Verified 2026-11-24 (W3-MCP-HUB): upstream apex-elite exposes gated POST mutations under /api/apex-elite/* (toggles, corridors, connectors, trading/crypto, teams send, eventbus publish, fabric execute, payments) behind a fail-closed service-key write gate, but the gateway serves ControlPlane kind as GET {statusPath} only \u00e2\u20ac\u201d no mutation path via the hub surface; tier Read confirmed."
     },
     {
       "key": "pnr",
@@ -161,7 +161,7 @@
       "defaultBaseUrl": "https://mcp-atomic-settlement.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
-      "description": "Atomic settlement MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are GET reads (getMetrics/getCrossIntegrationStatus/getDocumentStatus/getRuntimeEndpoint/getSwap/getActiveSwaps/getAtomicModuleHealth); atomicSettlement_proposeRunbook returns a gated runbook proposal only â€” no state change."
+      "description": "Atomic settlement MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are GET reads (getMetrics/getCrossIntegrationStatus/getDocumentStatus/getRuntimeEndpoint/getSwap/getActiveSwaps/getAtomicModuleHealth); atomicSettlement_proposeRunbook returns a gated runbook proposal only \u00e2\u20ac\u201d no state change."
     },
     {
       "key": "escrow-smart-contracts",
@@ -198,6 +198,15 @@
       "tier": "WriteGated",
       "deployed": true,
       "description": "Fabric-proxy MCP (governed writes; all mesh writes route here)."
+    },
+    {
+      "key": "postgres",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_POSTGRES_URL",
+      "defaultBaseUrl": "https://mcp-sql.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": false,
+      "description": "RETIRED 2026-10-05 — replaced by 'sql'. PostgreSQL MCP no longer deployed; PG remains quarantine/evidence only."
     },
     {
       "key": "sql",
@@ -421,7 +430,7 @@
       "statusPath": "/readyz",
       "tier": "WriteGated",
       "deployed": true,
-      "description": "SHADOW-MODE monetary reasoning (korenet_brain.economic_brain): liquidity/policy/capital/corridor analysis; any execute attempt fails closed to korenet-compliance-errors. econ_getSignals/econ_getAnalyses are read; econ_recordSignal INSERTs signals and econ_analyzeLiquidity/econ_simulatePolicy/econ_optimizeCapital/econ_reasonCorridor persist analyses + publish econ events â€” tier corrected Readâ†’WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-economic-brain-server/src/index.ts)."
+      "description": "SHADOW-MODE monetary reasoning (korenet_brain.economic_brain): liquidity/policy/capital/corridor analysis; any execute attempt fails closed to korenet-compliance-errors. econ_getSignals/econ_getAnalyses are read; econ_recordSignal INSERTs signals and econ_analyzeLiquidity/econ_simulatePolicy/econ_optimizeCapital/econ_reasonCorridor persist analyses + publish econ events \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-economic-brain-server/src/index.ts)."
     },
     {
       "key": "simulation",
@@ -431,7 +440,7 @@
       "statusPath": "/readyz",
       "tier": "WriteGated",
       "deployed": true,
-      "description": "Deterministic counterfactual engine (korenet_brain.sim_lab): scenario define/run/compare with exact arithmetic; compute only, no execution. sim_getScenario/sim_listScenarios/sim_getRuns/sim_runAdHoc/sim_compare are read/compute; sim_defineScenario upserts scenarios and sim_run persists runs + publishes sim events â€” tier corrected Readâ†’WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-simulation-server/src/index.ts)."
+      "description": "Deterministic counterfactual engine (korenet_brain.sim_lab): scenario define/run/compare with exact arithmetic; compute only, no execution. sim_getScenario/sim_listScenarios/sim_getRuns/sim_runAdHoc/sim_compare are read/compute; sim_defineScenario upserts scenarios and sim_run persists runs + publishes sim events \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-simulation-server/src/index.ts)."
     },
     {
       "key": "kore-library",
@@ -471,7 +480,7 @@
       "statusPath": "/readyz",
       "tier": "WriteGated",
       "deployed": true,
-      "description": "KoreNet Sovereign Intelligence â€” ChatGPT-facing MCP plugin (Tools/mcp-sovereign-gateway-server). Governed surface over /api/v1/mcp+controlplane+mesh+memory+fabric+governance; hosts STATE-CHANGING nodedesk.usettl_admit and nodedesk.crossing_create (confirm-phrase gated) plus korenet.mcp_call universal proxy â€” tier corrected Readâ†’WriteGated 2026-11-22 (orchestrator evidence: SURFACE-AGENTS). Every tool result carries a Â§2.4 provenance envelope; global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED until a verified external endpoint exists. Public endpoint mcp-sovereign.korenet.cloud; inbound bearer (SOVEREIGN-MCP-AUTH-TOKEN in koreconfigsa) until OAuth 2.1+PKCE."
+      "description": "KoreNet Sovereign Intelligence \u00e2\u20ac\u201d ChatGPT-facing MCP plugin (Tools/mcp-sovereign-gateway-server). Governed surface over /api/v1/mcp+controlplane+mesh+memory+fabric+governance; hosts STATE-CHANGING nodedesk.usettl_admit and nodedesk.crossing_create (confirm-phrase gated) plus korenet.mcp_call universal proxy \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-22 (orchestrator evidence: SURFACE-AGENTS). Every tool result carries a \u00c2\u00a72.4 provenance envelope; global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED until a verified external endpoint exists. Public endpoint mcp-sovereign.korenet.cloud; inbound bearer (SOVEREIGN-MCP-AUTH-TOKEN in koreconfigsa) until OAuth 2.1+PKCE."
     },
     {
       "key": "korepay",
@@ -481,7 +490,7 @@
       "statusPath": "/readyz",
       "tier": "Read",
       "deployed": true,
-      "description": "KorePay observability MCP (Tools/mcp-korepay-server). Read-only KorePay API GET surface: korepay_listPayments/korepay_getPayment/korepay_getPaymentOverview/korepay_getPaymentTrends/korepay_listRefunds/korepay_getRefund. Deployed via deploy/k8s/mcp-extras-fleet.yaml (mcp-korepay.korenet.cloud, MCP_HTTP_ENABLED=true). Registered 2026-11-25 — was granted in 44 agent manifests but absent from hub."
+      "description": "KorePay observability MCP (Tools/mcp-korepay-server). Read-only KorePay API GET surface: korepay_listPayments/korepay_getPayment/korepay_getPaymentOverview/korepay_getPaymentTrends/korepay_listRefunds/korepay_getRefund. Deployed via deploy/k8s/mcp-extras-fleet.yaml (mcp-korepay.korenet.cloud, MCP_HTTP_ENABLED=true). Registered 2026-11-25 \u2014 was granted in 44 agent manifests but absent from hub."
     },
     {
       "key": "ledger",

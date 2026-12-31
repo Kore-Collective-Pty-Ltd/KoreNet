@@ -1,0 +1,172 @@
+runbookId: RB-MERCANTILE-SBZA-QUILLON-ZAR46M-001
+title: Mercantile Vostro to Quillon Fund Managers (Standard Bank) ZAR 46,000,000 via USETTL Node Desk
+version: "1.0.0"
+risk: CRITICAL
+status: DRAFT_BLOCKED
+
+contract:
+  movesMoney: true
+  observeOnly: false
+  submitsBankInstructions: true
+  mutatesBalances: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  executable: true
+
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MERCANTILE-SBZA-QUILLON-ZAR46M-001"
+
+scope:
+  tenantId: kore-collective-pty-ltd
+  currency: ZAR
+  amount: "46000000.00"
+  purpose: PENDING
+
+source:
+  bankName: Mercantile Bank Limited
+  bic: LISAZAJJ
+  accountRef: "77777777"
+  accountType: VOSTRO
+  postingAccount: MERCANTILE-VOSTRO-ZAR
+  vaultId: LISAZAJJ_CORRIDOR
+  pairingRef: config/usettl/pairing-manifests/mercantile.json
+  memberEnvelopeRef: config/usettl/envelopes/mercantile.json
+  memberNodeState: BLOCKED
+  memberNodeBlockedReasons:
+    - PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE
+    - BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED
+  bankEvidenceStatus: REQUIRES_CURRENT_VOSTRO_STATEMENT
+
+destination:
+  beneficiaryName: Quillon Fund Managers
+  beneficiaryId: BEN-SBZAZAJJ-011730927
+  bankName: Standard Bank of South Africa Limited
+  bic: SBZAZAJJ
+  branchCode: "010945"
+  accountRef: "011730927"
+  configRef: config/accounts/beneficiaries/standard-bank-011730927-quillon-fund-managers.yaml
+  beneficiaryVerificationStatus: OWNER_PRE_APPROVED_REQUIRES_BANK_CONFIRMATION
+
+corridor:
+  rail: USETTL_NODE_CROSSING
+  nodeDesk: USETTL
+  fromMember: mercantile
+  toMember: standard-bank
+  settlementMode: NODE_CROSSING_OPEN_MATCH_SETTLE
+  crossBank: true
+  # Interbank cover leg from the Mercantile vostro to Standard Bank.
+  coverMessage: pacs.009.001.08 COV (MT202COV equivalent)
+  customerInitiation: pain.001.001.09
+  statusReports: pain.002.001.10 / pacs.002.001.10
+  tracking: SWIFT gpi UETR
+
+# Ordered stage plan. Each stage runs only after the previous one has
+# authenticated evidence. Nothing here is implemented as a live adapter yet.
+stages:
+  - id: reserve
+    action: Book source vault reservation on LISAZAJJ_CORRIDOR before any dispatch
+  - id: pain001
+    action: Build and sign pain.001 customer credit transfer bound to the UETR
+  - id: crossingOpen
+    action: Open USETTL node-desk crossing mercantile -> standard-bank
+  - id: cov202
+    action: Dispatch pacs.009 COV from Mercantile vostro 77777777 to SBZAZAJJ carrying the same UETR
+  - id: responses
+    action: Ingest pain.002 / pacs.002 status reports; ACSC/ACCC only on bank-originated report
+  - id: webhook
+    action: Receive bank status webhooks on the node-desk callback; signature-verified, idempotent by UETR
+  - id: uetrSearch
+    action: gpi tracker / railsync UETR search until a final status is observed
+  - id: crossingMatch
+    action: Match crossing on exact amount, accounts, BIC, currency, reference and UETR
+  - id: crossingSettle
+    action: Settle via S.A.T.O.S.H.I only on matched crossing + debit and credit evidence
+  - id: ledgerPost
+    action: Post ledger entries (ULL / CoreLedger / KoreLedger) keyed to the bank reference
+  - id: bankPost
+    action: Post to the bank via the core-banking-posting contract on the Mercantile pairing
+
+gates:
+  - exactConfirmationPhrase
+  - signedApprovalEnvelope
+  - makerCheckerApproval
+  - pnrArmed
+  - killSwitchClear
+  - sourceVostroBalanceVerified
+  - beneficiaryBankConfirmation
+  - mercantileMemberNodeLive
+  - standardBankMemberNodeLive
+  - nodeCrossingPairVerified
+  - reserveBeforeInstruction
+  - uetrClaimedBeforeSend
+  - bankSettlementEvidence
+
+nodeCrossing:
+  status: DRAFT
+  matchingRequired:
+    - exactAmount
+    - sourceAccountRef
+    - destinationAccountRef
+    - destinationBic
+    - currency
+    - uniqueReference
+    - uetr
+  settleOnlyOn:
+    - matchedCrossing
+    - authenticatedDebitEvidence
+    - authenticatedCreditEvidence
+  postLedgerOnlyAfterSettlementEvidence: true
+
+execution:
+  implementationStatus: BLOCKED_IMPLEMENTATION_NOT_BUILT
+  registrationStatus: REGISTERED_NOT_DEPLOYED
+  liveDispatchSupported: false
+  retries: 0
+  ambiguousOutcomeStatus: UNKNOWN
+  retryRule: "No retry until a UETR search or bank inquiry identifies the exact instruction outcome"
+
+evidenceContract:
+  submittedStatusRequires: Bank-originated pain.002 / pacs.002 acknowledgement tied to the UETR
+  debitStatusRequires: Mercantile vostro debit advice or statement entry
+  creditStatusRequires: Standard Bank beneficiary credit advice or statement entry
+  nodeMatchRequires: Authenticated node-crossing match record
+  settlementRequires:
+    - sourceDebitEvidence
+    - destinationCreditEvidence
+    - matchedNodeCrossing
+  accountMasking: LAST_FOUR_ONLY
+  confirmationBeforeEvidence: PROHIBITED
+
+idempotency:
+  keyPrefix: "MQF46M"
+  referenceUniquenessRequired: true
+  claimBeforeSendRequired: true
+  retryPolicy: NONE_WITHOUT_BANK_INQUIRY
+
+audit:
+  eventType: "korenet.payment.runbook.draft"
+  correlationIdRequired: true
+  causationIdRequired: true
+  tenantIdRequired: true
+  timestampUtcRequired: true
+  decisionTopic: quest-decision-log
+  errorTopic: korenet-payment-errors
+
+prohibitedUntilComplete:
+  - Bank instruction submission (pain.001 / pacs.009 COV)
+  - Node crossing creation, matching or settlement
+  - Ledger posting
+  - Bank posting
+  - Settlement confirmation
+  - Balance mutation
+
+limitations:
+  - This draft creates no payment, crossing or ledger state.
+  - Mercantile member node is BLOCKED (no bank signature on pairing manifest; runtime connectivity unverified).
+  - Quillon beneficiary is owner pre-approved but not bank-confirmed; purpose and registration number are pending.
+  - The node desk exposes no amount-bearing crossing, match, settle, ledger_post or bank_post operations yet.
+  - The confirmation phrase in this draft is not consent to execute.

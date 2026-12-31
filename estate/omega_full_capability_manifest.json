@@ -7905,11 +7905,13 @@
     "AUDIT_INDEXED",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
+    "CONNECTED",
     "DISCOVERED",
     "DOCUMENTED",
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
+    "SECURED",
     "SYNTAX_VERIFIED"
    ]
   },
@@ -7933,6 +7935,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
+    "SECURED",
     "SYNTAX_VERIFIED"
    ]
   },
@@ -21101,7 +21104,6 @@
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
     "CONNECTED",
-    "DEPLOY_CONFIG_PRESENT",
     "DISCOVERED",
     "DOCUMENTED",
     "OBSERVABLE",
@@ -21110,8 +21112,7 @@
     "REGISTERED",
     "SECURED",
     "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED",
-    "TEST_ARTIFACTS_PRESENT"
+    "SYNTAX_VERIFIED"
    ]
   },
   {
@@ -146272,9 +146273,9 @@
    "moduleId": "KORE-MOD-06711",
    "name": "store_sql",
    "kind": "python-component",
-   "category": "data",
+   "category": "platform",
    "family": "KoreNet",
-   "path": "korenet_infrastructure/treasury_clearing/store_sql.py",
+   "path": "korenet_infrastructure/treasury_clearing/store_pg.py",
    "states": [
     "ACADEMY_COVERED",
     "AUDIT_EXISTENCE_VERIFIED",

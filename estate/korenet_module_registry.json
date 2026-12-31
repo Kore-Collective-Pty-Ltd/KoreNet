@@ -15633,7 +15633,7 @@
    "category": "platform",
    "family": null,
    "files": 7,
-   "sizeBytes": 22564,
+   "sizeBytes": 22566,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -29096,7 +29096,10 @@
    },
    "buildManifests": [],
    "projectRefs": [],
-   "signals": [],
+   "signals": [
+    "connected",
+    "secured"
+   ],
    "academyFamilies": [
     "core-platform"
    ],
@@ -29106,17 +29109,25 @@
     "AUDIT_INDEXED",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
+    "CONNECTED",
     "DISCOVERED",
     "DOCUMENTED",
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
+    "SECURED",
     "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SYNTAX_VERIFIED": {
      "compiledFiles": 1,
      "checker": "yaml safe_load (template tokens substituted)"
+    },
+    "CONNECTED": {
+     "signals": "messaging/api packages in build manifests"
+    },
+    "SECURED": {
+     "signals": "keyvault/identity/mtls packages"
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -29171,7 +29182,8 @@
    "buildManifests": [],
    "projectRefs": [],
    "signals": [
-    "connected"
+    "connected",
+    "secured"
    ],
    "academyFamilies": [
     "core-platform"
@@ -29189,6 +29201,7 @@
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
+    "SECURED",
     "SYNTAX_VERIFIED"
    ],
    "evidence": {
@@ -29203,6 +29216,9 @@
     },
     "CONNECTED": {
      "signals": "messaging/api packages in build manifests"
+    },
+    "SECURED": {
+     "signals": "keyvault/identity/mtls packages"
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -30717,7 +30733,7 @@
    "category": "monitoring-observability",
    "family": "KoreNet",
    "files": 13,
-   "sizeBytes": 27936,
+   "sizeBytes": 28350,
    "sourceExtCounts": {
     ".backlog-healer": 1,
     ".health-adapter": 1,
@@ -32332,6 +32348,9 @@
     "Infrastructure/scripts/keyvault-rotation-azcli.sh",
     "Infrastructure/scripts/patch-all-ingresses-tls.sh",
     "Infrastructure/scripts/patch-deploy-http2.sh",
+    "Infrastructure/scripts/postgresql-migration/migrate-to-azure.sh",
+    "Infrastructure/scripts/postgresql-migration/rollback-migration.sh",
+    "Infrastructure/scripts/postgresql-migration/validate-migration.sh",
     "Infrastructure/scripts/run-ef-orchestrator-prod.ps1",
     "Infrastructure/scripts/run-ef-orchestrator-prod.sh",
     "Infrastructure/scripts/run-omega111-sentinel-supreme.sh",
@@ -32558,8 +32577,9 @@
    "sizeBytes": 97741,
    "sourceExtCounts": {
     "": 1,
-    ".tf": 14,
+    ".tf": 18,
     ".tfplan": 1,
+    ".md": 1,
     ".tfvars": 1
    },
    "buildManifests": [],
@@ -32581,6 +32601,10 @@
     "REGISTERED"
    ],
    "evidence": {
+    "DOCUMENTED": {
+     "readme": true,
+     "mdFiles": 0
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -32599,9 +32623,6 @@
       "Infrastructure/terraform/dns_update.tfplan",
       "Infrastructure/terraform/korenation/main.tf"
      ]
-    },
-    "DOCUMENTED": {
-     "generatedDoc": "estate/module_docs/infrastructure-package--terraform.md"
     }
    },
    "fileUnit": false,
@@ -38013,7 +38034,6 @@
     "Common.Fabric/RetroOps/Watchdog/IOpsVisibilityWatchdog.cs",
     "Common.Fabric/RetroOps/Watchdog/OpsVisibilityWatchdog.cs",
     "Common.Fabric/Security/AuthenticationService.cs",
-    "Common.Fabric/Security/AzureCredentialFactory.cs",
     "Common.Fabric/Security/EncryptionService.cs",
     "Common.Fabric/Security/EscrowApprovalVerifier.cs",
     "Common.Fabric/Security/IAuthenticationService.cs",
@@ -78384,7 +78404,6 @@
     "Scripts/rb_crm_sql_cutover_resync_001.py",
     "Scripts/rb_crm_sql_schema_align_001.py",
     "Scripts/rb_cronjob_suspend_duplicate_001.py",
-    "Scripts/rb_cronjob_suspend_ungated_writer_001.py",
     "Scripts/rb_crypto_browser_rollout_001.py",
     "Scripts/rb_csob_sk_multicash_submit_001.py",
     "Scripts/rb_csrb_disbursement_001.py",
@@ -78689,6 +78708,7 @@
     "Scripts/reorganize_welcome_packs_by_country.py",
     "Scripts/repair-bank-api-vector-zulu.ps1",
     "Scripts/repair-main-from-recovery.sh",
+    "Scripts/repair_7777m_internal_ledger.js",
     "Scripts/repair_and_probe_blockchain_withdrawal_readiness.ps1",
     "Scripts/repair_and_probe_gbcc_sentinel_control_plane.ps1",
     "Scripts/repair_and_probe_sentinel_readiness.ps1",
@@ -79285,7 +79305,6 @@
     "Sentinel/Core/Models/ValidationModels.cs",
     "Sentinel/Core/Models/VaultManagement.cs",
     "Sentinel/Core/Models/VaultModels.cs",
-    "Sentinel/Core/Security/LickMachineAuth.cs",
     "Sentinel/Core/Services/Advanced/AI/IAnomalyDetectionService.cs",
     "Sentinel/Core/Services/Advanced/Automation/ISelfHealingService.cs",
     "Sentinel/Core/Services/Advanced/DataProcessing/IRealTimeStreamingService.cs",
@@ -79486,7 +79505,7 @@
    "sourceExtCounts": {
     ".json": 3,
     ".yaml": 1,
-    ".cs": 84,
+    ".cs": 83,
     ".md": 1,
     ".csproj": 1,
     ".py": 1
@@ -79530,7 +79549,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 84,
+      ".cs": 83,
       ".py": 1
      }
     },
@@ -79579,7 +79598,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": false,
-   "realSrc": 84,
+   "realSrc": 83,
    "contractLib": false,
    "contractFiles": [
     "Sentinel.Core/Configuration/MultisigApproverResolver.cs",
@@ -79599,7 +79618,6 @@
     "Sentinel.Core/Models/SentinelLiveMonitor.cs",
     "Sentinel.Core/Models/VaultManagement.cs",
     "Sentinel.Core/Models/VaultModels.cs",
-    "Sentinel.Core/Security/LickMachineAuth.cs",
     "Sentinel.Core/Services/AlertTriggerMonitoringService.cs",
     "Sentinel.Core/Services/ApiKeyManagementService.cs",
     "Sentinel.Core/Services/AuditLogService.cs",
@@ -83271,7 +83289,7 @@
    "sizeBytes": 148559,
    "sourceExtCounts": {
     "": 1,
-    ".cs": 8,
+    ".cs": 7,
     ".proto": 1,
     ".csproj": 1,
     ".yaml": 1,
@@ -83318,7 +83336,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 8,
+      ".cs": 7,
       ".proto": 1,
       ".py": 1
      }
@@ -83405,7 +83423,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 9,
+   "realSrc": 8,
    "contractLib": false,
    "contractFiles": [
     "SniffSniff.Module/Program.cs",
@@ -83414,7 +83432,6 @@
     "SniffSniff.Module/Services/ITraceStore.cs",
     "SniffSniff.Module/Services/SniffSniffGrpcService.cs",
     "SniffSniff.Module/Services/SniffSniffService.cs",
-    "SniffSniff.Module/Services/SqlAuditPersistence.cs",
     "SniffSniff.Module/Services/SqlTraceStore.cs",
     "SniffSniff.Module/Services/TraceChainVerifier.cs"
    ],
@@ -100324,6 +100341,10 @@
     "SECURED": {
      "signals": "keyvault/identity/mtls packages"
     },
+    "DOCUMENTED": {
+     "readme": true,
+     "mdFiles": 0
+    },
     "ACADEMY_COVERED": {
      "families": [
       "core-platform"
@@ -100342,9 +100363,6 @@
       "db/azure-sql/003_fabric_ef_model_parity.sql",
       "db/azure-sql/apply_sql.py"
      ]
-    },
-    "DOCUMENTED": {
-     "generatedDoc": "estate/module_docs/module--db.md"
     }
    },
    "fileUnit": false,
@@ -100516,7 +100534,7 @@
     ".json": 20,
     ".txt": 4,
     ".tpl": 1,
-    ".ps1": 12,
+    ".ps1": 13,
     ".sh": 8,
     ".js": 1,
     ".py": 25,
@@ -100584,7 +100602,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".ps1": 12,
+      ".ps1": 13,
       ".sh": 8,
       ".js": 1,
       ".py": 25,
@@ -100713,17 +100731,15 @@
     "deploy/korenet-prod/scripts/runtime_control_validator.py",
     "deploy/korenet-prod/scripts/workload_identity_helm_values.py",
     "deploy/scripts/create-sb-secret-all-clusters.ps1",
+    "deploy/scripts/fix-postgres-secret-all-clusters.ps1",
     "deploy/scripts/helm-deploy-multi-cluster.ps1",
     "deploy/scripts/helm-upgrade-all-clusters.ps1",
     "deploy/staging/Invoke-StagingSetup.ps1",
-    "deploy/staging/apply-staging-sql-migrations.py",
     "deploy/staging/bootstrap-secrets.sh",
     "deploy/staging/bringup-core.sh",
     "deploy/staging/create-staging-cluster.sh",
     "deploy/staging/fill-korenet-secrets.py",
-    "deploy/staging/mirror-servicebus-topology.py",
     "deploy/staging/provision-backing-and-secrets.sh",
-    "deploy/staging/remediate-backing-secret-drift.py",
     "deploy/teams/publish-all-agents.ps1"
    ],
    "extra": {},
@@ -108361,28 +108377,11 @@
     ".sql": 69,
     ".tf": 18,
     ".tfvars": 1,
-    ".yaml": 76,
-    ".ps1": 22,
-    ".gfo36-pappas-job": 1,
-    ".py": 347,
-    ".js": 5,
-    ".yml": 4,
-    ".example": 1,
-    ".toml": 1,
-    ".ini": 1,
-    ".mako": 1,
-    ".txt": 5,
-    ".html": 1,
-    ".conf": 1,
-    ".tsx": 10
+    ".yaml": 2,
+    ".py": 168,
+    ".ps1": 12
    },
-   "buildManifests": [
-    "retired/pg-misc-essl/ESSL/services/api-gateway/requirements.txt",
-    "retired/pg-misc-essl/ESSL/services/graph-service/requirements.txt",
-    "retired/pg-misc-essl/ESSL/services/ingestion-service/requirements.txt",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/requirements.txt",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/requirements.txt"
-   ],
+   "buildManifests": [],
    "projectRefs": [],
    "signals": [
     "connected",
@@ -108400,7 +108399,6 @@
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
     "CONNECTED",
-    "DEPLOY_CONFIG_PRESENT",
     "DISCOVERED",
     "DOCUMENTED",
     "OBSERVABLE",
@@ -108409,8 +108407,7 @@
     "REGISTERED",
     "SECURED",
     "SOURCE_VERIFIED",
-    "SYNTAX_VERIFIED",
-    "TEST_ARTIFACTS_PRESENT"
+    "SYNTAX_VERIFIED"
    ],
    "evidence": {
     "SOURCE_VERIFIED": {
@@ -108425,21 +108422,11 @@
      }
     },
     "BUILDABLE": {
-     "manifests": [
-      "retired/pg-misc-essl/ESSL/services/api-gateway/requirements.txt",
-      "retired/pg-misc-essl/ESSL/services/graph-service/requirements.txt",
-      "retired/pg-misc-essl/ESSL/services/ingestion-service/requirements.txt",
-      "retired/pg-misc-essl/ESSL/services/scoring-service/requirements.txt"
-     ]
+     "manifests": []
     },
     "SYNTAX_VERIFIED": {
-     "compiledFiles": 347,
+     "compiledFiles": 168,
      "checker": "python compile() \u2014 syntax verification"
-    },
-    "DEPLOY_CONFIG_PRESENT": {
-     "dockerfile": true,
-     "k8s": true,
-     "chart": true
     },
     "CONNECTED": {
      "signals": "messaging/api packages in build manifests"
@@ -108451,8 +108438,8 @@
      "signals": "keyvault/identity/mtls packages"
     },
     "DOCUMENTED": {
-     "readme": true,
-     "mdFiles": 12
+     "readme": false,
+     "mdFiles": 2
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -108488,125 +108475,6 @@
     "retired/azure-postgresql-migration/scripts/provision_azure.sh",
     "retired/azure-postgresql-migration/scripts/rollback.sh",
     "retired/azure-postgresql-migration/scripts/rotate_secrets.sh",
-    "retired/pg-deploy-scripts/fix-postgres-secret-all-clusters.ps1",
-    "retired/pg-infra-scripts-postgresql-migration/migrate-to-azure.sh",
-    "retired/pg-infra-scripts-postgresql-migration/rollback-migration.sh",
-    "retired/pg-infra-scripts-postgresql-migration/validate-migration.sh",
-    "retired/pg-infra-test-database-connection.sh",
-    "retired/pg-misc-_audit_exchange_registration.py",
-    "retired/pg-misc-_audit_instrument_identifiers.py",
-    "retired/pg-misc-_audit_instruments.py",
-    "retired/pg-misc-_audit_ncd.py",
-    "retired/pg-misc-_bond_constraints_check.py",
-    "retired/pg-misc-_check_bond_schema.py",
-    "retired/pg-misc-_check_bonds.py",
-    "retired/pg-misc-_check_bonds2.py",
-    "retired/pg-misc-_check_constraints.py",
-    "retired/pg-misc-_check_crm.py",
-    "retired/pg-misc-_check_crm_instruments.py",
-    "retired/pg-misc-_check_crm_schema.py",
-    "retired/pg-misc-_check_fabric_vaults.py",
-    "retired/pg-misc-_check_schema.py",
-    "retired/pg-misc-_check_vault_schema.py",
-    "retired/pg-misc-_crm_screen_all.py",
-    "retired/pg-misc-_crm_sync_emp001.py",
-    "retired/pg-misc-_deploy_brain_layer_mcps.ps1",
-    "retired/pg-misc-_direct_import.py",
-    "retired/pg-misc-_discover_tables.py",
-    "retired/pg-misc-_find_blackstone.py",
-    "retired/pg-misc-_fix_isins.py",
-    "retired/pg-misc-_inspect3.py",
-    "retired/pg-misc-_inspect_beneficiaries.py",
-    "retired/pg-misc-_inspect_schema.py",
-    "retired/pg-misc-_inspect_tables2.py",
-    "retired/pg-misc-_link_vault_instruments.py",
-    "retired/pg-misc-_migrate_ncd.py",
-    "retired/pg-misc-_migration_orchestrator.py",
-    "retired/pg-misc-_pair_vz_wf.py",
-    "retired/pg-misc-_pair_wf_all.py",
-    "retired/pg-misc-_query_master_balance.py",
-    "retired/pg-misc-_reclassify_vault_types.py",
-    "retired/pg-misc-_register_instruments.py",
-    "retired/pg-misc-_repair_orchestrator_data.py",
-    "retired/pg-misc-_run_all_orchestrators.py",
-    "retired/pg-misc-_scan_other_dbs.py",
-    "retired/pg-misc-_schema2.py",
-    "retired/pg-misc-_verify_migration.py",
-    "retired/pg-misc-_vostro_check.py",
-    "retired/pg-misc-_vz_bene_check.py",
-    "retired/pg-misc-_vz_ids.py",
-    "retired/pg-misc-_vz_instruments.py",
-    "retired/pg-misc-_vz_pair_check.py",
-    "retired/pg-misc-_vz_zulu.py",
-    "retired/pg-misc-_wf_accounts.py",
-    "retired/pg-misc-_wf_full_list.py",
-    "retired/pg-misc-_wf_sovereign.py",
-    "retired/pg-misc-_wf_vaults_all.py",
-    "retired/pg-misc-escrow-mirror-sync/escrow-mirror-sync/sync.js",
-    "retired/pg-misc-essl/ESSL/infra/helm/deploy-essl.sh",
-    "retired/pg-misc-essl/ESSL/scripts/run_sample.py",
-    "retired/pg-misc-essl/ESSL/scripts/seed.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/alembic/env.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/alembic/versions/001_initial_schema.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/main.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/middleware/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/alerts.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/auth.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/dependencies.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/entities.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/projects.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/reports.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/runs.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/scenarios.py",
-    "retired/pg-misc-essl/ESSL/services/api-gateway/app/routers/signals.py",
-    "retired/pg-misc-essl/ESSL/services/graph-service/app/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/graph-service/app/main.py",
-    "retired/pg-misc-essl/ESSL/services/graph-service/app/routers/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/graph-service/app/routers/graph.py",
-    "retired/pg-misc-essl/ESSL/services/ingestion-service/app/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/ingestion-service/app/main.py",
-    "retired/pg-misc-essl/ESSL/services/ingestion-service/app/routers/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/app/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/app/main.py",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/app/routers/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/app/routers/scoring.py",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/app/workers/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/app/workers/algorithms.py",
-    "retired/pg-misc-essl/ESSL/services/scoring-service/app/workers/celery_app.py",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/app/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/app/main.py",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/app/routers/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/app/routers/simulation.py",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/app/workers/__init__.py",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/app/workers/cascade.py",
-    "retired/pg-misc-essl/ESSL/services/simulation-service/app/workers/celery_app.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/__init__.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/auth.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/bus.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/config.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/database.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/logging.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/models.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/neo4j_client.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/otel.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/redis_client.py",
-    "retired/pg-misc-essl/ESSL/shared/python/essl_common/storage.py",
-    "retired/pg-misc-essl/ESSL/ui/src/App.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/api/client.ts",
-    "retired/pg-misc-essl/ESSL/ui/src/components/Layout.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/main.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/pages/AlertsPage.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/pages/GraphExplorer.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/pages/LoginPage.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/pages/ProjectsPage.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/pages/RunsPage.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/pages/ScenarioBuilder.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/pages/ScorecardPage.tsx",
-    "retired/pg-misc-essl/ESSL/ui/src/types/index.ts",
-    "retired/pg-misc-essl/ESSL/ui/src/vite-env.d.ts",
-    "retired/pg-misc-essl/ESSL/ui/vite.config.ts",
     "retired/pg-ops-scripts/_audit_korenet_databases.py",
     "retired/pg-ops-scripts/_count_postgres.py",
     "retired/pg-ops-scripts/_diag_down_workloads.ps1",
@@ -108896,7 +108764,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-00838",
    "slug": "retired",
-   "completionPct": 93.8,
+   "completionPct": 81.2,
    "matrixApplicable": [
     "source",
     "build",
@@ -108915,7 +108783,7 @@
     "omegaFull",
     "omegaFinal"
    ],
-   "omegaFinalMechanism": "deployable \u2014 image/helm path present"
+   "omegaFinalMechanism": "indexed-only"
   },
   {
    "name": "settlement_package",
@@ -113745,7 +113613,7 @@
    "category": "platform",
    "family": null,
    "files": 4,
-   "sizeBytes": 3805,
+   "sizeBytes": 3712,
    "sourceExtCounts": {
     ".md": 4
    },
@@ -125078,7 +124946,7 @@
    "category": "infrastructure",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 2619,
+   "sizeBytes": 2656,
    "sourceExtCounts": {
     "": 1
    },
@@ -140950,7 +140818,7 @@
    "category": "settlement",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 14081,
+   "sizeBytes": 14089,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -141125,7 +140993,7 @@
    "category": "edge",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 4048,
+   "sizeBytes": 4056,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -187283,7 +187151,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 12180,
+   "sizeBytes": 12190,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -195505,7 +195373,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 62072,
+   "sizeBytes": 62082,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -195595,7 +195463,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 23331,
+   "sizeBytes": 23428,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -563408,7 +563276,7 @@
    "category": "reconciliation",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 12221,
+   "sizeBytes": 11569,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -584893,7 +584761,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 13267,
+   "sizeBytes": 13235,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -585835,7 +585703,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 11881,
+   "sizeBytes": 11843,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -586217,7 +586085,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 19782,
+   "sizeBytes": 19781,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -586492,11 +586360,11 @@
   {
    "name": "store_sql",
    "kind": "python-component",
-   "path": "korenet_infrastructure/treasury_clearing/store_sql.py",
-   "category": "data",
+   "path": "korenet_infrastructure/treasury_clearing/store_pg.py",
+   "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 12655,
+   "sizeBytes": 12672,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -586565,7 +586433,7 @@
    "realSrc": 1,
    "contractLib": false,
    "contractFiles": [
-    "korenet_infrastructure/treasury_clearing/store_sql.py"
+    "korenet_infrastructure/treasury_clearing/store_pg.py"
    ],
    "extra": {},
    "moduleId": "KORE-MOD-06711",
@@ -592374,7 +592242,7 @@
    "category": "api",
    "family": null,
    "files": 7,
-   "sizeBytes": 8964,
+   "sizeBytes": 8961,
    "sourceExtCounts": {
     "": 2,
     ".md": 1,
@@ -593014,9 +592882,7 @@
     "services/command-dashboard/consoles/collaboration.py",
     "services/command-dashboard/consoles/crm_desk.py",
     "services/command-dashboard/consoles/genesis_block07_desk.py",
-    "services/command-dashboard/consoles/kalef_desk.py",
     "services/command-dashboard/consoles/korenext_desk.py",
-    "services/command-dashboard/consoles/mission_control.py",
     "services/command-dashboard/consoles/node_pipelines.py",
     "services/command-dashboard/consoles/omega777_desk.py",
     "services/command-dashboard/consoles/omega_command_desk.py",
@@ -602956,7 +602822,7 @@
    "category": "treasury",
    "family": "KoreNet",
    "files": 17,
-   "sizeBytes": 125307,
+   "sizeBytes": 125293,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -605125,7 +604991,7 @@
    "category": "sovereign",
    "family": "Omega",
    "files": 435,
-   "sizeBytes": 1609553,
+   "sizeBytes": 1609492,
    "sourceExtCounts": {
     ".example": 20,
     "": 20,
@@ -605839,7 +605705,7 @@
    "category": "sovereign",
    "family": "Omega",
    "files": 83,
-   "sizeBytes": 337588,
+   "sizeBytes": 337591,
    "sourceExtCounts": {
     ".example": 4,
     "": 4,

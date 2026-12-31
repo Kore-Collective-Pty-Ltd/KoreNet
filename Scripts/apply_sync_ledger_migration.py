@@ -20,8 +20,8 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     CITIBANK_PACS008_SERVICE,
     SYNC_LEDGER_DDL,
     SYNC_LEDGER_FULL_DDL,
-    SYNC_LEDGER_MIGRATION_ID,
     SYNC_LEDGER_UPGRADE,
+    SYNC_LEDGER_MIGRATION_ID,
     TRANSACTIONS_UETR_SEARCH_ALTER,
     seed_service_sync_gates_sql,
 )
@@ -73,7 +73,7 @@ def apply(use_file: bool = False, seed_citibank: bool = True) -> dict:
     from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
     db = os.environ.get("KORENET_DB_PERSISTENCE") or None
-    conn = pyodbc_connect(conn_str, database=db)
+    conn = psycopg2_connect(conn_str, database=db)
 
     conn.autocommit = False
     cur = conn.cursor()

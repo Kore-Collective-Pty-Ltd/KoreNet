@@ -6837,8 +6837,8 @@
    "deployed": false
   },
   {
-   "moduleId": "KORE-MOD-01137",
-   "name": "__init__",
+   "moduleId": "KORE-MOD-00850",
+   "name": "orchestration_router",
    "mechanism": "runtime-integrated \u2014 importable module wired via hosting services",
    "deployed": false
   },

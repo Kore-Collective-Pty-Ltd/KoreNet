@@ -15,7 +15,7 @@ param aksClusterName string = 'akskoreneet'
 param acrName string = 'korenetsacr'
 
 @description('Existing Service Bus namespace name.')
-param serviceBusNamespaceName string = 'korenet-servicebus-premium'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Existing Key Vault name holding FRAUD secrets.')
 param keyVaultName string

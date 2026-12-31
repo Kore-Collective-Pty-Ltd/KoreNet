@@ -126,7 +126,6 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `omegafinal-librarian` | OMEGAFINAL Librarian | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `omegafinal-training-director` | OMEGAFINAL Training Director | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `orchestrator` | Orchestrator | PRODUCTION | DELEGATED_WORKER | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
-| `princess-toadstool` | Princess Toadstool | CANDIDATE | SPECIALIST | - | REPO_ONLY | 5 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
 | `quantum-satellite-mesh` | Quantum Satellite Mesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `sentinel` | Sentinel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `settlement-reconciliation-agent` | Settlement Reconciliation Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |

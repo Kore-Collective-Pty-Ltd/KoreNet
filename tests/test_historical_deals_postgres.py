@@ -9,10 +9,7 @@ from pathlib import Path
 
 import pytest
 
-TOOL = (
-    Path(__file__).resolve().parents[1]
-    / "retired/pg-ops-scripts/import_historical_deals.py"
-)
+TOOL = Path(__file__).resolve().parents[1] / "import_historical_deals.py"
 
 
 def test_retired_tool_fails_closed_on_import():
