@@ -135,6 +135,10 @@ test('real gateway can register, list and call both diagnostic spellings offline
     assert.ok(!reply.isError);
     assert.equal(parse(reply).provenance.correlationId, correlationId);
   }
+  const plan = await client.callTool({ name: 'entra_entitlement_plan',
+    arguments: { principalId: '11111111-1111-4111-8111-111111111111' } });
+  assert.ok(!plan.isError);
+  assert.match(plan.content[0].text, /"status":\s*"NOT_PROVISIONED"/);
 });
 
 test('transport failures preserve batch ids, null ids and per-call correlation', () => {

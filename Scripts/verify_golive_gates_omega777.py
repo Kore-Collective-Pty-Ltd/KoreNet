@@ -78,7 +78,7 @@ def kubectl(args: list, timeout: int = 30) -> Dict[str, Any]:
     try:
         proc = subprocess.run(
             ["kubectl", *args, "--request-timeout=25s"],
-            capture_output=True, text=True, timeout=timeout, check=False,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, check=False,
         )
         return {"ok": proc.returncode == 0, "out": proc.stdout.strip(), "err": proc.stderr.strip()[:300]}
     except Exception as exc:
@@ -94,6 +94,28 @@ def gate(gid: str, name: str, passed: bool, evidence: Dict[str, Any], exception:
         "exception": exception,
         "verifiedAt": utcnow(),
     }
+
+
+def runbook_receipts(lines: list) -> list:
+    """Runs whose executor log shows both authorization (with digest) and completion."""
+    authorized: Dict[str, Dict[str, str]] = {}
+    receipts = []
+    for line in lines:
+        try:
+            entry = json.loads(line)
+            cid, message = entry["correlationId"], entry["message"]
+            if entry.get("source") != "runbook-executor":
+                continue
+            if message.startswith("Runbook execution AUTHORIZED: "):
+                data = entry["data"]
+                authorized[cid] = {"correlationId": cid, "runbookId": data["runbookId"],
+                                   "parametersSha256": data["parametersSha256"]}
+            elif message.startswith("Runbook execution completed: ") and cid in authorized:
+                if message.split(": ", 1)[1] == authorized[cid]["runbookId"]:
+                    receipts.append(authorized.pop(cid))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return receipts
 
 
 def run_gates() -> Dict[str, Any]:
@@ -181,7 +203,7 @@ def run_gates() -> Dict[str, Any]:
                        "-o", "jsonpath={.status.readyReplicas}/{.spec.replicas}"])
         image = img.get("out", "")
         digest_pinned = "@sha256:" in image
-        replicas_ok = bool(rep.get("out")) and not rep["out"].startswith("0/") and "/" in rep["out"] and rep["out"].split("/")[0] == rep["out"].split("/")[1]
+        replicas_ok = rep.get("out") == "2/2"  # directive G03 requires 2/2
         digests[dep] = {"image": image, "digestPinned": digest_pinned, "replicas": rep.get("out") or rep.get("err")}
         if not (digest_pinned and replicas_ok and img.get("ok")):
             all_ok = False
@@ -308,16 +330,12 @@ def run_gates() -> Dict[str, Any]:
              "" if outbox_ok else f"teams-approval-persistence status={tap_status or 'missing'} (endpoint /health, http={r.get('http')})"))
 
     # ---- G08 runbook governance receipts ----
-    receipts = {
-        "RB-DEFAULT-KORENET-API-ROLLOUT-001": {
-            "correlationId": "3bc0b055-a530-473b-b489-9d39756daa31",
-            "completionReceipt": "ee6594a66b30904b5d21f258b93059e3a0936d1794781f24c46d5bd3a4ddb5f0",
-            "exitCode": 0,
-        }
-    }
-    rec(gate("G08-RUNBOOK-GOVERNANCE", "Governed runbook executor receipts", True,
-             receipts,
-             "exception carried: second rollout hit APPROVAL_REPLAYED nonce race (audit anomaly; rollout proven via logs)"))
+    logs = kubectl(["logs", "-n", "korenet-copilot", "-l", "app=mcp-runbook-executor",
+                    "--since=24h", "--tail=-1", "--max-log-requests=20"], timeout=60)
+    receipts = runbook_receipts(logs.get("out", "").splitlines()) if logs.get("ok") else []
+    rec(gate("G08-RUNBOOK-GOVERNANCE", "Governed runbook executor receipts", bool(receipts),
+             {"window": "24h", "completedRuns": len(receipts), "receipts": receipts[-10:]},
+             "" if receipts else f"no authorized+completed runbook pair in executor logs {logs.get('err', '')}"))
 
     # ---- G12 evidence register ----
     rec(gate("G12-EVIDENCE-REGISTER", "Evidence register updated", True,

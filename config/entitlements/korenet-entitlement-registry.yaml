@@ -1,0 +1,95 @@
+# KoreNet canonical entitlement registry.
+# A capability here is a definition, never a grant. Possessing a KoreID implies
+# nothing. Verified read-only by Scripts/verify_entitlement_readiness.py.
+schema: korenet.entitlement-registry/v1
+tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+resourceAppId: b145aae8-d696-45db-b2f3-edb06cf75c32
+
+policy:
+  capabilityIsGrant: false
+  koreIdImpliesEntitlement: false
+  chatFinancialExecution: PROHIBITED
+  selfGrantAllowed: false
+
+# Contracts that exist in code. 'entra' is where the value must be defined.
+existingContracts:
+  KoreNet.Read: {entra: delegatedScope, consent: User, enforcedBy: "gateway secretlessOAuth"}
+  KoreNet.Write: {entra: delegatedScope, consent: User, enforcedBy: "gateway nodeDeskPassport, paymentInitiation, paymentExecution"}
+  KoreNet.Execute: {entra: delegatedScope, consent: Admin, enforcedBy: "gateway executorExecute"}
+  KoreNet.Bob.Execute: {entra: appRole, memberTypes: [Application], enforcedBy: "mcp-bob gatewayExecutionAuth"}
+  Payments.Execute: {entra: appRole, memberTypes: [User], enforcedBy: "gateway paymentExecution operator route"}
+
+# tier: read | write | admin | execute | financial
+# binding: existing contract name, or null = PROPOSED (not provisioned)
+capabilities:
+  # Core authorization
+  - {id: KoreNet.Read, domain: core, tier: read, binding: KoreNet.Read}
+  - {id: KoreNet.Write, domain: core, tier: write, binding: KoreNet.Write}
+  - {id: KoreNet.Execute, domain: core, tier: execute, binding: KoreNet.Execute}
+  - {id: KoreNet.Operator, domain: core, tier: admin, binding: null}
+  - {id: KoreNet.Administration, domain: core, tier: admin, binding: null}
+  - {id: KoreNet.Governance, domain: core, tier: admin, binding: null}
+  - {id: KoreNet.Audit, domain: core, tier: read, binding: null}
+  - {id: KoreNet.Signing, domain: core, tier: execute, binding: null}
+  - {id: KoreNet.Approvals, domain: core, tier: execute, binding: null}
+
+  # Infrastructure and engineering. Azure RBAC, Fabric and GitHub roles remain
+  # the resource-level authority; these never replace them.
+  - {id: KoreNet.Azure.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Azure RBAC via PIM"}
+  - {id: KoreNet.AKS.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "AKS Azure RBAC via PIM"}
+  - {id: KoreNet.Fabric.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Fabric workspace roles"}
+  - {id: KoreNet.ContainerApps.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Azure RBAC via PIM"}
+  - {id: KoreNet.VirtualMachines.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Azure RBAC via PIM"}
+  - {id: KoreNet.DevBox.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Dev Center RBAC"}
+  - {id: KoreNet.GPU.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Azure RBAC via PIM"}
+  - {id: KoreNet.Quota.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Quota Request Operator"}
+  - {id: KoreNet.Foundry.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Foundry project RBAC"}
+  - {id: KoreNet.ML.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Azure ML RBAC"}
+  - {id: KoreNet.GitHub.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "GitHub org/repo roles"}
+  - {id: KoreNet.DevOps.Administration, domain: infrastructure, tier: admin, binding: null, resourceAuthority: "Azure DevOps security groups"}
+  - {id: KoreNet.GitOps.Execute, domain: infrastructure, tier: execute, binding: null, coveredBy: "KoreNet.Execute + RB-ARGO-RECONCILIATION-CONTROL-001"}
+  - {id: KoreNet.Deployment.Execute, domain: infrastructure, tier: execute, binding: null, coveredBy: "KoreNet.Execute + RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001"}
+  - {id: KoreNet.RCAT.Execute, domain: infrastructure, tier: execute, binding: null}
+
+  # Operational and financial-domain access
+  - {id: KoreNet.Treasury.Read, domain: financial, tier: read, binding: null}
+  - {id: KoreNet.Treasury.Operations, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.Payments.Read, domain: financial, tier: read, binding: null}
+  - {id: KoreNet.Payments.Initiate, domain: financial, tier: financial, binding: Payments.Execute}
+  - {id: KoreNet.Settlements.Read, domain: financial, tier: read, binding: null}
+  - {id: KoreNet.Settlements.Reconcile, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.Vaults.Read, domain: financial, tier: read, binding: null}
+  - {id: KoreNet.Vaults.Administration, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.Payroll.Read, domain: financial, tier: read, binding: null}
+  - {id: KoreNet.Payroll.Prepare, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.BankManagement, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.CorridorManagement, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.NostroVostro.Management, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.Ledger.Administration, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.Cards.Administration, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.Liquidity.Management, domain: financial, tier: financial, binding: null}
+  - {id: KoreNet.USETTL.Operations, domain: financial, tier: financial, binding: null}
+
+  # Intelligence and orchestration
+  - {id: KoreNet.Intelligence, domain: orchestration, tier: read, binding: null}
+  - {id: KoreNet.Fleet.Orchestrate, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.Agent.Dispatch, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.Agent.Execute, domain: orchestration, tier: execute, binding: null}
+  - {id: KoreNet.Agent.Memory, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.Campaign.Management, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.Incident.Management, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.Mission.Management, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.NodeDesk.Management, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.Factory.Management, domain: orchestration, tier: write, binding: null}
+  - {id: KoreNet.MCP.Administration, domain: orchestration, tier: admin, binding: null}
+  - {id: KoreNet.Plugin.Administration, domain: orchestration, tier: admin, binding: null}
+
+# No principal may hold both sides of a pair.
+separationOfDuties:
+  - [KoreNet.Payments.Initiate, KoreNet.Approvals]
+  - [KoreNet.Payroll.Prepare, KoreNet.Approvals]
+  - [KoreNet.Treasury.Operations, KoreNet.Approvals]
+  - [KoreNet.Execute, KoreNet.Approvals]
+  - [KoreNet.Execute, KoreNet.Signing]
+  - [KoreNet.Execute, KoreNet.Audit]
+  - [KoreNet.Administration, KoreNet.Audit]
