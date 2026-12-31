@@ -49,3 +49,10 @@ python -m pytest services/kalef -q  # tests (from repo root)
 Durable mode (production): `KALEF_SQL_SERVER`, `KALEF_SQL_DATABASE`,
 `KALEF_REQUIRE_MSSQL=1`, AKS Workload Identity. Schema:
 `db/azure-sql/130_kalef.sql`.
+
+The optional ESSL/ALIE/RCE simulation-review inbox is implemented in
+`essl_worker.py` and `essl_bindings.py`, with additive migration
+`db/azure-sql/131_kalef_essl_worker.sql`. It is disabled by default.
+See `ESSL/integration/K-ALEF.md` for scoped identity provisioning,
+producer bindings, reviewer decisions, worker leases and release gates.
+No production promotion or payment execution is permitted by this path.
