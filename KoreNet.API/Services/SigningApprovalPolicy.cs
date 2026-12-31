@@ -9,7 +9,10 @@ using Microsoft.IdentityModel.Tokens;
 namespace KoreNet.API.Services;
 
 public sealed record InternalDecision(string Actor, string Reason, string Reference,
-    string? Evidence, string Kind, string Item, string Revision, DateTime RecordedAt);
+    string? Evidence, string Kind, string Item, string Revision, DateTime RecordedAt,
+    UsdValuation? Valuation = null);
+
+public sealed record UsdValuation(decimal Amount, decimal Rate, string Currency, DateTime ObservedAt, string Source);
 
 /// Internal human approvals and Node Desk adjudication. Neither is a signature or bank credit.
 public static class SigningApprovalPolicy
@@ -18,8 +21,60 @@ public static class SigningApprovalPolicy
     public const string Agent = "iron-sheikh";
     public const decimal Limit = 1_000_000_000m;
     public static bool InBand(decimal amount, string? currency, bool owner = false) =>
-        amount > 0 && (owner ? amount <= Limit : amount < Limit)
-        && currency?.Trim().ToUpperInvariant() is "ZAR" or "USD" or "EUR";
+        amount > 0 && amount < Limit && (owner
+            ? string.Equals(currency?.Trim(), "USD", StringComparison.OrdinalIgnoreCase)
+            : currency?.Trim().ToUpperInvariant() is "ZAR" or "USD" or "EUR");
+
+    public static UsdValuation? ValueAtRate(decimal amount, string currency, decimal rate,
+        DateTime observedAt, DateTime now, string source)
+    {
+        if (amount <= 0 || rate <= 0 || currency.Length != 3 || !currency.All(char.IsAsciiLetter)
+            || observedAt > now.AddMinutes(1) || observedAt < now.AddMinutes(-15)
+            || source is not ("USD_DENOMINATION" or "FABRIC_FX_RATES")
+            || (source == "USD_DENOMINATION" && (currency != "USD" || rate != 1m))) return null;
+        try
+        {
+            var value = checked(amount * rate);
+            return value > 0 && value < Limit
+                ? new UsdValuation(value, rate, currency, observedAt, source) : null;
+        }
+        catch (OverflowException) { return null; }
+    }
+
+    public static async Task<UsdValuation?> OwnerValueAsync(decimal amount, string? currency,
+        IConfiguration config, CancellationToken ct = default)
+    {
+        var ccy = currency?.Trim().ToUpperInvariant() ?? "";
+        var now = DateTime.UtcNow;
+        if (ccy == "USD") return ValueAtRate(amount, ccy, 1m, now, now, "USD_DENOMINATION");
+        if (amount <= 0 || ccy.Length != 3 || !ccy.All(char.IsAsciiLetter)) return null;
+        var connectionString = config.GetConnectionString("FabricDb");
+        if (string.IsNullOrWhiteSpace(connectionString)) return null;
+        try
+        {
+            await using var connection = new Microsoft.Data.SqlClient.SqlConnection(connectionString);
+            await connection.OpenAsync(ct);
+            await using var command = connection.CreateCommand();
+            command.CommandTimeout = 10;
+            command.CommandText = """
+                SELECT TOP (1) rate, updated_at, from_currency
+                FROM fx_rates
+                WHERE (from_currency = @currency AND to_currency = 'USD')
+                   OR (from_currency = 'USD' AND to_currency = @currency)
+                ORDER BY updated_at DESC
+                """;
+            command.Parameters.AddWithValue("@currency", ccy);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct) || reader.IsDBNull(0) || reader.IsDBNull(1)) return null;
+            var rate = reader.GetDecimal(0);
+            if (rate <= 0) return null;
+            if (!string.Equals(reader.GetString(2), ccy, StringComparison.OrdinalIgnoreCase)) rate = 1m / rate;
+            var observedAt = DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc);
+            return ValueAtRate(amount, ccy, rate, observedAt, now, "FABRIC_FX_RATES");
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException
+            or OverflowException or InvalidCastException) { return null; }
+    }
 
     private static string? Human(IConfiguration config, string? tenant, string? oid)
     {
@@ -80,7 +135,12 @@ public static class SigningApprovalPolicy
             throw new InvalidOperationException("Escrow changed after approval.");
         return saved.Decision.Kind switch
         {
-            "initiation" when saved.Decision.Actor == Owner && InBand(e.Amount, e.Currency, true) => "OWNER_INITIATED",
+            "initiation" when saved.Decision.Actor == Owner &&
+                (saved.Decision.Valuation is { } value
+                    ? ValueAtRate(e.Amount, e.Currency.Trim().ToUpperInvariant(), value.Rate, value.ObservedAt,
+                        saved.Decision.RecordedAt, value.Source)?.Amount == value.Amount
+                        && value.Currency == e.Currency.Trim().ToUpperInvariant()
+                    : InBand(e.Amount, e.Currency, true)) => "OWNER_INITIATED",
             "escrow" when saved.Decision.Actor == Agent && InBand(e.Amount, e.Currency)
                 && !string.IsNullOrWhiteSpace(saved.Decision.Evidence) => "IRON_SHEIKH_APPROVED",
             "escrow" when saved.Decision.Actor is Owner or "buddyf@korenet.cloud" or "guy@korenet.cloud"

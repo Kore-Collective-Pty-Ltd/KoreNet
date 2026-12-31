@@ -20,7 +20,7 @@ public class SigningApprovalPolicyTests
         Assert.False(SigningApprovalPolicy.InBand(0m, currency));
         Assert.True(SigningApprovalPolicy.InBand(limit - .01m, currency));
         Assert.False(SigningApprovalPolicy.InBand(limit, currency));
-        Assert.True(SigningApprovalPolicy.InBand(limit, currency, true));
+        Assert.False(SigningApprovalPolicy.InBand(limit, currency, true));
         Assert.False(SigningApprovalPolicy.InBand(limit + .01m, currency, true));
     }
 
@@ -30,6 +30,46 @@ public class SigningApprovalPolicyTests
     [InlineData(null)]
     public void NoImplicitFx(string? currency) =>
         Assert.False(SigningApprovalPolicy.InBand(1m, currency, true));
+
+    [Theory]
+    [InlineData("ZAR", 2000000000d, .05d, 100000000d)]
+    [InlineData("EUR", 800000000d, 1.1d, 880000000d)]
+    [InlineData("USD", 999999999d, 1d, 999999999d)]
+    public void OwnerPolicyUsesActualUsdValue(string currency, double amount, double rate, double expected)
+    {
+        var now = DateTime.UtcNow;
+        var value = SigningApprovalPolicy.ValueAtRate((decimal)amount, currency, (decimal)rate, now, now,
+            currency == "USD" ? "USD_DENOMINATION" : "FABRIC_FX_RATES");
+        Assert.NotNull(value);
+        Assert.Equal((decimal)expected, value!.Amount);
+    }
+
+    [Fact]
+    public void OwnerValueRejectsThresholdStaleMissingAndInvalidQuotes()
+    {
+        var now = DateTime.UtcNow;
+        Assert.Null(SigningApprovalPolicy.ValueAtRate(1_000_000_000m, "USD", 1m, now, now, "USD_DENOMINATION"));
+        Assert.Null(SigningApprovalPolicy.ValueAtRate(950_000_000m, "EUR", 1.1m, now, now, "FABRIC_FX_RATES"));
+        Assert.Null(SigningApprovalPolicy.ValueAtRate(10m, "EUR", 0m, now, now, "FABRIC_FX_RATES"));
+        Assert.Null(SigningApprovalPolicy.ValueAtRate(10m, "EUR", 1m, now.AddHours(-1), now, "FABRIC_FX_RATES"));
+        Assert.Null(SigningApprovalPolicy.ValueAtRate(10m, "EUR", 1m, now.AddMinutes(2), now, "FABRIC_FX_RATES"));
+        Assert.Null(SigningApprovalPolicy.ValueAtRate(10m, "EUR", 1m, now, now, "USD_DENOMINATION"));
+        Assert.False(SigningApprovalPolicy.InBand(100m, "EUR", true));
+    }
+
+    [Fact]
+    public void OwnerInitiationRetainsValuationAndNeverFabricatesSignatures()
+    {
+        var now = DateTime.UtcNow;
+        var row = new EscrowSettlementEntity { EscrowId = "owner-test", Amount = 2_000_000_000m, Currency = "ZAR" };
+        var value = SigningApprovalPolicy.ValueAtRate(row.Amount, row.Currency, .05m, now, now, "FABRIC_FX_RATES");
+        row.SignoffApproval = SigningApprovalPolicy.Store(row, new InternalDecision(SigningApprovalPolicy.Owner,
+            "Owner initiation", "decision", null, "initiation", row.EscrowId, "review", now, value));
+        Assert.Equal("OWNER_INITIATED", SigningApprovalPolicy.Authority(row));
+        Assert.Empty(row.TreasurySignature);
+        Assert.Empty(row.LegalSignature);
+        Assert.False(row.BankCreditConfirmed);
+    }
 
     [Fact]
     public void IdentityMustMatchTenantObjectAndMaker()

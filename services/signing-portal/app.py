@@ -266,7 +266,10 @@ def _envelope_queues(user: dict) -> dict:
                 actionable = quorum["canVote"]
         else:
             state = status
-            actionable = state == "sent" and _is_signer_pending(env, user["email"])
+            actionable = state == "sent" and (
+                _is_signer_pending(env, user["email"])
+                or (operator and approval_policy.reviewable(env))
+            )
         row = {**env, "queueStatus": state, "actionable": actionable}
         row["progress"] = (
             f'{len(quorum["status"]["signed"])}/{quorum["status"]["required"]} verified quorum votes'
@@ -484,8 +487,180 @@ def _form_token(user, kind, item, revision):
     return _forms().dumps([user["sub"], kind, item, revision])
 
 
+def _workflow_rows(user):
+    response = escrow_signoff.fetch_pending_approvals(user)
+    if isinstance(response, dict):
+        return response.get("approvals") or [], response.get("error")
+    return response or [], "Approval queue unavailable" if response is None else None
+
+
+def _bulk_catalog(user):
+    actions = {}
+    reviewer = approval_policy.operator(user)
+
+    def add(kind, item, revision, label, **detail):
+        if not revision:
+            return
+        key = kind + ":" + item
+        actions[key] = {
+            "key": key,
+            "kind": kind,
+            "item": item,
+            "revision": revision,
+            "label": label,
+            "source": kind.split("-")[0] + ":" + item,
+            **detail,
+        }
+
+    for env in STORE.list_envelopes():
+        if env.get("status") != "sent" or _quorum_context(env, user) is not None:
+            continue
+        revision = approval_policy.envelope_revision(env)
+        detail = {"subject": env["subject"], "payload": env["payload"]}
+        if _is_party(env, user["email"]) and _is_signer_pending(env, user["email"]):
+            add("envelope-sign", env["id"], revision, "Sign envelope", **detail)
+        if reviewer and approval_policy.reviewable(env):
+            add("envelope", env["id"], revision, "Approve internal override", **detail)
+    queue = escrow_signoff.fetch_queue(user)
+    groups = escrow_signoff.split_queue(queue, user)
+    for item in groups["inbox"] + groups["pending"]:
+        revision = item.get("revision") or payload_digest(
+            json.dumps(item, sort_keys=True)
+        )
+        detail = {
+            "subject": item.get("purpose") or item["escrowId"],
+            "amount": item.get("amount"),
+            "currency": item.get("currency"),
+            "beneficiary": item.get("beneficiaryAccountName"),
+            "account": item.get("beneficiaryAccountNumber"),
+            "bank": item.get("beneficiaryBankName"),
+            "uetr": item.get("uetr"),
+        }
+        legs = escrow_signoff.eligible_legs(
+            item,
+            escrow_signoff.caller_role(queue),
+            user["name"],
+            (queue or {}).get("callerSignerId"),
+        )
+        if legs:
+            add(
+                "escrow-sign",
+                item["escrowId"],
+                revision,
+                "Sign " + legs[0],
+                leg=legs[0],
+                **detail,
+            )
+        if (
+            reviewer
+            and item.get("canOverride") is True
+            and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
+        ):
+            add(
+                "escrow",
+                item["escrowId"],
+                item.get("revision"),
+                "Approve internal override",
+                **detail,
+            )
+    workflow, workflow_error = _workflow_rows(user)
+    for row in workflow or []:
+        detail = {
+            "subject": row.get("paymentType") or row["requestId"],
+            "amount": row.get("amount"),
+            "currency": row.get("currency"),
+            "beneficiary": row.get("beneficiary"),
+            "account": row.get("beneficiaryAccount") or row.get("toAddress"),
+        }
+        revision = row.get("revision") or payload_digest(
+            json.dumps(row, sort_keys=True)
+        )
+        if row.get("canAct") is True:
+            add(
+                "workflow-vote",
+                row["requestId"],
+                revision,
+                "Approve assigned request",
+                **detail,
+            )
+        if (
+            reviewer
+            and row.get("canOverride") is True
+            and os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")
+        ):
+            add(
+                "workflow",
+                row["requestId"],
+                row.get("revision"),
+                "Approve internal override",
+                **detail,
+            )
+    return actions, queue is None or bool(workflow_error)
+
+
+def _apply_bulk_item(user, item, reason, typed):
+    kind, identity = item["kind"], item["item"]
+    if kind == "envelope-sign":
+        env = STORE.get(identity)
+        if not env or approval_policy.envelope_revision(env) != item["revision"]:
+            return False, "Envelope changed since review"
+        signature = _build_signature(
+            envelope=env, user=user, method="typed", value=typed
+        )
+        STORE.record_signature(
+            envelope_id=identity,
+            signer_email=user["email"],
+            signature=signature,
+            actor_ip=_actor_ip(),
+            expected_revision=item["revision"],
+        )
+        return True, "Signature recorded"
+    if kind == "escrow-sign":
+        result = escrow_signoff.sign_off(
+            user, identity, item["leg"], expected_revision=item["revision"]
+        )
+        return result["ok"], "Signature recorded" if result["ok"] else result["error"]
+    if kind == "workflow-vote":
+        response = escrow_signoff._request(
+            "POST",
+            "/api/Approval/vote",
+            user,
+            {
+                "requestId": identity,
+                "decision": 0,
+                "reason": reason,
+                "expectedRevision": item["revision"],
+            },
+        )
+        return response.status_code == 200, (
+            "Vote recorded"
+            if response.status_code == 200
+            else "Vote refused by owning service"
+        )
+    actor = approval_policy.operator(user)
+    if not actor:
+        raise StoreError("Owner approval identity unavailable")
+    if kind == "envelope":
+        STORE.approve_pending(
+            envelope_id=identity,
+            actor=actor,
+            reason=reason,
+            revision=item["revision"],
+            correlation_id=_correlation_id(),
+        )
+        return True, "Internal override recorded; no signature fabricated"
+    proof = approval_policy.portal_proof(user, kind, identity, item["revision"], reason)
+    accepted = escrow_signoff.approve_internal(user, proof)
+    return accepted, (
+        "Internal override recorded"
+        if accepted
+        else "Approval unconfirmed; inspect source before retrying"
+    )
+
+
 def _page(title: str, body: str, **ctx) -> str:
     ctx.setdefault("approval_workflow_url", _approval_workflow_url())
+    ctx.setdefault("user", _current_user())
     return render_template_string(
         _BASE,
         title=title,
@@ -509,8 +684,9 @@ _DASHBOARD_BODY = """
     <a class="btn {{ 'primary' if tab == key else '' }}" {% if tab == key %}aria-current="page"{% endif %} href="{{ url_for('dashboard', tab=key) }}">{{ label }} ({{ counts[key] }})</a>
     {% endfor %}
 </nav>
+{% if tab in ('inbox', 'pending') %}<div class="card"><a class="btn primary" href="{{ url_for('bulk_actions') }}">Bulk sign / approve / override</a><p>Inbox: actions available to you. Pending: waiting on another person or downstream processing.</p>{% if reviewer and not approval_key_ready %}<p class="flash err">Internal override signing key is not configured. Your normal signature actions remain available; an operator must provision the approved signing-key reference.</p>{% endif %}</div>{% endif %}
 {% if escrow_error %}<div class="flash err">Escrow queue unavailable: {{ escrow_error }}. Counts exclude unavailable escrow records.</div>{% endif %}
-{% if workflow_error %}<div class="flash err">Per-user workflow approval queue unavailable. Counts exclude that source.</div>{% endif %}
+{% if workflow_error %}<div class="flash err">Per-user workflow approval queue unavailable. Pending coverage cannot be verified. Counts exclude that source.</div>{% endif %}
 {% if tab == 'pending' %}
 <div class="card"><h2>Pending review</h2><p>Other open items in your scope. Select an item to review it.</p>
 {% if reviewer %}<p>Override approval is available for eligible internal requests. Your name and reason will be recorded.</p>{% endif %}
@@ -531,7 +707,7 @@ _DASHBOARD_BODY = """
             <td>{{ e.createdBy.name or e.createdBy.email }}</td>
             <td>{{ e.createdAt[:19].replace('T',' ') }} UTC</td>
             <td>{{ e.queueStatus }}</td><td>{{ e.progress }}</td>
-            <td><a class="btn {{ 'primary' if e.actionable else '' }} small" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ 'Review & Sign' if e.actionable else 'View / review' }}</a></td>
+            <td><a class="btn {{ 'primary' if e.actionable else '' }} small" href="{{ url_for('envelope_detail', envelope_id=e.id) }}">{{ 'Review & Sign / Approve' if e.actionable else 'View / review' }}</a>{% if e.formToken %}{{ approval_form(e.formToken) }}{% endif %}</td>
         </tr>
         {% endfor %}
     </table>
@@ -549,7 +725,7 @@ _DASHBOARD_BODY = """
 {% endfor %}</table>
 {% else %}<div class="empty">No workflow approvals returned for your authenticated identity.</div>{% endif %}
 {% if not approval_workflow_url %}<p class="hint">Approval workflow link unavailable: contact the owning service.</p>{% endif %}
-<div class="hint">Assignment discovery, including roster matches, does not establish vote authority. The exact-request Admin Portal handoff checks the current authenticated actor and claimed roles against the owning KoreNet API. If no authorized match exists, it shows no request; envelope signatures do not approve these records.</div>
+<div class="hint">This is your authenticated work queue, not a global inventory. Assignment discovery, including roster matches, does not establish vote authority. The exact-request Admin Portal handoff checks the current authenticated actor and claimed roles against the owning KoreNet API. If no authorized match exists, it shows no request; envelope signatures do not approve these records.</div>
 </div>
 {% endif %}
 """
@@ -777,7 +953,7 @@ _ESCROW_DASH_BODY = """
             <td>{% if e.signoffPolicy and not e.legalSigned %}—{% elif e.legalSigned %}<span style="color:#00ff88">signed{% if e.legalSignerName %} · {{ e.legalSignerName }}{% endif %}</span>{% else %}<span style="color:#ffd700">pending</span>{% endif %}</td>
             <td>{{ e.finalStatus or 'Unknown' }}{% if e.signoffPolicy %}<div class="hint">{{ e.signoffPolicy }}</div>{% endif %}{% if e.treasurySigned and e.legalSigned and tab != 'complete' %}<div class="hint">Signatures recorded; workflow not terminal</div>{% endif %}</td>
             <td>{{ (e.initiatedAt or '')[:19].replace('T',' ') }} UTC</td>
-            <td><a class="btn small {{ 'primary' if tab == 'inbox' else '' }}" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">{{ 'Review & Sign' if tab == 'inbox' else ('Owner review' if tab == 'pending' and escrow_role == 'Owner_Signer' else 'View / review') }}</a></td>
+            <td><a class="btn small {{ 'primary' if tab == 'inbox' else '' }}" href="{{ url_for('escrow_detail', escrow_id=e.escrowId) }}">{{ 'Review & Sign' if e.legs else 'View / review' }}</a>{% for leg in e.legs %}<form method="post" action="{{ url_for('escrow_sign', escrow_id=e.escrowId) }}"><input type="hidden" name="leg" value="{{ leg }}"><button class="btn primary small" type="submit">Sign {{ 'Treasury' if leg == 'Treasury_Signer' else 'Legal' }}</button></form>{% endfor %}{% if e.formToken %}{{ approval_form(e.formToken) }}{% endif %}</td>
         </tr>
         {% endfor %}
     </table>
@@ -930,17 +1106,50 @@ def dashboard():
     envelopes = _envelope_queues(user)
     escrow_queue = escrow_signoff.fetch_queue(user)
     escrows = escrow_signoff.split_queue(escrow_queue, user)
-    workflow = escrow_signoff.fetch_pending_approvals(user)
+    workflow, workflow_error = _workflow_rows(user)
     escrows["outbox"] = []
     counts = {key: len(envelopes[key]) + len(escrows[key]) for key in envelopes}
     assignments = []
+    for rows in envelopes.values():
+        for row in rows:
+            row["formToken"] = (
+                _form_token(
+                    user,
+                    "envelope",
+                    row["id"],
+                    approval_policy.envelope_revision(STORE.get(row["id"])),
+                )
+                if approval_policy.reviewable(row)
+                else None
+            )
+    for rows in escrows.values():
+        for row in rows:
+            row["formToken"] = (
+                _form_token(user, "escrow", row["escrowId"], row.get("revision"))
+                if row.get("canOverride") is True
+                else None
+            )
+            row["legs"] = escrow_signoff.eligible_legs(
+                row,
+                escrow_signoff.caller_role(escrow_queue),
+                user["name"],
+                (escrow_queue or {}).get("callerSignerId"),
+            )
     for row in workflow or []:
-        target = "inbox" if row.get("canAct") is True else "pending"
+        target = (
+            "inbox"
+            if (
+                row.get("canAct") is True
+                or (row.get("canOverride") is True and approval_policy.operator(user))
+                or ("canAct" not in row and "canOverride" not in row)
+            )
+            else "pending"
+        )
         counts[target] += 1
         if target == tab:
             token = (
                 _form_token(user, "workflow", row["requestId"], row.get("revision"))
-                if (target == "pending" and row.get("canOverride") is True)
+                if row.get("canOverride") is True
                 else None
             )
             assignments.append({**row, "formToken": token})
@@ -956,12 +1165,184 @@ def dashboard():
         counts=counts,
         workflow_approvals=assignments,
         reviewer=approval_policy.operator(user),
-        workflow_error=workflow is None,
+        approval_key_ready=bool(os.getenv("SIGNING_APPROVAL_PRIVATE_KEY")),
+        workflow_error=bool(workflow_error),
         envelopes=envelopes[tab],
         pill=_pill,
         escrow_items=escrows[tab],
         escrow_role=escrow_signoff.caller_role(escrow_queue),
         escrow_error=escrow_error,
+    )
+
+
+_BULK_BODY = """
+<div class="card"><h2>Bulk sign, approve or override</h2>
+<p>Review the exact items below. One confirmation submits only your selections. Each source service still enforces authority. This does not dispatch payments or establish bank credit.</p>
+{% if queue_unavailable %}<p class="flash err">A source queue is unavailable; this list is incomplete. No hidden items will be included.</p>{% endif %}
+{% if batch %}
+<p>Batch {{ batch.id }} · {{ batch.status }}</p>
+{% if batch.status == 'prepared' %}
+<table><tr><th>Action</th><th>Request and reviewed payload</th><th>Value / beneficiary</th></tr>
+{% for row in batch['items'] %}<tr><td>{{ row.label }}</td><td>{{ row.subject }}<br>{{ row.item }}{% if row.payload %}<pre class="payload-box">{{ row.payload }}</pre>{% endif %}</td><td>{{ row.amount or '' }} {{ row.currency or '' }}<br>{{ row.beneficiary or '' }} {{ row.account or '' }} {{ row.bank or '' }}</td></tr>{% endfor %}</table>
+<form method="post" action="{{ url_for('bulk_confirm', batch_id=batch.id) }}">
+<input type="hidden" name="token" value="{{ batch_token }}">
+<label>Reason<input name="reason" required maxlength="500"></label>
+<label>Adopt your signature (typed name)<input name="typed_signature" required maxlength="200" placeholder="{{ user.name }}"></label>
+<label><input type="checkbox" name="consent" value="yes" required> I confirm these exact selections in my own authenticated identity.</label>
+<button class="btn primary" type="submit">Confirm selected actions once</button></form>
+{% else %}
+<table><tr><th>Item</th><th>Result</th></tr>{% for row in batch.results %}<tr><td>{{ row.item }}</td><td>{{ row.status }} · {{ row.message }}</td></tr>{% endfor %}</table>
+{% if batch.status == 'processing' %}<p>Processing or interrupted. Results not yet recorded are unconfirmed; do not blindly resubmit.</p>{% endif %}
+{% endif %}
+{% else %}
+<form action="{{ url_for('bulk_review') }}" method="post"><table><tr><th>Select one action per item</th><th>Request</th><th>Value / beneficiary</th></tr>
+{% for row in actions %}<tr><td><input type="checkbox" name="selection" value="{{ row.token }}" data-source="{{ row.source }}" aria-label="{{ row.label }} {{ row.item }}">{{ row.label }}</td><td>{{ row.subject }}<br>{{ row.item }}</td><td>{{ row.amount or '' }} {{ row.currency or '' }}<br>{{ row.beneficiary or '' }} {{ row.account or '' }} {{ row.bank or '' }}</td></tr>{% else %}<tr><td colspan="3">No currently authorized actions returned. Check your identity, signer designation and source-service configuration.</td></tr>{% endfor %}</table>
+<button type="button" class="btn" onclick="const seen=new Set();document.querySelectorAll('input[name=selection]').forEach(e=>{e.checked=!seen.has(e.dataset.source);seen.add(e.dataset.source)})">Select all primary actions</button>
+<button class="btn primary" type="submit">Review selected items</button></form>
+{% endif %}<a class="btn" href="{{ url_for('dashboard') }}">Return to Inbox</a></div>
+"""
+
+
+@app.get("/bulk")
+def bulk_actions():
+    user = _current_user()
+    if not user["sub"] or not user["email"]:
+        abort(403)
+    catalog, unavailable = _bulk_catalog(user)
+    actions = [
+        {
+            **row,
+            "token": _forms().dumps(
+                [user["sub"], row["kind"], row["item"], row["revision"]]
+            ),
+        }
+        for row in catalog.values()
+    ]
+    return _page(
+        "Bulk actions",
+        _BULK_BODY,
+        actions=actions,
+        batch=None,
+        queue_unavailable=unavailable,
+    )
+
+
+@app.post("/bulk/review")
+def bulk_review():
+    user = _current_user()
+    selections = request.form.getlist("selection")
+    if not user["sub"] or not 0 < len(selections) <= 100:
+        abort(400)
+    catalog, unavailable = _bulk_catalog(user)
+    items, seen = [], set()
+    for token in selections:
+        try:
+            sub, kind, identity, revision = _forms().loads(token, max_age=600)
+        except (BadData, ValueError, TypeError):
+            abort(403)
+        row = catalog.get(kind + ":" + identity)
+        source = kind.split("-")[0] + ":" + identity
+        if (
+            sub != user["sub"]
+            or not row
+            or row["revision"] != revision
+            or source in seen
+        ):
+            abort(
+                409, "Selection changed or duplicates another action; reload and review"
+            )
+        seen.add(source)
+        items.append(row)
+    batch = STORE.create_batch(user["sub"], items)
+    token = _forms().dumps([user["sub"], "batch", batch["id"], batch["createdAt"]])
+    return _page(
+        "Confirm bulk actions",
+        _BULK_BODY,
+        batch=batch,
+        batch_token=token,
+        queue_unavailable=unavailable,
+    )
+
+
+@app.post("/bulk/<batch_id>/confirm")
+def bulk_confirm(batch_id):
+    user = _current_user()
+    try:
+        sub, kind, identity, created = _forms().loads(
+            request.form.get("token", ""), max_age=600
+        )
+        batch = STORE.get_batch(batch_id, user["sub"])
+    except (BadData, ValueError, TypeError, StoreError):
+        abort(403)
+    if (
+        sub != user["sub"]
+        or kind != "batch"
+        or identity != batch_id
+        or created != batch["createdAt"]
+    ):
+        abort(403)
+    reason = request.form.get("reason", "").strip()
+    typed = request.form.get("typed_signature", "").strip()
+    if (
+        not 0 < len(reason) <= 500
+        or not 0 < len(typed) <= 200
+        or request.form.get("consent") != "yes"
+    ):
+        abort(400)
+    catalog, _ = _bulk_catalog(user)
+    try:
+        STORE.claim_batch(batch_id, user["sub"])
+    except StoreError:
+        return redirect(url_for("bulk_result", batch_id=batch_id))
+    for item in batch["items"]:
+        status, message = (
+            "UNCONFIRMED",
+            "Outcome unavailable; inspect source before retrying",
+        )
+        try:
+            current = catalog.get(item["key"])
+            if not current or current != item:
+                status, message = "SKIPPED", "Request or authority changed since review"
+            else:
+                accepted, message = _apply_bulk_item(user, item, reason, typed)
+                status = "RECORDED" if accepted else "UNCONFIRMED"
+        except Exception:
+            log.exception(
+                "Bulk action failed; batch=%s kind=%s", batch_id, item["kind"]
+            )
+        result = {
+            "item": item["item"],
+            "kind": item["kind"],
+            "status": status,
+            "message": message,
+            "reason": reason,
+            "actor": user["email"],
+            "timestampUtc": _now_iso(),
+            "correlationId": batch_id,
+            "causationId": item["key"],
+            "eventType": "SigningBulkItemResult",
+        }
+        STORE.record_batch_result(batch_id, user["sub"], result)
+        log.info(
+            json.dumps(
+                {
+                    k: v
+                    for k, v in result.items()
+                    if k not in ("reason", "message", "actor")
+                }
+            )
+        )
+    return redirect(url_for("bulk_result", batch_id=batch_id))
+
+
+@app.get("/bulk/<batch_id>")
+def bulk_result(batch_id):
+    try:
+        batch = STORE.get_batch(batch_id, _current_user()["sub"])
+    except StoreError:
+        abort(404)
+    return _page(
+        "Bulk action results", _BULK_BODY, batch=batch, queue_unavailable=False
     )
 
 
@@ -1446,29 +1827,42 @@ def api_create_envelope():
     if not request.is_json:
         return jsonify({"error": "application/json required"}), 415
     if request.content_length is None or request.content_length > 262144:
-        return jsonify({"error": "request must have a bounded body of at most 256 KiB"}), 413
+        return (
+            jsonify({"error": "request must have a bounded body of at most 256 KiB"}),
+            413,
+        )
     spec = request.get_json(silent=True)
     allowed = {"subject", "payload", "message", "signers", "quorum_size"}
     key = request.headers.get("Idempotency-Key", "").strip()
     if not isinstance(spec, dict) or set(spec) - allowed or not key:
-        return jsonify({"error": "valid envelope fields and Idempotency-Key required"}), 400
-    if not all(isinstance(spec.get(k, ""), str) for k in ("subject", "payload", "message")):
+        return (
+            jsonify({"error": "valid envelope fields and Idempotency-Key required"}),
+            400,
+        )
+    if not all(
+        isinstance(spec.get(k, ""), str) for k in ("subject", "payload", "message")
+    ):
         return jsonify({"error": "subject, payload and message must be strings"}), 400
     signers = spec.get("signers")
-    if not isinstance(signers, list) or not 1 <= len(signers) <= 100 or any(
-        not isinstance(s, dict)
-        or set(s) - {"email", "name", "order"}
-        or not isinstance(s.get("email"), str)
-        or not isinstance(s.get("name", ""), str)
-        or ("order" in s and (type(s["order"]) is not int or s["order"] < 1))
-        for s in signers
+    if (
+        not isinstance(signers, list)
+        or not 1 <= len(signers) <= 100
+        or any(
+            not isinstance(s, dict)
+            or set(s) - {"email", "name", "order"}
+            or not isinstance(s.get("email"), str)
+            or not isinstance(s.get("name", ""), str)
+            or ("order" in s and (type(s["order"]) is not int or s["order"] < 1))
+            for s in signers
+        )
     ):
         return jsonify({"error": "one to 100 valid signers required"}), 400
     if "quorum_size" in spec and type(spec["quorum_size"]) is not int:
         return jsonify({"error": "quorum_size must be an integer"}), 400
     try:
         env = STORE.create_envelope(
-            **spec, created_by={"email": user["email"], "name": user["name"]},
+            **spec,
+            created_by={"email": user["email"], "name": user["name"]},
             idempotency_key=key,
         )
     except StoreError as exc:
@@ -1476,12 +1870,17 @@ def api_create_envelope():
         return jsonify({"error": str(exc)}), status
     cid = _correlation_id()
     log.info("envelope submission accepted id=%s correlationId=%s", env["id"], cid)
-    return jsonify({
-        "id": env["id"], "status": env["status"],
-        "reviewPath": url_for("envelope_detail", envelope_id=env["id"]),
-        "correlationId": cid, "causationId": key, "timestampUtc": _now_iso(),
-        "eventType": "signing.envelope.submitted",
-    })
+    return jsonify(
+        {
+            "id": env["id"],
+            "status": env["status"],
+            "reviewPath": url_for("envelope_detail", envelope_id=env["id"]),
+            "correlationId": cid,
+            "causationId": key,
+            "timestampUtc": _now_iso(),
+            "eventType": "signing.envelope.submitted",
+        }
+    )
 
 
 @app.route("/api/envelopes")

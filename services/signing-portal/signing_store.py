@@ -241,9 +241,12 @@ class EnvelopeStore:
         message: str = "",
         creator_signature: Optional[Dict[str, Any]] = None,
         trusted_quorum_projection: bool = False,
+        idempotency_key: Optional[str] = None,
+        quorum_size: Optional[int] = None,
     ) -> Dict[str, Any]:
         if idempotency_key is not None and (
-            not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key.strip()) <= 200
+            not isinstance(idempotency_key, str)
+            or not 1 <= len(idempotency_key.strip()) <= 200
         ):
             raise StoreError("idempotency_key must contain 1 to 200 characters")
         subject = (subject or "").strip()
@@ -327,23 +330,36 @@ class EnvelopeStore:
             )
 
         if idempotency_key is not None:
-            envelope["submissionKey"] = _sha256_text(actor + "\n" + idempotency_key.strip())
-            envelope["submissionDigest"] = _sha256_text(json.dumps({
-                "subject": subject,
-                "payload": payload,
-                "message": envelope["message"],
-                "createdBy": envelope["createdBy"],
-                "signers": norm_signers,
-                "quorumSize": envelope.get("quorumSize"),
-                "creatorSignature": creator_signature,
-            }, sort_keys=True, separators=(",", ":")))
+            envelope["submissionKey"] = _sha256_text(
+                actor + "\n" + idempotency_key.strip()
+            )
+            envelope["submissionDigest"] = _sha256_text(
+                json.dumps(
+                    {
+                        "subject": subject,
+                        "payload": payload,
+                        "message": envelope["message"],
+                        "createdBy": envelope["createdBy"],
+                        "signers": norm_signers,
+                        "quorumSize": envelope.get("quorumSize"),
+                        "creatorSignature": creator_signature,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+            )
         with _LOCK, self._write_lock():
             doc = self._read()
             if idempotency_key is not None:
                 for existing in doc["envelopes"].values():
                     if existing.get("submissionKey") == envelope["submissionKey"]:
-                        if existing.get("submissionDigest") != envelope["submissionDigest"]:
-                            raise StoreError("idempotency key already used with a different request")
+                        if (
+                            existing.get("submissionDigest")
+                            != envelope["submissionDigest"]
+                        ):
+                            raise StoreError(
+                                "idempotency key already used with a different request"
+                            )
                         return existing
             doc["envelopes"][envelope["id"]] = envelope
             self._write(doc)
@@ -435,10 +451,16 @@ class EnvelopeStore:
         signer_email: str,
         signature: Dict[str, Any],
         actor_ip: str = "",
+        expected_revision: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Apply a signature and complete the envelope when its quorum is met."""
 
         def _apply(envelope: Dict[str, Any]) -> None:
+            if (
+                expected_revision is not None
+                and approval_policy.envelope_revision(envelope) != expected_revision
+            ):
+                raise StoreError("Envelope changed since review")
             if envelope.get("status") != "sent":
                 raise StoreError(f"envelope is {envelope.get('status')}, cannot sign")
             signer = self._find_signer(envelope, signer_email)
@@ -591,7 +613,9 @@ class EnvelopeStore:
                 raise StoreError(f"signer already {signer['status']}, cannot remove")
             remaining = [s for s in envelope["signers"] if s is not signer]
             if not remaining:
-                raise StoreError("cannot remove the only signer — void the envelope instead")
+                raise StoreError(
+                    "cannot remove the only signer — void the envelope instead"
+                )
             quorum = envelope.get("quorumSize")
             if quorum is not None and (
                 type(quorum) is not int or not 1 <= quorum <= len(remaining)
@@ -635,6 +659,57 @@ class EnvelopeStore:
             )
 
         return self._mutate(envelope_id, _apply)
+
+    def create_batch(self, actor: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
+        if not actor or not 0 < len(items) <= 100:
+            raise StoreError("Select between 1 and 100 items")
+        batch = {
+            "id": str(uuid.uuid4()),
+            "actor": actor,
+            "items": items,
+            "createdAt": time.time(),
+            "status": "prepared",
+            "results": [],
+        }
+        with _LOCK, self._write_lock():
+            doc = self._read()
+            doc.setdefault("batches", {})[batch["id"]] = batch
+            self._write(doc)
+        return batch
+
+    def get_batch(self, batch_id: str, actor: str) -> Dict[str, Any]:
+        batch = self._read().get("batches", {}).get(batch_id)
+        if not batch or batch.get("actor") != actor:
+            raise StoreError("Batch not found")
+        return batch
+
+    def claim_batch(self, batch_id: str, actor: str) -> Dict[str, Any]:
+        with _LOCK, self._write_lock():
+            doc = self._read()
+            batch = doc.get("batches", {}).get(batch_id)
+            if not batch or batch.get("actor") != actor:
+                raise StoreError("Batch not found")
+            if batch["status"] != "prepared" or time.time() - batch["createdAt"] > 600:
+                raise StoreError(
+                    "Batch already submitted or review expired; inspect results before retrying"
+                )
+            batch["status"] = "processing"
+            batch["submittedAt"] = _now_iso()
+            self._write(doc)
+            return batch
+
+    def record_batch_result(
+        self, batch_id: str, actor: str, result: Dict[str, Any]
+    ) -> None:
+        with _LOCK, self._write_lock():
+            doc = self._read()
+            batch = doc.get("batches", {}).get(batch_id)
+            if not batch or batch["actor"] != actor or batch["status"] != "processing":
+                raise StoreError("Batch is not processing")
+            batch["results"].append(result)
+            if len(batch["results"]) == len(batch["items"]):
+                batch["status"] = "complete"
+            self._write(doc)
 
     def verify_audit_chain(self, envelope_id: str) -> Dict[str, Any]:
         envelope = self.get(envelope_id)

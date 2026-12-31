@@ -206,10 +206,12 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 2, "Generate Escrow Contract", "IN_PROGRESS",
                     "Creating escrow address via KoreOrchestrator and recording contract hash");
                 var escrowId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                var ownerInitiated = SigningApprovalPolicy.InBand(request.Amount, request.Currency, true)
-                    && SigningApprovalPolicy.OwnerInitiated(_configuration, _httpContextAccessor.HttpContext?.User,
+                var ownerValue = SigningApprovalPolicy.OwnerInitiated(_configuration, _httpContextAccessor.HttpContext?.User,
                         _httpContextAccessor.HttpContext?.User.FindFirst("sub")?.Value
-                        ?? EscrowSignerRoster.ResolveCallerObjectId(_httpContextAccessor.HttpContext?.User));
+                        ?? EscrowSignerRoster.ResolveCallerObjectId(_httpContextAccessor.HttpContext?.User))
+                    ? await SigningApprovalPolicy.OwnerValueAsync(request.Amount, request.Currency, _configuration, ct)
+                    : null;
+                var ownerInitiated = ownerValue is not null;
                 var evidenceBand = SigningApprovalPolicy.InBand(request.Amount, request.Currency);
                 var policyApproval = ownerInitiated || evidenceBand;
                 var escrowRequest = new CreateEscrowRequest
@@ -384,7 +386,7 @@ namespace KoreNet.API.Services
                     treasuryHoldId = holdId,
                     status = result.FinalStatus
                 });
-                await SaveEscrowSettlementToDatabase(request, result, escrowId, ownerInitiated, ct);
+                await SaveEscrowSettlementToDatabase(request, result, escrowId, ownerValue, ct);
                 _logger.LogInformation("Escrow settlement initiated successfully: {EscrowId}", escrowId);
                 return result;
             }
@@ -2000,6 +2002,11 @@ namespace KoreNet.API.Services
                         LogSanitizer.Safe(request.EscrowId, 100), LogSanitizer.Safe(rosterEntry.SignerId, 100));
                     return result;
                 }
+                if (request.ExpectedRevision is not null && request.ExpectedRevision != SigningApprovalPolicy.EscrowRevision(entity))
+                {
+                    result.ErrorMessage = "FAILED: settlement changed since review; refresh before signing.";
+                    return result;
+                }
                 if (entity.SignoffApproval != null || entity.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
                 {
                     result.ErrorMessage = "No open sign-off for this settlement.";
@@ -2260,7 +2267,7 @@ namespace KoreNet.API.Services
             EscrowSettlementRequest request,
             EscrowSettlementResult result,
             string settlementEscrowId,
-            bool ownerInitiated,
+            UsdValuation? ownerValue,
             CancellationToken ct)
         {
             try
@@ -2305,11 +2312,11 @@ namespace KoreNet.API.Services
                 entity.InitiatedAt = result.InitiatedAt;
                 entity.CompletedAt = result.CompletedAt;
                 entity.ComprehensivePdfPath = result.ComprehensivePdfPath;
-                if (ownerInitiated)
+                if (ownerValue is not null)
                 {
                     entity.SignoffApproval = SigningApprovalPolicy.Store(entity, new InternalDecision(
-                        SigningApprovalPolicy.Owner, "Owner initiation within policy", entity.Uetr, null,
-                        "initiation", entityKey, entity.Uetr, DateTime.UtcNow));
+                        SigningApprovalPolicy.Owner, "Owner initiation below USD 1bn actual value", entity.Uetr, null,
+                        "initiation", entityKey, entity.Uetr, DateTime.UtcNow, ownerValue));
                 }
                 // This path reserves funds. Only a confirmed debit may set the debit flag.
                 // Preserve independent evidence already recorded on an existing row.

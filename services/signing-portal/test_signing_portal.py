@@ -39,6 +39,10 @@ def client(tmp_path, monkeypatch):
     import signing_store
 
     portal.STORE = signing_store.EnvelopeStore(str(tmp_path / "envelopes.json"))
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: None)
+    monkeypatch.setattr(
+        portal.escrow_signoff, "fetch_pending_approvals", lambda user: []
+    )
     with portal.app.test_client() as c:
         yield c
 
@@ -59,13 +63,17 @@ def _login(client, email="signer@korenet.cloud", name="Kore Signer"):
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("status,payload", [
-    (200, {"success": True, "approvals": []}),
-    (200, {"success": True, "approvals": [{"requestId": "REQ-1"}]}),
-])
+@pytest.mark.parametrize(
+    "status,payload",
+    [
+        (200, {"success": True, "approvals": []}),
+        (200, {"success": True, "approvals": [{"requestId": "REQ-1"}]}),
+    ],
+)
 def test_workflow_queue_uses_authenticated_user(monkeypatch, status, payload):
-    import escrow_signoff
     from unittest.mock import Mock
+
+    import escrow_signoff
 
     user = {"sub": "user-1", "email": "signer@korenet.cloud"}
     upstream = Mock(return_value=Mock(status_code=status, json=lambda: payload))
@@ -76,28 +84,36 @@ def test_workflow_queue_uses_authenticated_user(monkeypatch, status, payload):
     upstream.assert_called_once_with("GET", "/api/approval/pending", user)
 
 
-@pytest.mark.parametrize("status,payload", [
-    (403, {}),
-    (503, {}),
-    (200, []),
-    (200, {"success": False, "approvals": []}),
-    (200, {"success": True, "approvals": [{}]}),
-])
+@pytest.mark.parametrize(
+    "status,payload",
+    [
+        (403, {}),
+        (503, {}),
+        (200, []),
+        (200, {"success": False, "approvals": []}),
+        (200, {"success": True, "approvals": [{}]}),
+    ],
+)
 def test_workflow_queue_failure_is_not_reported_as_empty(monkeypatch, status, payload):
-    import escrow_signoff
     from unittest.mock import Mock
 
+    import escrow_signoff
+
     monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
-    monkeypatch.setattr(escrow_signoff, "_request", Mock(
-        return_value=Mock(status_code=status, json=lambda: payload)))
+    monkeypatch.setattr(
+        escrow_signoff,
+        "_request",
+        Mock(return_value=Mock(status_code=status, json=lambda: payload)),
+    )
     result = escrow_signoff.fetch_pending_approvals({"email": "signer@korenet.cloud"})
     assert result["error"]
     assert result["approvals"] == []
 
 
 def test_workflow_queue_unconfigured_does_not_call_api(monkeypatch):
-    import escrow_signoff
     from unittest.mock import Mock
+
+    import escrow_signoff
 
     upstream = Mock()
     monkeypatch.setattr(escrow_signoff, "configured", lambda: False)
@@ -107,12 +123,15 @@ def test_workflow_queue_unconfigured_does_not_call_api(monkeypatch):
 
 
 def test_workflow_queue_transport_failure(monkeypatch):
-    import escrow_signoff
-    import requests
     from unittest.mock import Mock
 
+    import escrow_signoff
+    import requests
+
     monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
-    monkeypatch.setattr(escrow_signoff, "_request", Mock(side_effect=requests.Timeout()))
+    monkeypatch.setattr(
+        escrow_signoff, "_request", Mock(side_effect=requests.Timeout())
+    )
     assert escrow_signoff.fetch_pending_approvals({})["error"]
 
 
@@ -121,9 +140,14 @@ def test_dashboard_reports_workflow_queue_failure(client, monkeypatch):
 
     _login(client)
     monkeypatch.setattr(escrow_signoff, "fetch_queue", lambda user: {"settlements": []})
-    monkeypatch.setattr(escrow_signoff, "fetch_pending_approvals", lambda user: {
-        "approvals": [], "error": "Approval service unavailable",
-    })
+    monkeypatch.setattr(
+        escrow_signoff,
+        "fetch_pending_approvals",
+        lambda user: {
+            "approvals": [],
+            "error": "Approval service unavailable",
+        },
+    )
     response = client.get("/")
     assert b"Pending coverage cannot be verified" in response.data
     assert b"No workflow approvals returned" not in response.data
@@ -134,11 +158,23 @@ def test_dashboard_includes_workflow_queue(client, monkeypatch):
 
     _login(client)
     monkeypatch.setattr(escrow_signoff, "fetch_queue", lambda user: {"settlements": []})
-    monkeypatch.setattr(escrow_signoff, "fetch_pending_approvals", lambda user: {
-        "approvals": [{"requestId": "REQ-TEST-42", "paymentType": "<script>unsafe</script>",
-                       "amount": 12, "currency": "ZAR", "currentVotes": 0, "requiredVotes": 2}],
-        "error": None,
-    })
+    monkeypatch.setattr(
+        escrow_signoff,
+        "fetch_pending_approvals",
+        lambda user: {
+            "approvals": [
+                {
+                    "requestId": "REQ-TEST-42",
+                    "paymentType": "<script>unsafe</script>",
+                    "amount": 12,
+                    "currency": "ZAR",
+                    "currentVotes": 0,
+                    "requiredVotes": 2,
+                }
+            ],
+            "error": None,
+        },
+    )
     response = client.get("/")
     assert response.status_code == 200
     assert b"REQ-TEST-42" in response.data
@@ -147,8 +183,12 @@ def test_dashboard_includes_workflow_queue(client, monkeypatch):
 
 
 def _submission():
-    return {"subject": "Approval review", "payload": '{"requestId":"R-1"}',
-            "signers": [{"email": "guy@korenet.cloud"}], "quorum_size": 1}
+    return {
+        "subject": "Approval review",
+        "payload": '{"requestId":"R-1"}',
+        "signers": [{"email": "guy@korenet.cloud"}],
+        "quorum_size": 1,
+    }
 
 
 def test_api_intake_is_idempotent_and_does_not_sign(client):
@@ -163,23 +203,34 @@ def test_api_intake_is_idempotent_and_does_not_sign(client):
     assert detail["createdBy"]["email"] == "signer@korenet.cloud"
     assert all(s["status"] == "pending" for s in detail["signers"])
     changed = dict(_submission(), payload="changed payload")
-    assert client.post("/api/envelopes", json=changed, headers=headers).status_code == 409
+    assert (
+        client.post("/api/envelopes", json=changed, headers=headers).status_code == 409
+    )
 
 
-@pytest.mark.parametrize("mutation", [
-    {"created_by": {"email": "bryan@korenet.cloud"}},
-    {"creator_signature": {"method": "forged"}},
-    {"signers": [None]}, {"quorum_size": True}, {"payload": {}},
-])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        {"created_by": {"email": "bryan@korenet.cloud"}},
+        {"creator_signature": {"method": "forged"}},
+        {"signers": [None]},
+        {"quorum_size": True},
+        {"payload": {}},
+    ],
+)
 def test_api_intake_rejects_forgery_and_malformed_input(client, mutation):
     _login(client)
     spec = dict(_submission(), **mutation)
-    response = client.post("/api/envelopes", json=spec, headers={"Idempotency-Key": "R-1"})
+    response = client.post(
+        "/api/envelopes", json=spec, headers={"Idempotency-Key": "R-1"}
+    )
     assert response.status_code == 400
 
 
 def test_api_intake_requires_key_and_authentication(client):
-    unauthenticated = client.post("/api/envelopes", json=_submission(), headers={"Idempotency-Key": "R-1"})
+    unauthenticated = client.post(
+        "/api/envelopes", json=_submission(), headers={"Idempotency-Key": "R-1"}
+    )
     assert unauthenticated.status_code in (302, 401, 403)
     _login(client)
     assert client.post("/api/envelopes", json=_submission()).status_code == 400
@@ -187,7 +238,11 @@ def test_api_intake_requires_key_and_authentication(client):
 
 
 def test_submission_retries_preserve_completed_state(store):
-    spec = dict(_submission(), created_by={"email": "creator@korenet.cloud"}, idempotency_key="R-1")
+    spec = dict(
+        _submission(),
+        created_by={"email": "creator@korenet.cloud"},
+        idempotency_key="R-1",
+    )
     env = store.create_envelope(**spec)
     store._mutate(env["id"], lambda e: e.update(status="completed"))
     assert store.create_envelope(**spec)["status"] == "completed"
@@ -196,35 +251,59 @@ def test_submission_retries_preserve_completed_state(store):
 
 def test_quorum_publisher_uses_safe_authenticated_intake(tmp_path, monkeypatch):
     import json
-    import project_quorum_request as publisher
     from unittest.mock import Mock
 
+    import project_quorum_request as publisher
+
     request_path = tmp_path / "request.json"
-    request_path.write_text(json.dumps({
-        "requestId": "R-1", "runbookId": "RB-1", "quorumPolicy": {"quorumSize": 1},
-        "authorizedSigners": [{"signerId": "guy"}], "canonicalPayloadFields": ["requestId"],
-    }), encoding="utf-8")
+    request_path.write_text(
+        json.dumps(
+            {
+                "requestId": "R-1",
+                "runbookId": "RB-1",
+                "quorumPolicy": {"quorumSize": 1},
+                "authorizedSigners": [
+                    {
+                        "signerId": "guy",
+                        "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                    }
+                ],
+                "canonicalPayloadFields": ["requestId"],
+            }
+        ),
+        encoding="utf-8",
+    )
     post = Mock(return_value=Mock(status_code=200, json=lambda: {"id": "env_test"}))
     monkeypatch.setattr(publisher.requests, "post", post)
-    assert publisher.publish_request(request_path, "https://signing.korenet.cloud", "test-token")["id"] == "env_test"
+    assert (
+        publisher.publish_request(
+            request_path, "https://signing.korenet.cloud", "test-token"
+        )["id"]
+        == "env_test"
+    )
     assert post.call_args.kwargs["allow_redirects"] is False
     assert "created_by" not in post.call_args.kwargs["json"]
     assert post.call_args.kwargs["headers"]["Idempotency-Key"] == "quorum:R-1"
     with pytest.raises(ValueError):
-        publisher.publish_request(request_path, "http://signing.korenet.cloud", "test-token")
+        publisher.publish_request(
+            request_path, "http://signing.korenet.cloud", "test-token"
+        )
     with pytest.raises(ValueError):
         publisher.publish_request(request_path, "https://signing.korenet.cloud", "")
 
 
 def test_quorum_allowlist_excludes_unselected_files_and_rejects_escape(tmp_path):
     import json
+
     import project_quorum_request as publisher
 
     selected = tmp_path / "selected.json"
     selected.write_text("{}", encoding="utf-8")
     (tmp_path / "historical.json").write_text("{}", encoding="utf-8")
     allowlist = tmp_path / "allowlist.json"
-    allowlist.write_text(json.dumps(["selected.json", "selected.json"]), encoding="utf-8")
+    allowlist.write_text(
+        json.dumps(["selected.json", "selected.json"]), encoding="utf-8"
+    )
     assert publisher.allowlisted_requests(allowlist) == [selected.resolve()]
     allowlist.write_text(json.dumps(["../outside.json"]), encoding="utf-8")
     with pytest.raises(ValueError):
@@ -405,13 +484,17 @@ def test_removing_signer_cannot_reduce_configured_quorum(store):
         signature={"payloadSha256": env["payloadSha256"]},
     )
     env = store.remove_signer(
-        envelope_id=env["id"], signer_email=emails[4], actor_email="creator@example.test"
+        envelope_id=env["id"],
+        signer_email=emails[4],
+        actor_email="creator@example.test",
     )
     assert env["status"] == "sent"
     assert env["quorumSize"] == 4
     with pytest.raises(signing_store.StoreError, match="invalid quorum"):
         store.remove_signer(
-            envelope_id=env["id"], signer_email=emails[3], actor_email="creator@example.test"
+            envelope_id=env["id"],
+            signer_email=emails[3],
+            actor_email="creator@example.test",
         )
     assert store.get(env["id"]) == env
     assert store.verify_audit_chain(env["id"])["ok"] is True
@@ -477,41 +560,66 @@ def test_remove_pending_signer_completes_when_rest_signed(store):
     store.record_signature(
         envelope_id=env["id"],
         signer_email="a@korenet.cloud",
-        signature={"method": "typed", "value": "a", "payloadSha256": env["payloadSha256"]},
+        signature={
+            "method": "typed",
+            "value": "a",
+            "payloadSha256": env["payloadSha256"],
+        },
     )
     env = store.remove_signer(
-        envelope_id=env["id"], signer_email="gone@korenet.cloud",
-        actor_email="owner@korenet.cloud", reason="removed from roster",
+        envelope_id=env["id"],
+        signer_email="gone@korenet.cloud",
+        actor_email="owner@korenet.cloud",
+        reason="removed from roster",
     )
     assert [s["email"] for s in env["signers"]] == ["a@korenet.cloud"]
     assert env["status"] == "completed"
     assert [a["event"] for a in env["audit"]][-2:] == [
-        "envelope.signer_removed", "envelope.completed"]
+        "envelope.signer_removed",
+        "envelope.completed",
+    ]
     assert store.verify_audit_chain(env["id"])["ok"] is True
 
     # Signed signers and the last signer cannot be removed.
     env2 = store.create_envelope(
-        subject="Guarded", payload="p", created_by={"email": "c@korenet.cloud"},
+        subject="Guarded",
+        payload="p",
+        created_by={"email": "c@korenet.cloud"},
         signers=[{"email": "a@korenet.cloud"}],
     )
     with pytest.raises(signing_store.StoreError):
-        store.remove_signer(envelope_id=env2["id"], signer_email="a@korenet.cloud",
-                            actor_email="owner@korenet.cloud")
+        store.remove_signer(
+            envelope_id=env2["id"],
+            signer_email="a@korenet.cloud",
+            actor_email="owner@korenet.cloud",
+        )
     with pytest.raises(signing_store.StoreError):
-        store.remove_signer(envelope_id=env["id"], signer_email="a@korenet.cloud",
-                            actor_email="owner@korenet.cloud")
+        store.remove_signer(
+            envelope_id=env["id"],
+            signer_email="a@korenet.cloud",
+            actor_email="owner@korenet.cloud",
+        )
 
 
 def test_rename_signer_is_audited(store):
     env = store.create_envelope(
-        subject="Names", payload="p", created_by={"email": "c@korenet.cloud"},
+        subject="Names",
+        payload="p",
+        created_by={"email": "c@korenet.cloud"},
         signers=[{"email": "buddyf@korenet.cloud", "name": "Buddyf"}],
     )
-    env = store.rename_signer(envelope_id=env["id"], signer_email="buddyf@korenet.cloud",
-                              name="Buddy Ford", actor_email="owner@korenet.cloud")
+    env = store.rename_signer(
+        envelope_id=env["id"],
+        signer_email="buddyf@korenet.cloud",
+        name="Buddy Ford",
+        actor_email="owner@korenet.cloud",
+    )
     assert env["signers"][0]["name"] == "Buddy Ford"
     assert env["audit"][-1]["detail"] == {
-        "signer": "buddyf@korenet.cloud", "previousName": "Buddyf", "name": "Buddy Ford"}
+        "signer": "buddyf@korenet.cloud",
+        "previousName": "Buddyf",
+        "name": "Buddy Ford",
+    }
     assert store.verify_audit_chain(env["id"])["ok"] is True
 
 
@@ -519,18 +627,25 @@ def test_maintain_signers_plan_targets_only_pending_envelopes(store):
     import maintain_signers
 
     open_env = store.create_envelope(
-        subject="Open", payload="p", created_by={"email": "c@korenet.cloud"},
-        signers=[{"email": "guy@korenet.cloud", "name": "Guy"},
-                 {"email": "luke.maiden@korenet.cloud"}],
+        subject="Open",
+        payload="p",
+        created_by={"email": "c@korenet.cloud"},
+        signers=[
+            {"email": "guy@korenet.cloud", "name": "Guy"},
+            {"email": "luke.maiden@korenet.cloud"},
+        ],
     )
     closed = store.create_envelope(
-        subject="Closed", payload="p", created_by={"email": "c@korenet.cloud"},
+        subject="Closed",
+        payload="p",
+        created_by={"email": "c@korenet.cloud"},
         signers=[{"email": "luke.maiden@korenet.cloud"}],
     )
     store.void_envelope(envelope_id=closed["id"], actor_email="c@korenet.cloud")
 
     actions = maintain_signers.plan(
-        store, {"luke.maiden@korenet.cloud"}, {"guy@korenet.cloud": "Guy Vandal"})
+        store, {"luke.maiden@korenet.cloud"}, {"guy@korenet.cloud": "Guy Vandal"}
+    )
     assert {(a["op"], a["envelopeId"], a["signer"]) for a in actions} == {
         ("rename", open_env["id"], "guy@korenet.cloud"),
         ("remove", open_env["id"], "luke.maiden@korenet.cloud"),
@@ -670,6 +785,281 @@ def test_non_party_forbidden(client):
     _login(client, email="unrelated@korenet.cloud")
     assert client.get(f"/envelope/{env_id}").status_code == 403
     assert client.get(f"/api/envelopes/{env_id}").status_code == 403
+
+
+@pytest.mark.parametrize(
+    "cookie_state,returned_state,expected",
+    [
+        ("newer-state", "older-state", 200),
+        ("older-state", "older-state", 200),
+        (None, "older-state", 200),
+        ("newer-state", "unknown-state", 302),
+        ("newer-state", "", 302),
+    ],
+)
+def test_oauth_callback_matches_flow_by_returned_state(
+    monkeypatch, tmp_path, cookie_state, returned_state, expected
+):
+    from flask import Flask
+
+    import korenet_auth as auth
+
+    monkeypatch.setenv("AZURE_TENANT_ID", "test-tenant")
+    monkeypatch.setenv("M365_CLIENT_ID", "test-client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "test-client-secret")
+    monkeypatch.setattr(auth, "_OAUTH_FLOW_DIR", str(tmp_path / "flows"))
+    monkeypatch.setattr(auth, "_store_login_ticket", lambda *args: None)
+    exchanges = []
+
+    class FakeMsal:
+        def acquire_token_by_auth_code_flow(self, flow, arguments):
+            exchanges.append(flow["state"])
+            if flow["state"] != arguments.get("state"):
+                raise ValueError("Invalid state")
+            return {
+                "id_token_claims": {
+                    "oid": "test-user",
+                    "tid": "test-tenant",
+                    "preferred_username": "owner@example.test",
+                }
+            }
+
+    monkeypatch.setattr(auth, "_build_msal_app", lambda *args: FakeMsal())
+    test_app = Flask("signing-oauth-regression")
+    auth.register_auth(test_app, service_name="signing-test")
+    auth._store_oauth_flow(
+        "older-state", {"state": "older-state", "code_verifier": "old-verifier"}
+    )
+    with test_app.test_client() as browser:
+        if cookie_state:
+            with browser.session_transaction(
+                base_url="https://signing.korenet.cloud"
+            ) as state:
+                state["auth_code_flow"] = {"state": cookie_state}
+        response = browser.get(
+            "/auth/callback",
+            query_string={"state": returned_state, "code": "fake-code"},
+            base_url="https://signing.korenet.cloud",
+        )
+        assert response.status_code == expected
+        if expected == 200:
+            assert exchanges == [returned_state]
+            assert auth._load_oauth_flow(returned_state) is None
+        else:
+            assert not exchanges
+        if cookie_state and cookie_state != returned_state:
+            with browser.session_transaction(
+                base_url="https://signing.korenet.cloud"
+            ) as state:
+                assert state["auth_code_flow"]["state"] == cookie_state
+
+
+def _prepare_bulk(client, kinds=None):
+    import re
+    from html import unescape
+
+    import app as portal
+
+    page = client.get("/bulk")
+    assert page.status_code == 200
+    tokens = [
+        unescape(value)
+        for value in re.findall(r'name="selection" value="([^"]+)"', page.text)
+    ]
+    if kinds:
+        tokens = [token for token in tokens if portal._forms().loads(token)[1] in kinds]
+    preview = client.post("/bulk/review", data={"selection": tokens})
+    assert preview.status_code == 200
+    batch = list(portal.STORE._read()["batches"].values())[-1]
+    token = unescape(re.search(r'name="token" value="([^"]+)"', preview.text).group(1))
+    return batch, {
+        "token": token,
+        "reason": "Reviewed selected requests",
+        "typed_signature": "Kore Signer",
+        "consent": "yes",
+    }
+
+
+def test_bulk_sign_once_and_replay_does_not_resign(client):
+    import app as portal
+
+    _login(client)
+    for i in range(2):
+        portal.STORE.create_envelope(
+            subject=f"bulk-{i}",
+            payload=f"payload-{i}",
+            created_by={"email": "creator@example.test"},
+            signers=[{"email": "signer@korenet.cloud"}],
+        )
+    batch, form = _prepare_bulk(client, {"envelope-sign"})
+    assert all(row["status"] == "sent" for row in portal.STORE.list_envelopes())
+    response = client.post(f"/bulk/{batch['id']}/confirm", data=form)
+    assert response.status_code == 302
+    assert all(row["status"] == "completed" for row in portal.STORE.list_envelopes())
+    before = portal.STORE.list_envelopes()
+    client.post(f"/bulk/{batch['id']}/confirm", data=form)
+    assert portal.STORE.list_envelopes() == before
+    results = portal.STORE.get_batch(batch["id"], "user-1")
+    assert results["status"] == "complete"
+    assert [row["status"] for row in results["results"]] == ["RECORDED", "RECORDED"]
+
+
+def test_bulk_changed_item_is_skipped_and_new_hidden_item_is_not_added(client):
+    import app as portal
+
+    _login(client)
+    env = portal.STORE.create_envelope(
+        subject="reviewed",
+        payload="original",
+        created_by={"email": "signer@korenet.cloud"},
+        signers=[{"email": "signer@korenet.cloud"}],
+    )
+    batch, form = _prepare_bulk(client, {"envelope-sign"})
+    portal.STORE.void_envelope(
+        envelope_id=env["id"], actor_email="signer@korenet.cloud", reason="Changed"
+    )
+    new = portal.STORE.create_envelope(
+        subject="not reviewed",
+        payload="new",
+        created_by={"email": "creator@example.test"},
+        signers=[{"email": "signer@korenet.cloud"}],
+    )
+    client.post(f"/bulk/{batch['id']}/confirm", data=form)
+    assert portal.STORE.get(new["id"])["status"] == "sent"
+    assert (
+        portal.STORE.get_batch(batch["id"], "user-1")["results"][0]["status"]
+        == "SKIPPED"
+    )
+
+
+def test_bulk_override_records_actor_not_other_peoples_signatures(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.approval_policy, "operator", lambda user: "bryan@korenet.cloud"
+    )
+    env = portal.STORE.create_envelope(
+        subject="owner review",
+        payload="review me",
+        created_by={"email": "creator@example.test"},
+        signers=[{"email": "other@example.test"}],
+    )
+    assert b"owner review" in client.get("/?tab=inbox").data
+    assert b"owner review" not in client.get("/?tab=pending").data
+    batch, form = _prepare_bulk(client, {"envelope"})
+    client.post(f"/bulk/{batch['id']}/confirm", data=form)
+    updated = portal.STORE.get(env["id"])
+    assert updated["status"] == "approved"
+    assert updated["approval"]["actor"] == "bryan@korenet.cloud"
+    assert updated["signers"] == env["signers"]
+
+
+def test_bulk_rejects_tampering_and_other_actor(client):
+    import app as portal
+
+    _login(client)
+    portal.STORE.create_envelope(
+        subject="private",
+        payload="record",
+        created_by={"email": "creator@example.test"},
+        signers=[{"email": "signer@korenet.cloud"}],
+    )
+    assert client.post("/bulk/review", data={"selection": "forged"}).status_code == 403
+    batch, form = _prepare_bulk(client, {"envelope-sign"})
+    with client.session_transaction() as state:
+        state["user"] = {**state["user"], "sub": "other-user"}
+    assert client.post(f"/bulk/{batch['id']}/confirm", data=form).status_code == 403
+    assert portal.STORE.list_envelopes()[0]["status"] == "sent"
+
+
+def test_bulk_partial_results_do_not_replay_successful_items(client, monkeypatch):
+    import app as portal
+
+    _login(client)
+    for i in range(2):
+        portal.STORE.create_envelope(
+            subject=f"partial-{i}",
+            payload=f"payload-{i}",
+            created_by={"email": "creator@example.test"},
+            signers=[{"email": "signer@korenet.cloud"}],
+        )
+    batch, form = _prepare_bulk(client, {"envelope-sign"})
+    original = portal._apply_bulk_item
+    calls = []
+
+    def apply(user, item, reason, typed):
+        calls.append(item["item"])
+        if len(calls) == 2:
+            raise TimeoutError("Offline fixture: ambiguous upstream outcome")
+        return original(user, item, reason, typed)
+
+    monkeypatch.setattr(portal, "_apply_bulk_item", apply)
+    client.post(f"/bulk/{batch['id']}/confirm", data=form)
+    result = portal.STORE.get_batch(batch["id"], "user-1")
+    assert [row["status"] for row in result["results"]] == ["RECORDED", "UNCONFIRMED"]
+    client.post(f"/bulk/{batch['id']}/confirm", data=form)
+    assert len(calls) == 2
+
+
+def test_bulk_workflow_vote_binds_review_revision_and_actor(client, monkeypatch):
+    from types import SimpleNamespace
+
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.escrow_signoff,
+        "fetch_pending_approvals",
+        lambda user: {
+            "approvals": [
+                {
+                    "requestId": "assigned",
+                    "canAct": True,
+                    "revision": "reviewed-revision",
+                    "amount": 100,
+                    "currency": "USD",
+                    "toAddress": "beneficiary-account",
+                }
+            ],
+            "error": None,
+        },
+    )
+    calls = []
+
+    def upstream(method, path, user, body):
+        calls.append((method, path, user["sub"], body))
+        return SimpleNamespace(status_code=200)
+
+    monkeypatch.setattr(portal.escrow_signoff, "_request", upstream)
+    batch, form = _prepare_bulk(client, {"workflow-vote"})
+    client.post(f"/bulk/{batch['id']}/confirm", data=form)
+    assert calls == [
+        (
+            "POST",
+            "/api/Approval/vote",
+            "user-1",
+            {
+                "requestId": "assigned",
+                "decision": 0,
+                "reason": form["reason"],
+                "expectedRevision": "reviewed-revision",
+            },
+        )
+    ]
+
+
+def test_bulk_storage_claim_is_one_use_and_expiring(store, monkeypatch):
+    batch = store.create_batch("actor", [{"item": "one"}])
+    store.claim_batch(batch["id"], "actor")
+    from signing_store import StoreError
+
+    with pytest.raises(StoreError):
+        store.claim_batch(batch["id"], "actor")
+    newer = store.create_batch("actor", [{"item": "two"}])
+    monkeypatch.setattr("signing_store.time.time", lambda: newer["createdAt"] + 601)
+    with pytest.raises(StoreError):
+        store.claim_batch(newer["id"], "actor")
 
 
 def test_api_scopes(client):
@@ -889,19 +1279,19 @@ def test_workflow_approval_card_remains_recipient_bound(client, monkeypatch):
     monkeypatch.setattr(portal.escrow_signoff, "fetch_pending_approvals", pending)
     monkeypatch.delenv("APPROVAL_WORKFLOW_URL", raising=False)
     inbox = client.get("/?tab=inbox").data
-    assert b"assigned-approval" not in inbox
-    assert b"Inbox (0)" in inbox
-    pending_body = client.get("/?tab=pending").data
-    assert b"assigned-approval" in pending_body
-    assert b"Pending (1)" in pending_body
-    assert b"Workflow assignments" in pending_body
-    assert b"Check exact request in Admin Portal" in pending_body
+    assert b"assigned-approval" in inbox
+    assert b"Inbox (1)" in inbox
+    assert b"Workflow assignments" in inbox
+    assert b"Check exact request in Admin Portal" in inbox
     assert (
         b"https://admin.korenet.cloud/approvals-console?requestId=assigned-approval"
-        in pending_body
+        in inbox
     )
-    assert b"controlcenter.korenet.cloud/approvals-inbox" not in pending_body
-    assert b"does not establish vote authority" in pending_body
+    assert b"controlcenter.korenet.cloud/approvals-inbox" not in inbox
+    assert b"does not establish vote authority" in inbox
+    pending_body = client.get("/?tab=pending").data
+    assert b"assigned-approval" not in pending_body
+    assert b"Pending (0)" in pending_body
     assert b"assigned-approval" not in client.get("/?tab=complete").data
     assert calls == ["signer@korenet.cloud"] * 3
 
@@ -1163,10 +1553,9 @@ def test_workflow_discovery_rejects_malformed_request_identifiers(monkeypatch):
                 json=lambda: {"success": True, "approvals": [{"requestId": value}]},
             ),
         )
-        assert (
-            escrow_signoff.fetch_pending_approvals({"email": "signer@korenet.cloud"})
-            is None
-        )
+        assert escrow_signoff.fetch_pending_approvals(
+            {"email": "signer@korenet.cloud"}
+        )["error"]
     monkeypatch.setattr(
         escrow_signoff,
         "_request",
@@ -1177,7 +1566,7 @@ def test_workflow_discovery_rejects_malformed_request_identifiers(monkeypatch):
     )
     assert escrow_signoff.fetch_pending_approvals(
         {"email": "signer@korenet.cloud"}
-    ) == [{"requestId": "valid-id"}]
+    ) == {"approvals": [{"requestId": "valid-id"}], "error": None}
 
 
 def test_inbox_pending_outbox_disjoint(client, monkeypatch):

@@ -1038,3 +1038,10 @@ credentials in tedious → empty-user login failures). Write scripts under
   ContainerCreating with `<none>` node references and expired events. If the CSI
   driver is healthy cluster-wide (`kubectl get csidrivers`, `kube-system` csi-node
   pods), the remediation is deletion + recreation, not driver debugging.
+
+## Operational Notes — Signing portal verification (learned 2026-12-31)
+
+- `services/signing-portal/app.py` prepends `services/shared` to its import path; its container uses the shared `korenet_auth.py`, not only the portal-local compatibility copy. OAuth fixes need coverage of the shared implementation.
+- Offline portal verification: `python -m pytest services/signing-portal/test_signing_portal.py services/signing-portal/test_internal_approval.py -q`.
+- Owner-value policy verification: `dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj --filter FullyQualifiedName~SigningApprovalPolicyTests`. Restore/build can modify tracked lock files and generated binaries; exclude those incidental artifacts from feature commits.
+- Signing is deployed in namespace `default` with a single replica and `Recreate`. The checked-in optional approval-key references do not establish that `signing-approval-keys` exists in production; verify the secret reference and matching API trust configuration separately from image rollout.

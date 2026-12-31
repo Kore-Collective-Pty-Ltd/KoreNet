@@ -72,6 +72,7 @@ namespace KoreNet.API.Models
         public string RequestId { get; set; } = string.Empty;
         public VoteDecision Decision { get; set; }
         public string Reason { get; set; } = string.Empty;
+        public string? ExpectedRevision { get; set; }
     }
 
     /// <summary>
