@@ -151,3 +151,38 @@ test('Omega protected reads fail closed without an explicit portal scope', async
   await assert.rejects(omegaEndstate('synthetic'), /scope is missing or invalid/);
   assert.equal(fetchMock.mock.callCount(),0);
 });
+
+function configureOmegaFailureTest(t) {
+  const values = { OMEGA_PORTAL_ENTRA_SCOPE:'api://synthetic-test-only/.default',
+    AZURE_TENANT_ID:'00000000-0000-0000-0000-000000000001',
+    AZURE_CLIENT_ID:'00000000-0000-0000-0000-000000000002',
+    AZURE_FEDERATED_TOKEN_FILE:'/nonexistent/test-only' };
+  const prior=Object.fromEntries(Object.keys(values).map(k=>[k,process.env[k]]));
+  t.after(()=>{for(const k of Object.keys(values)) if(prior[k]===undefined) delete process.env[k]; else process.env[k]=prior[k];});
+  Object.assign(process.env,values);
+}
+test('Omega token provider failure is sanitized and never reaches network', async t=>{
+  configureOmegaFailureTest(t);
+  t.mock.method(WorkloadIdentityCredential.prototype,'getToken',async()=>{throw Error('synthetic provider diagnostic');});
+  const fetchMock=t.mock.method(globalThis,'fetch',()=>{throw Error('Unexpected network call');});
+  await assert.rejects(omegaLights('synthetic'),{message:'Omega portal workload identity token acquisition failed'});
+  assert.equal(fetchMock.mock.callCount(),0);
+});
+test('Omega authenticated 401 never retries anonymously', async t=>{
+  configureOmegaFailureTest(t);
+  t.mock.method(WorkloadIdentityCredential.prototype,'getToken',async()=>({token:'synthetic-test-only',expiresOnTimestamp:Date.now()+60000}));
+  const fetchMock=t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(url,'https://omega-portal.korenet.cloud/omega/lights');
+    assert.equal(options.headers.Authorization,'Bearer synthetic-test-only');
+    return new Response('unauthorized',{status:401});
+  });
+  await assert.rejects(omegaLights('synthetic'),/Omega portal HTTP 401/);
+  assert.equal(fetchMock.mock.callCount(),1);
+});
+test('Omega expiring token never reaches network', async t=>{
+  configureOmegaFailureTest(t);
+  t.mock.method(WorkloadIdentityCredential.prototype,'getToken',async()=>({token:'synthetic-test-only',expiresOnTimestamp:Date.now()+1000}));
+  const fetchMock=t.mock.method(globalThis,'fetch',()=>{throw Error('Unexpected network call');});
+  await assert.rejects(omegaLights('synthetic'),/workload token unavailable or expiring/);
+  assert.equal(fetchMock.mock.callCount(),0);
+});
