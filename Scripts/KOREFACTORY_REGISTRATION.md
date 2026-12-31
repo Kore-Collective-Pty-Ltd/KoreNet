@@ -67,3 +67,38 @@ transport-loss integration test is still required in an isolated approved
 staging database. Gateway wiring must independently verify requester,
 resource entitlement, exact signed approval, PNR, and durable evidence;
 this primitive does not authorize a call or register any factory missions.
+
+## Fixed read-only registry observation
+
+`Scripts/korefactory_registry_observation.py --correlation-id UUID` generates
+arguments for the existing authenticated gateway `korenet.mcp_call` / SQL
+`sql_query` tool. The query uses the fixed campaign ID and all ten exact
+mission IDs and counts program rows, program membership, exact IDs, related
+incoming/outgoing dependencies and work items in one bounded SELECT. It
+never executes a query or opens a connection itself.
+
+Use `--export PRIVATE_TOOL_RESULT.json` with the same UUID within five minutes
+of reading to normalize an all-zero result. The tool validates response
+shape, source provenance claims, all correlation fields, timestamp, exact
+count fields, no truncation and zero values. Nonzero values require a
+separate authorized detailed reconciliation. Extract only the `snapshot`
+object for the registration compiler. Keep private tool-result exports
+outside Git and omit principal data from shared evidence. A copied envelope
+is not independent authentication or proof that its claimed SQL was run;
+its output remains OPERATOR_EXPORT_UNVERIFIED and submission is false.
+
+### Disposable SQL integration tests
+
+The new opt-in suite exercises the real store adapter with multiple
+independent SQL Server connections, duplicate rejection, single audit, and
+rollback on audit-insert failure. It accepts only loopback TCP, a hard-coded
+OmegaPrimeFactoryTest database, and local test credentials from environment
+variables. It never uses the configured production OmegaPrime connection.
+A local operator must separately prepare an empty disposable database with
+the existing 110_omegaprime_mission_registry.sql schema and install pyodbc
+and ODBC Driver 18; set OMEGAPRIME_LOCAL_SQL_INTEGRATION=1, optional
+OMEGAPRIME_LOCAL_SQL_PORT, OMEGAPRIME_LOCAL_SQL_USER and
+OMEGAPRIME_LOCAL_SQL_PASSWORD from the local test environment. From
+services/omegaprime, run `python -m unittest test_program_create_only_sqlserver -v`.
+Discard the disposable database after the tests. The suite is skipped by
+default and does not claim Azure SQL-specific integration verification.
