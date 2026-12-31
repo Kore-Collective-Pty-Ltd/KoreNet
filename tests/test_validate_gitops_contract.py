@@ -227,3 +227,27 @@ def test_argocd_bootstrap_has_no_retired_cluster_registration() -> None:
     assert all(
         cluster_name not in workflow_text for cluster_name in RETIRED_CLUSTER_NAMES
     )
+
+
+def test_umbrella_only_overrides_resolve_and_missing_keys_fail(tmp_path: Path) -> None:
+    application_set, chart_root = _write_contract(tmp_path)
+    (tmp_path / chart_root / "values.yaml").write_text(
+        yaml.safe_dump({"migrationRunnerCron": {
+            "image": {"tag": "77.7.39"}, "schedule": "0 2 * * *"
+        }}), encoding="utf-8"
+    )
+    app = yaml.safe_load(application_set.read_text(encoding="utf-8"))
+    parameters = app["spec"]["template"]["spec"]["source"]["helm"]["parameters"]
+    parameters.extend([
+        {"name": "migrationRunnerCron.image.tag", "value": "latest"},
+        {"name": "migrationRunnerCron.schedule", "value": "0 2 * * *"},
+        {"name": "migrationRunnerCron.missing", "value": "x"},
+    ])
+    application_set.write_text(yaml.safe_dump(app), encoding="utf-8")
+    findings = validate_contract(application_set, chart_root)
+    results = {(f.control, f.status, f.detail) for f in findings}
+    assert ("gitops.override-resolves", "PASS", "migrationRunnerCron.image.tag") in results
+    assert ("gitops.override-resolves", "PASS", "migrationRunnerCron.schedule") in results
+    assert ("gitops.override-resolves", "FAIL", "migrationRunnerCron.missing: values key not found") in results
+    assert any(f.control == "gitops.immutable-image-tag" and f.status == "FAIL"
+               and "migrationRunnerCron.image.tag" in f.detail for f in findings)
