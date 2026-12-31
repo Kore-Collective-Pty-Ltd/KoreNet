@@ -869,4 +869,75 @@ def build_question_bank(
             if q:
                 q["tags"] = _tags(course, None, None, course["learning_objectives"][0])
                 bank.add(q)
+    apply_platform_currency(bank, registry)
     return bank
+# Retired estate components and the current component that replaces them as a
+# distractor.  Dependency distractors are sampled from every registry record,
+# including retired ones, so a removed component can appear as a wrong answer
+# and be presented as part of the current estate.  PostgreSQL is retired
+# (epic #7978): read-only database access is served by the Azure SQL MCP
+# ``sql-mcp`` (``Tools/mcp-sql-server``, https://mcp-sql.korenet.cloud/mcp).
+RETIRED_COMPONENT_SUCCESSORS: Dict[str, str] = {
+    "mcp-postgres-server": "mcp-sql-server",
+    "postgresql": "mcp-sql-server",
+}
+
+
+def _correct_indices(q: Dict) -> set:
+    ans = q.get("answer")
+    if isinstance(ans, int):
+        return {ans}
+    if isinstance(ans, list):
+        return {a for a in ans if isinstance(a, int)}
+    return set()
+
+
+def apply_platform_currency(bank: QuestionBank, registry: ModuleRegistry) -> int:
+    """Replace retired-component distractors with their current successor.
+
+    Deterministic, consumes no randomness and is idempotent.  It rewrites only
+    distractors (never a correct option) and only when all of these hold: the
+    retired name has no active record, the successor is active, the successor
+    is not already an option, and the successor is not related to the
+    question's module (itself, upstream, downstream).  The last check stops a
+    distractor from becoming a second correct answer.
+
+    ``question_id`` is kept at its generation-time value.  The currency
+    rewrite is a presentation update, so it does not re-key questions;
+    learner exposure and attempt history stay bound to the same id.
+    """
+    active_names = {r.canonical_name for r in registry.active()}
+    swaps = {
+        old: new
+        for old, new in RETIRED_COMPONENT_SUCCESSORS.items()
+        if old not in active_names and new in active_names
+    }
+    if not swaps:
+        return 0
+    rewritten = 0
+    for qid in sorted(bank.questions):
+        q = bank.questions[qid]
+        if q["type"] not in ("mcq", "multi"):
+            continue
+        correct = _correct_indices(q)
+        related: set = set()
+        mid = q.get("tags", {}).get("module_id")
+        rec = registry.get(mid) if mid else None
+        if rec is not None:
+            for dep_id in (
+                [rec.module_id]
+                + list(rec.upstream_dependencies)
+                + list(rec.downstream_dependencies)
+            ):
+                dep = registry.get(dep_id)
+                if dep is not None:
+                    related.add(dep.canonical_name)
+        for i, opt in enumerate(list(q["options"])):
+            new = swaps.get(opt)
+            if new is None or i in correct:
+                continue
+            if new in q["options"] or new in related:
+                continue
+            q["options"][i] = new
+            rewritten += 1
+    return rewritten
