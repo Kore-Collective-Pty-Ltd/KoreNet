@@ -1,18 +1,6 @@
 version: '3.8'
 
 services:
-  mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    ports:
-      - "1433:1433"
-    environment:
-      - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
-    volumes:
-      - mssql_data:/var/opt/mssql
-    networks:
-      - korenet-network
-
   fabric-data:
     build:
       context: ..
@@ -21,9 +9,23 @@ services:
       - "5001:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+      # Azure SQL / local mssql ODBC-or-ADO connection string; supplied from env (korenet-secrets sql-connection-string), never inlined.
+      - KORENET_SQL_CONNECTION_STRING=${KORENET_SQL_CONNECTION_STRING}
     depends_on:
-      - postgresql
+      - mssql
+    networks:
+      - korenet-network
+
+  mssql:
+    # Local SQL Server (Azure SQL-compatible) for development. PostgreSQL retired.
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
     networks:
       - korenet-network
 
