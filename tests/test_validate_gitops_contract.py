@@ -145,6 +145,45 @@ def test_subchart_condition_override_may_resolve_in_umbrella_values(
     ]
 
 
+def test_umbrella_native_override_resolves_without_subchart(tmp_path: Path) -> None:
+    application_set, chart_root = _write_contract(tmp_path)
+    umbrella_values = tmp_path / chart_root / "values.yaml"
+    umbrella_values.write_text(
+        yaml.safe_dump({
+            "migrationRunnerCron": {
+                "image": {"tag": "77.7.39"}, "schedule": "0 2 * * *"
+            }
+        }),
+        encoding="utf-8",
+    )
+    manifest = yaml.safe_load(application_set.read_text(encoding="utf-8"))
+    parameters = manifest["spec"]["template"]["spec"]["source"]["helm"]["parameters"]
+    parameters.extend([
+        {"name": "migrationRunnerCron.image.tag", "value": "77.7.40"},
+        {"name": "migrationRunnerCron.schedule", "value": "0 0 * * *"},
+        {"name": "migrationRunnerCron.missing", "value": "no"},
+        {"name": "unknownChart.image.tag", "value": "latest"},
+        {"name": "migrationRunnerCron.image.tag", "value": "latest"},
+    ])
+    application_set.write_text(yaml.safe_dump(manifest), encoding="utf-8")
+
+    findings = validate_contract(application_set, chart_root)
+    resolved = {
+        finding.detail: finding.status
+        for finding in findings if finding.control == "gitops.override-resolves"
+    }
+    assert resolved["migrationRunnerCron.image.tag"] == "PASS"
+    assert resolved["migrationRunnerCron.schedule"] == "PASS"
+    assert resolved["migrationRunnerCron.missing: values key not found"] == "FAIL"
+    assert resolved["unknownChart.image.tag: values key not found"] == "FAIL"
+    assert any(
+        finding.control == "gitops.immutable-image-tag"
+        and finding.status == "FAIL"
+        and finding.detail == "migrationRunnerCron.image.tag='latest'"
+        for finding in findings
+    )
+
+
 def test_hydrated_images_reject_legacy_registry_repository_and_tag(
     tmp_path: Path,
 ) -> None:
