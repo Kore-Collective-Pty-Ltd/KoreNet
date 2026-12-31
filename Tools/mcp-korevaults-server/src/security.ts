@@ -21,16 +21,21 @@ export function createBearerTokenProvider(
     }
 
     const accessToken = await credential.getToken(scope);
-    if (!accessToken?.token) {
-      throw new Error(`Failed to acquire Workload Identity token for ${scope}`);
+    const receivedAt = now();
+    // Never invent expiry metadata or use a stale/blank bearer. Time can
+    // advance while the SDK is acquiring or refreshing the token.
+    const expiresAt = accessToken?.expiresOnTimestamp;
+    if (!accessToken || typeof accessToken.token !== 'string'
+      || !/^\S+$/.test(accessToken.token)
+      || typeof expiresAt !== 'number' || !Number.isFinite(expiresAt)
+      || expiresAt <= receivedAt) {
+      cachedAccessToken = undefined;
+      throw new Error('Failed to acquire Workload Identity token with valid expiry');
     }
 
     cachedAccessToken = {
       token: accessToken.token,
-      refreshAfter: Math.max(
-        currentTime,
-        (accessToken.expiresOnTimestamp ?? currentTime + 300_000) - 60_000,
-      ),
+      refreshAfter: Math.max(receivedAt, expiresAt - 60_000),
     };
     return accessToken.token;
   };
