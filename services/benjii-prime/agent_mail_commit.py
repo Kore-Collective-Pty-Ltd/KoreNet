@@ -36,15 +36,20 @@ def validate_dispatch(body, ctx, bindings):
     claims = ctx.get("claims") if isinstance(ctx, dict) else None
     subject = claims.get("sub") if isinstance(claims, dict) else None
     agent = ctx.get("agent_id") if isinstance(ctx, dict) else None
-    binding = bindings.get(subject) if isinstance(bindings, dict) and subject else None
-    if not isinstance(binding, dict) or not agent or binding.get("agent_id") != agent:
+    if not isinstance(subject, str) or not subject or not isinstance(agent, str) or not agent:
+        raise MailCommitError("Unbound sender")
+    binding = bindings.get(subject) if isinstance(bindings, dict) else None
+    if not isinstance(binding, dict) or binding.get("agent_id") != agent:
         raise MailCommitError("Unbound sender")
     aliases = binding.get("recipients")
     if (
         not isinstance(aliases, list)
         or CONNECTOR not in aliases
         or RECIPIENT in aliases
-        or any(not isinstance(a, str) or not a or a in ("*", "fleet") for a in aliases)
+        or any(
+            not isinstance(a, str) or not a.strip() or a != a.strip()
+            or a.casefold() in ("*", "fleet") for a in aliases
+        )
     ):
         raise MailCommitError("Unbound connector identity")
     value = body.get("value") if isinstance(body, dict) else None
@@ -72,6 +77,7 @@ def validate_dispatch(body, ctx, bindings):
     return {
         "correlationId": corr, "messageId": expected, "message": message,
         "from": CONNECTOR, "to": RECIPIENT, "senderSubject": subject,
+        "senderAgent": agent,
     }
 
 
@@ -149,7 +155,7 @@ class RecipientInbox:
             return {"messageId": dispatch["messageId"], "receiptId": record["receiptId"],
                     "recipientCommitted": True, "executionVerified": False}
 
-    def changes(self, recipients, correlation_id=None):
+    def changes(self, recipients, correlation_id=None, *, subject=None, agent=None):
         # All newly committed messages are visible to the actual recipient;
         # only the originating connector can see the signed return envelope.
         if RECIPIENT not in recipients and CONNECTOR not in recipients:
@@ -174,7 +180,16 @@ class RecipientInbox:
                         "from": {"agent": CONNECTOR}, "replyTo": CONNECTOR,
                         "correlationId": corr, "messageId": d["messageId"],
                         "message": d["message"], "verified": False}})
-                if CONNECTOR in recipients and "token" in record:
+                # Aliases alone do not authorize a receipt read. Bind the return
+                # to the exact validated principal of the original commit.
+                if (
+                    CONNECTOR in recipients
+                    and isinstance(subject, str) and bool(subject)
+                    and isinstance(agent, str) and bool(agent)
+                    and d.get("senderSubject") == subject
+                    and d.get("senderAgent") == agent
+                    and "token" in record
+                ):
                     result.append({"key": f"to::{CONNECTOR}::{record['receiptId']}", "value": {
                         "kind": "agent-message", "to": CONNECTOR,
                         "from": {"agent": RECIPIENT}, "correlationId": record["receiptId"],
