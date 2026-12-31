@@ -2409,11 +2409,15 @@ def _benjii_commit_inbox():
     root = os.getenv("BENJII_AGENT_MAIL_COMMIT_DIR")
     key_file = os.getenv("BENJII_AGENT_MAIL_SIGNING_KEY_FILE")
     if not root or not key_file or not _VECTORMESH_PATH:
-        raise HTTPException(status_code=503, detail="Recipient signer/store not provisioned")
+        raise HTTPException(
+            status_code=503, detail="Recipient signer/store not provisioned"
+        )
     durable_parent = Path(_VECTORMESH_PATH).resolve().parent
     store = Path(root).resolve()
     if store == durable_parent or durable_parent not in store.parents:
-        raise HTTPException(status_code=503, detail="Recipient store outside durable volume")
+        raise HTTPException(
+            status_code=503, detail="Recipient store outside durable volume"
+        )
     try:
         return amc.RecipientInbox(
             store, key_file, os.getenv("BENJII_AGENT_MAIL_SIGNING_KID")
@@ -2432,11 +2436,15 @@ def commit_benjii_agent_mail(request: Request, body: Dict[str, Any] = Body(...))
         bindings = json.loads(os.getenv("AGENT_MAIL_RECIPIENT_BINDINGS", "{}"))
         dispatch = amc.validate_dispatch(body, ctx, bindings)
     except (amc.MailCommitError, ValueError, TypeError):
-        raise HTTPException(status_code=403, detail="Dispatch identity/binding mismatch")
+        raise HTTPException(
+            status_code=403, detail="Dispatch identity/binding mismatch"
+        )
     try:
         return _benjii_commit_inbox().commit(dispatch)
     except (amc.MailCommitError, OSError, ValueError, TypeError):
-        raise HTTPException(status_code=503, detail="Recipient durable commit unavailable")
+        raise HTTPException(
+            status_code=503, detail="Recipient durable commit unavailable"
+        )
     except amc.jwt.PyJWTError:
         raise HTTPException(status_code=503, detail="Recipient signing unavailable")
 
@@ -2502,7 +2510,9 @@ def authenticated_agent_inbox(
         )
     if os.getenv("BENJII_AGENT_MAIL_COMMIT_ENABLED", "false") == "true":
         if amc.CONNECTOR in recipients and amc.RECIPIENT in recipients:
-            raise HTTPException(status_code=403, detail="Conflicting recipient identities")
+            raise HTTPException(
+                status_code=403, detail="Conflicting recipient identities"
+            )
         try:
             changes.extend(
                 _benjii_commit_inbox().changes(
@@ -2510,7 +2520,9 @@ def authenticated_agent_inbox(
                 )
             )
         except (amc.MailCommitError, OSError, ValueError, TypeError):
-            raise HTTPException(status_code=503, detail="Recipient receipt read unavailable")
+            raise HTTPException(
+                status_code=503, detail="Recipient receipt read unavailable"
+            )
     return {
         "changes": changes,
         "recipientBound": True,
