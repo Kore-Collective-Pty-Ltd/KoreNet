@@ -1967,6 +1967,10 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
                     "KORS.GoLive",
                 ]
                 step["note"] = "arm != launch; unattested live-fire is auto-rejected"
+        elif kind == "dispatch":
+            # A returned routing plan is not recipient acceptance or worker execution.
+            step["status"] = "DISPATCH_PLAN_ONLY"
+            step["autoExecutable"] = False
         elif kind in {"shadow", "sandbox"}:
             step["status"] = "NON_PRODUCTION_ONLY"
             step["autoExecutable"] = False
@@ -1975,13 +1979,25 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
             step["autoExecutable"] = True
         plan.append(step)
 
-    plan_id = f"BENJII-PLAN-{stamp}"
+    # Separate plans created within the same second; identical explicit
+    # correlation + immutable plan input yields the same reference.
+    identity = json.dumps(
+        {
+            "correlation": correlation_id,
+            "objective": req.objective,
+            "steps": [s.model_dump() for s in req.steps],
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    plan_id = f"BENJII-PLAN-{uuid.uuid5(uuid.NAMESPACE_URL, identity).hex}"
     result = {
         "objective": req.objective,
         "correlationId": correlation_id,
         "mode": "LIVE_GATED",
         "planId": plan_id,
         "stepCount": len(plan),
+        "executionVerified": False,
         "gatedStepCount": gated,
         "requiresHumanConfirmation": gated > 0,
         "autonomyPolicy": {
