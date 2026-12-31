@@ -1,0 +1,25 @@
+BLACK CAT - OPEN ITEMS AND SOURCE NOTES
+
+Required before execution:
+- Colin's verified full identity and M365 user principal name.
+- Confirmation of individual eligibility and the account/desk legal model.
+- Verification of the requested BIC and bankNodeId.
+- Legal identity and approved bank arrangements for Mercantile and KOREZAJJ;
+  verified account ownership, supported currency legs and bank-approved rails.
+- Approved Genesis Block 07 vault, Eternal Gateway treaty and FastPass scope.
+- 10 billion allocation currency, signed CSRB allocation reference, source
+  funding and receiving account.
+- Applicable runbooks, approval envelopes and bank-verified on-ramp details.
+
+Local repository observations, not live verification:
+- config/usettl/pairing-manifests/mercantile.json records a pending bank channel,
+  outstanding credentials and bankRuntimeConnectivityVerified=false.
+- config/usettl/bic-corrections.json identifies Mercantile's BIC as unresolved
+  and asks for confirmation of the legal entity and BIC.
+- docs/bank-onboarding/USETTL_THREE_ROUTE_RUNBOOKS.md describes draft,
+  offline-only route preflights, not an instruction to transfer funds.
+- Scripts/rb_csrb_disbursement_001.py plans allocations and writes evidence;
+  the script alone does not establish a bank-booked vostro credit.
+
+No Black Cat-named files were found in the repository output, docs and config
+directories searched on 2026-12-28. This is not a search of every live system.

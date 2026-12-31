@@ -18,14 +18,14 @@ spec:
           objectName: fleet-bob-the-builder-mtls-cert
           objectType: secret
           objectAlias: tls.crt
-          filePermission: "0444"
+          filePermission: "0440"
         - |
           objectName: fleet-bob-the-builder-mtls-key
           objectType: secret
           objectAlias: tls.key
-          filePermission: "0444"
+          filePermission: "0440"
         - |
           objectName: fleet-bob-the-builder-jwt-superadmin
           objectType: secret
           objectAlias: token
-          filePermission: "0444"
+          filePermission: "0440"

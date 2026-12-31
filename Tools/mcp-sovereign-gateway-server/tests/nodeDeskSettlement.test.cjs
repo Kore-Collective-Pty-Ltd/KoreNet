@@ -9,7 +9,7 @@ const {
   postingIdFor,
   redactAccountsDeep,
   validateFinancialCrossing,
-} = require('../src/nodeDeskSettlement.ts');
+} = require('../dist/nodeDeskSettlement.js');
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nodedesk-settlement-test-'));
