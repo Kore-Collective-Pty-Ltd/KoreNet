@@ -2,6 +2,8 @@ import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
 import { createSessionfulMcpHandler } from './hubSessions.js';
+import { prepareHubToolPalette } from './hubToolPalette.js';
+import { HUB_REGISTRY } from './managementRegistry.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -1900,7 +1902,7 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
   let feed: { httpStatus: number; payload: unknown };
   try {
     feed = await agentMailPost(corrId, key, value, ['agent-mail', 'dispatch', agent, corrId]);
-    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw new Error('Mailbox did not accept dispatch');
+    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw Object.assign(new Error('Mailbox did not accept dispatch'), { httpStatus: feed.httpStatus });
   } catch (e) {
     const status = (e as { httpStatus?: number }).httpStatus ?? null;
     const failed = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
@@ -1909,11 +1911,23 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  // A successful transport response is not a recipient acknowledgement. First
+  // persist the accepted envelope; on storage uncertainty stop, never redispatch
+  // or request a second orchestration plan.
+  const mailbox = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
+  const persisted = Boolean(mailbox.persisted && mailbox.value?.persisted && mailbox.value.record?.messageId === messageId);
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
+    mailboxPersisted: persisted, messageId, deliveryState: persisted ? mailbox.value!.record!.state : null,
+    recipientAcknowledged: persisted && mailbox.value?.record?.state === 'ACKED' };
+  if (!persisted)
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted envelope; durable delivery update unverified; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN', delivery });
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
   const recipientAcknowledged = mailEvidence?.['mailboxPersisted'] === true && mailEvidence?.['recipientAcknowledged'] === true;
-  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
+  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, workerAccepted: false, executionVerified: false, autoExecutable: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
   // Leg 2 — governance record: message-dispatch plan (does not execute the payload).
   const body = {
     objective: `Dispatch to fleet agent "${agent}": ${message}`,
@@ -1930,8 +1944,10 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries',
       mailboxAccepted ? (planAccepted ? 'DELEGATED_DISPATCH' : 'MAILBOX_ACCEPTED_ORCHESTRATION_UNVERIFIED') : 'MAILBOX_WRITE_UNVERIFIED',
       mailboxAccepted ? 'Mailbox transport accepted the envelope; authenticated recipient acknowledgement is separate' : 'Mailbox acceptance unverified; an orchestration plan cannot establish delivery',
-      { ...((result.payload ?? {}) as Record<string, unknown>), ...dispatchEvidence,
+      { ...dispatchEvidence,
         status: dispatchStatus, orchestrationAccepted: planAccepted,
+        planId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['planId'] ?? null : null,
+        orchestrationReport: planAccepted ? result.payload : null,
         orchestrationCorrelationId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['correlationId'] ?? null : null });
   } catch (e) {
     const err = e as Error & { httpStatus?: number; payload?: unknown };
@@ -2224,6 +2240,7 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
+  const palette = prepareHubToolPalette(mcpServer);
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -2268,7 +2285,8 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      // McpServer.tool() expects a raw Zod property shape, not a ZodObject.
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2278,7 +2296,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(
@@ -3697,6 +3715,22 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
+  palette.install({
+    enabled: process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true',
+    discover: async (server, cursor, correlationId) => {
+      if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
+      const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
+      if (rpc.error || !rpc.result) throw new Error('Fleet discovery failed');
+      const page = rpc.result;
+      return page as { tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[]; nextCursor?: string };
+    },
+    // Never replay an upstream invocation after a transport failure.
+    call: (server, name, args, correlationId) => {
+      if (!HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
+      return fleetMcpCallOnce(server, 'tools/call', { name, arguments: args }, correlationId);
+    },
+    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
+  });
   return mcpServer;
 }
 
@@ -3788,6 +3822,20 @@ export function endFailedMcpResponse(res: ExpressResponse, body: unknown, correl
 }
 
 async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  if (process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true') {
+    // The existing session handler binds every operation to the Entra principal.
+    // Do not fall back to stateless dispatch following an uncertain session call.
+    const supplied = req.body?.params?.arguments?.correlationId ?? req.header('x-correlation-id');
+    const parsed = z.string().uuid().safeParse(supplied);
+    const correlationId = parsed.success ? parsed.data : uuidv4();
+    res.set('X-Correlation-Id', correlationId);
+    try { await handleHubSession(req, res); }
+    catch {
+      void routeError(correlationId, 'MCP_SESSION_FAILED', 'MCP session transport failure', { outcome: 'UNKNOWN' }).catch(() => undefined);
+      endFailedMcpResponse(res, req.body, correlationId, 'HANDLE');
+    }
+    return;
+  }
   if (req.method !== 'POST') {
     res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
     return;

@@ -270,6 +270,56 @@ class BuilderTests(unittest.TestCase):
         with self.assertRaises(builder.EnvelopeBuildError):
             builder.plan(self.tmp, AS_OF, "production")
 
+    def test_ambiguous_pairing_sources_are_quarantined_without_admission_or_publish(self):
+        self.build()
+        beta = self.envelope("beta")
+        for suffix in ("second", "third"):
+            self.write(
+                f"config/usettl/pairing-manifests/alpha-{suffix}.json",
+                {
+                    "bankNodeId": "alpha",
+                    "pairingId": "BAP-ALPHA-001",
+                    "issuedAt": "2026-02-01T00:00:00Z",
+                    "expiresAt": "2027-02-01T00:00:00Z",
+                    "bankSignature": "present-but-not-verified",
+                },
+            )
+        result = builder.plan(self.tmp, AS_OF, "production")
+        builder.write(self.tmp, result)
+        alpha = self.envelope("alpha")
+        self.assertEqual(result.ambiguous_members, ("alpha",))
+        self.assertEqual(alpha["evidenceState"], "WAITING_FOR_SOURCE")
+        self.assertEqual(alpha["memberNode"]["state"], "BLOCKED")
+        self.assertEqual(alpha["memberNode"]["signoffEvidenceRefs"], [])
+        self.assertEqual(alpha["status"], "FOUNDING")  # unchanged local registry label
+        self.assertEqual(
+            alpha["routing"]["publishState"], "BLOCKED_AMBIGUOUS_PAIRING_MANIFESTS"
+        )
+        self.assertFalse(alpha["memberNode"]["live"])
+        self.assertFalse(alpha["memberNode"]["runtimeConnectivityVerified"])
+        self.assertIn("AMBIGUOUS_PAIRING_MANIFESTS", alpha["memberNode"]["blockedReasons"])
+        summary = alpha["payload"]["pairingManifest"]
+        self.assertEqual(summary["resolution"], "AMBIGUOUS_QUARANTINED")
+        self.assertEqual(len(summary["candidates"]), 3)
+        for candidate in summary["candidates"]:
+            self.assertEqual(
+                builder.sha256_bytes((self.tmp / candidate["ref"]).read_bytes()),
+                candidate["sha256"],
+            )
+            self.assertIn(
+                {**candidate, "kind": "ksscp-pairing-manifest"},
+                alpha["evidenceRefs"],
+            )
+        self.assertEqual(self.envelope("beta"), beta)
+        self.assertEqual(
+            builder.check(self.tmp, builder.plan(self.tmp, AS_OF, "production")), []
+        )
+        sent = []
+        with self.assertRaisesRegex(builder.EnvelopeBuildError, "ambiguous"):
+            builder.publish(self.tmp, result, sent.extend)
+        self.assertEqual(sent, [])
+        self.assertFalse((self.tmp / builder.PUBLISH_RECEIPTS_DIR_REL).exists())
+
     def test_envelopes_route_to_member_topic(self):
         self.build()
         routing = self.envelope("alpha")["routing"]

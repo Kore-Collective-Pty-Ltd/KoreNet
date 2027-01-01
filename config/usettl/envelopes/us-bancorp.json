@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "AMBIGUOUS_PAIRING_MANIFESTS",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "us-bancorp-agent-node"
@@ -50,12 +50,17 @@
     },
     "pairingManifest": {
       "present": true,
-      "ref": "config/usettl/pairing-manifests/us-bancorp.json",
-      "pairingId": "BAP-USBKUS44-KORE-US-001",
-      "issuedAt": "2026-12-14T00:00:00Z",
-      "expiresAt": "2027-12-14T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "resolution": "AMBIGUOUS_QUARANTINED",
+      "candidates": [
+        {
+          "ref": "config/usettl/pairing-manifests/pnc.json",
+          "sha256": "86eec935d3d73b3cf884270656460b6b483c59e45c873f9d5201f42d9586f4d5"
+        },
+        {
+          "ref": "config/usettl/pairing-manifests/us-bancorp.json",
+          "sha256": "86eec935d3d73b3cf884270656460b6b483c59e45c873f9d5201f42d9586f4d5"
+        }
+      ]
     },
     "agentNodeDesk": {
       "declared": true,
@@ -69,9 +74,14 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/71"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/pnc.json",
+      "sha256": "86eec935d3d73b3cf884270656460b6b483c59e45c873f9d5201f42d9586f4d5",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/usettl/pairing-manifests/us-bancorp.json",
@@ -95,15 +105,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "us-bancorp",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "PUBLISHABLE",
+    "publishState": "BLOCKED_AMBIGUOUS_PAIRING_MANIFESTS",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "70356424-573e-5f45-9963-28cc10067f2c",
-  "eventTimeUtc": "2026-12-26T18:36:00Z",
-  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
-  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
-  "idempotencyKey": "9e8ba3167d26404ec5e94cbc8ff3185fbdf0a41a62abbad98d8d1abe89fd3424"
+  "eventId": "90c16f8b-3127-55a1-bb43-1042e87c2c58",
+  "eventTimeUtc": "2026-12-31T22:54:00Z",
+  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
+  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
+  "idempotencyKey": "06d878f17e5c3aebf07060afb1662bf013b2a812819290f7df921fb1446f8307"
 }

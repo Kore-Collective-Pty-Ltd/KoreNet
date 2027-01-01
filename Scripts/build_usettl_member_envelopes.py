@@ -15,6 +15,9 @@ The member-node state is derived only from evidence on disk:
     bank signature field. The signature is recorded as present, not verified.
   * BANK_VERIFIED and LIVE are never emitted: no source in the repository
     attests bank verification or bank runtime connectivity.
+  * Conflicting pairing documents are quarantined per member. Both source
+    hashes remain visible; no document is selected or treated as signoff.
+    Offline generation is allowed but publication of the batch is refused.
   * Everything else is BLOCKED with explicit blockedReasons.
 
 Rebuilds are idempotent: an envelope whose member content is unchanged is left
@@ -167,6 +170,7 @@ class Sources:
     schema: SourceFile
     registry: SourceFile
     manifests: dict[str, SourceFile] = field(default_factory=dict)
+    ambiguous_manifests: dict[str, list[SourceFile]] = field(default_factory=dict)
     dsms: list[SourceFile] = field(default_factory=list)
 
 
@@ -203,12 +207,24 @@ def load_sources(root: Path) -> Sources:
                 continue
             if not node_id:
                 raise EnvelopeBuildError(f"pairing manifest {path} has no bankNodeId")
-            if node_id in sources.manifests:
-                raise EnvelopeBuildError(
-                    f"duplicate pairing manifest for {node_id}: "
-                    f"{sources.manifests[node_id].rel} and {rel_path(root, path)}"
-                )
-            sources.manifests[node_id] = SourceFile(rel_path(root, path), digest, data)
+            source = SourceFile(rel_path(root, path), digest, data)
+            if node_id in sources.ambiguous_manifests:
+                sources.ambiguous_manifests[node_id].append(source)
+            elif node_id in sources.manifests:
+                sources.ambiguous_manifests[node_id] = [
+                    sources.manifests.pop(node_id),
+                    source,
+                ]
+            else:
+                sources.manifests[node_id] = source
+
+    for node_id, candidates in sorted(sources.ambiguous_manifests.items()):
+        log(
+            "HIGH",
+            "Ambiguous pairing manifests quarantined; publication blocked",
+            bankNodeId=node_id,
+            refs=[candidate.rel for candidate in candidates],
+        )
 
     dsm_dir = root / DSM_DIR_REL
     if dsm_dir.is_dir():
@@ -338,6 +354,22 @@ def member_body(
     evidence_state, node_state, signoff_refs, reasons, manifest_summary = assess(
         member, manifest, desk, as_of
     )
+    ambiguous = sources.ambiguous_manifests.get(member["bankNodeId"], [])
+    if ambiguous:
+        # No candidate can become the authoritative manifest by filename,
+        # chronology, matching pairingId, or signature-field presence.
+        reasons = [
+            "AMBIGUOUS_PAIRING_MANIFESTS",
+            *(reason for reason in reasons if reason != "NO_PAIRING_MANIFEST_ON_DISK"),
+        ]
+        manifest_summary = {
+            "present": True,
+            "resolution": "AMBIGUOUS_QUARANTINED",
+            "candidates": [
+                {"ref": candidate.rel, "sha256": candidate.sha256}
+                for candidate in ambiguous
+            ],
+        }
 
     evidence_refs = [
         {
@@ -352,6 +384,14 @@ def member_body(
             {
                 "ref": manifest.rel,
                 "sha256": manifest.sha256,
+                "kind": "ksscp-pairing-manifest",
+            }
+        )
+    for candidate in ambiguous:
+        evidence_refs.append(
+            {
+                "ref": candidate.rel,
+                "sha256": candidate.sha256,
                 "kind": "ksscp-pairing-manifest",
             }
         )
@@ -434,7 +474,9 @@ def member_body(
             "namespace": SB_NAMESPACE,
             "topic": MEMBER_TOPIC,
             "messageIdSource": "eventId",
-            "publishState": "PUBLISHABLE",
+            "publishState": (
+                "BLOCKED_AMBIGUOUS_PAIRING_MANIFESTS" if ambiguous else "PUBLISHABLE"
+            ),
             "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under "
             + PUBLISH_RECEIPTS_DIR_REL
             + ".",
@@ -447,6 +489,7 @@ class BuildResult:
     envelopes: dict[str, str]  # filename -> rendered content
     stale: list[str]  # envelope files on disk with no registry member
     correlation_id: str
+    ambiguous_members: tuple[str, ...] = ()
 
 
 def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
@@ -463,6 +506,16 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
                 "manifests": {
                     k: v.sha256 for k, v in sorted(sources.manifests.items())
                 },
+                **(
+                    {
+                        "ambiguousManifests": {
+                            k: [candidate.sha256 for candidate in candidates]
+                            for k, candidates in sorted(sources.ambiguous_manifests.items())
+                        }
+                    }
+                    if sources.ambiguous_manifests
+                    else {}
+                ),
                 "dsms": {d.rel: d.sha256 for d in sources.dsms},
                 "environment": environment,
             }
@@ -564,7 +617,9 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
         stale = sorted(
             p.name for p in out_dir.glob("*.json") if p.name not in envelopes
         )
-    return BuildResult(envelopes, stale, correlation_id)
+    return BuildResult(
+        envelopes, stale, correlation_id, tuple(sorted(sources.ambiguous_manifests))
+    )
 
 
 def write(root: Path, result: BuildResult) -> list[str]:
@@ -639,8 +694,17 @@ def servicebus_sender_factory():  # pragma: no cover - exercised against live Se
     return send
 
 
+def require_publishable(result: BuildResult) -> None:
+    if result.ambiguous_members:
+        raise EnvelopeBuildError(
+            "refusing to publish while pairing manifests are ambiguous: "
+            + ", ".join(result.ambiguous_members)
+        )
+
+
 def publish(root: Path, result: BuildResult, send) -> dict[str, Any]:
-    """Publish committed envelopes. Refuses when they are out of sync with sources."""
+    """Publish only current envelopes from unambiguous pairing sources."""
+    require_publishable(result)
     problems = check(root, result)
     if problems:
         raise EnvelopeBuildError(
@@ -735,6 +799,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.publish:
         try:
+            require_publishable(result)
             receipt = publish(root, result, servicebus_sender_factory())
         except EnvelopeBuildError as exc:
             log(
