@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-UBANZAJJ-KORE-ZA-001",
   "bankNodeId": "ubank",
   "edgeNodeId": "agent-ubank",

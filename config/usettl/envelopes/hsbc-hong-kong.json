@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/hsbc-hong-kong.json",
-      "sha256": "0e994bc16fea79bfb1a4131f2635c4804a014ab04dd7295db13edf9545752cc4",
+      "sha256": "f22ace3566b52b9c7264aafc9f087806783ea3b896215541a4e17ccc52289ac2",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "688884e5-854d-56c7-a371-7c1b069b5903",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "698666e2f73ba6400633f82165fef3596f6bfcbc916d4de007d8d056a610b245"
+  "eventId": "34893978-67e4-56fc-894e-353b182af5f9",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "ade9822ddb7b48936d283e52b0a1c5e0aa07f07a6de9a934165b5819d3899fac"
 }

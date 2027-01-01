@@ -77,7 +77,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/de-nederlandse-bank.json",
-      "sha256": "d6a7005221d9eae0c9baf1dd87ba9d7b50ec7530d4a9dcd2cc5d070a17d6a6ad",
+      "sha256": "5e51b1a0a8c065e058af6c24edde08019ffb1a735b9ff2a283c89bffef17b1ee",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -103,9 +103,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "61e1565e-b527-5c12-beca-094fe8f105ec",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "0ce4025e2ce4bf9740559833e6e19e61784dc65f1892e0fa167cb1bc491c957d"
+  "eventId": "7094970f-dab8-563a-a7bb-47df4de5216c",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "1b041617bcaa62690d868852b830ad26c37b2c3a849173d88274e888fbe23ba2"
 }

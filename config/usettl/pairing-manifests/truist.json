@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-TRUSUS33-KORE-US-001",
   "bankNodeId": "truist",
   "edgeNodeId": "agent-truist",

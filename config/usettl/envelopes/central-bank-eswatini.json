@@ -76,7 +76,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/central-bank-eswatini.json",
-      "sha256": "2bcf0746fe364f07137ad23fadc7850831c15dd740d2c8a1739b5fadf26c80e5",
+      "sha256": "403fbf5c2047b897e212422c82cbeabacb92c643f0f5aff25ec6c9a08664ed35",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -102,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "84807343-c6ea-5fda-939b-2105deff2c6d",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "20ce3f3d01d3d3b83ffb837d20751f29c141e8a7aacabd1659a1a66aa9c2cc03"
+  "eventId": "d7a46efd-541a-5a19-a78d-2322a028781e",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "b1813e0b9a02e37d4240b22218fc2e1760f86ea0767177b9be77aecf2282320c"
 }

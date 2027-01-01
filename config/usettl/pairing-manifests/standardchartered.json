@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-SCBLZAJJ-KORE-ZA-001",
   "bankNodeId": "standardchartered",
   "edgeNodeId": "agent-standardchartered",

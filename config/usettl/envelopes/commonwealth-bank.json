@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/commonwealth-bank.json",
-      "sha256": "71352f8ace20140fda8a1182773310e7c79966fed1f99e770a789bfce7ca2191",
+      "sha256": "c933c4dcd9458ff9ad3fe7b99eb7cfefc2a98ac933f868a8de0c1587d033e61b",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "ca52d873-cb7e-5028-aa9c-131ce983e6be",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "4c2762648f671f4951ce4dd793c4374e25bf250098b46bb284dcb602d116ca68"
+  "eventId": "6d2e8b44-2169-5880-88e6-a0f44e3d2f69",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "55e8eea3885d32f176d54dc0b4b08ba86c2bf2a8379735d3358d196f2ea7ffc6"
 }

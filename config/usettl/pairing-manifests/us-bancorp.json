@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-USBKUS44-KORE-US-001",
   "bankNodeId": "us-bancorp",
   "edgeNodeId": "agent-us-bancorp",
