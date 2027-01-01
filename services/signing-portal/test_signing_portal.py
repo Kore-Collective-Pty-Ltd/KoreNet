@@ -1804,16 +1804,24 @@ def test_bulk_selection_limit_has_visible_feedback_and_rejects_oversize(
     assert review.status_code == 200
     assert b"Confirm selected actions once" in review.data
 
-@pytest.mark.parametrize("role,already_signed", [
-    ("Treasury_Signer", False),
-    (None, True),
-])
-def test_escrow_signer_cannot_override_same_record(client, monkeypatch, role, already_signed):
+
+@pytest.mark.parametrize(
+    "role,already_signed",
+    [
+        ("Treasury_Signer", False),
+        (None, True),
+    ],
+)
+def test_escrow_signer_cannot_override_same_record(
+    client, monkeypatch, role, already_signed
+):
     import app as portal
 
     _login(client, email="owner@korenet.cloud", name="Owner")
     monkeypatch.setattr(portal.approval_policy, "operator", lambda user: user["email"])
-    monkeypatch.setattr(portal.approval_policy, "portal_approval_key_ready", lambda: True)
+    monkeypatch.setattr(
+        portal.approval_policy, "portal_approval_key_ready", lambda: True
+    )
     item = {
         "escrowId": "synthetic-separation",
         "purpose": "Synthetic separation fixture",
@@ -1832,7 +1840,9 @@ def test_escrow_signer_cannot_override_same_record(client, monkeypatch, role, al
     monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
 
     def unexpected(*args, **kwargs):
-        pytest.fail("A current or previous sign-off actor must not generate an override")
+        pytest.fail(
+            "A current or previous sign-off actor must not generate an override"
+        )
 
     monkeypatch.setattr(portal.approval_policy, "portal_proof", unexpected)
     monkeypatch.setattr(portal.escrow_signoff, "approve_internal", unexpected)
@@ -1868,4 +1878,3 @@ def test_independent_escrow_reviewer_still_has_override_option():
     assert not escrow_signoff.escrow_override_eligible(
         {**item, "finalStatus": "SETTLED"}, []
     )
-

@@ -590,11 +590,7 @@ def _bulk_catalog(user):
                 "Approve assigned request",
                 **detail,
             )
-        if (
-            reviewer
-            and row.get("canOverride") is True
-            and key_ready
-        ):
+        if reviewer and row.get("canOverride") is True and key_ready:
             add(
                 "workflow",
                 row["requestId"],
@@ -1107,11 +1103,16 @@ def health_ready():
     # Keep pod/store readiness independent of the optional approval capability.
     # A healthy portal is not evidence that internal approval proofs can be
     # accepted by the API or that any production action is authorized.
-    return jsonify({
-        "status": "ready",
-        "service": "signing-portal",
-        "internalApproval": approval_policy.local_approval_key_status(),
-    }), 200
+    return (
+        jsonify(
+            {
+                "status": "ready",
+                "service": "signing-portal",
+                "internalApproval": approval_policy.local_approval_key_status(),
+            }
+        ),
+        200,
+    )
 
 
 @app.route("/")
@@ -1149,7 +1150,13 @@ def dashboard():
                 (escrow_queue or {}).get("callerSignerId"),
             )
             row["formToken"] = (
-                _form_token(user, "escrow", row["escrowId"], row.get("revision"), key_ready=key_ready)
+                _form_token(
+                    user,
+                    "escrow",
+                    row["escrowId"],
+                    row.get("revision"),
+                    key_ready=key_ready,
+                )
                 if escrow_signoff.escrow_override_eligible(row, row["legs"])
                 else None
             )
@@ -1180,7 +1187,13 @@ def dashboard():
         counts[target] += 1
         if target == tab:
             token = (
-                _form_token(user, "workflow", row["requestId"], row.get("revision"), key_ready=key_ready)
+                _form_token(
+                    user,
+                    "workflow",
+                    row["requestId"],
+                    row.get("revision"),
+                    key_ready=key_ready,
+                )
                 if row.get("canOverride") is True
                 else None
             )

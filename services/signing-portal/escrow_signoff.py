@@ -343,12 +343,16 @@ def eligible_legs(
     return legs
 
 
-def pending_explanations(item, *, in_queue, legs, role, reviewer, key_ready, form_ready):
+def pending_explanations(
+    item, *, in_queue, legs, role, reviewer, key_ready, form_ready
+):
     """Describe only observed queue facts; do not infer release or bank credit."""
     if terminal(item):
         return []
     if not in_queue:
-        return ["Current sign-off eligibility is unavailable. Check the owning escrow service."]
+        return [
+            "Current sign-off eligibility is unavailable. Check the owning escrow service."
+        ]
     reasons = []
     status = str(item.get("finalStatus") or "").strip().upper()
     policy = item.get("signoffPolicy")
@@ -356,17 +360,31 @@ def pending_explanations(item, *, in_queue, legs, role, reviewer, key_ready, for
     legal = item.get("legalSigned")
 
     if status == "RELEASED_PENDING_CREDIT":
-        reasons.append("Recorded status: awaiting beneficiary credit evidence. No bank credit is established here.")
+        reasons.append(
+            "Recorded status: awaiting beneficiary credit evidence. No bank credit is established here."
+        )
     elif status == "SETTLED_INTERNAL":
-        reasons.append("Internal settlement is recorded; external posting and beneficiary credit are not established here.")
+        reasons.append(
+            "Internal settlement is recorded; external posting and beneficiary credit are not established here."
+        )
     elif treasury is True and legal is True:
-        reasons.append("Both sign-off legs are recorded. Check downstream processing and settlement evidence; do not sign again.")
+        reasons.append(
+            "Both sign-off legs are recorded. Check downstream processing and settlement evidence; do not sign again."
+        )
     elif policy and policy != "Awaiting verified posting evidence or approval":
-        reasons.append("The owning service reports a sign-off policy; review that policy and its evidence requirements.")
+        reasons.append(
+            "The owning service reports a sign-off policy; review that policy and its evidence requirements."
+        )
     elif not isinstance(treasury, bool) or not isinstance(legal, bool):
-        reasons.append("Sign-off state is incomplete. The owning service must confirm the required signatures.")
+        reasons.append(
+            "Sign-off state is incomplete. The owning service must confirm the required signatures."
+        )
     else:
-        missing = [name for name, signed in (("Treasury", treasury), ("Legal", legal)) if not signed]
+        missing = [
+            name
+            for name, signed in (("Treasury", treasury), ("Legal", legal))
+            if not signed
+        ]
         if missing:
             reasons.append("Outstanding sign-off: " + " and ".join(missing) + ".")
         if legs:
@@ -374,18 +392,28 @@ def pending_explanations(item, *, in_queue, legs, role, reviewer, key_ready, for
         elif not role:
             reasons.append("No escrow signer designation returned for your identity.")
         else:
-            reasons.append("No sign-off leg is available to your identity. Check the roster and distinct-signer requirement.")
+            reasons.append(
+                "No sign-off leg is available to your identity. Check the roster and distinct-signer requirement."
+            )
     if policy == "Awaiting verified posting evidence or approval":
-        reasons.append("Verified posting evidence or an authorised internal approval is outstanding according to the owning service.")
+        reasons.append(
+            "Verified posting evidence or an authorised internal approval is outstanding according to the owning service."
+        )
     if item.get("canOverride") is True:
         if not reviewer:
             reasons.append("Internal approval requires an authorised reviewer.")
         elif not item.get("revision"):
-            reasons.append("Internal approval unavailable: source revision missing. Refresh or contact the owning service.")
+            reasons.append(
+                "Internal approval unavailable: source revision missing. Refresh or contact the owning service."
+            )
         elif not key_ready:
-            reasons.append("Internal approval unavailable: approved portal signing-key configuration missing or invalid. Contact the platform operator.")
+            reasons.append(
+                "Internal approval unavailable: approved portal signing-key configuration missing or invalid. Contact the platform operator."
+            )
         elif form_ready:
-            reasons.append("An internal approval review is available in your name; it does not release funds or prove settlement.")
+            reasons.append(
+                "An internal approval review is available in your name; it does not release funds or prove settlement."
+            )
     return reasons
 
 
@@ -395,7 +423,10 @@ def fetch_pending_approvals(user: Dict[str, Any]) -> Dict[str, Any]:
     if not configured() or not user.get("email"):
         return unavailable
     try:
-        if approval_policy.operator(user) and approval_policy.portal_approval_key_ready():
+        if (
+            approval_policy.operator(user)
+            and approval_policy.portal_approval_key_ready()
+        ):
             proof = approval_policy.portal_proof(
                 user, "queue", "pending", "current", "Review"
             )

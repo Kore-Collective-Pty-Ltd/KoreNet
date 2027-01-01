@@ -157,11 +157,9 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
     )
     assert signing_entry is not None
     assert re.search(
-        r'\bKind\s*=\s*SovereignSurfaceKind\.ControlPlane\b', signing_entry["entry"]
+        r"\bKind\s*=\s*SovereignSurfaceKind\.ControlPlane\b", signing_entry["entry"]
     )
-    assert re.search(
-        r'\bStatusPath\s*=\s*"/health/ready"\s*,', signing_entry["entry"]
-    )
+    assert re.search(r'\bStatusPath\s*=\s*"/health/ready"\s*,', signing_entry["entry"])
     assert "http://apex-elite.default.svc.cluster.local" not in compiled_registry
     assert "http://koreops-pnr.default.svc.cluster.local" not in compiled_registry
 

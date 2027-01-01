@@ -68,13 +68,13 @@ def reviewable(env):
     )
 
 
-
 def local_approval_key_status():
     """Local configuration diagnostic, never proof of API trust or authorization.
 
     Only status strings are returned; no PEM, fingerprint, certificate or
     exception detail. The check is read-only and does not mint a proof.
     """
+
     def read_key(env_name, loader, expected_type):
         pem = os.getenv(env_name)
         if not pem:

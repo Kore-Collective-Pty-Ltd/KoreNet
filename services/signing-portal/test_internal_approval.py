@@ -91,7 +91,9 @@ class InternalApprovalTests(unittest.TestCase):
                 ):
                     self.assertIsNone(policy.operator(user | bad))
 
-    def test_local_approval_key_status_distinguishes_local_configuration_from_trust(self):
+    def test_local_approval_key_status_distinguishes_local_configuration_from_trust(
+        self,
+    ):
         portal = rsa.generate_private_key(65537, 2048)
         agent = rsa.generate_private_key(65537, 2048)
         private_pem = portal.private_bytes(
@@ -101,35 +103,68 @@ class InternalApprovalTests(unittest.TestCase):
         ).decode()
 
         def public_pem(key):
-            return key.public_key().public_bytes(
-                serialization.Encoding.PEM,
-                serialization.PublicFormat.SubjectPublicKeyInfo,
-            ).decode()
+            return (
+                key.public_key()
+                .public_bytes(
+                    serialization.Encoding.PEM,
+                    serialization.PublicFormat.SubjectPublicKeyInfo,
+                )
+                .decode()
+            )
 
         with patch.dict(os.environ, {}, clear=True):
-            self.assertEqual(policy.local_approval_key_status(), {
-                "portalKey": "missing", "agentKey": "missing",
-                "keySeparation": "unverified", "apiTrust": "unverified",
-            })
-        with patch.dict(os.environ, SIGNING_APPROVAL_PRIVATE_KEY="invalid-test-key",
-                        IRON_SHEIKH_APPROVAL_PUBLIC_KEY="wrong-test-key"):
-            self.assertEqual(policy.local_approval_key_status(), {
-                "portalKey": "invalid", "agentKey": "invalid",
-                "keySeparation": "unverified", "apiTrust": "unverified",
-            })
-        with patch.dict(os.environ, SIGNING_APPROVAL_PRIVATE_KEY=private_pem,
-                        IRON_SHEIKH_APPROVAL_PUBLIC_KEY=public_pem(agent)):
-            self.assertEqual(policy.local_approval_key_status(), {
-                "portalKey": "configured", "agentKey": "configured",
-                "keySeparation": "separate", "apiTrust": "unverified",
-            })
+            self.assertEqual(
+                policy.local_approval_key_status(),
+                {
+                    "portalKey": "missing",
+                    "agentKey": "missing",
+                    "keySeparation": "unverified",
+                    "apiTrust": "unverified",
+                },
+            )
+        with patch.dict(
+            os.environ,
+            SIGNING_APPROVAL_PRIVATE_KEY="invalid-test-key",
+            IRON_SHEIKH_APPROVAL_PUBLIC_KEY="wrong-test-key",
+        ):
+            self.assertEqual(
+                policy.local_approval_key_status(),
+                {
+                    "portalKey": "invalid",
+                    "agentKey": "invalid",
+                    "keySeparation": "unverified",
+                    "apiTrust": "unverified",
+                },
+            )
+        with patch.dict(
+            os.environ,
+            SIGNING_APPROVAL_PRIVATE_KEY=private_pem,
+            IRON_SHEIKH_APPROVAL_PUBLIC_KEY=public_pem(agent),
+        ):
+            self.assertEqual(
+                policy.local_approval_key_status(),
+                {
+                    "portalKey": "configured",
+                    "agentKey": "configured",
+                    "keySeparation": "separate",
+                    "apiTrust": "unverified",
+                },
+            )
             self.assertTrue(policy.portal_approval_key_ready())
-        with patch.dict(os.environ, SIGNING_APPROVAL_PRIVATE_KEY=private_pem,
-                        IRON_SHEIKH_APPROVAL_PUBLIC_KEY=public_pem(portal)):
-            self.assertEqual(policy.local_approval_key_status()["keySeparation"], "same-key")
+        with patch.dict(
+            os.environ,
+            SIGNING_APPROVAL_PRIVATE_KEY=private_pem,
+            IRON_SHEIKH_APPROVAL_PUBLIC_KEY=public_pem(portal),
+        ):
+            self.assertEqual(
+                policy.local_approval_key_status()["keySeparation"], "same-key"
+            )
             self.assertFalse(policy.portal_approval_key_ready())
-        with patch.dict(os.environ, SIGNING_APPROVAL_PRIVATE_KEY=public_pem(portal),
-                        IRON_SHEIKH_APPROVAL_PUBLIC_KEY=private_pem):
+        with patch.dict(
+            os.environ,
+            SIGNING_APPROVAL_PRIVATE_KEY=public_pem(portal),
+            IRON_SHEIKH_APPROVAL_PUBLIC_KEY=private_pem,
+        ):
             self.assertFalse(policy.portal_approval_key_ready())
             self.assertEqual(policy.local_approval_key_status()["portalKey"], "invalid")
             self.assertEqual(policy.local_approval_key_status()["agentKey"], "invalid")
