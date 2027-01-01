@@ -84,7 +84,6 @@ def test_workflow_queue_uses_authenticated_user(monkeypatch, status, payload):
     upstream.assert_called_once_with("GET", "/api/approval/pending", user)
 
 
-
 def test_malformed_portal_key_preserves_assigned_queue(monkeypatch):
     from unittest.mock import Mock
 
@@ -95,9 +94,14 @@ def test_malformed_portal_key_preserves_assigned_queue(monkeypatch):
     upstream = Mock(return_value=Mock(status_code=200, json=lambda: payload))
     monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", "invalid-test-key")
     monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
-    monkeypatch.setattr(escrow_signoff.approval_policy, "operator", lambda user: user["email"])
+    monkeypatch.setattr(
+        escrow_signoff.approval_policy, "operator", lambda user: user["email"]
+    )
     monkeypatch.setattr(escrow_signoff, "_request", upstream)
-    assert escrow_signoff.fetch_pending_approvals(user) == {"approvals": payload["approvals"], "error": None}
+    assert escrow_signoff.fetch_pending_approvals(user) == {
+        "approvals": payload["approvals"],
+        "error": None,
+    }
     upstream.assert_called_once_with("GET", "/api/approval/pending", user)
 
 
@@ -710,7 +714,9 @@ def test_ready_reports_store_readable(client, monkeypatch):
     }
 
 
-def test_ready_reports_invalid_approval_key_without_leaking_material(client, monkeypatch):
+def test_ready_reports_invalid_approval_key_without_leaking_material(
+    client, monkeypatch
+):
     monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", "malformed-test-key")
     monkeypatch.delenv("IRON_SHEIKH_APPROVAL_PUBLIC_KEY", raising=False)
     response = client.get("/health/ready")
@@ -1183,7 +1189,9 @@ def test_signing_queue_tabs_and_owner_eligibility(client, monkeypatch):
     assert called[0][0]["email"] == "owner@korenet.cloud"
 
 
-def test_possible_duplicate_warning_is_read_only_on_signing_surfaces(client, monkeypatch):
+def test_possible_duplicate_warning_is_read_only_on_signing_surfaces(
+    client, monkeypatch
+):
     import app as portal
 
     _login(client, email="owner@korenet.cloud", name="Owner")
@@ -1705,7 +1713,9 @@ def test_approval_is_not_a_signature(client, monkeypatch):
 
 
 @pytest.mark.parametrize("approval_key", [None, "invalid-test-key"])
-def test_pending_escrow_explains_missing_override_key_and_evidence(client, monkeypatch, approval_key):
+def test_pending_escrow_explains_missing_override_key_and_evidence(
+    client, monkeypatch, approval_key
+):
     import app as portal
 
     _login(client, email="owner@korenet.cloud", name="Owner")
@@ -1752,12 +1762,17 @@ def test_pending_escrow_explains_missing_override_key_and_evidence(client, monke
         assert b"Outstanding sign-off: Legal." in response.data
         assert b"approved portal signing-key configuration missing" in response.data
         assert b"Approve override in my name" not in response.data
-    assert b"awaiting beneficiary credit evidence" in client.get("/escrow/credit-blocked").data
+    assert (
+        b"awaiting beneficiary credit evidence"
+        in client.get("/escrow/credit-blocked").data
+    )
     assert b"Sign Legal leg" not in client.get("/escrow/approval-blocked").data
     assert b"approval-blocked" not in client.get("/bulk").data
 
 
-def test_bulk_selection_limit_has_visible_feedback_and_rejects_oversize(client, monkeypatch):
+def test_bulk_selection_limit_has_visible_feedback_and_rejects_oversize(
+    client, monkeypatch
+):
     import re
     from html import unescape
 
