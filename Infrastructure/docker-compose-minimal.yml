@@ -21,7 +21,7 @@ services:
       - "5001:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__FabricDb=Server=mssql,1433;Database=korenet_fabric;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True
+      - ConnectionStrings__FabricDb=${KORENET_SQL_CONNECTION_STRING:?Supply the application SQL connection string}
     depends_on:
       - mssql
     networks:
