@@ -64,6 +64,16 @@
       "description": "Sentinel MCP security control plane (posture and integration health)."
     },
     {
+      "key": "koreacademy",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "KOREACADEMY_URL",
+      "defaultBaseUrl": "https://academy.korenet.cloud",
+      "statusPath": "/health/ready",
+      "tier": "Read",
+      "deployed": false,
+      "description": "KoreAcademy SQL schema readiness (read only)."
+    },
+    {
       "key": "koreoracle",
       "kind": "ControlPlane",
       "baseUrlEnvVar": "KOREORACLE_URL",
