@@ -16,7 +16,7 @@ Resolution order (first non-empty wins):
      ``SQL_USER``/``SQL_PASSWORD`` or AAD service-principal vars may complete it)
 
 ``connect()`` returns a lightweight compat wrapper whose cursors translate
-psycopg2-style placeholders (``%s`` and ``%(name)s`` + mapping params) into
+percent-format placeholders (``%s`` and ``%(name)s`` + mapping params) into
 pyodbc ``?`` positional markers, so ported scripts keep their execute() shape.
 """
 
@@ -98,68 +98,68 @@ def _split_ado(connstr: str) -> dict[str, str]:
     return parts
 
 
+def _reject_retired_sql_endpoint(server: str, port: str = "") -> None:
+    """Reject known retired endpoints without echoing connection credentials."""
+    if (
+        re.search(r"(?i)(?:^|\.)postgres\.database\.azure\.com(?:[,:]|$)", server)
+        or re.search(r"[,:]\s*5432$", server.strip())
+        or port.strip() == "5432"
+    ):
+        raise RuntimeError("FAIL-CLOSED: retired database endpoint; configure Azure SQL")
+
+
 def to_pyodbc(connstr: str) -> str:
-    """Translate an ADO-style (or legacy libpq/URI) connstring to a pyodbc string."""
+    """Translate an ADO-style SQL Server connection string to ODBC."""
     raw = _nonempty(connstr)
     if not raw:
         raise RuntimeError("to_pyodbc: empty connection string")
+    if re.match(r"(?i)^postgres(ql)?://", raw) or (
+        ";" not in raw and re.search(r"(?i)(?:^|\s)host\s*=", raw)
+        and re.search(r"(?i)\s(?:dbname|user|port|sslmode)\s*=", raw)
+    ):
+        raise RuntimeError("FAIL-CLOSED: retired database connection format; configure Azure SQL")
+
+    parts = _split_ado(raw)
     if re.match(r"(?i)^\s*(driver|dsn)\s*=", raw):
-        return raw  # already ODBC
+        driver = parts.get("driver", "").strip("{} ")
+        if re.search(r"(?i)postgres(ql)?", driver):
+            raise RuntimeError("FAIL-CLOSED: retired database driver; configure Azure SQL")
+        _reject_retired_sql_endpoint(
+            parts.get("server") or parts.get("host") or parts.get("data source") or "",
+            parts.get("port", ""),
+        )
+        return raw  # existing ODBC configuration
 
     server = database = uid = pwd = None
     auth = None
 
-    if re.match(r"(?i)^postgres(ql)?://", raw):
-        # Legacy URI — accepted only to fail loudly at connect time upstream;
-        # translate anyway so the value never silently repoints at Postgres.
-        from urllib.parse import urlparse
+    server = (
+        parts.get("server")
+        or parts.get("data source")
+        or parts.get("address")
+        or parts.get("host")
+        or ""
+    )
+    server = re.sub(r"(?i)^tcp:", "", server)
+    # ADO may use host:port or host,port; ODBC wants host,port.
+    if ":" in server and "," not in server:
+        host, _, port = server.rpartition(":")
+        if port.isdigit():
+            server = f"{host},{port}"
+    if parts.get("port") and "," not in server:
+        server = f"{server},{parts['port']}"
+    database = parts.get("database") or parts.get("initial catalog")
+    uid = (
+        parts.get("user id")
+        or parts.get("uid")
+        or parts.get("userid")
+        or parts.get("username")
+        or parts.get("user")
+    )
+    pwd = parts.get("password") or parts.get("pwd")
+    auth = parts.get("authentication")
 
-        parsed = urlparse(raw)
-        server = parsed.hostname or ""
-        if parsed.port:
-            server = f"{server},{parsed.port}"
-        database = (parsed.path or "").lstrip("/") or None
-        uid = parsed.username
-        pwd = parsed.password
-    elif "=" in raw and ";" not in raw and " " in raw and "host" in raw.lower():
-        # Legacy libpq keyword/value string ("host=.. dbname=.. user=..").
-        kv = dict(
-            (m.group(1).lower(), m.group(2) or m.group(3))
-            for m in re.finditer(r"(\w+)\s*=\s*(?:'([^']*)'|(\S+))", raw)
-        )
-        server = kv.get("host") or kv.get("server") or ""
-        if kv.get("port"):
-            server = f"{server},{kv['port']}"
-        database = kv.get("dbname") or kv.get("database")
-        uid = kv.get("user") or kv.get("uid")
-        pwd = kv.get("password") or kv.get("pwd")
-    else:
-        parts = _split_ado(raw)
-        server = (
-            parts.get("server")
-            or parts.get("data source")
-            or parts.get("address")
-            or parts.get("host")
-            or ""
-        )
-        server = re.sub(r"(?i)^tcp:", "", server)
-        # ADO may use host:port or host,port; ODBC wants host,port.
-        if ":" in server and "," not in server:
-            host, _, port = server.rpartition(":")
-            if port.isdigit():
-                server = f"{host},{port}"
-        if parts.get("port") and "," not in server:
-            server = f"{server},{parts['port']}"
-        database = parts.get("database") or parts.get("initial catalog")
-        uid = (
-            parts.get("user id")
-            or parts.get("uid")
-            or parts.get("userid")
-            or parts.get("username")
-            or parts.get("user")
-        )
-        pwd = parts.get("password") or parts.get("pwd")
-        auth = parts.get("authentication")
+    _reject_retired_sql_endpoint(server, parts.get("port", ""))
 
     if not server:
         raise RuntimeError("to_pyodbc: no server/host in connection string")
@@ -206,7 +206,7 @@ class _DictRow(dict):
 
 
 class _CompatCursor:
-    """pyodbc cursor translating psycopg2 paramstyles (%s, %(name)s) to '?'."""
+    """pyodbc cursor translating percent-format parameters (%s, %(name)s) to '?'."""
 
     def __init__(self, cursor, dict_rows: bool = False):
         self._cur = cursor
@@ -280,7 +280,7 @@ class _CompatCursor:
 
 
 class _CompatConnection:
-    """Thin wrapper over pyodbc.Connection with psycopg2-ish ergonomics."""
+    """Thin wrapper over pyodbc.Connection with DB-API compatibility helpers."""
 
     def __init__(self, conn):
         self._conn = conn
@@ -316,7 +316,7 @@ class _CompatConnection:
 
     def set_session(self, readonly: bool | None = None, autocommit: bool | None = None,
                     **legacy):
-        """psycopg2 ``set_session`` analogue. ``readonly`` is advisory: the
+        """DB-API ``set_session`` compatibility method. ``readonly`` is advisory: the
         ported scripts are read-only by construction, and SQL Server has no
         session-wide read-only mode; the flag is recorded for audit only."""
         self.readonly = bool(readonly)
@@ -351,7 +351,7 @@ def connect(connstr: str | None = None, autocommit: bool = False, timeout: int =
             database: str | None = None, **legacy_kwargs):
     """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
 
-    ``legacy_kwargs`` swallows psycopg-era connect kwargs that are meaningless
+    ``legacy_kwargs`` swallows legacy connect kwargs that are meaningless
     on ODBC (sslmode, connect_timeout, options, keepalives...). Host/dbname/
     user-style kwargs are NOT accepted — callers must pass a connstring.
     """

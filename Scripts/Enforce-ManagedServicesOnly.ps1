@@ -18,9 +18,9 @@ $ErrorActionPreference = 'Continue'
 
 $labels = @('redis', 'postgresql', 'rabbitmq')
 
-Write-Host "Managed-services-only enforcement (Redis, PostgreSQL, RabbitMQ)" -ForegroundColor Cyan
+Write-Host "Managed-services-only enforcement (Redis, Azure SQL, Service Bus)" -ForegroundColor Cyan
 Write-Host "  Redis:      korenet-redis.redis.cache.windows.net:6380"
-Write-Host "  PostgreSQL: korenetprog.postgres.database.azure.com:5432"
+Write-Host "  Azure SQL:  korenet-sql-san-prod.database.windows.net:1433 (KoreNetProd)"
 Write-Host "  Messaging:  korenet-servicebus.servicebus.windows.net (Azure Service Bus)`n"
 
 if (-not (Get-Command kubectl -ErrorAction SilentlyContinue)) {
