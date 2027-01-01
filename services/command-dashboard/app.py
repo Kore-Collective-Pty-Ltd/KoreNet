@@ -273,6 +273,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   {{ sidebar_html | safe }}
 </div>
 <div class="main">
+<details data-omega-estate-profile="omega-supreme-estate-v1" style="margin:12px 0;padding:10px 14px;border:1px solid #b89352;border-radius:8px;background:#111827;color:#f0e8d8;line-height:1.5;font-size:13px;max-width:100%;overflow-wrap:anywhere"><summary style="cursor:pointer;color:#e6c487;font-weight:650">Omega Supreme Quantum Nexus Totality / OmniFinal — target profile</summary><p style="margin:8px 0">Omega111 Apex Elite Supreme Totality · Omega777 Full Master Sovereign · Primeval Grandmaster · Omega Supreme Quantum Nexus Totality · OmniFinal</p><p style="margin:8px 0">OneKore · KoreOne · Passport · Symbolic · Universal · Omniversal · World Expert · Advanced Enterprise</p><p style="margin:8px 0">Assurance focus: Mission lifecycle; recipient-bound acknowledgements; incident recovery.</p><p style="margin:8px 0">Configured design scope only. Runtime, authority and finality require independent evidence.</p></details>
 
 {{ live_strip | safe }}
 <div style="max-width:960px;margin:0 auto">
@@ -588,6 +589,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   {{ sidebar_html | safe }}
 </div>
 <div class="main">
+<details data-omega-estate-profile="omega-supreme-estate-v1" style="margin:12px 0;padding:10px 14px;border:1px solid #b89352;border-radius:8px;background:#111827;color:#f0e8d8;line-height:1.5;font-size:13px;max-width:100%;overflow-wrap:anywhere"><summary style="cursor:pointer;color:#e6c487;font-weight:650">Omega Supreme Quantum Nexus Totality / OmniFinal — target profile</summary><p style="margin:8px 0">Omega111 Apex Elite Supreme Totality · Omega777 Full Master Sovereign · Primeval Grandmaster · Omega Supreme Quantum Nexus Totality · OmniFinal</p><p style="margin:8px 0">OneKore · KoreOne · Passport · Symbolic · Universal · Omniversal · World Expert · Advanced Enterprise</p><p style="margin:8px 0">Assurance focus: Mission lifecycle; recipient-bound acknowledgements; incident recovery.</p><p style="margin:8px 0">Configured design scope only. Runtime, authority and finality require independent evidence.</p></details>
   {{ body_html | safe }}
 </div>
 <style>
