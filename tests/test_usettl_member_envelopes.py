@@ -272,7 +272,9 @@ class BuilderTests(unittest.TestCase):
 
     def test_new_admission_without_pairing_evidence_remains_blocked(self):
         self.build()
-        roots = json.loads((self.tmp / builder.REGISTRY_REL).read_text(encoding="utf-8"))
+        roots = json.loads(
+            (self.tmp / builder.REGISTRY_REL).read_text(encoding="utf-8")
+        )
         roots["members"].append(
             {
                 "bankNodeId": "gamma",

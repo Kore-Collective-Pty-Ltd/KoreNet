@@ -208,9 +208,7 @@ def load_sources(root: Path) -> Sources:
             if node_id in sources.conflicts:
                 sources.conflicts[node_id].append(candidate)
             elif node_id in sources.manifests:
-                sources.conflicts[node_id] = [
-                    sources.manifests.pop(node_id), candidate
-                ]
+                sources.conflicts[node_id] = [sources.manifests.pop(node_id), candidate]
             else:
                 sources.manifests[node_id] = candidate
 
