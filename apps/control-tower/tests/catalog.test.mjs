@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {standards,capabilities,domains,validateSnapshot,domainObservations,editionOverlays,assuranceTargets,trainingTarget,resolveCombinedProfile} from "../src/catalog.mjs";
+import {standards,capabilities,domains,validateSnapshot,domainObservations,editionOverlays,assuranceTargets,trainingTarget,resolveCombinedProfile,validateExecutionRead,resolveRolloutScope} from "../src/catalog.mjs";
 test("all user-specified editions and modes are represented",()=>{
  assert.deepEqual(standards.map(x=>x.id),["OMEGA111","OMEGA777","PRIMEVAL","OMEGA_SUPREME","OMNIFINAL"]);
  assert.equal(capabilities.length,8);assert.equal(new Set(domains.map(x=>x.id)).size,domains.length);
@@ -27,4 +27,23 @@ test("combined shorthand resolves base and expanded without authority",()=>{
 test("canonical descriptor snapshot cannot drift when estate branch is present",()=>{
  const canonical=new URL("../../../services/shared/omega7777_profiles.v1.json",import.meta.url);
  if(existsSync(canonical)) assert.deepEqual(descriptor,JSON.parse(readFileSync(canonical,"utf8")));
+});
+
+test("unavailable convergence never implies zero missing registrations",()=>{
+ assert.equal(validateSnapshot({sections:[],convergence:null}).convergence,null);
+ assert.equal(validateSnapshot({sections:[],convergence:null}).execution.operatorEntitlement,"NOT_VERIFIED");
+});
+test("execution evidence cannot grant browser execution",()=>{
+ const e=validateExecutionRead(null);
+ assert.equal(e.executionAttempted,false);
+ assert.throws(()=>validateExecutionRead({...e,executionAttempted:true}));
+ assert.throws(()=>validateExecutionRead({...e,operatorEntitlement:"VERIFIED"}));
+ assert.equal(validateExecutionRead({...e,transportAndRegistry:"OBSERVED_READY",delegatedExecute:"OBSERVED"}).operatorEntitlement,"NOT_VERIFIED");
+});
+test("explicit scope selects item or all declared estate families",()=>{
+ const item=descriptor.base.estateFamilies.find(x=>!descriptor.base.portalSurfaces.some(y=>y.id===x.id));
+ assert.equal(resolveRolloutScope(descriptor,"Omega7777 Expanded",{kind:"ITEM",id:item.id}).targets.length,1);
+ assert.equal(resolveRolloutScope(descriptor,"Omega7777 Expanded",{kind:"ESTATE"}).targets.length,descriptor.base.estateFamilies.length+descriptor.base.portalSurfaces.length);
+ assert.throws(()=>resolveRolloutScope(descriptor,"Omega7777 Expanded",null));
+ assert.throws(()=>resolveRolloutScope(descriptor,"Omega7777 Expanded",{kind:"ITEM",id:"unregistered"}));
 });
