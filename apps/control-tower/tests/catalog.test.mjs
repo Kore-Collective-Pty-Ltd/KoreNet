@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {standards,capabilities,domains,validateSnapshot,domainObservations,editionOverlays,assuranceTargets,trainingTarget} from "../src/catalog.mjs";
+import {standards,capabilities,domains,validateSnapshot,domainObservations,editionOverlays,assuranceTargets,trainingTarget,resolveCombinedProfile} from "../src/catalog.mjs";
 test("all user-specified editions and modes are represented",()=>{
  assert.deepEqual(standards.map(x=>x.id),["OMEGA111","OMEGA777","PRIMEVAL","OMEGA_SUPREME","OMNIFINAL"]);
  assert.equal(capabilities.length,8);assert.equal(new Set(domains.map(x=>x.id)).size,domains.length);
@@ -13,3 +13,18 @@ test("unavailable or invalid sources never become verified",()=>{
 });
 
 test("estate overlays and assurance remain targets",()=>{assert.equal(editionOverlays.length,2);assert.equal(assuranceTargets.length,6);assert.equal(trainingTarget.status,"GATED_LIVE_NOT_SUBMITTED")});
+
+import {readFileSync,existsSync} from "node:fs";
+const descriptor=JSON.parse(readFileSync(new URL("../src/omega7777-profile.json",import.meta.url),"utf8"));
+test("combined shorthand resolves base and expanded without authority",()=>{
+ assert.equal(resolveCombinedProfile(descriptor,"omega7777").id,"OMEGA7777");
+ assert.equal(resolveCombinedProfile(descriptor,"omega7777 and expanded only").id,"OMEGA7777-EXPANDED");
+ assert.equal(descriptor.expanded.inherits,descriptor.base.id);
+ assert.ok(descriptor.expanded.targets.every(t=>t.state==="NOT_VERIFIED"));
+ assert.throws(()=>resolveCombinedProfile(descriptor,"unknown"));
+ assert.throws(()=>resolveCombinedProfile({...descriptor,policy:{...descriptor.policy,grantsAuthorization:true}},"omega7777"));
+});
+test("canonical descriptor snapshot cannot drift when estate branch is present",()=>{
+ const canonical=new URL("../../../services/shared/omega7777_profiles.v1.json",import.meta.url);
+ if(existsSync(canonical)) assert.deepEqual(descriptor,JSON.parse(readFileSync(canonical,"utf8")));
+});
