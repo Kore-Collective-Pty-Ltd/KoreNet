@@ -51,7 +51,8 @@ import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { createSecretlessOAuthRouter, parseRedirectUris } from './secretlessOAuth.js';
 import { entraEntitlementOperation, type EntitlementOperation } from './entraEntitlement.js';
-import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
+import { liveExecutorReadiness, executorRequirements, gatewayAccessModes } from './executorRead.js';
+import { projectCommandTower } from './commandTowerRead.js';
 import { executeGovernedOperation, executionRequestSchema } from './executorExecute.js';
 import { withGoLiveDiscovery, goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
@@ -4974,6 +4975,29 @@ for (const action of ['prepare', 'execute'] as const) {
     }
   });
 }
+
+// Fixed, delegated read surface for the Command Tower BFF. No installation bearer,
+// generic tool selector, financial records or execution action are exposed here.
+app.get('/api/control-tower/snapshot', restAuthGuard, async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.set('Vary', 'Authorization');
+  const corrId=uuidv4();
+  const access=gatewayAccessModes();
+  if (!access.delegatedIdentityVerified || !access.read.scopePresent) {
+    res.status(403).json({status:'BLOCKED',reason:'DELEGATED_READ_REQUIRED',correlationId:corrId});
+    return;
+  }
+  const [dashboard,readiness]=await Promise.allSettled([
+    managementValue('management.dashboard',corrId),
+    managementValue('executor.readiness',corrId),
+  ]);
+  try {
+    res.json(projectCommandTower(dashboard.status==='fulfilled'?dashboard.value:null,
+      readiness.status==='fulfilled'?readiness.value:null,executorRequirements(),corrId));
+  } catch {
+    res.status(502).json({status:'UNAVAILABLE',correlationId:corrId});
+  }
+});
 
 app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
   const corrId = requestCorrelationId(req);
