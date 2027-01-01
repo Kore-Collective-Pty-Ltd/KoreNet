@@ -214,7 +214,7 @@ spec:
           value: "invisible-hand.korenation:8080"
         - name: KOREROUTER_ENDPOINT
           value: "korerouter.korerouter:50056"
-        - name: POSTGRESQL_CONNECTION_STRING
+        - name: AZURE_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: koreoracle-db-credentials
@@ -338,7 +338,7 @@ metadata:
   namespace: koreoracle
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=koreoracle;Username=koreoracle;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=koreoracle;User Id=koreoracle;Password=PLACEHOLDER_PASSWORD;Encrypt=True;TrustServerCertificate=False"
 ---
 apiVersion: v1
 kind: Secret
