@@ -33,3 +33,9 @@ def test_academy_readiness_registration():
     for field in ("DefaultBaseUrl", "StatusPath", "BaseUrlEnvVar"):
         value = entry[field[0].lower() + field[1:]]
         assert f'{field} = "{value}"' in block
+    assert "SendAgentKey = false" in block
+    sender = (ROOT / "KoreNet.API/Services/Gateway/SovereignGatewayService.cs").read_text(encoding="utf-8")
+    assert re.search(
+        r'if \(ep\.SendAgentKey && !string\.IsNullOrWhiteSpace\(agentKey\)\)\s+'
+        r'req\.Headers\.TryAddWithoutValidation\("X-Api-Key",', sender
+    )
