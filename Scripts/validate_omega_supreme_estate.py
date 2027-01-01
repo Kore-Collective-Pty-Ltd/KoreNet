@@ -74,6 +74,9 @@ def validate_rollout_scope():
     sys.path.insert(0,str(ROOT / "services/shared"))
     from omega_supreme_portal_profile import resolve_rollout_scope, entitlement_acceptance_requirements, estate_profile_projection
     estate = resolve_rollout_scope("Actions777", {"kind":"ESTATE"})
+    for identifier in ("Skills777", "Tiers777"):
+        group = resolve_rollout_scope(identifier, {"kind": "ITEM", "id": "tenant-portal"})
+        assert group["profile"] == identifier.upper() and group["executionAuthorized"] is False
     assert estate["executionAuthorized"] is False
     assert len(estate["targets"]) == 98
     assert len({target["id"] for target in estate["targets"]}) == len(estate["targets"])
