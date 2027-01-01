@@ -220,13 +220,32 @@ def _pick_sql_driver() -> str:
 def _aad_access_token() -> str:
     """Resolve an Azure AD access token for database.windows.net.
 
-    Order: KORENET_SQL_ACCESS_TOKEN env var, then `az account get-access-token`
-    on the CLI PATH. Returns "" when neither yields a token (fail-open — the
-    caller decides whether token auth is required).
+    Order: explicit token, configured workload/managed identity, then Azure CLI
+    for environments without managed identity. Returns an empty string when
+    token acquisition fails; callers enforce authentication requirements.
     """
     token = _nonempty(os.environ.get("KORENET_SQL_ACCESS_TOKEN"))
     if token:
         return token
+    if any(_nonempty(os.environ.get(name)) for name in (
+        "AZURE_FEDERATED_TOKEN_FILE", "IDENTITY_ENDPOINT", "MSI_ENDPOINT"
+    )):
+        try:
+            from azure.identity import DefaultAzureCredential
+
+            credential = DefaultAzureCredential(
+                exclude_interactive_browser_credential=True,
+                exclude_cli_credential=True,
+                exclude_developer_cli_credential=True,
+                exclude_shared_token_cache_credential=True,
+                exclude_visual_studio_code_credential=True,
+                exclude_powershell_credential=True,
+            )
+            return _nonempty(credential.get_token(
+                "https://database.windows.net/.default"
+            ).token)
+        except Exception:
+            return ""
     az = shutil.which("az")
     if not az:
         return ""
