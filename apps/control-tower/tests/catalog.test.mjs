@@ -20,6 +20,9 @@ test("combined shorthand resolves base and expanded without authority",()=>{
  assert.equal(resolveCombinedProfile(descriptor,"omega7777").id,"OMEGA7777");
  assert.equal(resolveCombinedProfile(descriptor,"omega7777 and expanded only").id,"ACTIONS777");
  assert.equal(descriptor.expanded.inherits,descriptor.base.id);
+ assert.deepEqual(descriptor.base.groups.map(g=>g.id),["SKILLS777","TIERS777"]);
+ assert.deepEqual(descriptor.base.groups.flatMap(g=>g.members).sort(),descriptor.base.modifierGroups.flatMap(g=>g.members).sort());
+ assert.equal(descriptor.base.inventoryPolicy.completeness,"ENUMERATION_REQUIRED");
  assert.equal(resolveCombinedProfile(descriptor,"Actions777").id,"ACTIONS777");
  for(const id of ["upstream","downstream","fibre"]) assert.ok(descriptor.expanded.targets.some(t=>t.id===id));
  for(const id of ["vip-portal","microsoft-365","customer-portal","tenant-portal"]) assert.ok(descriptor.base.portalSurfaces.some(t=>t.id===id));
