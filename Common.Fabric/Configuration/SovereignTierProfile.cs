@@ -32,6 +32,15 @@ public static class SovereignTierProfile
 
     public static object ToApiPayload() => new
     {
+        targetProfile = new
+        {
+            profileId = "omega-supreme-estate-v1",
+            status = "DESIGN_SCOPE_ONLY",
+            standards = new[] { "Omega111 Apex Elite Supreme Totality", "Omega777 Full Master Sovereign", "Primeval Grandmaster", "Omega Supreme Quantum Nexus Totality", "OmniFinal" },
+            capabilities = new[] { "OneKore", "KoreOne", "Passport", "Symbolic", "Universal", "Omniversal", "World Expert", "Advanced Enterprise" },
+            runtimeVerified = false,
+            grantsAuthorization = false
+        },
         tierId = TierId,
         displayName = DisplayName,
         edition = Edition,
