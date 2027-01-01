@@ -10,3 +10,8 @@ This is the shared target design profile for all KoreNet assets, not a claim of 
 - OmniFinal requires independent evidence appropriate to each resource. Approval, transport acknowledgment, rail settlement, posting, beneficiary credit and reconciled visibility remain distinct. Forced settlement is in scope for source review only; it must not bypass security or move value by virtue of this profile. Never change roles, limits, ledger positions, card status, contracts or money movement on the strength of a tier label.
 
 Run `python Scripts/validate_omega_supreme_estate.py` to check static profile coverage and adapter markers. This is source-level verification only; it does not certify frontend builds, security or runtime.
+
+## Infinity Prime+++ / Eternal Supreme Celestial Quantum Transcendental
+Both are target editions, not authority or certification. GAPA and KIP are internal process/evidence controls; PCI DSS and ISO 27001 require scoped applicability and independent assessment/certificate evidence; MQSGA must follow the signed independent release contract. "Full Sovereign Certified" is an internal target pending evidence. Teams bots, Foundry, Bot Services, Copilot, plugins, MCP servers, skills and personas must all be enumerated, versioned and assessed.
+
+GT-0 is the existing ground-truth-zero full-corpus training pass. Preserve the canonical GATED-LIVE decision and do not dispatch or mark agents trained from this registry. The training owner must establish the unique agent/persona inventory, role curriculum, corpus version, evaluation rubric, result receipts, competency matrix and recertification policy. Training never grants authorization.
