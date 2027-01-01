@@ -560,7 +560,7 @@ def _bulk_catalog(user):
             )
         if (
             reviewer
-            and item.get("canOverride") is True
+            and escrow_signoff.escrow_override_eligible(item, legs)
             and key_ready
         ):
             add(
@@ -1142,16 +1142,16 @@ def dashboard():
             )
     for rows in escrows.values():
         for row in rows:
-            row["formToken"] = (
-                _form_token(user, "escrow", row["escrowId"], row.get("revision"), key_ready=key_ready)
-                if row.get("canOverride") is True
-                else None
-            )
             row["legs"] = escrow_signoff.eligible_legs(
                 row,
                 escrow_signoff.caller_role(escrow_queue),
                 user["name"],
                 (escrow_queue or {}).get("callerSignerId"),
+            )
+            row["formToken"] = (
+                _form_token(user, "escrow", row["escrowId"], row.get("revision"), key_ready=key_ready)
+                if escrow_signoff.escrow_override_eligible(row, row["legs"])
+                else None
             )
             row["pendingExplanations"] = escrow_signoff.pending_explanations(
                 row,
@@ -1466,6 +1466,18 @@ def approve_pending():
         except StoreError:
             abort(409)
     else:
+        if kind == "escrow":
+            current, queue = _escrow_item(item, user)
+            if current is None or current.get("revision") != revision:
+                abort(409, "Escrow changed since review. Refresh before retrying.")
+            legs = escrow_signoff.eligible_legs(
+                current,
+                escrow_signoff.caller_role(queue),
+                user.get("name") or "",
+                (queue or {}).get("callerSignerId"),
+            )
+            if not escrow_signoff.escrow_override_eligible(current, legs):
+                abort(403, "Escrow sign-off and override require separation of actors.")
         proof = approval_policy.portal_proof(user, kind, item, revision, reason)
         if not escrow_signoff.approve_internal(user, proof):
             abort(409, "Approval could not be confirmed. Refresh before retrying.")
@@ -1859,7 +1871,7 @@ def escrow_detail(escrow_id: str):
     done = bool(item.get("treasurySigned")) and bool(item.get("legalSigned"))
     form_token = (
         _form_token(user, "escrow", escrow_id, item.get("revision"))
-        if in_queue and item.get("canOverride") is True
+        if in_queue and escrow_signoff.escrow_override_eligible(item, legs)
         else None
     )
     return _page(
