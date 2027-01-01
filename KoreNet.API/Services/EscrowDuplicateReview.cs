@@ -24,26 +24,39 @@ public static class EscrowDuplicateReview
                 e.Amount,
                 Currency: e.Currency.Trim().ToUpperInvariant(),
                 Bank: e.BeneficiaryBankName.Trim().ToUpperInvariant(),
-                Account: e.BeneficiaryAccountNumber.Trim(),
-                Routing: (e.BeneficiaryRoutingNumber ?? string.Empty).Trim()));
+                Account: NormalizeIdentifier(e.BeneficiaryAccountNumber),
+                Routing: NormalizeIdentifier(e.BeneficiaryRoutingNumber)));
 
         foreach (var group in groups)
         {
             var ordered = group.OrderBy(e => e.InitiatedAt).ToArray();
-            for (var i = 0; i < ordered.Length; i++)
+            // A qualifying pair of distinct IDs implies a transition between
+            // adjacent distinct IDs in the sorted interval. Each endpoint ID
+            // must encounter such a transition within the same review window.
+            // This preserves the candidate ID set without enumerating pairs.
+            for (var i = 1; i < ordered.Length; i++)
             {
-                for (var j = i + 1; j < ordered.Length; j++)
+                var previous = ordered[i - 1];
+                var current = ordered[i];
+                if (current.InitiatedAt - previous.InitiatedAt <= ReviewWindow &&
+                    !string.Equals(previous.EscrowId, current.EscrowId, StringComparison.Ordinal))
                 {
-                    if (ordered[j].InitiatedAt - ordered[i].InitiatedAt > ReviewWindow)
-                        break;
-                    if (string.Equals(ordered[i].EscrowId, ordered[j].EscrowId, StringComparison.Ordinal))
-                        continue;
-                    candidates.Add(ordered[i].EscrowId);
-                    candidates.Add(ordered[j].EscrowId);
+                    candidates.Add(previous.EscrowId);
+                    candidates.Add(current.EscrowId);
                 }
             }
         }
 
         return candidates;
+    }
+
+    // Normalize case and whitespace for alphanumeric bank identifiers such
+    // as IBAN/BIC; preserve leading zeroes and punctuation in other formats.
+    private static string NormalizeIdentifier(string? value)
+    {
+        var trimmed = value?.Trim() ?? string.Empty;
+        if (trimmed.All(c => char.IsAsciiLetterOrDigit(c) || char.IsWhiteSpace(c)))
+            return string.Concat(trimmed.Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
+        return trimmed;
     }
 }
