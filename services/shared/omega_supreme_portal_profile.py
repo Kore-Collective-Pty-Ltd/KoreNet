@@ -3,6 +3,31 @@ import json
 from pathlib import Path
 
 PROFILE_PATH = Path(__file__).with_name("omega_supreme_estate.v1.json")
+COMBINED_PROFILE_PATH = Path(__file__).with_name("omega7777_profiles.v1.json")
+
+
+def load_combined_profiles():
+    data = json.loads(COMBINED_PROFILE_PATH.read_text(encoding="utf-8"))
+    if (data.get("schema") != "korenet.omega7777-combined-profiles/v1"
+            or data["base"]["id"] != "OMEGA7777"
+            or data["expanded"]["id"] != "OMEGA7777-EXPANDED"
+            or data["expanded"]["inherits"] != data["base"]["id"]
+            or any(data["policy"][key] is not False for key in ("grantsAuthorization", "certifies", "executesFinancialOperations", "startsGT0", "claimsLegalSovereignty", "claimsDeployment"))):
+        raise ValueError("Invalid combined profile contract")
+    return data
+
+
+def resolve_combined_profile(identifier):
+    """Resolve descriptive target metadata only; never activate a modifier."""
+    data = load_combined_profiles()
+    if not isinstance(identifier, str):
+        raise ValueError("Unknown combined profile identifier")
+    normalized = identifier.strip().casefold()
+    for key in ("base", "expanded"):
+        entry = data[key]
+        if normalized in {entry["id"].casefold(), entry["displayName"].casefold(), *(alias.casefold() for alias in entry["aliases"])}:
+            return {"selected": entry, "base": data["base"], "policy": data["policy"]}
+    raise ValueError("Unknown combined profile identifier")
 
 def load_estate_profile():
     data = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
@@ -16,6 +41,7 @@ def estate_profile_projection():
         return {
             "status": "DESIGN_SCOPE_ONLY",
             "profileId": data["profileId"],
+            "combinedProfiles": load_combined_profiles(),
             "standards": data["standards"],
             "modes": data["modes"],
             "editionOverlays": data["editionOverlays"],
