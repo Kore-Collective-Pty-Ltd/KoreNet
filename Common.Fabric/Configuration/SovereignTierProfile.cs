@@ -36,7 +36,9 @@ public static class SovereignTierProfile
         {
             profileId = "omega-supreme-estate-v1",
             combinedProfileId = "OMEGA7777",
-            expandedProfileId = "OMEGA7777-EXPANDED",
+            expandedProfileId = "ACTIONS777",
+            modifierGroups = new[] { "SKILLS777", "TIERS777" },
+            dependencyTargets = new[] { "upstream", "downstream", "fibre" },
             expandedProfileStatus = "TARGET_NOT_VERIFIED",
             status = "DESIGN_SCOPE_ONLY",
             standards = new[] { "Omega111 Apex Elite Supreme Totality", "Omega777 Full Master Sovereign", "Primeval Grandmaster", "Omega Supreme Quantum Nexus Totality", "OmniFinal" },
