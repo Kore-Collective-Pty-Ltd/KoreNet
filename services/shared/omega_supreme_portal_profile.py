@@ -54,3 +54,46 @@ def estate_profile_projection():
         }
     except (OSError, ValueError, KeyError, TypeError):
         return {"status": "UNAVAILABLE", "runtimeState": "NOT_VERIFIED"}
+
+
+def resolve_rollout_scope(identifier, scope):
+    """Prepare a target list, never an entitlement grant, mission or rollout."""
+    profile = resolve_combined_profile(identifier)
+    if not isinstance(scope, dict) or scope.get("kind") not in {"ITEM", "ESTATE"}:
+        raise ValueError("Explicit rollout scope required")
+    base = profile["base"]
+    entries = base["estateFamilies"] + base["portalSurfaces"]
+    if scope["kind"] == "ITEM":
+        entries = [item for item in entries if item["id"] == scope.get("id")]
+        if len(entries) != 1:
+            raise ValueError("Unknown or ambiguous rollout target")
+    return {
+        "profile": profile["selected"]["id"],
+        "kind": scope["kind"],
+        "targets": [
+            {"id": item["id"], "name": item["name"],
+             "state": "ENUMERATION_AND_EVIDENCE_REQUIRED"} for item in entries
+        ],
+        "executionAuthorized": False,
+    }
+
+
+def entitlement_acceptance_requirements():
+    """Independent acceptance gates; not the user's live entitlements."""
+    return {
+        "classification": "REQUIREMENTS_ONLY",
+        "delegatedScope": "KoreNet.Execute",
+        "resourceRole": "KoreNet.Bob.Execute",
+        "requirements": [
+            "verified tenant and operator identity",
+            "authorized explicit delegated scope and resource role assignment",
+            "resource and operation-specific entitlement",
+            "dedicated execution mTLS binding and executable runbook registry",
+            "signed exact-payload approval and PNR preflight",
+            "independent release, rollback and authenticated outcome evidence",
+        ],
+        "defaultDeny": True,
+        "automaticGrant": False,
+        "financialExecutionThroughPortal": False,
+        "executionAuthorized": False,
+    }
