@@ -40,7 +40,18 @@ def validate(root=ROOT):
     assert not data["executionPolicy"]["profileGrantsPermission"]
     assert not data["executionPolicy"]["financialExecution"]
     assert not data["executionPolicy"]["forcedSettlementBypass"]
-    return {"named_portals":len(portals),"shared_ux_consumers":len(data["sharedUxConsumers"]),"families_requiring_enumeration":len(families),"runtime_verified":0}
+    combined = json.loads((root / "services/shared/omega7777_profiles.v1.json").read_text(encoding="utf-8"))
+    assert combined["base"]["id"] == "OMEGA7777"
+    assert combined["expanded"]["id"] == "OMEGA7777-EXPANDED"
+    assert combined["expanded"]["inherits"] == combined["base"]["id"]
+    assert {f["id"] for f in families} == {f["id"] for f in combined["base"]["estateFamilies"]}
+    assert {p["id"] for p in portals} == {p["id"] for p in combined["base"]["portalSurfaces"]}
+    members = {m for g in combined["base"]["modifierGroups"] for m in g["members"]}
+    assert {"All LICK variants","All UV variants","Quantum Handshake","KoreHQ","QUEST","KorePayX","Ledger Truth","GT-0"} <= members
+    assert {"data-plane","fabric-mesh","service-bus","event-grid","redis-cache","event-hub","signalr","logic-apps","azure-functions","triggers","control-planes","master-control-planes","scp","pcf","rails","accounts","korevaults"} <= {f["id"] for f in families}
+    assert all(t["state"] == "NOT_VERIFIED" for t in combined["expanded"]["targets"])
+    assert all(combined["policy"][key] is False for key in ("grantsAuthorization","certifies","executesFinancialOperations","startsGT0","claimsLegalSovereignty","claimsDeployment"))
+    return {"combined_profile":combined["base"]["id"],"expanded_profile":combined["expanded"]["id"],"modifier_count":len(members),"expansion_targets":len(combined["expanded"]["targets"]),"named_portals":len(portals),"shared_ux_consumers":len(data["sharedUxConsumers"]),"families_requiring_enumeration":len(families),"runtime_verified":0}
 
 if __name__=="__main__":
     print(json.dumps(validate(),sort_keys=True))
