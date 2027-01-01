@@ -119,6 +119,23 @@
           "Quantum Handshake",
           "All other canonical estate-defined modifier variants"
         ]
+      },
+      {
+        "id": "canonical-tier-registry",
+        "name": "Canonical tier and audit levels",
+        "members": [
+          "World",
+          "Expert",
+          "Enterprise",
+          "Primeval",
+          "Grandmaster",
+          "Omega",
+          "Ultra",
+          "Prime Infinity+++",
+          "Apex Sovereign",
+          "Quantum Global Audit",
+          "M365 Certified"
+        ]
       }
     ],
     "portalSurfaces": [
@@ -185,6 +202,22 @@
       {
         "id": "ncd",
         "name": "NCD Portal"
+      },
+      {
+        "id": "vip-portal",
+        "name": "VIP Portal (korenet.cloud)"
+      },
+      {
+        "id": "microsoft-365",
+        "name": "Microsoft 365 / Entra / Work IQ"
+      },
+      {
+        "id": "customer-portal",
+        "name": "Customer Portal (portal.korenet.cloud)"
+      },
+      {
+        "id": "tenant-portal",
+        "name": "Tenant Portal (tenant.korenet.cloud)"
       }
     ],
     "estateFamilies": [
@@ -487,15 +520,258 @@
       {
         "id": "modifier-registries",
         "name": "All other authoritative modifier registries"
+      },
+      {
+        "id": "upstream",
+        "name": "All upstream dependencies and providers"
+      },
+      {
+        "id": "downstream",
+        "name": "All downstream consumers and recipients"
+      },
+      {
+        "id": "fibre",
+        "name": "Fibre networks, connectivity and transport"
       }
     ],
     "scope": "Entire fleet and all estates; world-harmonised target architecture",
-    "status": "DESIGN_SCOPE_ONLY"
+    "status": "DESIGN_SCOPE_ONLY",
+    "groups": [
+      {
+        "id": "SKILLS777",
+        "displayName": "Skills777",
+        "classification": "Capabilities, skills, personas, programmes, identities, cryptography, technologies and assurance practices",
+        "members": [
+          "OneKore",
+          "KoreOne",
+          "Passport",
+          "Symbolic",
+          "Universal",
+          "Omniversal",
+          "MASS",
+          "Transparent",
+          "Ledger Truth",
+          "No Vision",
+          "Omnivision",
+          "World Harmonised",
+          "ESSL",
+          "ALIE",
+          "Reality Creation Engine",
+          "Control Tower",
+          "KoreHQ",
+          "QUEST",
+          "KorePayX",
+          "Sahara Sands",
+          "RRR",
+          "AFRA",
+          "Nexus",
+          "KoreNexus",
+          "Africommodity Nexus Hub",
+          "KESF",
+          "ESC",
+          "Atomic Settlement",
+          "Eternal Dragon Kingdom",
+          "Rise of General Benjii",
+          "Emperor Satoshi",
+          "Princess Toadstool",
+          "Africa Rising",
+          "Africa Has Arisen",
+          "The World Awakes",
+          "Africa Has Arisen and the World Awakes",
+          "KoreNation",
+          "Kore Society Sovereign DAO Cooperative",
+          "Genesis Block07",
+          "Genesis",
+          "Monetary Layer v2",
+          "United African Kingdom",
+          "Sovereign Reserve Bank",
+          "Reserve Bank",
+          "IFICH",
+          "GAPA",
+          "KIP",
+          "PCI DSS",
+          "ISO 27001",
+          "MQSGA",
+          "All LICK variants",
+          "All UV variants",
+          "Quantum Handshake",
+          "All other canonical estate-defined modifier variants"
+        ],
+        "registryCoverage": "ALL_CANONICAL_SKILLS_CAPABILITIES_AND_MODIFIERS",
+        "estateFamilyIds": [
+          "dex",
+          "exchange",
+          "portals",
+          "sentinel",
+          "ops",
+          "gbcc",
+          "modules",
+          "cronjobs",
+          "agents",
+          "nodes",
+          "supernodes",
+          "gateways",
+          "mesh",
+          "fabric",
+          "ledgers",
+          "oracles",
+          "routers",
+          "koreid",
+          "blockchain",
+          "smart-contracts",
+          "bridges",
+          "mobile",
+          "signing",
+          "tenant",
+          "vip",
+          "forced-koreid-settlement",
+          "teams-bots",
+          "foundry",
+          "bot-services",
+          "copilot",
+          "plugins",
+          "mcp-servers",
+          "skills",
+          "personas",
+          "korehq",
+          "quest",
+          "korepayx",
+          "sahara-sands",
+          "rrr",
+          "afra",
+          "nexus",
+          "korenexus",
+          "africommodity-nexus-hub",
+          "kesf",
+          "esc",
+          "atomic-settlement",
+          "ledger-truth",
+          "korenation",
+          "kore-society",
+          "genesis-block07",
+          "monetary-layer-v2",
+          "united-african-kingdom",
+          "sovereign-reserve-bank",
+          "ifich",
+          "data-plane",
+          "fabric-mesh",
+          "service-bus",
+          "event-grid",
+          "redis-cache",
+          "event-hub",
+          "signalr",
+          "logic-apps",
+          "azure-functions",
+          "triggers",
+          "control-planes",
+          "master-control-planes",
+          "scp",
+          "pcf",
+          "rails",
+          "accounts",
+          "korevaults",
+          "lick",
+          "uv",
+          "quantum-handshake",
+          "modifier-registries",
+          "upstream",
+          "downstream",
+          "fibre"
+        ],
+        "portalSurfaceIds": [
+          "command-center",
+          "control-center",
+          "treasury-hub",
+          "payments-hub",
+          "card-portal",
+          "kcm1",
+          "kcm2",
+          "tier-one",
+          "koretradex",
+          "one-korenet",
+          "omega-portal",
+          "quantum-v13",
+          "approved-payments",
+          "crm",
+          "business-suite",
+          "ncd",
+          "vip-portal",
+          "microsoft-365",
+          "customer-portal",
+          "tenant-portal"
+        ]
+      },
+      {
+        "id": "TIERS777",
+        "displayName": "Tiers777",
+        "classification": "All editions, tiers, levels, qualifications, maturity and certification targets",
+        "members": [
+          "Omega111 Apex Elite Supreme Totality",
+          "Omega777 Full Master Sovereign",
+          "Primeval Grandmaster",
+          "Omega Supreme Quantum Nexus Totality",
+          "OmniFinal",
+          "Infinity Prime+++",
+          "Eternal Supreme Celestial Quantum Transcendental",
+          "Omega Ultra",
+          "Supreme Satoshi",
+          "Eternal Life",
+          "Infinite Prime",
+          "World Expert",
+          "Advanced Enterprise",
+          "Sovereign",
+          "Full Sovereign Certified",
+          "GT-0",
+          "Military",
+          "World",
+          "Expert",
+          "Enterprise",
+          "Primeval",
+          "Grandmaster",
+          "Omega",
+          "Ultra",
+          "Prime Infinity+++",
+          "Apex Sovereign",
+          "Quantum Global Audit",
+          "M365 Certified"
+        ],
+        "registryCoverage": "ALL_CANONICAL_TIERS_LEVELS_EDITIONS_AND_QUALIFICATIONS",
+        "registrySources": [
+          {
+            "path": "Common.Fabric/Configuration/SovereignTierProfile.cs",
+            "state": "SOURCE_DECLARATIONS_ONLY",
+            "declaredAuditTiers": [
+              "WORLD",
+              "EXPERT",
+              "ENTERPRISE",
+              "MILITARY",
+              "PRIMEVAL",
+              "GRANDMASTER",
+              "OMEGA",
+              "ULTRA",
+              "PRIME_INFINITY+++",
+              "APEX_SOVEREIGN",
+              "QUANTUM_GLOBAL_AUDIT",
+              "M365_CERTIFIED"
+            ]
+          }
+        ]
+      }
+    ],
+    "inventoryPolicy": {
+      "scope": "ALL_CANONICAL_MODIFIERS_CAPABILITIES_SKILLS_LEVELS_TIERS_EDITION_VARIANTS",
+      "exclusionPolicy": "No declared member omitted from inventory; restricted, deprecated, unknown or unmapped members remain classified with their actual state.",
+      "completeness": "ENUMERATION_REQUIRED",
+      "reconciliation": "Reconcile the catalogue against all authorized registries and report missing, ambiguous, retired or restricted members. Never infer activation, access, completion or certification from membership."
+    }
   },
   "expanded": {
-    "id": "OMEGA7777-EXPANDED",
-    "displayName": "Omega7777 Expanded",
+    "id": "ACTIONS777",
+    "displayName": "Actions777",
     "aliases": [
+      "actions777",
+      "expanded",
+      "omega7777-expanded",
       "omega7777 expanded",
       "omega7777 and expanded only"
     ],
@@ -615,6 +891,24 @@
         "name": "Fully converged and unified",
         "evidence": "Canonical identities, no unresolved source/runtime drift, and independent evidence.",
         "state": "NOT_VERIFIED"
+      },
+      {
+        "id": "upstream",
+        "name": "All upstream dependencies and providers",
+        "evidence": "Authenticated dependency identity, contract and version, ingress provenance, health, ownership and failure handling.",
+        "state": "NOT_VERIFIED"
+      },
+      {
+        "id": "downstream",
+        "name": "All downstream consumers and recipients",
+        "evidence": "Enumerated consumer identity, contract, durable recipient-bound delivery, retries, observability and acceptance.",
+        "state": "NOT_VERIFIED"
+      },
+      {
+        "id": "fibre",
+        "name": "Fibre networks, connectivity and transport",
+        "evidence": "Inventory of authorized physical and logical fibre circuits, topology, redundancy, capacity and observed link telemetry; no assumed circuit provisioning.",
+        "state": "NOT_VERIFIED"
       }
     ],
     "status": "TARGET_NOT_VERIFIED"
@@ -628,11 +922,12 @@
       "MLG.AnomalyHunt.Module/Services/LICKSigningService.cs",
       "MLG.AnomalyHunt.Module/Services/UVVerificationService.cs",
       "KoreNet.API/Services/BankOnboarding/UniversalVerificationService.cs",
-      "estate/module_docs/module--quantumhandshake-module.md"
+      "estate/module_docs/module--quantumhandshake-module.md",
+      "Common.Fabric/Configuration/SovereignTierProfile.cs"
     ],
     "variantEnumeration": "REQUIRED",
     "activation": "NOT_AUTHORIZED_BY_PROFILE",
-    "rule": "Inventory all canonical LICK, UV and other modifier variants, including restricted or retired declarations; verify permitted use and exact binding. A label or registry entry does not activate a capability, override authorization, weaken verification, or prove cryptographic assurance."
+    "rule": "Inventory all canonical LICK, UV and other modifier variants, including restricted or retired declarations; verify permitted use and exact binding. A label or registry entry does not activate a capability, override authorization, weaken verification, or prove cryptographic assurance. Inventory Skills777 and Tiers777 member sets comprehensively, with no silent omissions. Unknown registries require discovery and evidence."
   },
   "unresolvedLabels": [
     {
