@@ -392,6 +392,70 @@
       "sourceReferences": [],
       "inventoryState": "ENUMERATION_REQUIRED",
       "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "teams-bots",
+      "name": "All Microsoft Teams bots",
+      "sourceReferences": [
+        "OMEGAFINAL-LIBRARY/00_INDEX/README.md"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "foundry",
+      "name": "Foundry resources and agents",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "bot-services",
+      "name": "Bot Services",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "copilot",
+      "name": "Copilot",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "plugins",
+      "name": "Plugins",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "mcp-servers",
+      "name": "MCP servers",
+      "sourceReferences": [
+        "config/fleet/mcp-hub.json"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "skills",
+      "name": "Skills",
+      "sourceReferences": [
+        "OMEGAFINAL-LIBRARY/00_INDEX/README.md"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "personas",
+      "name": "All agent personas",
+      "sourceReferences": [
+        "OMEGAFINAL-LIBRARY/00_INDEX/README.md"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
     }
   ],
   "coveragePolicy": "Every concrete asset must have a unique canonical identity, owner, source, build and deployment mapping. Family coverage is not member enumeration or runtime readiness.",
@@ -452,5 +516,69 @@
       "sourceScope": "REGISTER_UX_CALL_FOUND",
       "runtimeState": "NOT_VERIFIED"
     }
-  ]
+  ],
+  "editionOverlays": [
+    "Infinity Prime+++",
+    "Eternal Supreme Celestial Quantum Transcendental"
+  ],
+  "assuranceTargets": [
+    {
+      "name": "GAPA",
+      "kind": "INTERNAL_PROCESS_CONTROL",
+      "source": "Common.Fabric/GAPA/IMPLEMENTATION_NOTES.md",
+      "state": "NOT_ASSESSED",
+      "required": "Authoritative fund-state reconciliation and governed control evidence; no overrides or synthetic availability."
+    },
+    {
+      "name": "KIP",
+      "kind": "INTERNAL_EVIDENCE_PROCESS",
+      "source": "README.KIP.md",
+      "state": "NOT_ASSESSED",
+      "required": "Provenance, matching references, authenticated receipts; no fabricated documents or settlement claims."
+    },
+    {
+      "name": "PCI DSS",
+      "kind": "EXTERNAL_SCOPED_COMPLIANCE",
+      "state": "NOT_ASSESSED",
+      "required": "Determine applicability, assessment scope, verified compliance evidence and validity."
+    },
+    {
+      "name": "ISO 27001",
+      "kind": "EXTERNAL_SCOPED_CERTIFICATION",
+      "state": "NOT_ASSESSED",
+      "required": "Validate applicable organization and ISMS scope, independent certificate and validity."
+    },
+    {
+      "name": "MQSGA",
+      "kind": "INTERNAL_INDEPENDENT_RELEASE_ASSURANCE",
+      "source": "docs/omegafinal/MQSGA-INDEPENDENT-RELEASE-HANDOFF.md",
+      "state": "NOT_ASSESSED",
+      "required": "Canonical signed release scope, independent reviewer and pre/post evidence."
+    },
+    {
+      "name": "Full Sovereign Certified",
+      "kind": "INTERNAL_TARGET_LABEL",
+      "state": "NOT_ASSESSED",
+      "required": "Independent authorized assessment; no statutory sovereign recognition implied."
+    }
+  ],
+  "training": {
+    "target": "GT-0",
+    "definition": "Ground-truth-zero full-corpus training pass",
+    "sourceReferences": [
+      ".devin/agents/omegafinal-training-director.md",
+      "OMEGAFINAL-LIBRARY/00_INDEX/README.md"
+    ],
+    "authorizationState": "GATED_LIVE_NOT_SUBMITTED",
+    "requiredEvidence": [
+      "Canonical agent and persona identities",
+      "Role-specific curriculum and version",
+      "Ground-truth evaluation set and scoring rubric",
+      "Assessment output and signed assessor receipt",
+      "Competency matrix and scope-limited tool grants",
+      "Recertification after model, prompt, tool or permission changes"
+    ],
+    "allAgentsCertified": false,
+    "rule": "Training completion is not a grant of execution rights. No self-start of the GT-0 gated live operation."
+  }
 }
