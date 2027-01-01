@@ -58,10 +58,10 @@ test.each([{expiresAt:now},{issuedAt:now+1},{expiresAt:now+130},{bankHoldExpires
   expect(()=>verify(changes)).toThrow();
 });
 test('positive response is acceptance only and must include matching identifiers',()=>{
-  const ack = {success:true,koreId:correlation,escrow:{success:true,escrowId:'escrow',uetr:randomUUID()},settlement:{status:'SETTLED'}};
+  const ack = {mode:"PRODUCTION",success:true,koreId:correlation,escrow:{success:true,escrowId:'escrow',uetr:randomUUID()},settlement:{status:'SETTLED'}};
   const accepted = acceptedPayment(JSON.stringify(ack),correlation,params);
   expect(accepted).toMatchObject({status:'ACCEPTED',bankPostingVerified:false,finalityVerified:false});
-  for(const bad of [{},{...ack,koreId:randomUUID()},{...ack,escrow:{}},{...ack,settlement:{status:'FAILED'}}])
+  for(const bad of [{},{...ack,mode:undefined},{...ack,mode:"SHADOW"},{...ack,shadow:true},{...ack,escrow:{...ack.escrow,dryRun:true}},{...ack,settlement:{...ack.settlement,simulated:true}},{...ack,koreId:randomUUID()},{...ack,escrow:{}},{...ack,settlement:{status:'FAILED'}}])
     expect(()=>acceptedPayment(JSON.stringify(bad),correlation,params)).toThrow();
 });
 test('execution disabled by default',async()=>{
