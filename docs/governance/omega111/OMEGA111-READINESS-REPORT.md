@@ -1,18 +1,13 @@
 # OMEGA111 readiness report — entitlements, execution binding, GO LIVE
 
-Observed: 31 December 2026, about 19:36–19:55 UTC. Source: `origin/main` at `a787f8e8af0d`.
+Observed: 31 December 2026 about 19:36–19:55 UTC, and 1 January 2027 about 02:10–02:25 UTC.
+Source: `origin/main` at `a787f8e8af0d`; `main` has since advanced.
 All live checks were read-only. No Entra, Azure, Kubernetes or financial state was changed.
 
 Statuses: VERIFIED, IMPLEMENTED_NOT_DEPLOYED, BLOCKED, FAILED, NOT_VERIFIED.
 
-## Critical: raw private keys committed on `main`
-
-The repository's credential guard reports 24 raw private keys (8 in each file) in
-`kore_usdt_vault_creation_20251227_055108.json`, `kore_usdt_vault_creation_20251227_055513.json`
-and `kore_usdt_vault_creation_20251227_160517.json` at the repository root. Status: **FAILED**.
-The files were not opened and nothing was changed. Treat the keys as compromised: the vault owner
-must rotate them and decide on any asset movement, then remove the files and purge history.
-Deleting the files alone does not remove the keys from history.
+This repository is public. Security findings are reported to the owner privately and are not
+detailed here.
 
 ## Execution authorization defect
 
@@ -39,6 +34,12 @@ The chain in the directive is already implemented: `executorExecute.ts` in the g
 | Eight manifest env vars are not live, and the live image differs from the manifest | IMPLEMENTED_NOT_DEPLOYED |
 
 Live images: gateway `sha256:13570907…`, edge `sha256:9ed75a80…`, Bob `sha256:1c955fa9…`.
+PRs #9977, #9978 and #9983 also change the gateway; reconcile them with #9964 before merging.
+
+## CI on `main`
+
+102 Python tests fail beyond the `tests/known-failures.txt` ratchet on this PR. The same tests
+also fail on two unrelated PR runs (53070324849, 53068796350), so they come from `main`. Status: FAILED.
 
 ## Identity and role assignment matrix
 
@@ -53,14 +54,7 @@ Live images: gateway `sha256:13570907…`, edge `sha256:9ed75a80…`, Bob `sha25
 Registry: `config/entitlements/korenet-entitlement-registry.yaml`.
 Reproduce: `python Scripts/verify_entitlement_readiness.py` (exit 2 while anything is BLOCKED).
 
-Security findings for owner decision (nothing was changed):
-
-1. Assignment is not required on the gateway app, and Azure CLI and Teams are pre-authorized for
-   `KoreNet.Write`. Tenant users outside the eight assigned people can obtain Write tokens.
-   Per-operation checks still apply. Recommendation: require assignment.
-2. All eight assignments carry only the default role.
-3. `Scripts/verify_golive_gates_omega777.py` reads cluster secrets to sign its own probes.
-   This conflicts with the no-direct-secret-read rule. It was not run end to end.
+`Scripts/verify_golive_gates_omega777.py` was not run end to end.
 
 ## GO LIVE gates
 
@@ -71,17 +65,17 @@ The 12 gates come from `config/convergence/GO-LIVE-DIRECTIVE-OMEGA-777.yaml`.
 | G01 PNR and kill-switch | `golive_getGoLiveReadiness` READY, correlationId `d02c7414-cd2a-4755-883b-7a13538e71ec` | VERIFIED |
 | G02 API health | `/health/ready` 200 | VERIFIED |
 | G03 Deployment digest | Both digest-pinned; `korenet-api` 2/2 but `korenet-korenet-api` 1/1, directive requires 2/2 | FAILED |
-| G04 Fleet liveness | Signed read not performed | NOT_VERIFIED |
+| G04 Fleet liveness | Heartbeat read returned HTTP 401 on both fleet MCP servers | NOT_VERIFIED |
 | G05 LIFE ladder | Not run | NOT_VERIFIED |
-| G06 Heartbeat store | Not run | NOT_VERIFIED |
-| G07 Outbox drain | `teams-approval-persistence` Healthy; pending count not queried | NOT_VERIFIED |
-| G08 Runbook receipts | 20 authorized-and-completed pairs in 24h executor logs (23 authorizations) | VERIFIED |
-| G09 Settlement finality | Not run | NOT_VERIFIED |
+| G06 Heartbeat store | Consumer subscription active, 0 dead-letters; persisted heartbeats not readable (401) | NOT_VERIFIED |
+| G07 Outbox drain | 1 of 787,419 rows not delivered to EventBus after 6 attempts (`UnauthorizedAccessException`); directive requires 0. Health still reports Healthy | FAILED |
+| G08 Runbook receipts | 50 authorized-and-completed pairs in 48h executor logs; the other 10 of 60 logged FAILED | VERIFIED |
+| G09 Settlement finality | 6 SETTLED transactions recorded for 31 December; KoreChain anchor not checked | NOT_VERIFIED |
 | G10 Manifest health | Not run | NOT_VERIFIED |
 | G11 Zero-trust identity | Not run | NOT_VERIFIED |
 | G12 Evidence register | This report; no independent review yet | NOT_VERIFIED |
 
-The three authorizations without a completion line should be reconciled against executor audit.
+The 10 failed runs include five of `RB-KORENET-GO-LIVE-PROD-001`.
 The gate script previously reported G08 as passed from a fixed December receipt; it now reads
 executor logs. It also accepted 1/1 replicas for G03; it now requires 2/2.
 
@@ -115,7 +109,7 @@ They are NOT_VERIFIED, and no substitutes were written.
 4. **Entra administrator:** assign `KoreNet.Bob.Execute` to that workload only, then consent
    `KoreNet.Execute` for the approved client only.
 5. **Signing owner:** issue a signed approval for one non-financial runbook and verify its receipt.
-6. **Owner:** decide on assignment-required (finding 1) and on `korenet-korenet-api` replicas (G03).
+6. **Owner:** decide on `korenet-korenet-api` replicas (G03) and act on the private security findings.
 
 Not changed here: #9415 and #9589 (authenticated fleet delivery) and #8558 (SQL-only closure)
 remain open. `PLUGIN-BOUNDARY.md` still says `KoreNet.Execute` is not registered in Entra; that is
