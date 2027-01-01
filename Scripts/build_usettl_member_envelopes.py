@@ -510,7 +510,9 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
                     {
                         "ambiguousManifests": {
                             k: [candidate.sha256 for candidate in candidates]
-                            for k, candidates in sorted(sources.ambiguous_manifests.items())
+                            for k, candidates in sorted(
+                                sources.ambiguous_manifests.items()
+                            )
                         }
                     }
                     if sources.ambiguous_manifests
