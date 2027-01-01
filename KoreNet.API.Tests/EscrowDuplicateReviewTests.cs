@@ -47,4 +47,66 @@ public class EscrowDuplicateReviewTests
         Assert.False(first.BankCreditConfirmed);
         Assert.Equal("INITIATED_AWAITING_BANK_CONFIRMATION", first.FinalStatus);
     }
+
+    [Fact]
+    public void NormalizesFormattedIdentifiersAndPreservesDistinctRoutingAndLeadingZeroes()
+    {
+        var now = new DateTime(2026, 12, 31, 9, 0, 0, DateTimeKind.Utc);
+        EscrowSettlementEntity Row(string id, string account, string routing, int seconds = 0) => new()
+        {
+            EscrowId = id,
+            Uetr = "test-uetr-" + id,
+            Amount = 100m,
+            Currency = "EUR",
+            BeneficiaryBankName = "Test Bank",
+            BeneficiaryAccountNumber = account,
+            BeneficiaryRoutingNumber = routing,
+            InitiatedAt = now.AddSeconds(seconds)
+        };
+
+        var candidates = EscrowDuplicateReview.FindCandidates(new[]
+        {
+            Row("a", "de00 1234", "test de 01"),
+            Row("b", "DE001234", "TESTDE01", 300),
+            Row("different-account", "DE01234", "TESTDE01"),
+            Row("different-routing", "DE001234", "TESTDE02"),
+            Row("outside-window", "DE001234", "TESTDE01", 601)
+        });
+
+        Assert.Equal(new[] { "a", "b" }, candidates.OrderBy(id => id).ToArray());
+    }
+
+    [Fact]
+    public void CandidateSetMatchesPairwiseOracleForLargeRepeatedIdGroups()
+    {
+        var now = new DateTime(2026, 12, 31, 9, 0, 0, DateTimeKind.Utc);
+        var random = new Random(777);
+        var rows = Enumerable.Range(0, 1200).Select(i => new EscrowSettlementEntity
+        {
+            EscrowId = "id-" + random.Next(100),
+            Uetr = "test-uetr-" + i,
+            Amount = 100m,
+            Currency = "USD",
+            BeneficiaryBankName = "Test Bank",
+            BeneficiaryAccountNumber = "00001234",
+            BeneficiaryRoutingNumber = "TEST01",
+            InitiatedAt = now.AddSeconds(random.Next(0, 100000))
+        }).ToArray();
+
+        var expected = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < rows.Length; i++)
+        {
+            for (var j = i + 1; j < rows.Length; j++)
+            {
+                if (rows[i].EscrowId != rows[j].EscrowId &&
+                    (rows[i].InitiatedAt - rows[j].InitiatedAt).Duration() <= TimeSpan.FromMinutes(5))
+                {
+                    expected.Add(rows[i].EscrowId);
+                    expected.Add(rows[j].EscrowId);
+                }
+            }
+        }
+
+        Assert.True(expected.SetEquals(EscrowDuplicateReview.FindCandidates(rows)));
+    }
 }
