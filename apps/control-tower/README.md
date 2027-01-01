@@ -26,3 +26,6 @@ No production write functions are available here. Future Missions, Fleet, Eviden
 
 ## Estate alignment
 Infinity Prime+++; Eternal Supreme Celestial Quantum Transcendental. GAPA, KIP, PCI DSS, ISO 27001, MQSGA and Full Sovereign Certified are unassessed assurance targets. GT-0 is gated-live, not submitted. See companion estate convergence PR #10001.
+
+## Combined shorthand
+`Omega7777` resolves the complete design scope. `Omega7777 Expanded` (also `omega7777 and expanded only`) inherits the base and adds evidence-gated maximum engineering targets. The UI selects the descriptive profile only, never authorization or execution. The source snapshot `src/omega7777-profile.json` mirrors the canonical `services/shared/omega7777_profiles.v1.json` from estate PR #10001. The test checks content equality when both are present. Keep the descriptors synchronized with the estate registry. All runtime statuses remain not verified until actual evidence.
