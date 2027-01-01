@@ -105,9 +105,10 @@ export async function operatorPayment(action: 'prepare' | 'execute', body: unkno
         content: z.tuple([z.object({ type: z.literal('text'), text: z.string() })]) }) })
       .parse(await desk.invokeOnce({ runbookId: paymentRunbook, parameters, correlationId, severity: 'CRITICAL',
         confirmationPhrase: command.confirmationPhrase, approvalEnvelope: maker, checkerApprovalEnvelope: checker }, correlationId));
-    const accepted = z.object({ status: z.literal('ACCEPTED'), runbookId: z.literal(paymentRunbook),
+    const accepted = z.object({ mode: z.literal('PRODUCTION'), executedAt: z.string().datetime().optional(),
+      bankPostingVerified: z.literal(false).optional(), finalityVerified: z.literal(false).optional(), status: z.literal('ACCEPTED'), runbookId: z.literal(paymentRunbook),
       correlationId: z.literal(correlationId), instructionSha256: z.literal(instructionSha256),
-      releaseSha256: z.literal(releaseSha256), uetr: uuid, receiptSha256: hash })
+      releaseSha256: z.literal(releaseSha256), uetr: uuid, receiptSha256: hash }).strict()
       .parse(JSON.parse(rpc.result.content[0].text));
     return { ...accepted, bankPostingVerified: false, finalityVerified: false };
   } catch {
