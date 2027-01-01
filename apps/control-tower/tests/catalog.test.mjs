@@ -18,8 +18,11 @@ import {readFileSync,existsSync} from "node:fs";
 const descriptor=JSON.parse(readFileSync(new URL("../src/omega7777-profile.json",import.meta.url),"utf8"));
 test("combined shorthand resolves base and expanded without authority",()=>{
  assert.equal(resolveCombinedProfile(descriptor,"omega7777").id,"OMEGA7777");
- assert.equal(resolveCombinedProfile(descriptor,"omega7777 and expanded only").id,"OMEGA7777-EXPANDED");
+ assert.equal(resolveCombinedProfile(descriptor,"omega7777 and expanded only").id,"ACTIONS777");
  assert.equal(descriptor.expanded.inherits,descriptor.base.id);
+ assert.equal(resolveCombinedProfile(descriptor,"Actions777").id,"ACTIONS777");
+ for(const id of ["upstream","downstream","fibre"]) assert.ok(descriptor.expanded.targets.some(t=>t.id===id));
+ for(const id of ["vip-portal","microsoft-365","customer-portal","tenant-portal"]) assert.ok(descriptor.base.portalSurfaces.some(t=>t.id===id));
  assert.ok(descriptor.expanded.targets.every(t=>t.state==="NOT_VERIFIED"));
  assert.throws(()=>resolveCombinedProfile(descriptor,"unknown"));
  assert.throws(()=>resolveCombinedProfile({...descriptor,policy:{...descriptor.policy,grantsAuthorization:true}},"omega7777"));
@@ -42,8 +45,8 @@ test("execution evidence cannot grant browser execution",()=>{
 });
 test("explicit scope selects item or all declared estate families",()=>{
  const item=descriptor.base.estateFamilies.find(x=>!descriptor.base.portalSurfaces.some(y=>y.id===x.id));
- assert.equal(resolveRolloutScope(descriptor,"Omega7777 Expanded",{kind:"ITEM",id:item.id}).targets.length,1);
- assert.equal(resolveRolloutScope(descriptor,"Omega7777 Expanded",{kind:"ESTATE"}).targets.length,descriptor.base.estateFamilies.length+descriptor.base.portalSurfaces.length);
- assert.throws(()=>resolveRolloutScope(descriptor,"Omega7777 Expanded",null));
- assert.throws(()=>resolveRolloutScope(descriptor,"Omega7777 Expanded",{kind:"ITEM",id:"unregistered"}));
+ assert.equal(resolveRolloutScope(descriptor,"Actions777",{kind:"ITEM",id:item.id}).targets.length,1);
+ assert.equal(resolveRolloutScope(descriptor,"Actions777",{kind:"ESTATE"}).targets.length,descriptor.base.estateFamilies.length+descriptor.base.portalSurfaces.length);
+ assert.throws(()=>resolveRolloutScope(descriptor,"Actions777",null));
+ assert.throws(()=>resolveRolloutScope(descriptor,"Actions777",{kind:"ITEM",id:"unregistered"}));
 });
