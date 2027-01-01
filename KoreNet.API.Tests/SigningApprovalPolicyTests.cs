@@ -169,4 +169,56 @@ public class SigningApprovalPolicyTests
         row.Amount += .01m;
         Assert.Throws<InvalidOperationException>(() => SigningApprovalPolicy.Authority(row));
     }
+
+
+    [Fact]
+    public void HumanEscrowOverrideRequiresIndependentRosterActor()
+    {
+        const string reviewer = "buddyf@korenet.cloud";
+        const string other = "guy@korenet.cloud";
+        var path = Path.GetTempFileName();
+        try
+        {
+            IConfiguration Roster(string? role, bool duplicate = false)
+            {
+                var entry = new { signerId = reviewer, role, entraObjectId = Guid.NewGuid().ToString() };
+                File.WriteAllText(path, JsonSerializer.Serialize(new
+                {
+                    signers = duplicate ? new[] { entry, entry } : new[] { entry }
+                }));
+                return new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    [EscrowSignerRoster.ConfigKey] = path
+                }).Build();
+            }
+
+            var row = new EscrowSettlementEntity
+            {
+                EscrowId = "synthetic-separation", Uetr = "synthetic-uetr",
+                Amount = 100m, Currency = "USD", TreasuryHoldId = "synthetic-hold",
+                FinalStatus = "INITIATED_AWAITING_BANK_CONFIRMATION"
+            };
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("treasury_support"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("legal_primary"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("dual"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("owner"), row, reviewer));
+            Assert.True(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null, true), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, other));
+
+            row.TreasurySignature = "synthetic-test-signature";
+            row.TreasurySignerName = "Reviewer <BUDDYF@KORENET.CLOUD>";
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, reviewer));
+            row.TreasurySignerName = "Unverified display name";
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, reviewer));
+            row.TreasurySignerName = "Other <guy@korenet.cloud>";
+            Assert.True(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("treasury_support"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("legal_primary"), row, reviewer));
+
+            Assert.Empty(row.LegalSignature);
+            Assert.False(row.BankCreditConfirmed);
+            Assert.True(SigningApprovalPolicy.Open(row));
+        }
+        finally { File.Delete(path); }
+    }
 }
