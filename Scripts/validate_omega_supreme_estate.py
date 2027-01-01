@@ -9,6 +9,7 @@ EXPECTED = {
     "command-center","control-center","treasury-hub","payments-hub","card-portal",
     "kcm1","kcm2","tier-one","koretradex","one-korenet","omega-portal",
     "quantum-v13","approved-payments","crm","business-suite","ncd",
+    "vip-portal","microsoft-365","customer-portal","tenant-portal",
 }
 
 def validate(root=ROOT):
@@ -42,7 +43,7 @@ def validate(root=ROOT):
     assert not data["executionPolicy"]["forcedSettlementBypass"]
     combined = json.loads((root / "services/shared/omega7777_profiles.v1.json").read_text(encoding="utf-8"))
     assert combined["base"]["id"] == "OMEGA7777"
-    assert combined["expanded"]["id"] == "OMEGA7777-EXPANDED"
+    assert combined["expanded"]["id"] == "ACTIONS777"
     assert combined["expanded"]["inherits"] == combined["base"]["id"]
     assert {f["id"] for f in families} == {f["id"] for f in combined["base"]["estateFamilies"]}
     assert {p["id"] for p in portals} == {p["id"] for p in combined["base"]["portalSurfaces"]}
@@ -50,6 +51,21 @@ def validate(root=ROOT):
     assert {"All LICK variants","All UV variants","Quantum Handshake","KoreHQ","QUEST","KorePayX","Ledger Truth","GT-0"} <= members
     assert {"data-plane","fabric-mesh","service-bus","event-grid","redis-cache","event-hub","signalr","logic-apps","azure-functions","triggers","control-planes","master-control-planes","scp","pcf","rails","accounts","korevaults"} <= {f["id"] for f in families}
     assert all(t["state"] == "NOT_VERIFIED" for t in combined["expanded"]["targets"])
+    assert {"upstream", "downstream", "fibre"} <= {t["id"] for t in combined["expanded"]["targets"]}
+    groups = combined["base"]["groups"]
+    assert {g["id"] for g in groups} == {"SKILLS777", "TIERS777"}
+    grouped = [member for group in groups for member in group["members"]]
+    assert set(grouped) == members and len(grouped) == len(members)
+    assert combined["base"]["inventoryPolicy"]["completeness"] == "ENUMERATION_REQUIRED"
+    for rel in ("korenet_portal/app/omega7777-profile.json", "services/customer-portal/omega7777-profile.json"):
+        assert json.loads((root / rel).read_text(encoding="utf-8")) == combined
+    frontend = (root / "frontend/src/omega7777-profile.ts").read_text(encoding="utf-8")
+    assert json.loads(frontend.removeprefix("export default ").removesuffix(";\n")) == combined
+    tenant = (root / "korenet_portal/app/main.py").read_text(encoding="utf-8")
+    assert 'request.session.get("auth_method") != "m365"' in tenant
+    customer = (root / "services/customer-portal/app.py").read_text(encoding="utf-8")
+    assert 'register_auth(app, service_name="KoreNet Customer Portal"' in customer
+    assert "generate_portal_token" not in customer and "verify_aud" not in customer
     assert all(combined["policy"][key] is False for key in ("grantsAuthorization","certifies","executesFinancialOperations","startsGT0","claimsLegalSovereignty","claimsDeployment"))
     return {"combined_profile":combined["base"]["id"],"expanded_profile":combined["expanded"]["id"],"modifier_count":len(members),"expansion_targets":len(combined["expanded"]["targets"]),"named_portals":len(portals),"shared_ux_consumers":len(data["sharedUxConsumers"]),"families_requiring_enumeration":len(families),"runtime_verified":0}
 
@@ -57,16 +73,19 @@ def validate_rollout_scope():
     import sys
     sys.path.insert(0,str(ROOT / "services/shared"))
     from omega_supreme_portal_profile import resolve_rollout_scope, entitlement_acceptance_requirements, estate_profile_projection
-    estate = resolve_rollout_scope("Omega7777 Expanded", {"kind":"ESTATE"})
+    estate = resolve_rollout_scope("Actions777", {"kind":"ESTATE"})
     assert estate["executionAuthorized"] is False
-    assert len(estate["targets"]) == 91
+    assert len(estate["targets"]) == 98
     assert len({target["id"] for target in estate["targets"]}) == len(estate["targets"])
     assert all(target["state"] == "ENUMERATION_AND_EVIDENCE_REQUIRED" for target in estate["targets"])
-    item = resolve_rollout_scope("Omega7777 Expanded", {"kind":"ITEM", "id":"treasury-hub"})
+    item = resolve_rollout_scope("Actions777", {"kind":"ITEM", "id":"treasury-hub"})
     assert [target["id"] for target in item["targets"]] == ["treasury-hub"]
+    for target_id in ("vip-portal", "microsoft-365", "customer-portal", "tenant-portal", "upstream", "downstream", "fibre"):
+        item = resolve_rollout_scope("Actions777", {"kind": "ITEM", "id": target_id})
+        assert [target["id"] for target in item["targets"]] == [target_id]
     for scope in (None, {}, {"kind":"ITEM","id":"unknown"}):
         try:
-            resolve_rollout_scope("Omega7777 Expanded",scope)
+            resolve_rollout_scope("Actions777",scope)
         except ValueError:
             pass
         else:
