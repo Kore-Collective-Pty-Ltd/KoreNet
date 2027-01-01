@@ -1,0 +1,456 @@
+{
+  "schema": "korenet.omega-supreme-estate/v1",
+  "profileId": "omega-supreme-estate-v1",
+  "standards": [
+    "Omega111 Apex Elite Supreme Totality",
+    "Omega777 Full Master Sovereign",
+    "Primeval Grandmaster",
+    "Omega Supreme Quantum Nexus Totality",
+    "OmniFinal"
+  ],
+  "modes": [
+    "OneKore",
+    "KoreOne",
+    "Passport",
+    "Symbolic",
+    "Universal",
+    "Omniversal",
+    "World Expert",
+    "Advanced Enterprise"
+  ],
+  "portalSurfaces": [
+    {
+      "id": "command-center",
+      "name": "Command Center",
+      "adapters": [
+        "services/command-dashboard/app.py"
+      ],
+      "assurance": "Mission lifecycle; recipient-bound acknowledgements; incident recovery",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "control-center",
+      "name": "Control Center",
+      "adapters": [
+        "AdminPortal/src/components/SovereignTierBadge.tsx",
+        "services/shared/ecosystem_control_center.py"
+      ],
+      "assurance": "Source binding; tenant-scoped RBAC; governed remediation",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "treasury-hub",
+      "name": "Treasury Hub",
+      "adapters": [
+        "AdminPortal/src/components/SovereignTierBadge.tsx",
+        "AdminPortal/src/components/TreasuryHub.tsx"
+      ],
+      "assurance": "Reconciled positions and authoritative availability; no ledger-only inference",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "payments-hub",
+      "name": "Payments Hub",
+      "adapters": [
+        "AdminPortal/src/components/SovereignTierBadge.tsx",
+        "AdminPortal/src/components/PaymentsHub.tsx"
+      ],
+      "assurance": "Payment lifecycle, recipient posting, independent bank evidence",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "card-portal",
+      "name": "Card Portal",
+      "adapters": [
+        "CardManagementPortal.Module/wwwroot/index.html"
+      ],
+      "assurance": "Issuer authorization, PCI boundaries, tokenization and reconciled posting",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "kcm1",
+      "name": "KCM1",
+      "adapters": [
+        "frontend/src/App.tsx",
+        "services/crm-portal/portal_sovereign_profile.py"
+      ],
+      "assurance": "Resolve competing source ownership; preserve CRM and operational platform access",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "kcm2",
+      "name": "KCM2",
+      "adapters": [
+        "CardManagementPortal.Module/wwwroot/index.html",
+        "CardManagementPortal.Module/wwwroot/control-center.html",
+        "CardManagementPortal.Module/wwwroot/cards-oversight.html",
+        "CardManagementPortal.Module/wwwroot/inventory.html"
+      ],
+      "assurance": "Card, payment, vault and fleet evidence; no automatic execution",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "tier-one",
+      "name": "Tier One",
+      "adapters": [
+        "services/tier-one-trading/templates/index.html"
+      ],
+      "assurance": "Market data provenance, order authorization and governed trade execution",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "koretradex",
+      "name": "KoreTradeX",
+      "adapters": [
+        "clients/kcm1-trading/index.html"
+      ],
+      "assurance": "Propose-only trade finance; independent signed execution decisions",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "one-korenet",
+      "name": "one.korenet",
+      "adapters": [
+        "One.KoreNet.Module/wwwroot/index.html",
+        "Common.Fabric/Configuration/SovereignTierProfile.cs"
+      ],
+      "assurance": "Unified identity, source-backed dashboards; keep sample data labeled",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "omega-portal",
+      "name": "Omega Portal",
+      "adapters": [
+        "OmegaOmega.KoreNet.PortalModule/src/OmegaOmega.KoreNet.Portal/Shared/MainLayout.razor"
+      ],
+      "assurance": "Verified visibility, signed receipts and independently assessed MQSGA",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "quantum-v13",
+      "name": "Quantum v13",
+      "adapters": [
+        "KoreNet.QuantumV13/dashboard/src/App.tsx"
+      ],
+      "assurance": "Simulation isolation; no live-money or deployment inference",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "approved-payments",
+      "name": "Approved Payments",
+      "adapters": [
+        "live-transaction-dashboard/server.py"
+      ],
+      "assurance": "Approval distinct from payment submission, posting and beneficiary credit",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "crm",
+      "name": "CRM",
+      "adapters": [
+        "services/crm-portal/portal_sovereign_profile.py"
+      ],
+      "assurance": "Tenant-scoped CRM and beneficiary evidence; customer privacy",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "business-suite",
+      "name": "Business Suite",
+      "adapters": [
+        "services/business-suite-portal/ui.py"
+      ],
+      "assurance": "Module-specific API availability, authorization and durable workflows",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "ncd",
+      "name": "NCD Portal",
+      "adapters": [
+        "services/ncd-portal/portal_sovereign_profile.py"
+      ],
+      "assurance": "Issuer and instrument evidence; no certification from configuration",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    }
+  ],
+  "estateFamilies": [
+    {
+      "id": "dex",
+      "name": "DEX",
+      "sourceReferences": [
+        "estate/module_docs/module--koredex-module.md",
+        "services/dex-dashboard/app.py"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "exchange",
+      "name": "Exchange",
+      "sourceReferences": [
+        "services/exchange-dashboard/app.py"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "portals",
+      "name": "All other portals, hubs, dashboards and sites",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "sentinel",
+      "name": "All Sentinel services",
+      "sourceReferences": [
+        "services/sentinel-dashboard/app.py"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "ops",
+      "name": "All Ops surfaces",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "gbcc",
+      "name": "GBCC",
+      "sourceReferences": [
+        "estate/module_docs/module--gbcc-module.md",
+        "services/gbcc-dashboard/app.py"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "modules",
+      "name": "All modules, components and services",
+      "sourceReferences": [
+        "config/fleet/service-inventory.option3.yaml"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "cronjobs",
+      "name": "CronJobs and scheduled workers",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "agents",
+      "name": "Agents and fleet",
+      "sourceReferences": [
+        "config/fleet/mcp-hub.json"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "nodes",
+      "name": "Nodes",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "supernodes",
+      "name": "SuperNodes",
+      "sourceReferences": [
+        "config/supernodes/supernode-registry.v1.yaml"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "gateways",
+      "name": "Gateways and MCP gateways",
+      "sourceReferences": [
+        "config/fleet/mcp-hub.json"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "mesh",
+      "name": "Mesh",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "fabric",
+      "name": "Fabric",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "ledgers",
+      "name": "Ledgers",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "oracles",
+      "name": "Oracles",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "routers",
+      "name": "Routers",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "koreid",
+      "name": "KoreID",
+      "sourceReferences": [
+        "estate/module_docs/module--koreid-module.md"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "blockchain",
+      "name": "Blockchain",
+      "sourceReferences": [
+        "estate/module_docs/module--korechain-module.md"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "smart-contracts",
+      "name": "Smart contracts",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "bridges",
+      "name": "Bridges",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile apps",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "signing",
+      "name": "Signing",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "tenant",
+      "name": "Tenant portal",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "vip",
+      "name": "VIP portal",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "forced-koreid-settlement",
+      "name": "Forced KoreID Settlement (exact binding unverified)",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    }
+  ],
+  "coveragePolicy": "Every concrete asset must have a unique canonical identity, owner, source, build and deployment mapping. Family coverage is not member enumeration or runtime readiness.",
+  "requiredEvidence": [
+    "CANONICAL_RESOURCE_ID",
+    "SOURCE_AND_EXACT_HEAD_CI",
+    "AUTHENTICATED_RUNTIME_READBACK",
+    "RESOURCE_SCOPED_AUTHORIZATION",
+    "SIGNED_RELEASE_APPROVAL",
+    "INDEPENDENT_FINALITY_EVIDENCE_WHERE_APPLICABLE",
+    "RECOVERY_AND_ROLLBACK"
+  ],
+  "executionPolicy": {
+    "profileGrantsPermission": false,
+    "financialExecution": false,
+    "forcedSettlementBypass": false,
+    "simulationAndProductionSeparated": true,
+    "passportScope": "Internal identity and credentials only; no legal travel or diplomatic status asserted."
+  },
+  "sharedUxConsumers": [
+    {
+      "id": "dex",
+      "name": "DEX",
+      "source": "services/dex-dashboard/app.py",
+      "adapter": "services/shared/ux_enhancements.py",
+      "sourceScope": "REGISTER_UX_CALL_FOUND",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "exchange",
+      "name": "Exchange",
+      "source": "services/exchange-dashboard/app.py",
+      "adapter": "services/shared/ux_enhancements.py",
+      "sourceScope": "REGISTER_UX_CALL_FOUND",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "gbcc",
+      "name": "GBCC",
+      "source": "services/gbcc-dashboard/app.py",
+      "adapter": "services/shared/ux_enhancements.py",
+      "sourceScope": "REGISTER_UX_CALL_FOUND",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "sentinel",
+      "name": "Sentinel Dashboard",
+      "source": "services/sentinel-dashboard/app.py",
+      "adapter": "services/shared/ux_enhancements.py",
+      "sourceScope": "REGISTER_UX_CALL_FOUND",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "one-dashboard",
+      "name": "One Dashboard",
+      "source": "services/one-dashboard/app.py",
+      "adapter": "services/shared/ux_enhancements.py",
+      "sourceScope": "REGISTER_UX_CALL_FOUND",
+      "runtimeState": "NOT_VERIFIED"
+    }
+  ]
+}
