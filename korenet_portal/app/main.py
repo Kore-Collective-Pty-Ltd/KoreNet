@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Optional
 
 from app import sentinel as sentinel_feed
+from app.omega7777_portal_view import profile_for
 from app.tenants import Tenant, load_all, redact
 from app.vector_zulu import config as _vz_config
 from fastapi import FastAPI, Form, HTTPException, Request, Response, status
@@ -450,7 +451,32 @@ def require_tenant(request: Request, *, api: bool = False) -> Tenant:
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
     t = require_tenant(request)
-    return templates.TemplateResponse(request=request, name="dashboard.html", context=ctx(request, t=t))
+    return templates.TemplateResponse(
+        request=request, name="dashboard.html",
+        context=ctx(request, t=t, omega_profile=_omega_profile("tenant-portal")),
+    )
+
+
+def _omega_profile(surface_id: str):
+    try:
+        return profile_for(surface_id)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(status_code=503, detail="Target profile unavailable") from exc
+
+
+# omega-supreme-estate-v1 — read-only; no scope or role assignment.
+@app.get("/api/omega7777/profile")
+def tenant_omega_profile(request: Request):
+    require_tenant(request, api=True)
+    return JSONResponse(_omega_profile("tenant-portal"), headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/omega7777/m365-profile")
+def m365_omega_profile(request: Request):
+    require_portal_viewer(request, api=True)
+    if request.session.get("auth_method") != "m365":
+        raise HTTPException(status_code=403, detail="Microsoft 365 session required")
+    return JSONResponse(_omega_profile("microsoft-365"), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/documents", response_class=HTMLResponse)
