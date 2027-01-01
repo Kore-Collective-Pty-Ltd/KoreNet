@@ -10,7 +10,7 @@ def load_combined_profiles():
     data = json.loads(COMBINED_PROFILE_PATH.read_text(encoding="utf-8"))
     if (data.get("schema") != "korenet.omega7777-combined-profiles/v1"
             or data["base"]["id"] != "OMEGA7777"
-            or data["expanded"]["id"] != "OMEGA7777-EXPANDED"
+            or data["expanded"]["id"] != "ACTIONS777"
             or data["expanded"]["inherits"] != data["base"]["id"]
             or any(data["policy"][key] is not False for key in ("grantsAuthorization", "certifies", "executesFinancialOperations", "startsGT0", "claimsLegalSovereignty", "claimsDeployment"))):
         raise ValueError("Invalid combined profile contract")
