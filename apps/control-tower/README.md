@@ -37,3 +37,5 @@ Infinity Prime+++; Eternal Supreme Celestial Quantum Transcendental. GAPA, KIP, 
 Eight catalogue and UI-contract tests plus four isolated gateway projection tests passed. The gateway projection tests run under Node's TypeScript transform locally; full gateway TypeScript build and integration are separate CI gates. Local frontend dependency installation was blocked by the unavailable npm cache; verify the Vite build on the actual GitHub runner. The BFF and ingress must be deployed and independently exercised with a valid Entra session before the route is usable from the browser.
 
 Actions777 additionally requires verified upstream, downstream and fibre dependencies. VIP, Microsoft 365, portal.korenet.cloud and tenant.korenet.cloud are explicit targets. Older identifier aliases continue to resolve for compatibility.
+
+Omega7777 now groups every explicit modifier into Skills777 and Tiers777, with mandatory reconciliation of all authoritative capabilities, skills, levels, tiers and variants. Restricted, unknown and retired entries remain inventoried, not activated or certified.
