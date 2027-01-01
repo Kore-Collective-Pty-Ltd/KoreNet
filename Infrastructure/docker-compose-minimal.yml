@@ -23,7 +23,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__FabricDb=${KORENET_SQL_CONNECTION_STRING:?Supply the application SQL connection string}
     depends_on:
-      - postgresql
+      - mssql
     networks:
       - korenet-network
 
