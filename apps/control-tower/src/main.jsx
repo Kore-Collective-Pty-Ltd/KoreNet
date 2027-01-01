@@ -10,7 +10,7 @@ function SourceTable({data}){
   return <div className="table"><div className="th"><span>Control-plane source</span><span>Reported state</span></div>{data.length?data.map(s=><div className="tr" key={s.name}><span>{s.name}{s.evidenceDigest&&<small title={s.evidenceDigest}> · evidence digest</small>}</span><span className={"state "+color(s.status)}>{s.status}</span></div>):<div className="tr">No source observations available.</div>}</div>
 }
 function CombinedProfilePanel(){
-  const[identifier,setIdentifier]=useState("OMEGA7777-EXPANDED");
+  const[identifier,setIdentifier]=useState("ACTIONS777");
   const selected=resolveCombinedProfile(omega7777,identifier);
   const isExpanded=selected.id===omega7777.expanded.id;
   return <section aria-labelledby="combined-title">
@@ -18,7 +18,7 @@ function CombinedProfilePanel(){
     <div className="empty">
       <label htmlFor="combined-profile-select">Target profile</label>{" "}
       <select id="combined-profile-select" className="navSearch" value={identifier} onChange={e=>setIdentifier(e.target.value)}>
-        <option value="OMEGA7777">Omega7777</option><option value="OMEGA7777-EXPANDED">Omega7777 Expanded</option>
+        <option value="OMEGA7777">Omega7777</option><option value="ACTIONS777">Actions777</option>
       </select>
       <p>{selected.id} · {selected.status}</p>
       <p>{omega7777.base.portalSurfaces.length} named portals · {omega7777.base.estateFamilies.length} estate families in scope. Runtime and certification not verified.</p>
@@ -38,8 +38,8 @@ function RolloutPanel(){
  const [kind,setKind]=useState("ESTATE"),[id,setId]=useState(""),[filter,setFilter]=useState("");
  const items=[...omega7777.base.estateFamilies,...omega7777.base.portalSurfaces];
  const uniqueItems=items.filter((x,i)=>items.findIndex(y=>y.id===x.id)===i&&items.filter(y=>y.id===x.id).length===1);
- let plan=null;try{plan=resolveRolloutScope(omega7777,"OMEGA7777-EXPANDED",{kind,id});}catch{}
- return <section><h2>Omega7777 Expanded rollout</h2><div className="empty"><label htmlFor="rollout-scope">Scope </label><select id="rollout-scope" className="navSearch" value={kind} onChange={e=>setKind(e.target.value)}><option value="ESTATE">All estates and fleets</option><option value="ITEM">Single declared item</option></select>{kind==="ITEM"&&<select aria-label="Rollout target" className="navSearch" value={id} onChange={e=>setId(e.target.value)}><option value="">Select a target</option>{uniqueItems.map(i=><option value={i.id} key={i.id}>{i.name}</option>)}</select>}<p>Target catalogue only — no runtime enumeration, dispatch, entitlement, certification or deployment is inferred.</p><input className="navSearch" aria-label="Filter rollout targets" placeholder="Find estate family or portal" value={filter} onChange={e=>setFilter(e.target.value)}/><p>{plan?plan.targets.length+" declared entries in scope":"Select a specific item"}</p><div className="table">{plan?.targets.filter(t=>t.name.toLowerCase().includes(filter.toLowerCase())).map((t,i)=><div className="tr" key={t.id+":"+i}><strong>{t.name}</strong><span className="state muted">{t.state}</span></div>)}</div></div></section>;
+ let plan=null;try{plan=resolveRolloutScope(omega7777,"ACTIONS777",{kind,id});}catch{}
+ return <section><h2>Actions777 rollout</h2><div className="empty"><label htmlFor="rollout-scope">Scope </label><select id="rollout-scope" className="navSearch" value={kind} onChange={e=>setKind(e.target.value)}><option value="ESTATE">All estates and fleets</option><option value="ITEM">Single declared item</option></select>{kind==="ITEM"&&<select aria-label="Rollout target" className="navSearch" value={id} onChange={e=>setId(e.target.value)}><option value="">Select a target</option>{uniqueItems.map(i=><option value={i.id} key={i.id}>{i.name}</option>)}</select>}<p>Target catalogue only — no runtime enumeration, dispatch, entitlement, certification or deployment is inferred.</p><input className="navSearch" aria-label="Filter rollout targets" placeholder="Find estate family or portal" value={filter} onChange={e=>setFilter(e.target.value)}/><p>{plan?plan.targets.length+" declared entries in scope":"Select a specific item"}</p><div className="table">{plan?.targets.filter(t=>t.name.toLowerCase().includes(filter.toLowerCase())).map((t,i)=><div className="tr" key={t.id+":"+i}><strong>{t.name}</strong><span className="state muted">{t.state}</span></div>)}</div></div></section>;
 }
 function App(){
   const[tab,setTab]=useState("overview"),[filter,setFilter]=useState(""),[data,setData]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[stamp,setStamp]=useState("");
