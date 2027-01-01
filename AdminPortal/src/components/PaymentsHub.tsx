@@ -244,7 +244,7 @@ export const PaymentsHub: React.FC<PaymentsHubProps> = ({ token }) => {
           <span><Globe size={12} /> Global Orchestration</span>
           <span><BarChart3 size={12} /> Real-Time Analytics</span>
           <span><Zap size={12} /> Ultra Performance</span>
-          <SovereignTierBadge />
+          <SovereignTierBadge assurance="Payment lifecycle, recipient posting, independent bank evidence" />
         </div>
       </div>
     </div>
