@@ -4,6 +4,7 @@ from pathlib import Path
 
 PROFILE_PATH = Path(__file__).with_name("omega_supreme_estate.v1.json")
 COMBINED_PROFILE_PATH = Path(__file__).with_name("omega7777_profiles.v1.json")
+TRANSACTION_CATALOGUE_PATH = Path(__file__).with_name("payment_routing777_catalogue.v1.json")
 
 
 def load_combined_profiles():
@@ -17,14 +18,24 @@ def load_combined_profiles():
     return data
 
 
+def transaction_catalogue_projection():
+    try:
+        data = json.loads(TRANSACTION_CATALOGUE_PATH.read_text(encoding="utf-8"))
+        if data.get("schema") != "korenet.payment-routing777/v1" or data["policy"]["defaultDeny"] is not True:
+            raise ValueError("Invalid routing catalogue")
+        return data
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"status": "UNAVAILABLE", "groups": []}
+
+
 def resolve_combined_profile(identifier):
     """Resolve descriptive target metadata only; never activate a modifier."""
     data = load_combined_profiles()
     if not isinstance(identifier, str):
         raise ValueError("Unknown combined profile identifier")
     normalized = identifier.strip().casefold()
-    for entry in (data["base"], data["expanded"], *data["base"]["groups"]):
-        if normalized in {entry["id"].casefold(), entry["displayName"].casefold(), *(alias.casefold() for alias in entry.get("aliases", []))}:
+    for entry in (data["base"], data["expanded"], *data["base"]["groups"], *transaction_catalogue_projection()["groups"]):
+        if normalized in {entry["id"].casefold(), entry.get("displayName", entry.get("name", "")).casefold(), *(alias.casefold() for alias in entry.get("aliases", []))}:
             return {"selected": {**entry, "status": entry.get("status", "DESIGN_SCOPE_ONLY")}, "base": data["base"], "policy": data["policy"]}
     raise ValueError("Unknown combined profile identifier")
 
@@ -41,6 +52,7 @@ def estate_profile_projection():
             "status": "DESIGN_SCOPE_ONLY",
             "profileId": data["profileId"],
             "combinedProfiles": load_combined_profiles(),
+            "transactionCatalogue777": transaction_catalogue_projection(),
             "standards": data["standards"],
             "modes": data["modes"],
             "editionOverlays": data["editionOverlays"],
