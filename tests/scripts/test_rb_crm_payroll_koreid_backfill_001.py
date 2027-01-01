@@ -312,24 +312,43 @@ def test_rejects_non_unique_or_incomplete_allocations(
 @pytest.mark.parametrize(
     "other",
     [
-        ("a@example.invalid", "INACTIVE", OTHER_KORE_ID),
-        ("a@example.invalid", "ACTIVE", OTHER_KORE_ID),
-        ("b@example.invalid", "ACTIVE", KORE_ID),
+        ("a@example.invalid", "INACTIVE", OTHER_KORE_ID, False),
+        ("a@example.invalid", "ACTIVE", OTHER_KORE_ID, True),
+        ("b@example.invalid", "ACTIVE", KORE_ID, True),
+        ("a@example.invalid\u00a0", "INACTIVE", OTHER_KORE_ID, False),
+        (" A@example.invalid\t", "ACTIVE", OTHER_KORE_ID, True),
     ],
 )
 def test_existing_links_cannot_be_reused(other):
-    rows = {1: ("a@example.invalid", "ACTIVE", None), 2: other}
+    rows = {1: ("a@example.invalid", "ACTIVE", None, True), 2: other}
     with pytest.raises(SystemExit):
         backfill.select_matches(rows, {"a@example.invalid": KORE_ID})
 
 
 def test_only_active_unlinked_rows_count_and_repeat_is_noop():
     rows = {
-        1: ("a@example.invalid", "ACTIVE", " "),
-        2: ("b@example.invalid", "INACTIVE", None),
-        3: (None, "ACTIVE", None),
+        1: ("a@example.invalid", "ACTIVE ", " ", True),
+        2: ("b@example.invalid", "INACTIVE", None, False),
+        3: (None, "ACTIVE", None, True),
     }
     mapping = {"a@example.invalid": KORE_ID, "b@example.invalid": OTHER_KORE_ID}
     assert backfill.select_matches(rows, mapping) == ({1: KORE_ID}, 1)
-    rows[1] = ("a@example.invalid", "ACTIVE", KORE_ID)
+    rows[1] = ("a@example.invalid", "ACTIVE ", KORE_ID, True)
     assert backfill.select_matches(rows, mapping) == ({}, 1)
+
+
+def test_sql_eligibility_and_raw_address_are_preserved_in_snapshot():
+    class Cursor:
+        def execute(self, query):
+            assert "CASE WHEN status = N'ACTIVE' THEN 1 ELSE 0 END" in query
+            assert "SELECT id, email, status, kore_id" in query
+
+        def fetchall(self):
+            return [(1, " A@example.invalid ", "ACTIVE ", None, 1)]
+
+    snapshot = backfill.roster_snapshot(Cursor())
+    assert snapshot == {1: (" A@example.invalid ", "ACTIVE ", None, True)}
+    assert backfill.select_matches(snapshot, {"a@example.invalid": KORE_ID}) == (
+        {1: KORE_ID},
+        0,
+    )

@@ -5,7 +5,8 @@ Copy an already-issued KoreID to the active payroll row that uniquely matches
 the employee's email address.
 
 It never mints an identity. Issuance is a separate governed act, and an employee
-with no ACTIVE allocation record keeps an empty kore_id and is reported. The approved mapping must also agree with the active registry claim for the
+with no ACTIVE allocation record keeps an empty kore_id and is reported. The
+approved mapping must also agree with the active registry claim for the
 immutable employee ID. Never infer identity from a name or address alone.
 """
 import csv
@@ -30,10 +31,10 @@ REQUESTED_ACTION = "BACKFILL_CRM_PAYROLL_KOREID"
 # Azure SQL: the CRM payroll roster lives in the crm schema of KoreNetProd.
 TABLE = "crm.crm_payroll_employees"
 EMPTY_KORE_ID = "NULLIF(TRIM(COALESCE(kore_id, N'')), N'') IS NULL"
-# PostgreSQL text comparison is case-sensitive; the Azure SQL default collation
-# is not (and folds some distinct characters together). The address key is
-# compared under a binary collation so matching stays exactly as strict.
-EMAIL_KEY = "LOWER(TRIM(email)) COLLATE Latin1_General_100_BIN2"
+# The locked snapshot preserves the raw address. Allocation matching and
+# collision detection use one Unicode-aware normalization function; the guarded
+# write uses the original address and row key, not the normalized match key.
+RAW_EMAIL_KEY = "email COLLATE Latin1_General_100_BIN2"
 
 # Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
 # string naming any other database cannot silently redirect the write.
@@ -68,6 +69,11 @@ def connect_sql(raw: str):
     return _sql_connect(raw, autocommit=False, timeout=30, database=DATABASE)
 
 
+def normalize_email(email: str | None) -> str:
+    """Use the same normalization for allocation and all payroll rows."""
+    return (email or "").strip().lower()
+
+
 def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
     """Read the allocation export, binding it to the reviewed SHA-256."""
     try:
@@ -87,7 +93,7 @@ def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
     for row in reader:
         if None in row or None in row.values():
             fail("invalid allocation CSV row")
-        email = (row.get("email") or "").strip().lower()
+        email = normalize_email(row.get("email"))
         kore_id = (row.get("kore_id") or "").strip()
         status = (row.get("status") or "").strip().upper()
         if status != "ACTIVE":
@@ -106,38 +112,42 @@ def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
 def roster_snapshot(cursor):
     """Keep the minimum comparison fields inside the locked transaction."""
     cursor.execute(
-        f"""SELECT id, {EMAIL_KEY}, status, kore_id
+        f"""SELECT id, email, status, kore_id,
+                   CASE WHEN status = N'ACTIVE' THEN 1 ELSE 0 END AS is_active
             FROM {TABLE}"""
     )
     rows = {}
-    for key, email, status, identity in cursor.fetchall():
+    for key, email, status, identity, is_active in cursor.fetchall():
         if key is None or key in rows:
             fail("payroll row key is missing or duplicated")
-        rows[key] = (email, status, identity)
+        rows[key] = (email, status, identity, bool(is_active))
     return rows
 
 
 def select_matches(before, mapping):
     # Include inactive and populated rows in collision checks, never in writes.
-    counts = Counter(email for email, _, _ in before.values() if email)
+    counts = Counter(
+        normalize_email(email) for email, _, _, _ in before.values() if email
+    )
     linked = {
         identity.strip().casefold()
-        for _, _, identity in before.values()
+        for _, _, identity, _ in before.values()
         if identity and identity.strip()
     }
     eligible = {}
     missing = 0
-    for key, (email, status, identity) in before.items():
-        if status != "ACTIVE" or (identity and identity.strip()):
+    for key, (email, _, identity, is_active) in before.items():
+        if not is_active or (identity and identity.strip()):
             continue
         missing += 1
-        if email not in mapping:
+        normalized = normalize_email(email)
+        if normalized not in mapping:
             continue
-        if counts[email] != 1:
+        if counts[normalized] != 1:
             fail("mapped address is shared across payroll rows")
-        if mapping[email].casefold() in linked:
+        if mapping[normalized].casefold() in linked:
             fail("mapped identity is already assigned to another payroll row")
-        eligible[key] = mapping[email]
+        eligible[key] = mapping[normalized]
     return eligible, missing - len(eligible)
 
 
@@ -240,7 +250,7 @@ def main() -> None:
 
             verify_claims(cursor, tenant, eligible)
             populated_before = sum(
-                bool(value and value.strip()) for _, _, value in before.values()
+                bool(value and value.strip()) for _, _, value, _ in before.values()
             )
 
             if parameters.get("execute") is not True:
@@ -263,12 +273,12 @@ def main() -> None:
             updated = 0
             expected = before.copy()
             for key, kore_id in eligible.items():
-                email, status, _ = before[key]
+                email, status, _, is_active = before[key]
                 cursor.execute(
                     f"""
                     UPDATE {TABLE}
                     SET kore_id = ?, updated_at = ?
-                    WHERE id = ? AND {EMAIL_KEY} = ? AND status = N'ACTIVE'
+                    WHERE id = ? AND {RAW_EMAIL_KEY} = ? AND status = N'ACTIVE'
                       AND {EMPTY_KORE_ID}
                     """,
                     (kore_id, now, key, email),
@@ -276,7 +286,7 @@ def main() -> None:
                 if cursor.rowcount != 1:
                     fail("expected exactly one affected payroll row")
                 updated += 1
-                expected[key] = (email, status, kore_id)
+                expected[key] = (email, status, kore_id, is_active)
 
             # A timestamp filter can miss rows if SQL rounds the write time.
             # Compare every assignment, including rows outside the eligible set.

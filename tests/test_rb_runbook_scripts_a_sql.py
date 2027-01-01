@@ -591,10 +591,10 @@ def test_payroll_backfill_writes_only_the_mapped_identity(
         [
             ("crm.crm_payroll_employees WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
             (
-                "SELECT id, LOWER(TRIM(email)) COLLATE Latin1_General_100_BIN2",
+                "SELECT id, email, status, kore_id",
                 [
-                    R(1, "a@korenet.cloud", "ACTIVE", None),
-                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+                    R(1, "a@korenet.cloud", "ACTIVE ", None, 1),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
                 ],
                 -1,
             ),
@@ -603,8 +603,8 @@ def test_payroll_backfill_writes_only_the_mapped_identity(
             (
                 "SELECT id,",
                 [
-                    R(1, "a@korenet.cloud", "ACTIVE", KORE_ID),
-                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+                    R(1, "a@korenet.cloud", "ACTIVE ", KORE_ID, 1),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
                 ],
                 -1,
             ),
@@ -630,7 +630,7 @@ def test_payroll_backfill_dry_run_rolls_back(
             ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
             (
                 "SELECT id,",
-                [R(1, "a@korenet.cloud", "ACTIVE", None), R(2, None, "ACTIVE", None)],
+                [R(1, "a@korenet.cloud", "ACTIVE", None, 1), R(2, None, "ACTIVE", None, 1)],
                 -1,
             ),
             ("WITH claims AS", [R(1, KORE_ID)], -1),
@@ -656,8 +656,8 @@ def test_payroll_backfill_refuses_duplicate_addresses(
             (
                 "SELECT id,",
                 [
-                    R(1, "a@korenet.cloud", "ACTIVE", None),
-                    R(2, "a@korenet.cloud", "ACTIVE", None),
+                    R(1, "a@korenet.cloud", "ACTIVE", None, 1),
+                    R(2, "a@korenet.cloud\u00a0", "INACTIVE", None, 0),
                 ],
                 -1,
             ),
@@ -673,12 +673,12 @@ def test_payroll_backfill_refuses_duplicate_addresses(
     [
         [],
         [
-            R(1, "a@korenet.cloud", "ACTIVE", "WRONG"),
-            R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+            R(1, "a@korenet.cloud", "ACTIVE", "WRONG", 1),
+            R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
         ],
         [
-            R(1, "a@korenet.cloud", "ACTIVE", KORE_ID),
-            R(2, "b@korenet.cloud", "ACTIVE", "CHANGED"),
+            R(1, "a@korenet.cloud", "ACTIVE", KORE_ID, 1),
+            R(2, "b@korenet.cloud", "ACTIVE", "CHANGED", 1),
         ],
     ],
 )
@@ -694,8 +694,8 @@ def test_payroll_backfill_rolls_back_bad_readback(
             (
                 "SELECT id,",
                 [
-                    R(1, "a@korenet.cloud", "ACTIVE", None),
-                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING"),
+                    R(1, "a@korenet.cloud", "ACTIVE", None, 1),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
                 ],
                 -1,
             ),
@@ -859,7 +859,7 @@ def test_payroll_requires_exact_registry_claim(
         payroll,
         [
             ("WITH (TABLOCKX, HOLDLOCK)", [R(1)], -1),
-            ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", None)], -1),
+            ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", None, 1)], -1),
             ("WITH claims AS", claims, -1),
         ],
     )
