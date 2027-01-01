@@ -1,8 +1,6 @@
 import React from 'react';
 import { SOVEREIGN_TIER_LABEL } from '../constants/sovereignProfile';
 
-export const SovereignTierBadge: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
-  <span className="sovereign-tier-badge" title={SOVEREIGN_TIER_LABEL}>
-    {compact ? 'Prime Infinity+++' : `Prime Infinity+++ · ${SOVEREIGN_TIER_LABEL}`}
-  </span>
-);
+export const SovereignTierBadge: React.FC<{ compact?: boolean; assurance?: string }> = ({ compact = false, assurance = 'Resource-specific evidence, authorization, independent finality and governed release' }) =>
+  compact ? <span className="sovereign-tier-badge" data-omega-estate-profile="omega-supreme-estate-v1" title={SOVEREIGN_TIER_LABEL + ' · Target: Omega Supreme / OmniFinal; not certification'}>Omega Supreme / OmniFinal</span>
+  : (<details data-omega-estate-profile="omega-supreme-estate-v1" style={{margin:"12px 0",padding:"10px 14px",border:"1px solid #b89352",borderRadius:8,background:"#111827",color:"#f0e8d8",lineHeight:1.5,fontSize:13,maxWidth:"100%",overflowWrap:"anywhere"}}><summary style={{cursor:"pointer",color:"#e6c487",fontWeight:650}}>Omega Supreme Quantum Nexus Totality / OmniFinal — target profile</summary><p style={{margin:"8px 0"}}>Omega111 Apex Elite Supreme Totality · Omega777 Full Master Sovereign · Primeval Grandmaster · Omega Supreme Quantum Nexus Totality · OmniFinal</p><p style={{margin:"8px 0"}}>OneKore · KoreOne · Passport · Symbolic · Universal · Omniversal · World Expert · Advanced Enterprise</p><p style={{margin:"8px 0"}}>Assurance focus: {assurance}.</p><p style={{margin:"8px 0"}}>Configured design scope only. Runtime, authority and finality require independent evidence.</p></details>);
