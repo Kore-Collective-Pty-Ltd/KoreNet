@@ -53,5 +53,29 @@ def validate(root=ROOT):
     assert all(combined["policy"][key] is False for key in ("grantsAuthorization","certifies","executesFinancialOperations","startsGT0","claimsLegalSovereignty","claimsDeployment"))
     return {"combined_profile":combined["base"]["id"],"expanded_profile":combined["expanded"]["id"],"modifier_count":len(members),"expansion_targets":len(combined["expanded"]["targets"]),"named_portals":len(portals),"shared_ux_consumers":len(data["sharedUxConsumers"]),"families_requiring_enumeration":len(families),"runtime_verified":0}
 
+def validate_rollout_scope():
+    import sys
+    sys.path.insert(0,str(ROOT / "services/shared"))
+    from omega_supreme_portal_profile import resolve_rollout_scope, entitlement_acceptance_requirements, estate_profile_projection
+    estate = resolve_rollout_scope("Omega7777 Expanded", {"kind":"ESTATE"})
+    assert estate["executionAuthorized"] is False
+    assert len(estate["targets"]) == 91
+    assert len({target["id"] for target in estate["targets"]}) == len(estate["targets"])
+    assert all(target["state"] == "ENUMERATION_AND_EVIDENCE_REQUIRED" for target in estate["targets"])
+    item = resolve_rollout_scope("Omega7777 Expanded", {"kind":"ITEM", "id":"treasury-hub"})
+    assert [target["id"] for target in item["targets"]] == ["treasury-hub"]
+    for scope in (None, {}, {"kind":"ITEM","id":"unknown"}):
+        try:
+            resolve_rollout_scope("Omega7777 Expanded",scope)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Invalid or missing rollout scope accepted")
+    requirements = entitlement_acceptance_requirements()
+    assert requirements["defaultDeny"] and requirements["automaticGrant"] is False
+    assert requirements["executionAuthorized"] is False
+    assert estate_profile_projection()["entitlementAcceptance"] == requirements
+    return {"explicit_estate_entries":len(estate["targets"]), "single_item_scope_verified":True, "execution_authorized":False}
+
 if __name__=="__main__":
-    print(json.dumps(validate(),sort_keys=True))
+    print(json.dumps({**validate(),**validate_rollout_scope()},sort_keys=True))
