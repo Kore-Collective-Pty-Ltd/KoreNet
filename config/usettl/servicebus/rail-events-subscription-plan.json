@@ -21,10 +21,10 @@
       "LEAVE_UNFILTERED_NO_CONSUMER": 1
     },
     "withAnomalies": 0,
-    "members": 80,
+    "members": 97,
     "membersByCanonicalStatus": {
-      "NO_SUBSCRIPTION_AND_NO_CONSUMER": 6,
-      "SUBSCRIPTION_LIVE": 74
+      "NO_SUBSCRIPTION_AND_NO_CONSUMER": 7,
+      "SUBSCRIPTION_LIVE": 90
     }
   },
   "subscriptions": [
@@ -6233,6 +6233,197 @@
       "bic": "ANDILEJJ",
       "membership": "ADMITTED",
       "canonicalSubscription": "andile-ledger-sync",
+      "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
+      "aliasSubscriptions": [],
+      "bankKeys": []
+    },
+    {
+      "bankNodeId": "deutsche-bank-deutdeff",
+      "bic": "DEUTDEFF",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "deutsche-bank-deutdeff-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "DEUTSCHE_BANK_DEUTDEFF"
+      ]
+    },
+    {
+      "bankNodeId": "anz",
+      "bic": "ANZBAU3M",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "anz-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "ANZ"
+      ]
+    },
+    {
+      "bankNodeId": "commonwealth-bank",
+      "bic": "CTBAAU2S",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "commonwealth-bank-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "COMMONWEALTH_BANK"
+      ]
+    },
+    {
+      "bankNodeId": "westpac",
+      "bic": "WPACAU2S",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "westpac-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "WESTPAC"
+      ]
+    },
+    {
+      "bankNodeId": "bank-of-china",
+      "bic": "BKCHCNBJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "bank-of-china-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "BANK_OF_CHINA"
+      ]
+    },
+    {
+      "bankNodeId": "hsbc-hong-kong",
+      "bic": "HSBCHKHH",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "hsbc-hong-kong-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "HSBC_HK"
+      ]
+    },
+    {
+      "bankNodeId": "mufg",
+      "bic": "BOTKJPJT",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "mufg-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "MUFG"
+      ]
+    },
+    {
+      "bankNodeId": "mizuho",
+      "bic": "MHCBJPJT",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "mizuho-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "MIZUHO"
+      ]
+    },
+    {
+      "bankNodeId": "citibank-uganda",
+      "bic": "CITIUGKA",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "citibank-uganda-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "CITIBANK_UGANDA"
+      ]
+    },
+    {
+      "bankNodeId": "dfcu-uganda",
+      "bic": "DFCUUGKA",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "dfcu-uganda-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "DFCU_UGANDA"
+      ]
+    },
+    {
+      "bankNodeId": "eml-mutual",
+      "bic": "EMLMZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "eml-mutual-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [
+        "eml-mutual-emlg-ledger-sync"
+      ],
+      "bankKeys": [
+        "EML_MUTUAL_BANK"
+      ]
+    },
+    {
+      "bankNodeId": "equity-uganda",
+      "bic": "EQBLUGKA",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "equity-uganda-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "EQUITY_UGANDA"
+      ]
+    },
+    {
+      "bankNodeId": "standardchartered",
+      "bic": "SCBLZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "standardchartered-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [
+        "standardchartered-scbl-ledger-sync"
+      ],
+      "bankKeys": [
+        "STANDARD_CHARTERED"
+      ]
+    },
+    {
+      "bankNodeId": "stanlib",
+      "bic": "SLIBZAJJ",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "stanlib-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [
+        "stanlib-stan-ledger-sync"
+      ],
+      "bankKeys": [
+        "STANLIB"
+      ]
+    },
+    {
+      "bankNodeId": "bdo",
+      "bic": "BNORPHMM",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "bdo-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "BDO"
+      ]
+    },
+    {
+      "bankNodeId": "ubs",
+      "bic": "UBSWCHZH",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "ubs-ledger-sync",
+      "canonicalStatus": "SUBSCRIPTION_LIVE",
+      "aliasSubscriptions": [],
+      "bankKeys": [
+        "UBS"
+      ]
+    },
+    {
+      "bankNodeId": "sbs-eswatini",
+      "bic": "SBSWSZMB",
+      "membership": "ADMITTED",
+      "canonicalSubscription": "sbs-eswatini-ledger-sync",
       "canonicalStatus": "NO_SUBSCRIPTION_AND_NO_CONSUMER",
       "aliasSubscriptions": [],
       "bankKeys": []
