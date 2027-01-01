@@ -109,7 +109,7 @@ namespace KoreNet.API.Services.Gateway
             // and the downstream fails closed, never fake-OK.
             var agentKey = Environment.GetEnvironmentVariable("SOVEREIGN_GATEWAY_AGENT_KEY")
                 ?? Environment.GetEnvironmentVariable("KORENET_AGENT_AUTH_KEY");
-            if (!string.IsNullOrWhiteSpace(agentKey))
+            if (ep.SendAgentKey && !string.IsNullOrWhiteSpace(agentKey))
                 req.Headers.TryAddWithoutValidation("X-Api-Key", agentKey.Trim());
 
             try
