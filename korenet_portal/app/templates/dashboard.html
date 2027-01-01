@@ -14,7 +14,18 @@
   <p style="margin-top: 12px;">{{ freshness_badge(generated_at_iso, now, label='Snapshot as of') }}</p>
   {% endif %}
 </section>
-
+<details data-omega-estate-profile="omega-supreme-estate-v1" style="padding:12px;margin:12px 0;border:1px solid #b89352;border-radius:8px;">
+  <summary>{{ omega_profile.base.displayName }} / {{ omega_profile.expanded.displayName }} — target profile</summary>
+  <p>Design scope only. Runtime, certification, entitlements and deployment not verified.</p>
+  {% for group in omega_profile.base.groups %}
+  <details><summary>{{ group.displayName }} ({{ group.members|length }})</summary><p>{{ group.members|join(" · ") }}</p></details>
+  {% endfor %}
+  <details><summary>Actions777 acceptance targets</summary><ul>
+    {% for target in omega_profile.expanded.targets %}
+    <li>{{ target.name }}: {{ target.state }} — {{ target.evidence }}</li>
+    {% endfor %}
+  </ul></details>
+</details>
 {% if t.activation_state == 'ACTIVE' %}
 <div class="grid-4">
   <div class="card"><h3>Cert</h3>
