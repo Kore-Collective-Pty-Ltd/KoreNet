@@ -812,7 +812,16 @@ if (koreNetSql.TrustServerCertificate ||
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>((sp, options) =>
 {
-    options.UseSqlServer(koreNetSql.ConnectionString);
+    options.UseSqlServer(koreNetSql.ConnectionString, sqlOptions =>
+    {
+        // Bounded, jittered retry inside EF so optimistic-concurrency and transient
+        // failures on shared hot rows (e.g. fabric.settlement_transactions.metadata)
+        // retry here instead of propagating into outer requeue loops.
+        sqlOptions.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(15), errorNumbersToAdd: null);
+        // Smaller SaveChanges batches shorten per-transaction lock hold time; the
+        // monolith's ~200-entity batches were a convoy amplifier under write storms.
+        sqlOptions.MaxBatchSize(25);
+    });
     // KoreNetDbContext is the single EF instance per scope (FabricDbContext forwards
     // to it below), so the same ISaveChangesInterceptor pipeline AddFabricData wires
     // for FabricDbContext (e.g. OmegaFinalVaultMirrorInterceptor Stage C dual-write)
