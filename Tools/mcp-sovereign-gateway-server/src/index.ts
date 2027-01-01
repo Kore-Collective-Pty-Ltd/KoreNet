@@ -2269,7 +2269,7 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2279,7 +2279,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(
@@ -2289,7 +2289,7 @@ function createMcpServer(): McpServer {
           `/v1.0/applications`,
           readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
           'No automatic consent, grant, approval or revocation',
-          await entraEntitlementOperation(operation, args, corrId),
+          await entraEntitlementOperation(operation, callerBoundEntitlementArgs(operation,args), corrId),
         ));
       },
     );
@@ -3946,6 +3946,24 @@ async function goLiveDispatch(name:string,args:Record<string,unknown>,corrId:str
   return toolResult(corrId,'AUTHORIZED_DELEGATE','mcp-golive',name,'ALLOW_READ','Fixed read-only GO LIVE observation, not a release approval',value);
 }
 
+// Entitlement tools operate on the verified delegated caller only. A user-supplied
+// principal or claims object cannot establish identity or validate a role grant.
+function callerBoundEntitlementArgs(operation: EntitlementOperation, args: Record<string, unknown>) {
+  const claims=callerContext.getStore()?.verifiedClaims;
+  const access=gatewayAccessModes();
+  if (!access.delegatedIdentityVerified || !access.read.scopePresent || typeof claims?.oid!=='string' || typeof claims.tid!=='string') {
+    throw new Error('Verified delegated KoreNet.Read required for entitlement metadata');
+  }
+  if ((args.principalId!==undefined && args.principalId!==claims.oid) || (args.tenantId!==undefined && args.tenantId!==claims.tid)) {
+    throw new Error('Entitlement scope must match the delegated principal and tenant');
+  }
+  const bound:Record<string,unknown>={principalId:claims.oid,tenantId:claims.tid};
+  if (operation==='entra.entitlement.validate') {
+    Object.assign(bound,{tokenTenantId:claims.tid,audience:claims.aud,issuer:claims.iss,scopes:claims.scp,roles:claims.roles,exp:claims.exp});
+  }
+  return bound;
+}
+
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   if (name.startsWith('entra.entitlement.')) {
     const readOnly = ['entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan', 'entra.entitlement.validate', 'entra.entitlement.approval_status', 'entra.entitlement.reconcile', 'entra.entitlement.audit'].includes(name);
@@ -3956,7 +3974,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       '/v1.0/applications',
       readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
       'No automatic consent, grant, approval or revocation',
-      await entraEntitlementOperation(name as EntitlementOperation, args, corrId),
+      await entraEntitlementOperation(name as EntitlementOperation, callerBoundEntitlementArgs(name as EntitlementOperation,args), corrId),
     );
   }
   switch (name) {
