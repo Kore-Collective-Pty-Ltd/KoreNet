@@ -36,15 +36,15 @@ export const domains = Object.freeze([
  {id:"warroom",name:"War Room",scope:"Incident triage and remediation status",sources:["gateways.convergence","crypto.health"]}
 ]);
 export function validateSnapshot(value){
- if(!value || !Array.isArray(value.sections) || !value.convergence || !Array.isArray(value.convergence.missing)) throw new Error("Invalid or incomplete snapshot contract");
+ if(!value || !Array.isArray(value.sections) || (value.convergence!==null && (!value.convergence || !Array.isArray(value.convergence.missing)))) throw new Error("Invalid or incomplete snapshot contract");
  const ids=new Set();
  const sections=value.sections.map(s=>{
    if(!s || typeof s.name!=="string" || !s.name.trim() || ids.has(s.name) || !["RESPONSE_RECEIVED","UNAVAILABLE","ERROR"].includes(s.status)) throw new Error("Invalid source observation");
    ids.add(s.name);
-   return {name:s.name,status:s.status};
+   return {name:s.name,status:s.status,evidenceDigest:typeof s.evidenceDigest==='string'&&/^[a-f0-9]{64}$/.test(s.evidenceDigest)?s.evidenceDigest:null};
  });
- if(value.convergence.missing.some(x=>typeof x!=="string" || !x.trim())) throw new Error("Invalid missing registration entry");
- return {sections, convergence:{missing:[...new Set(value.convergence.missing)]}};
+ if(value.convergence?.missing.some(x=>typeof x!=="string" || !x.trim())) throw new Error("Invalid missing registration entry");
+ return {sections, convergence:value.convergence===null?null:{missing:[...new Set(value.convergence.missing)]}, execution:validateExecutionRead(value.execution), correlationId:typeof value.correlationId==="string"?value.correlationId:"", observedAt:typeof value.observedAt==="string"?value.observedAt:""};
 }
 export function domainObservations(domain, snapshot){
  return domain.sources.map(name=>snapshot?.sections.find(s=>s.name===name) ?? {name,status:"NOT_VERIFIED"});
@@ -68,4 +68,24 @@ export function resolveCombinedProfile(descriptor, identifier) {
     if([entry.id,entry.displayName,...entry.aliases].some(alias=>alias.toLowerCase()===normalized)) return entry;
   }
   throw new Error("Unknown combined profile identifier");
+}
+
+const readStates=new Set(["OBSERVED","NOT_PRESENT","NOT_VERIFIED"]);
+export function validateExecutionRead(value){
+ const fallback={delegatedRead:"NOT_VERIFIED",delegatedWrite:"NOT_VERIFIED",delegatedExecute:"NOT_VERIFIED",configuration:"NOT_VERIFIED",transportAndRegistry:"NOT_VERIFIED",operatorEntitlement:"NOT_VERIFIED",dedicatedExecutionBinding:"NOT_VERIFIED",pnrPreflight:"NOT_VERIFIED",signedApproval:"REQUIRED",financialExecution:"NOT_AVAILABLE_HERE",executionAttempted:false,runbooks:[]};
+ if(value==null)return fallback;
+ if(value.executionAttempted!==false || value.operatorEntitlement!=="NOT_VERIFIED" || value.dedicatedExecutionBinding!=="NOT_VERIFIED" || value.pnrPreflight!=="NOT_VERIFIED" || value.signedApproval!=="REQUIRED" || value.financialExecution!=="NOT_AVAILABLE_HERE") throw new Error("Invalid read-only executor observation");
+ for(const k of ["delegatedRead","delegatedWrite","delegatedExecute"]) if(!readStates.has(value[k]))throw new Error("Invalid scope observation");
+ if(!["NOT_ENABLED","CONFIGURED_NOT_VERIFIED","NOT_VERIFIED"].includes(value.configuration)||!["OBSERVED_READY","NOT_READY","NOT_VERIFIED"].includes(value.transportAndRegistry))throw new Error("Invalid execution readiness");
+ if(!Array.isArray(value.runbooks)||value.runbooks.some(r=>typeof r.id!=="string"||!/^RB-[A-Z0-9-]{1,100}$/.test(r.id)||typeof r.registryExecutable!=="boolean"))throw new Error("Invalid runbook observation");
+ const digest=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v)?v:null;
+ return {...fallback,delegatedRead:value.delegatedRead,delegatedWrite:value.delegatedWrite,delegatedExecute:value.delegatedExecute,configuration:value.configuration,transportAndRegistry:value.transportAndRegistry,runbooks:value.runbooks.map(r=>({id:r.id,registryExecutable:r.registryExecutable})),readinessDigest:digest(value.readinessDigest),requirementsDigest:digest(value.requirementsDigest)};
+}
+export function resolveRolloutScope(descriptor,identifier,scope){
+ const selected=resolveCombinedProfile(descriptor,identifier);
+ if(!scope||!["ESTATE","ITEM"].includes(scope.kind))throw new Error("Explicit rollout scope required");
+ const items=[...descriptor.base.estateFamilies,...descriptor.base.portalSurfaces];
+ const targets=scope.kind==="ESTATE"?items:items.filter(i=>i.id===scope.id);
+ if(!targets.length||scope.kind==="ITEM"&&targets.length!==1)throw new Error("Unknown or ambiguous rollout target");
+ return {profile:selected.id,kind:scope.kind,targets:targets.map(x=>({id:x.id,name:x.name,state:"ENUMERATION_AND_EVIDENCE_REQUIRED"})),executionAuthorized:false};
 }
