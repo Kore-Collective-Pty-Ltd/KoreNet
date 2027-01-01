@@ -186,6 +186,22 @@ spec:
                 secretKeyRef:
                   name: mcp-sovereign-gateway-secrets
                   key: fabric-facade-lick-key
+            # K-ALEF/MQSGA read credential. Provision the key under this key id in
+            # kalef-secrets/mcp-lick-keys; until then kalef calls fail closed.
+            - name: KALEF_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: kalef-mcp-token
+                  optional: true
+            - name: KALEF_MCP_LICK_KEY_ID
+              value: "agent:mcp-sovereign-gateway"
+            - name: KALEF_MCP_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-sovereign-gateway-secrets
+                  key: kalef-mcp-lick-key
+                  optional: true
             # Entra exposes the admin-only delegated scope. Allow explicit
             # OAuth requests without adding it to the default scopes.
             - name: KORENET_EXECUTE_SCOPE_REGISTERED

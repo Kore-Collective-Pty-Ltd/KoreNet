@@ -19,6 +19,7 @@ RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
 COPY KoreNet.API/ KoreNet.API/
 COPY Common.Fabric/ Common.Fabric/
 COPY Fabric.Data/ Fabric.Data/
+COPY config/fleet/mcp-hub.json config/fleet/
 
 # Build
 WORKDIR "/src/KoreNet.API"

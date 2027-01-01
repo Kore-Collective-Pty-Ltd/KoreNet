@@ -26,26 +26,6 @@ def test_bank_mcp_hub_and_api_router_registrations_match() -> None:
     assert hub_entry["type"] == "http"
     assert _upstream_url(hub_entry["url"]) == MCP_URL
 
-    registry = (
-        REPO_ROOT
-        / "KoreNet.API"
-        / "Services"
-        / "Gateway"
-        / "SovereignEndpointRegistry.cs"
-    ).read_text(encoding="utf-8")
-    bank_entry = re.search(
-        r'new\(\) \{ Key = "bank",(?P<body>.*?)\},',
-        registry,
-        flags=re.DOTALL,
-    )
-
-    assert bank_entry is not None
-    body = bank_entry.group("body")
-    assert "Kind = SovereignSurfaceKind.Mcp" in body
-    assert 'BaseUrlEnvVar = "MCP_BANK_URL"' in body
-    assert f'DefaultBaseUrl = "{MCP_URL}"' in body
-    assert "read-only" in body.lower()
-
     runtime_hub = json.loads(
         (REPO_ROOT / "config" / "fleet" / "mcp-hub.json").read_text(encoding="utf-8")
     )
@@ -57,6 +37,14 @@ def test_bank_mcp_hub_and_api_router_registrations_match() -> None:
     assert runtime_entry["defaultBaseUrl"] == MCP_URL
     assert runtime_entry["tier"] == "Read"
     assert runtime_entry["deployed"] is True
+    assert runtime_entry["apiInvoke"] is True
+    assert "read-only" in runtime_entry["description"].lower()
+
+    # The API embeds the hub; there is no second hand-maintained registry.
+    api_project = (REPO_ROOT / "KoreNet.API" / "KoreNet.API.csproj").read_text(
+        encoding="utf-8"
+    )
+    assert r'<EmbeddedResource Include="..\config\fleet\mcp-hub.json"' in api_project
 
     openapi = json.loads(
         (

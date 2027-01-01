@@ -1,3 +1,5 @@
+import { HUB_REGISTRY } from './generated/hubRegistry.js';
+
 // Registry keys and short names backed by a differently named Service.
 // Keep the registry key, identity headers and downstream execution gates intact.
 const SERVICE_ALIASES: Record<string, string> = {
@@ -8,6 +10,8 @@ const SERVICE_ALIASES: Record<string, string> = {
 
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(server)) throw new Error('Invalid fleet MCP server name');
+  const entry = HUB_REGISTRY.find(e => e.key === server);
+  if (entry?.retired) throw new Error(`Fleet MCP server ${server} is retired; use ${entry.replacedBy}`);
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
   // K-ALEF and MQSGA share Service kalef but expose distinct MCP paths
   // (services/kalef/k8s.yaml, config/fleet/mcp-hub.json). Keep overrides
@@ -18,11 +22,13 @@ export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.en
     return [(env[envKey] || canonical).replace(/\/+$/, '')];
   }
   const service = Object.hasOwn(SERVICE_ALIASES, server) ? SERVICE_ALIASES[server] : server;
-  const urls = [env[envKey],
+  // A declared clusterUrl replaces the port/namespace convention, which would
+  // otherwise dial a port the Service does not expose.
+  const urls = [env[envKey], ...(entry?.clusterUrl ? [entry.clusterUrl] : [
     `http://mcp-${service}.korenet-copilot.svc.cluster.local:8080/mcp`,
     // Payments has a declared Service in korenet-copilot only; avoid masking
     // its real failure with a lookup in the unrelated default namespace.
-    server === 'payments' ? undefined : `http://mcp-${service}.default.svc.cluster.local:8080/mcp`];
+    server === 'payments' ? undefined : `http://mcp-${service}.default.svc.cluster.local:8080/mcp`])];
   return [...new Set(urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, '')))];
 }
 

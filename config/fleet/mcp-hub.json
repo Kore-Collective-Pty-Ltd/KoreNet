@@ -1,7 +1,7 @@
 {
   "$schema": "https://korenet.cloud/schemas/mcp-hub.v1.json",
-  "description": "KoreNet single-source-of-truth MCP hub registry. Authoritative list of every sovereign surface the gateway (KoreNet.API SovereignEndpointRegistry) exposes via /api/v1/mcp + control-plane/mesh/memory reads. Scope model 'b': tier=Read is visible fleet-wide (any agent may load/invoke); tier=WriteGated requires an explicit grant and stays behind the state-change gate (confirmation phrase + PNR preflight; writes route via fabric-proxy). deployed=false entries are DOCUMENTED here but EXCLUDED from the served catalog until a live endpoint exists (never advertise a dead server). URLs are env-overridable via baseUrlEnvVar. This file is loaded fail-safe: if absent/invalid the gateway uses its built-in fallback list unchanged.",
-  "version": "1.0.0",
+  "description": "KoreNet canonical sovereign endpoint registry. Embedded into KoreNet.API at build time (SovereignEndpointRegistry) and generated into Tools/mcp-sovereign-gateway-server (npm run registry:generate). Scope model 'b': tier=Read is visible fleet-wide; tier=WriteGated requires an explicit grant and stays behind the state-change gate (confirmation phrase + PNR preflight; writes route via fabric-proxy). deployed=false entries are documented but never served. retired=true entries are tombstones with replacedBy and are never routable. apiInvoke=true permits the API JSON-RPC proxy; catalogue registration alone grants no invoke authority. clusterUrl overrides the gateway's direct-session Service convention. Environment overrides use baseUrlEnvVar and must satisfy the egress host allow-list. Invalid configuration fails closed at startup.",
+  "version": "2.0.0",
   "servers": [
     {
       "key": "benjii-controlplane",
@@ -11,7 +11,7 @@
       "statusPath": "/health",
       "tier": "Read",
       "deployed": true,
-      "description": "Benjii Prime control-plane host (governed orchestration). Verified 2026-11-24 (W3-MCP-HUB): upstream exposes gated writes (memory/remember LICK-sealed, governance/override, incidents, evidence packs, /api/messages) but the gateway serves ControlPlane kind as GET {statusPath} only \u00e2\u20ac\u201d no mutation path via the hub surface; tier Read confirmed."
+      "description": "Benjii Prime control-plane host (governed orchestration). Verified 2026-11-24 (W3-MCP-HUB): upstream exposes gated writes (memory/remember LICK-sealed, governance/override, incidents, evidence packs, /api/messages) but the gateway serves ControlPlane kind as GET {statusPath} only \u2014 no mutation path via the hub surface; tier Read confirmed."
     },
     {
       "key": "mcp-control-plane",
@@ -41,7 +41,7 @@
       "statusPath": "/health",
       "tier": "Read",
       "deployed": true,
-      "description": "Apex Elite master control plane (health and governed topology surface). Verified 2026-11-24 (W3-MCP-HUB): upstream apex-elite exposes gated POST mutations under /api/apex-elite/* (toggles, corridors, connectors, trading/crypto, teams send, eventbus publish, fabric execute, payments) behind a fail-closed service-key write gate, but the gateway serves ControlPlane kind as GET {statusPath} only \u00e2\u20ac\u201d no mutation path via the hub surface; tier Read confirmed."
+      "description": "Apex Elite master control plane (health and governed topology surface). Verified 2026-11-24 (W3-MCP-HUB): upstream apex-elite exposes gated POST mutations under /api/apex-elite/* (toggles, corridors, connectors, trading/crypto, teams send, eventbus publish, fabric execute, payments) behind a fail-closed service-key write gate, but the gateway serves ControlPlane kind as GET {statusPath} only \u2014 no mutation path via the hub surface; tier Read confirmed."
     },
     {
       "key": "pnr",
@@ -77,6 +77,7 @@
       "key": "korenet",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_KORENET_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-korenet.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -86,6 +87,7 @@
       "key": "eventbus",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_EVENTBUS_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-eventbus.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
@@ -95,6 +97,7 @@
       "key": "graph",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_GRAPH_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-graph.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
@@ -104,6 +107,7 @@
       "key": "runbook",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_RUNBOOK_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-runbook-executor.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
@@ -113,6 +117,7 @@
       "key": "payments",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_PAYMENTS_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-payments.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -122,6 +127,7 @@
       "key": "bank",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_BANK_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-bank.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -131,6 +137,7 @@
       "key": "settlement",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_SETTLEMENT_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-settlement.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -140,6 +147,7 @@
       "key": "ull",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_ULL_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-ull.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -149,6 +157,7 @@
       "key": "koreoracle-mcp",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_KOREORACLE_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-koreoracle.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -158,15 +167,17 @@
       "key": "atomic-settlement",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_ATOMIC_SETTLEMENT_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-atomic-settlement.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
-      "description": "Atomic settlement MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are GET reads (getMetrics/getCrossIntegrationStatus/getDocumentStatus/getRuntimeEndpoint/getSwap/getActiveSwaps/getAtomicModuleHealth); atomicSettlement_proposeRunbook returns a gated runbook proposal only \u00e2\u20ac\u201d no state change."
+      "description": "Atomic settlement MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are GET reads (getMetrics/getCrossIntegrationStatus/getDocumentStatus/getRuntimeEndpoint/getSwap/getActiveSwaps/getAtomicModuleHealth); atomicSettlement_proposeRunbook returns a gated runbook proposal only \u2014 no state change."
     },
     {
       "key": "escrow-smart-contracts",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_ESCROW_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -176,6 +187,7 @@
       "key": "control-plane",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_CONTROL_PLANE_RPC_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-control-plane.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
@@ -185,6 +197,7 @@
       "key": "github",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_GITHUB_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-github.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
@@ -194,6 +207,7 @@
       "key": "fabric-proxy",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_FABRIC_PROXY_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-fabric-proxy.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
@@ -202,10 +216,10 @@
     {
       "key": "postgres",
       "kind": "Mcp",
-      "baseUrlEnvVar": "MCP_POSTGRES_URL",
-      "defaultBaseUrl": "https://mcp-sql.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": false,
+      "retired": true,
+      "replacedBy": "sql",
       "description": "RETIRED 2026-10-05 — replaced by 'sql'. PostgreSQL MCP no longer deployed; PG remains quarantine/evidence only."
     },
     {
@@ -221,6 +235,7 @@
       "key": "devin",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_DEVIN_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-devin.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
@@ -230,6 +245,7 @@
       "key": "logicapps",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_LOGICAPPS_URL",
+      "apiInvoke": true,
       "defaultBaseUrl": "https://mcp-logicapps.korenet.cloud/mcp",
       "tier": "WriteGated",
       "deployed": true,
@@ -240,6 +256,7 @@
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_VERIFICATION_URL",
       "defaultBaseUrl": "https://mcp-verification.korenet.cloud/mcp",
+      "clusterUrl": "http://mcp-verification.korenet-copilot.svc.cluster.local/mcp",
       "tier": "Read",
       "deployed": true,
       "description": "KoreNet Verification Suite MCP (read-only platform verification)."
@@ -249,6 +266,7 @@
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_SKILLS_URL",
       "defaultBaseUrl": "https://mcp-skills.korenet.cloud/mcp",
+      "clusterUrl": "http://mcp-skills.korenet-copilot.svc.cluster.local/mcp",
       "tier": "WriteGated",
       "deployed": true,
       "description": "Skills MCP (read catalog; authoring operations remain gated writes)."
@@ -258,6 +276,7 @@
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_TESTING_URL",
       "defaultBaseUrl": "https://mcp-testing.korenet.cloud/mcp",
+      "clusterUrl": "http://mcp-testing.korenet-copilot.svc.cluster.local/mcp",
       "tier": "WriteGated",
       "deployed": true,
       "description": "Testing MCP (read results; execution and result recording remain gated writes)."
@@ -266,8 +285,8 @@
       "key": "fleet-topology",
       "kind": "Mesh",
       "baseUrlEnvVar": "MESH_TOPOLOGY_URL",
-      "defaultBaseUrl": "http://127.0.0.1",
-      "statusPath": "/api/v1/fleet/agents",
+      "defaultBaseUrl": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+      "statusPath": "/api/v1/fleet/agents/heartbeats",
       "tier": "Read",
       "deployed": true,
       "description": "Fleet topology + agent registry (mesh membership)."
@@ -277,7 +296,7 @@
       "kind": "Memory",
       "baseUrlEnvVar": "VECTORMESH_GATEWAY_URL",
       "defaultBaseUrl": "http://benjii-prime.default.svc.cluster.local",
-      "statusPath": "/healthz",
+      "statusPath": "/api/memory/health",
       "tier": "WriteGated",
       "deployed": true,
       "description": "VectorMesh unified durable memory (retrieve is read; write is gated)."
@@ -430,7 +449,7 @@
       "statusPath": "/readyz",
       "tier": "WriteGated",
       "deployed": true,
-      "description": "SHADOW-MODE monetary reasoning (korenet_brain.economic_brain): liquidity/policy/capital/corridor analysis; any execute attempt fails closed to korenet-compliance-errors. econ_getSignals/econ_getAnalyses are read; econ_recordSignal INSERTs signals and econ_analyzeLiquidity/econ_simulatePolicy/econ_optimizeCapital/econ_reasonCorridor persist analyses + publish econ events \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-economic-brain-server/src/index.ts)."
+      "description": "SHADOW-MODE monetary reasoning (korenet_brain.economic_brain): liquidity/policy/capital/corridor analysis; any execute attempt fails closed to korenet-compliance-errors. econ_getSignals/econ_getAnalyses are read; econ_recordSignal INSERTs signals and econ_analyzeLiquidity/econ_simulatePolicy/econ_optimizeCapital/econ_reasonCorridor persist analyses + publish econ events \u2014 tier corrected Read\u2192WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-economic-brain-server/src/index.ts)."
     },
     {
       "key": "simulation",
@@ -440,7 +459,7 @@
       "statusPath": "/readyz",
       "tier": "WriteGated",
       "deployed": true,
-      "description": "Deterministic counterfactual engine (korenet_brain.sim_lab): scenario define/run/compare with exact arithmetic; compute only, no execution. sim_getScenario/sim_listScenarios/sim_getRuns/sim_runAdHoc/sim_compare are read/compute; sim_defineScenario upserts scenarios and sim_run persists runs + publishes sim events \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-simulation-server/src/index.ts)."
+      "description": "Deterministic counterfactual engine (korenet_brain.sim_lab): scenario define/run/compare with exact arithmetic; compute only, no execution. sim_getScenario/sim_listScenarios/sim_getRuns/sim_runAdHoc/sim_compare are read/compute; sim_defineScenario upserts scenarios and sim_run persists runs + publishes sim events \u2014 tier corrected Read\u2192WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-simulation-server/src/index.ts)."
     },
     {
       "key": "kore-library",
@@ -477,10 +496,11 @@
       "kind": "Mcp",
       "baseUrlEnvVar": "SOVEREIGN_GATEWAY_MCP_URL",
       "defaultBaseUrl": "https://mcp-sovereign.korenet.cloud/mcp",
+      "clusterUrl": "http://mcp-sovereign-gateway.korenet-copilot.svc.cluster.local:8080/mcp",
       "statusPath": "/readyz",
       "tier": "WriteGated",
       "deployed": true,
-      "description": "KoreNet Sovereign Intelligence \u00e2\u20ac\u201d ChatGPT-facing MCP plugin (Tools/mcp-sovereign-gateway-server). Governed surface over /api/v1/mcp+controlplane+mesh+memory+fabric+governance; hosts STATE-CHANGING nodedesk.usettl_admit and nodedesk.crossing_create (confirm-phrase gated) plus korenet.mcp_call universal proxy \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-22 (orchestrator evidence: SURFACE-AGENTS). Every tool result carries a \u00c2\u00a72.4 provenance envelope; global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED until a verified external endpoint exists. Public endpoint mcp-sovereign.korenet.cloud; inbound bearer (SOVEREIGN-MCP-AUTH-TOKEN in koreconfigsa) until OAuth 2.1+PKCE."
+      "description": "KoreNet Sovereign Intelligence \u2014 ChatGPT-facing MCP plugin (Tools/mcp-sovereign-gateway-server). Governed surface over /api/v1/mcp+controlplane+mesh+memory+fabric+governance; hosts STATE-CHANGING nodedesk.usettl_admit and nodedesk.crossing_create (confirm-phrase gated) plus korenet.mcp_call universal proxy \u2014 tier corrected Read\u2192WriteGated 2026-11-22 (orchestrator evidence: SURFACE-AGENTS). Every tool result carries a \u00a72.4 provenance envelope; global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED until a verified external endpoint exists. Public endpoint mcp-sovereign.korenet.cloud; inbound bearer (SOVEREIGN-MCP-AUTH-TOKEN in koreconfigsa) until OAuth 2.1+PKCE."
     },
     {
       "key": "korepay",

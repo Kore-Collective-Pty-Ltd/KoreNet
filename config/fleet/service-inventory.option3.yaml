@@ -624,9 +624,9 @@ services:
 
   # ─── MCP Server Fleet (new implementations) ───────────────────────────────
 
-  - key: mcp-postgres
-    aliases: [postgres-mcp]
-    host: mcp-postgres.korenet.cloud
+  - key: mcp-sql
+    aliases: [sql-mcp]
+    host: mcp-sql.korenet.cloud
     namespace: korenet-copilot
     domain: mcp-fleet
     expected:

@@ -610,6 +610,10 @@
       "type": "http",
       "url": "https://mcp-bank.korenet.cloud/mcp"
     },
+    "sql-mcp": {
+      "type": "http",
+      "url": "https://mcp-sql.korenet.cloud/mcp"
+    },
     "blockchainmonitor-mcp": {
       "type": "http",
       "url": "https://mcp-blockchainmonitor.korenet.cloud/mcp"

@@ -69,8 +69,9 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = GatewayHttp.CorrelationId(Request);
             var items = _gateway.Catalog(SovereignSurfaceKind.ControlPlane)
-                .Select(e => new { key = e.Key, description = e.Description, statusPath = e.StatusPath });
-            return Ok(new { correlationId, controlPlanes = items, timestamp = DateTime.UtcNow });
+                .Select(e => new { key = e.Key, description = e.Description, statusPath = e.StatusPath, tier = e.Tier });
+            var registry = new { version = SovereignEndpointRegistry.Version, digest = SovereignEndpointRegistry.Digest };
+            return Ok(new { correlationId, controlPlanes = items, registry, timestamp = DateTime.UtcNow });
         }
 
         /// <summary>Read a specific control plane's live status/health.</summary>
@@ -318,9 +319,11 @@ namespace KoreNet.API.Controllers
         public IActionResult Catalog()
         {
             var correlationId = GatewayHttp.CorrelationId(Request);
+            // Catalogue registration only: it asserts neither runtime health nor invoke authority.
             var items = _gateway.Catalog(SovereignSurfaceKind.Mcp)
-                .Select(e => new { server = e.Key, description = e.Description });
-            return Ok(new { correlationId, mcpServers = items, timestamp = DateTime.UtcNow });
+                .Select(e => new { server = e.Key, description = e.Description, tier = e.Tier, apiInvoke = e.ApiInvoke });
+            var registry = new { version = SovereignEndpointRegistry.Version, digest = SovereignEndpointRegistry.Digest };
+            return Ok(new { correlationId, mcpServers = items, registry, timestamp = DateTime.UtcNow });
         }
 
         /// <summary>Forward a JSON-RPC request to a named MCP server (deny-by-default).

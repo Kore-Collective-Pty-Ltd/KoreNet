@@ -58,6 +58,7 @@ import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, observerAuthorization, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import { callerContext, passportStatus, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
+import { assertReadOnlyTool, peerHeaders, requiresReadOnlyCall, type PeerHeaders } from './peerAuth.js';
 import {
   appendNodeDeskAudit,
   ledgerEntry,
@@ -462,8 +463,11 @@ function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
 }
 
-async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(authorization ? { Authorization: authorization } : chatGptIdentityHeaders(Buffer.from(JSON.stringify(body)))) };
+async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string | PeerHeaders, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
+  const bytes = Buffer.from(JSON.stringify(body));
+  const auth = typeof authorization === 'function' ? authorization(bytes)
+    : authorization ? { Authorization: authorization } : chatGptIdentityHeaders(bytes);
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...auth };
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: signal ?? AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
@@ -477,7 +481,7 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, auth
 
 async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
   url = url ?? fleetMcpUrl(server);
-  const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : undefined;
+  const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : peerHeaders(server, method, url);
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
@@ -486,6 +490,10 @@ async function fleetMcpCallOnce(server: string, method: string, params: Record<s
   // Stateless servers return no session id — they take calls directly
   // without notifications/initialized (e.g. mcp-vectormesh).
   if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth);
+  if (method === 'tools/call' && requiresReadOnlyCall(server)) {
+    const listed = await fleetJsonRpc(url, { jsonrpc: '2.0', id: `${correlationId}-list`, method: 'tools/list', params: {} }, sid, auth);
+    assertReadOnlyTool(listed.payload, params['name']);
+  }
   const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth);
   return result.payload;
 }

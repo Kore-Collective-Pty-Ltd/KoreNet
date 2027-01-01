@@ -126,21 +126,10 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
         assert servers[key]["deployed"] is True
         assert servers[key]["defaultBaseUrl"] == f"https://mcp-{key}.korenet.cloud/mcp"
 
-    compiled_registry = (
-        REPO / "KoreNet.API" / "Services" / "Gateway" / "SovereignEndpointRegistry.cs"
-    ).read_text(encoding="utf-8")
-    for endpoint in (
-        "https://apex.korenet.cloud",
-        "http://koreops-pnr.korenet.svc.cluster.local:8080",
-        "http://korenet-platform.korenet-copilot.svc.cluster.local:8080",
-        "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080",
-        "http://koreoracle.korenet.svc.cluster.local:8080",
-        "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local",
-        "http://korenet-watchdog.korenet.svc.cluster.local:8080",
-    ):
-        assert endpoint in compiled_registry
-    assert "http://apex-elite.default.svc.cluster.local" not in compiled_registry
-    assert "http://koreops-pnr.default.svc.cluster.local" not in compiled_registry
+    # The API embeds the hub, so these are the compiled defaults.
+    urls = {server.get("defaultBaseUrl") for server in hub["servers"]}
+    assert "http://apex-elite.default.svc.cluster.local" not in urls
+    assert "http://koreops-pnr.default.svc.cluster.local" not in urls
 
 
 def test_watchdog_helm_owner_uses_http_and_supports_immutable_digest() -> None:

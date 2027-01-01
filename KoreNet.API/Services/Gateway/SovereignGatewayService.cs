@@ -62,10 +62,11 @@ namespace KoreNet.API.Services.Gateway
         {
             var ep = SovereignEndpointRegistry.Find(key);
             if (ep is null)
-                return Deny(key, correlationId, "endpoint not in allow-list registry");
+                return DenyUnknown(key, correlationId);
+            if (!ep.TryResolveBaseUrl(out var baseUrl, out var urlError))
+                return Deny(key, correlationId, urlError);
 
-            var url = ep.ResolveBaseUrl() + ep.StatusPath;
-            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            using var req = new HttpRequestMessage(HttpMethod.Get, ep.StatusUrl(baseUrl));
             return await SendAsync(ep, req, correlationId, ct);
         }
 
@@ -75,7 +76,7 @@ namespace KoreNet.API.Services.Gateway
         {
             var ep = SovereignEndpointRegistry.Find(key);
             if (ep is null)
-                return Deny(key, correlationId, "endpoint not in allow-list registry");
+                return DenyUnknown(key, correlationId);
 
             // Kind allow-listing: a tool-call/state-changing surface may only POST to
             // endpoints of its declared kind. ControlPlane keys stay read-only (GET
@@ -83,11 +84,16 @@ namespace KoreNet.API.Services.Gateway
             if (requiredKind is { } kind && ep.Kind != kind)
                 return Deny(key, correlationId,
                     $"endpoint kind '{ep.Kind}' is not invocable via this surface (requires kind '{kind}')");
+            if (requiredKind == SovereignSurfaceKind.Mcp && !ep.ApiInvoke)
+                return Deny(key, correlationId,
+                    "endpoint is catalogued for discovery only; API invoke is not enabled (use a direct gateway session)");
+            if (!ep.TryResolveBaseUrl(out var baseUrl, out var urlError))
+                return Deny(key, correlationId, urlError);
 
             var suffix = string.IsNullOrEmpty(relativePath)
                 ? string.Empty
                 : (relativePath.StartsWith('/') ? relativePath : "/" + relativePath);
-            var url = ep.ResolveBaseUrl() + suffix;
+            var url = baseUrl + suffix;
             using var req = new HttpRequestMessage(HttpMethod.Post, url)
             {
                 Content = new StringContent(bodyJson ?? "{}", Encoding.UTF8, "application/json"),
@@ -139,10 +145,15 @@ namespace KoreNet.API.Services.Gateway
                 // Fail-closed: transport fault is an explicit error, never a fake OK.
                 _logger.LogError(ex,
                     "{CorrelationId} gateway transport fault key={Key} url={Url}",
-                    correlationId, ep.Key, ep.ResolveBaseUrl());
+                    correlationId, ep.Key, req.RequestUri);
                 return new GatewayResult(false, 502, null, $"gateway transport fault to {ep.Key}: {ex.Message}");
             }
         }
+
+        private GatewayResult DenyUnknown(string key, string correlationId)
+            => Deny(key, correlationId, SovereignEndpointRegistry.ReplacementFor(key) is { } replacement
+                ? $"endpoint retired and removed from the allow-list; use '{replacement}'"
+                : "endpoint not in allow-list registry");
 
         private GatewayResult Deny(string key, string correlationId, string reason)
         {

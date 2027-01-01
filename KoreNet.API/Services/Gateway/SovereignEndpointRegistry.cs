@@ -1,6 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace KoreNet.API.Services.Gateway
 {
@@ -35,138 +42,206 @@ namespace KoreNet.API.Services.Gateway
         public string StatusPath { get; init; } = "/health";
         /// <summary>Human description surfaced in the catalog.</summary>
         public string Description { get; init; } = string.Empty;
+        /// <summary>Declared tier: <c>Read</c> or <c>WriteGated</c>.</summary>
+        public string Tier { get; init; } = "Read";
+        /// <summary>Whether the API proxy may POST tool calls. Catalogue registration alone never grants this.</summary>
+        public bool ApiInvoke { get; init; }
 
-        public string ResolveBaseUrl()
-            => Environment.GetEnvironmentVariable(BaseUrlEnvVar) is { Length: > 0 } v
-                ? v.TrimEnd('/')
-                : DefaultBaseUrl.TrimEnd('/');
+        /// <summary>
+        /// Resolves the base URL, applying the egress host policy to environment
+        /// overrides. A rejected override fails closed; it is never silently
+        /// replaced by the default.
+        /// </summary>
+        public bool TryResolveBaseUrl(out string baseUrl, [NotNullWhen(false)] out string? error)
+        {
+            var candidate = Environment.GetEnvironmentVariable(BaseUrlEnvVar) is { Length: > 0 } v
+                ? v
+                : DefaultBaseUrl;
+            error = SovereignEndpointUrlPolicy.Validate(candidate, Kind);
+            baseUrl = error is null ? candidate.TrimEnd('/') : string.Empty;
+            return error is null;
+        }
+
+        /// <summary>
+        /// URL for the read-only status probe. MCP transports serve health at the
+        /// origin, not below their <c>/mcp</c> JSON-RPC path.
+        /// </summary>
+        public string StatusUrl(string resolvedBaseUrl)
+        {
+            var root = resolvedBaseUrl.EndsWith("/mcp", StringComparison.OrdinalIgnoreCase)
+                ? new Uri(resolvedBaseUrl).GetLeftPart(UriPartial.Authority)
+                : resolvedBaseUrl;
+            return root + StatusPath;
+        }
+    }
+
+    /// <summary>Egress host policy: cluster DNS, KoreNet public hosts over TLS, and loopback for mesh only.</summary>
+    public static class SovereignEndpointUrlPolicy
+    {
+        public static string? Validate(string url, SovereignSurfaceKind kind)
+        {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                return "base URL must be an absolute http(s) URL";
+            if (!string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+                return "base URL must not carry credentials, query or fragment";
+
+            var host = uri.IdnHost.ToLowerInvariant();
+            if (host == "localhost" || (IPAddress.TryParse(host, out var ip) && IPAddress.IsLoopback(ip)))
+                return kind == SovereignSurfaceKind.Mesh ? null : "loopback is only permitted for mesh surfaces";
+            if (IPAddress.TryParse(host, out _))
+                return "IP-address hosts are not permitted";
+            if (host.EndsWith(".svc.cluster.local", StringComparison.Ordinal) || host.EndsWith(".svc", StringComparison.Ordinal))
+                return null;
+            if (host.EndsWith(".korenet.cloud", StringComparison.Ordinal))
+                return uri.Scheme == Uri.UriSchemeHttps ? null : "public KoreNet hosts require https";
+            return $"host '{host}' is outside the sovereign egress allow-list";
+        }
+    }
+
+    /// <summary>Validated, immutable view of the canonical registry (config/fleet/mcp-hub.json).</summary>
+    public sealed class SovereignRegistry
+    {
+        private static readonly Regex KeyPattern = new("^[a-z0-9][a-z0-9-]{0,59}$", RegexOptions.CultureInvariant);
+        private static readonly Regex EnvVarPattern = new("^[A-Z][A-Z0-9_]*$", RegexOptions.CultureInvariant);
+
+        public required string Version { get; init; }
+        /// <summary>SHA-256 of the canonical file with line endings normalised to LF.</summary>
+        public required string Digest { get; init; }
+        public required IReadOnlyList<SovereignEndpoint> Endpoints { get; init; }
+        /// <summary>Retired key → replacement key. Retired entries are never routable.</summary>
+        public required IReadOnlyDictionary<string, string> Retired { get; init; }
+
+        /// <summary>Parses and validates the registry; any violation rejects the whole configuration.</summary>
+        public static SovereignRegistry Parse(string json)
+        {
+            var normalised = json.TrimStart('\uFEFF').Replace("\r\n", "\n");
+            var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalised))).ToLowerInvariant();
+            using var document = JsonDocument.Parse(normalised);
+            var root = document.RootElement;
+            var errors = new List<string>();
+
+            var version = Text(root, "version");
+            if (string.IsNullOrWhiteSpace(version))
+                errors.Add("version is required");
+            if (root.ValueKind != JsonValueKind.Object ||
+                !root.TryGetProperty("servers", out var servers) || servers.ValueKind != JsonValueKind.Array)
+                throw Invalid(new[] { "servers array is required" });
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var endpoints = new List<SovereignEndpoint>();
+            var retired = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var entry in servers.EnumerateArray())
+            {
+                var key = Text(entry, "key") ?? string.Empty;
+                if (!KeyPattern.IsMatch(key)) { errors.Add($"invalid key '{key}'"); continue; }
+                if (!seen.Add(key)) { errors.Add($"duplicate key '{key}'"); continue; }
+
+                if (!entry.TryGetProperty("deployed", out var deployedValue) ||
+                    deployedValue.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                { errors.Add($"{key}: deployed must be a boolean"); continue; }
+                var deployed = deployedValue.GetBoolean();
+                var kindName = Text(entry, "kind") ?? string.Empty;
+                var tier = Text(entry, "tier") ?? string.Empty;
+                if (tier is not ("Read" or "WriteGated"))
+                    errors.Add($"{key}: tier must be Read or WriteGated");
+
+                if (Flag(entry, "retired"))
+                {
+                    var replacement = Text(entry, "replacedBy") ?? string.Empty;
+                    if (deployed) errors.Add($"{key}: retired entries must not be deployed");
+                    if (replacement.Length == 0) errors.Add($"{key}: retired entries require replacedBy");
+                    retired[key] = replacement;
+                    continue;
+                }
+                if (!deployed) continue;
+
+                if (!Enum.TryParse<SovereignSurfaceKind>(kindName, ignoreCase: false, out var kind) ||
+                    !Enum.IsDefined(kind) || kindName != kind.ToString())
+                { errors.Add($"{key}: unsupported deployed kind '{kindName}'"); continue; }
+
+                var envVar = Text(entry, "baseUrlEnvVar") ?? string.Empty;
+                var url = Text(entry, "defaultBaseUrl") ?? string.Empty;
+                var statusPath = Text(entry, "statusPath") ?? "/health";
+                if (!EnvVarPattern.IsMatch(envVar)) errors.Add($"{key}: invalid baseUrlEnvVar");
+                if (SovereignEndpointUrlPolicy.Validate(url, kind) is { } urlError) errors.Add($"{key}: {urlError}");
+                if (!statusPath.StartsWith('/') || statusPath.Contains("..") || statusPath.Contains("//") ||
+                    statusPath.Contains('?') || statusPath.Contains('#'))
+                    errors.Add($"{key}: invalid statusPath");
+                var apiInvoke = Flag(entry, "apiInvoke");
+                if (apiInvoke && kind != SovereignSurfaceKind.Mcp) errors.Add($"{key}: apiInvoke is only valid for Mcp");
+
+                endpoints.Add(new SovereignEndpoint
+                {
+                    Key = key,
+                    Kind = kind,
+                    BaseUrlEnvVar = envVar,
+                    DefaultBaseUrl = url,
+                    StatusPath = statusPath,
+                    Tier = tier,
+                    ApiInvoke = apiInvoke,
+                    Description = Text(entry, "description") ?? string.Empty,
+                });
+            }
+
+            foreach (var (key, replacement) in retired)
+                if (replacement.Length > 0 && endpoints.All(e => !string.Equals(e.Key, replacement, StringComparison.OrdinalIgnoreCase)))
+                    errors.Add($"{key}: replacedBy '{replacement}' is not a deployed endpoint");
+            if (endpoints.Count == 0) errors.Add("no deployed endpoints");
+            if (errors.Count > 0) throw Invalid(errors);
+
+            return new SovereignRegistry
+            {
+                Version = version!,
+                Digest = digest,
+                Endpoints = endpoints.AsReadOnly(),
+                Retired = retired,
+            };
+        }
+
+        private static InvalidOperationException Invalid(IEnumerable<string> errors)
+            => new("Invalid sovereign endpoint registry: " + string.Join("; ", errors));
+
+        private static string? Text(JsonElement element, string name)
+            => element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var v) &&
+               v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+        private static bool Flag(JsonElement element, string name)
+            => element.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
     }
 
     /// <summary>
     /// The authoritative, allow-listed registry of sovereign endpoints the
     /// gateway is permitted to proxy to. Deny-by-default: a caller may only
-    /// reach a key present here. Sourced to mirror config/fleet + .vscode/mcp.json
-    /// and the sovereign control-plane topology; URLs are env-overridable.
+    /// reach a key present here. Built from config/fleet/mcp-hub.json, which is
+    /// embedded at build time so the runtime allow-list cannot be altered in place.
     /// </summary>
     public static class SovereignEndpointRegistry
     {
-        public static readonly IReadOnlyList<SovereignEndpoint> Endpoints = new List<SovereignEndpoint>
-        {
-            // ── Control planes ───────────────────────────────────────────────
-            new() { Key = "benjii-controlplane", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "BENJII_CONTROLPLANE_URL",
-                    DefaultBaseUrl = "http://benjii-controlplane.default.svc.cluster.local",
-                    StatusPath = "/health", Description = "Benjii Prime control-plane host (governed orchestration)." },
-            new() { Key = "mcp-control-plane", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "MCP_CONTROL_PLANE_URL",
-                    DefaultBaseUrl = "https://mcp-control-plane.korenet.cloud",
-                    StatusPath = "/health", Description = "MCP control-plane server (service health + recovery runbooks)." },
-            new() { Key = "korenet-platform", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "KORENET_PLATFORM_URL",
-                    DefaultBaseUrl = "http://korenet-platform.korenet-copilot.svc.cluster.local:8080",
-                    StatusPath = "/health", Description = "Unified Platform and Agent control plane (Tool Hub, MCP catalogue, governed agent registry)." },
-            new() { Key = "apex-elite", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "APEX_ELITE_URL",
-                    DefaultBaseUrl = "https://apex.korenet.cloud",
-                    StatusPath = "/health", Description = "Apex Elite master control plane (health and governed topology surface)." },
+        public const string ResourceName = "KoreNet.API.fleet.mcp-hub.json";
 
-            // ── Sovereign control-plane services (read posture only) ─────────
-            new() { Key = "pnr", Kind = SovereignSurfaceKind.ControlPlane, BaseUrlEnvVar = "PNR_PREFLIGHT_URL",
-                    DefaultBaseUrl = "http://koreops-pnr.korenet.svc.cluster.local:8080",
-                    StatusPath = "/health", Description = "PNR service health; authenticated go-live state remains on the governed preflight path." },
-            new() { Key = "sentinel", Kind = SovereignSurfaceKind.ControlPlane, BaseUrlEnvVar = "SENTINEL_URL",
-                    DefaultBaseUrl = "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080", StatusPath = "/health",
-                    Description = "Sentinel MCP security control plane (posture and integration health)." },
-            new() { Key = "koreoracle", Kind = SovereignSurfaceKind.ControlPlane, BaseUrlEnvVar = "KOREORACLE_URL",
-                    DefaultBaseUrl = "http://koreoracle.korenet.svc.cluster.local:8080", StatusPath = "/health/ready",
-                    Description = "KoreOracle price/market/provenance control plane readiness (read)." },
+        private static readonly SovereignRegistry Registry = LoadEmbedded();
 
-            // ── MCP fleet (JSON-RPC over HTTP) ───────────────────────────────
-            new() { Key = "korenet",     Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_KORENET_URL",     DefaultBaseUrl = "https://mcp-korenet.korenet.cloud/mcp",     Description = "KoreNet observability MCP." },
-            new() { Key = "eventbus",    Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_EVENTBUS_URL",    DefaultBaseUrl = "https://mcp-eventbus.korenet.cloud/mcp",    Description = "EventBus MCP (peek/receive/publish)." },
-            new() { Key = "graph",       Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_GRAPH_URL",       DefaultBaseUrl = "https://mcp-graph.korenet.cloud/mcp",       Description = "Microsoft Graph MCP (Teams messaging)." },
-            new() { Key = "runbook",     Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_RUNBOOK_URL",     DefaultBaseUrl = "https://mcp-runbook-executor.korenet.cloud/mcp", Description = "Runbook executor MCP (gated)." },
-            new() { Key = "payments",    Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_PAYMENTS_URL",    DefaultBaseUrl = "https://mcp-payments.korenet.cloud/mcp",    Description = "Payments observability MCP (read)." },
-            new() { Key = "bank",        Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_BANK_URL",        DefaultBaseUrl = "https://mcp-bank.korenet.cloud/mcp",        Description = "Bank integration MCP (read-only account, transaction, and connector observability)." },
-            new() { Key = "settlement",  Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_SETTLEMENT_URL",  DefaultBaseUrl = "https://mcp-settlement.korenet.cloud/mcp",  Description = "Settlement observability MCP (read)." },
-            new() { Key = "ull",         Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_ULL_URL",         DefaultBaseUrl = "https://mcp-ull.korenet.cloud/mcp",         Description = "ULL liquidity MCP (read)." },
-            new() { Key = "koreoracle-mcp", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_KOREORACLE_URL", DefaultBaseUrl = "https://mcp-koreoracle.korenet.cloud/mcp", Description = "KoreOracle MCP (price/market/provenance read)." },
-            new() { Key = "atomic-settlement", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_ATOMIC_SETTLEMENT_URL", DefaultBaseUrl = "https://mcp-atomic-settlement.korenet.cloud/mcp", Description = "Atomic settlement MCP (read)." },
-            new() { Key = "escrow-smart-contracts", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_ESCROW_URL", DefaultBaseUrl = "https://mcp-escrow-smart-contracts.korenet.cloud/mcp", Description = "Escrow smart-contracts MCP (read)." },
-            new() { Key = "control-plane", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_CONTROL_PLANE_RPC_URL", DefaultBaseUrl = "https://mcp-control-plane.korenet.cloud/mcp", Description = "Control-plane MCP (service health)." },
-            new() { Key = "github",      Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_GITHUB_URL",      DefaultBaseUrl = "https://mcp-github.korenet.cloud/mcp",      Description = "GitHub MCP (repo/PR/actions read)." },
-            new() { Key = "fabric-proxy", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_FABRIC_PROXY_URL", DefaultBaseUrl = "https://mcp-fabric-proxy.korenet.cloud/mcp", Description = "Fabric-proxy MCP (governed writes)." },
-            new() { Key = "postgres",    Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_POSTGRES_URL",    DefaultBaseUrl = "https://mcp-postgres.korenet.cloud/mcp",    Description = "Postgres MCP (read-only SELECT)." },
-            new() { Key = "devin",       Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_DEVIN_URL",       DefaultBaseUrl = "https://mcp-devin.korenet.cloud/mcp",       Description = "Devin automation MCP (gated session)." },
-            new() { Key = "logicapps",   Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_LOGICAPPS_URL",   DefaultBaseUrl = "https://mcp-logicapps.korenet.cloud/mcp",   Description = "Logic Apps MCP (subscription-wide read discovery; triggerRun is PNR-gated)." },
-
-            // ── Mesh (fleet topology + heartbeats snapshot) ──────────────────
-            // The heartbeat snapshot is served by the FastAPI fleet surface
-            // (anonymous read); korenet-api's own /api/v1/fleet/* routes are
-            // ServiceCaller-gated and must not be self-proxied without creds.
-            new() { Key = "fleet-topology", Kind = SovereignSurfaceKind.Mesh, BaseUrlEnvVar = "MESH_TOPOLOGY_URL",
-                    DefaultBaseUrl = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
-                    StatusPath = "/api/v1/fleet/agents/heartbeats",
-                    Description = "Fleet topology + agent registry (mesh membership)." },
-
-            // ── VectorMesh unified memory (via Benjii Prime backend) ─────────
-            new() { Key = "vectormesh", Kind = SovereignSurfaceKind.Memory, BaseUrlEnvVar = "VECTORMESH_GATEWAY_URL",
-                    DefaultBaseUrl = "http://benjii-prime.default.svc.cluster.local",
-                    StatusPath = "/api/memory/health", Description = "VectorMesh unified durable memory (retrieve/write)." },
-
-            // ── Sovereign gateway peers (read status only; NO execute path) ──
-            // Eternal Gateway (treaty registry) + FastPass (settlement fast-path)
-            // are exposed to the fleet as read-only control-plane surfaces. The
-            // gateway proxies ONLY the liveness/status probe — it never fronts a
-            // treaty mutation or a settlement submit/advance/fail (financial
-            // execution stays off the declarative-agent surface, per doctrine).
-            new() { Key = "eternal-gateway", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "ETERNAL_GATEWAY_URL",
-                    DefaultBaseUrl = "http://eternal-gateway.korenet.svc.cluster.local",
-                    StatusPath = "/health/live", Description = "Eternal Gateway treaty registry (read status only)." },
-            new() { Key = "fastpass", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "FASTPASS_URL",
-                    DefaultBaseUrl = "http://fastpass.korenet.svc.cluster.local",
-                    StatusPath = "/health/live", Description = "FastPass settlement fast-path (read status only; no execution via gateway)." },
-
-            // KoreSwiftNet gateway (SWIFT FIN/ISO20022 bridge). Exposed to the
-            // fleet as a read-only status surface only — the gateway proxies the
-            // liveness probe, NEVER the value-bearing /payment, /pain001, /pacs008
-            // or the non-value-bearing /status-request transmit path (SWIFT
-            // outbound stays off the declarative-agent surface, per doctrine).
-            new() { Key = "swiftnet", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "SWIFT_GATEWAY_URL",
-                    DefaultBaseUrl = "http://swift-gateway.default.svc.cluster.local:8080",
-                    StatusPath = "/api/SwiftNet/health", Description = "KoreSwiftNet SWIFT gateway (read status only; no transmit via gateway)." },
-
-            // ── Sovereign operations / governance control planes (read only) ─
-            // KoreOps (ops orchestration), GBCC (governance / arm control plane),
-            // Watchdog (MCP-fleet uptime + registry) and KORS (go-live readiness)
-            // are fronted as read-only liveness/status surfaces. The gateway NEVER
-            // proxies an arm, go-live trigger, restart or any state-change — those
-            // stay behind the runbook-executor confirmation phrase + PNR preflight.
-            new() { Key = "koreops", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "KOREOPS_URL",
-                    DefaultBaseUrl = "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local",
-                    StatusPath = "/health", Description = "KoreOps Helm-owned operations control plane (read status only)." },
-            new() { Key = "gbcc", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "GBCC_URL",
-                    DefaultBaseUrl = "http://gbcc.default.svc.cluster.local:8080",
-                    StatusPath = "/health", Description = "GBCC governance / arm control plane (read status only; no arm via gateway)." },
-            new() { Key = "watchdog", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "WATCHDOG_URL",
-                    DefaultBaseUrl = "http://korenet-watchdog.korenet.svc.cluster.local:8080",
-                    StatusPath = "/health/ready", Description = "Watchdog MCP-fleet uptime and registry readiness (read status only)." },
-            new() { Key = "kors", Kind = SovereignSurfaceKind.ControlPlane,
-                    BaseUrlEnvVar = "KORS_URL",
-                    DefaultBaseUrl = "http://kors-golive.default.svc.cluster.local:8080",
-                    StatusPath = "/health", Description = "KORS go-live readiness control plane (read status only; no go-live via gateway)." },
-        };
+        public static IReadOnlyList<SovereignEndpoint> Endpoints => Registry.Endpoints;
+        public static string Version => Registry.Version;
+        public static string Digest => Registry.Digest;
 
         public static SovereignEndpoint? Find(string key)
             => Endpoints.FirstOrDefault(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase));
 
+        public static string? ReplacementFor(string key)
+            => Registry.Retired.TryGetValue(key, out var replacement) ? replacement : null;
+
         public static IEnumerable<SovereignEndpoint> OfKind(SovereignSurfaceKind kind)
             => Endpoints.Where(e => e.Kind == kind);
+
+        private static SovereignRegistry LoadEmbedded()
+        {
+            using var stream = typeof(SovereignEndpointRegistry).Assembly.GetManifestResourceStream(ResourceName)
+                ?? throw new InvalidOperationException($"Embedded registry {ResourceName} is missing");
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            return SovereignRegistry.Parse(reader.ReadToEnd());
+        }
     }
 }

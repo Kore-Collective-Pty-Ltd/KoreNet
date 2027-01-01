@@ -1,0 +1,72 @@
+name: Sovereign Registry Convergence
+
+# config/fleet/mcp-hub.json is the only registry source; this fails the PR when the
+# API, the gateway's generated registry or the discovery surfaces drift from it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'config/fleet/mcp-hub.json'
+      - 'KoreNet.API/Services/Gateway/**'
+      - 'KoreNet.API/Controllers/SovereignGatewayControllers.cs'
+      - 'KoreNet.API/KoreNet.API.csproj'
+      - 'KoreNet.API.Tests/Sovereign*.cs'
+      - 'Tools/mcp-sovereign-gateway-server/**'
+      - '.vscode/mcp.json'
+      - 'infra/mcp-watchdog/mcp-servers.json'
+      - 'Scripts/Sync-McpHubRegistry.ps1'
+      - '.github/workflows/sovereign-registry-convergence.yml'
+  pull_request:
+    paths:
+      - 'config/fleet/mcp-hub.json'
+      - 'KoreNet.API/Services/Gateway/**'
+      - 'KoreNet.API/Controllers/SovereignGatewayControllers.cs'
+      - 'KoreNet.API/KoreNet.API.csproj'
+      - 'KoreNet.API.Tests/Sovereign*.cs'
+      - 'Tools/mcp-sovereign-gateway-server/**'
+      - '.vscode/mcp.json'
+      - 'infra/mcp-watchdog/mcp-servers.json'
+      - 'Scripts/Sync-McpHubRegistry.ps1'
+      - '.github/workflows/sovereign-registry-convergence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  converge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generated gateway registry matches the canonical source
+        run: node Tools/mcp-sovereign-gateway-server/scripts/generateHubRegistry.cjs --check
+
+      - name: No retired endpoint remains in discovery registries
+        shell: pwsh
+        run: ./Scripts/Sync-McpHubRegistry.ps1 -Check
+
+      - name: Free runner disk space
+        run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/swift || true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Registry, allow-list and kind-gate tests
+        run: >-
+          dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~SovereignEndpointRegistryTests|FullyQualifiedName~SovereignGatewayMcpKindGateTests"

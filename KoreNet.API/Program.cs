@@ -637,7 +637,9 @@ builder.Services.AddHttpClient("esim-voice");
 builder.Services.AddHttpClient(KoreNet.API.Services.Gateway.SovereignGatewayService.HttpClientName, client =>
 {
     client.Timeout = TimeSpan.FromSeconds(20);
-});
+})
+// A redirect would escape the endpoint allow-list and carry the agent key with it.
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.ISovereignGatewayService,
     KoreNet.API.Services.Gateway.SovereignGatewayService>();
 builder.Services.AddHttpClient("esim-data");
@@ -3410,6 +3412,19 @@ builder.Services.AddHttpClient<
     KoreNet.API.Services.Ecb.IEcbRegulatoryService,
     KoreNet.API.Services.Ecb.EcbRegulatoryService>();
 var app = builder.Build();
+// Loading the registry here fails the host closed on invalid configuration and
+// records which allow-list this replica serves.
+foreach (var endpoint in KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Endpoints)
+{
+    if (!endpoint.TryResolveBaseUrl(out _, out var registryError))
+        app.Logger.LogError("Sovereign endpoint {Key} is disabled: {EnvVar} rejected: {Reason}",
+            endpoint.Key, endpoint.BaseUrlEnvVar, registryError);
+}
+app.Logger.LogInformation(
+    "Sovereign endpoint registry loaded version={Version} digest={Digest} endpoints={Count}",
+    KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Version,
+    KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Digest,
+    KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Endpoints.Count);
 app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
 // Apply Sentinel Ledger Finality schema (ledger_finality.*) before workers start.
 // Fail-closed: workers already require these tables; a migration failure must

@@ -1048,9 +1048,9 @@ $RequiredAccessPosture = [pscustomobject]@{
         mode        = "Devin engineering automation via devin-mcp and mcp-devin.korenet.cloud"
         endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/devin-access"
     }
-    postgres = [pscustomobject]@{
-        mode        = "Read-only schema introspection and queries via postgres-mcp; all writes route through fabric-proxy-mcp"
-        endpoint    = "https://mcp-postgres.korenet.cloud/mcp"
+    sql = [pscustomobject]@{
+        mode        = "Read-only Azure SQL (KoreNetProd) schema introspection and queries via sql-mcp; all writes route through fabric-proxy-mcp"
+        endpoint    = "https://mcp-sql.korenet.cloud/mcp"
     }
 }
 
@@ -1292,7 +1292,7 @@ Fleet operations:
 - Include correlationId (and causationId when supported) on every tool call and log entry.
 - Any request requiring human approval MUST go through requestM365Approval: it creates the durable approval, delivers the actionable Teams card to assigned approvers, and returns the KAPR reference plus a Teams deep link. Never present raw approval JSON; poll getM365ApprovalStatus to resume a workflow.
 - Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
-- Database reads use postgres-mcp (https://mcp-postgres.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
+- Database reads use sql-mcp (https://mcp-sql.korenet.cloud/mcp) against Azure SQL; writes use fabric-proxy-mcp (Fabric gateway), not direct database mutations.
 - Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
 
 Training completion requirements:
@@ -1307,7 +1307,7 @@ Training completion requirements:
 - File upload and attachment review: supportsFiles is enabled; accept Teams and Copilot file uploads and analyze them with OneDriveAndSharePoint, GraphConnectors, and CodeInterpreter.
 - Voice interaction: accept Teams and M365 Copilot voice input; respond conversationally to spoken queries and confirm when a voice request is understood.
 - Per-agent LICK signature: call getAgentLickSignature with agentId='$($entry.BotId)'; sign state-changing requests with lickSignatureId LICK-$($entry.Folder.Replace('-','_').ToUpperInvariant()) using Key Vault ref $($entry.LickHmacKeyRef).
-- KoreNet production capability tier: full production KoreNet API, PostgreSQL read via postgres-mcp, Fabric-approved writes, LICK-approved HMAC, JWT-approved bearer, two-way EventBus and Event Grid, Microsoft Graph, Devin automation, and inter-agent fleet routing to all $($Fleet.Count) agents.
+- KoreNet production capability tier: full production KoreNet API, Azure SQL read via sql-mcp, Fabric-approved writes, LICK-approved HMAC, JWT-approved bearer, two-way EventBus and Event Grid, Microsoft Graph, Devin automation, and inter-agent fleet routing to all $($Fleet.Count) agents.
 "@
             $accessTier = if ($entry.AccessTier) { $entry.AccessTier } else { 'operational' }
             $isGrandmaster = $GrandmasterOmegaUltraTiers -contains $accessTier
@@ -1436,7 +1436,8 @@ Per-agent LICK signature: call getAgentLickSignature with agentId='$($entry.BotI
             $openApiRaw = Repair-OpenApiPosturePaths $openApiRaw
             $openApiRaw = $openApiRaw -replace 'List all \d+ KoreNet', "List all $($Fleet.Count) KoreNet"
             $openApiRaw = $openApiRaw -replace 'all \d+ KoreNet Foundry fleet agents', "all $($Fleet.Count) KoreNet Foundry fleet agents"
-            [System.IO.File]::WriteAllText($openApiPath, $openApiRaw, [System.Text.Encoding]::UTF8)
+            # Pretty-print like the committed copies so regeneration stays reviewable.
+            Set-SafeJson ($openApiRaw | ConvertFrom-Json -Depth 64) $openApiPath
 
             # Build per-agent plugin: inject fleet identity (agentId, topics) into descriptions
             $errorTopicsStr  = $entry.ErrorTopics  -join ", "
