@@ -39,6 +39,7 @@ import Kcm1OperationsDashboard, {
   Kcm1MonetaryAggregates,
 } from './components/Kcm1OperationsDashboard';
 import './App.css';
+import omega7777Profile from './omega7777-profile';
 
 function AppContent() {
   const { user, login, logout, isSuperAdmin } = useAuth();
@@ -162,6 +163,7 @@ function AppContent() {
       </header>
 
       <main className="app-main">
+        {user && (<details data-omega-estate-profile="omega-supreme-estate-v1" style={{margin:"12px 0",padding:"12px",border:"1px solid #b89352",borderRadius:8,background:"#111827",color:"#f0e8d8",overflowWrap:"anywhere"}}><summary>{omega7777Profile.base.displayName} / {omega7777Profile.expanded.displayName} — target profile</summary><p>Configured target only. Certification, access, deployment and runtime not verified.</p>{omega7777Profile.base.groups.map(group=><details key={group.id}><summary>{group.displayName} ({group.members.length})</summary><p>{group.members.join(' · ')}</p></details>)}<details><summary>{omega7777Profile.expanded.displayName} acceptance targets</summary><ul>{omega7777Profile.expanded.targets.map(target=><li key={target.id}>{target.name}: {target.state} — {target.evidence}</li>)}</ul></details></details>)}
         <Routes>
           <Route
             path="/login"
