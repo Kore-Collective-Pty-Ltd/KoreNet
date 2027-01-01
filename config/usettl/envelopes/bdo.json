@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "AMBIGUOUS_PAIRING_MANIFESTS",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "bdo-agent-node"
@@ -50,17 +50,12 @@
     },
     "pairingManifest": {
       "present": true,
-      "resolution": "AMBIGUOUS_QUARANTINED",
-      "candidates": [
-        {
-          "ref": "config/usettl/pairing-manifests/bdo.json",
-          "sha256": "327a0e05312efb297c944d2159c24ca15c9e334951f7e78972002780ff8b81d0"
-        },
-        {
-          "ref": "config/usettl/pairing-manifests/zurich-cantonal-bank.json",
-          "sha256": "327a0e05312efb297c944d2159c24ca15c9e334951f7e78972002780ff8b81d0"
-        }
-      ]
+      "ref": "config/usettl/pairing-manifests/bdo.json",
+      "pairingId": "BAP-BNORPHMM-KORE-PH-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -80,12 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/bdo.json",
-      "sha256": "327a0e05312efb297c944d2159c24ca15c9e334951f7e78972002780ff8b81d0",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
-      "ref": "config/usettl/pairing-manifests/zurich-cantonal-bank.json",
-      "sha256": "327a0e05312efb297c944d2159c24ca15c9e334951f7e78972002780ff8b81d0",
+      "sha256": "6ff7561a31bbd6f3aa12c0a9110bf4cb412e77c6a44107ba06a86306517f6c8b",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -108,12 +98,12 @@
     "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "BLOCKED_AMBIGUOUS_PAIRING_MANIFESTS",
+    "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "63fd7e5c-56ea-5564-ae3a-236b43dc59ff",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "722091ba04c3536416d89e22376da6720ca8ec179a5aba83672d16b400d8bf98"
+  "eventId": "7185302d-99b9-5b57-ae8c-60e4f057ba7e",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "c8530316890c2f342f9104f1beccdcaa8250e8a99e314398be5ef313f866e942"
 }

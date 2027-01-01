@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -50,7 +50,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/capital-one.json",
+      "pairingId": "BAP-HIBKUS44-KORE-TREASURY-US-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -67,6 +73,11 @@
       "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/15"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/capital-one.json",
+      "sha256": "4a07f0c4ff66d2bc2caf607821c25266ffdc19a0b31485fa76d26f8351d6b576",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-eastus.banks.json",
@@ -91,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "081c98d0-29b1-59db-a155-fdadbef0752b",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "e47fd9b0aae640cb2c57e8d1533431a25c52d43aa4338c4f652613d59f003771"
+  "eventId": "eea8872f-0916-5dd3-90fa-a5c4e841919f",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "3d30a8b84b6fd3a80b4f15f38a5b171fc4ff4ac6dfd819a342948febe477989b"
 }

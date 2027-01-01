@@ -1,0 +1,57 @@
+{
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
+  "pairingId": "BAP-BBOTBWGX-KORE-BW-001",
+  "bankNodeId": "bank-of-botswana",
+  "edgeNodeId": "bank-of-botswana-agent-node",
+  "bankTenantId": "BBOTBWGX-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-BBOTBWGX-KORE-BW-001",
+  "mandateId": "MANDATE-BBOTBWGX-ASWM-BWP-GRANT-001",
+  "delegationId": "DEL-BAP-BBOTBWGX-KORE-BW-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-BBOTBWGX-KORE-BW-001",
+  "allowedOperations": [
+    "DELIVERY_STATUS",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedMessageTypes": [
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "internal",
+    "ledger"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "BW",
+  "issuedAt": "2026-12-31T00:00:00+00:00",
+  "expiresAt": "2027-12-31T00:00:00+00:00",
+  "vaultId": "M00LIQROOT-BOB-ASWM-BWP-GRANT-001",
+  "bankChannelStatus": "PROSPECT_PENDING_USETTL_ADMISSION_AND_BANK_SIGNATURE",
+  "credentialStatus": "OWNER_DECLARED_UNSIGNED",
+  "bankRuntimeConnectivityVerified": false,
+  "sourceDocuments": [
+    "config/usettl/prospects/global-prospect-institutions.json",
+    "owner-supplied Bank of Botswana identifier image 2026-12-31",
+    "config/vaults/aswm-bob-bwp-grant-vault-declaration.yaml"
+  ]
+}

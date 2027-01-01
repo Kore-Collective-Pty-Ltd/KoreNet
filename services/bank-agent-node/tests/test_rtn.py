@@ -183,7 +183,10 @@ def test_envelope_carries_correlation_and_digest_not_raw():
     assert env["messageType"] == "RTN_CREDIT_EVIDENCE"
     assert env["instructionId"] == "INS-1"
     assert env["uetr"] == "UETR-9"
-    assert env["bankCode"] == "FNB"
+    # Corridor issuer identity is the BIC — the settlement callback compares
+    # bankCode to the corridor-certificate attestation, not the desk key.
+    assert env["bankCode"] == "FIRNZAJJ"
+    assert env["bankId"] == "FNB"
     assert env["upstreamDigest"].startswith("sha256:")
     assert "upstreamPayload" not in env
     assert env["correlationId"] == "cid-1"

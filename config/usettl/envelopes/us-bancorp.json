@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "AMBIGUOUS_PAIRING_MANIFESTS",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "us-bancorp-agent-node"
@@ -50,17 +50,12 @@
     },
     "pairingManifest": {
       "present": true,
-      "resolution": "AMBIGUOUS_QUARANTINED",
-      "candidates": [
-        {
-          "ref": "config/usettl/pairing-manifests/pnc.json",
-          "sha256": "86eec935d3d73b3cf884270656460b6b483c59e45c873f9d5201f42d9586f4d5"
-        },
-        {
-          "ref": "config/usettl/pairing-manifests/us-bancorp.json",
-          "sha256": "86eec935d3d73b3cf884270656460b6b483c59e45c873f9d5201f42d9586f4d5"
-        }
-      ]
+      "ref": "config/usettl/pairing-manifests/us-bancorp.json",
+      "pairingId": "BAP-USBKUS44-KORE-US-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -79,13 +74,8 @@
       "pointer": "/members/71"
     },
     {
-      "ref": "config/usettl/pairing-manifests/pnc.json",
-      "sha256": "86eec935d3d73b3cf884270656460b6b483c59e45c873f9d5201f42d9586f4d5",
-      "kind": "ksscp-pairing-manifest"
-    },
-    {
       "ref": "config/usettl/pairing-manifests/us-bancorp.json",
-      "sha256": "86eec935d3d73b3cf884270656460b6b483c59e45c873f9d5201f42d9586f4d5",
+      "sha256": "07b41989be79bc9d825481e4ea689ca452122f9aa275fcad8ab9c607da9d39b5",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -108,12 +98,12 @@
     "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "BLOCKED_AMBIGUOUS_PAIRING_MANIFESTS",
+    "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "90c16f8b-3127-55a1-bb43-1042e87c2c58",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "06d878f17e5c3aebf07060afb1662bf013b2a812819290f7df921fb1446f8307"
+  "eventId": "14b0dbac-970c-5028-a984-509a3946227b",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "51b92b8cab95fb8a20c7be946cf073b05fa93f137144352f07d287b2ca045be0"
 }

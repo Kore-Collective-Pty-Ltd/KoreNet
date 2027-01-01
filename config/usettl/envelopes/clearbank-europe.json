@@ -77,7 +77,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/clearbank-europe.json",
-      "sha256": "e7897f49469389ba3597fa2be591ba54bf7422588821261764da951446cba908",
+      "sha256": "690d799c06825c9ed7605e22bc53c44403ea79d733c3e8b3a4532e76fc98ff25",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -103,9 +103,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "e26994d7-4b35-5b5f-a66f-92e1918a6b62",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "d714fb46a29b02106b9d348085d5fd41b331b0f289947781fb3b846e54595f50"
+  "eventId": "b3ce4950-399d-50f6-9166-52192062a726",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "98d83c94dbfb079ebbeb8e8c91c62a8502c3fc06c5c7a0271a61c53c50fecacf"
 }

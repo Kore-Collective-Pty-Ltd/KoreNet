@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-CLRBNL2A-KORE-TREASURY-NL-001",
   "bankNodeId": "clearbank-europe",
   "edgeNodeId": "agent-clearbank-europe",

@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/african-bank.json",
-      "sha256": "825715c2068fa51d214ec42ab24346df0a907e8e8705e7e09e1fb3a369a7b7f8",
+      "sha256": "7b36e37f4cdb49de03dd95401d1ce1afa786fb8373ad0062344fae48f1f934f3",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "95183faf-3444-56d5-9574-fc28e3308670",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "c75fde314b17b853eb28e1c480c9583c96498cd4e7303560d549806a91949062"
+  "eventId": "4cae6640-f769-5d6c-b3e1-4966099a4349",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "2caf3b6f59fc5b7b2532d776cddd157c506844a49d27baa951026440997a811f"
 }

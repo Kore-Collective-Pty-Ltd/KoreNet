@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-LOYDGB2L-KORE-GB-001",
   "bankNodeId": "lloyds-uk",
   "edgeNodeId": "agent-lloyds-uk",

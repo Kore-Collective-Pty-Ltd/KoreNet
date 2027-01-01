@@ -76,7 +76,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/central-bank-oman.json",
-      "sha256": "936ef080f1d077638f22d0f42fbdf5f61ff3706bed93b848410df0bb48c28eda",
+      "sha256": "0975d66dac0fb594c5b9638e14ceaa2f9511e321a896a63e7c5dba764ff2c250",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -102,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "9b763f81-590a-5f3e-83d7-09a030cc298e",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "b7c1f0753bd22486b1a16b8d53f1088308ff534889699c1e3166e19ff89b7d12"
+  "eventId": "3f42b1d7-8b2c-54b4-815a-da7863d20ad2",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "85224c3b0a3d2da7915efbf9d4d72922920e52611d3e3a1cf66d46fbffae56f9"
 }

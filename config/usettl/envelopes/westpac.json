@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/westpac.json",
-      "sha256": "30217b6cfa81764efeaa0f1f710b65320ad000d1434165dede861aab800000ab",
+      "sha256": "650cf9b7ab6e88edcf1f6bca7477356cb96468dd1082f4e37bfc18c5cd2242c7",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "2b9e82e6-b976-507b-8768-9d080da1b6a4",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "0b9c86c3f755fed46d0c82716cb82efada566f7973d71ef8716bb3babfdcd34b"
+  "eventId": "4a8fb1df-029e-57df-83b8-0da2275daeb9",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "63413f97b3b85045d35f38aafb37a4f7fcdb74de1f3e3a26701d591713953914"
 }

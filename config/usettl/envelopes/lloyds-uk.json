@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/lloyds-uk.json",
-      "sha256": "27380c76b4369b0244a5f4ad7df64b223b7cd9a1ffa189d622c01135bf7d7bbc",
+      "sha256": "10dc0780e65546e712519aacba401926bb224e1f96bddb674dd5ee33d4b0cd20",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "e90dae57-a0a5-518e-b8b0-6514920dcc93",
-  "eventTimeUtc": "2026-12-31T22:54:00Z",
-  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
-  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
-  "idempotencyKey": "266850ca7234efb9c35386f0d98da7be59706b66e7924f4dda3b4fbd537dbb06"
+  "eventId": "a1811472-2436-556d-b45f-57795c99b918",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "2a1245e5813978def1b1b2f4ada90ea866963b6d0ed2ec1331a47c05b53673c2"
 }

@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-MIDLGB22-KORE-GB-001",
   "bankNodeId": "hsbc",
   "edgeNodeId": "agent-hsbc",
