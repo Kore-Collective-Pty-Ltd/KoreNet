@@ -448,6 +448,7 @@ def _sidebar(active=""):
         ("SuperAdmin", "https://superadmin.korenet.cloud"),
         ("Command", "https://command-dashboard.korenet.cloud"),
         ("Payments", "https://payments.korenet.cloud"),
+        ("Payments777 route finder", "https://portal.korenet.cloud/payment-routing777"),
         ("Settlements", "https://settlements.korenet.cloud"),
         ("Treasury", "https://treasury.korenet.cloud"),
         ("Ledger", "https://ledger.korenet.cloud"),
