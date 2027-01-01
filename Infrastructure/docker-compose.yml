@@ -24,7 +24,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Server=mssql,1433;Database=korenet_fabric;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True
+      - ConnectionStrings__FabricDb=${KORENET_SQL_CONNECTION_STRING:?Supply the application SQL connection string}
       - AZURE_SERVICEBUS_CONNECTION_STRING=${AZURE_SERVICEBUS_CONNECTION_STRING}
       - AZURE_REDIS_CONNECTION_STRING=${AZURE_REDIS_CONNECTION_STRING}
     depends_on:
@@ -41,7 +41,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Server=mssql,1433;Database=korenet_fabric;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True
+      - ConnectionStrings__FabricDb=${KORENET_SQL_CONNECTION_STRING:?Supply the application SQL connection string}
     depends_on:
       - mssql
     networks:
@@ -56,7 +56,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Server=mssql,1433;Database=korenet_fabric;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True
+      - ConnectionStrings__FabricDb=${KORENET_SQL_CONNECTION_STRING:?Supply the application SQL connection string}
     depends_on:
       - mssql
     networks:
@@ -71,7 +71,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Server=mssql,1433;Database=korenet_fabric;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True
+      - ConnectionStrings__FabricDb=${KORENET_SQL_CONNECTION_STRING:?Supply the application SQL connection string}
     depends_on:
       - mssql
     networks:
@@ -128,7 +128,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Server=mssql,1433;Database=korenet_fabric;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True
+      - ConnectionStrings__FabricDb=${KORENET_SQL_CONNECTION_STRING:?Supply the application SQL connection string}
       - AZURE_SERVICEBUS_CONNECTION_STRING=${AZURE_SERVICEBUS_CONNECTION_STRING}
     depends_on:
       - mssql
@@ -197,7 +197,7 @@ services:
       - BITCOIN_NODE_PORT=8332
       - BITCOIN_RPC_USER=${BITCOIN_RPC_USER:-bitcoin}
       - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD:-bitcoin123}
-      - DATABASE_URL=mssql://sa:${MSSQL_SA_PASSWORD}@mssql:1433/korenet
+      - DATABASE_URL=${DATABASE_URL:?Supply the Bitcoin service SQL Server URL}
       - JWT_SECRET=${JWT_SECRET:-korenet-bitcoin-service-secret}
       - ALLOWED_ORIGINS=http://localhost:3000,https://api.korenet.cloud/api
       - RATE_LIMIT_MAX=1000
