@@ -70,7 +70,7 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/72"
     },
@@ -96,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "wells-fargo",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "PUBLISHABLE",
+    "publishState": "BLOCKED",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "3ee3b035-4480-5cfc-b183-dba33353a250",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "a890c04004ec65dc2745c2716c1477e8e3972ac8a3e2f35ba0aa1be9e5a0cb83"
+  "eventId": "7f0ab3d4-9dca-5fce-bd23-5d6f09f9fd4d",
+  "eventTimeUtc": "2027-01-01T00:43:52Z",
+  "correlationId": "b167b06c-943f-5e2f-afe7-e7dd367f63cd",
+  "runId": "a29d10cd-dea5-5c18-93d9-81bd1befe1e6",
+  "idempotencyKey": "a2b8719103fb305f5d8de6b8f123303a3e246ebe4d21764d52e39856a1dd61a8"
 }

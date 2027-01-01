@@ -72,7 +72,7 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/25"
     },
@@ -98,15 +98,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "deutsche-bundesbank",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "PUBLISHABLE",
+    "publishState": "BLOCKED",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "365bf1e3-7b86-5c0b-8289-0382938f4a70",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "1c58750613273ba5017e6ea4650d9ebb30fc84eac1b37f9165912a784d322273"
+  "eventId": "22a1ea02-e7da-5fad-bdc2-c13c3de7bbc1",
+  "eventTimeUtc": "2027-01-01T00:43:52Z",
+  "correlationId": "b167b06c-943f-5e2f-afe7-e7dd367f63cd",
+  "runId": "a29d10cd-dea5-5c18-93d9-81bd1befe1e6",
+  "idempotencyKey": "9ab1e8f90d66985d911efb620e8933760e80786568bf1f6f054d6ddbfc957070"
 }

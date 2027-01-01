@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "bank-of-china:BAP-BKCHCNBJ-KORE-CN-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "BKCHCNBJ",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-BKCHCNBJ-KORE-CN-001",
+    "BKCHCNBJ"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "BKCHCNBJ",
+    "nodeId": "bank-of-china",
+    "pairingId": "BAP-BKCHCNBJ-KORE-CN-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "bank-of-china-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "bank-of-china",
+      "bic": "BKCHCNBJ",
+      "bankName": "Bank of China",
+      "jurisdiction": "CN",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-BKCHCNBJ-KORE-CN-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/bank-of-china.json",
+      "pairingId": "BAP-BKCHCNBJ-KORE-TREASURY-CN-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "bank-of-china-agent-node",
+      "namespace": "bank-bkchcnbj",
+      "cluster": "aks-korenet-banks-eastasia",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/84"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/bank-of-china.json",
+      "sha256": "9bcdae2d7593890c44d6390b5deebda5d43978e857ee87dd0c19e21af4a39074",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-eastasia.banks.json",
+      "sha256": "94e0de9fb82b963e3ec397532ef63f6df7c62455ae434c8a99ba38bdb1317567",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=bank-of-china-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "bank-of-china",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "BLOCKED",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "c4195338-00b5-55f0-8a5d-72b504494a30",
+  "eventTimeUtc": "2027-01-01T00:43:52Z",
+  "correlationId": "b167b06c-943f-5e2f-afe7-e7dd367f63cd",
+  "runId": "a29d10cd-dea5-5c18-93d9-81bd1befe1e6",
+  "idempotencyKey": "892ba0405f89e547bf65b825e01e595a3441c803ee70551d0b6feedc414621d4"
+}

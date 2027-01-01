@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "DUPLICATE_PAIRING_MANIFEST",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "truist-agent-node"
@@ -50,12 +50,11 @@
     },
     "pairingManifest": {
       "present": true,
-      "ref": "config/usettl/pairing-manifests/truist.json",
-      "pairingId": "BAP-TRUSUS33-KORE-US-001",
-      "issuedAt": "2026-12-14T00:00:00Z",
-      "expiresAt": "2027-12-14T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "conflict": true,
+      "refs": [
+        "config/usettl/pairing-manifests/capital-one.json",
+        "config/usettl/pairing-manifests/truist.json"
+      ]
     },
     "agentNodeDesk": {
       "declared": true,
@@ -69,9 +68,14 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/68"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/capital-one.json",
+      "sha256": "d5cf6c38dd80721644597c3733262ae25b101988b74e9da741debb3c4148de28",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/usettl/pairing-manifests/truist.json",
@@ -95,15 +99,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "truist",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "PUBLISHABLE",
+    "publishState": "BLOCKED",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "ec1ff365-260d-5b3b-8a85-58dc114b41d2",
-  "eventTimeUtc": "2026-12-26T18:36:00Z",
-  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
-  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
-  "idempotencyKey": "82e1b8c0c9964136916adb4c0ddf43d95c7739e747dcb241566ddcd7864a2d17"
+  "eventId": "7f3cd0e4-46ce-5b8b-b0d1-f806d927c2e0",
+  "eventTimeUtc": "2027-01-01T00:43:52Z",
+  "correlationId": "b167b06c-943f-5e2f-afe7-e7dd367f63cd",
+  "runId": "a29d10cd-dea5-5c18-93d9-81bd1befe1e6",
+  "idempotencyKey": "aa342284f577458b511ba80a68c74093a120522d68aae2445e07e8ba3981cbf6"
 }
