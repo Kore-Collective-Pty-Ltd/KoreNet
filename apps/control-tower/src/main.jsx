@@ -18,13 +18,13 @@ function CombinedProfilePanel(){
     <div className="empty">
       <label htmlFor="combined-profile-select">Target profile</label>{" "}
       <select id="combined-profile-select" className="navSearch" value={identifier} onChange={e=>setIdentifier(e.target.value)}>
-        <option value="OMEGA7777">Omega7777</option><option value="ACTIONS777">Actions777</option>
+        <option value="OMEGA7777">Omega7777</option><option value="SKILLS777">Skills777</option><option value="TIERS777">Tiers777</option><option value="ACTIONS777">Actions777</option>
       </select>
       <p>{selected.id} · {selected.status}</p>
       <p>{omega7777.base.portalSurfaces.length} named portals · {omega7777.base.estateFamilies.length} estate families in scope. Runtime and certification not verified.</p>
-      {omega7777.base.groups.map(g=><details key={g.id}><summary>{g.displayName} ({g.members.length})</summary><p>{g.classification}</p><p>{g.members.join(" · ")}</p></details>)}<p>Registry reconciliation is required for exhaustive coverage, including restricted and retired members.</p>
+      {omega7777.base.groups.filter(g=>!selected.members||selected.id===g.id).map(g=><details key={g.id}><summary>{g.displayName} ({g.members.length})</summary><p>{g.classification}</p><p>{g.members.join(" · ")}</p></details>)}<p>Registry reconciliation is required for exhaustive coverage, including restricted and retired members.</p>
       <details><summary>Estate families ({omega7777.base.estateFamilies.length})</summary><p>{omega7777.base.estateFamilies.map(f=>f.name).join(" · ")}</p></details>
-      {isExpanded&&<><h3>Expanded engineering acceptance targets</h3><div className="table">{selected.targets.map(t=><div className="tr" key={t.id}><div><strong>{t.name}</strong><p>{t.evidence}</p></div><span className="state muted">{t.state}</span></div>)}</div></>}
+      {isExpanded&&<><h3>Actions777 engineering acceptance targets</h3><div className="table">{selected.targets.map(t=><div className="tr" key={t.id}><div><strong>{t.name}</strong><p>{t.evidence}</p></div><span className="state muted">{t.state}</span></div>)}</div></>}
       <p>Canonical variant enumeration is required. No label grants authority or activates a variant, training run or financial operation.</p>
     </div>
   </section>;
