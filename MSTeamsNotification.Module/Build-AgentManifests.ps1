@@ -519,7 +519,7 @@ function Get-SafeJson([string]$path) {
 
 function Set-SafeJson([object]$obj, [string]$path) {
     $json = $obj | ConvertTo-Json -Depth 20 -Compress:$false
-    [System.IO.File]::WriteAllText($path, $json, [System.Text.Encoding]::UTF8)
+    [System.IO.File]::WriteAllText($path, "$json`n", [System.Text.Encoding]::UTF8)
 }
 
 function Get-FleetDomainTopics([object]$entry) {

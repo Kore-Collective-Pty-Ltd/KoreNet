@@ -9,7 +9,7 @@ export interface HubEntry {
   readonly clusterUrl?: string;
 }
 export const HUB_REGISTRY_VERSION = "2.0.0";
-export const HUB_REGISTRY_DIGEST = 'e8b81847a06ce5cc6bee52885666141858f6b9ed4d7b343f053b6a0d959fc7de';
+export const HUB_REGISTRY_DIGEST = 'cf42942426758ff4852edceb6a06439113c78742f0ba86e591d7a27326186b68';
 export const HUB_REGISTRY: readonly HubEntry[] = [
   {"key":"benjii-controlplane","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
   {"key":"mcp-control-plane","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
