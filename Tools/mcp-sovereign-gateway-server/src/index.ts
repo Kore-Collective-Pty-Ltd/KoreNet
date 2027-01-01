@@ -51,7 +51,8 @@ import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { createSecretlessOAuthRouter, parseRedirectUris } from './secretlessOAuth.js';
 import { entraEntitlementOperation, type EntitlementOperation } from './entraEntitlement.js';
-import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
+import { liveExecutorReadiness, executorRequirements, gatewayAccessModes } from './executorRead.js';
+import { projectCommandTower } from './commandTowerRead.js';
 import { executeGovernedOperation, executionRequestSchema } from './executorExecute.js';
 import { withGoLiveDiscovery, goLiveRead, goLiveExecutionRequirements, entraProvisioningRequirements } from './goliveRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
@@ -1900,7 +1901,7 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
   let feed: { httpStatus: number; payload: unknown };
   try {
     feed = await agentMailPost(corrId, key, value, ['agent-mail', 'dispatch', agent, corrId]);
-    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw new Error('Mailbox did not accept dispatch');
+    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw Object.assign(new Error('Mailbox did not accept dispatch'),{httpStatus:feed.httpStatus});
   } catch (e) {
     const status = (e as { httpStatus?: number }).httpStatus ?? null;
     const failed = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
@@ -1909,11 +1910,23 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  // A successful transport is not a durable acceptance until the exact queued
+  // message has been committed locally with its real HTTP receipt. On any
+  // persistence fault preserve the correlation and stop; never retry blindly.
+  const recorded=agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    {...intent,feedHttpStatus:feed.httpStatus,state:'DELIVERED'}));
+  const record=recorded.value?.record;
+  const committed=recorded.persisted && recorded.value?.persisted===true &&
+    record?.messageId===messageId && record.correlationId===corrId && record.to===agent &&
+    record.feedHttpStatus===feed.httpStatus && (record.state==='DELIVERED'||record.state==='ACKED');
+  delivery['agentMail']={written:committed===true,httpStatus:feed.httpStatus,mailboxPersisted:committed===true,recipientAcknowledged:false};
+  if(!committed)return report('DISPATCH_RECONCILIATION_REQUIRED','Feed accepted but durable local acceptance not verified; no plan or retry attempted',
+    {status:'RECONCILE_REQUIRED',messageId,dispatchState:'OUTCOME_UNKNOWN',delivery});
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
   const recipientAcknowledged = mailEvidence?.['mailboxPersisted'] === true && mailEvidence?.['recipientAcknowledged'] === true;
-  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
+  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, workerAccepted:false, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
   // Leg 2 — governance record: message-dispatch plan (does not execute the payload).
   const body = {
     objective: `Dispatch to fleet agent "${agent}": ${message}`,
@@ -1930,7 +1943,8 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries',
       mailboxAccepted ? (planAccepted ? 'DELEGATED_DISPATCH' : 'MAILBOX_ACCEPTED_ORCHESTRATION_UNVERIFIED') : 'MAILBOX_WRITE_UNVERIFIED',
       mailboxAccepted ? 'Mailbox transport accepted the envelope; authenticated recipient acknowledgement is separate' : 'Mailbox acceptance unverified; an orchestration plan cannot establish delivery',
-      { ...((result.payload ?? {}) as Record<string, unknown>), ...dispatchEvidence,
+      { ...dispatchEvidence,
+        planId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['planId'] ?? null : null,
         status: dispatchStatus, orchestrationAccepted: planAccepted,
         orchestrationCorrelationId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['correlationId'] ?? null : null });
   } catch (e) {
@@ -2268,7 +2282,7 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2278,7 +2292,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(
@@ -2288,7 +2302,7 @@ function createMcpServer(): McpServer {
           `/v1.0/applications`,
           readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
           'No automatic consent, grant, approval or revocation',
-          await entraEntitlementOperation(operation, args, corrId),
+          await entraEntitlementOperation(operation, callerBoundEntitlementArgs(operation,args), corrId),
         ));
       },
     );
@@ -3945,6 +3959,24 @@ async function goLiveDispatch(name:string,args:Record<string,unknown>,corrId:str
   return toolResult(corrId,'AUTHORIZED_DELEGATE','mcp-golive',name,'ALLOW_READ','Fixed read-only GO LIVE observation, not a release approval',value);
 }
 
+// Entitlement tools operate on the verified delegated caller only. A user-supplied
+// principal or claims object cannot establish identity or validate a role grant.
+function callerBoundEntitlementArgs(operation: EntitlementOperation, args: Record<string, unknown>) {
+  const claims=callerContext.getStore()?.verifiedClaims;
+  const access=gatewayAccessModes();
+  if (!access.delegatedIdentityVerified || !access.read.scopePresent || typeof claims?.oid!=='string' || typeof claims.tid!=='string') {
+    throw new Error('Verified delegated KoreNet.Read required for entitlement metadata');
+  }
+  if ((args.principalId!==undefined && args.principalId!==claims.oid) || (args.tenantId!==undefined && args.tenantId!==claims.tid)) {
+    throw new Error('Entitlement scope must match the delegated principal and tenant');
+  }
+  const bound:Record<string,unknown>={principalId:claims.oid,tenantId:claims.tid};
+  if (operation==='entra.entitlement.validate') {
+    Object.assign(bound,{tokenTenantId:claims.tid,audience:claims.aud,issuer:claims.iss,scopes:claims.scp,roles:claims.roles,exp:claims.exp});
+  }
+  return bound;
+}
+
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   if (name.startsWith('entra.entitlement.')) {
     const readOnly = ['entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan', 'entra.entitlement.validate', 'entra.entitlement.approval_status', 'entra.entitlement.reconcile', 'entra.entitlement.audit'].includes(name);
@@ -3955,7 +3987,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       '/v1.0/applications',
       readOnly ? 'ALLOW_READ' : 'ALLOW_REQUEST_ONLY',
       'No automatic consent, grant, approval or revocation',
-      await entraEntitlementOperation(name as EntitlementOperation, args, corrId),
+      await entraEntitlementOperation(name as EntitlementOperation, callerBoundEntitlementArgs(name as EntitlementOperation,args), corrId),
     );
   }
   switch (name) {
@@ -4974,6 +5006,29 @@ for (const action of ['prepare', 'execute'] as const) {
     }
   });
 }
+
+// Fixed, delegated read surface for the Command Tower BFF. No installation bearer,
+// generic tool selector, financial records or execution action are exposed here.
+app.get('/api/control-tower/snapshot', restAuthGuard, async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.set('Vary', 'Authorization');
+  const corrId=uuidv4();
+  const access=gatewayAccessModes();
+  if (!access.delegatedIdentityVerified || !access.read.scopePresent) {
+    res.status(403).json({status:'BLOCKED',reason:'DELEGATED_READ_REQUIRED',correlationId:corrId});
+    return;
+  }
+  const [dashboard,readiness]=await Promise.allSettled([
+    managementValue('management.dashboard',corrId),
+    managementValue('executor.readiness',corrId),
+  ]);
+  try {
+    res.json(projectCommandTower(dashboard.status==='fulfilled'?dashboard.value:null,
+      readiness.status==='fulfilled'?readiness.value:null,executorRequirements(),corrId));
+  } catch {
+    res.status(502).json({status:'UNAVAILABLE',correlationId:corrId});
+  }
+});
 
 app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
   const corrId = requestCorrelationId(req);

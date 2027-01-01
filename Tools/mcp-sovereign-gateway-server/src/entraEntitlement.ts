@@ -117,6 +117,22 @@ export function entitlementPlan(args: EntitlementArgs) {
   };
 }
 
+// Project only the caller's exact enabled execution role. Never return the
+// service principal's appRoleAssignedTo directory or other users' identifiers.
+export function projectCallerAssignment(value: Record<string, unknown>,principalId: string) {
+  const services=Array.isArray(value.value)?value.value.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)) as Record<string,unknown>[]:[];
+  const sp=services.filter(v=>v.appId===EXECUTION_RESOURCE_APP_ID);
+  if(sp.length!==1)return 'RESOURCE_IDENTITY_NOT_VERIFIED';
+  const service=sp[0];
+  const roles=Array.isArray(service.appRoles)?service.appRoles.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)) as Record<string,unknown>[]:[];
+  const role=roles.filter(v=>v.value===EXECUTION_RESOURCE_ROLE&&v.isEnabled===true&&isUuid(v.id));
+  if(role.length!==1)return 'ROLE_DEFINITION_NOT_VERIFIED';
+  const rows=Array.isArray(service.appRoleAssignedTo)?service.appRoleAssignedTo.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)) as Record<string,unknown>[]:[];
+  if(rows.some(v=>v.principalId===principalId&&v.appRoleId===role[0].id&&v.resourceId===service.id))return 'DIRECT_ASSIGNMENT_OBSERVED';
+  // No assertion of absence: group-based assignment and further pages may exist.
+  return 'NO_DIRECT_MATCH_IN_RETURNED_PAGE';
+}
+
 export async function entraEntitlementOperation(
   operation: EntitlementOperation,
   args: EntitlementArgs,
@@ -136,8 +152,10 @@ export async function entraEntitlementOperation(
       correlationId,
       tenantId: ENTRA_TENANT_ID,
       resourceAppId: EXECUTION_RESOURCE_APP_ID,
-      application: application.value ?? [],
-      servicePrincipal: servicePrincipal.value ?? [],
+      applicationDefinitionCount: Array.isArray(application.value) ? application.value.length : 0,
+      servicePrincipalDefinitionCount: Array.isArray(servicePrincipal.value) ? servicePrincipal.value.length : 0,
+      // Directory definitions are not consent, operator assignment or runtime authority.
+      definitionObservation: 'DIRECTORY_READ_ONLY',
       liveEffect: 'NONE',
     };
   }
@@ -156,7 +174,7 @@ export async function entraEntitlementOperation(
       resourceAppId: EXECUTION_RESOURCE_APP_ID,
       delegatedScope: DELEGATED_EXECUTION_SCOPE,
       applicationRole: EXECUTION_RESOURCE_ROLE,
-      assignments: Array.isArray(assignments.value) ? assignments.value : [],
+      assignmentObservation: projectCallerAssignment(assignments,principalId),
       liveEffect: 'NONE',
     };
   }
