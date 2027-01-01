@@ -23,10 +23,9 @@ def resolve_combined_profile(identifier):
     if not isinstance(identifier, str):
         raise ValueError("Unknown combined profile identifier")
     normalized = identifier.strip().casefold()
-    for key in ("base", "expanded"):
-        entry = data[key]
-        if normalized in {entry["id"].casefold(), entry["displayName"].casefold(), *(alias.casefold() for alias in entry["aliases"])}:
-            return {"selected": entry, "base": data["base"], "policy": data["policy"]}
+    for entry in (data["base"], data["expanded"], *data["base"]["groups"]):
+        if normalized in {entry["id"].casefold(), entry["displayName"].casefold(), *(alias.casefold() for alias in entry.get("aliases", []))}:
+            return {"selected": {**entry, "status": entry.get("status", "DESIGN_SCOPE_ONLY")}, "base": data["base"], "policy": data["policy"]}
     raise ValueError("Unknown combined profile identifier")
 
 def load_estate_profile():
