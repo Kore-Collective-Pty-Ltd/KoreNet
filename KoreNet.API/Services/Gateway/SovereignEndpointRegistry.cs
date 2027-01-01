@@ -31,6 +31,8 @@ namespace KoreNet.API.Services.Gateway
         public required string BaseUrlEnvVar { get; init; }
         /// <summary>Fallback base URL used when the env var is unset (in-cluster DNS).</summary>
         public required string DefaultBaseUrl { get; init; }
+        /// <summary>Disable for public readiness probes that must never receive the internal key.</summary>
+        public bool SendAgentKey { get; init; } = true;
         /// <summary>Relative path appended for a read/status probe (control-plane / mesh).</summary>
         public string StatusPath { get; init; } = "/health";
         /// <summary>Human description surfaced in the catalog.</summary>
@@ -77,7 +79,7 @@ namespace KoreNet.API.Services.Gateway
             new() { Key = "sentinel", Kind = SovereignSurfaceKind.ControlPlane, BaseUrlEnvVar = "SENTINEL_URL",
                     DefaultBaseUrl = "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080", StatusPath = "/health",
                     Description = "Sentinel MCP security control plane (posture and integration health)." },
-            new() { Key = "koreacademy", Kind = SovereignSurfaceKind.ControlPlane, BaseUrlEnvVar = "KOREACADEMY_URL",
+            new() { Key = "koreacademy", SendAgentKey = false, Kind = SovereignSurfaceKind.ControlPlane, BaseUrlEnvVar = "KOREACADEMY_URL",
                     DefaultBaseUrl = "https://academy.korenet.cloud", StatusPath = "/health/ready",
                     Description = "KoreAcademy SQL schema readiness (read only)." },
             new() { Key = "koreoracle", Kind = SovereignSurfaceKind.ControlPlane, BaseUrlEnvVar = "KOREORACLE_URL",
