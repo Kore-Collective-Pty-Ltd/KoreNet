@@ -88,6 +88,20 @@ public sealed class SovereignEndpointRegistryTests
         => Assert.NotNull(SovereignEndpointUrlPolicy.Validate(url, kind));
 
     [Fact]
+    public void UrlPolicy_PermitsMcpSidecarLoopback()
+        => Assert.Null(SovereignEndpointUrlPolicy.Validate("http://127.0.0.1:9091/mcp", SovereignSurfaceKind.Mcp));
+
+    [Fact]
+    public async Task CatalogueOnlyEntry_IsDeniedWhenCallerOmitsTheKind()
+    {
+        var calls = 0;
+        var result = await Service(() => calls++).PostAsync("kalef", string.Empty, "{}", "corr", CancellationToken.None);
+
+        Assert.Equal(403, result.StatusCode);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
     public void StatusUrl_ProbesTheOriginOfMcpTransports()
     {
         var genesis = SovereignEndpointRegistry.Find("genesis")!;

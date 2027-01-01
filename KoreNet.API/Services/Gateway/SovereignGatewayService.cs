@@ -84,7 +84,7 @@ namespace KoreNet.API.Services.Gateway
             if (requiredKind is { } kind && ep.Kind != kind)
                 return Deny(key, correlationId,
                     $"endpoint kind '{ep.Kind}' is not invocable via this surface (requires kind '{kind}')");
-            if (requiredKind == SovereignSurfaceKind.Mcp && !ep.ApiInvoke)
+            if (ep.Kind == SovereignSurfaceKind.Mcp && !ep.ApiInvoke)
                 return Deny(key, correlationId,
                     "endpoint is catalogued for discovery only; API invoke is not enabled (use a direct gateway session)");
             if (!ep.TryResolveBaseUrl(out var baseUrl, out var urlError))

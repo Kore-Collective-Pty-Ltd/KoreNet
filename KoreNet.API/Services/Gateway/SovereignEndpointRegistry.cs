@@ -75,7 +75,7 @@ namespace KoreNet.API.Services.Gateway
         }
     }
 
-    /// <summary>Egress host policy: cluster DNS, KoreNet public hosts over TLS, and loopback for mesh only.</summary>
+    /// <summary>Egress host policy: cluster DNS, KoreNet public hosts over TLS, and loopback for mesh and MCP sidecars.</summary>
     public static class SovereignEndpointUrlPolicy
     {
         public static string? Validate(string url, SovereignSurfaceKind kind)
@@ -88,7 +88,9 @@ namespace KoreNet.API.Services.Gateway
 
             var host = uri.IdnHost.ToLowerInvariant();
             if (host == "localhost" || (IPAddress.TryParse(host, out var ip) && IPAddress.IsLoopback(ip)))
-                return kind == SovereignSurfaceKind.Mesh ? null : "loopback is only permitted for mesh surfaces";
+                return kind is SovereignSurfaceKind.Mesh or SovereignSurfaceKind.Mcp
+                    ? null
+                    : "loopback is only permitted for mesh surfaces and MCP sidecars";
             if (IPAddress.TryParse(host, out _))
                 return "IP-address hosts are not permitted";
             if (host.EndsWith(".svc.cluster.local", StringComparison.Ordinal) || host.EndsWith(".svc", StringComparison.Ordinal))
