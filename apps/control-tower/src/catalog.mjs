@@ -57,7 +57,7 @@ export const trainingTarget = Object.freeze({target:"GT-0",status:"GATED_LIVE_NO
 // Combined profile lookups are descriptive, never an execution or certification grant.
 export function resolveCombinedProfile(descriptor, identifier) {
   if (descriptor?.schema !== "korenet.omega7777-combined-profiles/v1" ||
-      descriptor.base?.id !== "OMEGA7777" || descriptor.expanded?.id !== "OMEGA7777-EXPANDED" ||
+      descriptor.base?.id !== "OMEGA7777" || descriptor.expanded?.id !== "ACTIONS777" ||
       descriptor.expanded?.inherits !== descriptor.base.id ||
       ["grantsAuthorization","certifies","executesFinancialOperations","startsGT0","claimsLegalSovereignty","claimsDeployment"].some(k=>descriptor.policy?.[k] !== false)) {
     throw new Error("Invalid combined profile");
