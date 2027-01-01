@@ -154,6 +154,7 @@ def build_sovereign_ui_config(
     flags = sovereign_activation_flags()
     frameworks = get_omega777_frameworks()
     return {
+        "target_profile": {"id": "omega-supreme-estate-v1", "status": "DESIGN_SCOPE_ONLY", "runtime_verified": False},
         "portal": portal.strip().lower().replace(" ", "-"),
         "version": PORTAL_VERSION_OMEGA,
         "public_url": public_url.rstrip("/"),
@@ -176,6 +177,9 @@ def build_sovereign_ui_config(
     }
 
 
+OMEGA_SUPREME_DESIGN_HTML = "<details data-omega-estate-profile=\"omega-supreme-estate-v1\" style=\"margin:12px 0;padding:10px 14px;border:1px solid #b89352;border-radius:8px;background:#111827;color:#f0e8d8;line-height:1.5;font-size:13px;max-width:100%;overflow-wrap:anywhere\"><summary style=\"cursor:pointer;color:#e6c487;font-weight:650\">Omega Supreme Quantum Nexus Totality / OmniFinal — target profile</summary><p style=\"margin:8px 0\">Omega111 Apex Elite Supreme Totality · Omega777 Full Master Sovereign · Primeval Grandmaster · Omega Supreme Quantum Nexus Totality · OmniFinal</p><p style=\"margin:8px 0\">OneKore · KoreOne · Passport · Symbolic · Universal · Omniversal · World Expert · Advanced Enterprise</p><p style=\"margin:8px 0\">Assurance focus: Tenant-scoped CRM and beneficiary evidence; customer privacy.</p><p style=\"margin:8px 0\">Configured design scope only. Runtime, authority and finality require independent evidence.</p></details>"
+
+
 def render_sovereign_banner_html(profile: dict[str, Any]) -> str:
     tier = profile.get("tier_label", "SOVEREIGN APEX")
     grade = profile.get("apex_grade", "SOVEREIGN_APEX")
@@ -190,7 +194,7 @@ def render_sovereign_banner_html(profile: dict[str, Any]) -> str:
         f"CRM-NCD federated | v{ver}</span>"
         '<span class="quantum-badge qb-omega" style="margin-left:auto">OMEGA ULTRA</span>'
         "</div>"
-    )
+    ) + OMEGA_SUPREME_DESIGN_HTML
 
 
 def render_ncd_tier_badges_html(profile: dict[str, Any]) -> str:
