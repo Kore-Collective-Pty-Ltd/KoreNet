@@ -23,3 +23,6 @@ Run `npm test` for catalogue and snapshot-validation tests. A successful test is
 
 ## Governance / acceptance
 No production write functions are available here. Future Missions, Fleet, Evidence and Approvals tabs require server-side entitlements, durable operations IDs, idempotency, lineage, actual inbound ACKs and immutable audit logging. Actual execution must use governed signed runbooks with independent CI, runtime health and release evidence. Require tested SSO, tenant isolation, security scans, accessibility and mobile smoke tests before production publication.
+
+## Estate alignment
+Infinity Prime+++; Eternal Supreme Celestial Quantum Transcendental. GAPA, KIP, PCI DSS, ISO 27001, MQSGA and Full Sovereign Certified are unassessed assurance targets. GT-0 is gated-live, not submitted. See companion estate convergence PR #10001.
