@@ -4,21 +4,19 @@ KoreNet Customer Portal - Enhanced with AI Chat, Payments, and Comprehensive Fea
 Displays settlements, payments, proof of reserves, and provides payment creation functionality
 """
 
-import base64
 import hashlib
 import hmac
 import json
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from functools import wraps
 
-import jwt as pyjwt
 import requests
 from flask import (
     Flask,
+    g,
     jsonify,
-    make_response,
     redirect,
     render_template_string,
     request,
@@ -64,6 +62,7 @@ from settlement_reconciliation import enrich_settlement  # noqa: E402
 from settlement_reconciliation import normalize_reconciliation
 
 from korenet_auth import register_auth  # noqa: E402
+from omega7777_portal_view import profile_for  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
@@ -114,87 +113,17 @@ AUTHORIZED_EMAILS = [
     "acbops@korenet.cloud",
 ]
 
-JWT_SECRET = os.getenv(
-    "JWT_SECRET_KEY",
-    os.environ["JWT__SecretKey"],
-)
-JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
-JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "portal.korenet.cloud")
-
-
-def get_jwt_key():
-    secret = JWT_SECRET
-    try:
-        decoded = base64.b64decode(secret)
-        secret_str = decoded.decode("utf-8")
-        key_bytes = base64.b64decode(secret_str)
-    except Exception:
-        try:
-            key_bytes = base64.b64decode(secret)
-        except Exception:
-            key_bytes = secret.encode("utf-8")
-    if len(key_bytes) not in (16, 24, 32):
-        key_bytes = hashlib.sha256(key_bytes).digest()
-    return key_bytes
-
-
-def generate_portal_token(email):
-    key = get_jwt_key()
-    payload = {
-        "sub": email,
-        "email": email,
-        "iss": JWT_ISSUER,
-        "aud": JWT_AUDIENCE,
-        "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
-        "role": "portal_user",
-    }
-    return pyjwt.encode(payload, key, algorithm="HS256")
-
-
-def validate_portal_token(token):
-    key = get_jwt_key()
-    try:
-        payload = pyjwt.decode(
-            token,
-            key,
-            algorithms=["HS256"],
-            audience=JWT_AUDIENCE,
-            issuer=JWT_ISSUER,
-        )
-        return payload
-    except pyjwt.ExpiredSignatureError:
-        return None
-    except pyjwt.InvalidTokenError:
-        try:
-            payload = pyjwt.decode(
-                token,
-                key,
-                algorithms=["HS256"],
-                options={"verify_aud": False},
-                issuer=JWT_ISSUER,
-            )
-            return payload
-        except Exception:
-            return None
-
-
 def require_auth(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        token = request.cookies.get("portal_token")
-        if not token:
-            auth_header = request.headers.get("Authorization", "")
-            if auth_header.startswith("Bearer "):
-                token = auth_header[7:]
-        if not token:
-            return redirect("/login")
-        payload = validate_portal_token(token)
-        if not payload:
-            return redirect("/login")
-        email = payload.get("email", payload.get("sub", ""))
-        if email not in AUTHORIZED_EMAILS:
-            return redirect("/login?error=unauthorized")
+        identity = getattr(g, "_auth_user", None)
+        if not identity or identity.get("auth_method") not in {"m365", "aad_jwt"}:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Microsoft 365 authentication required"}), 401
+            return redirect("/auth/login/m365")
+        email = (identity.get("email") or "").strip().lower()
+        if not identity.get("sub") or email not in AUTHORIZED_EMAILS:
+            return jsonify({"error": "Forbidden"}), 403
         request.user_email = email
         return f(*args, **kwargs)
 
@@ -728,6 +657,18 @@ HOME_TEMPLATE = """
             </div>
         </div>
 
+<details data-omega-estate-profile="omega-supreme-estate-v1" style="padding:12px;margin:12px 0;border:1px solid #b89352;border-radius:8px;">
+  <summary>{{ omega_profile.base.displayName }} / {{ omega_profile.expanded.displayName }} — target profile</summary>
+  <p>Design scope only. Runtime, certification, entitlements and deployment not verified.</p>
+  {% for group in omega_profile.base.groups %}
+  <details><summary>{{ group.displayName }} ({{ group.members|length }})</summary><p>{{ group.members|join(" · ") }}</p></details>
+  {% endfor %}
+  <details><summary>Actions777 acceptance targets</summary><ul>
+    {% for target in omega_profile.expanded.targets %}
+    <li>{{ target.name }}: {{ target.state }} — {{ target.evidence }}</li>
+    {% endfor %}
+  </ul></details>
+</details>
         <div class="kpi-strip"></div>
         <div class="kpi-row">
             <div class="kpi-card"><div class="kpi-label">Active Settlements</div><div class="kpi-value">8,421</div><div class="kpi-sub">Last 24h confirmed</div></div>
@@ -1345,35 +1286,26 @@ LOGIN_TEMPLATE = """
 """
 
 
-@app.route("/login", methods=["GET"])
+@app.route("/login", methods=["GET", "POST"])
 def login_page():
-    error = request.args.get("error")
-    return render_template_string(LOGIN_TEMPLATE, error=error)
-
-
-@app.route("/login", methods=["POST"])
-def login_submit():
-    email = request.form.get("email", "").strip().lower()
-    if email not in AUTHORIZED_EMAILS:
-        return redirect("/login?error=unauthorized")
-    token = generate_portal_token(email)
-    response = make_response(redirect("/"))
-    response.set_cookie(
-        "portal_token",
-        token,
-        httponly=True,
-        secure=True,
-        samesite="Lax",
-        max_age=86400,
-    )
-    return response
+    # Email entry alone is not authentication. Reuse verified Entra sign-in.
+    return redirect("/auth/login/m365", code=303)
 
 
 @app.route("/logout")
 def logout():
-    response = make_response(redirect("/login"))
-    response.delete_cookie("portal_token")
-    return response
+    return redirect("/auth/logout", code=303)
+
+
+# omega-supreme-estate-v1 — no financial execution or role assignment.
+@app.route("/api/omega7777/profile")
+@require_auth
+def customer_omega_profile():
+    try:
+        data = profile_for("customer-portal")
+    except (OSError, ValueError, KeyError, TypeError):
+        return jsonify({"error": "Target profile unavailable"}), 503
+    return jsonify(data), 200, {"Cache-Control": "no-store"}
 
 
 @app.route("/")
@@ -1381,7 +1313,8 @@ def logout():
 def index():
     settlements_data = fetch_live_settlements()
     return render_template_string(
-        HOME_TEMPLATE, settlements=settlements_data.get("settlements", [])
+        HOME_TEMPLATE, settlements=settlements_data.get("settlements", []),
+        omega_profile=profile_for("customer-portal")
     )
 
 
@@ -1817,6 +1750,9 @@ def add_security_headers(response):
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
+
+register_auth(app, service_name="KoreNet Customer Portal", observability_service="customer-portal")
 
 
 if __name__ == "__main__":
