@@ -456,6 +456,308 @@
       ],
       "inventoryState": "ENUMERATION_REQUIRED",
       "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "korehq",
+      "name": "KoreHQ",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "quest",
+      "name": "QUEST",
+      "sourceReferences": [
+        "Quest.Module/Protos/quest.proto"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "korepayx",
+      "name": "KorePayX",
+      "sourceReferences": [
+        "estate/module_docs/module--korepayx-module.md"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "sahara-sands",
+      "name": "Sahara Sands",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "rrr",
+      "name": "RRR",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "afra",
+      "name": "AFRA",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "nexus",
+      "name": "Nexus",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "korenexus",
+      "name": "KoreNexus",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "africommodity-nexus-hub",
+      "name": "Africommodity Nexus Hub",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "kesf",
+      "name": "KESF",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "esc",
+      "name": "ESC",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "atomic-settlement",
+      "name": "Atomic Settlement",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "ledger-truth",
+      "name": "Ledger Truth",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "korenation",
+      "name": "KoreNation",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "kore-society",
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "genesis-block07",
+      "name": "Genesis Block07 / Genesis",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "monetary-layer-v2",
+      "name": "Monetary Layer v2",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "united-african-kingdom",
+      "name": "United African Kingdom",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "sovereign-reserve-bank",
+      "name": "Sovereign Reserve Bank",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "ifich",
+      "name": "IFICH",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "data-plane",
+      "name": "Data plane",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "fabric-mesh",
+      "name": "Fabric mesh",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "service-bus",
+      "name": "Service Bus",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "event-grid",
+      "name": "Event Grid",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "redis-cache",
+      "name": "Redis cache",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "event-hub",
+      "name": "Event Hub",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "signalr",
+      "name": "SignalR",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "logic-apps",
+      "name": "Logic Apps",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "azure-functions",
+      "name": "Azure Functions",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "triggers",
+      "name": "Triggers",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "control-planes",
+      "name": "All control planes",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "master-control-planes",
+      "name": "All master control planes",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "scp",
+      "name": "SCP",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "pcf",
+      "name": "PCF",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "rails",
+      "name": "All rails",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "accounts",
+      "name": "All accounts",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "korevaults",
+      "name": "KoreVaults",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "lick",
+      "name": "All LICK variants",
+      "sourceReferences": [
+        "SovereignEnvelope/Models/SovereignEnvelopeModel.cs",
+        "MLG.AnomalyHunt.Module/Services/LICKSigningService.cs"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "uv",
+      "name": "All UV variants",
+      "sourceReferences": [
+        "MLG.AnomalyHunt.Module/Services/UVVerificationService.cs",
+        "KoreNet.API/Services/BankOnboarding/UniversalVerificationService.cs"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "quantum-handshake",
+      "name": "Quantum Handshake",
+      "sourceReferences": [
+        "estate/module_docs/module--quantumhandshake-module.md",
+        "KoreNet.API/Controllers/QuantumHandshakeController.cs"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "modifier-registries",
+      "name": "All other authoritative modifier registries",
+      "sourceReferences": [
+        "config/fleet/sovereign-ecosystem-registry.yaml"
+      ],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
     }
   ],
   "coveragePolicy": "Every concrete asset must have a unique canonical identity, owner, source, build and deployment mapping. Family coverage is not member enumeration or runtime readiness.",
@@ -580,5 +882,11 @@
     ],
     "allAgentsCertified": false,
     "rule": "Training completion is not a grant of execution rights. No self-start of the GT-0 gated live operation."
+  },
+  "combinedProfileRef": {
+    "path": "omega7777_profiles.v1.json",
+    "base": "OMEGA7777",
+    "expanded": "OMEGA7777-EXPANDED",
+    "status": "DESIGN_SCOPE_ONLY"
   }
 }
