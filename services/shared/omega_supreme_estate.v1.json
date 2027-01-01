@@ -186,6 +186,47 @@
       "assurance": "Issuer and instrument evidence; no certification from configuration",
       "sourceScope": "PROFILE_ADAPTER_ONLY",
       "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "vip-portal",
+      "name": "VIP Portal (korenet.cloud)",
+      "adapters": [
+        "frontend/src/App.tsx"
+      ],
+      "assurance": "Privileged M365 identity, existing VIP role policy, apex-only routing and exact release readback",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365 / Entra / Work IQ",
+      "adapters": [
+        "korenet_portal/app/main.py"
+      ],
+      "assurance": "Authenticated delegated M365 session; consent, issuer, tenant and scope; no inferred Graph entitlement",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "customer-portal",
+      "name": "Customer Portal (portal.korenet.cloud)",
+      "adapters": [
+        "services/customer-portal/app.py"
+      ],
+      "assurance": "Verified M365 user identity and existing application allowlist; canonical customer portal ingress",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "tenant-portal",
+      "name": "Tenant Portal (tenant.korenet.cloud)",
+      "adapters": [
+        "korenet_portal/app/main.py",
+        "korenet_portal/app/templates/dashboard.html"
+      ],
+      "assurance": "Signed tenant session, tenant isolation, separate routing and runtime evidence",
+      "sourceScope": "PROFILE_ADAPTER_ONLY",
+      "runtimeState": "NOT_VERIFIED"
     }
   ],
   "estateFamilies": [
@@ -758,6 +799,27 @@
       ],
       "inventoryState": "ENUMERATION_REQUIRED",
       "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "upstream",
+      "name": "All upstream dependencies and providers",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "downstream",
+      "name": "All downstream consumers and recipients",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
+    },
+    {
+      "id": "fibre",
+      "name": "Fibre networks, connectivity and transport",
+      "sourceReferences": [],
+      "inventoryState": "ENUMERATION_REQUIRED",
+      "runtimeState": "NOT_VERIFIED"
     }
   ],
   "coveragePolicy": "Every concrete asset must have a unique canonical identity, owner, source, build and deployment mapping. Family coverage is not member enumeration or runtime readiness.",
@@ -886,7 +948,11 @@
   "combinedProfileRef": {
     "path": "omega7777_profiles.v1.json",
     "base": "OMEGA7777",
-    "expanded": "OMEGA7777-EXPANDED",
-    "status": "DESIGN_SCOPE_ONLY"
+    "expanded": "ACTIONS777",
+    "status": "DESIGN_SCOPE_ONLY",
+    "groups": [
+      "SKILLS777",
+      "TIERS777"
+    ]
   }
 }
