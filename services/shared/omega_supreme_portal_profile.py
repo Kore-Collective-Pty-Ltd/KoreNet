@@ -51,6 +51,8 @@ def estate_profile_projection():
             "estateFamilies": data["estateFamilies"],
             "requiredEvidence": data["requiredEvidence"],
             "executionPolicy": data["executionPolicy"],
+            "entitlementAcceptance": entitlement_acceptance_requirements(),
+            "rolloutScope": "EXPLICIT_ITEM_OR_ESTATE_REQUIRED",
         }
     except (OSError, ValueError, KeyError, TypeError):
         return {"status": "UNAVAILABLE", "runtimeState": "NOT_VERIFIED"}
