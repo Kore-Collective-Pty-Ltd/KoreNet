@@ -1803,3 +1803,69 @@ def test_bulk_selection_limit_has_visible_feedback_and_rejects_oversize(
     review = client.post("/bulk/review", data={"selection": tokens[:-1]})
     assert review.status_code == 200
     assert b"Confirm selected actions once" in review.data
+
+@pytest.mark.parametrize("role,already_signed", [
+    ("Treasury_Signer", False),
+    (None, True),
+])
+def test_escrow_signer_cannot_override_same_record(client, monkeypatch, role, already_signed):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud", name="Owner")
+    monkeypatch.setattr(portal.approval_policy, "operator", lambda user: user["email"])
+    monkeypatch.setattr(portal.approval_policy, "portal_approval_key_ready", lambda: True)
+    item = {
+        "escrowId": "synthetic-separation",
+        "purpose": "Synthetic separation fixture",
+        "finalStatus": "INITIATED_AWAITING_BANK_CONFIRMATION",
+        "treasurySigned": already_signed,
+        "legalSigned": False,
+        "signedByCaller": already_signed,
+        "canOverride": True,
+        "revision": "review-1",
+    }
+    queue = {
+        "callerRole": role,
+        "callerSignerId": "owner@korenet.cloud",
+        "pending": [item],
+    }
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("A current or previous sign-off actor must not generate an override")
+
+    monkeypatch.setattr(portal.approval_policy, "portal_proof", unexpected)
+    monkeypatch.setattr(portal.escrow_signoff, "approve_internal", unexpected)
+    detail = client.get("/escrow/synthetic-separation")
+    assert detail.status_code == 200
+    assert b"Approve override in my name" not in detail.data
+
+    with client.session_transaction() as state:
+        user = state["user"]
+    with portal.app.test_request_context():
+        catalog, _ = portal._bulk_catalog(user)
+    assert "escrow:synthetic-separation" not in catalog
+    assert ("escrow-sign:synthetic-separation" in catalog) is (not already_signed)
+
+    # Simulate a form token issued before the caller became ineligible.
+    token = portal._forms().dumps(
+        [user["sub"], "escrow", "synthetic-separation", "review-1"]
+    )
+    response = client.post("/pending/approve", data={"token": token, "reason": "test"})
+    assert response.status_code == 403
+
+
+def test_independent_escrow_reviewer_still_has_override_option():
+    import escrow_signoff
+
+    item = {
+        "canOverride": True,
+        "signedByCaller": False,
+        "finalStatus": "INITIATED_AWAITING_BANK_CONFIRMATION",
+    }
+    assert escrow_signoff.escrow_override_eligible(item, [])
+    assert not escrow_signoff.escrow_override_eligible(item, ["Legal_Signer"])
+    assert not escrow_signoff.escrow_override_eligible(
+        {**item, "finalStatus": "SETTLED"}, []
+    )
+
