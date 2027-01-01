@@ -190,6 +190,7 @@ def register_ux(
         '<script src="/static/kore-ux.js" defer></script>'
     )
     _TAG_BYTES = _TAG.encode("utf-8")
+    _ESTATE_PROFILE_BYTES = "<details data-omega-estate-profile=\"omega-supreme-estate-v1\" style=\"margin:12px 0;padding:10px 14px;border:1px solid #b89352;border-radius:8px;background:#111827;color:#f0e8d8;line-height:1.5;font-size:13px;max-width:100%;overflow-wrap:anywhere\"><summary style=\"cursor:pointer;color:#e6c487;font-weight:650\">Omega Supreme Quantum Nexus Totality / OmniFinal — target profile</summary><p style=\"margin:8px 0\">Omega111 Apex Elite Supreme Totality · Omega777 Full Master Sovereign · Primeval Grandmaster · Omega Supreme Quantum Nexus Totality · OmniFinal</p><p style=\"margin:8px 0\">OneKore · KoreOne · Passport · Symbolic · Universal · Omniversal · World Expert · Advanced Enterprise</p><p style=\"margin:8px 0\">Assurance focus: resource-scoped authorization, source provenance, signed release and independent runtime evidence.</p><p style=\"margin:8px 0\">Configured design scope only. Runtime, authority and finality require independent evidence.</p></details>".encode("utf-8")
 
     @app.after_request
     def _kore_ux_inject(resp: Response):  # pragma: no cover - exercised via HTTP
@@ -200,7 +201,12 @@ def register_ux(
             body = resp.get_data()
             if b"</body>" not in body or b"/static/kore-ux.js" in body:
                 return resp
-            resp.set_data(body.replace(b"</body>", _TAG_BYTES + b"</body>", 1))
+            estate_profile = (
+                _ESTATE_PROFILE_BYTES
+                if 200 <= resp.status_code < 300 and b'data-omega-estate-profile' not in body
+                else b""
+            )
+            resp.set_data(body.replace(b"</body>", estate_profile + _TAG_BYTES + b"</body>", 1))
         except Exception:
             pass
         return resp
