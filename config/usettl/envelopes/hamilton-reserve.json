@@ -70,13 +70,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/36"
     },
     {
       "ref": "config/usettl/pairing-manifests/hamilton-reserve.json",
-      "sha256": "c00e2adf6a662036327313bf906dfad2740b44cdaa8f32db6686c4b649368263",
+      "sha256": "051540007670ca386d09dafa17c5ec5479f7a33e68be8adf8bafbfc544fd938f",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -96,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "hamilton-reserve",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "050c30c9-add9-5941-a5f4-f201ac9e543d",
-  "eventTimeUtc": "2026-12-26T18:36:00Z",
-  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
-  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
-  "idempotencyKey": "103112d428c2fc2948e10d34c41dfeaf7a81b32ba83d6ec152b7d6cef40c9c9e"
+  "eventId": "698e4ce4-33a0-5ae9-9369-4b90cb68c13a",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "da9a457bea9a90b844229dfcf3b56bbe4fca71e95192a3f949bb39e907fcf3f8"
 }

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "commonwealth-bank:BAP-CTBAAU2S-KORE-AU-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "CTBAAU2S",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-CTBAAU2S-KORE-AU-001",
+    "CTBAAU2S"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "CTBAAU2S",
+    "nodeId": "commonwealth-bank",
+    "pairingId": "BAP-CTBAAU2S-KORE-AU-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "commonwealth-bank-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "commonwealth-bank",
+      "bic": "CTBAAU2S",
+      "bankName": "Commonwealth Bank",
+      "jurisdiction": "AU",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-CTBAAU2S-KORE-AU-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/commonwealth-bank.json",
+      "pairingId": "BAP-CTBAAU2S-KORE-AU-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "commonwealth-bank-agent-node",
+      "namespace": "bank-ctbaau2s",
+      "cluster": "aks-korenet-banks-australiasoutheast",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/82"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/commonwealth-bank.json",
+      "sha256": "c933c4dcd9458ff9ad3fe7b99eb7cfefc2a98ac933f868a8de0c1587d033e61b",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-australiasoutheast.banks.json",
+      "sha256": "b10e8b26513ad194e760f8f98cd646dbd7cb78efc300138161d60c2c4733c16f",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=commonwealth-bank-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "commonwealth-bank",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "6d2e8b44-2169-5880-88e6-a0f44e3d2f69",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "55e8eea3885d32f176d54dc0b4b08ba86c2bf2a8379735d3358d196f2ea7ffc6"
+}

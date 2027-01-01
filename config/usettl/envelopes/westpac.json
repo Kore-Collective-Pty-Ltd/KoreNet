@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "westpac:BAP-WPACAU2S-KORE-AU-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "WPACAU2S",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-WPACAU2S-KORE-AU-001",
+    "WPACAU2S"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "WPACAU2S",
+    "nodeId": "westpac",
+    "pairingId": "BAP-WPACAU2S-KORE-AU-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "westpac-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "westpac",
+      "bic": "WPACAU2S",
+      "bankName": "Westpac",
+      "jurisdiction": "AU",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-WPACAU2S-KORE-AU-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/westpac.json",
+      "pairingId": "BAP-WPACAU2S-KORE-AU-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "westpac-agent-node",
+      "namespace": "bank-wpacau2s",
+      "cluster": "aks-korenet-banks-australiasoutheast",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/83"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/westpac.json",
+      "sha256": "650cf9b7ab6e88edcf1f6bca7477356cb96468dd1082f4e37bfc18c5cd2242c7",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-australiasoutheast.banks.json",
+      "sha256": "b10e8b26513ad194e760f8f98cd646dbd7cb78efc300138161d60c2c4733c16f",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=westpac-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "westpac",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "4a8fb1df-029e-57df-83b8-0da2275daeb9",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "63413f97b3b85045d35f38aafb37a4f7fcdb74de1f3e3a26701d591713953914"
+}

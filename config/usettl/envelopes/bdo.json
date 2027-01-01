@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "bdo:BAP-BNORPHMM-KORE-PH-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "BNORPHMM",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-BNORPHMM-KORE-PH-001",
+    "BNORPHMM"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "BNORPHMM",
+    "nodeId": "bdo",
+    "pairingId": "BAP-BNORPHMM-KORE-PH-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "bdo-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "bdo",
+      "bic": "BNORPHMM",
+      "bankName": "BDO Unibank",
+      "jurisdiction": "PH",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-BNORPHMM-KORE-PH-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/bdo.json",
+      "pairingId": "BAP-BNORPHMM-KORE-PH-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "bdo-agent-node",
+      "namespace": "bank-bnorphmm",
+      "cluster": "aks-korenet-banks-southeastasia",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/94"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/bdo.json",
+      "sha256": "6ff7561a31bbd6f3aa12c0a9110bf4cb412e77c6a44107ba06a86306517f6c8b",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
+      "sha256": "c302f07849b3bffad99fd980129d5c4b35f6b3447a4fffccfa2dba6c5e8cae54",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=bdo-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "bdo",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "7185302d-99b9-5b57-ae8c-60e4f057ba7e",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "c8530316890c2f342f9104f1beccdcaa8250e8a99e314398be5ef313f866e942"
+}

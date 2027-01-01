@@ -70,13 +70,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/18"
     },
     {
       "ref": "config/usettl/pairing-manifests/central-bank-oman.json",
-      "sha256": "936ef080f1d077638f22d0f42fbdf5f61ff3706bed93b848410df0bb48c28eda",
+      "sha256": "0975d66dac0fb594c5b9638e14ceaa2f9511e321a896a63e7c5dba764ff2c250",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -96,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "central-bank-oman",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "ddfdd8a2-c799-532f-be0e-b7e1a408c3eb",
-  "eventTimeUtc": "2026-12-26T18:36:00Z",
-  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
-  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
-  "idempotencyKey": "83988a25da29c1f49dcbfe357412ae442ee1888230ee9dba0948f70eac5e43ae"
+  "eventId": "3f42b1d7-8b2c-54b4-815a-da7863d20ad2",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "85224c3b0a3d2da7915efbf9d4d72922920e52611d3e3a1cf66d46fbffae56f9"
 }

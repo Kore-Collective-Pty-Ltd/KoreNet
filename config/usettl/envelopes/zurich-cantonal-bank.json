@@ -69,13 +69,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/74"
     },
     {
       "ref": "config/usettl/pairing-manifests/zurich-cantonal-bank.json",
-      "sha256": "ae3e83e3be33d3cbe4f0d104bcc2fc9dc9d0b4e17abe02c3fd7b4c9321c6b779",
+      "sha256": "98d2ecc2050c95c92064d27d702b10fb058f443b3e4ed9f3a142011d0c1cbd95",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "zurich-cantonal-bank",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "b9e554f6-23a3-5bba-ad1b-c2879ee7aff1",
-  "eventTimeUtc": "2026-12-26T18:36:00Z",
-  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
-  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
-  "idempotencyKey": "eebde7807845c86bd02689615cdb5e8682bdaed592a5a97ab2c3249c551639d5"
+  "eventId": "0c80b0f0-5d1d-56d7-a654-e400e7c67f7d",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "c0b0dee33ab6bccebe84240af74c8a7dfe068b588506b3269894569218681e85"
 }

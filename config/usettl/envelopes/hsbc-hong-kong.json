@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "hsbc-hong-kong:BAP-HSBCHKHH-KORE-HK-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "HSBCHKHH",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-HSBCHKHH-KORE-HK-001",
+    "HSBCHKHH"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "HSBCHKHH",
+    "nodeId": "hsbc-hong-kong",
+    "pairingId": "BAP-HSBCHKHH-KORE-HK-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "hsbc-hong-kong-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "hsbc-hong-kong",
+      "bic": "HSBCHKHH",
+      "bankName": "HSBC Hong Kong",
+      "jurisdiction": "HK",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-HSBCHKHH-KORE-HK-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/hsbc-hong-kong.json",
+      "pairingId": "BAP-HSBCHKHH-KORE-HK-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "hsbc-hong-kong-agent-node",
+      "namespace": "bank-hsbchkhh",
+      "cluster": "aks-korenet-banks-eastasia",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/85"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/hsbc-hong-kong.json",
+      "sha256": "f22ace3566b52b9c7264aafc9f087806783ea3b896215541a4e17ccc52289ac2",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-eastasia.banks.json",
+      "sha256": "94e0de9fb82b963e3ec397532ef63f6df7c62455ae434c8a99ba38bdb1317567",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=hsbc-hong-kong-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "hsbc-hong-kong",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "34893978-67e4-56fc-894e-353b182af5f9",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "ade9822ddb7b48936d283e52b0a1c5e0aa07f07a6de9a934165b5819d3899fac"
+}

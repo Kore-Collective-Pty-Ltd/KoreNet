@@ -69,13 +69,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/45"
     },
     {
       "ref": "config/usettl/pairing-manifests/lloyds-uk.json",
-      "sha256": "27380c76b4369b0244a5f4ad7df64b223b7cd9a1ffa189d622c01135bf7d7bbc",
+      "sha256": "10dc0780e65546e712519aacba401926bb224e1f96bddb674dd5ee33d4b0cd20",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "lloyds-uk",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "630b3b45-47db-5576-947d-4da5700a58a9",
-  "eventTimeUtc": "2026-12-26T18:36:00Z",
-  "correlationId": "e710e7ae-3070-5afe-a6d3-376c2ed4e02c",
-  "runId": "8bcba590-7c1f-5028-bcba-fb5f88b691db",
-  "idempotencyKey": "bcc8a20e3b08e886a2e54b514c571a351bd9e0386e2a615acd30fd6c76bc7575"
+  "eventId": "a1811472-2436-556d-b45f-57795c99b918",
+  "eventTimeUtc": "2027-01-01T01:29:33Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "2a1245e5813978def1b1b2f4ada90ea866963b6d0ed2ec1331a47c05b53673c2"
 }
