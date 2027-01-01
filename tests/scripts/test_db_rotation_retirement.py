@@ -15,7 +15,7 @@ def test_retired_rotation_is_refused_before_cloud_functions():
     source = SCRIPT.read_text(encoding="utf-8")
     assert REFUSAL in source
     assert source.index(REFUSAL) < source.index("function Get-SecretKeyNames")
-    assert "POSTGRES_PASSWORD" not in source
+    assert "POSTGRES_PASSWORD" not in source, "prohibited retired key alias"
     assert "postgres-password" not in source
 
 
