@@ -1,0 +1,42 @@
+name: Command Tower CI
+on:
+  pull_request:
+    paths:
+      - 'apps/control-tower/**'
+      - 'Tools/mcp-sovereign-gateway-server/src/commandTowerRead.ts'
+      - 'Tools/mcp-sovereign-gateway-server/src/index.ts'
+      - 'Tools/mcp-sovereign-gateway-server/tests/commandTowerRead.test.cjs'
+      - 'services/shared/omega7777_profiles.v1.json'
+      - '.github/workflows/command-tower-ci.yml'
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/control-tower
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve dependencies for initial draft
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Tools/mcp-sovereign-gateway-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: node --test tests/commandTowerRead.test.cjs
