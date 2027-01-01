@@ -22,7 +22,7 @@ function CombinedProfilePanel(){
       </select>
       <p>{selected.id} · {selected.status}</p>
       <p>{omega7777.base.portalSurfaces.length} named portals · {omega7777.base.estateFamilies.length} estate families in scope. Runtime and certification not verified.</p>
-      {omega7777.base.modifierGroups.map(g=><details key={g.id}><summary>{g.name} ({g.members.length})</summary><p>{g.members.join(" · ")}</p></details>)}
+      {omega7777.base.groups.map(g=><details key={g.id}><summary>{g.displayName} ({g.members.length})</summary><p>{g.classification}</p><p>{g.members.join(" · ")}</p></details>)}<p>Registry reconciliation is required for exhaustive coverage, including restricted and retired members.</p>
       <details><summary>Estate families ({omega7777.base.estateFamilies.length})</summary><p>{omega7777.base.estateFamilies.map(f=>f.name).join(" · ")}</p></details>
       {isExpanded&&<><h3>Expanded engineering acceptance targets</h3><div className="table">{selected.targets.map(t=><div className="tr" key={t.id}><div><strong>{t.name}</strong><p>{t.evidence}</p></div><span className="state muted">{t.state}</span></div>)}</div></>}
       <p>Canonical variant enumeration is required. No label grants authority or activates a variant, training run or financial operation.</p>
