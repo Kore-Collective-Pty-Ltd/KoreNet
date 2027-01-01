@@ -223,6 +223,16 @@ def terminal(item: Dict[str, Any]) -> bool:
     return str(item.get("finalStatus") or "").strip().upper() in TERMINAL_STATUSES
 
 
+def escrow_override_eligible(item, legs):
+    """Do not offer an internal override to a current or recorded sign-off actor."""
+    return (
+        item.get("canOverride") is True
+        and not terminal(item)
+        and not legs
+        and item.get("signedByCaller") is not True
+    )
+
+
 def split_queue(
     queue: Optional[Dict[str, Any]], user: Dict[str, Any]
 ) -> Dict[str, list]:
@@ -255,15 +265,17 @@ def split_queue(
     for item in by_id.values():
         if terminal(item):
             result["complete"].append(item)
-        elif eligible_legs(item, role, user.get("name") or "", signer_id) or (
-            item.get("canOverride") is True
-            and item.get("revision")
-            and reviewer
-            and key_ready
-        ):
-            result["inbox"].append(item)
         else:
-            result["pending"].append(item)
+            legs = eligible_legs(item, role, user.get("name") or "", signer_id)
+            if legs or (
+                escrow_override_eligible(item, legs)
+                and item.get("revision")
+                and reviewer
+                and key_ready
+            ):
+                result["inbox"].append(item)
+            else:
+                result["pending"].append(item)
     return result
 
 
