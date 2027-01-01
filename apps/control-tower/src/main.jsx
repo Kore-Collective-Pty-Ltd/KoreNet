@@ -1,12 +1,33 @@
 import React,{useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
-import {standards,capabilities,domains,validateSnapshot,domainObservations,editionOverlays,assuranceTargets,trainingTarget} from "./catalog.mjs";
+import {standards,capabilities,domains,validateSnapshot,domainObservations,editionOverlays,assuranceTargets,trainingTarget,resolveCombinedProfile} from "./catalog.mjs";
+import omega7777 from "./omega7777-profile.json";
 import "./style.css";
 
 const campaigns=[{name:"ESSL",code:"ESSL",description:"Scenario modeling, assumptions, risk overlays and simulation evidence."},{name:"ALIE",code:"ALIE",description:"Liquidity intelligence, forecasting and independently reconciled funding indicators."},{name:"Reality Creation Engine",code:"RCE",description:"Objectives, hypotheses, interventions, dependencies and measurable outcomes."},{name:"Control Tower",code:"CONTROL",description:"Unified campaign lifecycle, mission delivery, approvals and evidence."}];
 const color=s=>s==="RESPONSE_RECEIVED"?"observed":s==="UNAVAILABLE"||s==="ERROR"?"bad":"muted";
 function SourceTable({data}){
   return <div className="table"><div className="th"><span>Control-plane source</span><span>Reported state</span></div>{data.length?data.map(s=><div className="tr" key={s.name}><span>{s.name}</span><span className={"state "+color(s.status)}>{s.status}</span></div>):<div className="tr">No source observations available.</div>}</div>
+}
+function CombinedProfilePanel(){
+  const[identifier,setIdentifier]=useState("OMEGA7777-EXPANDED");
+  const selected=resolveCombinedProfile(omega7777,identifier);
+  const isExpanded=selected.id===omega7777.expanded.id;
+  return <section aria-labelledby="combined-title">
+    <h2 id="combined-title">Omega7777 combined profile</h2>
+    <div className="empty">
+      <label htmlFor="combined-profile-select">Target profile</label>{" "}
+      <select id="combined-profile-select" className="navSearch" value={identifier} onChange={e=>setIdentifier(e.target.value)}>
+        <option value="OMEGA7777">Omega7777</option><option value="OMEGA7777-EXPANDED">Omega7777 Expanded</option>
+      </select>
+      <p>{selected.id} · {selected.status}</p>
+      <p>{omega7777.base.portalSurfaces.length} named portals · {omega7777.base.estateFamilies.length} estate families in scope. Runtime and certification not verified.</p>
+      {omega7777.base.modifierGroups.map(g=><details key={g.id}><summary>{g.name} ({g.members.length})</summary><p>{g.members.join(" · ")}</p></details>)}
+      <details><summary>Estate families ({omega7777.base.estateFamilies.length})</summary><p>{omega7777.base.estateFamilies.map(f=>f.name).join(" · ")}</p></details>
+      {isExpanded&&<><h3>Expanded engineering acceptance targets</h3><div className="table">{selected.targets.map(t=><div className="tr" key={t.id}><div><strong>{t.name}</strong><p>{t.evidence}</p></div><span className="state muted">{t.state}</span></div>)}</div></>}
+      <p>Canonical variant enumeration is required. No label grants authority or activates a variant, training run or financial operation.</p>
+    </div>
+  </section>;
 }
 function App(){
   const[tab,setTab]=useState("overview"),[filter,setFilter]=useState(""),[data,setData]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[stamp,setStamp]=useState("");
@@ -23,10 +44,10 @@ function App(){
     <input className="navSearch" aria-label="Search command domains" placeholder="Find command…" value={filter} onChange={e=>setFilter(e.target.value)}/>
     <nav aria-label="Command domains">{nav.map(d=><button key={d.id} className={tab===d.id?"active":""} aria-current={tab===d.id?"page":undefined} onClick={()=>setTab(d.id)}>{d.name}</button>)}</nav>
     <div className="sideFoot">OMEGA SUPREME / OMNIFINAL<br/>Evidence-gated operations</div></aside>
-    <main><header><div><div className="eyebrow">OMEGA SUPREME · QUANTUM NEXUS TOTALITY</div><h1>Control Tower <span className="accent">/ {selected?.name??(tab==="signals"?"Live Signals":"Overview")}</span></h1><p>Universal · Omniversal · World Expert · Advanced Enterprise</p></div><div className="headerRight"><span className="pill">{data?"SNAPSHOT RECEIVED":"NOT VERIFIED"}</span><button className="refresh" onClick={refresh} disabled={busy}>{busy?"Checking…":"↻ Refresh"}</button></div></header>
+    <main><header><div><div className="eyebrow">OMEGA7777 · QUANTUM NEXUS TOTALITY</div><h1>Control Tower <span className="accent">/ {selected?.name??(tab==="signals"?"Live Signals":"Overview")}</span></h1><p>Universal · Omniversal · World Expert · Advanced Enterprise</p></div><div className="headerRight"><span className="pill">{data?"SNAPSHOT RECEIVED":"NOT VERIFIED"}</span><button className="refresh" onClick={refresh} disabled={busy}>{busy?"Checking…":"↻ Refresh"}</button></div></header>
     {error&&<div role="alert" className="error">Live gateway observations unavailable: {error}. No substitute data shown.</div>}
     {tab==="overview"?<><div className="kpis"><article><label>Command domains</label><strong>{domains.length}</strong><small>Configured catalogue</small></article><article><label>Reported sources</label><strong>{data?sections.filter(s=>s.status==="RESPONSE_RECEIVED").length:"—"}</strong><small>Not a readiness assessment</small></article><article><label>Unavailable sources</label><strong>{data?sections.filter(s=>s.status!=="RESPONSE_RECEIVED").length:"—"}</strong><small>Never inferred as PASS</small></article><article><label>Missing MCP registrations</label><strong>{data?missing.length:"—"}</strong><small>Catalogue parity only</small></article></div>
-    <h2>Unified standards</h2><div className="standards">{standards.map(s=><article key={s.id}><div className="tier">{s.name}</div><h3>{s.edition}</h3><p>{s.scope}</p></article>)}</div>
+    <CombinedProfilePanel/><h2>Unified standards</h2><div className="standards">{standards.map(s=><article key={s.id}><div className="tier">{s.name}</div><h3>{s.edition}</h3><p>{s.scope}</p></article>)}</div>
     <h2>Edition overlays and assurance targets</h2><div className="empty"><p>{editionOverlays.join(" · ")}</p><p>{assuranceTargets.join(" · ")} — not assessed.</p><p>Training: {trainingTarget.target} · {trainingTarget.status}. Target profile is not certification or permission.</p></div><h2>Capability catalogue</h2><div className="capabilities">{capabilities.map(c=><article key={c.id}><h3>{c.name}</h3><p>{c.scope}</p></article>)}</div>
     <h2>Command domains</h2><div className="domainGrid">{domains.map(d=><button className="domain" key={d.id} onClick={()=>setTab(d.id)}><strong>{d.name}</strong><span>{d.scope}</span></button>)}</div>
     </>:tab==="signals"?<><h2>Gateway source observations</h2><SourceTable data={sections}/><h2>Missing registrations</h2><div className="tags">{data?(missing.length?missing.map(x=><span className="tag" key={x}>{x}</span>):"None reported in snapshot"):"Not verified"}</div></>:selected?<><article className="empty"><h2>{selected.name}</h2><p>{selected.scope}</p><p>Catalogue configured; execution and certification are not asserted. Related observations are informational and do not establish capability readiness.</p></article>
