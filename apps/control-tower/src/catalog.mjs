@@ -53,3 +53,19 @@ export function domainObservations(domain, snapshot){
 export const editionOverlays = Object.freeze(["Infinity Prime+++","Eternal Supreme Celestial Quantum Transcendental"]);
 export const assuranceTargets = Object.freeze(["GAPA","KIP","PCI DSS","ISO 27001","MQSGA","Full Sovereign Certified"]);
 export const trainingTarget = Object.freeze({target:"GT-0",status:"GATED_LIVE_NOT_SUBMITTED"});
+
+// Combined profile lookups are descriptive, never an execution or certification grant.
+export function resolveCombinedProfile(descriptor, identifier) {
+  if (descriptor?.schema !== "korenet.omega7777-combined-profiles/v1" ||
+      descriptor.base?.id !== "OMEGA7777" || descriptor.expanded?.id !== "OMEGA7777-EXPANDED" ||
+      descriptor.expanded?.inherits !== descriptor.base.id ||
+      ["grantsAuthorization","certifies","executesFinancialOperations","startsGT0","claimsLegalSovereignty","claimsDeployment"].some(k=>descriptor.policy?.[k] !== false)) {
+    throw new Error("Invalid combined profile");
+  }
+  if (typeof identifier !== "string") throw new Error("Unknown combined profile identifier");
+  const normalized=identifier.trim().toLowerCase();
+  for(const entry of [descriptor.base,descriptor.expanded]){
+    if([entry.id,entry.displayName,...entry.aliases].some(alias=>alias.toLowerCase()===normalized)) return entry;
+  }
+  throw new Error("Unknown combined profile identifier");
+}
