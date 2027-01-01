@@ -56,5 +56,40 @@ class SqlRetirementTests(unittest.TestCase):
                 self.assertEqual(raw, helper.to_pyodbc(raw))
 
 
+class SqlWorkloadIdentityTests(unittest.TestCase):
+    def test_explicit_token_takes_precedence_over_managed_identity(self):
+        helper = load_helper(HELPERS[0])
+        with patch.dict("os.environ", {
+            "KORENET_SQL_ACCESS_TOKEN": "fixture-token",
+            "AZURE_FEDERATED_TOKEN_FILE": "/invalid/fixture",
+        }, clear=True), patch.object(helper.shutil, "which") as cli:
+            self.assertEqual(helper._aad_access_token(), "fixture-token")
+            cli.assert_not_called()
+
+    def test_configured_identity_never_falls_back_to_cli(self):
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        helper = load_helper(HELPERS[0])
+        credential = Mock()
+        credential.get_token.return_value = SimpleNamespace(token="identity-fixture")
+        factory = Mock(return_value=credential)
+        module = SimpleNamespace(DefaultAzureCredential=factory)
+        with patch.dict("os.environ", {
+            "AZURE_FEDERATED_TOKEN_FILE": "/invalid/fixture",
+        }, clear=True), patch.dict(sys.modules, {
+            "azure": SimpleNamespace(identity=module), "azure.identity": module,
+        }), patch.object(helper.shutil, "which") as cli:
+            self.assertEqual(helper._aad_access_token(), "identity-fixture")
+            credential.get_token.assert_called_once_with(
+                "https://database.windows.net/.default"
+            )
+            self.assertTrue(factory.call_args.kwargs["exclude_cli_credential"])
+            credential.get_token.side_effect = RuntimeError("fixture denial")
+            self.assertEqual(helper._aad_access_token(), "")
+            cli.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
