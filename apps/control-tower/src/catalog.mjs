@@ -49,3 +49,7 @@ export function validateSnapshot(value){
 export function domainObservations(domain, snapshot){
  return domain.sources.map(name=>snapshot?.sections.find(s=>s.name===name) ?? {name,status:"NOT_VERIFIED"});
 }
+
+export const editionOverlays = Object.freeze(["Infinity Prime+++","Eternal Supreme Celestial Quantum Transcendental"]);
+export const assuranceTargets = Object.freeze(["GAPA","KIP","PCI DSS","ISO 27001","MQSGA","Full Sovereign Certified"]);
+export const trainingTarget = Object.freeze({target:"GT-0",status:"GATED_LIVE_NOT_SUBMITTED"});
