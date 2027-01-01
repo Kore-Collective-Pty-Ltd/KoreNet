@@ -3412,6 +3412,7 @@ builder.Services.AddHttpClient<
     KoreNet.API.Services.Ecb.IEcbRegulatoryService,
     KoreNet.API.Services.Ecb.EcbRegulatoryService>();
 var app = builder.Build();
+app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
 // Loading the registry here fails the host closed on invalid configuration and
 // records which allow-list this replica serves.
 foreach (var endpoint in KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Endpoints)
@@ -3425,7 +3426,6 @@ app.Logger.LogInformation(
     KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Version,
     KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Digest,
     KoreNet.API.Services.Gateway.SovereignEndpointRegistry.Endpoints.Count);
-app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
 // Apply Sentinel Ledger Finality schema (ledger_finality.*) before workers start.
 // Fail-closed: workers already require these tables; a migration failure must
 // surface at startup rather than as continuous query errors.
