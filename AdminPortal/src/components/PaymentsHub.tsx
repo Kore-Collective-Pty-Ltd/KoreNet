@@ -116,6 +116,7 @@ export const PaymentsHub: React.FC<PaymentsHubProps> = ({ token }) => {
           <CreditCard size={28} />
           <h1>Payments Command Center</h1>
           <p>AI-Orchestrated Global Payments Infrastructure</p>
+          <a href="https://portal.korenet.cloud/payment-routing777" target="_blank" rel="noopener noreferrer">Payments777: find an eligible directed route</a>
           <div className="header-badges">
             <span className="badge sovereign"><Zap size={12} /> Sovereign</span>
             <span className="badge universal"><Globe size={12} /> Universal</span>
