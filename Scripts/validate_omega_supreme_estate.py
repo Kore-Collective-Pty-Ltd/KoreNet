@@ -31,6 +31,12 @@ def validate(root=ROOT):
     families=data["estateFamilies"]
     assert len({f["id"] for f in families})==len(families)
     assert all(f["inventoryState"]=="ENUMERATION_REQUIRED" and f["runtimeState"]=="NOT_VERIFIED" for f in families)
+    assert data["editionOverlays"] == ["Infinity Prime+++", "Eternal Supreme Celestial Quantum Transcendental"]
+    assert {a["name"] for a in data["assuranceTargets"]} == {"GAPA","KIP","PCI DSS","ISO 27001","MQSGA","Full Sovereign Certified"}
+    assert all(a["state"] == "NOT_ASSESSED" for a in data["assuranceTargets"])
+    assert data["training"]["target"] == "GT-0"
+    assert data["training"]["authorizationState"] == "GATED_LIVE_NOT_SUBMITTED"
+    assert data["training"]["allAgentsCertified"] is False
     assert not data["executionPolicy"]["profileGrantsPermission"]
     assert not data["executionPolicy"]["financialExecution"]
     assert not data["executionPolicy"]["forcedSettlementBypass"]
