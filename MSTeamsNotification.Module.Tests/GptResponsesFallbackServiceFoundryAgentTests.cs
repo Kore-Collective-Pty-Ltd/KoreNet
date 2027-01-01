@@ -74,6 +74,25 @@ public sealed class GptResponsesFallbackServiceFoundryAgentTests
     }
 
     [Fact]
+    public async Task NoApiKey_ModelPathUsesProjectEndpointWithBearerToken()
+    {
+        var handler = new ScriptedHandler(_ => Reply(HttpStatusCode.OK, "model answer"));
+        var service = Create(handler, withApiKey: false);
+
+        var text = await service.GetResponseAsync(PersonaRouterPersonas.Toadstool, "what do you do", "Bryan", "conv-5");
+
+        Assert.Equal("model answer", text);
+        var call = Assert.Single(handler.Calls);
+        Assert.Equal($"{Project}/openai/v1/responses", call.Uri);
+        Assert.Equal("Bearer test-token", call.Authorization);
+        Assert.False(call.HasApiKey);
+        using var body = JsonDocument.Parse(call.Body);
+        Assert.Equal("gpt-5.4-pro", body.RootElement.GetProperty("model").GetString());
+        Assert.Contains("vault ceremony",
+            body.RootElement.GetProperty("input")[0].GetProperty("content").GetString());
+    }
+
+    [Fact]
     public async Task NoProjectEndpoint_NeverCallsAgent()
     {
         var handler = new ScriptedHandler(_ => Reply(HttpStatusCode.OK, "model answer"));
@@ -82,6 +101,11 @@ public sealed class GptResponsesFallbackServiceFoundryAgentTests
         await service.GetResponseAsync(Persona, "hello", "Bryan", "conv-4");
 
         Assert.DoesNotContain(handler.Calls, c => c.Uri.StartsWith(Project));
+    }
+
+    private static class PersonaRouterPersonas
+    {
+        public static AgentPersona Toadstool => new PersonaRouter().PrincessToadstool;
     }
 
     private static GptResponsesFallbackService Create(ScriptedHandler handler, bool withApiKey, string? project = Project)
