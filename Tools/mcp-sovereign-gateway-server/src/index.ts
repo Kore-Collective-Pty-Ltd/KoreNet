@@ -1901,7 +1901,7 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
   let feed: { httpStatus: number; payload: unknown };
   try {
     feed = await agentMailPost(corrId, key, value, ['agent-mail', 'dispatch', agent, corrId]);
-    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw new Error('Mailbox did not accept dispatch');
+    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw Object.assign(new Error('Mailbox did not accept dispatch'),{httpStatus:feed.httpStatus});
   } catch (e) {
     const status = (e as { httpStatus?: number }).httpStatus ?? null;
     const failed = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
@@ -1910,11 +1910,23 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  // A successful transport is not a durable acceptance until the exact queued
+  // message has been committed locally with its real HTTP receipt. On any
+  // persistence fault preserve the correlation and stop; never retry blindly.
+  const recorded=agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    {...intent,feedHttpStatus:feed.httpStatus,state:'DELIVERED'}));
+  const record=recorded.value?.record;
+  const committed=recorded.persisted && recorded.value?.persisted===true &&
+    record?.messageId===messageId && record.correlationId===corrId && record.to===agent &&
+    record.feedHttpStatus===feed.httpStatus && (record.state==='DELIVERED'||record.state==='ACKED');
+  delivery['agentMail']={written:committed===true,httpStatus:feed.httpStatus,mailboxPersisted:committed===true,recipientAcknowledged:false};
+  if(!committed)return report('DISPATCH_RECONCILIATION_REQUIRED','Feed accepted but durable local acceptance not verified; no plan or retry attempted',
+    {status:'RECONCILE_REQUIRED',messageId,dispatchState:'OUTCOME_UNKNOWN',delivery});
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
   const recipientAcknowledged = mailEvidence?.['mailboxPersisted'] === true && mailEvidence?.['recipientAcknowledged'] === true;
-  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
+  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, workerAccepted:false, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
   // Leg 2 — governance record: message-dispatch plan (does not execute the payload).
   const body = {
     objective: `Dispatch to fleet agent "${agent}": ${message}`,
@@ -1931,7 +1943,8 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
     return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/memory/agent-mail/entries',
       mailboxAccepted ? (planAccepted ? 'DELEGATED_DISPATCH' : 'MAILBOX_ACCEPTED_ORCHESTRATION_UNVERIFIED') : 'MAILBOX_WRITE_UNVERIFIED',
       mailboxAccepted ? 'Mailbox transport accepted the envelope; authenticated recipient acknowledgement is separate' : 'Mailbox acceptance unverified; an orchestration plan cannot establish delivery',
-      { ...((result.payload ?? {}) as Record<string, unknown>), ...dispatchEvidence,
+      { ...dispatchEvidence,
+        planId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['planId'] ?? null : null,
         status: dispatchStatus, orchestrationAccepted: planAccepted,
         orchestrationCorrelationId: planAccepted ? (result.payload as Record<string, unknown> | null)?.['correlationId'] ?? null : null });
   } catch (e) {
