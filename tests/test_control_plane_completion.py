@@ -141,9 +141,16 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
     ):
         assert endpoint in compiled_registry
     # #9971: readiness must stay a control-plane (GET-only) surface, never POSTable.
-    assert (
-        'Key = "signing-portal", Kind = SovereignSurfaceKind.ControlPlane'
-        in compiled_registry
+    signing_entry = re.search(
+        r'new\(\)\s*\{\s*Key\s*=\s*"signing-portal"\s*,(?P<entry>[^}]+)\}',
+        compiled_registry,
+    )
+    assert signing_entry is not None
+    assert re.search(
+        r'\bKind\s*=\s*SovereignSurfaceKind\.ControlPlane\b', signing_entry["entry"]
+    )
+    assert re.search(
+        r'\bStatusPath\s*=\s*"/health/ready"\s*,', signing_entry["entry"]
     )
     assert "http://apex-elite.default.svc.cluster.local" not in compiled_registry
     assert "http://koreops-pnr.default.svc.cluster.local" not in compiled_registry
