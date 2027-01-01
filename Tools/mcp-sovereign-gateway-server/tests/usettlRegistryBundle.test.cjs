@@ -47,9 +47,11 @@ test('static USETTL local admission evidence exposes Capitec and does not treat 
     if (file === 'index.json') continue;
     signedUnion.add(memberKeyFromEnvelope(path.join(bundleDir, 'envelopes', file)));
   }
-  assert.equal(rootMembers.length, 80);
+  // Counts track config/usettl/member-bank-roots.json; update when admissions land
+  // (last: 9e552f3c17b8 union of 17 feat/kcm1 member admissions, 97 total).
+  assert.equal(rootMembers.length, 97);
   assert.equal(envelopeFiles.length, 81);
-  assert.equal(signedUnion.size, 80);
+  assert.equal(signedUnion.size, 97);
   assert.ok(manifestFiles.length > 0);
   assert.equal(signedUnion.has('capitec'), true);
   assert.equal(signedUnion.has('mercantile'), true);
