@@ -51,6 +51,9 @@ public sealed class SigningApprovalController(
                 || SigningApprovalPolicy.EscrowRevision(row) != decision.Revision
                 || (decision.Actor == SigningApprovalPolicy.Agent && !SigningApprovalPolicy.InBand(row.Amount, row.Currency)))
                 return Conflict();
+            if (decision.Actor != SigningApprovalPolicy.Agent
+                && !SigningApprovalPolicy.HumanEscrowOverrideAllowed(config, row, decision.Actor))
+                return Forbid();
             row.SignoffApproval = SigningApprovalPolicy.Store(row, decision);
             row.UpdatedAt = DateTime.UtcNow;
             try { await db.SaveChangesAsync(ct); }
