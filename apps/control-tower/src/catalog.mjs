@@ -64,8 +64,8 @@ export function resolveCombinedProfile(descriptor, identifier) {
   }
   if (typeof identifier !== "string") throw new Error("Unknown combined profile identifier");
   const normalized=identifier.trim().toLowerCase();
-  for(const entry of [descriptor.base,descriptor.expanded]){
-    if([entry.id,entry.displayName,...entry.aliases].some(alias=>alias.toLowerCase()===normalized)) return entry;
+  for(const entry of [descriptor.base,descriptor.expanded,...descriptor.base.groups]){
+    if([entry.id,entry.displayName,...(entry.aliases??[])].some(alias=>alias.toLowerCase()===normalized)) return {...entry,status:entry.status??"DESIGN_SCOPE_ONLY"};
   }
   throw new Error("Unknown combined profile identifier");
 }
