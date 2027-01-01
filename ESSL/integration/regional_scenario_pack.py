@@ -81,9 +81,7 @@ def build_request(region: str, engine: str, profile: str = "standalone") -> dict
 
     scenario = SCENARIOS[region]
     scope = Scope(profile, scenario["tenant"], region)
-    context = dict(
-        zip(("region", "industry", "goal", "product"), scenario["context"])
-    )
+    context = dict(zip(("region", "industry", "goal", "product"), scenario["context"]))
     cases = []
     for case_id, financial, environmental, enterprise, volatility in scenario["cases"]:
         if engine == "ALIE":
