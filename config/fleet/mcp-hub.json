@@ -353,6 +353,16 @@
       "description": "KORS go-live readiness control plane (read status only; no go-live via gateway)."
     },
     {
+      "key": "signing-portal",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "SIGNING_PORTAL_URL",
+      "defaultBaseUrl": "http://signing-portal.default.svc.cluster.local:8080",
+      "statusPath": "/health/ready",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Signing portal readiness (read status only; no signing via gateway)."
+    },
+    {
       "key": "memory",
       "kind": "Memory",
       "baseUrlEnvVar": "MEMORY_MCP_URL",
