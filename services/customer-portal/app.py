@@ -63,6 +63,7 @@ from settlement_reconciliation import normalize_reconciliation
 
 from korenet_auth import register_auth  # noqa: E402
 from omega7777_portal_view import profile_for  # noqa: E402
+import payment_routing777 as routing777  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
@@ -980,43 +981,10 @@ PAYMENTS_TEMPLATE = """
             <button class="tab" onclick="switchTab('crypto')">₿ Crypto</button>
         </div>
 
-        <!-- Bank Transfer Tab -->
+        {% include 'routing777_panel.html' %}
         <div id="bank-tab" class="tab-content active">
-            <h2>Bank Transfer (SWIFT/SEPA/ACH)</h2>
-            <form id="bank-form" onsubmit="submitBankPayment(event)">
-                <div class="form-group">
-                    <label>Beneficiary Name</label>
-                    <input type="text" id="bank-beneficiary" required placeholder="Enter beneficiary name">
-                </div>
-                <div class="form-group">
-                    <label>Account Number / IBAN</label>
-                    <input type="text" id="bank-account" required placeholder="Enter account number or IBAN">
-                </div>
-                <div class="form-group">
-                    <label>SWIFT/BIC Code</label>
-                    <input type="text" id="bank-swift" required placeholder="Enter SWIFT/BIC code">
-                </div>
-                <div class="form-group">
-                    <label>Bank Name</label>
-                    <input type="text" id="bank-name" required placeholder="Enter bank name">
-                </div>
-                <div class="form-group">
-                    <label>Currency</label>
-                    <select id="bank-currency" required>
-                        <option value="USD">USD - US Dollar</option>
-                        <option value="EUR">EUR - Euro</option>
-                        <option value="GBP">GBP - British Pound</option>
-                        <option value="ZAR">ZAR - South African Rand</option>
-                        <option value="AED">AED - UAE Dirham</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Amount</label>
-                    <input type="number" id="bank-amount" required placeholder="Enter amount" step="0.01">
-                </div>
-                <button type="submit" class="submit-btn">Submit Bank Transfer</button>
-            </form>
-            <div id="bank-result" class="result"></div>
+            <h2>Bank transfer</h2>
+            <p>Select the exact authorized route above. The present portal has no configured payment submission dependency. Available route evidence does not authorize execution.</p>
         </div>
 
         <!-- Bonds Tab -->
@@ -1119,35 +1087,6 @@ PAYMENTS_TEMPLATE = """
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             event.target.classList.add('active');
             document.getElementById(tabName + '-tab').classList.add('active');
-        }
-
-        async function submitBankPayment(event) {
-            event.preventDefault();
-            const resultDiv = document.getElementById('bank-result');
-            try {
-                const response = await fetch('/api/payments/bank', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        beneficiary_name: document.getElementById('bank-beneficiary').value,
-                        account_number: document.getElementById('bank-account').value,
-                        swift_bic: document.getElementById('bank-swift').value,
-                        bank_name: document.getElementById('bank-name').value,
-                        currency: document.getElementById('bank-currency').value,
-                        amount: document.getElementById('bank-amount').value
-                    })
-                });
-                const data = await response.json();
-                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
-                resultDiv.innerHTML = data.success ?
-                    `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
-                    `<strong>Error:</strong> ${data.error}`;
-                resultDiv.style.display = 'block';
-            } catch (error) {
-                resultDiv.className = 'result error';
-                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
-                resultDiv.style.display = 'block';
-            }
         }
 
         async function submitBondOperation(event) {
@@ -1318,6 +1257,46 @@ def index():
     )
 
 
+@app.route("/payment-routing777")
+@require_auth
+def payment_routing777_page():
+    return render_template_string(
+        """<!doctype html><html lang="en"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Payments777 route finder</title></head>
+        <body style="font:15px system-ui,sans-serif;max-width:1100px;margin:auto;padding:16px;background:#f1f5f9">
+        <a href="/payments">Back to payments</a>
+        {% include 'routing777_panel.html' %}</body></html>"""
+    )
+
+
+@app.route("/api/payment-routing777/catalogue")
+@require_auth
+def payment_routing777_catalogue():
+    try:
+        return jsonify(routing777.catalogue()), 200, {"Cache-Control": "no-store"}
+    except (OSError, ValueError, KeyError, TypeError):
+        return jsonify({"error": "Definition catalogue unavailable"}), 503
+
+
+@app.route("/api/payment-routing777/options", methods=["POST"])
+@require_auth
+def payment_routing777_options():
+    # This POST is a query, not a payment submission or liquidity reservation.
+    try:
+        identity = getattr(g, "_auth_user", None)
+        routing777.principal(identity)
+        snapshot = routing777.load_snapshot()
+        result = routing777.options(snapshot, identity, request.get_json(silent=True))
+        return jsonify(result), 200, {"Cache-Control": "no-store"}
+    except PermissionError:
+        return jsonify({"error": "Verified tenant-bound Microsoft 365 session required"}), 403
+    except routing777.RoutingUnavailable:
+        return jsonify({"error": "Current authenticated route evidence unavailable", "executionAuthorized": False}), 503
+    except (ValueError, TypeError, KeyError):
+        return jsonify({"error": "Invalid route query", "executionAuthorized": False}), 400
+
+
 @app.route("/payments")
 @require_auth
 def payments():
@@ -1452,40 +1431,29 @@ def get_persona_insights(persona):
 @app.route("/api/payments/bank", methods=["POST"])
 @require_auth
 def create_bank_payment():
+    # The old unconstrained bank form was never connected to a dispatcher.
+    # Revalidate an exact route server-side. This endpoint remains non-executing.
     try:
-        data = request.json
-        reference = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-        payment_data = {
-            "reference": reference,
-            "beneficiary_name": data.get("beneficiary_name"),
-            "account_number": data.get("account_number"),
-            "swift_bic": data.get("swift_bic"),
-            "bank_name": data.get("bank_name"),
-            "currency": data.get("currency"),
-            "amount": float(data.get("amount")),
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        }
-        documentation = generate_payment_documentation(payment_data, "comprehensive")
-        # Truthful blocked behaviour: no bank-rail dispatch is wired behind
-        # this endpoint — the instruction is NOT submitted anywhere. Name the
-        # dependency rather than returning a fabricated initiation.
-        return (
-            jsonify(
-                {
-                    "success": False,
-                    "reference": reference,
-                    "status": "NOT_DISPATCHED",
-                    "error": "no bank-rail dispatch configured (missing payment submission dependency)",
-                    "documentation": documentation,
-                    "timestamp": datetime.now(timezone.utc)
-                    .isoformat()
-                    .replace("+00:00", "Z"),
-                }
-            ),
-            503,
+        identity = getattr(g, "_auth_user", None)
+        routing777.principal(identity)
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or not data.get("routeId") or not data.get("amount"):
+            return jsonify({"success": False, "status": "ROUTE_SELECTION_REQUIRED"}), 422
+        result = routing777.options(
+            routing777.load_snapshot(), identity,
+            {"selected": data.get("selected", {}), "amount": data["amount"], "routeId": data["routeId"]},
         )
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        if result["status"] != "ROUTE_PREVIEW_ONLY":
+            return jsonify({"success": False, "status": "ROUTE_NOT_ELIGIBLE"}), 422
+        return jsonify({"success": False, "status": "NOT_DISPATCHED",
+                        "error": "No bank-rail submission dependency configured",
+                        "routePreview": result}), 503
+    except PermissionError:
+        return jsonify({"success": False, "status": "TENANT_IDENTITY_REQUIRED"}), 403
+    except routing777.RoutingUnavailable:
+        return jsonify({"success": False, "status": "ROUTE_EVIDENCE_UNAVAILABLE"}), 503
+    except (ValueError, TypeError, KeyError):
+        return jsonify({"success": False, "status": "INVALID_ROUTE"}), 400
 
 
 @app.route("/api/payments/bonds", methods=["POST"])
