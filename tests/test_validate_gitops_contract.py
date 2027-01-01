@@ -145,6 +145,64 @@ def test_subchart_condition_override_may_resolve_in_umbrella_values(
     ]
 
 
+def test_umbrella_only_overrides_preserve_fail_closed_policy(tmp_path: Path) -> None:
+    application_set, chart_root = _write_contract(tmp_path)
+    umbrella_values = tmp_path / chart_root / "values.yaml"
+    umbrella_values.write_text(
+        yaml.safe_dump(
+            {
+                "migrationRunnerCron": {
+                    "schedule": "0 2 * * *",
+                    "image": {
+                        "tag": "77.7.39",
+                        "repository": "korenetsacr.azurecr.io/korenet/migration-runner",
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert not (tmp_path / chart_root / "charts" / "migrationRunnerCron").exists()
+    manifest = yaml.safe_load(application_set.read_text(encoding="utf-8"))
+    helm = manifest["spec"]["template"]["spec"]["source"]["helm"]
+    helm["parameters"] = [
+        {"name": "migrationRunnerCron.schedule", "value": "0 0 * * *"},
+        {"name": "migrationRunnerCron.image.tag", "value": "77.7.40"},
+        {
+            "name": "migrationRunnerCron.image.repository",
+            "value": "korenetsacr.azurecr.io/korenet/migration-runner",
+        },
+    ]
+    application_set.write_text(yaml.safe_dump(manifest), encoding="utf-8")
+    assert all(
+        finding.status == "PASS"
+        for finding in validate_contract(application_set, chart_root)
+    )
+
+    # A missing key must still fail, and root-level image policy must still run.
+    helm["parameters"].extend(
+        [
+            {"name": "migrationRunnerCron.unknown.path", "value": "anything"},
+            {"name": "migrationRunnerCron.image.tag", "value": "latest"},
+            {
+                "name": "migrationRunnerCron.image.repository",
+                "value": "korenetsaacr.azurecr.io/retired",
+            },
+        ]
+    )
+    application_set.write_text(yaml.safe_dump(manifest), encoding="utf-8")
+    failures = {
+        finding.control: finding.detail
+        for finding in validate_contract(application_set, chart_root)
+        if finding.status == "FAIL"
+    }
+    assert failures == {
+        "gitops.override-resolves": "migrationRunnerCron.unknown.path: values key not found",
+        "gitops.immutable-image-tag": "migrationRunnerCron.image.tag='latest'",
+        "gitops.registry": "migrationRunnerCron.image.repository='korenetsaacr.azurecr.io/retired'",
+    }
+
+
 def test_hydrated_images_reject_legacy_registry_repository_and_tag(
     tmp_path: Path,
 ) -> None:
