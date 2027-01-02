@@ -57,11 +57,7 @@ test('static USETTL local admission evidence exposes Capitec and does not treat 
   assert.deepEqual(envelopeMembers.sort(), [...indexed].sort(), 'envelope/index drift');
   for (const id of indexed) assert.ok(rootMembers.includes(id), 'orphan admission envelope: ' + id);
   const unmatched = rootMembers.filter(id => !indexed.includes(id)).sort();
-  assert.deepEqual(unmatched, [
-    'anz','bank-of-china','bdo','citibank-uganda','commonwealth-bank','deutsche-bank-deutdeff',
-    'dfcu-uganda','eml-mutual','equity-uganda','hsbc-hong-kong','mizuho','mufg',
-    'sbs-eswatini','standardchartered','stanlib','ubs','westpac'
-  ].sort(), 'tracked unresolved admission evidence; reconcile before changing this list');
+  assert.deepEqual(unmatched, [], 'all admission evidence resolved — envelopes now cover every root member');
   assert.equal(signedUnion.size, rootMembers.length);
   assert.ok(manifestFiles.length > 0);
   assert.equal(signedUnion.has('capitec'), true);
