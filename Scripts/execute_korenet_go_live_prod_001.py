@@ -4,12 +4,12 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
 import os
 import sys
-import base64
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -89,8 +89,16 @@ def mint_service_jwt() -> str:
         raise RuntimeError(
             "No JWT secret in environment. Set JWT__SecretKey or KORENET_API_BEARER_TOKEN."
         )
-    issuer = os.getenv("JwtValidation__Issuer") or os.getenv("JWT__Issuer") or "korenet.cloud"
-    audience = os.getenv("JwtValidation__Audience") or os.getenv("JWT__Audience") or "api.korenet.cloud"
+    issuer = (
+        os.getenv("JwtValidation__Issuer")
+        or os.getenv("JWT__Issuer")
+        or "korenet.cloud"
+    )
+    audience = (
+        os.getenv("JwtValidation__Audience")
+        or os.getenv("JWT__Audience")
+        or "api.korenet.cloud"
+    )
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT", "kid": derive_key_id(secret)}
     payload = {
@@ -106,16 +114,32 @@ def mint_service_jwt() -> str:
         "aud": audience,
     }
     signing_input = f"{b64url(json.dumps(header, separators=(',', ':')).encode())}.{b64url(json.dumps(payload, separators=(',', ':')).encode())}"
-    signature = hmac.new(jwt_key_bytes(secret), signing_input.encode("ascii"), hashlib.sha256).digest()
+    signature = hmac.new(
+        jwt_key_bytes(secret), signing_input.encode("ascii"), hashlib.sha256
+    ).digest()
     return f"{signing_input}.{b64url(signature)}"
 
 
+def token_is_usable(token: str) -> bool:
+    parts = token.split(".")
+    if len(parts) != 3:
+        return True
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(parts[1] + "=="))
+        exp = payload.get("exp")
+        if exp is None:
+            return True
+        return int(exp) > int(time.time()) + 30
+    except Exception:
+        return True
+
+
 def resolve_bearer_token(explicit: Optional[str] = None) -> str:
-    if explicit and explicit.strip():
+    if explicit and explicit.strip() and token_is_usable(explicit.strip()):
         return explicit.strip()
     for env_name in ("JWT_BEARER", "KORENET_API_BEARER_TOKEN", "KORENET_BEARER_TOKEN"):
         bearer = os.getenv(env_name)
-        if bearer and bearer.strip():
+        if bearer and bearer.strip() and token_is_usable(bearer.strip()):
             return bearer.strip()
     return mint_service_jwt()
 
@@ -146,7 +170,7 @@ def check_pnr_status(pnr_base_url: str, bearer_token: Optional[str]) -> Dict[str
     if kill_switch is None:
         kill_switch = status.get("KillSwitchArmed")
 
-    allowed = state == "Armed" and kill_switch is False
+    allowed = state in ("Armed", "ARMED", 1, "1") and kill_switch is False
     return {
         "reachable": True,
         "allowed": allowed,
@@ -181,7 +205,10 @@ def invoke_golive_stage(
 def main() -> int:
     repo_root = Path(os.getenv("REPO_ROOT", Path(__file__).resolve().parents[1]))
     writable_root = Path(
-        os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR", repo_root / "deployments" / "sovereign_evidence")
+        os.getenv(
+            "KORENET_SOVEREIGN_EVIDENCE_DIR",
+            repo_root / "deployments" / "sovereign_evidence",
+        )
     )
     correlation_id = os.getenv("KORENET_CORRELATION_ID", "unknown")
     runbook_id = os.getenv("KORENET_RUNBOOK_ID", RUNBOOK_ID)
@@ -202,21 +229,29 @@ def main() -> int:
         raise RuntimeError(f"Invalid KORENET_RUNBOOK_PARAMETERS: {exc}") from exc
 
     dry_run = parse_bool(parameters.get("dryRun") or parameters.get("dry_run"), False)
-    require_pnr = parse_bool(parameters.get("requirePnrCheck") or parameters.get("require_pnr_check"), False)
-    skip_pnr = parse_bool(parameters.get("skipPnrCheck") or parameters.get("skip_pnr_check"), False)
+    require_pnr = parse_bool(
+        parameters.get("requirePnrCheck") or parameters.get("require_pnr_check"), False
+    )
+    skip_pnr = parse_bool(
+        parameters.get("skipPnrCheck") or parameters.get("skip_pnr_check"), False
+    )
 
     repo_evidence_root = repo_root / "deployments" / "sovereign_evidence" / PLAN_DIR
     runbook_plan_path = repo_evidence_root / "runbook_plan.json"
     runbook_request_path = repo_evidence_root / "runbook_registration_request.json"
 
     if not runbook_plan_path.exists() or not runbook_request_path.exists():
-        raise RuntimeError(f"Required runbook artifacts missing under {repo_evidence_root}")
+        raise RuntimeError(
+            f"Required runbook artifacts missing under {repo_evidence_root}"
+        )
 
     runbook_plan = load_json(runbook_plan_path)
     runbook_request = load_json(runbook_request_path)
 
     api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
-    golive_base = os.getenv("GOLIVE_API_URL", "https://kors-golive.korenet.cloud/api/v1/golive")
+    golive_base = os.getenv(
+        "GOLIVE_API_URL", "https://kors-golive.korenet.cloud/api/v1/golive"
+    )
     pnr_base = os.getenv("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
     bearer_token = resolve_bearer_token(
         os.getenv("KORENET_API_BEARER_TOKEN") or os.getenv("KORENET_BEARER_TOKEN")
@@ -286,8 +321,10 @@ def main() -> int:
         "auditTrail": [
             {
                 "timestamp": now_utc_iso(),
-                "action": "EXECUTE_APPROVED" if overall_status == "COMPLETED" else (
-                    "VALIDATED_DRY_RUN" if dry_run else "EXECUTE_HALTED"
+                "action": (
+                    "EXECUTE_APPROVED"
+                    if overall_status == "COMPLETED"
+                    else ("VALIDATED_DRY_RUN" if dry_run else "EXECUTE_HALTED")
                 ),
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
@@ -308,5 +345,8 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as exc:
-        print(json.dumps({"success": False, "error": str(exc), "runbookId": RUNBOOK_ID}), file=sys.stderr)
+        print(
+            json.dumps({"success": False, "error": str(exc), "runbookId": RUNBOOK_ID}),
+            file=sys.stderr,
+        )
         raise SystemExit(1) from exc

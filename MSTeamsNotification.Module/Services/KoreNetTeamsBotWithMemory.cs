@@ -118,6 +118,14 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
             }
         }
 
+        if (PersonaRouter.IsAddressedToPrincessToadstool(text))
+        {
+            persona = _personaRouter.PrincessToadstool;
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"^(princess\s+)?toadstool\b[\s,:!.-]*", string.Empty);
+            if (text.Length == 0)
+                text = "help";
+        }
+
         // Handle memory management commands
         if (text.StartsWith("memory "))
         {

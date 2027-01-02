@@ -47,6 +47,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Managed Azure SQL identity/credential changes require a separately governed
+# rotation plan; never generate or publish a database password from this tool.
+if ($Phase -eq 'rotate' -and $RotateCategory -eq 'database') {
+  throw "FAIL-CLOSED: database rotation requires the approved Azure SQL identity or credential rotation runbook. No Key Vault values changed."
+}
+
 function Get-SecretKeyNames {
   # Returns key names only. Never returns or prints values.
   (kubectl -n $Namespace get secret $SecretName -o jsonpath='{range .data.*}{"\n"}{end}') | Out-Null
@@ -151,7 +157,6 @@ $data
     Write-Host "== ROTATE category: $RotateCategory (writes NEW values to Key Vault only) =="
 
     $categoryKeys = @{
-      'database'      = @('POSTGRES_PASSWORD','postgres-password')
       'redis'         = @('REDIS_PASSWORD','redis-password')
       'servicebus'    = @()   # rotate the SAS key in Azure, then update KV connection strings
       'jwt'           = @('JWT_SECRET_KEY','jwt-secret','jwt-secret-key','JWT__SecretKey')
@@ -196,7 +201,7 @@ $data
     Write-Host "`nAFTER rotation you MUST:"
     Write-Host "  1. Sync KV -> korenet-secrets (CSI refresh or recreate the k8s Secret from KV)."
     Write-Host "  2. Roll out every consumer of the rotated key (staged, verify health each)."
-    Write-Host "  3. For 'database': also ALTER the Postgres role password to match the new value."
+    Write-Host "  3. Azure SQL identity or credential rotation is handled by its approved runbook."
     Write-Host "  4. For 'servicebus': regenerate the SAS key in Azure and update the connection strings in KV."
   }
 }

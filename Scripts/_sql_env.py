@@ -16,7 +16,7 @@ Resolution order (first non-empty wins):
      ``SQL_USER``/``SQL_PASSWORD`` or AAD service-principal vars may complete it)
 
 ``connect()`` returns a lightweight compat wrapper whose cursors translate
-psycopg2-style placeholders (``%s`` and ``%(name)s`` + mapping params) into
+percent-format placeholders (``%s`` and ``%(name)s`` + mapping params) into
 pyodbc ``?`` positional markers, so ported scripts keep their execute() shape.
 """
 
@@ -98,68 +98,75 @@ def _split_ado(connstr: str) -> dict[str, str]:
     return parts
 
 
+def _reject_retired_sql_endpoint(server: str, port: str = "") -> None:
+    """Reject known retired endpoints without echoing connection credentials."""
+    if (
+        re.search(r"(?i)(?:^|\.)postgres\.database\.azure\.com(?:[,:]|$)", server)
+        or re.search(r"[,:]\s*5432$", server.strip())
+        or port.strip() == "5432"
+    ):
+        raise RuntimeError(
+            "FAIL-CLOSED: retired database endpoint; configure Azure SQL"
+        )
+
+
 def to_pyodbc(connstr: str) -> str:
-    """Translate an ADO-style (or legacy libpq/URI) connstring to a pyodbc string."""
+    """Translate an ADO-style SQL Server connection string to ODBC."""
     raw = _nonempty(connstr)
     if not raw:
         raise RuntimeError("to_pyodbc: empty connection string")
+    if re.match(r"(?i)^postgres(ql)?://", raw) or (
+        ";" not in raw
+        and re.search(r"(?i)(?:^|\s)host\s*=", raw)
+        and re.search(r"(?i)\s(?:dbname|user|port|sslmode)\s*=", raw)
+    ):
+        raise RuntimeError(
+            "FAIL-CLOSED: retired database connection format; configure Azure SQL"
+        )
+
+    parts = _split_ado(raw)
     if re.match(r"(?i)^\s*(driver|dsn)\s*=", raw):
-        return raw  # already ODBC
+        driver = parts.get("driver", "").strip("{} ")
+        if re.search(r"(?i)postgres(ql)?", driver):
+            raise RuntimeError(
+                "FAIL-CLOSED: retired database driver; configure Azure SQL"
+            )
+        _reject_retired_sql_endpoint(
+            parts.get("server") or parts.get("host") or parts.get("data source") or "",
+            parts.get("port", ""),
+        )
+        return raw  # existing ODBC configuration
 
     server = database = uid = pwd = None
     auth = None
 
-    if re.match(r"(?i)^postgres(ql)?://", raw):
-        # Legacy URI — accepted only to fail loudly at connect time upstream;
-        # translate anyway so the value never silently repoints at Postgres.
-        from urllib.parse import urlparse
+    server = (
+        parts.get("server")
+        or parts.get("data source")
+        or parts.get("address")
+        or parts.get("host")
+        or ""
+    )
+    server = re.sub(r"(?i)^tcp:", "", server)
+    # ADO may use host:port or host,port; ODBC wants host,port.
+    if ":" in server and "," not in server:
+        host, _, port = server.rpartition(":")
+        if port.isdigit():
+            server = f"{host},{port}"
+    if parts.get("port") and "," not in server:
+        server = f"{server},{parts['port']}"
+    database = parts.get("database") or parts.get("initial catalog")
+    uid = (
+        parts.get("user id")
+        or parts.get("uid")
+        or parts.get("userid")
+        or parts.get("username")
+        or parts.get("user")
+    )
+    pwd = parts.get("password") or parts.get("pwd")
+    auth = parts.get("authentication")
 
-        parsed = urlparse(raw)
-        server = parsed.hostname or ""
-        if parsed.port:
-            server = f"{server},{parsed.port}"
-        database = (parsed.path or "").lstrip("/") or None
-        uid = parsed.username
-        pwd = parsed.password
-    elif "=" in raw and ";" not in raw and " " in raw and "host" in raw.lower():
-        # Legacy libpq keyword/value string ("host=.. dbname=.. user=..").
-        kv = dict(
-            (m.group(1).lower(), m.group(2) or m.group(3))
-            for m in re.finditer(r"(\w+)\s*=\s*(?:'([^']*)'|(\S+))", raw)
-        )
-        server = kv.get("host") or kv.get("server") or ""
-        if kv.get("port"):
-            server = f"{server},{kv['port']}"
-        database = kv.get("dbname") or kv.get("database")
-        uid = kv.get("user") or kv.get("uid")
-        pwd = kv.get("password") or kv.get("pwd")
-    else:
-        parts = _split_ado(raw)
-        server = (
-            parts.get("server")
-            or parts.get("data source")
-            or parts.get("address")
-            or parts.get("host")
-            or ""
-        )
-        server = re.sub(r"(?i)^tcp:", "", server)
-        # ADO may use host:port or host,port; ODBC wants host,port.
-        if ":" in server and "," not in server:
-            host, _, port = server.rpartition(":")
-            if port.isdigit():
-                server = f"{host},{port}"
-        if parts.get("port") and "," not in server:
-            server = f"{server},{parts['port']}"
-        database = parts.get("database") or parts.get("initial catalog")
-        uid = (
-            parts.get("user id")
-            or parts.get("uid")
-            or parts.get("userid")
-            or parts.get("username")
-            or parts.get("user")
-        )
-        pwd = parts.get("password") or parts.get("pwd")
-        auth = parts.get("authentication")
+    _reject_retired_sql_endpoint(server, parts.get("port", ""))
 
     if not server:
         raise RuntimeError("to_pyodbc: no server/host in connection string")
@@ -206,7 +213,8 @@ def _pick_sql_driver() -> str:
     import pyodbc
 
     installed = [
-        d for d in pyodbc.drivers()
+        d
+        for d in pyodbc.drivers()
         if re.match(r"(?i)^ODBC Driver \d+ for SQL Server$", d)
     ]
     if not installed:
@@ -214,29 +222,63 @@ def _pick_sql_driver() -> str:
             "FAIL-CLOSED: no 'ODBC Driver NN for SQL Server' installed "
             f"(have: {pyodbc.drivers()!r})"
         )
-    return sorted(installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True)[0]
+    return sorted(
+        installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True
+    )[0]
 
 
 def _aad_access_token() -> str:
     """Resolve an Azure AD access token for database.windows.net.
 
-    Order: KORENET_SQL_ACCESS_TOKEN env var, then `az account get-access-token`
-    on the CLI PATH. Returns "" when neither yields a token (fail-open — the
-    caller decides whether token auth is required).
+    Order: explicit token, configured workload/managed identity, then Azure CLI
+    for environments without managed identity. Returns an empty string when
+    token acquisition fails; callers enforce authentication requirements.
     """
     token = _nonempty(os.environ.get("KORENET_SQL_ACCESS_TOKEN"))
     if token:
         return token
+    if any(
+        _nonempty(os.environ.get(name))
+        for name in ("AZURE_FEDERATED_TOKEN_FILE", "IDENTITY_ENDPOINT", "MSI_ENDPOINT")
+    ):
+        try:
+            from azure.identity import DefaultAzureCredential
+
+            credential = DefaultAzureCredential(
+                exclude_interactive_browser_credential=True,
+                exclude_cli_credential=True,
+                exclude_developer_cli_credential=True,
+                exclude_shared_token_cache_credential=True,
+                exclude_visual_studio_code_credential=True,
+                exclude_powershell_credential=True,
+            )
+            return _nonempty(
+                credential.get_token("https://database.windows.net/.default").token
+            )
+        except Exception:
+            return ""
     az = shutil.which("az")
     if not az:
         return ""
     try:
-        import subprocess, json as _json
+        import json as _json
+        import subprocess
 
         out = subprocess.run(
-            [az, "account", "get-access-token", "--resource",
-             "https://database.windows.net", "--query", "accessToken", "-o", "tsv"],
-            capture_output=True, text=True, timeout=60,
+            [
+                az,
+                "account",
+                "get-access-token",
+                "--resource",
+                "https://database.windows.net",
+                "--query",
+                "accessToken",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
         if out.returncode == 0:
             return _nonempty(out.stdout)
@@ -254,12 +296,15 @@ def _token_attrs_before(token: str):
     import struct
 
     tok_bytes = token.encode("utf-16-le")
-    return {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
-        f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes)}
+    return {
+        _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+            f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes
+        )
+    }
 
 
 def _translate_dollar(sql: str, params):
-    """Translate asyncpg ``$n`` placeholders to pyodbc ``?``.
+    """Translate numbered ``$n`` placeholders to pyodbc ``?``.
 
     ``params`` may be a sequence (positional args unpacked by callers into
     *params) or a single value. ``ANY($n::type[])`` array predicates are
@@ -298,7 +343,7 @@ class _DictRow(dict):
 
 
 class _CompatCursor:
-    """pyodbc cursor translating psycopg2 paramstyles (%s, %(name)s) to '?'."""
+    """pyodbc cursor translating percent-format parameters (%s, %(name)s) to '?'."""
 
     def __init__(self, cursor, dict_rows: bool = False):
         self._cur = cursor
@@ -308,7 +353,7 @@ class _CompatCursor:
     def _translate(sql, params):
         if params is None:
             return sql, None
-        # asyncpg-style $n placeholders -> '?', ordering positional params.
+        # numbered $n placeholders -> '?', ordering positional params.
         if re.search(r"\$\d+", sql):
             return _translate_dollar(sql, params)
         sentinel = "\x00PCT\x00"
@@ -375,7 +420,7 @@ class _CompatCursor:
 
 
 class _CompatConnection:
-    """Thin wrapper over pyodbc.Connection with psycopg2-ish ergonomics."""
+    """Thin wrapper over pyodbc.Connection with DB-API compatibility helpers."""
 
     def __init__(self, conn):
         self._conn = conn
@@ -393,7 +438,7 @@ class _CompatConnection:
     def dict_cursor(self):
         return _CompatCursor(self._conn.cursor(), dict_rows=True)
 
-    # --- asyncpg-style convenience API (dict rows, $n placeholders) ---
+    # --- async convenience API (dict rows, $n placeholders) ---
     def fetch(self, sql, *params):
         cur = self.dict_cursor()
         try:
@@ -411,7 +456,7 @@ class _CompatConnection:
         return next(iter(row.values())) if row else None
 
     def run(self, sql, *params):
-        """asyncpg ``execute`` analogue — returns affected-row count."""
+        """asynchronous ``execute`` analogue — returns affected-row count."""
         cur = self.dict_cursor()
         try:
             cur.execute(sql, params if params else None)
@@ -439,7 +484,7 @@ class _CompatConnection:
     def set_session(
         self, readonly: bool | None = None, autocommit: bool | None = None, **legacy
     ):
-        """psycopg2 ``set_session`` analogue. ``readonly`` is advisory: the
+        """DB-API ``set_session`` compatibility method. ``readonly`` is advisory: the
         ported scripts are read-only by construction, and SQL Server has no
         session-wide read-only mode; the flag is recorded for audit only."""
         self.readonly = bool(readonly)
@@ -559,9 +604,13 @@ def connect(
         attrs_before = _token_attrs_before(token)
         if "Encrypt=" not in odbc:
             odbc += ";Encrypt=yes"
-    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit,
-                          attrs_before=attrs_before) if attrs_before else \
-        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    conn = (
+        pyodbc.connect(
+            odbc, timeout=timeout, autocommit=autocommit, attrs_before=attrs_before
+        )
+        if attrs_before
+        else pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    )
     try:
         conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
     except Exception:
