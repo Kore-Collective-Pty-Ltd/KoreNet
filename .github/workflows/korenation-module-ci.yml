@@ -1,0 +1,35 @@
+name: KoreNation Module CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'KoreNation.Module/**'
+      - 'KoreNation.Module.Tests/**'
+      - 'Common.Fabric/**'
+      - 'src/KoreNet.Messaging/**'
+      - 'Directory.Build.*'
+      - 'global.json'
+      - '.github/workflows/korenation-module-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korenation-module-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.100'
+      - name: Run registry and gRPC tests
+        run: dotnet test KoreNation.Module.Tests/KoreNation.Module.Tests.csproj --configuration Release --nologo
