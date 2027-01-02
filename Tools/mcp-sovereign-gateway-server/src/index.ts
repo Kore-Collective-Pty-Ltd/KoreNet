@@ -1919,7 +1919,7 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
   let feed: { httpStatus: number; payload: unknown };
   try {
     feed = await agentMailPost(corrId, key, value, ['agent-mail', 'dispatch', agent, corrId]);
-    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw new Error('Mailbox did not accept dispatch');
+    if (feed.httpStatus < 200 || feed.httpStatus >= 300) throw Object.assign(new Error('Mailbox did not accept dispatch'), { httpStatus: feed.httpStatus });
   } catch (e) {
     const status = (e as { httpStatus?: number }).httpStatus ?? null;
     const failed = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
@@ -1928,19 +1928,24 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
-  const delivered = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+  // Record the actual transport result before planning or reporting delivery.
+  // A failed local commit after upstream acceptance is ambiguous: reconcile the
+  // original correlation, never resend or start another orchestration.
+  const committed = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
     { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
-  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
-    mailboxPersisted: Boolean(delivered.persisted && delivered.value?.persisted),
-    recipientAcknowledged: false };
-  if (!delivered.persisted || !delivered.value?.persisted)
-    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted but durable delivery update unverified; no plan or retry attempted',
-      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN', delivery });
+  const stored = committed.value?.record;
+  if (!committed.persisted || !committed.value?.persisted || !stored ||
+      stored.messageId !== messageId || !['DELIVERED', 'ACKED'].includes(stored.state))
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox transport accepted but durable outcome is unverified; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
+        delivery: { agentMail: { written: true, httpStatus: feed.httpStatus, mailboxPersisted: false, recipientAcknowledged: false } } });
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus, mailboxPersisted: true,
+    messageId, recipientAcknowledged: false };
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
   const recipientAcknowledged = mailEvidence?.['mailboxPersisted'] === true && mailEvidence?.['recipientAcknowledged'] === true;
-  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
+  const dispatchEvidence = { targetAgent: agent, dispatchedTo: mailboxAccepted ? agent : null, dispatchStatus, recipientAcknowledged, workerAccepted: false, executionVerified: false, replyChannel: 'agents.inbox', correlationId: corrId, delivery };
   // Leg 2 — governance record: message-dispatch plan (does not execute the payload).
   const body = {
     objective: `Dispatch to fleet agent "${agent}": ${message}`,
