@@ -1,8 +1,9 @@
 """Offline database rotation retirement regression; never access a cloud CLI."""
-from pathlib import Path
+
 import os
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -25,9 +26,21 @@ def test_database_rotation_exits_without_cloud_cli(tmp_path):
         pytest.skip("PowerShell unavailable; static guard test remains required")
     env = dict(os.environ, PATH=str(tmp_path))
     outcome = subprocess.run(
-        [pwsh, "-NoProfile", "-NonInteractive", "-File", str(SCRIPT),
-         "-Phase", "rotate", "-RotateCategory", "database"],
-        env=env, capture_output=True, text=True, timeout=20,
+        [
+            pwsh,
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            str(SCRIPT),
+            "-Phase",
+            "rotate",
+            "-RotateCategory",
+            "database",
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=20,
     )
     assert outcome.returncode != 0
     assert REFUSAL in outcome.stderr
