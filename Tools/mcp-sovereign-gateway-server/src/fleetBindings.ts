@@ -8,6 +8,16 @@ const SERVICE_ALIASES: Record<string, string> = {
   treasury: 'treasury-ops',
 };
 
+// Identity headers assert superadmin authority, so they only travel to sovereign hosts. Routing to
+// operator-bound external adapters still works; those calls just go without the headers.
+export function receivesIdentityHeaders(url: string): boolean {
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return false; }
+  const host = parsed.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || /\.svc(\.cluster\.local)?$/.test(host)) return true;
+  return parsed.protocol === 'https:' && host.endsWith('.korenet.cloud');
+}
+
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(server)) throw new Error('Invalid fleet MCP server name');
   // Bob is the dedicated mTLS executor only — it has no generic fleet endpoint.

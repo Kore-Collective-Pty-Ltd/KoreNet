@@ -1,6 +1,6 @@
 import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
-import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
+import { fleetMcpUrls, receivesIdentityHeaders, withDriveDiscovery } from './fleetBindings';
 import { createSessionfulMcpHandler } from './hubSessions.js';
 import { prepareHubToolPalette } from './hubToolPalette.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
@@ -468,7 +468,8 @@ function fleetMcpUrl(server: string): string {
 async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string | PeerHeaders, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
   const bytes = Buffer.from(JSON.stringify(body));
   const auth = typeof authorization === 'function' ? authorization(bytes)
-    : authorization ? { Authorization: authorization } : chatGptIdentityHeaders(bytes);
+    : authorization ? { Authorization: authorization }
+    : receivesIdentityHeaders(url) ? chatGptIdentityHeaders(bytes) : {};
   const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...auth };
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: signal ?? AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
@@ -483,6 +484,8 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, auth
 
 async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
   url = url ?? fleetMcpUrl(server);
+  // Checked before any session or credential is sent.
+  if (method === 'tools/call' && requiresReadOnlyCall(server)) assertReadOnlyTool(params['name']);
   const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : peerHeaders(server, method, url);
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
@@ -492,10 +495,6 @@ async function fleetMcpCallOnce(server: string, method: string, params: Record<s
   // Stateless servers return no session id — they take calls directly
   // without notifications/initialized (e.g. mcp-vectormesh).
   if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth);
-  if (method === 'tools/call' && requiresReadOnlyCall(server)) {
-    const listed = await fleetJsonRpc(url, { jsonrpc: '2.0', id: `${correlationId}-list`, method: 'tools/list', params: {} }, sid, auth);
-    assertReadOnlyTool(listed.payload, params['name']);
-  }
   const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth);
   return result.payload;
 }

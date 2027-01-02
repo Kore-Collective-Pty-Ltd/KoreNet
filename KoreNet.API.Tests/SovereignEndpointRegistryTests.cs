@@ -20,7 +20,7 @@ public sealed class SovereignEndpointRegistryTests
             .Where(e => e.Kind is SovereignSurfaceKind.Mcp or SovereignSurfaceKind.ControlPlane)
             .ToList();
 
-        Assert.Equal(44, advertised.Count);
+        Assert.Equal(45, advertised.Count);
         Assert.Null(SovereignEndpointRegistry.Find("postgres"));
         Assert.Equal("sql", SovereignEndpointRegistry.ReplacementFor("postgres"));
         Assert.Null(SovereignEndpointRegistry.Find("kore-library"));
@@ -99,6 +99,17 @@ public sealed class SovereignEndpointRegistryTests
 
         Assert.Equal(403, result.StatusCode);
         Assert.Equal(0, calls);
+    }
+
+    [Theory]
+    [InlineData("retired")]
+    [InlineData("apiInvoke")]
+    public void Parse_RejectsNonBooleanFlags(string flag)
+    {
+        var json = Hub(Entry("a", $",\"{flag}\":\"true\""));
+
+        var error = Assert.Throws<InvalidOperationException>(() => SovereignRegistry.Parse(json));
+        Assert.Contains($"{flag} must be a boolean", error.Message);
     }
 
     [Fact]

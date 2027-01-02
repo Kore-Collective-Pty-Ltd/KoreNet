@@ -26,7 +26,9 @@
     Write the additive merge. Without it, the script only reports drift (dry-run).
 
 .PARAMETER Check
-    Exit 1 when a target still carries a retired hub entry (for CI).
+    Exit 1 (for CI) when a target still carries a retired hub entry or .vscode/mcp.json is
+    missing a deployed server. Watchdog gaps are reported only: its entries need a probe and
+    restart strategy chosen per server.
 
 .EXAMPLE
     pwsh -File Scripts/Sync-McpHubRegistry.ps1
@@ -142,4 +144,5 @@ if ($drift.Count -eq 0) {
     $drift | ForEach-Object { "    - $_" }
 }
 Write-Host "  NOTE: merge-only — never removes local/stdio entries. Source of truth = config/fleet/mcp-hub.json"
-if ($Check -and $stale.Count -gt 0) { exit 1 }
+$ideDrift = @($drift | Where-Object { $_ -like 'vscode*' })
+if ($Check -and ($stale.Count -gt 0 -or $ideDrift.Count -gt 0)) { exit 1 }

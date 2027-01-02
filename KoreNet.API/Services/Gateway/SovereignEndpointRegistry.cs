@@ -149,7 +149,7 @@ namespace KoreNet.API.Services.Gateway
                 if (tier is not ("Read" or "WriteGated"))
                     errors.Add($"{key}: tier must be Read or WriteGated");
 
-                if (Flag(entry, "retired"))
+                if (Flag(entry, "retired", key, errors))
                 {
                     var replacement = Text(entry, "replacedBy") ?? string.Empty;
                     if (deployed) errors.Add($"{key}: retired entries must not be deployed");
@@ -171,7 +171,7 @@ namespace KoreNet.API.Services.Gateway
                 if (!statusPath.StartsWith('/') || statusPath.Contains("..") || statusPath.Contains("//") ||
                     statusPath.Contains('?') || statusPath.Contains('#'))
                     errors.Add($"{key}: invalid statusPath");
-                var apiInvoke = Flag(entry, "apiInvoke");
+                var apiInvoke = Flag(entry, "apiInvoke", key, errors);
                 if (apiInvoke && kind != SovereignSurfaceKind.Mcp) errors.Add($"{key}: apiInvoke is only valid for Mcp");
 
                 endpoints.Add(new SovereignEndpoint
@@ -209,8 +209,14 @@ namespace KoreNet.API.Services.Gateway
             => element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var v) &&
                v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
-        private static bool Flag(JsonElement element, string name)
-            => element.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
+        private static bool Flag(JsonElement element, string name, string key, List<string> errors)
+        {
+            if (!element.TryGetProperty(name, out var v))
+                return false;
+            if (v.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                errors.Add($"{key}: {name} must be a boolean");
+            return v.ValueKind == JsonValueKind.True;
+        }
     }
 
     /// <summary>

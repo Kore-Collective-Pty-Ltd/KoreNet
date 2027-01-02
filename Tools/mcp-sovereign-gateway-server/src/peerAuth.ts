@@ -63,13 +63,19 @@ export function peerHeaders(server: string, method: string, url: string, env: No
   return () => ({ Authorization: `Bearer ${token}` });
 }
 
-/** The kalef gateway credential covers reads only; feedback writes keep their own channel. */
-export function assertReadOnlyTool(toolsListPayload: unknown, toolName: unknown): void {
-  const tools = (toolsListPayload as { result?: { tools?: unknown } } | undefined)?.result?.tools;
-  const match = Array.isArray(tools)
-    ? tools.find(t => (t as { name?: unknown } | null)?.name === toolName) as { annotations?: { readOnlyHint?: unknown } } | undefined
-    : undefined;
-  if (match?.annotations?.readOnlyHint !== true) {
-    throw new Error(`Tool ${String(toolName)} is not a declared read-only tool on this server`);
+// The kalef gateway credential covers reads only; feedback writes keep their own channel.
+// Held here, not taken from the peer's readOnlyHint, and mirrors tier=Read in services/kalef/mcp_tools.py.
+export const KALEF_READ_TOOLS: ReadonlySet<string> = new Set([
+  'omega50_get_programme_status', 'omega50_get_campaign_progress', 'omega50_get_blockers',
+  'omega50_get_pending_approvals', 'omega50_get_recent_deployments', 'omega50_get_certification_status',
+  'omega50_get_handover_status', 'kpaef_get_worker_health', 'kpaef_get_campaign_status', 'kpaef_get_task_evidence',
+  'korenet_get_incidents', 'korenet_get_pipeline_health', 'korenet_get_node_health', 'mqsga_get_audit_status',
+  'mqsga_get_certification_evidence', 'agent_get_evaluation_status', 'agent_get_learning_status',
+  'agent_get_recent_improvements',
+]);
+
+export function assertReadOnlyTool(toolName: unknown): void {
+  if (typeof toolName !== 'string' || !KALEF_READ_TOOLS.has(toolName)) {
+    throw new Error(`Tool ${String(toolName)} is not an allow-listed read-only kalef tool`);
   }
 }

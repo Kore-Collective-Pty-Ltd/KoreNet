@@ -22,6 +22,9 @@ function render(text) {
     if (seen.has(s.key)) throw new Error(`Duplicate registry key: ${s.key}`);
     seen.add(s.key);
     if (typeof s.deployed !== 'boolean') throw new Error(`${s.key}: deployed must be a boolean`);
+    for (const flag of ['retired', 'apiInvoke']) {
+      if (s[flag] !== undefined && typeof s[flag] !== 'boolean') throw new Error(`${s.key}: ${flag} must be a boolean`);
+    }
     if (s.tier !== 'Read' && s.tier !== 'WriteGated') throw new Error(`${s.key}: invalid tier`);
     const entry = { key: s.key, kind: s.kind, tier: s.tier, declaredDeployed: s.deployed };
     if (s.retired === true) {

@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash, createHmac } = require('node:crypto');
-const { peerHeaders, kalefHeaders, assertReadOnlyTool } = require('../dist/peerAuth.js');
+const { peerHeaders, kalefHeaders, assertReadOnlyTool, KALEF_READ_TOOLS } = require('../dist/peerAuth.js');
 
 const env = { KALEF_MCP_TOKEN: 't', KALEF_MCP_LICK_KEY_ID: 'agent:mcp-sovereign-gateway', KALEF_MCP_LICK_KEY: 'k',
   SOVEREIGN_MCP_AUTH_TOKEN: 's' };
@@ -29,9 +29,14 @@ test('self-discovery is list-only', () => {
   assert.throws(() => peerHeaders('sovereign-gateway', 'tools/call', self, env), /called directly/);
 });
 
-test('kalef calls are limited to declared read-only tools', () => {
-  const list = { result: { tools: [{ name: 'r', annotations: { readOnlyHint: true } }, { name: 'w', annotations: { readOnlyHint: false } }] } };
-  assert.doesNotThrow(() => assertReadOnlyTool(list, 'r'));
-  for (const name of ['w', 'missing']) assert.throws(() => assertReadOnlyTool(list, name), /read-only/);
-  assert.throws(() => assertReadOnlyTool({ error: {} }, 'r'), /read-only/);
+test('kalef calls are limited to allow-listed read-only tools, whatever the peer declares', () => {
+  const source = require('node:fs').readFileSync(
+    require('node:path').resolve(__dirname, '../../../services/kalef/mcp_tools.py'), 'utf8');
+  const tiers = [...source.matchAll(/\{"name": "([a-z0-9_]+)", "tier": "(Read|WriteGated)"/g)];
+  const read = tiers.filter(m => m[2] === 'Read').map(m => m[1]);
+  assert.deepEqual([...KALEF_READ_TOOLS].sort(), read.sort());
+  for (const name of read) assert.doesNotThrow(() => assertReadOnlyTool(name));
+  for (const name of ['agent_submit_feedback', 'agent_submit_correction', 'unknown', undefined]) {
+    assert.throws(() => assertReadOnlyTool(name), /read-only/);
+  }
 });
