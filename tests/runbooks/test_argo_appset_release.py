@@ -342,7 +342,7 @@ def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "wait_for_recovery",
-        lambda revision, _timeout, names, pods: calls.append(
+        lambda revision, _timeout, names, pods, _mutation: calls.append(
             ("wait", revision, names, pods)
         )
         or {"revision": revision},
@@ -406,7 +406,7 @@ def test_explicit_recovery_already_on_rollback_does_not_repatch(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "wait_for_recovery",
-        lambda revision, _timeout, names, pods: calls.append(
+        lambda revision, _timeout, names, pods, _mutation: calls.append(
             ("wait", revision, names, pods)
         )
         or {"revision": revision},
@@ -694,7 +694,7 @@ def test_successful_release_terminates_active_operation_before_target_patch(
     monkeypatch.setattr(
         runbook,
         "wait_for_release",
-        lambda revision, _timeout, names, pods: calls.append(
+        lambda revision, _timeout, names, pods, _mutation: calls.append(
             ("wait", revision, names, pods)
         )
         or {"revision": revision},
@@ -720,12 +720,13 @@ def test_successful_release_terminates_active_operation_before_target_patch(
 
 def application_state(revision, phase, health="Progressing", degraded=0):
     return {
+        "spec": {"source": {"targetRevision": revision}},
         "status": {
             "sync": {"revision": revision},
             "health": {"status": health},
             "operationState": {"phase": phase},
             "resources": [{"health": {"status": "Degraded"}} for _ in range(degraded)],
-        }
+        },
     }
 
 
@@ -858,7 +859,7 @@ def test_release_accepts_improvement_within_approved_baseline(monkeypatch):
 def test_release_tolerates_transient_new_unavailable_deployment(monkeypatch):
     states = iter(
         [
-            application_state(TARGET_REVISION, "Running"),
+            application_state(ROLLBACK_REVISION, "Running"),
             application_state(TARGET_REVISION, "Succeeded"),
         ]
     )
@@ -914,7 +915,7 @@ def test_release_allows_recovery_to_return_within_approved_baseline(monkeypatch)
     health_states = iter([health(["existing-a"]), health(["existing-a", "existing-b"])])
     states = iter(
         [
-            application_state(TARGET_REVISION, "Running"),
+            application_state(ROLLBACK_REVISION, "Running"),
             application_state(TARGET_REVISION, "Succeeded"),
         ]
     )
@@ -1021,14 +1022,14 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "wait_for_release",
-        lambda _revision, _timeout, _names, _pods: (_ for _ in ()).throw(
+        lambda _revision, _timeout, _names, _pods, _mutation: (_ for _ in ()).throw(
             RuntimeError("health gate failed")
         ),
     )
     monkeypatch.setattr(
         runbook,
         "wait_for_recovery",
-        lambda revision, _timeout, _names, _pods: {"revision": revision},
+        lambda revision, _timeout, _names, _pods, _mutation: {"revision": revision},
     )
     monkeypatch.setattr(
         runbook,
