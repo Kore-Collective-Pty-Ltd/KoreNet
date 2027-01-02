@@ -42,40 +42,12 @@ def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
 
 
 def _evidence_database() -> Any:
-    """Select the real configured persistence backend for rail evidence.
-
-    Production currently uses Azure SQL even though legacy environment variable
-    names sometimes retain ``PG`` for compatibility. Detect that explicitly so
-    evidence is persisted to the real database rather than attempting to parse
-    a SQL Server connection string as PostgreSQL.
-    """
-    import os
-
-    pg_like = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
-    sql_like = os.environ.get("KORENET_SQL_CONNECTION_STRING", "")
-    provider = (
-        (
-            os.environ.get("KORE_DB_PROVIDER")
-            or os.environ.get("FABRIC_DB_PROVIDER")
-            or ""
-        )
-        .strip()
-        .lower()
+    """Use the SQL-only diagnostic store; missing production SQL fails closed."""
+    from korenet_infrastructure.persistence.rail_evidence_store import (
+        RailEvidenceSqlStore,
     )
-    sql_server_connstring = (
-        "database.windows.net" in pg_like.lower()
-        or "authentication=" in pg_like.lower()
-    )
-    if sql_like and (provider == "sqlserver" or sql_server_connstring):
-        from korenet_infrastructure.persistence.rail_evidence_store import (
-            RailEvidenceSqlStore,
-        )
 
-        return RailEvidenceSqlStore(schema="monitoring")
-
-    from korenet_infrastructure.persistence import get_database
-
-    return get_database(module="monitoring")
+    return RailEvidenceSqlStore(schema="monitoring")
 
 
 def _rail_evidence_service(
