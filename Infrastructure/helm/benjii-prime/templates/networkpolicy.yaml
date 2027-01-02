@@ -20,6 +20,14 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: {{ . }}
         {{- end }}
+        {{- if eq (toString .Values.config.BENJII_MCP_ENABLED) "true" }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: korenet-copilot
+          podSelector:
+            matchLabels:
+              app: mcp-sovereign-gateway
+        {{- end }}
       ports:
         - protocol: TCP
           port: {{ .Values.service.targetPort }}
