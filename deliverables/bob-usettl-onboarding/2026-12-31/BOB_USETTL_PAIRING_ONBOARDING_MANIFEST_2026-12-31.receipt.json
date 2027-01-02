@@ -1,0 +1,29 @@
+{
+  "artifactPdf": "deliverables/bob-usettl-onboarding/2026-12-31/BOB_USETTL_PAIRING_ONBOARDING_MANIFEST_2026-12-31.pdf",
+  "artifactDocx": "deliverables/bob-usettl-onboarding/2026-12-31/BOB_USETTL_PAIRING_ONBOARDING_MANIFEST_2026-12-31.docx",
+  "pdfSha256": "a451bb2985374776444e8c4539cc92794d9cc02900b0ff138c177c9f8ffd8000",
+  "docxSha256": "da009940b08f0c763bfbc33465e76bd30ceffbccceee7ed701910dfb03aa56c9",
+  "generatedAtUtc": "2026-12-31T11:48:49Z",
+  "documentId": "BOB-USETTL-ONBOARDING-MANIFEST-20261231-001",
+  "operationsId": "OP-ALLOC229-ASWM-BWP-20261231-001",
+  "status": "DRAFT FOR BANK REVIEW AND SIGNATURE \u2014 NOT ADMITTED / NOT PAIRED / NOT DISBURSED",
+  "inputs": {
+    "pairingManifest": {
+      "path": "config/usettl/pairing-manifests/bank-of-botswana.json",
+      "sha256": "043d9479016e4355061b0b946fc566f7a329076bfe5a0d4402f85964616d0735"
+    },
+    "vaultDeclaration": {
+      "path": "config/vaults/aswm-bob-bwp-grant-vault-declaration.yaml",
+      "sha256": "724c438a4bcd6b581a65cc0dfc284d177b618b9c9222c22e28512448e8f665b1"
+    },
+    "allocationRegister": {
+      "path": "config/blockchain/csrb-allocation-register.v1.33-amendments.json",
+      "sha256": "87fb18acedac13574518b38e345df26c509fa44bfda5568e7d144b3103b1f65e"
+    },
+    "executionSummary": {
+      "path": "artifacts/alloc229-execution/2026-12-31/execution-summary.json",
+      "sha256": "a2ea3a4f0da4d2adcf0de5da78fe850e8fcd1eb491f1457c995d615813b0ec90"
+    }
+  },
+  "evidenceBoundary": "Draft review/signature pack only; no bank signature, USETTL admission, external pairing, bank posting, settlement finality, TRN/UETR or spendable-funds evidence is represented."
+}
