@@ -79,3 +79,12 @@ class PaymentObserverRenderTests(unittest.TestCase):
             self.assertIn('[HttpGet("' + suffix + '")]', code)
         self.assertIn('[Authorize(Policy = "TransfersRead")]', code)
         self.assertNotIn("[AllowAnonymous]", code)
+
+    def test_observer_entra_authentication_is_isolated_to_scoped_reads(self):
+        root = Path(__file__).resolve().parents[1]
+        controller = (root / "KoreNet.API/Controllers/PostSettlementEvidenceReadController.cs").read_text(encoding="utf-8")
+        program = (root / "KoreNet.API/Program.cs").read_text(encoding="utf-8")
+        self.assertIn('AuthenticationSchemes = "Bearer," + KoreNet.API.Authorization.PaymentObserverAuthorization.Scheme', controller)
+        self.assertIn('.AddJwtBearer(KoreNet.API.Authorization.PaymentObserverAuthorization.Scheme', program)
+        self.assertIn('builder.Configuration["PAYMENTS_OBSERVER_CLIENT_ID"]', program)
+        self.assertIn('options.AddPolicy("TransfersRead", p => p.RequireClaim("permission", "transfers.read"))', program)
