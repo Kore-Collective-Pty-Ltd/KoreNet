@@ -130,7 +130,7 @@ def reconcile(apply: bool, confirmation: str | None) -> int:
     with connection:
         for table, columns in CLAIM_COLUMNS.items():
             with connection.cursor() as cur:
-                cur.execute(f"SELECT id, isin, cusip FROM public.{table}")
+                cur.execute(f"SELECT id, isin, cusip FROM fabric.{table}")
                 rows = cur.fetchall()
 
             pairs: list[tuple[str, str]] = []
