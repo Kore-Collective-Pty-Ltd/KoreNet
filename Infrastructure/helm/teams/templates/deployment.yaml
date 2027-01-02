@@ -12,6 +12,7 @@ spec:
       labels:
         {{- include "teams.labels" . | nindent 8 }}
         app: {{ include "teams.fullname" . }}
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: {{ default (include "teams.fullname" .) .Values.serviceAccount.name }}
       imagePullSecrets: {{ toYaml .Values.imagePullSecrets | nindent 8 }}
