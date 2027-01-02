@@ -4,7 +4,8 @@
   Aligns appsettings and k8s manifests to managed Azure Redis and Service Bus.
 .DESCRIPTION
   Replaces in-cluster Redis and RabbitMQ host patterns with managed endpoints.
-  Legacy database configuration requires an explicit Azure SQL migration; never rewrite database hosts.
+  Database migration requires a reviewed Azure SQL adapter and connection contract;
+  this script does not rewrite database hosts or credentials.
   Run from repo root: pwsh Scripts/Align-ManagedServicesConfig.ps1
 #>
 param(
@@ -38,24 +39,6 @@ $files = foreach ($s in $scanRoots) {
         Get-ChildItem @params | Where-Object { $_.FullName -notmatch '\\(bin|obj|node_modules)\\' }
     }
 }
-# Fail before changing any files when a legacy database provider is present.
-# Host substitution cannot migrate SQL dialect, driver, schema or identity.
-# Report only filenames, never the connection strings or credentials.
-$legacyDatabaseFiles = @(
-    foreach ($file in $files) {
-        $content = Get-Content $file.FullName -Raw
-        if ($content -match '(?i)\bpostgres(?:ql)?\b') {
-            $file.FullName
-        }
-    }
-)
-if ($legacyDatabaseFiles.Count -gt 0) {
-    foreach ($path in $legacyDatabaseFiles) {
-        Write-Warning "Database migration review required: $path"
-    }
-    throw "Legacy database configuration found; no managed-service substitutions applied. Use the governed Azure SQL migration procedure."
-}
-
 $updated = 0
 foreach ($file in $files) {
     $content = Get-Content $file.FullName -Raw

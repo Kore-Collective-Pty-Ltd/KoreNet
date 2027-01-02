@@ -21,9 +21,10 @@ kubectl create secret generic bitcoin-credentials \
   --namespace=$NAMESPACE \
   --dry-run=client -o yaml | kubectl apply -f -
 
-echo "Creating azuresql-credentials secret..."
-kubectl create secret generic azuresql-credentials \
-  --from-literal=connection-string="${DATABASE_URL:-Server=korenet-sql-san-prod.database.windows.net;Database=KoreNetProd;User ID=korenet;Password=$(openssl rand -base64 16);Encrypt=True}" \
+# Preserve the secret name consumed by the Bitcoin chart.
+echo "Creating Bitcoin Azure SQL connection secret..."
+kubectl create secret generic postgresql-credentials \
+  --from-literal=connection-string="${DATABASE_URL}" \
   --namespace=$NAMESPACE \
   --dry-run=client -o yaml | kubectl apply -f -
 

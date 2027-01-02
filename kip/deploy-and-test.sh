@@ -342,6 +342,8 @@ spec:
     - protocol: TCP
       port: 80
     - protocol: TCP
+      port: 1433
+    - protocol: TCP
       port: 6379
     - protocol: TCP
       port: 8200

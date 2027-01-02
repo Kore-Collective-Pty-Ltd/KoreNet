@@ -68,7 +68,7 @@ Write-Host ""
 Write-Host "--- Database ---" -ForegroundColor Cyan
 Set-AkvSecret `
     -Name "FabricDb-ConnectionString" `
-    -Prompt "Approved Azure SQL connection string for KoreNetProd`n  Use the environment-specific Entra/managed-identity binding from authorized custody; do not substitute a retired database endpoint."
+    -Prompt "Azure SQL connection string`n  Format: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False"
 
 # ---------------------------------------------------------------------------
 # 2. Azure Service Bus

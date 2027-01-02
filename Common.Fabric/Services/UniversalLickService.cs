@@ -91,8 +91,8 @@ namespace Common.Fabric.Services
         }
 
         public async Task<LickSignatureResult> GenerateLickSignatureAsync(
-            string payload, 
-            string signerId, 
+            string payload,
+            string signerId,
             CancellationToken ct = default)
         {
             var nonce = $"NONCE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -101,7 +101,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating LICK signature for signer {SignerId}", signerId);
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                
+
                 // Use canonical format: body + newline + timestamp (matches LickHmac/LickSigner)
                 var canonical = LickHmac.Canonicalize(payload);
                 var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
@@ -153,9 +153,9 @@ namespace Common.Fabric.Services
         }
 
         public async Task<LickValidationResult> ValidateLickSignatureAsync(
-            string payload, 
-            string signature, 
-            string signerId, 
+            string payload,
+            string signature,
+            string signerId,
             CancellationToken ct = default)
         {
             try
@@ -164,7 +164,7 @@ namespace Common.Fabric.Services
 
                 var validationMethod = "HMAC-SHA256";
                 var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
-                
+
                 // Try legacy base64 format first
                 var legacyExpected = ComputeHmacSha256Signature(payload, hmacKey);
                 var isValid = string.Equals(legacyExpected, signature, StringComparison.Ordinal);
@@ -266,7 +266,7 @@ namespace Common.Fabric.Services
         }
 
         public async Task<LickKeyRotationResult> RotateLickKeysAsync(
-            string keyDomain, 
+            string keyDomain,
             CancellationToken ct = default)
         {
             try
@@ -335,13 +335,13 @@ namespace Common.Fabric.Services
         }
 
         public async Task<MultiSigValidationResult> ValidateMultiSignatureAsync(
-            List<LickSignature> signatures, 
-            int threshold, 
+            List<LickSignature> signatures,
+            int threshold,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Validating multi-signature with {Count} signatures, threshold {Threshold}", 
+                _logger.LogInformation("Validating multi-signature with {Count} signatures, threshold {Threshold}",
                     signatures.Count, threshold);
 
                 if (signatures.Count < threshold)
@@ -363,7 +363,7 @@ namespace Common.Fabric.Services
                     try
                     {
                         var hmacKey = await _lickKeyService.GetLickKeyAsync(sig.SignerId, ct);
-                        var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                        var keyBytes = DecodeLickKeyBytes(hmacKey);
                         var canonical = LickHmac.Canonicalize(sig.Payload);
                         var expected = LickHmac.ComputeHexHmac(canonical, sig.Timestamp, keyBytes);
                         if (string.Equals(expected, sig.Signature, StringComparison.OrdinalIgnoreCase))
@@ -560,19 +560,19 @@ namespace Common.Fabric.Services
         }
 
         public async Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(
-            string escrowId, 
-            string operation, 
-            string signerId, 
+            string escrowId,
+            string operation,
+            string signerId,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Generating escrow signature for {EscrowId}, operation {Operation}, signer {SignerId}", 
+                _logger.LogInformation("Generating escrow signature for {EscrowId}, operation {Operation}, signer {SignerId}",
                     escrowId, operation, signerId);
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var payload = $"ESCROW|{escrowId}|{operation}|{timestamp}";
-                
+
                 var signatureResult = await GenerateLickSignatureAsync(payload, signerId, ct);
 
                 if (!signatureResult.Success)
@@ -612,13 +612,13 @@ namespace Common.Fabric.Services
         }
 
         public async Task<bool> ValidateEscrowAuthenticationAsync(
-            string escrowId, 
-            List<string> signerIds, 
+            string escrowId,
+            List<string> signerIds,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Validating escrow authentication for {EscrowId} with {Count} signers", 
+                _logger.LogInformation("Validating escrow authentication for {EscrowId} with {Count} signers",
                     escrowId, signerIds.Count);
 
                 // Identifiers are caller-supplied, so they prove nothing; see IEscrowApprovalVerifier.
@@ -652,7 +652,7 @@ namespace Common.Fabric.Services
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(hash);
         }
-        
+
         private string ComputeCanonicalHexSignature(string canonical, string timestamp, byte[] keyBytes)
         {
             // Canonical LICK format: body + newline + timestamp, hex output

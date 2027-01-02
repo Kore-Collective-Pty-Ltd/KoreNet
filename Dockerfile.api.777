@@ -29,7 +29,7 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 
-# Fix appsettings.json - ensure valid JSON
-RUN echo '{\n  "Logging": {\n    "LogLevel": {\n      "Default": "Information",\n      "Microsoft.AspNetCore": "Warning"\n    }\n  },\n  "AllowedHosts": "*",\n  "ConnectionStrings": {\n    "DefaultConnection": "Server=korenet-sql-san-prod.database.windows.net;Database=KoreNetProd;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True"\n  },\n  "Jwt": {\n    "SecretKey": "${JWT_SECRET_KEY}",\n    "Issuer": "korenet.cloud",\n    "Audience": "api.korenet.cloud"\n  },\n  "LickHmac": {\n    "Key": "${KORE_LICK_HMAC_KEY}"\n  }\n}' > /app/appsettings.json
+# Preserve validated published configuration; inject environment-specific connections and signing material at runtime.
+RUN test -s /app/appsettings.json
 
 ENTRYPOINT ["dotnet", "KoreNet.API.dll"]
