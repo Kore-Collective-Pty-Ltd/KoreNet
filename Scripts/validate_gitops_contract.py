@@ -158,7 +158,7 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
         value = str(parameter.get("value", ""))
         chart_name, separator, values_path = name.partition(".")
         values_file = chart_path / "charts" / chart_name / "values.yaml"
-        if not separator or not values_file.is_file():
+        if not separator:
             findings.append(
                 Finding(
                     "gitops.override-resolves",
@@ -168,11 +168,12 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
             )
             continue
         resolved = False
-        try:
-            _get_path(_load_yaml(values_file), values_path)
-            resolved = True
-        except KeyError:
-            pass
+        if values_file.is_file():
+            try:
+                _get_path(_load_yaml(values_file), values_path)
+                resolved = True
+            except KeyError:
+                pass
 
         if not resolved:
             umbrella_values_file = chart_path / "values.yaml"
