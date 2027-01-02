@@ -11,7 +11,6 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
-
 RUNBOOK_ID = "RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "RECONCILE_TEAMS_APPROVALS_MESSAGING"
