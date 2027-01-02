@@ -200,7 +200,7 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = ({ token }) => {
           <span>🌍 Global Orchestration</span>
           <span>⚡ Ultra Performance</span>
           <span>🎯 World Expert</span>
-          <SovereignTierBadge />
+          <SovereignTierBadge assurance="Reconciled positions and authoritative availability; no ledger-only inference" />
         </div>
       </div>
     </div>

@@ -88,6 +88,14 @@ CAPABILITY_GROUPS: Dict[str, Sequence[str]] = {
 }
 
 
+def _estate_profile_projection():
+    try:
+        from omega_supreme_portal_profile import estate_profile_projection
+        return estate_profile_projection()
+    except ImportError:
+        return {"status": "UNAVAILABLE", "runtimeState": "NOT_VERIFIED"}
+
+
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -217,6 +225,7 @@ def build_overview(
         "portal": {"key": portal_key, **PORTALS[portal_key]},
         "portals": portal_rows,
         "capabilityGroups": CAPABILITY_GROUPS,
+        "estateProfile": _estate_profile_projection(),
         "localCapabilities": local_capabilities,
         "governance": {
             "stateChanges": "RUNBOOK_REQUIRED",

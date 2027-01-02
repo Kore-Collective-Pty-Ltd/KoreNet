@@ -32,6 +32,25 @@ public static class SovereignTierProfile
 
     public static object ToApiPayload() => new
     {
+        targetProfile = new
+        {
+            profileId = "omega-supreme-estate-v1",
+            combinedProfileId = "OMEGA7777",
+            expandedProfileId = "ACTIONS777",
+            modifierGroups = new[] { "SKILLS777", "TIERS777" },
+            dependencyTargets = new[] { "upstream", "downstream", "fibre" },
+            expandedProfileStatus = "TARGET_NOT_VERIFIED",
+            status = "DESIGN_SCOPE_ONLY",
+            standards = new[] { "Omega111 Apex Elite Supreme Totality", "Omega777 Full Master Sovereign", "Primeval Grandmaster", "Omega Supreme Quantum Nexus Totality", "OmniFinal" },
+            capabilities = new[] { "OneKore", "KoreOne", "Passport", "Symbolic", "Universal", "Omniversal", "World Expert", "Advanced Enterprise" },
+            editionOverlays = new[] { "Infinity Prime+++", "Eternal Supreme Celestial Quantum Transcendental" },
+            assuranceTargets = new[] { "GAPA", "KIP", "PCI DSS", "ISO 27001", "MQSGA", "Full Sovereign Certified" },
+            assuranceStatus = "NOT_ASSESSED",
+            trainingTarget = "GT-0",
+            trainingAuthorizationState = "GATED_LIVE_NOT_SUBMITTED",
+            runtimeVerified = false,
+            grantsAuthorization = false
+        },
         tierId = TierId,
         displayName = DisplayName,
         edition = Edition,

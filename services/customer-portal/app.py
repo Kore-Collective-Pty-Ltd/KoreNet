@@ -4,21 +4,19 @@ KoreNet Customer Portal - Enhanced with AI Chat, Payments, and Comprehensive Fea
 Displays settlements, payments, proof of reserves, and provides payment creation functionality
 """
 
-import base64
 import hashlib
 import hmac
 import json
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from functools import wraps
 
-import jwt as pyjwt
 import requests
 from flask import (
     Flask,
+    g,
     jsonify,
-    make_response,
     redirect,
     render_template_string,
     request,
@@ -64,6 +62,8 @@ from settlement_reconciliation import enrich_settlement  # noqa: E402
 from settlement_reconciliation import normalize_reconciliation
 
 from korenet_auth import register_auth  # noqa: E402
+from omega7777_portal_view import profile_for  # noqa: E402
+import payment_routing777 as routing777  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
@@ -114,87 +114,17 @@ AUTHORIZED_EMAILS = [
     "acbops@korenet.cloud",
 ]
 
-JWT_SECRET = os.getenv(
-    "JWT_SECRET_KEY",
-    os.environ["JWT__SecretKey"],
-)
-JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
-JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "portal.korenet.cloud")
-
-
-def get_jwt_key():
-    secret = JWT_SECRET
-    try:
-        decoded = base64.b64decode(secret)
-        secret_str = decoded.decode("utf-8")
-        key_bytes = base64.b64decode(secret_str)
-    except Exception:
-        try:
-            key_bytes = base64.b64decode(secret)
-        except Exception:
-            key_bytes = secret.encode("utf-8")
-    if len(key_bytes) not in (16, 24, 32):
-        key_bytes = hashlib.sha256(key_bytes).digest()
-    return key_bytes
-
-
-def generate_portal_token(email):
-    key = get_jwt_key()
-    payload = {
-        "sub": email,
-        "email": email,
-        "iss": JWT_ISSUER,
-        "aud": JWT_AUDIENCE,
-        "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
-        "role": "portal_user",
-    }
-    return pyjwt.encode(payload, key, algorithm="HS256")
-
-
-def validate_portal_token(token):
-    key = get_jwt_key()
-    try:
-        payload = pyjwt.decode(
-            token,
-            key,
-            algorithms=["HS256"],
-            audience=JWT_AUDIENCE,
-            issuer=JWT_ISSUER,
-        )
-        return payload
-    except pyjwt.ExpiredSignatureError:
-        return None
-    except pyjwt.InvalidTokenError:
-        try:
-            payload = pyjwt.decode(
-                token,
-                key,
-                algorithms=["HS256"],
-                options={"verify_aud": False},
-                issuer=JWT_ISSUER,
-            )
-            return payload
-        except Exception:
-            return None
-
-
 def require_auth(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        token = request.cookies.get("portal_token")
-        if not token:
-            auth_header = request.headers.get("Authorization", "")
-            if auth_header.startswith("Bearer "):
-                token = auth_header[7:]
-        if not token:
-            return redirect("/login")
-        payload = validate_portal_token(token)
-        if not payload:
-            return redirect("/login")
-        email = payload.get("email", payload.get("sub", ""))
-        if email not in AUTHORIZED_EMAILS:
-            return redirect("/login?error=unauthorized")
+        identity = getattr(g, "_auth_user", None)
+        if not identity or identity.get("auth_method") not in {"m365", "aad_jwt"}:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Microsoft 365 authentication required"}), 401
+            return redirect("/auth/login/m365")
+        email = (identity.get("email") or "").strip().lower()
+        if not identity.get("sub") or email not in AUTHORIZED_EMAILS:
+            return jsonify({"error": "Forbidden"}), 403
         request.user_email = email
         return f(*args, **kwargs)
 
@@ -728,6 +658,18 @@ HOME_TEMPLATE = """
             </div>
         </div>
 
+<details data-omega-estate-profile="omega-supreme-estate-v1" style="padding:12px;margin:12px 0;border:1px solid #b89352;border-radius:8px;">
+  <summary>{{ omega_profile.base.displayName }} / {{ omega_profile.expanded.displayName }} — target profile</summary>
+  <p>Design scope only. Runtime, certification, entitlements and deployment not verified.</p>
+  {% for group in omega_profile.base.groups %}
+  <details><summary>{{ group.displayName }} ({{ group.members|length }})</summary><p>{{ group.members|join(" · ") }}</p></details>
+  {% endfor %}
+  <details><summary>Actions777 acceptance targets</summary><ul>
+    {% for target in omega_profile.expanded.targets %}
+    <li>{{ target.name }}: {{ target.state }} — {{ target.evidence }}</li>
+    {% endfor %}
+  </ul></details>
+</details>
         <div class="kpi-strip"></div>
         <div class="kpi-row">
             <div class="kpi-card"><div class="kpi-label">Active Settlements</div><div class="kpi-value">8,421</div><div class="kpi-sub">Last 24h confirmed</div></div>
@@ -1039,43 +981,10 @@ PAYMENTS_TEMPLATE = """
             <button class="tab" onclick="switchTab('crypto')">₿ Crypto</button>
         </div>
 
-        <!-- Bank Transfer Tab -->
+        {% include 'routing777_panel.html' %}
         <div id="bank-tab" class="tab-content active">
-            <h2>Bank Transfer (SWIFT/SEPA/ACH)</h2>
-            <form id="bank-form" onsubmit="submitBankPayment(event)">
-                <div class="form-group">
-                    <label>Beneficiary Name</label>
-                    <input type="text" id="bank-beneficiary" required placeholder="Enter beneficiary name">
-                </div>
-                <div class="form-group">
-                    <label>Account Number / IBAN</label>
-                    <input type="text" id="bank-account" required placeholder="Enter account number or IBAN">
-                </div>
-                <div class="form-group">
-                    <label>SWIFT/BIC Code</label>
-                    <input type="text" id="bank-swift" required placeholder="Enter SWIFT/BIC code">
-                </div>
-                <div class="form-group">
-                    <label>Bank Name</label>
-                    <input type="text" id="bank-name" required placeholder="Enter bank name">
-                </div>
-                <div class="form-group">
-                    <label>Currency</label>
-                    <select id="bank-currency" required>
-                        <option value="USD">USD - US Dollar</option>
-                        <option value="EUR">EUR - Euro</option>
-                        <option value="GBP">GBP - British Pound</option>
-                        <option value="ZAR">ZAR - South African Rand</option>
-                        <option value="AED">AED - UAE Dirham</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Amount</label>
-                    <input type="number" id="bank-amount" required placeholder="Enter amount" step="0.01">
-                </div>
-                <button type="submit" class="submit-btn">Submit Bank Transfer</button>
-            </form>
-            <div id="bank-result" class="result"></div>
+            <h2>Bank transfer</h2>
+            <p>Select the exact authorized route above. The present portal has no configured payment submission dependency. Available route evidence does not authorize execution.</p>
         </div>
 
         <!-- Bonds Tab -->
@@ -1178,35 +1087,6 @@ PAYMENTS_TEMPLATE = """
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             event.target.classList.add('active');
             document.getElementById(tabName + '-tab').classList.add('active');
-        }
-
-        async function submitBankPayment(event) {
-            event.preventDefault();
-            const resultDiv = document.getElementById('bank-result');
-            try {
-                const response = await fetch('/api/payments/bank', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        beneficiary_name: document.getElementById('bank-beneficiary').value,
-                        account_number: document.getElementById('bank-account').value,
-                        swift_bic: document.getElementById('bank-swift').value,
-                        bank_name: document.getElementById('bank-name').value,
-                        currency: document.getElementById('bank-currency').value,
-                        amount: document.getElementById('bank-amount').value
-                    })
-                });
-                const data = await response.json();
-                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
-                resultDiv.innerHTML = data.success ?
-                    `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
-                    `<strong>Error:</strong> ${data.error}`;
-                resultDiv.style.display = 'block';
-            } catch (error) {
-                resultDiv.className = 'result error';
-                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
-                resultDiv.style.display = 'block';
-            }
         }
 
         async function submitBondOperation(event) {
@@ -1345,35 +1225,26 @@ LOGIN_TEMPLATE = """
 """
 
 
-@app.route("/login", methods=["GET"])
+@app.route("/login", methods=["GET", "POST"])
 def login_page():
-    error = request.args.get("error")
-    return render_template_string(LOGIN_TEMPLATE, error=error)
-
-
-@app.route("/login", methods=["POST"])
-def login_submit():
-    email = request.form.get("email", "").strip().lower()
-    if email not in AUTHORIZED_EMAILS:
-        return redirect("/login?error=unauthorized")
-    token = generate_portal_token(email)
-    response = make_response(redirect("/"))
-    response.set_cookie(
-        "portal_token",
-        token,
-        httponly=True,
-        secure=True,
-        samesite="Lax",
-        max_age=86400,
-    )
-    return response
+    # Email entry alone is not authentication. Reuse verified Entra sign-in.
+    return redirect("/auth/login/m365", code=303)
 
 
 @app.route("/logout")
 def logout():
-    response = make_response(redirect("/login"))
-    response.delete_cookie("portal_token")
-    return response
+    return redirect("/auth/logout", code=303)
+
+
+# omega-supreme-estate-v1 — no financial execution or role assignment.
+@app.route("/api/omega7777/profile")
+@require_auth
+def customer_omega_profile():
+    try:
+        data = profile_for("customer-portal")
+    except (OSError, ValueError, KeyError, TypeError):
+        return jsonify({"error": "Target profile unavailable"}), 503
+    return jsonify(data), 200, {"Cache-Control": "no-store"}
 
 
 @app.route("/")
@@ -1381,8 +1252,49 @@ def logout():
 def index():
     settlements_data = fetch_live_settlements()
     return render_template_string(
-        HOME_TEMPLATE, settlements=settlements_data.get("settlements", [])
+        HOME_TEMPLATE, settlements=settlements_data.get("settlements", []),
+        omega_profile=profile_for("customer-portal")
     )
+
+
+@app.route("/payment-routing777")
+@require_auth
+def payment_routing777_page():
+    return render_template_string(
+        """<!doctype html><html lang="en"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Payments777 route finder</title></head>
+        <body style="font:15px system-ui,sans-serif;max-width:1100px;margin:auto;padding:16px;background:#f1f5f9">
+        <a href="/payments">Back to payments</a>
+        {% include 'routing777_panel.html' %}</body></html>"""
+    )
+
+
+@app.route("/api/payment-routing777/catalogue")
+@require_auth
+def payment_routing777_catalogue():
+    try:
+        return jsonify(routing777.catalogue()), 200, {"Cache-Control": "no-store"}
+    except (OSError, ValueError, KeyError, TypeError):
+        return jsonify({"error": "Definition catalogue unavailable"}), 503
+
+
+@app.route("/api/payment-routing777/options", methods=["POST"])
+@require_auth
+def payment_routing777_options():
+    # This POST is a query, not a payment submission or liquidity reservation.
+    try:
+        identity = getattr(g, "_auth_user", None)
+        routing777.principal(identity)
+        snapshot = routing777.load_snapshot()
+        result = routing777.options(snapshot, identity, request.get_json(silent=True))
+        return jsonify(result), 200, {"Cache-Control": "no-store"}
+    except PermissionError:
+        return jsonify({"error": "Verified tenant-bound Microsoft 365 session required"}), 403
+    except routing777.RoutingUnavailable:
+        return jsonify({"error": "Current authenticated route evidence unavailable", "executionAuthorized": False}), 503
+    except (ValueError, TypeError, KeyError):
+        return jsonify({"error": "Invalid route query", "executionAuthorized": False}), 400
 
 
 @app.route("/payments")
@@ -1519,40 +1431,29 @@ def get_persona_insights(persona):
 @app.route("/api/payments/bank", methods=["POST"])
 @require_auth
 def create_bank_payment():
+    # The old unconstrained bank form was never connected to a dispatcher.
+    # Revalidate an exact route server-side. This endpoint remains non-executing.
     try:
-        data = request.json
-        reference = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-        payment_data = {
-            "reference": reference,
-            "beneficiary_name": data.get("beneficiary_name"),
-            "account_number": data.get("account_number"),
-            "swift_bic": data.get("swift_bic"),
-            "bank_name": data.get("bank_name"),
-            "currency": data.get("currency"),
-            "amount": float(data.get("amount")),
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        }
-        documentation = generate_payment_documentation(payment_data, "comprehensive")
-        # Truthful blocked behaviour: no bank-rail dispatch is wired behind
-        # this endpoint — the instruction is NOT submitted anywhere. Name the
-        # dependency rather than returning a fabricated initiation.
-        return (
-            jsonify(
-                {
-                    "success": False,
-                    "reference": reference,
-                    "status": "NOT_DISPATCHED",
-                    "error": "no bank-rail dispatch configured (missing payment submission dependency)",
-                    "documentation": documentation,
-                    "timestamp": datetime.now(timezone.utc)
-                    .isoformat()
-                    .replace("+00:00", "Z"),
-                }
-            ),
-            503,
+        identity = getattr(g, "_auth_user", None)
+        routing777.principal(identity)
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or not data.get("routeId") or not data.get("amount"):
+            return jsonify({"success": False, "status": "ROUTE_SELECTION_REQUIRED"}), 422
+        result = routing777.options(
+            routing777.load_snapshot(), identity,
+            {"selected": data.get("selected", {}), "amount": data["amount"], "routeId": data["routeId"]},
         )
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+        if result["status"] != "ROUTE_PREVIEW_ONLY":
+            return jsonify({"success": False, "status": "ROUTE_NOT_ELIGIBLE"}), 422
+        return jsonify({"success": False, "status": "NOT_DISPATCHED",
+                        "error": "No bank-rail submission dependency configured",
+                        "routePreview": result}), 503
+    except PermissionError:
+        return jsonify({"success": False, "status": "TENANT_IDENTITY_REQUIRED"}), 403
+    except routing777.RoutingUnavailable:
+        return jsonify({"success": False, "status": "ROUTE_EVIDENCE_UNAVAILABLE"}), 503
+    except (ValueError, TypeError, KeyError):
+        return jsonify({"success": False, "status": "INVALID_ROUTE"}), 400
 
 
 @app.route("/api/payments/bonds", methods=["POST"])
@@ -1817,6 +1718,9 @@ def add_security_headers(response):
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
+
+register_auth(app, service_name="KoreNet Customer Portal", observability_service="customer-portal")
 
 
 if __name__ == "__main__":

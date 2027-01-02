@@ -1,0 +1,3461 @@
+{
+  "schema": "korenet.payment-routing777/v1",
+  "version": "1.0.0",
+  "inherits": [
+    "OMEGA7777",
+    "SKILLS777",
+    "TIERS777",
+    "ACTIONS777"
+  ],
+  "status": "DECLARATIVE_INVENTORY_ONLY",
+  "groups": [
+    {
+      "id": "EQUIPMENT777",
+      "name": "Equipment777",
+      "purpose": "All physical, virtual and service equipment, with a category and canonical asset identity. Include retired/restricted inventory without enabling it.",
+      "sourceReferences": [
+        "estate/korenet_module_registry.json",
+        "config/fleet/sovereign-ecosystem-registry.yaml"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "SERVER",
+          "category": "Compute",
+          "label": "SERVER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BLADE",
+          "category": "Compute",
+          "label": "BLADE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RACK",
+          "category": "Compute",
+          "label": "RACK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VM",
+          "category": "Compute",
+          "label": "VM",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CONTAINER_HOST",
+          "category": "Compute",
+          "label": "CONTAINER HOST",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KUBERNETES_NODE",
+          "category": "Compute",
+          "label": "KUBERNETES NODE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GPU",
+          "category": "Compute",
+          "label": "GPU",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NPU",
+          "category": "Compute",
+          "label": "NPU",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WORKSTATION",
+          "category": "Compute",
+          "label": "WORKSTATION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MOBILE",
+          "category": "Compute",
+          "label": "MOBILE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EDGE_NODE",
+          "category": "Compute",
+          "label": "EDGE NODE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SUPERNODE",
+          "category": "Compute",
+          "label": "SUPERNODE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MAINFRAME",
+          "category": "Compute",
+          "label": "MAINFRAME",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "STORAGE_ARRAY",
+          "category": "Compute",
+          "label": "STORAGE ARRAY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NAS",
+          "category": "Compute",
+          "label": "NAS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SAN",
+          "category": "Compute",
+          "label": "SAN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BACKUP_APPLIANCE",
+          "category": "Compute",
+          "label": "BACKUP APPLIANCE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ROUTER",
+          "category": "Network and transport",
+          "label": "ROUTER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SWITCH",
+          "category": "Network and transport",
+          "label": "SWITCH",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FIREWALL",
+          "category": "Network and transport",
+          "label": "FIREWALL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LOAD_BALANCER",
+          "category": "Network and transport",
+          "label": "LOAD BALANCER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PROXY",
+          "category": "Network and transport",
+          "label": "PROXY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GATEWAY",
+          "category": "Network and transport",
+          "label": "GATEWAY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VPN",
+          "category": "Network and transport",
+          "label": "VPN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SDWAN",
+          "category": "Network and transport",
+          "label": "SDWAN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FIBRE",
+          "category": "Network and transport",
+          "label": "FIBRE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "OPTICAL_TRANSCEIVER",
+          "category": "Network and transport",
+          "label": "OPTICAL TRANSCEIVER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "OPTICAL_SPLICE",
+          "category": "Network and transport",
+          "label": "OPTICAL SPLICE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PATCH_PANEL",
+          "category": "Network and transport",
+          "label": "PATCH PANEL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FIBRE_TRUNK",
+          "category": "Network and transport",
+          "label": "FIBRE TRUNK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SATELLITE_TERMINAL",
+          "category": "Network and transport",
+          "label": "SATELLITE TERMINAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RADIO",
+          "category": "Network and transport",
+          "label": "RADIO",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CELLULAR_MODEM",
+          "category": "Network and transport",
+          "label": "CELLULAR MODEM",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WAN_LINK",
+          "category": "Network and transport",
+          "label": "WAN LINK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DNS",
+          "category": "Network and transport",
+          "label": "DNS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NETWORK_TAP",
+          "category": "Network and transport",
+          "label": "NETWORK TAP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "HSM",
+          "category": "Security and trust",
+          "label": "HSM",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TPM",
+          "category": "Security and trust",
+          "label": "TPM",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SMART_CARD",
+          "category": "Security and trust",
+          "label": "SMART CARD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SECURITY_TOKEN",
+          "category": "Security and trust",
+          "label": "SECURITY TOKEN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SIGNING_APPLIANCE",
+          "category": "Security and trust",
+          "label": "SIGNING APPLIANCE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BIOMETRIC_READER",
+          "category": "Security and trust",
+          "label": "BIOMETRIC READER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KEY_VAULT",
+          "category": "Security and trust",
+          "label": "KEY VAULT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PKI",
+          "category": "Security and trust",
+          "label": "PKI",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CERTIFICATE_SERVICE",
+          "category": "Security and trust",
+          "label": "CERTIFICATE SERVICE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IDS_IPS",
+          "category": "Security and trust",
+          "label": "IDS IPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SIEM",
+          "category": "Security and trust",
+          "label": "SIEM",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SENTINEL",
+          "category": "Security and trust",
+          "label": "SENTINEL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DLP",
+          "category": "Security and trust",
+          "label": "DLP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WAF",
+          "category": "Security and trust",
+          "label": "WAF",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ATM",
+          "category": "Banking and acceptance",
+          "label": "ATM",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CDM",
+          "category": "Banking and acceptance",
+          "label": "CDM",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "POS",
+          "category": "Banking and acceptance",
+          "label": "POS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MPOS",
+          "category": "Banking and acceptance",
+          "label": "MPOS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SOFTPOS",
+          "category": "Banking and acceptance",
+          "label": "SOFTPOS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PIN_PAD",
+          "category": "Banking and acceptance",
+          "label": "PIN PAD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_PRINTER",
+          "category": "Banking and acceptance",
+          "label": "CARD PRINTER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_PERSONALIZATION",
+          "category": "Banking and acceptance",
+          "label": "CARD PERSONALIZATION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CHEQUE_SCANNER",
+          "category": "Banking and acceptance",
+          "label": "CHEQUE SCANNER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CASH_RECYCLER",
+          "category": "Banking and acceptance",
+          "label": "CASH RECYCLER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BANK_TERMINAL",
+          "category": "Banking and acceptance",
+          "label": "BANK TERMINAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SWIFT_TERMINAL",
+          "category": "Banking and acceptance",
+          "label": "SWIFT TERMINAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RTGS_TERMINAL",
+          "category": "Banking and acceptance",
+          "label": "RTGS TERMINAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KIOSK",
+          "category": "Banking and acceptance",
+          "label": "KIOSK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "QR_READER",
+          "category": "Banking and acceptance",
+          "label": "QR READER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NFC_READER",
+          "category": "Banking and acceptance",
+          "label": "NFC READER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "UPS",
+          "category": "Facility and continuity",
+          "label": "UPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PDU",
+          "category": "Facility and continuity",
+          "label": "PDU",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GENERATOR",
+          "category": "Facility and continuity",
+          "label": "GENERATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COOLING",
+          "category": "Facility and continuity",
+          "label": "COOLING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ENVIRONMENT_SENSOR",
+          "category": "Facility and continuity",
+          "label": "ENVIRONMENT SENSOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RACK_ACCESS",
+          "category": "Facility and continuity",
+          "label": "RACK ACCESS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CCTV",
+          "category": "Facility and continuity",
+          "label": "CCTV",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FIRE_SUPPRESSION",
+          "category": "Facility and continuity",
+          "label": "FIRE SUPPRESSION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DISASTER_RECOVERY_SITE",
+          "category": "Facility and continuity",
+          "label": "DISASTER RECOVERY SITE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "API_GATEWAY",
+          "category": "Logical equipment",
+          "label": "API GATEWAY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EVENT_HUB",
+          "category": "Logical equipment",
+          "label": "EVENT HUB",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SERVICE_BUS",
+          "category": "Logical equipment",
+          "label": "SERVICE BUS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EVENT_GRID",
+          "category": "Logical equipment",
+          "label": "EVENT GRID",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CACHE",
+          "category": "Logical equipment",
+          "label": "CACHE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DATABASE",
+          "category": "Logical equipment",
+          "label": "DATABASE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LEDGER_NODE",
+          "category": "Logical equipment",
+          "label": "LEDGER NODE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ORACLE",
+          "category": "Logical equipment",
+          "label": "ORACLE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BRIDGE",
+          "category": "Logical equipment",
+          "label": "BRIDGE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FUNCTION",
+          "category": "Logical equipment",
+          "label": "FUNCTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LOGIC_APP",
+          "category": "Logical equipment",
+          "label": "LOGIC APP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SIGNALR",
+          "category": "Logical equipment",
+          "label": "SIGNALR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MCP_SERVER",
+          "category": "Logical equipment",
+          "label": "MCP SERVER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AGENT_SERVICE",
+          "category": "Logical equipment",
+          "label": "AGENT SERVICE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WATCHDOG",
+          "category": "Logical equipment",
+          "label": "WATCHDOG",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CRON_WORKER",
+          "category": "Logical equipment",
+          "label": "CRON WORKER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "RAILS777",
+      "name": "Rails777",
+      "purpose": "All payment/clearing channels, networks, schemes and settlement rail identifiers; currency and corridor eligibility must be verified separately.",
+      "sourceReferences": [
+        "korenet_infrastructure/treasury_clearing/routing.py",
+        "settlement_roots/model.py",
+        "KoreOrchestrator.Module/Controllers/CorridorManagementController.cs"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "ACH",
+          "category": "Domestic",
+          "label": "ACH",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SAME_DAY_ACH",
+          "category": "Domestic",
+          "label": "SAME DAY ACH",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FEDWIRE",
+          "category": "Domestic",
+          "label": "FEDWIRE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FEDNOW",
+          "category": "Domestic",
+          "label": "FEDNOW",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RTP",
+          "category": "Domestic",
+          "label": "RTP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CHIPS",
+          "category": "Domestic",
+          "label": "CHIPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SAMOS",
+          "category": "Domestic",
+          "label": "SAMOS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RTGS",
+          "category": "Domestic",
+          "label": "RTGS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EFT",
+          "category": "Domestic",
+          "label": "EFT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RTC",
+          "category": "Domestic",
+          "label": "RTC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PAYSHAP",
+          "category": "Domestic",
+          "label": "PAYSHAP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SASWITCH",
+          "category": "Domestic",
+          "label": "SASWITCH",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PASA",
+          "category": "Domestic",
+          "label": "PASA",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NACH",
+          "category": "Domestic",
+          "label": "NACH",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IMPS",
+          "category": "Domestic",
+          "label": "IMPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NEFT",
+          "category": "Domestic",
+          "label": "NEFT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "UPI",
+          "category": "Domestic",
+          "label": "UPI",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PIX",
+          "category": "Domestic",
+          "label": "PIX",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SPEI",
+          "category": "Domestic",
+          "label": "SPEI",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FPS",
+          "category": "Domestic",
+          "label": "FPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BACS",
+          "category": "Domestic",
+          "label": "BACS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CHAPS",
+          "category": "Domestic",
+          "label": "CHAPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NPP",
+          "category": "Domestic",
+          "label": "NPP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BECS",
+          "category": "Domestic",
+          "label": "BECS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FAST",
+          "category": "Domestic",
+          "label": "FAST",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GIRO",
+          "category": "Domestic",
+          "label": "GIRO",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ZENGIN",
+          "category": "Domestic",
+          "label": "ZENGIN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BOJ_NET",
+          "category": "Domestic",
+          "label": "BOJ NET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SIC",
+          "category": "Domestic",
+          "label": "SIC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SIPS",
+          "category": "Domestic",
+          "label": "SIPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IPN",
+          "category": "Domestic",
+          "label": "IPN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SWIFT",
+          "category": "International",
+          "label": "SWIFT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SWIFT_GPI",
+          "category": "International",
+          "label": "SWIFT GPI",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SEPA_CT",
+          "category": "International",
+          "label": "SEPA CT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SEPA_INSTANT",
+          "category": "International",
+          "label": "SEPA INSTANT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SEPA_DD",
+          "category": "International",
+          "label": "SEPA DD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TARGET2",
+          "category": "International",
+          "label": "TARGET2",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "T2",
+          "category": "International",
+          "label": "T2",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TIPS",
+          "category": "International",
+          "label": "TIPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TARGET2_SECURITIES",
+          "category": "International",
+          "label": "TARGET2 SECURITIES",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CLS",
+          "category": "International",
+          "label": "CLS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CIPS",
+          "category": "International",
+          "label": "CIPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PAPSS",
+          "category": "International",
+          "label": "PAPSS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COMESA_REPSS",
+          "category": "International",
+          "label": "COMESA REPSS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SADC_RTGS",
+          "category": "International",
+          "label": "SADC RTGS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CORRESPONDENT",
+          "category": "International",
+          "label": "CORRESPONDENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "H2H",
+          "category": "International",
+          "label": "H2H",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "OPEN_BANKING",
+          "category": "International",
+          "label": "OPEN BANKING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VISA",
+          "category": "Card and wallet",
+          "label": "VISA",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MASTERCARD",
+          "category": "Card and wallet",
+          "label": "MASTERCARD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AMEX",
+          "category": "Card and wallet",
+          "label": "AMEX",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "UNIONPAY",
+          "category": "Card and wallet",
+          "label": "UNIONPAY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "JCB",
+          "category": "Card and wallet",
+          "label": "JCB",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DISCOVER",
+          "category": "Card and wallet",
+          "label": "DISCOVER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DOMESTIC_CARD_SCHEME",
+          "category": "Card and wallet",
+          "label": "DOMESTIC CARD SCHEME",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_NETWORK",
+          "category": "Card and wallet",
+          "label": "CARD NETWORK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MOBILE_MONEY",
+          "category": "Card and wallet",
+          "label": "MOBILE MONEY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WALLET",
+          "category": "Card and wallet",
+          "label": "WALLET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "QR",
+          "category": "Card and wallet",
+          "label": "QR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NFC",
+          "category": "Card and wallet",
+          "label": "NFC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BOOK_TRANSFER",
+          "category": "Internal and digital",
+          "label": "BOOK TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "USETTL",
+          "category": "Internal and digital",
+          "label": "USETTL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KORECHAIN",
+          "category": "Internal and digital",
+          "label": "KORECHAIN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DLT",
+          "category": "Internal and digital",
+          "label": "DLT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ATOMIC_BRIDGE",
+          "category": "Internal and digital",
+          "label": "ATOMIC BRIDGE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TOKEN_RAIL",
+          "category": "Internal and digital",
+          "label": "TOKEN RAIL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTODY_RAIL",
+          "category": "Internal and digital",
+          "label": "CUSTODY RAIL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESCROW_RAIL",
+          "category": "Internal and digital",
+          "label": "ESCROW RAIL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "CORRIDORS777",
+      "name": "Corridors777",
+      "purpose": "Directed origin-to-destination institution, jurisdiction, account eligibility, currency pair, rail and settlement route. Never reverse or infer a corridor from a directory record.",
+      "sourceReferences": [
+        "KoreOrchestrator.Module/Controllers/CorridorManagementController.cs",
+        "KoreNet.BankingLayers/Layers/CorridorEligibilityLayer.cs"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "ZAR-FNB-SWIFT",
+          "category": "Declared registry IDs",
+          "label": "ZAR-FNB-SWIFT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ZAR-ABSA-LOCAL",
+          "category": "Declared registry IDs",
+          "label": "ZAR-ABSA-LOCAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ZAR-CAPITEC-RTC",
+          "category": "Declared registry IDs",
+          "label": "ZAR-CAPITEC-RTC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EUR-DEUTSCHE-SEPA",
+          "category": "Declared registry IDs",
+          "label": "EUR-DEUTSCHE-SEPA",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EUR-ABN-SWIFT",
+          "category": "Declared registry IDs",
+          "label": "EUR-ABN-SWIFT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "USD-JPM-FEDWIRE",
+          "category": "Declared registry IDs",
+          "label": "USD-JPM-FEDWIRE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "USD-CITI-CHIPS",
+          "category": "Declared registry IDs",
+          "label": "USD-CITI-CHIPS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DOMESTIC",
+          "category": "Corridor class",
+          "label": "DOMESTIC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CROSS_BORDER",
+          "category": "Corridor class",
+          "label": "CROSS BORDER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "INTRA_BANK",
+          "category": "Corridor class",
+          "label": "INTRA BANK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CORRESPONDENT",
+          "category": "Corridor class",
+          "label": "CORRESPONDENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CROSS_CURRENCY",
+          "category": "Corridor class",
+          "label": "CROSS CURRENCY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REGIONAL",
+          "category": "Corridor class",
+          "label": "REGIONAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD",
+          "category": "Corridor class",
+          "label": "CARD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WALLET",
+          "category": "Corridor class",
+          "label": "WALLET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DIGITAL_ASSET",
+          "category": "Corridor class",
+          "label": "DIGITAL ASSET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTODY",
+          "category": "Corridor class",
+          "label": "CUSTODY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "INTER_LEDGER",
+          "category": "Corridor class",
+          "label": "INTER LEDGER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PAYMENTS777",
+      "name": "Payments777",
+      "purpose": "Payment intent and instruction types, independently mapped to authorized rails and settlement mechanisms.",
+      "sourceReferences": [
+        "services/shared/payment_domains.py",
+        "services/shared/payment_truth.py",
+        "unified_settlement/spec.py"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "DOMESTIC_CREDIT",
+          "category": "Credit transfer",
+          "label": "DOMESTIC CREDIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CROSS_BORDER_CREDIT",
+          "category": "Credit transfer",
+          "label": "CROSS BORDER CREDIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WIRE",
+          "category": "Credit transfer",
+          "label": "WIRE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BANK_TRANSFER",
+          "category": "Credit transfer",
+          "label": "BANK TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REAL_TIME_CREDIT",
+          "category": "Credit transfer",
+          "label": "REAL TIME CREDIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BATCH_CREDIT",
+          "category": "Credit transfer",
+          "label": "BATCH CREDIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "INTERNAL_BOOK_TRANSFER",
+          "category": "Credit transfer",
+          "label": "INTERNAL BOOK TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PAYROLL",
+          "category": "Credit transfer",
+          "label": "PAYROLL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SUPPLIER",
+          "category": "Credit transfer",
+          "label": "SUPPLIER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BILL_PAYMENT",
+          "category": "Credit transfer",
+          "label": "BILL PAYMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "P2P",
+          "category": "Credit transfer",
+          "label": "P2P",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "B2B",
+          "category": "Credit transfer",
+          "label": "B2B",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "B2C",
+          "category": "Credit transfer",
+          "label": "B2C",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "C2B",
+          "category": "Credit transfer",
+          "label": "C2B",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "G2P",
+          "category": "Credit transfer",
+          "label": "G2P",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TAX",
+          "category": "Credit transfer",
+          "label": "TAX",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TREASURY_TRANSFER",
+          "category": "Credit transfer",
+          "label": "TREASURY TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SWEEP",
+          "category": "Credit transfer",
+          "label": "SWEEP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DIRECT_DEBIT",
+          "category": "Collection",
+          "label": "DIRECT DEBIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ACH_DEBIT",
+          "category": "Collection",
+          "label": "ACH DEBIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RECURRING",
+          "category": "Collection",
+          "label": "RECURRING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REQUEST_TO_PAY",
+          "category": "Collection",
+          "label": "REQUEST TO PAY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COLLECTION",
+          "category": "Collection",
+          "label": "COLLECTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MANDATE_DEBIT",
+          "category": "Collection",
+          "label": "MANDATE DEBIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_PURCHASE",
+          "category": "Card and wallet",
+          "label": "CARD PURCHASE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_REFUND",
+          "category": "Card and wallet",
+          "label": "CARD REFUND",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_PAYOUT",
+          "category": "Card and wallet",
+          "label": "CARD PAYOUT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_LOAD",
+          "category": "Card and wallet",
+          "label": "CARD LOAD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ATM_WITHDRAWAL",
+          "category": "Card and wallet",
+          "label": "ATM WITHDRAWAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WALLET_TRANSFER",
+          "category": "Card and wallet",
+          "label": "WALLET TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MOBILE_MONEY",
+          "category": "Card and wallet",
+          "label": "MOBILE MONEY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "QR_PAYMENT",
+          "category": "Card and wallet",
+          "label": "QR PAYMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "INTERBANK",
+          "category": "Institutional",
+          "label": "INTERBANK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NOSTRO_FUNDING",
+          "category": "Institutional",
+          "label": "NOSTRO FUNDING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VOSTRO_FUNDING",
+          "category": "Institutional",
+          "label": "VOSTRO FUNDING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LIQUIDITY_TRANSFER",
+          "category": "Institutional",
+          "label": "LIQUIDITY TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FX",
+          "category": "Institutional",
+          "label": "FX",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESCROW_FUNDING",
+          "category": "Institutional",
+          "label": "ESCROW FUNDING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESCROW_RELEASE",
+          "category": "Institutional",
+          "label": "ESCROW RELEASE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTODY_TRANSFER",
+          "category": "Institutional",
+          "label": "CUSTODY TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SECURITIES_CASH_LEG",
+          "category": "Institutional",
+          "label": "SECURITIES CASH LEG",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BOND_SUBSCRIPTION",
+          "category": "Institutional",
+          "label": "BOND SUBSCRIPTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REDEMPTION",
+          "category": "Institutional",
+          "label": "REDEMPTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COLLATERAL_TRANSFER",
+          "category": "Institutional",
+          "label": "COLLATERAL TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REVERSAL",
+          "category": "Lifecycle",
+          "label": "REVERSAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RETURN",
+          "category": "Lifecycle",
+          "label": "RETURN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REFUND",
+          "category": "Lifecycle",
+          "label": "REFUND",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RECALL",
+          "category": "Lifecycle",
+          "label": "RECALL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REPAIR",
+          "category": "Lifecycle",
+          "label": "REPAIR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CORRECTION",
+          "category": "Lifecycle",
+          "label": "CORRECTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CHARGEBACK",
+          "category": "Lifecycle",
+          "label": "CHARGEBACK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ADJUSTMENT",
+          "category": "Lifecycle",
+          "label": "ADJUSTMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TOKEN_TRANSFER",
+          "category": "Digital",
+          "label": "TOKEN TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ON_CHAIN_PAYMENT",
+          "category": "Digital",
+          "label": "ON CHAIN PAYMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BRIDGE_TRANSFER",
+          "category": "Digital",
+          "label": "BRIDGE TRANSFER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ATOMIC_SWAP",
+          "category": "Digital",
+          "label": "ATOMIC SWAP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "SETTLEMENT777",
+      "name": "Settlement777",
+      "purpose": "Settlement method and timing are distinct fields; finality requires independent evidence.",
+      "sourceReferences": [
+        "settlement_roots/model.py",
+        "services/shared/payment_truth.py"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "GROSS_REAL_TIME",
+          "category": "Method",
+          "label": "GROSS REAL TIME",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DEFERRED_NET",
+          "category": "Method",
+          "label": "DEFERRED NET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MULTILATERAL_NET",
+          "category": "Method",
+          "label": "MULTILATERAL NET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BILATERAL_NET",
+          "category": "Method",
+          "label": "BILATERAL NET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "INSTANT",
+          "category": "Method",
+          "label": "INSTANT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BOOK_ENTRY",
+          "category": "Method",
+          "label": "BOOK ENTRY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CORRESPONDENT_SETTLEMENT",
+          "category": "Method",
+          "label": "CORRESPONDENT SETTLEMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CLEARING_HOUSE",
+          "category": "Method",
+          "label": "CLEARING HOUSE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CENTRAL_BANK_MONEY",
+          "category": "Method",
+          "label": "CENTRAL BANK MONEY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COMMERCIAL_BANK_MONEY",
+          "category": "Method",
+          "label": "COMMERCIAL BANK MONEY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PVP",
+          "category": "Method",
+          "label": "PVP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DVP",
+          "category": "Method",
+          "label": "DVP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ATOMIC",
+          "category": "Method",
+          "label": "ATOMIC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESCROW",
+          "category": "Method",
+          "label": "ESCROW",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ON_CHAIN",
+          "category": "Method",
+          "label": "ON CHAIN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTODY",
+          "category": "Method",
+          "label": "CUSTODY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "INTERNAL_LEDGER",
+          "category": "Method",
+          "label": "INTERNAL LEDGER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REAL_TIME",
+          "category": "Cycle",
+          "label": "REAL TIME",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "T_PLUS_0",
+          "category": "Cycle",
+          "label": "T PLUS 0",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "T_PLUS_1",
+          "category": "Cycle",
+          "label": "T PLUS 1",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "T_PLUS_2",
+          "category": "Cycle",
+          "label": "T PLUS 2",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "T_PLUS_3",
+          "category": "Cycle",
+          "label": "T PLUS 3",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SCHEDULED",
+          "category": "Cycle",
+          "label": "SCHEDULED",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NEXT_BUSINESS_DAY",
+          "category": "Cycle",
+          "label": "NEXT BUSINESS DAY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VALUE_DATE",
+          "category": "Cycle",
+          "label": "VALUE DATE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DEFERRED",
+          "category": "Cycle",
+          "label": "DEFERRED",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "CURRENCY777",
+      "name": "Currency777",
+      "purpose": "All authoritative currency/fund codes and explicitly registered digital assets. ICU codes are discovery candidates, not an ISO authority or settlement eligibility list.",
+      "sourceReferences": [
+        "korenet_infrastructure/treasury_clearing/routing.py",
+        "ICU Intl.supportedValuesOf(currency)"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "AED",
+          "category": "ICU currency-code discovery",
+          "label": "United Arab Emirates Dirham",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AFN",
+          "category": "ICU currency-code discovery",
+          "label": "Afghan Afghani",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ALL",
+          "category": "ICU currency-code discovery",
+          "label": "Albanian Lek",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AMD",
+          "category": "ICU currency-code discovery",
+          "label": "Armenian Dram",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ANG",
+          "category": "ICU currency-code discovery",
+          "label": "Netherlands Antillean Guilder",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AOA",
+          "category": "ICU currency-code discovery",
+          "label": "Angolan Kwanza",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ARS",
+          "category": "ICU currency-code discovery",
+          "label": "Argentine Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AUD",
+          "category": "ICU currency-code discovery",
+          "label": "Australian Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AWG",
+          "category": "ICU currency-code discovery",
+          "label": "Aruban Florin",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AZN",
+          "category": "ICU currency-code discovery",
+          "label": "Azerbaijani Manat",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BAM",
+          "category": "ICU currency-code discovery",
+          "label": "Bosnia-Herzegovina Convertible Mark",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BBD",
+          "category": "ICU currency-code discovery",
+          "label": "Barbadian Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BDT",
+          "category": "ICU currency-code discovery",
+          "label": "Bangladeshi Taka",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BGN",
+          "category": "ICU currency-code discovery",
+          "label": "Bulgarian Lev",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BHD",
+          "category": "ICU currency-code discovery",
+          "label": "Bahraini Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BIF",
+          "category": "ICU currency-code discovery",
+          "label": "Burundian Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BMD",
+          "category": "ICU currency-code discovery",
+          "label": "Bermudan Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BND",
+          "category": "ICU currency-code discovery",
+          "label": "Brunei Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BOB",
+          "category": "ICU currency-code discovery",
+          "label": "Bolivian Boliviano",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BRL",
+          "category": "ICU currency-code discovery",
+          "label": "Brazilian Real",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BSD",
+          "category": "ICU currency-code discovery",
+          "label": "Bahamian Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BTN",
+          "category": "ICU currency-code discovery",
+          "label": "Bhutanese Ngultrum",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BWP",
+          "category": "ICU currency-code discovery",
+          "label": "Botswanan Pula",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BYN",
+          "category": "ICU currency-code discovery",
+          "label": "Belarusian Ruble",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BZD",
+          "category": "ICU currency-code discovery",
+          "label": "Belize Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CAD",
+          "category": "ICU currency-code discovery",
+          "label": "Canadian Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CDF",
+          "category": "ICU currency-code discovery",
+          "label": "Congolese Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CHF",
+          "category": "ICU currency-code discovery",
+          "label": "Swiss Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CLP",
+          "category": "ICU currency-code discovery",
+          "label": "Chilean Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CNY",
+          "category": "ICU currency-code discovery",
+          "label": "Chinese Yuan",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COP",
+          "category": "ICU currency-code discovery",
+          "label": "Colombian Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CRC",
+          "category": "ICU currency-code discovery",
+          "label": "Costa Rican Colón",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUC",
+          "category": "ICU currency-code discovery",
+          "label": "Cuban Convertible Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUP",
+          "category": "ICU currency-code discovery",
+          "label": "Cuban Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CVE",
+          "category": "ICU currency-code discovery",
+          "label": "Cape Verdean Escudo",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CZK",
+          "category": "ICU currency-code discovery",
+          "label": "Czech Koruna",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DJF",
+          "category": "ICU currency-code discovery",
+          "label": "Djiboutian Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DKK",
+          "category": "ICU currency-code discovery",
+          "label": "Danish Krone",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DOP",
+          "category": "ICU currency-code discovery",
+          "label": "Dominican Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DZD",
+          "category": "ICU currency-code discovery",
+          "label": "Algerian Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EGP",
+          "category": "ICU currency-code discovery",
+          "label": "Egyptian Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ERN",
+          "category": "ICU currency-code discovery",
+          "label": "Eritrean Nakfa",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ETB",
+          "category": "ICU currency-code discovery",
+          "label": "Ethiopian Birr",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EUR",
+          "category": "ICU currency-code discovery",
+          "label": "Euro",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FJD",
+          "category": "ICU currency-code discovery",
+          "label": "Fijian Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FKP",
+          "category": "ICU currency-code discovery",
+          "label": "Falkland Islands Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GBP",
+          "category": "ICU currency-code discovery",
+          "label": "British Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GEL",
+          "category": "ICU currency-code discovery",
+          "label": "Georgian Lari",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GHS",
+          "category": "ICU currency-code discovery",
+          "label": "Ghanaian Cedi",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GIP",
+          "category": "ICU currency-code discovery",
+          "label": "Gibraltar Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GMD",
+          "category": "ICU currency-code discovery",
+          "label": "Gambian Dalasi",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GNF",
+          "category": "ICU currency-code discovery",
+          "label": "Guinean Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GTQ",
+          "category": "ICU currency-code discovery",
+          "label": "Guatemalan Quetzal",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "GYD",
+          "category": "ICU currency-code discovery",
+          "label": "Guyanaese Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "HKD",
+          "category": "ICU currency-code discovery",
+          "label": "Hong Kong Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "HNL",
+          "category": "ICU currency-code discovery",
+          "label": "Honduran Lempira",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "HRK",
+          "category": "ICU currency-code discovery",
+          "label": "Croatian Kuna",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "HTG",
+          "category": "ICU currency-code discovery",
+          "label": "Haitian Gourde",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "HUF",
+          "category": "ICU currency-code discovery",
+          "label": "Hungarian Forint",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IDR",
+          "category": "ICU currency-code discovery",
+          "label": "Indonesian Rupiah",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ILS",
+          "category": "ICU currency-code discovery",
+          "label": "Israeli New Shekel",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "INR",
+          "category": "ICU currency-code discovery",
+          "label": "Indian Rupee",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IQD",
+          "category": "ICU currency-code discovery",
+          "label": "Iraqi Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IRR",
+          "category": "ICU currency-code discovery",
+          "label": "Iranian Rial",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ISK",
+          "category": "ICU currency-code discovery",
+          "label": "Icelandic Króna",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "JMD",
+          "category": "ICU currency-code discovery",
+          "label": "Jamaican Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "JOD",
+          "category": "ICU currency-code discovery",
+          "label": "Jordanian Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "JPY",
+          "category": "ICU currency-code discovery",
+          "label": "Japanese Yen",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KES",
+          "category": "ICU currency-code discovery",
+          "label": "Kenyan Shilling",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KGS",
+          "category": "ICU currency-code discovery",
+          "label": "Kyrgyz Som",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KHR",
+          "category": "ICU currency-code discovery",
+          "label": "Cambodian Riel",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KMF",
+          "category": "ICU currency-code discovery",
+          "label": "Comorian Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KPW",
+          "category": "ICU currency-code discovery",
+          "label": "North Korean Won",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KRW",
+          "category": "ICU currency-code discovery",
+          "label": "South Korean Won",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KWD",
+          "category": "ICU currency-code discovery",
+          "label": "Kuwaiti Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KYD",
+          "category": "ICU currency-code discovery",
+          "label": "Cayman Islands Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KZT",
+          "category": "ICU currency-code discovery",
+          "label": "Kazakhstani Tenge",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LAK",
+          "category": "ICU currency-code discovery",
+          "label": "Laotian Kip",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LBP",
+          "category": "ICU currency-code discovery",
+          "label": "Lebanese Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LKR",
+          "category": "ICU currency-code discovery",
+          "label": "Sri Lankan Rupee",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LRD",
+          "category": "ICU currency-code discovery",
+          "label": "Liberian Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LSL",
+          "category": "ICU currency-code discovery",
+          "label": "Lesotho Loti",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LYD",
+          "category": "ICU currency-code discovery",
+          "label": "Libyan Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MAD",
+          "category": "ICU currency-code discovery",
+          "label": "Moroccan Dirham",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MDL",
+          "category": "ICU currency-code discovery",
+          "label": "Moldovan Leu",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MGA",
+          "category": "ICU currency-code discovery",
+          "label": "Malagasy Ariary",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MKD",
+          "category": "ICU currency-code discovery",
+          "label": "Macedonian Denar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MMK",
+          "category": "ICU currency-code discovery",
+          "label": "Myanmar Kyat",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MNT",
+          "category": "ICU currency-code discovery",
+          "label": "Mongolian Tugrik",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MOP",
+          "category": "ICU currency-code discovery",
+          "label": "Macanese Pataca",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MRU",
+          "category": "ICU currency-code discovery",
+          "label": "Mauritanian Ouguiya",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MUR",
+          "category": "ICU currency-code discovery",
+          "label": "Mauritian Rupee",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MVR",
+          "category": "ICU currency-code discovery",
+          "label": "Maldivian Rufiyaa",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MWK",
+          "category": "ICU currency-code discovery",
+          "label": "Malawian Kwacha",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MXN",
+          "category": "ICU currency-code discovery",
+          "label": "Mexican Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MYR",
+          "category": "ICU currency-code discovery",
+          "label": "Malaysian Ringgit",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MZN",
+          "category": "ICU currency-code discovery",
+          "label": "Mozambican Metical",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NAD",
+          "category": "ICU currency-code discovery",
+          "label": "Namibian Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NGN",
+          "category": "ICU currency-code discovery",
+          "label": "Nigerian Naira",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NIO",
+          "category": "ICU currency-code discovery",
+          "label": "Nicaraguan Córdoba",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NOK",
+          "category": "ICU currency-code discovery",
+          "label": "Norwegian Krone",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NPR",
+          "category": "ICU currency-code discovery",
+          "label": "Nepalese Rupee",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "NZD",
+          "category": "ICU currency-code discovery",
+          "label": "New Zealand Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "OMR",
+          "category": "ICU currency-code discovery",
+          "label": "Omani Rial",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PAB",
+          "category": "ICU currency-code discovery",
+          "label": "Panamanian Balboa",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PEN",
+          "category": "ICU currency-code discovery",
+          "label": "Peruvian Sol",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PGK",
+          "category": "ICU currency-code discovery",
+          "label": "Papua New Guinean Kina",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PHP",
+          "category": "ICU currency-code discovery",
+          "label": "Philippine Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PKR",
+          "category": "ICU currency-code discovery",
+          "label": "Pakistani Rupee",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PLN",
+          "category": "ICU currency-code discovery",
+          "label": "Polish Zloty",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PYG",
+          "category": "ICU currency-code discovery",
+          "label": "Paraguayan Guarani",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "QAR",
+          "category": "ICU currency-code discovery",
+          "label": "Qatari Riyal",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RON",
+          "category": "ICU currency-code discovery",
+          "label": "Romanian Leu",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RSD",
+          "category": "ICU currency-code discovery",
+          "label": "Serbian Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RUB",
+          "category": "ICU currency-code discovery",
+          "label": "Russian Ruble",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RWF",
+          "category": "ICU currency-code discovery",
+          "label": "Rwandan Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SAR",
+          "category": "ICU currency-code discovery",
+          "label": "Saudi Riyal",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SBD",
+          "category": "ICU currency-code discovery",
+          "label": "Solomon Islands Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SCR",
+          "category": "ICU currency-code discovery",
+          "label": "Seychellois Rupee",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SDG",
+          "category": "ICU currency-code discovery",
+          "label": "Sudanese Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SEK",
+          "category": "ICU currency-code discovery",
+          "label": "Swedish Krona",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SGD",
+          "category": "ICU currency-code discovery",
+          "label": "Singapore Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SHP",
+          "category": "ICU currency-code discovery",
+          "label": "St. Helena Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SLL",
+          "category": "ICU currency-code discovery",
+          "label": "Sierra Leonean Leone (1964—2022)",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SOS",
+          "category": "ICU currency-code discovery",
+          "label": "Somali Shilling",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SRD",
+          "category": "ICU currency-code discovery",
+          "label": "Surinamese Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SSP",
+          "category": "ICU currency-code discovery",
+          "label": "South Sudanese Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "STN",
+          "category": "ICU currency-code discovery",
+          "label": "São Tomé & Príncipe Dobra",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SVC",
+          "category": "ICU currency-code discovery",
+          "label": "Salvadoran Colón",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SYP",
+          "category": "ICU currency-code discovery",
+          "label": "Syrian Pound",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SZL",
+          "category": "ICU currency-code discovery",
+          "label": "Swazi Lilangeni",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "THB",
+          "category": "ICU currency-code discovery",
+          "label": "Thai Baht",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TJS",
+          "category": "ICU currency-code discovery",
+          "label": "Tajikistani Somoni",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TMT",
+          "category": "ICU currency-code discovery",
+          "label": "Turkmenistani Manat",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TND",
+          "category": "ICU currency-code discovery",
+          "label": "Tunisian Dinar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TOP",
+          "category": "ICU currency-code discovery",
+          "label": "Tongan Paʻanga",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TRY",
+          "category": "ICU currency-code discovery",
+          "label": "Turkish Lira",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TTD",
+          "category": "ICU currency-code discovery",
+          "label": "Trinidad & Tobago Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TWD",
+          "category": "ICU currency-code discovery",
+          "label": "New Taiwan Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TZS",
+          "category": "ICU currency-code discovery",
+          "label": "Tanzanian Shilling",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "UAH",
+          "category": "ICU currency-code discovery",
+          "label": "Ukrainian Hryvnia",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "UGX",
+          "category": "ICU currency-code discovery",
+          "label": "Ugandan Shilling",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "USD",
+          "category": "ICU currency-code discovery",
+          "label": "US Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "UYU",
+          "category": "ICU currency-code discovery",
+          "label": "Uruguayan Peso",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "UZS",
+          "category": "ICU currency-code discovery",
+          "label": "Uzbekistani Som",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VES",
+          "category": "ICU currency-code discovery",
+          "label": "Venezuelan Bolívar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VND",
+          "category": "ICU currency-code discovery",
+          "label": "Vietnamese Dong",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VUV",
+          "category": "ICU currency-code discovery",
+          "label": "Vanuatu Vatu",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WST",
+          "category": "ICU currency-code discovery",
+          "label": "Samoan Tala",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "XAF",
+          "category": "ICU currency-code discovery",
+          "label": "Central African CFA Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "XCD",
+          "category": "ICU currency-code discovery",
+          "label": "East Caribbean Dollar",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "XDR",
+          "category": "ICU currency-code discovery",
+          "label": "Special Drawing Rights",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "XOF",
+          "category": "ICU currency-code discovery",
+          "label": "West African CFA Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "XPF",
+          "category": "ICU currency-code discovery",
+          "label": "CFP Franc",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "XSU",
+          "category": "ICU currency-code discovery",
+          "label": "Sucre",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "YER",
+          "category": "ICU currency-code discovery",
+          "label": "Yemeni Rial",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ZAR",
+          "category": "ICU currency-code discovery",
+          "label": "South African Rand",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ZMW",
+          "category": "ICU currency-code discovery",
+          "label": "Zambian Kwacha",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ZWL",
+          "category": "ICU currency-code discovery",
+          "label": "Zimbabwean Dollar (2009–2024)",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BTC",
+          "category": "Digital asset candidate",
+          "label": "BTC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ETH",
+          "category": "Digital asset candidate",
+          "label": "ETH",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "USDC",
+          "category": "Digital asset candidate",
+          "label": "USDC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "USDT",
+          "category": "Digital asset candidate",
+          "label": "USDT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KUSDV2",
+          "category": "Digital asset candidate",
+          "label": "KUSDV2",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KORE",
+          "category": "Digital asset candidate",
+          "label": "KORE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "BANKS777",
+      "name": "Banks777",
+      "purpose": "Directory of all licensed banks/financial institutions and branch identities. Target approximately 45,000 as requested; count and identity must be reconciled with authorized directory sources. Directory identity is not membership or connectivity.",
+      "sourceReferences": [
+        "mcp-bank:bank_listBanks",
+        "retrieve_bic_directory_parallel30.py"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": []
+    },
+    {
+      "id": "MEMBERS777",
+      "name": "Members777",
+      "purpose": "All USETTL consortium members, using member node ID, exact bank identity, pairing manifest, status and current verification. Membership is not a route grant.",
+      "sourceReferences": [
+        "node-desk-usettl-registry:usettl.members"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": []
+    },
+    {
+      "id": "SOURCES777",
+      "name": "Sources777",
+      "purpose": "All lawfully controlled fund sources and account domains. A balance, shadow entry, vault label or unapproved credit line is not spendable liquidity.",
+      "sourceReferences": [
+        "services/shared/payment_domains.py",
+        "KoreNet.API/Controllers/V1UniversalRoutesController.cs"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "NOSTRO",
+          "category": "Bank accounts",
+          "label": "NOSTRO",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VOSTRO",
+          "category": "Bank accounts",
+          "label": "VOSTRO",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LORO",
+          "category": "Bank accounts",
+          "label": "LORO",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CORRESPONDENT",
+          "category": "Bank accounts",
+          "label": "CORRESPONDENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "OPERATING",
+          "category": "Bank accounts",
+          "label": "OPERATING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COMMON",
+          "category": "Bank accounts",
+          "label": "COMMON",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CONCENTRATION",
+          "category": "Bank accounts",
+          "label": "CONCENTRATION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COLLECTION",
+          "category": "Bank accounts",
+          "label": "COLLECTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DISBURSEMENT",
+          "category": "Bank accounts",
+          "label": "DISBURSEMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTOMER_ACCOUNT",
+          "category": "Bank accounts",
+          "label": "CUSTOMER ACCOUNT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BANK_DEPOSIT",
+          "category": "Bank accounts",
+          "label": "BANK DEPOSIT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SAVINGS",
+          "category": "Bank accounts",
+          "label": "SAVINGS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CURRENT",
+          "category": "Bank accounts",
+          "label": "CURRENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TREASURY",
+          "category": "Treasury and clearing",
+          "label": "TREASURY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TREASURY_CORE",
+          "category": "Treasury and clearing",
+          "label": "TREASURY CORE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SETTLEMENT",
+          "category": "Treasury and clearing",
+          "label": "SETTLEMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CLEARING",
+          "category": "Treasury and clearing",
+          "label": "CLEARING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CENTRAL_BANK_RESERVE",
+          "category": "Treasury and clearing",
+          "label": "CENTRAL BANK RESERVE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LIQUIDITY_POOL",
+          "category": "Treasury and clearing",
+          "label": "LIQUIDITY POOL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PREFUNDED_ACCOUNT",
+          "category": "Treasury and clearing",
+          "label": "PREFUNDED ACCOUNT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COLLATERAL",
+          "category": "Treasury and clearing",
+          "label": "COLLATERAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MARGIN",
+          "category": "Treasury and clearing",
+          "label": "MARGIN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VAULT",
+          "category": "Custody and restricted",
+          "label": "VAULT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTODY",
+          "category": "Custody and restricted",
+          "label": "CUSTODY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESCROW",
+          "category": "Custody and restricted",
+          "label": "ESCROW",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TRUST",
+          "category": "Custody and restricted",
+          "label": "TRUST",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SEGREGATED",
+          "category": "Custody and restricted",
+          "label": "SEGREGATED",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SAFEKEEPING",
+          "category": "Custody and restricted",
+          "label": "SAFEKEEPING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LOCKED",
+          "category": "Custody and restricted",
+          "label": "LOCKED",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PLEDGED",
+          "category": "Custody and restricted",
+          "label": "PLEDGED",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CREDIT_LINE",
+          "category": "Conditional funding",
+          "label": "CREDIT LINE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "OVERDRAFT",
+          "category": "Conditional funding",
+          "label": "OVERDRAFT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FACILITY",
+          "category": "Conditional funding",
+          "label": "FACILITY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REPO",
+          "category": "Conditional funding",
+          "label": "REPO",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "APPROVED_FUNDING",
+          "category": "Conditional funding",
+          "label": "APPROVED FUNDING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FX_PROCEEDS",
+          "category": "Conditional funding",
+          "label": "FX PROCEEDS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SECURITIES_PROCEEDS",
+          "category": "Conditional funding",
+          "label": "SECURITIES PROCEEDS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REDEMPTION_PROCEEDS",
+          "category": "Conditional funding",
+          "label": "REDEMPTION PROCEEDS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WALLET",
+          "category": "Conditional funding",
+          "label": "WALLET",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TOKENIZED_FUNDS",
+          "category": "Conditional funding",
+          "label": "TOKENIZED FUNDS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "ENGINE777",
+      "name": "Engine777",
+      "purpose": "All processing and decision engines. Engine capability, version and deployed readiness require independent inventory evidence.",
+      "sourceReferences": [
+        "korenet_infrastructure/treasury_clearing/routing.py",
+        "services/shared/payment_truth.py",
+        "estate/korenet_module_registry.json"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "RAIL_DECISION",
+          "category": "Decision engines",
+          "label": "RAIL DECISION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PAYMENT_ELIGIBILITY",
+          "category": "Decision engines",
+          "label": "PAYMENT ELIGIBILITY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LIMITS",
+          "category": "Decision engines",
+          "label": "LIMITS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LIQUIDITY",
+          "category": "Decision engines",
+          "label": "LIQUIDITY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FX_QUOTE",
+          "category": "Decision engines",
+          "label": "FX QUOTE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "COMPLIANCE",
+          "category": "Decision engines",
+          "label": "COMPLIANCE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SANCTIONS",
+          "category": "Decision engines",
+          "label": "SANCTIONS",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "AML",
+          "category": "Decision engines",
+          "label": "AML",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "KYC",
+          "category": "Decision engines",
+          "label": "KYC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FRAUD",
+          "category": "Decision engines",
+          "label": "FRAUD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RISK",
+          "category": "Decision engines",
+          "label": "RISK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FEES",
+          "category": "Decision engines",
+          "label": "FEES",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CALENDAR",
+          "category": "Decision engines",
+          "label": "CALENDAR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PAYMENT_PROCESSING",
+          "category": "Execution and evidence",
+          "label": "PAYMENT PROCESSING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CLEARING",
+          "category": "Execution and evidence",
+          "label": "CLEARING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SETTLEMENT",
+          "category": "Execution and evidence",
+          "label": "SETTLEMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LEDGER",
+          "category": "Execution and evidence",
+          "label": "LEDGER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RECONCILIATION",
+          "category": "Execution and evidence",
+          "label": "RECONCILIATION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FINALITY",
+          "category": "Execution and evidence",
+          "label": "FINALITY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PCF",
+          "category": "Execution and evidence",
+          "label": "PCF",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ULL",
+          "category": "Execution and evidence",
+          "label": "ULL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ORACLE",
+          "category": "Execution and evidence",
+          "label": "ORACLE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SIGNING",
+          "category": "Execution and evidence",
+          "label": "SIGNING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IDENTITY",
+          "category": "Execution and evidence",
+          "label": "IDENTITY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESCROW",
+          "category": "Execution and evidence",
+          "label": "ESCROW",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTODY",
+          "category": "Execution and evidence",
+          "label": "CUSTODY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD",
+          "category": "Execution and evidence",
+          "label": "CARD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TOKEN",
+          "category": "Execution and evidence",
+          "label": "TOKEN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DVP_PVP",
+          "category": "Execution and evidence",
+          "label": "DVP PVP",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ATOMIC",
+          "category": "Execution and evidence",
+          "label": "ATOMIC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ALIE",
+          "category": "Intelligence",
+          "label": "ALIE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESSL",
+          "category": "Intelligence",
+          "label": "ESSL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RCE",
+          "category": "Intelligence",
+          "label": "RCE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SENTINEL",
+          "category": "Intelligence",
+          "label": "SENTINEL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FLIGHT_RECORDER",
+          "category": "Intelligence",
+          "label": "FLIGHT RECORDER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "ORCHESTRATOR777",
+      "name": "Orchestrator777",
+      "purpose": "All governed orchestration modules, workflows and controllers. Bind to real permitted version and endpoint, not a label.",
+      "sourceReferences": [
+        "KoreOrchestrator.Module/Controllers/CorridorManagementController.cs",
+        "services/shared/payment_domains.py",
+        "config/fleet/sovereign-ecosystem-registry.yaml"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "KOREORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "KOREORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "USETTL",
+          "category": "Orchestration",
+          "label": "USETTL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PAYMENT_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "PAYMENT ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TREASURY_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "TREASURY ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SETTLEMENT_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "SETTLEMENT ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SWIFT_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "SWIFT ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CARD_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "CARD ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FX_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "FX ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "CUSTODY_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "CUSTODY ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ESCROW_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "ESCROW ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "APPROVAL_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "APPROVAL ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BRIDGE_ORCHESTRATOR",
+          "category": "Orchestration",
+          "label": "BRIDGE ORCHESTRATOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "WORKFLOW_FABRIC",
+          "category": "Orchestration",
+          "label": "WORKFLOW FABRIC",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BENJII_PRIME",
+          "category": "Orchestration",
+          "label": "BENJII PRIME",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    },
+    {
+      "id": "PIPELINE777",
+      "name": "Pipeline777",
+      "purpose": "All processing and deployment pipelines, including separately evidenced compliance, approval, delivery, settlement and reconciliation steps.",
+      "sourceReferences": [
+        "services/shared/payment_truth.py",
+        "settlement_roots/model.py",
+        "docs/governance/per-payment-approval-gate-enforcement-contract.md"
+      ],
+      "inventoryStatus": "RECONCILIATION_REQUIRED",
+      "values": [
+        {
+          "id": "INTENT",
+          "category": "Payment lifecycle",
+          "label": "INTENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "VALIDATION",
+          "category": "Payment lifecycle",
+          "label": "VALIDATION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "IDENTITY_CHECK",
+          "category": "Payment lifecycle",
+          "label": "IDENTITY CHECK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PRE_COMPLIANCE",
+          "category": "Payment lifecycle",
+          "label": "PRE COMPLIANCE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ROUTE_SELECTION",
+          "category": "Payment lifecycle",
+          "label": "ROUTE SELECTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PRE_SETTLEMENT",
+          "category": "Payment lifecycle",
+          "label": "PRE SETTLEMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "LIQUIDITY_CHECK",
+          "category": "Payment lifecycle",
+          "label": "LIQUIDITY CHECK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FX_QUOTE",
+          "category": "Payment lifecycle",
+          "label": "FX QUOTE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FEE_CHECK",
+          "category": "Payment lifecycle",
+          "label": "FEE CHECK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MAKER_CHECKER",
+          "category": "Payment lifecycle",
+          "label": "MAKER CHECKER",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "APPROVAL",
+          "category": "Payment lifecycle",
+          "label": "APPROVAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SIGNING",
+          "category": "Payment lifecycle",
+          "label": "SIGNING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SUBMISSION",
+          "category": "Payment lifecycle",
+          "label": "SUBMISSION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TRANSPORT_ACK",
+          "category": "Payment lifecycle",
+          "label": "TRANSPORT ACK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BANK_ACCEPTANCE",
+          "category": "Payment lifecycle",
+          "label": "BANK ACCEPTANCE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "PROCESSING",
+          "category": "Payment lifecycle",
+          "label": "PROCESSING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RAIL_SETTLEMENT",
+          "category": "Payment lifecycle",
+          "label": "RAIL SETTLEMENT",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BENEFICIARY_POSTING",
+          "category": "Payment lifecycle",
+          "label": "BENEFICIARY POSTING",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RECONCILIATION",
+          "category": "Payment lifecycle",
+          "label": "RECONCILIATION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "FINALITY",
+          "category": "Payment lifecycle",
+          "label": "FINALITY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "EXCEPTION",
+          "category": "Payment lifecycle",
+          "label": "EXCEPTION",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RETURN",
+          "category": "Payment lifecycle",
+          "label": "RETURN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REVERSAL",
+          "category": "Payment lifecycle",
+          "label": "REVERSAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "BUILD",
+          "category": "Platform lifecycle",
+          "label": "BUILD",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "TEST",
+          "category": "Platform lifecycle",
+          "label": "TEST",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "SECURITY_SCAN",
+          "category": "Platform lifecycle",
+          "label": "SECURITY SCAN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ARTIFACT_SIGN",
+          "category": "Platform lifecycle",
+          "label": "ARTIFACT SIGN",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RELEASE_APPROVAL",
+          "category": "Platform lifecycle",
+          "label": "RELEASE APPROVAL",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "DEPLOY",
+          "category": "Platform lifecycle",
+          "label": "DEPLOY",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "RUNTIME_READBACK",
+          "category": "Platform lifecycle",
+          "label": "RUNTIME READBACK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "MONITOR",
+          "category": "Platform lifecycle",
+          "label": "MONITOR",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "REMEDIATE",
+          "category": "Platform lifecycle",
+          "label": "REMEDIATE",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        },
+        {
+          "id": "ROLLBACK",
+          "category": "Platform lifecycle",
+          "label": "ROLLBACK",
+          "status": "DECLARED_NOT_AUTHORIZED"
+        }
+      ]
+    }
+  ],
+  "selectionOrder": [
+    "originatorBank",
+    "originatorAccount",
+    "source",
+    "originCurrency",
+    "beneficiaryBank",
+    "beneficiaryAccount",
+    "destinationCurrency",
+    "paymentType",
+    "settlementType",
+    "settlementCycle",
+    "rail",
+    "corridor",
+    "engine",
+    "orchestrator",
+    "pipeline"
+  ],
+  "policy": {
+    "defaultDeny": true,
+    "catalogueMembershipGrantsEligibility": false,
+    "permitsFinancialExecution": false,
+    "requiresExactDirectedCombination": true,
+    "requiresPrincipalAndTenantBinding": true,
+    "requiresFreshSourceAndDestinationProof": true,
+    "requiresIndependentPostingEvidence": true
+  }
+}

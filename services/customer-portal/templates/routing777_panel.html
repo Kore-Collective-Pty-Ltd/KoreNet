@@ -1,0 +1,55 @@
+<section id="routing777-panel" style="border:1px solid #cbd5e1;border-radius:12px;padding:20px;margin:16px 0;background:#fff;color:#1e293b">
+  <h2 style="margin:0 0 8px">Payments777 — eligible route</h2>
+  <p>Choose a directed combination of verified bank and account references. Only currently eligible options are offered. This preview does not submit, reserve or settle funds.</p>
+  <label for="r777-amount">Amount in origin currency (optional during route discovery)</label>
+  <input id="r777-amount" type="text" inputmode="decimal" placeholder="e.g. 100.00" maxlength="43" style="display:block;margin:8px 0;padding:8px">
+  <button type="button" id="r777-refresh">Refresh eligible routes</button>
+  <button type="button" id="r777-reset">Reset selections</button>
+  <p id="r777-status" role="status" aria-live="polite">Loading authenticated route evidence…</p>
+  <ol id="r777-selected"></ol>
+  <div id="r777-choice" style="margin:12px 0" hidden>
+    <label id="r777-next-label" for="r777-select">Next field</label>
+    <input type="search" id="r777-query" aria-label="Search eligible options" maxlength="120" placeholder="Search eligible options">
+    <select id="r777-select" aria-labelledby="r777-next-label" style="max-width:100%;display:block;width:100%;margin:8px 0;padding:8px"></select>
+    <button type="button" id="r777-more" hidden>Next results</button>
+  </div>
+  <div id="r777-preview" hidden>
+    <h3>Exact route evidence</h3>
+    <p id="r777-route-id"></p>
+    <table style="width:100%;border-collapse:collapse"><thead><tr><th>Window</th><th>Successful count</th><th>Successful value</th><th>Failed count</th><th>Failed value</th><th>Currency</th></tr></thead><tbody id="r777-history"></tbody></table>
+    <p id="r777-precheck"></p>
+    <p id="r777-equipment"></p>
+  </div>
+  <details style="margin-top:16px"><summary>All 777 definitions (inventory, not route eligibility)</summary><div id="r777-definitions"></div></details>
+</section>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const label = {originatorBank:"Originator bank",originatorAccount:"Originator account token",source:"Fund source",originCurrency:"Origin currency",beneficiaryBank:"Destination bank",beneficiaryAccount:"Destination account token",destinationCurrency:"Destination currency",paymentType:"Payment type",settlementType:"Settlement type",settlementCycle:"Settlement cycle",rail:"Rail",corridor:"Corridor",engine:"Engine",orchestrator:"Orchestrator",pipeline:"Pipeline"};
+  let selected = {}, labels = {}, routeId = null, offset = 0, epoch = 0, field = null, timer;
+  const node = (tag,text) => {const n=document.createElement(tag);n.textContent=text;return n;};
+  function status(message) {$("r777-status").textContent=message;}
+  function resetAfter(key) { const next={};for(const k of Object.keys(selected)){if(k===key)break;next[k]=selected[k];}selected=next;routeId=null;offset=0;$("r777-query").value="";renderSelected();refresh();}
+  function renderSelected(){const list=$("r777-selected");list.replaceChildren();for(const [k,v] of Object.entries(selected)){const item=node("li",label[k]+": "+(labels[k]||v)+" ");const b=node("button","Change");b.type="button";b.addEventListener("click",()=>resetAfter(k));item.appendChild(b);list.appendChild(item);}}
+  function renderPreview(data){const body=$("r777-history");body.replaceChildren();for(const [key,name] of [["1d","Last 24 hours"],["7d","Last 7 days"]]){const row=node("tr","");const m=data.history[key];const ok=m.state==="OBSERVED";for(const v of [name,ok?m.successful.count:"Unavailable",ok?m.successful.value:"Unavailable",ok?m.failed.count:"Unavailable",ok?m.failed.value:"Unavailable",m.currency])row.appendChild(node("td",String(v)));body.appendChild(row);} $("r777-route-id").textContent="Route: "+data.routeId+" | Snapshot: "+data.snapshotId+" | As of "+data.asOf;$("r777-precheck").textContent="Pre-compliance: "+data.preCompliance.state+" | Pre-settlement: "+data.preSettlement.state+" | Amount: "+(data.amount||"not entered")+" "+data.originCurrency+". No execution authorized.";$("r777-equipment").textContent="Equipment references: "+data.equipmentIds.join(", ")+" | Member references: "+data.memberIds.filter(Boolean).join(", ");$("r777-preview").hidden=false;}
+  async function refresh(){const mine=++epoch;status("Checking authorized route evidence…");$("r777-choice").hidden=true;$("r777-preview").hidden=true;try{
+    const body={selected,amount:$("r777-amount").value.trim(),query:$("r777-query").value,offset};if(routeId)body.routeId=routeId;
+    const response=await fetch("/api/payment-routing777/options",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await response.json();if(mine!==epoch)return;
+    if(!response.ok){status(data.error||"Route evidence unavailable. No choices enabled.");return;}
+    if(data.status==="NO_ELIGIBLE_COMBINATION"){status("No currently eligible combination matches these selections. Change a selection or refresh evidence.");return;}
+    if(data.status==="ROUTE_PREVIEW_ONLY"){status("Exact route matched. Preview only; payment execution is not authorized.");renderPreview(data);return;}
+    let choices,more=false;if(data.status==="SELECT_EXACT_ROUTE"){field="routeId";choices=data.routes.map(r=>({id:r.id,label:r.id}));$("r777-next-label").textContent="Select exact route";$("r777-query").hidden=true;}else{field=data.nextField;choices=data.options;more=data.hasMore;$("r777-next-label").textContent=label[field]||field;$("r777-query").hidden=false;}
+    const select=$("r777-select");select.replaceChildren();const prompt=node("option","Select an eligible option");prompt.value="";select.appendChild(prompt);for(const c of choices){const opt=node("option",c.label);opt.value=c.id;select.appendChild(opt);} $("r777-choice").hidden=false;$("r777-more").hidden=!more;
+    status((data.totalOptions??data.totalExactRoutes??0)+" eligible choices. Evidence as of "+data.asOf+".");
+  }catch(e){if(mine===epoch)status("Route service unavailable. No options enabled.");}}
+  $("r777-select").addEventListener("change",e=>{if(!e.target.value||!field)return;if(field==="routeId"){routeId=e.target.value;}else{selected={...selected,[field]:e.target.value};labels[field]=e.target.options[e.target.selectedIndex].textContent;}offset=0;$("r777-query").value="";renderSelected();refresh();});
+  $("r777-more").addEventListener("click",()=>{offset+=100;refresh();});
+  $("r777-query").addEventListener("input",()=>{offset=0;clearTimeout(timer);timer=setTimeout(refresh,250);});
+  $("r777-refresh").addEventListener("click",()=>{offset=0;refresh();});
+  $("r777-amount").addEventListener("input",()=>{epoch++;$("r777-preview").hidden=true;$("r777-choice").hidden=true;status("Amount changed. Refresh to check eligibility for the new amount.");});
+  $("r777-reset").addEventListener("click",()=>{selected={};labels={};routeId=null;offset=0;$("r777-query").value="";renderSelected();refresh();});
+  fetch("/api/payment-routing777/catalogue",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{const container=$("r777-definitions");for(const g of d.groups){const details=node("details","");details.appendChild(node("summary",g.name+" ("+g.values.length+" declared values)"));details.appendChild(node("p",g.purpose));const table=node("table","");for(const v of g.values){const tr=node("tr","");for(const x of [v.category,v.id,v.label,v.status])tr.appendChild(node("td",x));table.appendChild(tr);}details.appendChild(table);container.appendChild(details);}}).catch(()=>$("r777-definitions").textContent="Definition catalogue unavailable.");
+  refresh();
+})();
+</script>
