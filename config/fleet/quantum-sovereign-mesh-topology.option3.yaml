@@ -589,7 +589,7 @@ liveIntegrations:
     services:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
       - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
-      - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
+      - sql-mcp          # sql_query/listSchemas/listTables/describeTable (Azure SQL, read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
       - workiq-teams-mcp   # Work IQ Teams MCP Server - Microsoft Teams integration (korenet.tools/workiq_teams)
@@ -820,11 +820,11 @@ liveIntegrations:
     mcp: [github-mcp, io.github.github/github-mcp-server]
     eventsTopic: korenet-github-events
     credentialSource: github-app-installation-token
-  postgres:
-    role: persistence (read-only over MCP)
-    mcp: postgres-mcp
-    tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
-    credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
+  sql:
+    role: persistence (Azure SQL KoreNetProd, read-only over MCP)
+    mcp: sql-mcp
+    tools: [sql_query, sql_listSchemas, sql_listTables, sql_describeTable]
+    credentialSource: workload-identity   # KORENET_SQL_CONNECTION_STRING from Key Vault, never inline
   dataFabric:
     # Unified data-virtualization + governance plane, wired mesh-wide. Backed by
     # the real Fabric.Data project; the single governed logical view over the
@@ -869,7 +869,7 @@ liveIntegrations:
     # driven over (read/observe everywhere; irreversible action stays gated):
     boundAlongside:
       - github            # source + CI + PRs (github-mcp)
-      - postgres          # persistence (read-only via postgres-mcp)
+      - sql               # persistence (read-only via sql-mcp)
       - entra             # identity + RBAC (workload identity)
       - m365              # Microsoft 365 / Graph (Teams + ops mailbox)
       - copilot           # Copilot / Foundry hosted agents

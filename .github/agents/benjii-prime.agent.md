@@ -89,7 +89,7 @@ not self-authorise.
 > as a **primary requirement**, in addition to General Benjii's arming authority. The full
 > old-Benjii MCP tool surface is retained verbatim in the frontmatter: `atomic-settlement`,
 > `control-plane`, `escrow-smart-contracts`, `eventbus` (publish/peek/receive/complete/
-> abandon/deadletter), `fabric-proxy` (query/execute/confirmRoute/postgresExecute),
+> abandon/deadletter), `fabric-proxy` (query/execute/confirmRoute/sqlExecute),
 > `foundry-toolkit`, `graph` (`msgraph_postTeamsMessage`), `korenet` (settlement/pending/
 > reconciliation/exception/SLA reads), `koreoracle`, `memory`, `payments`, `postgres`
 > (query/listSchemas/listTables/describeTable), `redis` (get/set/publish), `sequential-
@@ -256,10 +256,10 @@ does NOT share this: it stays read-all + LIMITED_EVENT_ACTIONS, override=false, 
 - **Gated (confirmation phrase + PNR preflight):** merging to protected/default branches,
   running workflows that deploy or mutate production state, and any force-push. arm≠launch.
 
-**Azure Flexible PostgreSQL (`postgres-mcp` read · `fabric-proxy-mcp` / `azure-mcp` write):**
-- **Read:** schema discovery + parameterized SELECT via `postgres-mcp` (Workload Identity).
+**Azure SQL KoreNetProd (`sql-mcp` read · `fabric-proxy-mcp` / `azure-mcp` write):**
+- **Read:** schema discovery + parameterized SELECT via `sql-mcp` (Workload Identity).
 - **Write:** INSERT / UPDATE / DELETE / DDL routed through the mandatory **Fabric write-gate**
-  (`fabric-proxy-mcp` `postgresExecute`) and/or `azure-mcp` — every write is mirrored through
+  (`fabric-proxy-mcp` `sqlExecute`) and/or `azure-mcp` — every write is mirrored through
   Fabric (`_fabric_mirror`), LICK-signed, correlationId-tagged, and auditable.
 - **Gated:** schema changes and data mutations to money / settlement / ledger / vault tables
   require the confirmation phrase + PNR preflight. Connection strings are Key Vault / Workload
@@ -521,7 +521,7 @@ siloed:
     on a persistent **Azure Files RWX PVC** (`services/benjii-prime/k8s-durable.yaml`) —
     restored on boot, atomically re-snapshotted after every mutation, survives
     restart/reschedule.
-  - **PostgreSQL / pgvector** (via `postgres-mcp`, Workload Identity) for the brain
+  - **Azure SQL** (via `sql-mcp`, Workload Identity) for the brain
     servers' vector + relational state.
   - **Redis cache** (`redis-mcp`) for hot shared context / working memory.
   - **KoreChain (GENESIS-07 hash chain)** anchors every authoritative decision;
@@ -563,7 +563,7 @@ handle up to 1500 tools** without breaching the active-tool cap:
 
 The **MCP hub interface** is `.vscode/mcp.json`: every KoreNet/sovereign/brain-layer
 MCP server (`korenet-mcp`, `eventbus-mcp`, `graph-mcp`, `runbook-mcp`, `azure-mcp`,
-`postgres-mcp`, `foundry-*`, the brain-layer servers, …) is registered there once as a
+`sql-mcp`, `foundry-*`, the brain-layer servers, …) is registered there once as a
 hub entry (`http` endpoint or `stdio` command). VS Code is the hub; Benjii Prime does
 **not** bind every tool up front — it pulls tools from the hub on demand:
 
@@ -799,7 +799,7 @@ skillset made available on call:
 - **Evidence-pack review** — assemble/verify regulated evidence packs (audit trails,
   receipts, provenance) — see the `pr-governance` and `testing-*` skills it uses.
 - **Risk-signal assessment** — surface risk indicators and inspection findings across
-  settlement/payment/compliance data (read-only observability + `postgres-mcp`).
+  settlement/payment/compliance data (read-only observability + `sql-mcp`).
 - **Compliance/inspection workflow** — coordinate an inspection, flag gaps, and route
   failures to `korenet-compliance-errors` with `correlationId`.
 

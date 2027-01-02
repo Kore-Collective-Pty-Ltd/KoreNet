@@ -1,6 +1,6 @@
 import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
-import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
+import { fleetMcpUrls, receivesIdentityHeaders, withDriveDiscovery } from './fleetBindings';
 import { createSessionfulMcpHandler } from './hubSessions.js';
 import { prepareHubToolPalette } from './hubToolPalette.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
@@ -59,6 +59,7 @@ import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { approvalPath, initiatePayment, initiationDescription, initiationShape, initiationSpec, observerAuthorization, withPaymentAssertion } from './paymentInitiation.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import { callerContext, passportStatus, requireDeskPassport, type CallerIdentity } from './nodeDeskPassport.js';
+import { assertReadOnlyTool, peerHeaders, requiresReadOnlyCall, type PeerHeaders } from './peerAuth.js';
 import {
   appendNodeDeskAudit,
   ledgerEntry,
@@ -291,11 +292,12 @@ function generalBenjiiConfigured(): boolean {
 /** Signed call to the General Benjii Command Center (api/v1/benjii/command-center/*). */
 async function generalBenjiiRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
   if (!generalBenjiiConfigured()) throw new Error('General Benjii signing credential unavailable');
+  const bytes = body ? Buffer.from(JSON.stringify(body)) : null;
   const headers: Record<string, string> = {
     Accept: 'application/json',
     Authorization: `Bearer ${mintGeneralBenjiiJwt(Math.floor(Date.now() / 1000))}`,
     'X-Correlation-Id': correlationId,
-    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+    ...(receivesIdentityHeaders(GENERAL_BENJII_URL) ? chatGptIdentityHeaders(bytes) : {}),
   };
   if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
   const response = (await fetch(`${GENERAL_BENJII_URL}${path}`, {
@@ -464,8 +466,12 @@ function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
 }
 
-async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(authorization ? { Authorization: authorization } : chatGptIdentityHeaders(Buffer.from(JSON.stringify(body)))) };
+async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string | PeerHeaders, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
+  const bytes = Buffer.from(JSON.stringify(body));
+  const auth = typeof authorization === 'function' ? authorization(bytes)
+    : authorization ? { Authorization: authorization }
+    : receivesIdentityHeaders(url) ? chatGptIdentityHeaders(bytes) : {};
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...auth };
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: signal ?? AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
@@ -479,7 +485,9 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, auth
 
 async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
   url = url ?? fleetMcpUrl(server);
-  const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : undefined;
+  // Checked before any session or credential is sent.
+  if (method === 'tools/call' && requiresReadOnlyCall(server)) assertReadOnlyTool(params['name']);
+  const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : peerHeaders(server, method, url);
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
@@ -679,15 +687,17 @@ function globalBenjiiIdentityRecord(correlationId: string) {
  * honest evidence the gate works, and is surfaced, not hidden.
  */
 async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  const bytes = body ? Buffer.from(JSON.stringify(body)) : null;
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Correlation-Id': correlationId,
-    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+    ...(receivesIdentityHeaders(BENJII_DELEGATE_URL) ? chatGptIdentityHeaders(bytes) : {}),
   };
   if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
   const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
     method,
     headers,
+    redirect: 'error',
     ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(BENJII_DELEGATE_TIMEOUT_MS),
   })) as unknown as FetchResponse;

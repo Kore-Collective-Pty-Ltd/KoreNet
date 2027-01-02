@@ -25,6 +25,11 @@
 .PARAMETER Apply
     Write the additive merge. Without it, the script only reports drift (dry-run).
 
+.PARAMETER Check
+    Exit 1 (for CI) when a target still carries a retired hub entry or .vscode/mcp.json is
+    missing a deployed server. Watchdog gaps are reported only: its entries need a probe and
+    restart strategy chosen per server.
+
 .EXAMPLE
     pwsh -File Scripts/Sync-McpHubRegistry.ps1
 .EXAMPLE
@@ -33,6 +38,7 @@
 [CmdletBinding()]
 param(
     [switch] $Apply,
+    [switch] $Check,
     [string] $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 )
 
@@ -90,7 +96,7 @@ if (Test-Path $watchdogPath) {
     foreach ($s in $deployedMcp) {
         $name = "$($s.key)-mcp"
         if ($wdNames -notcontains $name -and $wdNames -notcontains $s.key) {
-            $host = ([uri](Get-HttpUrl $s)).Host
+            $svcHost = ([uri](Get-HttpUrl $s)).Host
             $drift.Add("watchdog MISSING: $name")
             if ($Apply) {
                 $entry = [pscustomobject]@{
@@ -122,6 +128,15 @@ if (Test-Path $watchdogPath) {
 } else { Write-Host "  (watchdog registry not present — skipped)" -ForegroundColor DarkYellow }
 
 Write-Host "`n=== SUMMARY ===" -ForegroundColor Cyan
+
+# Retired hub entries must not survive in any discovery registry.
+$retiredIds = @($hub.servers | Where-Object { $_.PSObject.Properties['retired'] -and $_.retired } |
+    ForEach-Object { $_.key; "$($_.key)-mcp"; "mcp-$($_.key)" })
+$targetIds = @()
+if (Test-Path $vscodePath) { $targetIds += (Get-Content $vscodePath -Raw | ConvertFrom-Json).servers.PSObject.Properties.Name }
+if (Test-Path $watchdogPath) { $targetIds += (Get-Content $watchdogPath -Raw | ConvertFrom-Json).servers.name }
+$stale = @($targetIds | Where-Object { $retiredIds -contains $_ })
+$stale | ForEach-Object { Write-Host "  RETIRED entry still registered: $_" -ForegroundColor Red }
 if ($drift.Count -eq 0) {
     Write-Host "  no drift — all deployed MCP servers present in both target registries" -ForegroundColor Green
 } else {
@@ -129,3 +144,5 @@ if ($drift.Count -eq 0) {
     $drift | ForEach-Object { "    - $_" }
 }
 Write-Host "  NOTE: merge-only — never removes local/stdio entries. Source of truth = config/fleet/mcp-hub.json"
+$ideDrift = @($drift | Where-Object { $_ -like 'vscode*' })
+if ($Check -and ($stale.Count -gt 0 -or $ideDrift.Count -gt 0)) { exit 1 }

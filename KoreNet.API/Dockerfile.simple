@@ -43,6 +43,7 @@ COPY Morrison.Module/ Morrison.Module/
 COPY KoreVaultDAO.Module/ KoreVaultDAO.Module/
 COPY KoreTunnel.Module/ KoreTunnel.Module/
 COPY protos/ protos/
+COPY config/fleet/mcp-hub.json config/fleet/
 
 # Build only the API project
 WORKDIR "/src/KoreNet.API"

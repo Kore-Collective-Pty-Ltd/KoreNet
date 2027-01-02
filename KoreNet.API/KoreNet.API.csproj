@@ -170,6 +170,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="appsettings.GlobalServices.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Canonical sovereign endpoint registry, embedded so the runtime allow-list matches the reviewed source. -->
+    <EmbeddedResource Include="..\config\fleet\mcp-hub.json" LogicalName="KoreNet.API.fleet.mcp-hub.json" Link="config\fleet\mcp-hub.json" />
     <Content Update="fleet-liveness-registry.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\MSTeamsNotification.Module\fleet-registry.json" Link="fleet-registry.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Update="Fleet\fleet-sovereign-control-planes.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

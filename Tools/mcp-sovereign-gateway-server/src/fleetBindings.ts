@@ -1,3 +1,5 @@
+import { HUB_REGISTRY } from './generated/hubRegistry.js';
+
 // Registry keys and short names backed by a differently named Service.
 // Keep the registry key, identity headers and downstream execution gates intact.
 const SERVICE_ALIASES: Record<string, string> = {
@@ -6,11 +8,23 @@ const SERVICE_ALIASES: Record<string, string> = {
   treasury: 'treasury-ops',
 };
 
+// Identity headers assert superadmin authority, so they only travel to sovereign hosts. Routing to
+// operator-bound external adapters still works; those calls just go without the headers.
+export function receivesIdentityHeaders(url: string): boolean {
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return false; }
+  const host = parsed.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || /\.svc(\.cluster\.local)?$/.test(host)) return true;
+  return parsed.protocol === 'https:' && host.endsWith('.korenet.cloud');
+}
+
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(server)) throw new Error('Invalid fleet MCP server name');
   // Bob is the dedicated mTLS executor only — it has no generic fleet endpoint.
   // Surface the correct path rather than an opaque upstream 401.
   if (server === 'bob') throw new Error('bob is the dedicated mTLS executor — use executor.readiness / executor.requirements, not a generic fleet call');
+  const entry = HUB_REGISTRY.find(e => e.key === server);
+  if (entry?.retired) throw new Error(`Fleet MCP server ${server} is retired; use ${entry.replacedBy}`);
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
   // Benjii Prime is a REST control plane, not a declared direct MCP Service.
   // Require an operator-provisioned MCP adapter binding; never guess a DNS name.
@@ -28,11 +42,13 @@ export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.en
     return [(env[envKey] || canonical).replace(/\/+$/, '')];
   }
   const service = Object.hasOwn(SERVICE_ALIASES, server) ? SERVICE_ALIASES[server] : server;
-  const urls = [env[envKey],
+  // A declared clusterUrl replaces the port/namespace convention, which would
+  // otherwise dial a port the Service does not expose.
+  const urls = [env[envKey], ...(entry?.clusterUrl ? [entry.clusterUrl] : [
     `http://mcp-${service}.korenet-copilot.svc.cluster.local:8080/mcp`,
     // Payments has a declared Service in korenet-copilot only; avoid masking
     // its real failure with a lookup in the unrelated default namespace.
-    server === 'payments' ? undefined : `http://mcp-${service}.default.svc.cluster.local:8080/mcp`];
+    server === 'payments' ? undefined : `http://mcp-${service}.default.svc.cluster.local:8080/mcp`])];
   return [...new Set(urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, '')))];
 }
 

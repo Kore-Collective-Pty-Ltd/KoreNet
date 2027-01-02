@@ -13,7 +13,7 @@
   "servers": [
     {
       "url": "https://api.korenet.cloud",
-      "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
+      "description": "KoreNet Production API  -  .NET 10, Managed Identity auth"
     }
   ],
   "security": [
@@ -213,7 +213,7 @@
       "post": {
         "operationId": "publishError",
         "summary": "Publish ErrorEvent to KoreNet EventBus",
-        "description": "MUST be called on any error before returning. Publishes an ErrorEvent to the appropriate error topic based on errorCode prefix. Routes: ROUTING_*/LIQUIDITY_*/RESERVATION_* \u2192 korenet-settlement-errors; RECON_* \u2192 korenet-settlement-errors; BRIDGE_*/MINT_* \u2192 korenet-vault-errors; FINALITY_* \u2192 korenet-settlement-errors; BANK_* \u2192 korenet-payment-errors; UNHANDLED_EXCEPTION \u2192 korenet-infrastructure-errors.",
+        "description": "MUST be called on any error before returning. Publishes an ErrorEvent to the appropriate error topic based on errorCode prefix. Routes: ROUTING_*/LIQUIDITY_*/RESERVATION_* → korenet-settlement-errors; RECON_* → korenet-settlement-errors; BRIDGE_*/MINT_* → korenet-vault-errors; FINALITY_* → korenet-settlement-errors; BANK_* → korenet-payment-errors; UNHANDLED_EXCEPTION → korenet-infrastructure-errors.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1050,7 +1050,7 @@
       "post": {
         "operationId": "subscribeToTopic",
         "summary": "Subscribe this agent to an EventBus topic",
-        "description": "Registers this agent as a consumer of a Service Bus topic. Use to declare runtime interest in domain events. Subscription is idempotent \u2014 calling again updates filter rules. Requires the agent's callback endpoint to be declared via handleEventCallback.",
+        "description": "Registers this agent as a consumer of a Service Bus topic. Use to declare runtime interest in domain events. Subscription is idempotent  -  calling again updates filter rules. Requires the agent's callback endpoint to be declared via handleEventCallback.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1162,7 +1162,7 @@
       "post": {
         "operationId": "acknowledgeMessage",
         "summary": "Acknowledge (complete) a received EventBus message",
-        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack \u2014 call publishError instead and let the message dead-letter.",
+        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack  -  call publishError instead and let the message dead-letter.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1751,7 +1751,7 @@
       "get": {
         "operationId": "listMcpServers",
         "summary": "List all MCP servers in the mesh",
-        "description": "Returns every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, bank, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one.",
+        "description": "Returns every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, bank, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, sql, devin). Use to discover MCP capabilities before invoking one.",
         "responses": {
           "200": {
             "description": "MCP catalog.",
@@ -1914,11 +1914,11 @@
         }
       }
     },
-    "/api/v1/postgres/schemas": {
+    "/api/v1/sql/schemas": {
       "get": {
-        "operationId": "listPostgresSchemas",
-        "summary": "List PostgreSQL schemas",
-        "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only \u2014 no DDL/DML.",
+        "operationId": "listSqlSchemas",
+        "summary": "List Azure SQL schemas",
+        "description": "List non-system Azure SQL (KoreNetProd) schemas via sql-mcp. Read-only  -  no DDL/DML.",
         "responses": {
           "200": {
             "description": "Schema list.",
@@ -1933,11 +1933,11 @@
         }
       }
     },
-    "/api/v1/postgres/tables": {
+    "/api/v1/sql/tables": {
       "get": {
-        "operationId": "listPostgresTables",
-        "summary": "List PostgreSQL tables in a schema",
-        "description": "List tables and views within a schema via the read-only postgres gateway. Read-only.",
+        "operationId": "listSqlTables",
+        "summary": "List Azure SQL tables in a schema",
+        "description": "List tables and views within an Azure SQL schema via sql-mcp. Read-only.",
         "parameters": [
           {
             "name": "schema",
@@ -1945,10 +1945,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "default": "public",
+              "default": "dbo",
               "minLength": 1
             },
-            "description": "Schema name (default: public)."
+            "description": "Schema name (default: dbo)."
           }
         ],
         "responses": {
@@ -1965,11 +1965,11 @@
         }
       }
     },
-    "/api/v1/postgres/table": {
+    "/api/v1/sql/table": {
       "get": {
-        "operationId": "describePostgresTable",
-        "summary": "Describe a PostgreSQL table",
-        "description": "Describe a table's column metadata and indexes via the read-only postgres gateway. Read-only.",
+        "operationId": "describeSqlTable",
+        "summary": "Describe an Azure SQL table",
+        "description": "Describe an Azure SQL table's column metadata and indexes via sql-mcp. Read-only.",
         "parameters": [
           {
             "name": "table",
@@ -1987,10 +1987,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "default": "public",
+              "default": "dbo",
               "minLength": 1
             },
-            "description": "Schema name (default: public)."
+            "description": "Schema name (default: dbo)."
           }
         ],
         "responses": {
@@ -2007,11 +2007,11 @@
         }
       }
     },
-    "/api/v1/postgres/query": {
+    "/api/v1/sql/query": {
       "post": {
-        "operationId": "runPostgresQuery",
-        "summary": "Run a read-only PostgreSQL SELECT",
-        "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures \u2014 enforced server-side. Always include correlationId.",
+        "operationId": "runSqlQuery",
+        "summary": "Run a read-only Azure SQL SELECT",
+        "description": "Run a read-only parameterized SELECT/WITH query on Azure SQL via sql-mcp. No DDL/DML/stored-procedures  -  enforced server-side. Always include correlationId.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2025,7 +2025,7 @@
                   "sql": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "Parameterized SELECT/WITH statement. Use $1, $2 placeholders bound to params."
+                    "description": "Parameterized SELECT/WITH statement. Bind positional parameters to params."
                   },
                   "params": {
                     "type": "array",

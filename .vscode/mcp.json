@@ -398,6 +398,10 @@
       "type": "http",
       "url": "https://mcp-intent.korenet.cloud/mcp"
     },
+    "sovereign-gateway-mcp": {
+      "type": "http",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp"
+    },
     "sovereign-signing-mcp": {
       "type": "http",
       "url": "https://mcp-sovereign-signing.korenet.cloud/mcp"
@@ -609,6 +613,10 @@
     "bank-mcp": {
       "type": "http",
       "url": "https://mcp-bank.korenet.cloud/mcp"
+    },
+    "sql-mcp": {
+      "type": "http",
+      "url": "https://mcp-sql.korenet.cloud/mcp"
     },
     "blockchainmonitor-mcp": {
       "type": "http",

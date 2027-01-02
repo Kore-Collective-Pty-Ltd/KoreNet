@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { MANAGEMENT_READS, GATEWAY_BRIDGE_COMPONENTS, HUB_REGISTRY, type ManagementRead } from './managementRegistry.js';
+import { MANAGEMENT_READS, GATEWAY_BRIDGE_COMPONENTS, HUB_REGISTRY, HUB_REGISTRY_DIGEST, type ManagementRead } from './managementRegistry.js';
 
 type Obj = Record<string, unknown>;
 function obj(v: unknown): Obj {
@@ -103,7 +103,11 @@ export function compareGatewayCatalogue(mcp:unknown,control:unknown) {
     for(const r of rows){const v=obj(r)[key];if(typeof v!=='string'||!/^[a-z0-9-]{1,80}$/.test(v))throw new Error('Invalid gateway registry key');if(actual.has(v))duplicates.push(v);actual.add(v);}
   }
   const expected=HUB_REGISTRY.filter(e=>e.declaredDeployed&&(e.kind==='Mcp'||e.kind==='ControlPlane')).map(e=>e.key);
-  return {expected:expected.length,observed:actual.size,missing:expected.filter(k=>!actual.has(k)),unexpected:[...actual].filter(k=>!expected.some(e=>e===k)),duplicates,classification:'CATALOGUE_PARITY_NOT_DEPLOYMENT_EVIDENCE'};
+  // Older API replicas do not report a digest; that is unverified, not consistent.
+  const reported=[m,c].map(x=>(x.registry as Obj|undefined)?.digest).filter((d):d is string=>typeof d==='string');
+  const configurationDigest={expected:HUB_REGISTRY_DIGEST,
+    state:reported.some(d=>d!==HUB_REGISTRY_DIGEST)?'MISMATCH':reported.length===2?'MATCH':'NOT_REPORTED'};
+  return {expected:expected.length,observed:actual.size,missing:expected.filter(k=>!actual.has(k)),unexpected:[...actual].filter(k=>!expected.some(e=>e===k)),duplicates,configurationDigest,classification:'CATALOGUE_PARITY_NOT_DEPLOYMENT_EVIDENCE'};
 }
 export function operationEvidenceChecklist(domain:string) {
   const required:Record<string,readonly string[]> = {

@@ -8,8 +8,10 @@
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts",
     "lint": "eslint src --ext .ts",
+    "registry:generate": "node scripts/generateHubRegistry.cjs",
+    "registry:check": "node scripts/generateHubRegistry.cjs --check",
     "test": "node tests/run-tests.cjs",
-    "test:oauth": "npm run build && node --test tests/secretlessOAuth.test.cjs tests/hubToolPalette.test.cjs tests/fleetBindings.test.cjs tests/cardRegistryRead.test.cjs tests/gatewayValidation.test.cjs tests/agentMail.test.cjs tests/agentMailbox.test.cjs tests/inboxContract.test.cjs tests/agentDispatchReporting.test.cjs",
+    "test:oauth": "npm run registry:check && npm run build && node --test tests/secretlessOAuth.test.cjs tests/hubToolPalette.test.cjs tests/fleetBindings.test.cjs tests/cardRegistryRead.test.cjs tests/gatewayValidation.test.cjs tests/agentMail.test.cjs tests/agentMailbox.test.cjs tests/inboxContract.test.cjs tests/agentDispatchReporting.test.cjs tests/hubRegistry.test.cjs tests/peerAuth.test.cjs tests/managementRead.test.cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
