@@ -105,7 +105,9 @@ def _reject_retired_sql_endpoint(server: str, port: str = "") -> None:
         or re.search(r"[,:]\s*5432$", server.strip())
         or port.strip() == "5432"
     ):
-        raise RuntimeError("FAIL-CLOSED: retired database endpoint; configure Azure SQL")
+        raise RuntimeError(
+            "FAIL-CLOSED: retired database endpoint; configure Azure SQL"
+        )
 
 
 def to_pyodbc(connstr: str) -> str:
@@ -114,16 +116,21 @@ def to_pyodbc(connstr: str) -> str:
     if not raw:
         raise RuntimeError("to_pyodbc: empty connection string")
     if re.match(r"(?i)^postgres(ql)?://", raw) or (
-        ";" not in raw and re.search(r"(?i)(?:^|\s)host\s*=", raw)
+        ";" not in raw
+        and re.search(r"(?i)(?:^|\s)host\s*=", raw)
         and re.search(r"(?i)\s(?:dbname|user|port|sslmode)\s*=", raw)
     ):
-        raise RuntimeError("FAIL-CLOSED: retired database connection format; configure Azure SQL")
+        raise RuntimeError(
+            "FAIL-CLOSED: retired database connection format; configure Azure SQL"
+        )
 
     parts = _split_ado(raw)
     if re.match(r"(?i)^\s*(driver|dsn)\s*=", raw):
         driver = parts.get("driver", "").strip("{} ")
         if re.search(r"(?i)postgres(ql)?", driver):
-            raise RuntimeError("FAIL-CLOSED: retired database driver; configure Azure SQL")
+            raise RuntimeError(
+                "FAIL-CLOSED: retired database driver; configure Azure SQL"
+            )
         _reject_retired_sql_endpoint(
             parts.get("server") or parts.get("host") or parts.get("data source") or "",
             parts.get("port", ""),
@@ -206,7 +213,8 @@ def _pick_sql_driver() -> str:
     import pyodbc
 
     installed = [
-        d for d in pyodbc.drivers()
+        d
+        for d in pyodbc.drivers()
         if re.match(r"(?i)^ODBC Driver \d+ for SQL Server$", d)
     ]
     if not installed:
@@ -214,7 +222,9 @@ def _pick_sql_driver() -> str:
             "FAIL-CLOSED: no 'ODBC Driver NN for SQL Server' installed "
             f"(have: {pyodbc.drivers()!r})"
         )
-    return sorted(installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True)[0]
+    return sorted(
+        installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True
+    )[0]
 
 
 def _aad_access_token() -> str:
@@ -227,9 +237,10 @@ def _aad_access_token() -> str:
     token = _nonempty(os.environ.get("KORENET_SQL_ACCESS_TOKEN"))
     if token:
         return token
-    if any(_nonempty(os.environ.get(name)) for name in (
-        "AZURE_FEDERATED_TOKEN_FILE", "IDENTITY_ENDPOINT", "MSI_ENDPOINT"
-    )):
+    if any(
+        _nonempty(os.environ.get(name))
+        for name in ("AZURE_FEDERATED_TOKEN_FILE", "IDENTITY_ENDPOINT", "MSI_ENDPOINT")
+    ):
         try:
             from azure.identity import DefaultAzureCredential
 
@@ -241,21 +252,33 @@ def _aad_access_token() -> str:
                 exclude_visual_studio_code_credential=True,
                 exclude_powershell_credential=True,
             )
-            return _nonempty(credential.get_token(
-                "https://database.windows.net/.default"
-            ).token)
+            return _nonempty(
+                credential.get_token("https://database.windows.net/.default").token
+            )
         except Exception:
             return ""
     az = shutil.which("az")
     if not az:
         return ""
     try:
-        import subprocess, json as _json
+        import json as _json
+        import subprocess
 
         out = subprocess.run(
-            [az, "account", "get-access-token", "--resource",
-             "https://database.windows.net", "--query", "accessToken", "-o", "tsv"],
-            capture_output=True, text=True, timeout=60,
+            [
+                az,
+                "account",
+                "get-access-token",
+                "--resource",
+                "https://database.windows.net",
+                "--query",
+                "accessToken",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
         if out.returncode == 0:
             return _nonempty(out.stdout)
@@ -273,8 +296,11 @@ def _token_attrs_before(token: str):
     import struct
 
     tok_bytes = token.encode("utf-16-le")
-    return {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
-        f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes)}
+    return {
+        _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+            f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes
+        )
+    }
 
 
 def _translate_dollar(sql: str, params):
@@ -578,9 +604,13 @@ def connect(
         attrs_before = _token_attrs_before(token)
         if "Encrypt=" not in odbc:
             odbc += ";Encrypt=yes"
-    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit,
-                          attrs_before=attrs_before) if attrs_before else \
-        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    conn = (
+        pyodbc.connect(
+            odbc, timeout=timeout, autocommit=autocommit, attrs_before=attrs_before
+        )
+        if attrs_before
+        else pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    )
     try:
         conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
     except Exception:
