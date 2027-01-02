@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "stanlib:BAP-SLIBZAJJ-KORE-ZA-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "SLIBZAJJ",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-SLIBZAJJ-KORE-ZA-001",
+    "SLIBZAJJ"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "SLIBZAJJ",
+    "nodeId": "stanlib",
+    "pairingId": "BAP-SLIBZAJJ-KORE-ZA-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "stanlib-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "stanlib",
+      "bic": "SLIBZAJJ",
+      "bankName": "Stanlib",
+      "jurisdiction": "ZA",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-SLIBZAJJ-KORE-ZA-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/stanlib.json",
+      "pairingId": "BAP-SLIBZAJJ-KORE-ZA-001",
+      "issuedAt": "2026-12-14T00:00:00Z",
+      "expiresAt": "2027-12-14T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "stanlib-agent-node",
+      "namespace": "bank-slibzajj",
+      "cluster": "aks-korenet-banks-southafricanorth",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/93"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/stanlib.json",
+      "sha256": "efa9cb3b420c5687610a97bf29a342ffbafce7f5f7b535ec2d7f78aa3f190731",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
+      "sha256": "6f22262be7ac5f2aa16076bc932924d969acc92241eaa5ab1be86bdd6ec3be09",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=stanlib-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "stanlib",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "fd63dffc-bdc8-55de-a9fc-2b0c305062a0",
+  "eventTimeUtc": "2027-01-01T01:32:52Z",
+  "correlationId": "84768a9b-21c6-53ea-b63e-912fcfcb2827",
+  "runId": "5ff1b50b-5092-5579-8ffc-a773f859de5c",
+  "idempotencyKey": "23f51e472d623b2c9ee2fa77c7abe7cf3cd4829a6e8b8d53afbeb277861bcf3d"
+}

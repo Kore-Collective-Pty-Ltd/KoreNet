@@ -200,7 +200,7 @@ spec:
             secretKeyRef:
               name: third-party-credentials
               key: refinitiv-api-key
-        - name: POSTGRESQL_CONNECTION_STRING
+        - name: AZURE_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korepassport-db-credentials
@@ -322,7 +322,7 @@ metadata:
   namespace: korepassport
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepassport;Username=korepassport;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=korepassport;User Id=korepassport;Password=PLACEHOLDER_PASSWORD;Encrypt=True;TrustServerCertificate=False"
 ---
 apiVersion: v1
 kind: Secret

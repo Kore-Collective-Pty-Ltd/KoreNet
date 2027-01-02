@@ -117,6 +117,40 @@ export function entitlementPlan(args: EntitlementArgs) {
   };
 }
 
+// The directory read is for a Bob workload role only. Never return other
+// principals or infer operator consent from this potentially partial page.
+export function executionRoleEvidence(graph: Record<string, unknown>, principalId: string) {
+  if (!isUuid(principalId)) throw new Error('Principal object ID must be a UUID');
+  if (!Array.isArray(graph.value) || graph.value.length !== 1 || graph['@odata.nextLink']) {
+    throw new Error('Execution resource could not be uniquely resolved');
+  }
+  const resource = object(graph.value[0]);
+  const resourceId = resource.id;
+  if (resource.appId !== EXECUTION_RESOURCE_APP_ID || !isUuid(resourceId)
+      || !Array.isArray(resource.appRoles) || !Array.isArray(resource.appRoleAssignedTo)) {
+    throw new Error('Execution assignment evidence unavailable');
+  }
+  const roles = resource.appRoles.map(object).filter(r => r.value === EXECUTION_RESOURCE_ROLE);
+  const role = roles[0];
+  if (roles.length !== 1 || !role || !isUuid(role.id) || role.isEnabled !== true
+      || !Array.isArray(role.allowedMemberTypes) || role.allowedMemberTypes.length !== 1
+      || role.allowedMemberTypes[0] !== 'Application') {
+    throw new Error('Dedicated execution role unavailable or ambiguous');
+  }
+  const roleId = role.id;
+  const matches = resource.appRoleAssignedTo.map(object).filter(row =>
+    row.principalType === 'ServicePrincipal' && isUuid(row.principalId)
+    && row.principalId.toLowerCase() === principalId.toLowerCase()
+    && row.resourceId === resourceId && row.appRoleId === roleId);
+  return {
+    assignments: matches.map(() => ({ principalId, resourceId, appRoleId: roleId })),
+    workloadRoleAssignment: matches.length === 1 ? 'OBSERVED' : 'NOT_VERIFIED',
+    operatorEntitlement: 'NOT_VERIFIED',
+    delegatedConsent: 'NOT_VERIFIED',
+    executionAuthorized: false,
+  };
+}
+
 export async function entraEntitlementOperation(
   operation: EntitlementOperation,
   args: EntitlementArgs,
@@ -156,7 +190,7 @@ export async function entraEntitlementOperation(
       resourceAppId: EXECUTION_RESOURCE_APP_ID,
       delegatedScope: DELEGATED_EXECUTION_SCOPE,
       applicationRole: EXECUTION_RESOURCE_ROLE,
-      assignments: Array.isArray(assignments.value) ? assignments.value : [],
+      ...executionRoleEvidence(assignments, principalId),
       liveEffect: 'NONE',
     };
   }
@@ -184,11 +218,14 @@ export async function entraEntitlementOperation(
       classification: 'ENTRA_ENTITLEMENT_VALIDATION',
       correlationId,
       valid,
-      tenant: tenantId === ENTRA_TENANT_ID ? 'VERIFIED' : 'MISMATCH',
+      evidenceBasis: 'CALLER_SUPPLIED_FIELDS_ONLY',
+      operatorEntitlement: 'NOT_VERIFIED',
+      executionAuthorized: false,
+      tenant: tenantId === ENTRA_TENANT_ID ? 'MATCHES_INPUT_CONTRACT' : 'MISMATCH',
       audience: audience ? 'PRESENT' : 'MISSING',
       issuer: issuer ? 'PRESENT' : 'MISSING',
-      scopes: scopes.includes(DELEGATED_EXECUTION_SCOPE) ? 'VERIFIED' : 'MISSING',
-      roles: roles.includes(EXECUTION_RESOURCE_ROLE) ? 'VERIFIED' : 'MISSING',
+      scopes: scopes.includes(DELEGATED_EXECUTION_SCOPE) ? 'MATCHES_INPUT_CONTRACT' : 'MISSING',
+      roles: roles.includes(EXECUTION_RESOURCE_ROLE) ? 'MATCHES_INPUT_CONTRACT' : 'MISSING',
       expiry: Number.isFinite(exp) ? (exp > nowSeconds ? 'VALID' : 'EXPIRED') : 'MISSING',
       liveEffect: 'NONE',
     };
