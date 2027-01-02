@@ -48,6 +48,34 @@ public class EscrowDuplicateReviewTests
         Assert.Equal("INITIATED_AWAITING_BANK_CONFIRMATION", first.FinalStatus);
     }
 
+    [Theory]
+    [InlineData("SETTLED", true)]
+    [InlineData("RELEASED_PENDING_CREDIT", true)]
+    [InlineData("ROLLED_BACK", false)]
+    [InlineData("VALIDATION_FAILED", false)]
+    public void MatchesTwinsThatPaidButNotTwinsThatNeverDid(string twinStatus, bool flagged)
+    {
+        var now = new DateTime(2026, 12, 31, 9, 0, 0, DateTimeKind.Utc);
+        EscrowSettlementEntity Row(string id, string status, int seconds) => new()
+        {
+            EscrowId = id,
+            Uetr = "test-uetr-" + id,
+            Amount = 100m,
+            Currency = "AED",
+            BeneficiaryBankName = "Test Bank",
+            BeneficiaryAccountNumber = "00001234",
+            InitiatedAt = now.AddSeconds(seconds),
+            FinalStatus = status
+        };
+
+        var candidates = EscrowDuplicateReview.FindCandidates(new[]
+        {
+            Row("open", "INITIATED_AWAITING_BANK_CONFIRMATION", 0), Row("twin", twinStatus, 40)
+        });
+
+        Assert.Equal(flagged, candidates.Contains("open"));
+    }
+
     [Fact]
     public void NormalizesFormattedIdentifiersAndPreservesDistinctRoutingAndLeadingZeroes()
     {

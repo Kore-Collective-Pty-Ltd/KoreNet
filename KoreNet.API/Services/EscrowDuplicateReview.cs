@@ -3,17 +3,27 @@ using EscrowSettlementEntity = global::Fabric.Data.Data.Models.EscrowSettlementE
 namespace KoreNet.API.Services;
 
 /// <summary>
-/// Read-only candidate detection within the active sign-off queue. Never decides
-/// that two escrows are duplicates, blocks an authorized signature, or mutates a hold.
+/// Read-only candidate detection. Never decides that two escrows are duplicates
+/// or mutates a record; callers use it to warn reviewers and to require an
+/// explicit owner confirmation before a bank leg is dispatched.
 /// </summary>
 public static class EscrowDuplicateReview
 {
     private static readonly TimeSpan ReviewWindow = TimeSpan.FromMinutes(5);
 
-    public static IReadOnlySet<string> FindCandidates(IEnumerable<EscrowSettlementEntity> active)
+    // These never paid, so a retry of one of them is not a duplicate. Settled and
+    // released escrows stay in scope: paying their twin would pay twice.
+    private static readonly HashSet<string> NeverPaid = new(StringComparer.Ordinal)
+    {
+        "ROLLED_BACK", "ROLLBACK_COMPLETE", "FAILED_ROLLED_BACK", "FAILED",
+        "VALIDATION_FAILED", "ESCROW_CREATION_FAILED", "ATOMIC_SETTLEMENT_FAILED"
+    };
+
+    public static IReadOnlySet<string> FindCandidates(IEnumerable<EscrowSettlementEntity> escrows)
     {
         var candidates = new HashSet<string>(StringComparer.Ordinal);
-        var groups = active.Where(e =>
+        var groups = escrows.Where(e =>
+                !NeverPaid.Contains(e.FinalStatus ?? string.Empty) &&
                 e.Amount > 0 && e.InitiatedAt != default &&
                 !string.IsNullOrWhiteSpace(e.EscrowId) &&
                 !string.IsNullOrWhiteSpace(e.Uetr) &&

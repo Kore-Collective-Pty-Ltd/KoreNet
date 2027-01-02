@@ -23,7 +23,7 @@ namespace KoreNet.API.Services
         Task<EscrowSettlementResult> InitiateEscrowSettlementAsync(EscrowSettlementRequest request, CancellationToken ct = default);
         Task<BankCreditConfirmation> MonitorBankCreditConfirmationAsync(string uetr, int timeoutMinutes = 120, CancellationToken ct = default);
         Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, PostingAcceptanceAck postingAcceptance, CancellationToken ct = default);
-        Task<BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default);
+        Task<BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default, bool confirmNotDuplicate = false);
         /// <summary>
         /// ACK_BENEFICIARY_CREDITED: final bank evidence (MT910 / camt.054 /
         /// core-ledger response) establishing beneficiary credit. Closes the
@@ -493,6 +493,28 @@ namespace KoreNet.API.Services
 
         private string? ResolveReleaseAuthority(global::Fabric.Data.Data.Models.EscrowSettlementEntity s) =>
             ResolveReleaseAuthority(s.TreasurySignature, s.TreasurySignerName, s.LegalSignature, s.LegalSignerName);
+
+        private async Task<bool> IsPossibleDuplicateAsync(EscrowSettlementEntity row, CancellationToken ct)
+        {
+            var sameAmount = await _dbContext.EscrowSettlements.AsNoTracking()
+                .Where(e => e.Amount == row.Amount)
+                .ToListAsync(ct);
+            return EscrowDuplicateReview.FindCandidates(sameAmount).Contains(row.EscrowId);
+        }
+
+        private async Task RequireOwnerDuplicateConfirmationAsync(EscrowSettlementEntity row, bool confirmed)
+        {
+            var caller = EscrowSignerRoster.ResolveSigner(_configuration, _httpContextAccessor?.HttpContext?.User, _logger);
+            var ownerConfirmed = confirmed && caller is not null && EscrowSignerRoster.IsOwnerRole(caller.Role);
+            await _auditTrail.LogAsync(
+                ownerConfirmed ? "EscrowDuplicateReviewConfirmed" : "EscrowDuplicateHoldRefused",
+                new { row.EscrowId, row.Uetr, signerId = caller?.SignerId, timestamp = DateTime.UtcNow });
+            if (!ownerConfirmed)
+                throw new InvalidOperationException(DuplicateHoldMessage);
+        }
+
+        private const string DuplicateHoldMessage =
+            "Possible duplicate escrow. Reconcile it first; only the roster owner can dispatch it, with confirmNotDuplicate=true.";
 
         private async Task<bool> VerifiedPostingAsync(EscrowSettlementEntity row, CancellationToken ct)
         {
@@ -1082,7 +1104,8 @@ namespace KoreNet.API.Services
         /// </summary>
         public async Task<BankLegDispatchResult> DispatchBankLegAsync(
             string escrowId,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            bool confirmNotDuplicate = false)
         {
             var settlement = await _dbContext.EscrowSettlements
                 .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
@@ -1116,6 +1139,8 @@ namespace KoreNet.API.Services
             var releaseAuthority = policy ?? ResolveReleaseAuthority(settlement);
             if (await VerifiedPostingAsync(settlement, ct))
                 throw new InvalidOperationException("Posting already accepted. Reconcile without resending.");
+            if (await IsPossibleDuplicateAsync(settlement, ct))
+                await RequireOwnerDuplicateConfirmationAsync(settlement, confirmNotDuplicate);
             if (!internalLegDone && releaseAuthority is null)
             {
                 throw new InvalidOperationException(
@@ -2154,6 +2179,15 @@ namespace KoreNet.API.Services
                 };
                 try
                 {
+                    if (await IsPossibleDuplicateAsync(entity, ct))
+                    {
+                        item.Success = false;
+                        item.Error = DuplicateHoldMessage;
+                        result.Failed++;
+                        result.Items.Add(item);
+                        continue;
+                    }
+
                     // Sign one leg only when the owner has not already signed one — owner
                     // single-signature authority means exactly one genuine owner signature
                     // is required; if the owner is already on a leg, signing is complete.

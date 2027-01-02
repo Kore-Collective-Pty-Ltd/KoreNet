@@ -195,7 +195,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "escrowId is required" });
                 }
                 _logger.LogInformation("Dispatching bank leg for escrow: {EscrowId}", request.EscrowId);
-                var result = await _escrowService.DispatchBankLegAsync(request.EscrowId, ct);
+                var result = await _escrowService.DispatchBankLegAsync(request.EscrowId, ct, request.ConfirmNotDuplicate);
                 return Ok(result);
             }
             catch (Exception ex)

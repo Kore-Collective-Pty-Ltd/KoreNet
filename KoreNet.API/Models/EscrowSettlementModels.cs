@@ -197,6 +197,9 @@ namespace KoreNet.API.Models
     public class BankLegDispatchRequest
     {
         public string EscrowId { get; set; } = string.Empty;
+
+        /// <summary>Roster owner's statement that a flagged escrow is not a duplicate.</summary>
+        public bool ConfirmNotDuplicate { get; set; }
     }
 
     public class BankLegDispatchResult
