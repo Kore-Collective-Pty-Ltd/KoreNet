@@ -180,7 +180,7 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
 
         if not resolved:
             umbrella_values_file = chart_path / "values.yaml"
-            if values_file != umbrella_values_file and umbrella_values_file.is_file():
+            if umbrella_values_file.is_file():
                 try:
                     _get_path(_load_yaml(umbrella_values_file), name)
                     resolved = True

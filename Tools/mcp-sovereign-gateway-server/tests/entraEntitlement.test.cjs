@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  executionRoleEvidence,
   canonicalEntitlementDefinition,
   entitlementPlan,
   entraEntitlementOperation,
@@ -41,6 +42,9 @@ test('validate requires exact tenant audience issuer scope role and future expir
   };
   const result = await entraEntitlementOperation('entra.entitlement.validate', base, correlationId);
   assert.equal(result.valid, true);
+  assert.equal(result.evidenceBasis, 'CALLER_SUPPLIED_FIELDS_ONLY');
+  assert.equal(result.operatorEntitlement, 'NOT_VERIFIED');
+  assert.equal(result.executionAuthorized, false);
   assert.equal(result.liveEffect, 'NONE');
 
   for (const changed of [
@@ -61,5 +65,49 @@ test('request and revocation preparation perform no live effect', async () => {
     const result = await entraEntitlementOperation(operation, { tenantId: ENTRA_TENANT_ID }, correlationId);
     assert.equal(result.liveEffect, 'NONE');
     assert.equal(result.status, 'AWAITING_INDEPENDENT_APPROVAL');
+  }
+});
+
+const principalId = 'a1234567-abcd-4123-8123-a12345678901';
+const resourceId = 'b1234567-abcd-4123-8123-b12345678901';
+const appRoleId = 'c1234567-abcd-4123-8123-c12345678901';
+const assignment = { principalId, resourceId, appRoleId, principalType: 'ServicePrincipal' };
+function directory(rows, overrides = {}) {
+  return { value: [{
+    appId: EXECUTION_RESOURCE_APP_ID, id: resourceId, appRoleAssignedTo: rows,
+    appRoles: [{ id: appRoleId, value: EXECUTION_RESOURCE_ROLE, isEnabled: true,
+      allowedMemberTypes: ['Application'] }], ...overrides,
+  }] };
+}
+
+test('execution role evidence is principal-specific, minimal and never operator permission', () => {
+  const unrelated = { ...assignment, principalId: resourceId, displayName: 'unrelated' };
+  const result = executionRoleEvidence(directory([unrelated, { ...assignment, extra: 'omit' }]), principalId);
+  assert.deepEqual(result.assignments, [{ principalId, resourceId, appRoleId }]);
+  assert.equal(result.workloadRoleAssignment, 'OBSERVED');
+  assert.equal(result.operatorEntitlement, 'NOT_VERIFIED');
+  assert.equal(result.delegatedConsent, 'NOT_VERIFIED');
+  assert.equal(result.executionAuthorized, false);
+});
+
+test('wrong subject, type, resource, role and duplicate or missing evidence stay unverified', () => {
+  for (const rows of [[], [assignment, assignment], [{ ...assignment, principalType: 'User' }],
+    [{ ...assignment, principalId: resourceId }], [{ ...assignment, resourceId: principalId }],
+    [{ ...assignment, appRoleId: resourceId }]]) {
+    const result = executionRoleEvidence(directory(rows), principalId);
+    assert.equal(result.workloadRoleAssignment, 'NOT_VERIFIED');
+    assert.equal(result.executionAuthorized, false);
+  }
+});
+
+test('unknown directory shape and disabled or non-dedicated roles fail closed', () => {
+  const data = directory([assignment]);
+  const role = data.value[0].appRoles[0];
+  for (const input of [{}, { value: [] }, { value: [...data.value, ...data.value] },
+    { ...data, '@odata.nextLink': 'more' }, directory([], { appId: principalId }),
+    directory(undefined), directory([], { appRoles: [role, role] }),
+    directory([], { appRoles: [{ ...role, isEnabled: false }] }),
+    directory([], { appRoles: [{ ...role, allowedMemberTypes: ['Application', 'User'] }] })]) {
+    assert.throws(() => executionRoleEvidence(input, principalId));
   }
 });
