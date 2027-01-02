@@ -31,7 +31,7 @@ RUN pip3 install \
     redis==5.0.1 \
     asyncio==3.4.3 \
     aiohttp==3.9.1 \
-    pytds==1.15.0
+    python-tds==1.15.0
 
 # Create bridge user
 RUN useradd -r -m -s /bin/bash bridge
