@@ -154,6 +154,48 @@ public static class SigningApprovalPolicy
         && e.Amount > 0 && !string.IsNullOrWhiteSpace(e.Uetr) && !string.IsNullOrWhiteSpace(e.TreasuryHoldId)
         && string.IsNullOrEmpty(e.SignoffApproval) && string.IsNullOrWhiteSpace(e.ErrorMessage);
 
+    // The signed portal actor must be independent of the escrow's sign-off legs.
+    // Resolve the verified actor against the current roster (not caller-supplied
+    // roles or the service transport identity). Owner initiation and independently
+    // signed Iron Sheikh decisions retain their separate authorization paths.
+    public static bool HumanEscrowOverrideAllowed(IConfiguration config, EscrowSettlementEntity row, string actor)
+    {
+        if (actor is not (Owner or "buddyf@korenet.cloud" or "guy@korenet.cloud") || !Open(row))
+            return false;
+
+        var entries = EscrowSignerRoster.Load(config)
+            .Where(e => string.Equals(e.SignerId, actor, StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (entries.Length != 1 || !Guid.TryParse(entries[0].EntraObjectId, out var objectId)
+            || objectId == Guid.Empty)
+            return false;
+
+        var treasurySigned = !string.IsNullOrEmpty(row.TreasurySignature);
+        var legalSigned = !string.IsNullOrEmpty(row.LegalSignature);
+        if (treasurySigned && legalSigned) return false;
+
+        // An existing signature with no identifiable signer cannot establish
+        // independence. Current sign-off records use "Name <signer-id>".
+        bool IndependentSignature(bool signed, string? recorded)
+        {
+            if (!signed) return true;
+            if (string.IsNullOrWhiteSpace(recorded)) return false;
+            // A display name alone cannot prove that the recorded actor is different.
+            return System.Net.Mail.MailAddress.TryCreate(recorded.Trim(), out var address)
+                && !string.Equals(address.Address, actor, StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (!IndependentSignature(treasurySigned, row.TreasurySignerName)
+            || !IndependentSignature(legalSigned, row.LegalSignerName))
+            return false;
+
+        var role = EscrowSignerRoster.MapRosterRoleToSignOffRole(entries[0].Role);
+        if ((!treasurySigned && role is ("Treasury_Signer" or "Owner_Signer" or "Dual_Signer"))
+            || (!legalSigned && role is ("Legal_Signer" or "Owner_Signer" or "Dual_Signer")))
+            return false;
+
+        return true;
+    }
+
     public static bool BankReview(ApprovalRequest r) =>
         r.PaymentType is "bank_transfer" or "bank_transfer_review" && r.Status == ApprovalStatus.Pending
         && r.Amount > 0 && r.ExpiresAt > DateTime.UtcNow && !r.Votes.Any(v => v.Decision == VoteDecision.Reject);
@@ -169,16 +211,33 @@ public static class SigningApprovalPolicy
             if (issuer is not ("signing-portal" or Agent)) return null;
             var agent = issuer == Agent;
             var pem = config[agent ? "Signing:IronSheikhPublicKey" : "Signing:PortalPublicKey"];
-            if (string.IsNullOrWhiteSpace(pem) || config["Signing:IronSheikhPublicKey"] == config["Signing:PortalPublicKey"])
+            var otherPem = config[agent ? "Signing:PortalPublicKey" : "Signing:IronSheikhPublicKey"];
+            if (string.IsNullOrWhiteSpace(pem) || pem == otherPem)
                 return null;
             using var rsa = RSA.Create();
             rsa.ImportFromPem(pem);
             if (rsa.KeySize < 2048) return null;
+            // PEM text can differ while representing the same RSA public key.
+            // Compare canonical public-key encodings, not the supplied text.
+            if (!string.IsNullOrWhiteSpace(otherPem))
+            {
+                using var other = RSA.Create();
+                other.ImportFromPem(otherPem);
+                if (CryptographicOperations.FixedTimeEquals(
+                    rsa.ExportSubjectPublicKeyInfo(), other.ExportSubjectPublicKeyInfo()))
+                    return null;
+            }
             var claims = handler.ValidateToken(token, new TokenValidationParameters
             {
                 ValidateIssuer = true, ValidateAudience = true, RequireExpirationTime = true,
                 ValidIssuer = issuer, ValidAudience = "korenet-internal-approval",
-                ValidateIssuerSigningKey = true, IssuerSigningKey = new RsaSecurityKey(rsa),
+                ValidateIssuerSigningKey = true,
+                // The imported RSA instance is disposed at the end of this call. A
+                // cached provider can retain it and fail subsequent checks of this key.
+                IssuerSigningKey = new RsaSecurityKey(rsa)
+                {
+                    CryptoProviderFactory = new CryptoProviderFactory { CacheSignatureProviders = false }
+                },
                 ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
                 ClockSkew = TimeSpan.Zero, ValidateLifetime = true
             }, out var valid);

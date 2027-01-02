@@ -40,6 +40,35 @@ public class UniversalLickRs256Tests
     }
 
     [Fact]
+    public async Task ValidateMultiSignature_AcceptsGeneratedSignatures_AndRejectsTamperedPayload()
+    {
+        var service = BuildService();
+        var signatures = new System.Collections.Generic.List<Common.Fabric.Models.LickSignature>();
+        const string payload = "{\"reportId\":\"test-report\"}";
+        foreach (var signerId in new[] { "test-a", "test-b", "test-c" })
+        {
+            var generated = await service.GenerateLickSignatureAsync(payload, signerId);
+            Assert.True(generated.Success);
+            signatures.Add(new Common.Fabric.Models.LickSignature
+            {
+                Payload = payload,
+                Signature = generated.Signature!,
+                SignerId = signerId,
+                Timestamp = generated.Timestamp
+            });
+        }
+
+        var valid = await service.ValidateMultiSignatureAsync(signatures, 3);
+        Assert.True(valid.IsValid);
+        Assert.Equal(3, valid.ValidSignatures);
+
+        signatures[0].Payload = "{\"reportId\":\"tampered\"}";
+        var rejected = await service.ValidateMultiSignatureAsync(signatures, 3);
+        Assert.False(rejected.IsValid);
+        Assert.Equal(2, rejected.ValidSignatures);
+    }
+
+    [Fact]
     public async Task ValidateLickSignature_Rs256_FlagGated_And_HmacUnaffected()
     {
         var originalFlag = Environment.GetEnvironmentVariable(AcceptFlag);

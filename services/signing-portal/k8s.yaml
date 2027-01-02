@@ -81,7 +81,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: signing-approval-keys
-              key: portal-private.pem
+              key: SIGNING_APPROVAL_PRIVATE_KEY
               optional: true
         - name: IRON_SHEIKH_APPROVAL_PUBLIC_KEY
           valueFrom:
@@ -89,6 +89,10 @@ spec:
               name: signing-approval-keys
               key: iron-sheikh-public.pem
               optional: true
+        # Must be an API build that serves /api/Approval/signing-queue and
+        # /api/Approval/internal-approval, or Inbox and override stop working.
+        - name: KORENET_API_BASE
+          value: "http://korenet-api.korenet.svc:8080"
         - name: APPROVAL_WORKFLOW_URL
           value: "https://admin.korenet.cloud/approvals-console"
         - name: SIGNING_STORE_PATH

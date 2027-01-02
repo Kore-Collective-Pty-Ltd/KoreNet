@@ -77,6 +77,7 @@ import { CARD_REGISTRY_TOOLS, readCardRegistry, requireCardRegistryRead, type Ca
 import { extractMcpRead } from './managementRead.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
+import { ADMIN_TOOLS, ADMIN_TOOL_SPECS, dispatchAdminTool, type AdminDeps } from './sovereignAdmin.js';
 import {
   createPayrollCrmReader,
   payrollCrmConfigured,
@@ -580,6 +581,23 @@ async function gatewayRequest(method: 'GET' | 'POST', path: string, body: unknow
   } catch {
     return { raw: text };
   }
+}
+
+
+// Sovereign admin tool surface (KN-NEXUS-QT-001): live dependencies are the
+// same authenticated channels the rest of this server uses — no parallel path.
+function adminDeps(): AdminDeps {
+  return {
+    fleetMcp: (server, method, params, correlationId) => fleetMcpCallOnce(server, method, params, correlationId),
+    gatewayRequest: (method, path, body, correlationId) => gatewayRequest(method, path, body, correlationId),
+    agentMailPost,
+    agentMailFeed: async (correlationId) => {
+      const reply = await benjiiDelegateGet('/api/v1/agent-mail/inbox', correlationId);
+      const payload = (reply.payload ?? {}) as Record<string, unknown>;
+      return Array.isArray(payload['changes']) ? (payload['changes'] as unknown[]) : [];
+    },
+    agentMailboxStore,
+  };
 }
 
 async function discoverGateway(correlationId: string) {
@@ -1911,6 +1929,14 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  const delivered = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
+    mailboxPersisted: Boolean(delivered.persisted && delivered.value?.persisted),
+    recipientAcknowledged: false };
+  if (!delivered.persisted || !delivered.value?.persisted)
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted but durable delivery update unverified; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN', delivery });
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
@@ -2226,9 +2252,8 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
-
-  const palette = process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true'
-    ? prepareHubToolPalette(mcpServer) : undefined;
+  const dynamicHub = process.env.MCP_HUB_DYNAMIC_ENABLED === 'true';
+  const palette = dynamicHub ? prepareHubToolPalette(mcpServer) : undefined;
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -2273,7 +2298,7 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2283,7 +2308,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(
@@ -3541,6 +3566,37 @@ function createMcpServer(): McpServer {
     }
   );
 
+  // ── Sovereign admin surface (KN-NEXUS-QT-001): 28 governed tools ────────
+  // The MCP SDK tool() only accepts a raw Zod shape; union every admin arg key
+  // as unknown so inputs reach dispatchAdminTool, which strictly validates them.
+  const adminRawShape: Record<string, z.ZodTypeAny> = { correlationId: z.string().uuid().optional() };
+  for (const adminTool of ADMIN_TOOLS) {
+    for (const key of Object.keys(ADMIN_TOOL_SPECS[adminTool].props)) {
+      if (!(key in adminRawShape)) adminRawShape[key] = z.unknown().optional();
+    }
+  }
+  for (const adminTool of ADMIN_TOOLS) {
+    const spec = ADMIN_TOOL_SPECS[adminTool];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (mcpServer.tool as any)(
+      adminTool,
+      spec.desc,
+      adminRawShape,
+      async (args: Record<string, unknown>) => {
+        const corrId = typeof args['correlationId'] === 'string' && z.string().uuid().safeParse(args['correlationId']).success
+          ? args['correlationId'] : uuidv4();
+        return tool(adminTool, corrId, async () => {
+          const isMutation = /apply|rollback/.test(adminTool);
+          const payload = await dispatchAdminTool(adminTool, args, corrId, adminDeps(), callerContext.getStore());
+          return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', adminTool,
+            isMutation ? 'GATED_MUTATION' : 'ALLOW_READ',
+            'sovereign admin tool — durable plan ledger + governed downstreams; mutations require exact confirm phrase and verified scope',
+            payload);
+        });
+      }
+    );
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.status', 'Node Desk status, nativeRouting definitions and exact allowedCombinations. Check before requesting a crossing.',
     { correlationId: z.string().uuid().optional() },
@@ -3703,7 +3759,7 @@ function createMcpServer(): McpServer {
     });
 
   palette?.install({
-    enabled: true,
+    enabled: dynamicHub,
     discover: async (server, cursor, correlationId) => {
       if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
       const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
@@ -3963,6 +4019,13 @@ async function goLiveDispatch(name:string,args:Record<string,unknown>,corrId:str
 }
 
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
+  if ((ADMIN_TOOLS as readonly string[]).includes(name)) {
+    const isMutation = /apply|rollback/.test(name);
+    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', name,
+      isMutation ? 'GATED_MUTATION' : 'ALLOW_READ',
+      'sovereign admin tool — durable plan ledger + governed downstreams; mutations require exact confirm phrase and verified scope',
+      await dispatchAdminTool(name, args, corrId, adminDeps(), callerContext.getStore()));
+  }
   if (name.startsWith('entra.entitlement.')) {
     const readOnly = ['entra.entitlement.discover', 'entra.entitlement.status', 'entra.entitlement.plan', 'entra.entitlement.validate', 'entra.entitlement.approval_status', 'entra.entitlement.reconcile', 'entra.entitlement.audit'].includes(name);
     return toolResult(
@@ -4253,6 +4316,7 @@ const REST_TOOLS = [
   'payroll.roster_summary', 'payroll.policy_summary', 'payroll.gross_preview',
   'payroll.reconcile_statutory_draft', 'payroll.evidence_checklist',
   ...Object.keys(REST_FLEET),
+  ...ADMIN_TOOLS,
 ];
 
 // ---------------------------------------------------------------------------
@@ -4592,6 +4656,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'm365.copilot_used': { desc: 'Copilot used-documents signals (read)', props: { args: { type: 'object', additionalProperties: true } } },
   'm365.copilot_trending': { desc: 'Copilot trending-documents signals (read)', props: { args: { type: 'object', additionalProperties: true } } },
   'm365.copilot_shared': { desc: 'Copilot shared-documents signals (read)', props: { args: { type: 'object', additionalProperties: true } } },
+  ...ADMIN_TOOL_SPECS,
 };
 
 function openApiDoc() {
