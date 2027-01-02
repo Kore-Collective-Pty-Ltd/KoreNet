@@ -1,6 +1,6 @@
 # MessagingRail.Adapters.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2027-01-02T08:10:41.759772+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,9 +11,9 @@
 | Category | middleware-adapter |
 | Family | unclassified |
 | Path | `MessagingRail.Adapters.Module.Tests` |
-| Files / size | 6 / 29454 B |
+| Files / size | 6 / 29632 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
-| Dependencies | common.fabric |
+| Dependencies | none detected |
 | Academy families | settlement-card-rails |
 | OmegaFinal mechanism | indexed-only |
 | Completion | 100.0% |

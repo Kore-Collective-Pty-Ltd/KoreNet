@@ -1,6 +1,6 @@
 # shared
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2027-01-02T08:10:41.759772+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | platform |
 | Family | unclassified |
 | Path | `services/shared` |
-| Files / size | 124 / 1977847 B |
+| Files / size | 124 / 1972384 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |

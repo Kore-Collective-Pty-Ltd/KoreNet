@@ -512,7 +512,7 @@ def test_asyncpg_crm_reader_issues_only_the_read_only_select():
                 }
             ]
 
-    reader = shadow_portal.AsyncpgCrmPaymentReader(CrmConnection())
+    reader = shadow_portal.AsyncSqlCrmPaymentReader(CrmConnection())
     asyncio.run(reader.load(correlation_id="cid-read"))
 
     assert issued == [CRM_PAYMENTS_READ_SQL]
@@ -537,7 +537,7 @@ def test_asyncpg_crm_reader_quarantines_inexact_amount():
                 }
             ]
 
-    reader = shadow_portal.AsyncpgCrmPaymentReader(CrmConnection())
+    reader = shadow_portal.AsyncSqlCrmPaymentReader(CrmConnection())
     asyncio.run(reader.load(correlation_id="cid-q", causation_id="cause-q"))
 
     assert reader.records() == []

@@ -1,6 +1,6 @@
 # Stp.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2027-01-02T08:10:41.759772+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,9 +11,9 @@
 | Category | test |
 | Family | unclassified |
 | Path | `Stp.Module.Tests` |
-| Files / size | 6 / 86421 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
-| Dependencies | stp.module |
+| Files / size | 4 / 58523 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Dependencies | none detected |
 | Academy families | core-platform |
 | OmegaFinal mechanism | indexed-only |
 | Completion | 100.0% |

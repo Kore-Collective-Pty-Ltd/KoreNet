@@ -86,10 +86,10 @@ def test_asyncpg_reader_quarantines_invalid_source_amount():
             ]
 
     from korenet_infrastructure.reconciliation.payments_convergence import (
-        AsyncpgPaymentStoreReader,
+        AsyncSqlPaymentStoreReader,
     )
 
-    reader = AsyncpgPaymentStoreReader(SourceConnection())
+    reader = AsyncSqlPaymentStoreReader(SourceConnection())
     asyncio.run(reader.load(correlation_id="cid", causation_id="cause"))
 
     assert all(reader.records(store) == [] for store in Store)

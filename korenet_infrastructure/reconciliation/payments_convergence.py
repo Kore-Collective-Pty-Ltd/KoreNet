@@ -161,8 +161,8 @@ class InvalidPaymentAmountError(ValueError):
 class PaymentStoreReader(Protocol):
     """Read-only source of payment records per store.
 
-    Implementations MUST perform read-only queries only; tests use an
-    in-memory fake.
+    Implementations MUST perform read-only queries only. The async-SQL adapter
+    lives in :class:`AsyncSqlPaymentStoreReader`; tests use an in-memory fake.
     """
 
     def records(self, store: Store) -> Sequence[PaymentRecord]: ...
@@ -830,3 +830,173 @@ def publish_shadow_projection(
             ) from exc
 
     return events
+
+
+# --------------------------------------------------------------------------- #
+#  Async SQL reader (READ-ONLY). Optional dependency; guarded import.     #
+# --------------------------------------------------------------------------- #
+
+_STORE_QUERIES: Mapping[Store, str] = {
+    Store.CORE: (
+        "SELECT uetr, status, amount, currency, payment_id, kore_id, "
+        "settlement_reference, corridor_code FROM dbo.transactions "
+        "WHERE uetr IS NOT NULL AND uetr <> ''"
+    ),
+    Store.SETTLEMENT: (
+        "SELECT uetr, settlement_status AS status, amount, currency, payment_id, "
+        "NULL AS kore_id, settlement_reference, NULL AS corridor_code "
+        "FROM dbo.settlement_transactions WHERE uetr IS NOT NULL AND uetr <> ''"
+    ),
+    Store.FINALITY: (
+        'SELECT "Uetr" AS uetr, NULL AS status, "AmountMinorUnits" AS amount, '
+        '"Currency" AS currency, NULL AS payment_id, "KoreId" AS kore_id, '
+        'NULL AS settlement_reference, "Corridor" AS corridor_code '
+        "FROM ledger_finality.transactions "
+        'WHERE "Uetr" IS NOT NULL AND "Uetr" <> \'\''
+    ),
+    Store.SA: (
+        "SELECT uetr, status, amount, currency, NULL AS payment_id, kore_id, "
+        "settlement_reference, NULL AS corridor_code "
+        "FROM payments_sa.transactions WHERE uetr IS NOT NULL AND uetr <> ''"
+    ),
+}
+
+
+class AsyncSqlPaymentStoreReader:
+    """Read-only reader that materialises records via the async SQL connection.
+
+    Usage (caller owns the connection lifecycle):
+        rows = await reader.load()   # runs the four read-only SELECTs
+        report = reconcile(reader)
+    """
+
+    def __init__(self, connection) -> None:  # connection: async SQL connection
+        self._conn = connection
+        self._cache: dict[Store, list[PaymentRecord]] = {}
+        self._quarantined: list[QuarantinedPaymentRecord] = []
+
+    async def load(
+        self,
+        *,
+        correlation_id: str | None = None,
+        causation_id: str | None = None,
+    ) -> None:
+        correlation_id = correlation_id or str(uuid.uuid4())
+        causation_id = causation_id or correlation_id
+        self._quarantined = []
+        for store, sql in _STORE_QUERIES.items():
+            rows = await self._conn.fetch(sql)
+            recs: list[PaymentRecord] = []
+            for row in rows:
+                amount = None
+                if row["amount"] is not None:
+                    try:
+                        amount = parse_money(row["amount"])
+                    except ValueError:
+                        self._quarantined.append(
+                            QuarantinedPaymentRecord(
+                                store=store,
+                                uetr=str(row["uetr"]),
+                                metadata=settlement_error_metadata(
+                                    component="payments-convergence",
+                                    error_code=INVALID_AMOUNT_ERROR_CODE,
+                                    event="PAYMENT_SOURCE_ROW_QUARANTINED",
+                                    source_store=store,
+                                    correlation_id=correlation_id,
+                                    causation_id=causation_id,
+                                ),
+                            )
+                        )
+                        continue
+
+                def _s(col):
+                    return str(row[col]) if row[col] is not None else None
+
+                recs.append(
+                    PaymentRecord(
+                        uetr=str(row["uetr"]),
+                        store=store,
+                        status=_s("status"),
+                        amount=amount,
+                        currency=_s("currency"),
+                        payment_id=_s("payment_id"),
+                        kore_id=_s("kore_id"),
+                        settlement_reference=_s("settlement_reference"),
+                        corridor_code=_s("corridor_code"),
+                    )
+                )
+            self._cache[store] = recs
+
+    def records(self, store: Store) -> Sequence[PaymentRecord]:
+        return self._cache.get(store, [])
+
+    @property
+    def quarantined(self) -> tuple[QuarantinedPaymentRecord, ...]:
+        return tuple(self._quarantined)
+
+
+class AsyncSqlCrmPaymentReader:
+    """Read-only reader for live ``crm_payments`` in the separate korenet_crm database.
+
+    The connection is owned by the caller and is expected to be opened against the
+    CRM database. Only :data:`CRM_PAYMENTS_READ_SQL` is issued, and it is validated
+    as read-only before execution, so this reader cannot mutate the CRM island.
+    """
+
+    def __init__(self, connection) -> None:  # connection: async SQL connection
+        self._conn = connection
+        self._cache: list[CrmPaymentRecord] = []
+        self._quarantined: list[QuarantinedPaymentRecord] = []
+
+    async def load(
+        self,
+        *,
+        correlation_id: str | None = None,
+        causation_id: str | None = None,
+    ) -> None:
+        correlation_id = correlation_id or str(uuid.uuid4())
+        causation_id = causation_id or correlation_id
+        self._quarantined = []
+        recs: list[CrmPaymentRecord] = []
+        for row in await self._conn.fetch(assert_read_only_sql(CRM_PAYMENTS_READ_SQL)):
+            amount = None
+            if row["amount"] is not None:
+                try:
+                    amount = parse_money(row["amount"])
+                except ValueError:
+                    self._quarantined.append(
+                        QuarantinedPaymentRecord(
+                            store=CANONICAL_STORE,
+                            uetr=str(row["uetr"]),
+                            metadata=settlement_error_metadata(
+                                component="crm-shadow-projection",
+                                error_code=INVALID_AMOUNT_ERROR_CODE,
+                                event="CRM_SOURCE_ROW_QUARANTINED",
+                                source_store=CANONICAL_STORE,
+                                correlation_id=correlation_id,
+                                causation_id=causation_id,
+                            ),
+                        )
+                    )
+                    continue
+
+            def _s(col):
+                return str(row[col]) if row[col] is not None else None
+
+            recs.append(
+                CrmPaymentRecord(
+                    uetr=str(row["uetr"]),
+                    status=_s("status"),
+                    amount=amount,
+                    currency=_s("currency"),
+                    payment_ref=_s("payment_ref"),
+                )
+            )
+        self._cache = recs
+
+    def records(self) -> Sequence[CrmPaymentRecord]:
+        return self._cache
+
+    @property
+    def quarantined(self) -> tuple[QuarantinedPaymentRecord, ...]:
+        return tuple(self._quarantined)

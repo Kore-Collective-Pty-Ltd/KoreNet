@@ -1,17 +1,17 @@
 # identity
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2027-01-02T08:10:41.759772+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00376 |
+| Module ID | KORE-MOD-00377 |
 | Kind | infrastructure-package |
 | Category | identity |
 | Family | unclassified |
 | Path | `Infrastructure/identity` |
-| Files / size | 12 / 13817 B |
+| Files / size | 12 / 13785 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | none detected |
 | Academy families | identity-signing-access |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/identity`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00376` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00377` for the full
 evidence map backing every truth state above.
