@@ -412,6 +412,14 @@
     "accountName": "Provisioned SOV-EMIRATESXX-M-TREASURY (CREDIT leg mirror)",
     "accountType": "TREASURY",
     "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+   },
+   "3708501517102": {
+    "vaultId": "MEBLAEAD-TENANT-ACC-3708501517102",
+    "accountName": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "accountType": "CUSTOMER",
+    "currency": "AED",
+    "iban": "AE100340003708501517102",
+    "evidence": "provisioned 2026-12-31 for corridor reroute of ECR/DN26006902/26 (owner-directed)"
    }
   }
  },
@@ -3078,6 +3086,13 @@
     "accountName": "Provisioned SOV-EBILAEAD-M-TREASURY (CREDIT leg mirror)",
     "accountType": "TREASURY",
     "evidence": "auto-provisioned 2026-12-20 for USETTL bank_post leg"
+   },
+   "ROYAL-VAULT-LIQ-AED": {
+    "vaultId": "EMIRATESNBD-ACC-ROYAL-VAULT-LIQ-AED",
+    "accountName": "KoreNet royal liquidity backing reserve - AED",
+    "accountType": "TREASURY",
+    "currency": "AED",
+    "evidence": "provisioned 2026-12-31 float-guard backing reserve for crossing XNG-MYBC7F6T-000F8DFD (owner-directed)"
    }
   }
  },

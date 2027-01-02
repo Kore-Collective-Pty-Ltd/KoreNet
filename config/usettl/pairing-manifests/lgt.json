@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-LGTBLI22-KORE-LI-001",
   "bankNodeId": "lgt",
   "edgeNodeId": "agent-lgt",

@@ -1,0 +1,256 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const {
+  ADMIN_TOOLS, ADMIN_TOOL_SPECS, dispatchAdminTool,
+  gatewayRegistryList, gatewayRegistryGet, gatewayRegistryValidate,
+  classificationRepairPlan, classificationRepairApply, classificationInspect,
+  ledgerProvisionPlan, fleetResponseReconcilePlan,
+  CLASSIFICATION_STATES,
+} = require('../dist/sovereignAdmin.js');
+const { NodeDeskCrossingStore } = require('../dist/nodeDeskCrossingStore.js');
+
+function storeFixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'admin-store-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const old = process.env.SOVEREIGN_ADMIN_STORE_DIR;
+  process.env.SOVEREIGN_ADMIN_STORE_DIR = root;
+  t.after(() => { if (old === undefined) delete process.env.SOVEREIGN_ADMIN_STORE_DIR; else process.env.SOVEREIGN_ADMIN_STORE_DIR = old; });
+  return root;
+}
+
+const writeCaller = {
+  authenticationMethod: 'entra-oauth',
+  authenticatedPrincipal: 'synthetic-operator',
+  verifiedClaims: {
+    tid: 'c44685be-fd01-4433-a3b6-c46d3e11b82c',
+    oid: '11111111-1111-4111-8111-111111111111',
+    azp: '22222222-2222-4222-8222-222222222222',
+    scp: 'KoreNet.Read KoreNet.Write',
+    exp: Math.floor(Date.now() / 1000) + 120,
+  },
+};
+const readOnlyCaller = { ...writeCaller, verifiedClaims: { ...writeCaller.verifiedClaims, scp: 'KoreNet.Read' } };
+
+const fakeCatalogueDeps = {
+  fleetMcp: async () => ({ result: { tools: [{ name: 'a' }] } }),
+  gatewayRequest: async (m, p) => {
+    if (p === '/api/v1/mcp') return { mcpServers: [{ server: 'korenet' }] };
+    if (p === '/api/v1/controlplane') return { controlPlanes: [{ key: 'sentinel' }] };
+    return {};
+  },
+};
+
+test('all 28 admin tools are declared with specs and dispatch coverage', async () => {
+  assert.equal(ADMIN_TOOLS.length, 28);
+  for (const name of ADMIN_TOOLS) {
+    assert.ok(ADMIN_TOOL_SPECS[name], name);
+    assert.ok(/^[a-z]+\.[a-z_.]+$/.test(name), name);
+  }
+  for (const name of Object.keys(ADMIN_TOOL_SPECS)) assert.ok(ADMIN_TOOLS.includes(name));
+});
+
+test('registry list/get/validate expose canonical declarations honestly', async () => {
+  const list = gatewayRegistryList();
+  assert.equal(list.expected, list.canonical.length);
+  assert.ok(list.canonical.some(e => e.key === 'sovereign-gateway'));
+  assert.equal(gatewayRegistryGet('ledger').entry.key, 'ledger');
+  assert.throws(() => gatewayRegistryGet('invented-gateway'), /not in the canonical registry/);
+  const v = gatewayRegistryValidate();
+  assert.equal(v.valid, true);
+  assert.equal(v.findings.length, 0);
+});
+
+test('discovery probe reports unreachable servers without fabricating health', async () => {
+  const deps = { ...fakeCatalogueDeps, fleetMcp: async () => { throw new Error('connection refused'); } };
+  const probe = await dispatchAdminTool('gateways.discovery.probe', { server: 'ledger' }, randomUUID(), deps);
+  assert.equal(probe.results[0].status, 'UNREACHABLE');
+  assert.equal(probe.authenticatedDiscovery ?? true, true); // envelope level
+  assert.equal(probe.results[0].toolCount, undefined);
+});
+
+test('reconcile plan computes missing/unexpected/duplicates and persists', async (t) => {
+  storeFixture(t);
+  const { plan, parity, persisted } = await dispatchAdminTool('gateways.reconcile.plan', {}, randomUUID(), fakeCatalogueDeps, writeCaller);
+  assert.equal(persisted, true);
+  assert.ok(parity.missing.length > 0); // only 2 of 44 observed in fixture
+  assert.deepEqual(parity.duplicates, []);
+  assert.ok(plan.operations.some(o => o.op === 'REGISTER_MISSING' && o.server === 'ledger'));
+  assert.equal(plan.state, 'PLANNED');
+  // status reads back the same plan + live parity
+  const status = await dispatchAdminTool('gateways.reconcile.status', { planId: plan.reference }, randomUUID(), fakeCatalogueDeps);
+  assert.equal(status.plan.reference, plan.reference);
+});
+
+test('reconcile apply enforces Write scope, exact phrase and honest blocker', async (t) => {
+  storeFixture(t);
+  const { plan } = await dispatchAdminTool('gateways.reconcile.plan', {}, randomUUID(), fakeCatalogueDeps, writeCaller);
+  // read-only caller cannot apply
+  await assert.rejects(
+    dispatchAdminTool('gateways.reconcile.apply', { planId: plan.reference, confirm: `CONFIRM GATEWAYS RECONCILE APPLY: ${plan.reference}` }, randomUUID(), fakeCatalogueDeps, readOnlyCaller),
+    /KoreNet.Write/);
+  // wrong phrase
+  await assert.rejects(
+    dispatchAdminTool('gateways.reconcile.apply', { planId: plan.reference, confirm: 'CONFIRM' }, randomUUID(), fakeCatalogueDeps, writeCaller),
+    /Confirmation required/);
+  // correct phrase, no governed channel -> BLOCKED, never fabricated DELEGATED
+  delete process.env.SOVEREIGN_GATEWAY_ADMIN_URL;
+  const applied = await dispatchAdminTool('gateways.reconcile.apply', { planId: plan.reference, confirm: `CONFIRM GATEWAYS RECONCILE APPLY: ${plan.reference}` }, randomUUID(), fakeCatalogueDeps, writeCaller);
+  assert.equal(applied.state, 'BLOCKED');
+  assert.match(applied.blocker, /NO_GOVERNED_APPLY_CHANNEL/);
+  assert.equal(applied.delegated, false);
+});
+
+test('reconcile rollback requires an applied plan and its own phrase', async (t) => {
+  storeFixture(t);
+  const { plan } = await dispatchAdminTool('gateways.reconcile.plan', {}, randomUUID(), fakeCatalogueDeps, writeCaller);
+  await assert.rejects(
+    dispatchAdminTool('gateways.reconcile.rollback', { planId: plan.reference, confirm: `CONFIRM GATEWAYS RECONCILE ROLLBACK: ${plan.reference}` }, randomUUID(), fakeCatalogueDeps, writeCaller),
+    /nothing applied to roll back/);
+});
+
+test('drift detect reports parity facts, not deployment health', async () => {
+  const drift = await dispatchAdminTool('gateways.drift.detect', {}, randomUUID(), fakeCatalogueDeps);
+  assert.equal(drift.drifted, true);
+  assert.ok(drift.missing.includes('korevaults'));
+  assert.equal(drift.liveCatalogueDigest.length, 64);
+});
+
+test('certification verify: registered and reachable vs unregistered', async () => {
+  const ok = await dispatchAdminTool('gateways.certification.verify', { server: 'korenet' }, randomUUID(), fakeCatalogueDeps);
+  assert.equal(ok.certified, true);
+  const missing = await dispatchAdminTool('gateways.certification.verify', { server: 'not-a-gateway' }, randomUUID(), fakeCatalogueDeps);
+  assert.equal(missing.status, 'NOT_IN_CANONICAL_REGISTRY');
+});
+
+test('classification model: all 12 states, no off-model states', () => {
+  assert.equal(CLASSIFICATION_STATES.length, 12);
+  for (const s of ['PLANNED', 'SHADOW', 'SIMULATION', 'PRODUCTION_EXECUTION', 'INDEPENDENTLY_VERIFIED']) {
+    assert.ok(CLASSIFICATION_STATES.includes(s));
+  }
+});
+
+test('classification repair demotes conflicting shadow+production, never relabels simulation', async (t) => {
+  storeFixture(t);
+  const observations = [
+    // conflicting: shadow + production, no execution evidence -> demote production
+    { reference: 'op-shadow-live', states: ['SHADOW', 'PRODUCTION_EXECUTION'], evidence: [] },
+    // conflicting but with execution evidence -> keep production, drop shadow
+    { reference: 'op-real', states: ['SHADOW', 'PRODUCTION_EXECUTION', 'DELIVERED'], evidence: [{ kind: 'delivery_receipt', ref: 'r1' }] },
+    // consistent -> skipped
+    { reference: 'op-clean', states: ['PLANNED', 'DISPATCHED'], evidence: [] },
+    // verified without completion -> corrected
+    { reference: 'op-badverify', states: ['INDEPENDENTLY_VERIFIED'], evidence: [] },
+  ];
+  const { plan, correctionCount, skippedConsistent } = await dispatchAdminTool(
+    'orchestration.classification.repair.plan', { observations }, randomUUID(), {}, writeCaller);
+  assert.equal(correctionCount, 3);
+  assert.equal(skippedConsistent, 1);
+  const demoted = plan.operations.find(o => o.reference === 'op-shadow-live');
+  assert.ok(!demoted.correctedStates.includes('PRODUCTION_EXECUTION'));
+  assert.ok(demoted.correctedStates.includes('SHADOW'));
+  const kept = plan.operations.find(o => o.reference === 'op-real');
+  assert.ok(kept.correctedStates.includes('PRODUCTION_EXECUTION'));
+  assert.ok(!kept.correctedStates.includes('SHADOW'));
+  // apply appends corrections with lineage, preserving prior states
+  await assert.rejects(
+    dispatchAdminTool('orchestration.classification.repair.apply', { planId: plan.reference, confirm: 'wrong' }, randomUUID(), {}, writeCaller),
+    /Confirmation required/);
+  const applied = await dispatchAdminTool(
+    'orchestration.classification.repair.apply',
+    { planId: plan.reference, confirm: `CONFIRM CLASSIFICATION REPAIR APPLY: ${plan.reference}` },
+    randomUUID(), {}, writeCaller);
+  assert.equal(applied.applied, 3);
+  const inspected = classificationInspect({ reference: 'op-shadow-live' });
+  assert.deepEqual(inspected.consistency.consistent, true);
+  const lineage = inspected.record.lineage;
+  assert.ok(lineage.some(e => e.event === 'CLASSIFICATION_CORRECTION'));
+});
+
+test('fleet response inspect is honest when store or feed absent', async () => {
+  const r1 = await dispatchAdminTool('fleet.response.inspect', {}, randomUUID(), {});
+  assert.equal(r1.storeAvailable, false);
+});
+
+test('fleet response plan finds failed outbound and skips redelivery of unacked', async (t) => {
+  storeFixture(t);
+  const mailbox = fs.mkdtempSync(path.join(os.tmpdir(), 'mbx-'));
+  t.after(() => fs.rmSync(mailbox, { recursive: true, force: true }));
+  const mbx = new NodeDeskCrossingStore(mailbox);
+  // One delivered-unacked, one failed
+  const { upsertAgentMailMessage } = require('../dist/agentMailbox.js');
+  upsertAgentMailMessage(mbx, { dedupKey: 'a', direction: 'outbound', kind: 'agent-message', to: 'bob', from: 'test', correlationId: randomUUID(), body: 'm1', feedHttpStatus: 200 });
+  upsertAgentMailMessage(mbx, { dedupKey: 'b', direction: 'outbound', kind: 'agent-message', to: 'benjii', from: 'test', correlationId: randomUUID(), body: 'm2', feedHttpStatus: 500 });
+  const deps = { agentMailboxStore: mbx };
+  const { plan, candidateCount, unackedStillWaiting } = fleetResponseReconcilePlan(deps, writeCaller);
+  assert.equal(candidateCount, 1); // only FAILED is a candidate
+  assert.equal(unackedStillWaiting, 1); // DELIVERED not redispatched
+  // apply requires write scope + phrase; redelivery uses same dedupKey (idempotent)
+  await assert.rejects(
+    dispatchAdminTool('fleet.response.reconcile.apply', { planId: plan.reference, confirm: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` }, randomUUID(), deps, readOnlyCaller),
+    /KoreNet.Write/);
+  const posts = [];
+  deps.agentMailPost = async (c, k, v) => { posts.push({ k, v }); return { httpStatus: 200, payload: {} }; };
+  const applied = await dispatchAdminTool('fleet.response.reconcile.apply',
+    { planId: plan.reference, confirm: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` }, randomUUID(), deps, writeCaller);
+  assert.equal(applied.results[0].action, 'REDELIVERED');
+  assert.equal(posts.length, 1);
+  // second apply refuses (plan already applied)
+  await assert.rejects(
+    dispatchAdminTool('fleet.response.reconcile.apply', { planId: plan.reference, confirm: `CONFIRM FLEET RESPONSE APPLY: ${plan.reference}` }, randomUUID(), deps, writeCaller),
+    /not applicable/);
+});
+
+test('ledger provision rejects financial artifacts at plan time', async (t) => {
+  storeFixture(t);
+  for (const bad of ['financial_balance', 'ledger_posting', 'new_authoritative_ledger', 'postgresql_dependency', 'external_bank_recognition']) {
+    await assert.rejects(
+      dispatchAdminTool('ledger.provision.plan', {
+        namespace: 'tenant-a',
+        steps: [{ artifact: 'tenant_namespace', name: 'n', target: `create ${bad}` }],
+      }, randomUUID(), {}, writeCaller),
+      /forbidden artifact/);
+  }
+  const { plan } = await dispatchAdminTool('ledger.provision.plan', {
+    namespace: 'tenant-a',
+    steps: [{ artifact: 'tenant_namespace', name: 'ns-a', target: 'aks/korenet-ledger' },
+      { artifact: 'truth_mesh', name: 'tm', target: 'ledger-truth-mesh' }],
+  }, randomUUID(), {}, writeCaller);
+  assert.equal(plan.state, 'PLANNED');
+  // apply without channel -> honest BLOCKED, requires exact phrase
+  const applied = await dispatchAdminTool('ledger.provision.apply',
+    { planId: plan.reference, confirm: `CONFIRM LEDGER PROVISION APPLY: ${plan.reference}` }, randomUUID(), {}, writeCaller);
+  assert.equal(applied.state, 'BLOCKED');
+  // verify is honest: not delegated -> NOT_VERIFIED
+  const v = await dispatchAdminTool('ledger.provision.verify', { planId: plan.reference }, randomUUID(), {});
+  assert.equal(v.verified, false);
+});
+
+test('admin execution plan requires registered typed operations and returns the approval package', async (t) => {
+  storeFixture(t);
+  const { plan, requiredApproval } = await dispatchAdminTool('admin.execution.plan',
+    { operationType: 'ARGO_RECONCILIATION_SUSPEND', parameters: { action: 'SUSPEND' } }, randomUUID(), {}, writeCaller);
+  assert.equal(requiredApproval.confirmationPhrase, 'CONFIRM RUNBOOK EXECUTION: RB-ARGO-RECONCILIATION-CONTROL-001');
+  assert.equal(requiredApproval.parametersSha256.length, 64);
+  await assert.rejects(
+    dispatchAdminTool('admin.execution.plan', { operationType: 'UNRESTRICTED_SHELL' }, randomUUID(), {}, writeCaller));
+  // apply without the full signed envelope fails closed
+  await assert.rejects(
+    dispatchAdminTool('admin.execution.apply', { execution: {} }, randomUUID(), {}, writeCaller));
+});
+
+test('mutations reject shared-bearer identity (no delegated scope)', async (t) => {
+  storeFixture(t);
+  const shared = { authenticationMethod: 'shared-bearer', authenticatedPrincipal: 'chatgpt-plugin' };
+  const { plan } = await dispatchAdminTool('gateways.reconcile.plan', {}, randomUUID(), fakeCatalogueDeps, shared);
+  await assert.rejects(
+    dispatchAdminTool('gateways.reconcile.apply', { planId: plan.reference, confirm: `CONFIRM GATEWAYS RECONCILE APPLY: ${plan.reference}` }, randomUUID(), fakeCatalogueDeps, shared),
+    /KoreNet.Write/);
+});
+
+test('unknown admin tool names fail closed', async () => {
+  await assert.rejects(dispatchAdminTool('gateways.invented', {}, randomUUID(), {}), /Unknown admin tool/);
+});

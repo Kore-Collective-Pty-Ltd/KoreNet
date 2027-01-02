@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-SLIBZAJJ-KORE-ZA-001",
   "bankNodeId": "stanlib",
   "edgeNodeId": "agent-stanlib",

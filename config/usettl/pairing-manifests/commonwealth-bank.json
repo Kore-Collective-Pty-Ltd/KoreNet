@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-CTBAAU2S-KORE-AU-001",
   "bankNodeId": "commonwealth-bank",
   "edgeNodeId": "agent-commonwealth-bank",

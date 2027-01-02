@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-CBOMOMRU-KORE-CENTRAL-OM-001",
   "bankNodeId": "central-bank-oman",
   "edgeNodeId": "agent-central-bank-oman",

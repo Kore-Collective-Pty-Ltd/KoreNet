@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-HSBCHKHH-KORE-HK-001",
   "bankNodeId": "hsbc-hong-kong",
   "edgeNodeId": "agent-hsbc-hong-kong",

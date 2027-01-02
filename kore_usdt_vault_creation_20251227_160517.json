@@ -13,16 +13,15 @@
     "infinity_account_id": "DB-INFINITY-FRANKFURT-MAIN"
   },
   "balances": {
-    "usdt": 166000000000.0,
-    "eth": 20000.0
+    "usdt": 166000000000,
+    "eth": 20000
   },
   "drawdown_transactions": {
     "usdt": "0xefadd1a9a21f4889a39568502028df51c5a1be7f39034fdd94aaa9f0",
     "eth": "0xf87ebbb60bb2437e821761a903658846924861d798e2459da0e9d6a9"
   },
   "eth_wallet": {
-    "address": "0x8c0d816013dfa5064014689a2915689f3eb81a5e",
-    "private_key": null
+    "address": "0x8c0d816013dfa5064014689a2915689f3eb81a5e"
   },
   "blockchain_escrow": {
     "escrow_id": "ESC-KORE-USDT-DB-B82B8226-20251227160516",
@@ -38,7 +37,6 @@
       "wallet_id": "KORESAFE-KORE-USDT-DB-B82B8226-W1",
       "wallet_name": "KoreSafe Wallet 1",
       "address": "0xb8deb91817cdaa7dbc19c9307f5d72f97c022241",
-      "private_key": null,
       "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-1-KORE-USDT-DB-B82B8226",
       "network": "ethereum-mainnet",
       "paired_vault_id": "KORE-USDT-DB-B82B8226",
@@ -71,7 +69,6 @@
       "wallet_id": "KORESAFE-KORE-USDT-DB-B82B8226-W2",
       "wallet_name": "KoreSafe Wallet 2",
       "address": "0x383b6dd65cdd88e658727883b720eac545da09b9",
-      "private_key": null,
       "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-2-KORE-USDT-DB-B82B8226",
       "network": "ethereum-mainnet",
       "paired_vault_id": "KORE-USDT-DB-B82B8226",
@@ -104,7 +101,6 @@
       "wallet_id": "KORESAFE-KORE-USDT-DB-B82B8226-W3",
       "wallet_name": "KoreSafe Wallet 3",
       "address": "0xad447c3a1bdbb5d42ccd4e525e03d9b742c67d81",
-      "private_key": null,
       "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-3-KORE-USDT-DB-B82B8226",
       "network": "ethereum-mainnet",
       "paired_vault_id": "KORE-USDT-DB-B82B8226",
@@ -225,7 +221,7 @@
     "usdt_drawdown": {
       "success": true,
       "transaction_hash": "0xefadd1a9a21f4889a39568502028df51c5a1be7f39034fdd94aaa9f0",
-      "amount": 166000000000.0,
+      "amount": 166000000000,
       "currency": "USDT",
       "network": "ERC20",
       "timestamp": "2025-12-27T16:05:16.663256",
@@ -234,7 +230,7 @@
     "eth_drawdown": {
       "success": true,
       "transaction_hash": "0xf87ebbb60bb2437e821761a903658846924861d798e2459da0e9d6a9",
-      "amount": 20000.0,
+      "amount": 20000,
       "currency": "ETH",
       "network": "ETHEREUM-MAINNET",
       "timestamp": "2025-12-27T16:05:16.729872",
@@ -339,7 +335,6 @@
           "wallet_id": "KORESAFE-KORE-USDT-DB-B82B8226-W1",
           "wallet_name": "KoreSafe Wallet 1",
           "address": "0xb8deb91817cdaa7dbc19c9307f5d72f97c022241",
-          "private_key": null,
           "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-1-KORE-USDT-DB-B82B8226",
           "network": "ethereum-mainnet",
           "paired_vault_id": "KORE-USDT-DB-B82B8226",
@@ -372,7 +367,6 @@
           "wallet_id": "KORESAFE-KORE-USDT-DB-B82B8226-W2",
           "wallet_name": "KoreSafe Wallet 2",
           "address": "0x383b6dd65cdd88e658727883b720eac545da09b9",
-          "private_key": null,
           "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-2-KORE-USDT-DB-B82B8226",
           "network": "ethereum-mainnet",
           "paired_vault_id": "KORE-USDT-DB-B82B8226",
@@ -405,7 +399,6 @@
           "wallet_id": "KORESAFE-KORE-USDT-DB-B82B8226-W3",
           "wallet_name": "KoreSafe Wallet 3",
           "address": "0xad447c3a1bdbb5d42ccd4e525e03d9b742c67d81",
-          "private_key": null,
           "key_vault_reference": "koreconfigsa/secrets/KORESAFE-WALLET-3-KORE-USDT-DB-B82B8226",
           "network": "ethereum-mainnet",
           "paired_vault_id": "KORE-USDT-DB-B82B8226",
@@ -472,7 +465,6 @@
     "eth_wallet": {
       "vault_id": "KORE-USDT-DB-B82B8226",
       "eth_wallet_address": "0x8c0d816013dfa5064014689a2915689f3eb81a5e",
-      "eth_private_key": null,
       "key_vault_reference": "koreconfigsa/secrets/ETH-PRIVATE-KEY-KORE-USDT-DB-B82B8226",
       "timestamp": "2025-12-27T16:05:17.490408"
     }

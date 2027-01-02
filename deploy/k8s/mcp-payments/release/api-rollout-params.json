@@ -1,0 +1,10 @@
+{
+ "image": "korenetsacr.azurecr.io/korenet-api:20261231-paymentobserver1@sha256:c1ad80e96135114d738d31c76b5b94fd16e15c0fa7fa9c599b12ec10e7440327",
+ "rollbackImage": "korenetsacr.azurecr.io/korenet-api:20261231-efresilience3@sha256:2416b781c0daf7b53877a5ded952c413cb2149a72a885ead78415c378d530ec8",
+ "executionIntentObject": {
+  "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+  "requestedAction": "DEPLOY_DEFAULT_KORENET_API",
+  "verificationOnly": false
+ },
+ "execute": true
+}
