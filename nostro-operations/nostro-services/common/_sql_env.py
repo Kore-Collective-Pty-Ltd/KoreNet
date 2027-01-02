@@ -105,7 +105,9 @@ def _reject_retired_sql_endpoint(server: str, port: str = "") -> None:
         or re.search(r"[,:]\s*5432$", server.strip())
         or port.strip() == "5432"
     ):
-        raise RuntimeError("FAIL-CLOSED: retired database endpoint; configure Azure SQL")
+        raise RuntimeError(
+            "FAIL-CLOSED: retired database endpoint; configure Azure SQL"
+        )
 
 
 def to_pyodbc(connstr: str) -> str:
@@ -114,16 +116,21 @@ def to_pyodbc(connstr: str) -> str:
     if not raw:
         raise RuntimeError("to_pyodbc: empty connection string")
     if re.match(r"(?i)^postgres(ql)?://", raw) or (
-        ";" not in raw and re.search(r"(?i)(?:^|\s)host\s*=", raw)
+        ";" not in raw
+        and re.search(r"(?i)(?:^|\s)host\s*=", raw)
         and re.search(r"(?i)\s(?:dbname|user|port|sslmode)\s*=", raw)
     ):
-        raise RuntimeError("FAIL-CLOSED: retired database connection format; configure Azure SQL")
+        raise RuntimeError(
+            "FAIL-CLOSED: retired database connection format; configure Azure SQL"
+        )
 
     parts = _split_ado(raw)
     if re.match(r"(?i)^\s*(driver|dsn)\s*=", raw):
         driver = parts.get("driver", "").strip("{} ")
         if re.search(r"(?i)postgres(ql)?", driver):
-            raise RuntimeError("FAIL-CLOSED: retired database driver; configure Azure SQL")
+            raise RuntimeError(
+                "FAIL-CLOSED: retired database driver; configure Azure SQL"
+            )
         _reject_retired_sql_endpoint(
             parts.get("server") or parts.get("host") or parts.get("data source") or "",
             parts.get("port", ""),
@@ -287,9 +294,10 @@ class _CompatConnection:
 
     def cursor(self, *args, **kwargs):
         factory = kwargs.pop("cursor_factory", None)
-        dict_rows = factory is not None and "dict" in getattr(
-            factory, "__name__", str(factory)
-        ).lower()
+        dict_rows = (
+            factory is not None
+            and "dict" in getattr(factory, "__name__", str(factory)).lower()
+        )
         if args or kwargs:  # named/server-side cursors have no pyodbc analogue
             raise RuntimeError("named/server-side cursors are not supported on pyodbc")
         return _CompatCursor(self._conn.cursor(), dict_rows=dict_rows)
@@ -314,8 +322,9 @@ class _CompatConnection:
     def autocommit(self, value):
         self._conn.autocommit = value
 
-    def set_session(self, readonly: bool | None = None, autocommit: bool | None = None,
-                    **legacy):
+    def set_session(
+        self, readonly: bool | None = None, autocommit: bool | None = None, **legacy
+    ):
         """DB-API ``set_session`` compatibility method. ``readonly`` is advisory: the
         ported scripts are read-only by construction, and SQL Server has no
         session-wide read-only mode; the flag is recorded for audit only."""
@@ -325,9 +334,18 @@ class _CompatConnection:
 
     def set_isolation_level(self, level):
         """pyodbc has no per-connection isolation API; map common levels."""
-        mapping = {0: None, 1: "READ UNCOMMITTED", 2: "READ COMMITTED",
-                   3: "REPEATABLE READ", 4: "SERIALIZABLE"}
-        stmt = mapping.get(level, "READ COMMITTED") if isinstance(level, int) else str(level)
+        mapping = {
+            0: None,
+            1: "READ UNCOMMITTED",
+            2: "READ COMMITTED",
+            3: "REPEATABLE READ",
+            4: "SERIALIZABLE",
+        }
+        stmt = (
+            mapping.get(level, "READ COMMITTED")
+            if isinstance(level, int)
+            else str(level)
+        )
         if stmt:
             self._conn.cursor().execute(
                 f"SET TRANSACTION ISOLATION LEVEL {stmt}"
@@ -347,8 +365,13 @@ class _CompatConnection:
         return getattr(self._conn, name)
 
 
-def connect(connstr: str | None = None, autocommit: bool = False, timeout: int = 30,
-            database: str | None = None, **legacy_kwargs):
+def connect(
+    connstr: str | None = None,
+    autocommit: bool = False,
+    timeout: int = 30,
+    database: str | None = None,
+    **legacy_kwargs,
+):
     """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
 
     ``legacy_kwargs`` swallows legacy connect kwargs that are meaningless
@@ -358,9 +381,17 @@ def connect(connstr: str | None = None, autocommit: bool = False, timeout: int =
     import pyodbc
 
     timeout = int(legacy_kwargs.pop("connect_timeout", timeout) or timeout)
-    dropped = {"sslmode", "options", "keepalives", "keepalives_idle",
-               "keepalives_interval", "keepalives_count", "application_name",
-               "client_encoding", "connect_timeout"}
+    dropped = {
+        "sslmode",
+        "options",
+        "keepalives",
+        "keepalives_idle",
+        "keepalives_interval",
+        "keepalives_count",
+        "application_name",
+        "client_encoding",
+        "connect_timeout",
+    }
     leftover = {k: v for k, v in legacy_kwargs.items() if k not in dropped}
     if leftover:
         raise RuntimeError(
@@ -397,14 +428,31 @@ class _SqlErrors:
     def __getattr__(self, name):
         import pyodbc
 
-        if name in ("IntegrityError", "UniqueViolation", "CheckViolation",
-                    "ForeignKeyViolation", "NotNullViolation"):
+        if name in (
+            "IntegrityError",
+            "UniqueViolation",
+            "CheckViolation",
+            "ForeignKeyViolation",
+            "NotNullViolation",
+        ):
             return pyodbc.IntegrityError
-        if name in ("ProgrammingError", "RaiseException", "UndefinedTable",
-                    "UndefinedColumn", "SyntaxError"):
+        if name in (
+            "ProgrammingError",
+            "RaiseException",
+            "UndefinedTable",
+            "UndefinedColumn",
+            "SyntaxError",
+        ):
             return pyodbc.ProgrammingError
-        if name in ("OperationalError", "InterfaceError", "InternalError",
-                    "DataError", "DatabaseError", "Error", "Warning"):
+        if name in (
+            "OperationalError",
+            "InterfaceError",
+            "InternalError",
+            "DataError",
+            "DatabaseError",
+            "Error",
+            "Warning",
+        ):
             return getattr(pyodbc, name, pyodbc.Error)
         return getattr(pyodbc, name, pyodbc.Error)
 
