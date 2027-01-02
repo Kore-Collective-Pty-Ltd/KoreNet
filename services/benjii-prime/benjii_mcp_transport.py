@@ -3,11 +3,12 @@
 Authentication is enforced by the existing QUEST middleware and the route.
 No dispatch, commit, approval, or execution is available here.
 """
+
 from __future__ import annotations
 
 import json
 import uuid
-from typing import Callable, Any
+from typing import Any, Callable
 
 PROTOCOL = "2025-03-26"
 READS = {
@@ -29,9 +30,17 @@ def gateway_principal(ctx: Any) -> bool:
 
 
 def _schema(name):
-    props = {"correlationId": {"type": "string", "format": "uuid"}} if name == "benjii_mail_evidence" else {}
-    return {"type": "object", "properties": props,
-            "required": list(props), "additionalProperties": False}
+    props = (
+        {"correlationId": {"type": "string", "format": "uuid"}}
+        if name == "benjii_mail_evidence"
+        else {}
+    )
+    return {
+        "type": "object",
+        "properties": props,
+        "required": list(props),
+        "additionalProperties": False,
+    }
 
 
 def _error(rid, code, message):
@@ -40,7 +49,11 @@ def _error(rid, code, message):
 
 def dispatch_rpc(body: Any, reads: dict[str, Callable[..., Any]]):
     """Return (HTTP status, JSON-RPC payload). Valid notifications yield HTTP 202."""
-    if not isinstance(body, dict) or body.get("jsonrpc") != "2.0" or not isinstance(body.get("method"), str):
+    if (
+        not isinstance(body, dict)
+        or body.get("jsonrpc") != "2.0"
+        or not isinstance(body.get("method"), str)
+    ):
         return 400, _error(None, -32600, "Invalid Request")
     rid = body.get("id")
     if "id" not in body:
@@ -52,15 +65,26 @@ def dispatch_rpc(body: Any, reads: dict[str, Callable[..., Any]]):
     if not isinstance(params, dict):
         return 200, _error(rid, -32602, "Invalid params")
     if method == "initialize":
-        result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
-                  "serverInfo": {"name": "benjii-prime", "version": "1.0.0"}}
+        result = {
+            "protocolVersion": PROTOCOL,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "benjii-prime", "version": "1.0.0"},
+        }
     elif method == "ping":
         result = {}
     elif method == "tools/list":
-        result = {"tools": [{"name": name, "description": desc,
-                             "inputSchema": _schema(name),
-                             "annotations": {"readOnlyHint": True, "openWorldHint": False}}
-                            for name, desc in READS.items() if name in reads]}
+        result = {
+            "tools": [
+                {
+                    "name": name,
+                    "description": desc,
+                    "inputSchema": _schema(name),
+                    "annotations": {"readOnlyHint": True, "openWorldHint": False},
+                }
+                for name, desc in READS.items()
+                if name in reads
+            ]
+        }
     elif method == "tools/call":
         name, args = params.get("name"), params.get("arguments", {})
         if not isinstance(name, str) or name not in READS or name not in reads:
@@ -76,10 +100,22 @@ def dispatch_rpc(body: Any, reads: dict[str, Callable[..., Any]]):
                 return 200, _error(rid, -32602, "Canonical correlation UUID required")
         try:
             value = reads[name](args["correlationId"]) if args else reads[name]()
-            result = {"content": [{"type": "text", "text": json.dumps(value, allow_nan=False)}]}
+            result = {
+                "content": [
+                    {"type": "text", "text": json.dumps(value, allow_nan=False)}
+                ]
+            }
         except Exception:
             # Never turn a failed read or absent recipient binding into an ACK.
-            result = {"isError": True, "content": [{"type": "text", "text": "Read unavailable or unauthorized; evidence unknown."}]}
+            result = {
+                "isError": True,
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Read unavailable or unauthorized; evidence unknown.",
+                    }
+                ],
+            }
     else:
         return 200, _error(rid, -32601, "Method not found")
     return 200, {"jsonrpc": "2.0", "id": rid, "result": result}
