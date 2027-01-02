@@ -47,9 +47,12 @@ VISIBILITY_PATHS = ["korenet_portal/visibility_settlements.json",
                     "config/portal/visibility_settlements.json"]
 
 
-def _get(url: str, timeout: int = 20) -> dict:
+def _get(url: str, timeout: int = 20, token: str | None = None) -> dict:
     try:
-        req = urllib.request.Request(url, headers={"Accept": "application/json"})
+        headers = {"Accept": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return {"ok": 200 <= r.status < 400, "status": r.status,
                     "body": json.loads(r.read().decode() or "{}")}
@@ -238,9 +241,10 @@ def phase7() -> dict:
 
 
 def phase8(cid: str) -> dict:
+    pnr_token = os.environ.get("PNR_PREFLIGHT_TOKEN") or os.environ.get("SENTINEL_BEARER")
     checks = {
         "settlements": _get(f"{API_BASE}/api/v1/settlements"),
-        "pnrStatus": _get(f"{PNR_URL}{PNR_PATH}"),
+        "pnrStatus": _get(f"{PNR_URL}{PNR_PATH}", token=pnr_token),
     }
     ok = all(v["ok"] for v in checks.values())
     return {"phase": 8, "name": "post_go_live_verification",
@@ -264,11 +268,12 @@ def main() -> int:
                           "required": REQUIRED_PHRASE}))
         return 3
     if execute:
-        pnr = _get(f"{PNR_URL}{PNR_PATH}")
+        pnr_token = os.environ.get("PNR_PREFLIGHT_TOKEN") or os.environ.get("SENTINEL_BEARER")
+        pnr = _get(f"{PNR_URL}{PNR_PATH}", token=pnr_token)
         body = pnr.get("body") or {}
         state = body.get("state") or body.get("State")
         ks = body.get("killSwitchArmed", body.get("KillSwitchArmed", True))
-        if state not in ("Armed", 1) or ks not in (False, "false"):
+        if state not in ("Armed", 1, "1") or ks not in (False, "false"):
             print(json.dumps({"runbookId": RUNBOOK_ID, "correlationId": cid,
                               "error": "pnr_preflight_not_armed",
                               "pnr": {"state": state, "killSwitchArmed": ks}}))

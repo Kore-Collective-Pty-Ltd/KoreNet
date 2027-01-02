@@ -137,6 +137,15 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
             });
 
             job.Complete(0, 0, 0, 0, reconciliationResult);
+            job.SetMergeStrategy(JsonSerializer.Serialize(new
+            {
+                strategy = "verification-only-reconciliation",
+                mergeExecuted = false,
+                verificationOnly = true,
+                ledgerType = ledgerType.ToString(),
+                runId = context.RunId,
+                designedBy = "S13_LedgerReconciliationExecutor"
+            }));
             jobs.Add(job);
             context.LedgerMergeJobIds[ledgerType.ToString()] = job.Id;
         }

@@ -88,5 +88,6 @@
     "http.systemCertificates": true,
     "http.proxyStrictSSL": true,
     "chat.mcp.access": "all",
-    "dotnet.defaultSolution": "KoreNet.Solution.sln"
+    "dotnet.defaultSolution": "KoreNet.Solution.sln",
+    "python.terminal.useEnvFile": true
 }
