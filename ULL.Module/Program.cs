@@ -316,4 +316,44 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     });
 });
 
+// ULL broadcast intake — receives compliance/finality broadcasts posted by
+// Common.Fabric ULLComplianceBroadcastService (POST {broadcastId, payload, timestamp}
+// to {FABRIC_DATA_ENDPOINT}/broadcast/{kind}). The sender attaches no credentials,
+// so this route is anonymous; it is reachable only on the cluster-internal
+// ClusterIP service. Every accepted broadcast is written to the audit trail and
+// malformed bodies are rejected — nothing is reported as delivered that was not
+// persisted here.
+app.MapPost("/api/v1/broadcast/{kind}", async (
+    string kind,
+    HttpContext context,
+    [FromServices] IAuditTrail? auditTrail) =>
+{
+    if (auditTrail is null)
+    {
+        return Results.Problem("Audit trail unavailable", statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    using var doc = await JsonDocument.ParseAsync(context.Request.Body);
+    var root = doc.RootElement;
+    var broadcastId = root.TryGetProperty("broadcastId", out var bid) && bid.ValueKind == JsonValueKind.String
+        ? bid.GetString()
+        : null;
+    // Deployed Common.Fabric builds generate broadcastIds that predate the
+    // BC{timestamp}{hex} format; accept any plausible id so the fail-closed
+    // sender is not rejected by a stale receiver-side schema.
+    if (string.IsNullOrWhiteSpace(broadcastId) || broadcastId.Length > 200 ||
+        broadcastId.Any(char.IsWhiteSpace))
+    {
+        return Results.BadRequest(new { error = "BROADCAST_ID_REQUIRED" });
+    }
+    var payloadJson = root.TryGetProperty("payload", out var pl) ? pl.GetRawText() : null;
+    await auditTrail.LogAsync("ULL.Broadcast.Received", new
+    {
+        kind,
+        broadcastId,
+        payload = payloadJson,
+        timestamp = DateTime.UtcNow
+    });
+    return Results.Ok(new { broadcastId, kind, received = true, timestamp = DateTime.UtcNow });
+}).AllowAnonymous();
+
 app.Run();

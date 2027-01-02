@@ -127,7 +127,8 @@ def redact_links(value):
         return {
             key: redact_links(item)
             for key, item in value.items()
-            if key.lower() not in {
+            if key.lower()
+            not in {
                 "@microsoft.graph.downloadurl",
                 "@odata.nextlink",
                 "@odata.deltalink",

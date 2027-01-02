@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-BNORPHMM-KORE-PH-001",
   "bankNodeId": "bdo",
   "edgeNodeId": "agent-bdo",

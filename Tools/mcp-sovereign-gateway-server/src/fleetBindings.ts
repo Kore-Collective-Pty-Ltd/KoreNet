@@ -12,6 +12,13 @@ export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.en
   // Surface the correct path rather than an opaque upstream 401.
   if (server === 'bob') throw new Error('bob is the dedicated mTLS executor — use executor.readiness / executor.requirements, not a generic fleet call');
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
+  // Benjii Prime is a REST control plane, not a declared direct MCP Service.
+  // Require an operator-provisioned MCP adapter binding; never guess a DNS name.
+  if (server === 'benjii-prime') {
+    const binding = env[envKey]?.trim();
+    if (!binding) throw new Error('BENJII_MCP_BINDING_REQUIRED: configure FLEET_MCP_BENJII_PRIME_URL for a verified MCP transport');
+    return [binding.replace(/\/+$/, '')];
+  }
   // K-ALEF and MQSGA share Service kalef but expose distinct MCP paths
   // (services/kalef/k8s.yaml, config/fleet/mcp-hub.json). Keep overrides
   // exclusive to their registry key and preserve downstream JWT/LICK checks.

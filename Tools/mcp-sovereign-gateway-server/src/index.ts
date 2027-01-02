@@ -2,6 +2,7 @@ import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
 import { createSessionfulMcpHandler } from './hubSessions.js';
+import { prepareHubToolPalette } from './hubToolPalette.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -1927,6 +1928,14 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  const delivered = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
+    mailboxPersisted: Boolean(delivered.persisted && delivered.value?.persisted),
+    recipientAcknowledged: false };
+  if (!delivered.persisted || !delivered.value?.persisted)
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted but durable delivery update unverified; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN', delivery });
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
@@ -2242,6 +2251,8 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
+  const dynamicHub = process.env.MCP_HUB_DYNAMIC_ENABLED === 'true';
+  const palette = dynamicHub ? prepareHubToolPalette(mcpServer) : undefined;
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -3746,6 +3757,14 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
+  palette?.install({
+    enabled: dynamicHub,
+    // Remote imports require a separately verified governed invocation adapter.
+    // Never route imported tools directly to the raw fleet transport.
+    discover: async () => { throw new Error('Governed remote catalogue adapter unavailable'); },
+    call: async () => { throw new Error('Governed remote invocation adapter unavailable'); },
+    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
+  });
   return mcpServer;
 }
 

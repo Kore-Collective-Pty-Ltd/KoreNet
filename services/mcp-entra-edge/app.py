@@ -631,7 +631,10 @@ async def mcp_proxy(request: Request):
                     audit("execution.delegation.denied", msg_corr)
                     return _json(
                         403,
-                        {"error": "Execution delegation unavailable", "correlationId": msg_corr},
+                        {
+                            "error": "Execution delegation unavailable",
+                            "correlationId": msg_corr,
+                        },
                     )
             elif decision.tool:
                 message = chatgpt_policy.with_correlation(message, msg_corr)

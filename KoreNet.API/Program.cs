@@ -812,7 +812,16 @@ if (koreNetSql.TrustServerCertificate ||
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>((sp, options) =>
 {
-    options.UseSqlServer(koreNetSql.ConnectionString);
+    options.UseSqlServer(koreNetSql.ConnectionString, sqlOptions =>
+    {
+        // Bounded, jittered retry inside EF so optimistic-concurrency and transient
+        // failures on shared hot rows (e.g. fabric.settlement_transactions.metadata)
+        // retry here instead of propagating into outer requeue loops.
+        sqlOptions.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(15), errorNumbersToAdd: null);
+        // Smaller SaveChanges batches shorten per-transaction lock hold time; the
+        // monolith's ~200-entity batches were a convoy amplifier under write storms.
+        sqlOptions.MaxBatchSize(25);
+    });
     // KoreNetDbContext is the single EF instance per scope (FabricDbContext forwards
     // to it below), so the same ISaveChangesInterceptor pipeline AddFabricData wires
     // for FabricDbContext (e.g. OmegaFinalVaultMirrorInterceptor Stage C dual-write)
@@ -3082,6 +3091,39 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             RequireExpirationTime = true,
             ClockSkew = TimeSpan.FromMinutes(5)
+        };
+    })
+    .AddJwtBearer(KoreNet.API.Authorization.PaymentObserverAuthorization.Scheme, options =>
+    {
+        options.Authority = entraAuthority;
+        options.MapInboundClaims = false;
+        options.RequireHttpsMetadata = true;
+        options.SaveToken = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            AuthenticationType = KoreNet.API.Authorization.PaymentObserverAuthorization.Scheme,
+            ValidateIssuerSigningKey = true,
+            ValidateIssuer = true,
+            ValidIssuer = entraAuthority,
+            ValidateAudience = true,
+            ValidAudiences = entraAudiences,
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var principal = KoreNet.API.Authorization.PaymentObserverAuthorization.MapPrincipal(
+                    context.Principal, builder.Configuration["PAYMENTS_OBSERVER_CLIENT_ID"], entraTenantId);
+                if (principal is null)
+                    context.Fail("Delegated payment observer required");
+                else
+                    context.Principal = principal;
+                return Task.CompletedTask;
+            }
         };
     })
     .AddJwtBearer("VectorZulu", options =>

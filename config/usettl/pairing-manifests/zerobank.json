@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-ZERMZAJJ-KORE-ZA-001",
   "bankNodeId": "zerobank",
   "edgeNodeId": "agent-zerobank",
