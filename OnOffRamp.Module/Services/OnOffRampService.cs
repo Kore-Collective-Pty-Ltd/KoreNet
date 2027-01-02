@@ -46,6 +46,14 @@ public class OnOffRampService : IOnOffRampService
     /// is configured — the service then falls back to in-memory quotes.
     /// </summary>
     private readonly SqlOnOffRampQuoteStore? _quoteStore;
+
+    /// <summary>
+    /// Durable domain-state store (Azure SQL) for orders, payment methods,
+    /// bank accounts, user limits, KYC and webhooks. Null when no Fabric SQL
+    /// connection string is configured — the service then falls back to
+    /// in-memory state (not durable across requests or replicas).
+    /// </summary>
+    private readonly SqlOnOffRampStateStore? _stateStore;
     private static readonly JsonSerializerOptions QuoteJsonOptions = new(JsonSerializerDefaults.Web);
 
     public OnOffRampService(
@@ -58,9 +66,15 @@ public class OnOffRampService : IOnOffRampService
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _quoteStore = SqlOnOffRampQuoteStore.TryCreate(configuration, logger);
+        var connectionString = SqlOnOffRampQuoteStore.ResolveConnectionString(configuration);
+        _stateStore = string.IsNullOrWhiteSpace(connectionString) ? null : new SqlOnOffRampStateStore(connectionString, logger);
         if (_quoteStore is null)
         {
             _logger.LogWarning("No Fabric SQL connection string configured — On/Off-Ramp quotes fall back to in-memory storage (not durable across requests)");
+        }
+        if (_stateStore is null)
+        {
+            _logger.LogWarning("No Fabric SQL connection string configured — On/Off-Ramp orders, bank accounts, payment methods, limits, KYC and webhooks fall back to in-memory storage (not durable across requests or replicas)");
         }
         SeedReferenceData();
     }
@@ -140,7 +154,7 @@ public class OnOffRampService : IOnOffRampService
         // quote survives across requests/instances and cannot be redeemed
         // twice. Otherwise the original in-memory CAS path is used.
         OnRampQuoteInternal q;
-        var userLimits = GetOrCreateLimits(request.UserId);
+        var userLimits = await GetOrCreateLimitsAsync(request.UserId);
 
         if (_quoteStore is not null)
         {
@@ -166,14 +180,26 @@ public class OnOffRampService : IOnOffRampService
             if (q.FiatAmount > userLimits.PerTransactionLimit)
                 return new OnRampResult(false, null, "Rejected", null, "Exceeds per-transaction limit");
 
-            lock (userLimits)
+            if (_stateStore is not null)
             {
-                if (userLimits.DailyUsed + q.FiatAmount > userLimits.DailyLimit)
-                    return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
-                if (userLimits.MonthlyUsed + q.FiatAmount > userLimits.MonthlyLimit)
-                    return new OnRampResult(false, null, "Rejected", null, "Exceeds monthly limit");
-                userLimits.DailyUsed += q.FiatAmount;
-                userLimits.MonthlyUsed += q.FiatAmount;
+                // Durable multi-replica path: the limit predicate is enforced
+                // atomically in SQL, so replicas cannot both pass the ceiling.
+                var consumedLimits = await _stateStore.TryConsumeLimitsAsync(request.UserId, q.FiatAmount,
+                    JsonSerializer.Serialize(userLimits, QuoteJsonOptions));
+                if (!consumedLimits)
+                    return new OnRampResult(false, null, "Rejected", null, "Exceeds daily or monthly limit");
+            }
+            else
+            {
+                lock (userLimits)
+                {
+                    if (userLimits.DailyUsed + q.FiatAmount > userLimits.DailyLimit)
+                        return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
+                    if (userLimits.MonthlyUsed + q.FiatAmount > userLimits.MonthlyLimit)
+                        return new OnRampResult(false, null, "Rejected", null, "Exceeds monthly limit");
+                    userLimits.DailyUsed += q.FiatAmount;
+                    userLimits.MonthlyUsed += q.FiatAmount;
+                }
             }
 
             SqlOnOffRampQuoteStore.ConsumedQuote? consumed;
@@ -184,11 +210,7 @@ public class OnOffRampService : IOnOffRampService
             catch (Exception ex)
             {
                 _logger.LogError(ex, "On-ramp quote consume failed for {QuoteId}", request.QuoteId);
-                lock (userLimits)
-                {
-                    userLimits.DailyUsed -= q.FiatAmount;
-                    userLimits.MonthlyUsed -= q.FiatAmount;
-                }
+                await RevertLimitConsumptionAsync(request.UserId, q.FiatAmount, userLimits);
                 return new OnRampResult(false, null, "Rejected", null, "Quote store unavailable");
             }
 
@@ -197,11 +219,7 @@ public class OnOffRampService : IOnOffRampService
                 var reason = consumed?.Payload.StartsWith("__QUOTE_FAILURE__:", StringComparison.Ordinal) == true
                     ? consumed.Payload["__QUOTE_FAILURE__:".Length..]
                     : "Quote already used";
-                lock (userLimits)
-                {
-                    userLimits.DailyUsed -= q.FiatAmount;
-                    userLimits.MonthlyUsed -= q.FiatAmount;
-                }
+                await RevertLimitConsumptionAsync(request.UserId, q.FiatAmount, userLimits);
                 return new OnRampResult(false, null, "Rejected", null, reason);
             }
         }
@@ -244,28 +262,56 @@ public class OnOffRampService : IOnOffRampService
 
         var orderId = $"ONRAMP-ORD-{Guid.NewGuid():N}";
         var eta = DateTime.UtcNow.AddMinutes(5);
-        _onRampOrders[orderId] = new OnRampOrderInternal(orderId, request.UserId, q, "Processing",
+        var order = new OnRampOrderInternal(orderId, request.UserId, q, "Processing",
             null, DateTime.UtcNow, null, null, request.DestinationWallet);
+        if (_stateStore is not null)
+        {
+            await _stateStore.InsertOrderAsync(orderId, "ONRAMP", request.UserId, "Processing",
+                JsonSerializer.Serialize(order, QuoteJsonOptions));
+        }
+        else
+        {
+            _onRampOrders[orderId] = order;
+        }
         await _auditTrail.LogAsync("OnOffRamp.OnRampExecuted", new { orderId, request.UserId, q.FiatAmount });
         return new OnRampResult(true, orderId, "Processing", eta, null);
     }
 
-    public Task<OnRampStatus> GetOnRampStatusAsync(string orderId)
+    public async Task<OnRampStatus> GetOnRampStatusAsync(string orderId)
     {
-        if (!_onRampOrders.TryGetValue(orderId, out var o))
+        OnRampOrderInternal? o;
+        if (_stateStore is not null)
+        {
+            var payload = await _stateStore.GetPayloadAsync("dbo.onofframp_orders", "order_id", orderId);
+            o = payload is null ? null : JsonSerializer.Deserialize<OnRampOrderInternal>(payload, QuoteJsonOptions);
+        }
+        else
+        {
+            _onRampOrders.TryGetValue(orderId, out o);
+        }
+        if (o is null)
             throw new KeyNotFoundException($"Order {orderId} not found");
-        return Task.FromResult(new OnRampStatus(o.Id, o.Status, o.Quote.FiatAmount, o.Quote.FiatCurrency,
-            o.Quote.CryptoAmount, o.Quote.CryptoAsset, o.TxHash, o.CreatedAt, o.CompletedAt, o.FailureReason));
+        return new OnRampStatus(o.Id, o.Status, o.Quote.FiatAmount, o.Quote.FiatCurrency,
+            o.Quote.CryptoAmount, o.Quote.CryptoAsset, o.TxHash, o.CreatedAt, o.CompletedAt, o.FailureReason);
     }
 
-    public Task<IEnumerable<OnRampOrder>> GetOnRampHistoryAsync(string userId, int limit = 50)
+    public async Task<IEnumerable<OnRampOrder>> GetOnRampHistoryAsync(string userId, int limit = 50)
     {
+        if (_stateStore is not null)
+        {
+            var rows = await _stateStore.GetOrdersByUserAsync("ONRAMP", userId, limit);
+            return rows.Select(r => JsonSerializer.Deserialize<OnRampOrderInternal>(r.Payload, QuoteJsonOptions))
+                .Where(o => o is not null)
+                .Select(o => new OnRampOrder(o!.Id, o.Quote.FiatAmount, o.Quote.FiatCurrency,
+                    o.Quote.CryptoAmount, o.Quote.CryptoAsset, o.Status, o.CreatedAt))
+                .ToList();
+        }
         var list = _onRampOrders.Values.Where(o => o.UserId == userId)
             .OrderByDescending(o => o.CreatedAt).Take(limit)
             .Select(o => new OnRampOrder(o.Id, o.Quote.FiatAmount, o.Quote.FiatCurrency,
                 o.Quote.CryptoAmount, o.Quote.CryptoAsset, o.Status, o.CreatedAt))
             .ToList();
-        return Task.FromResult<IEnumerable<OnRampOrder>>(list);
+        return list;
     }
 
     // ----------------- Off-Ramp -----------------
@@ -356,28 +402,56 @@ public class OnOffRampService : IOnOffRampService
             }
         }
         var orderId = $"OFFRAMP-ORD-{Guid.NewGuid():N}";
-        _offRampOrders[orderId] = new OffRampOrderInternal(orderId, request.UserId, q, "Processing",
+        var order = new OffRampOrderInternal(orderId, request.UserId, q, "Processing",
             null, null, DateTime.UtcNow, null, null, request.SourceWallet);
+        if (_stateStore is not null)
+        {
+            await _stateStore.InsertOrderAsync(orderId, "OFFRAMP", request.UserId, "Processing",
+                JsonSerializer.Serialize(order, QuoteJsonOptions));
+        }
+        else
+        {
+            _offRampOrders[orderId] = order;
+        }
         await _auditTrail.LogAsync("OnOffRamp.OffRampExecuted", new { orderId, request.UserId, q.CryptoAmount });
         return new OffRampResult(true, orderId, "Processing", DateTime.UtcNow.AddMinutes(10), null);
     }
 
-    public Task<OffRampStatus> GetOffRampStatusAsync(string orderId)
+    public async Task<OffRampStatus> GetOffRampStatusAsync(string orderId)
     {
-        if (!_offRampOrders.TryGetValue(orderId, out var o))
+        OffRampOrderInternal? o;
+        if (_stateStore is not null)
+        {
+            var payload = await _stateStore.GetPayloadAsync("dbo.onofframp_orders", "order_id", orderId);
+            o = payload is null ? null : JsonSerializer.Deserialize<OffRampOrderInternal>(payload, QuoteJsonOptions);
+        }
+        else
+        {
+            _offRampOrders.TryGetValue(orderId, out o);
+        }
+        if (o is null)
             throw new KeyNotFoundException($"Order {orderId} not found");
-        return Task.FromResult(new OffRampStatus(o.Id, o.Status, o.Quote.CryptoAmount, o.Quote.CryptoAsset,
-            o.Quote.FiatAmount, o.Quote.FiatCurrency, o.TxHash, o.PayoutReference, o.CreatedAt, o.CompletedAt, o.FailureReason));
+        return new OffRampStatus(o.Id, o.Status, o.Quote.CryptoAmount, o.Quote.CryptoAsset,
+            o.Quote.FiatAmount, o.Quote.FiatCurrency, o.TxHash, o.PayoutReference, o.CreatedAt, o.CompletedAt, o.FailureReason);
     }
 
-    public Task<IEnumerable<OffRampOrder>> GetOffRampHistoryAsync(string userId, int limit = 50)
+    public async Task<IEnumerable<OffRampOrder>> GetOffRampHistoryAsync(string userId, int limit = 50)
     {
+        if (_stateStore is not null)
+        {
+            var rows = await _stateStore.GetOrdersByUserAsync("OFFRAMP", userId, limit);
+            return rows.Select(r => JsonSerializer.Deserialize<OffRampOrderInternal>(r.Payload, QuoteJsonOptions))
+                .Where(o => o is not null)
+                .Select(o => new OffRampOrder(o!.Id, o.Quote.CryptoAmount, o.Quote.CryptoAsset,
+                    o.Quote.FiatAmount, o.Quote.FiatCurrency, o.Status, o.CreatedAt))
+                .ToList();
+        }
         var list = _offRampOrders.Values.Where(o => o.UserId == userId)
             .OrderByDescending(o => o.CreatedAt).Take(limit)
             .Select(o => new OffRampOrder(o.Id, o.Quote.CryptoAmount, o.Quote.CryptoAsset,
                 o.Quote.FiatAmount, o.Quote.FiatCurrency, o.Status, o.CreatedAt))
             .ToList();
-        return Task.FromResult<IEnumerable<OffRampOrder>>(list);
+        return list;
     }
 
     // ----------------- Payment methods -----------------
@@ -388,41 +462,62 @@ public class OnOffRampService : IOnOffRampService
         return Task.FromResult<IEnumerable<PaymentMethod>>(list);
     }
 
-    public Task<PaymentMethodResult> AddPaymentMethodAsync(AddPaymentMethodRequest request)
+    public async Task<PaymentMethodResult> AddPaymentMethodAsync(AddPaymentMethodRequest request)
     {
         var methodId = $"PM-{Guid.NewGuid():N}";
         var pm = new PaymentMethod(methodId, request.Type, request.Details.GetValueOrDefault("name", request.Type),
             request.Provider, new[] { request.Details.GetValueOrDefault("currency", "USD") },
             1m, 1_000_000m, TimeSpan.FromMinutes(5), 0.015m, 0.5m, false);
-        _userMethods[methodId] = pm;
-        _userMethodOwner[methodId] = request.UserId;
-        return Task.FromResult(new PaymentMethodResult(true, methodId, null));
+        if (_stateStore is not null)
+        {
+            await _stateStore.UpsertAsync("dbo.onofframp_payment_methods", "method_id", methodId, request.UserId,
+                JsonSerializer.Serialize(pm, QuoteJsonOptions));
+        }
+        else
+        {
+            _userMethods[methodId] = pm;
+            _userMethodOwner[methodId] = request.UserId;
+        }
+        return new PaymentMethodResult(true, methodId, null);
     }
 
-    public Task<bool> RemovePaymentMethodAsync(string userId, string paymentMethodId)
+    public async Task<bool> RemovePaymentMethodAsync(string userId, string paymentMethodId)
     {
+        if (_stateStore is not null)
+        {
+            return await _stateStore.DeleteOwnedAsync("dbo.onofframp_payment_methods", "method_id", paymentMethodId, userId);
+        }
         if (_userMethodOwner.TryGetValue(paymentMethodId, out var owner) && owner == userId)
         {
             _userMethods.TryRemove(paymentMethodId, out _);
             _userMethodOwner.TryRemove(paymentMethodId, out _);
-            return Task.FromResult(true);
+            return true;
         }
-        return Task.FromResult(false);
+        return false;
     }
 
-    public Task<IEnumerable<PaymentMethod>> GetUserPaymentMethodsAsync(string userId)
+    public async Task<IEnumerable<PaymentMethod>> GetUserPaymentMethodsAsync(string userId)
     {
+        if (_stateStore is not null)
+        {
+            var rows = await _stateStore.GetByUserAsync("dbo.onofframp_payment_methods", "method_id", userId);
+            return rows.Select(r => JsonSerializer.Deserialize<PaymentMethod>(r.Payload, QuoteJsonOptions))
+                .Where(m => m is not null).Select(m => m!).ToList();
+        }
         var list = _userMethodOwner.Where(kv => kv.Value == userId)
             .Select(kv => _userMethods.TryGetValue(kv.Key, out var m) ? m : null)
             .Where(m => m is not null).Select(m => m!).ToList();
-        return Task.FromResult<IEnumerable<PaymentMethod>>(list);
+        return list;
     }
 
-    public Task<PaymentMethodResult> VerifyPaymentMethodAsync(string paymentMethodId, VerificationData data)
+    public async Task<PaymentMethodResult> VerifyPaymentMethodAsync(string paymentMethodId, VerificationData data)
     {
-        if (!_userMethods.ContainsKey(paymentMethodId))
-            return Task.FromResult(new PaymentMethodResult(false, paymentMethodId, "Payment method not found"));
-        return Task.FromResult(new PaymentMethodResult(true, paymentMethodId, null));
+        var exists = _stateStore is not null
+            ? await _stateStore.GetPayloadAsync("dbo.onofframp_payment_methods", "method_id", paymentMethodId) is not null
+            : _userMethods.ContainsKey(paymentMethodId);
+        if (!exists)
+            return new PaymentMethodResult(false, paymentMethodId, "Payment method not found");
+        return new PaymentMethodResult(true, paymentMethodId, null);
     }
 
     // ----------------- Bank accounts -----------------
@@ -431,36 +526,74 @@ public class OnOffRampService : IOnOffRampService
     {
         var accountId = $"BANK-{Guid.NewGuid():N}";
         var masked = MaskAccount(request.AccountNumber);
-        _bankAccounts[accountId] = new BankAccountInfo(accountId, request.UserId, request.BankName, masked,
+        var account = new BankAccountInfo(accountId, request.UserId, request.BankName, masked,
             request.AccountHolderName, request.AccountType, request.Country, request.Currency, "PendingVerification", DateTime.UtcNow);
+        if (_stateStore is not null)
+        {
+            await _stateStore.UpsertAsync("dbo.onofframp_bank_accounts", "account_id", accountId, request.UserId,
+                JsonSerializer.Serialize(account, QuoteJsonOptions));
+        }
+        else
+        {
+            _bankAccounts[accountId] = account;
+        }
         await _auditTrail.LogAsync("OnOffRamp.BankLinked", new { accountId, request.UserId, request.BankName });
         return new BankAccountResult(true, accountId, "PendingVerification", null);
     }
 
-    public Task<BankAccountInfo> GetBankAccountAsync(string accountId)
+    public async Task<BankAccountInfo> GetBankAccountAsync(string accountId)
     {
+        if (_stateStore is not null)
+        {
+            var payload = await _stateStore.GetPayloadAsync("dbo.onofframp_bank_accounts", "account_id", accountId);
+            var account = payload is null ? null : JsonSerializer.Deserialize<BankAccountInfo>(payload, QuoteJsonOptions);
+            if (account is null)
+                throw new KeyNotFoundException($"Account {accountId} not found");
+            return account;
+        }
         if (!_bankAccounts.TryGetValue(accountId, out var b))
             throw new KeyNotFoundException($"Account {accountId} not found");
-        return Task.FromResult(b);
+        return b;
     }
 
-    public Task<IEnumerable<BankAccountInfo>> GetLinkedBankAccountsAsync(string userId)
+    public async Task<IEnumerable<BankAccountInfo>> GetLinkedBankAccountsAsync(string userId)
     {
-        var list = _bankAccounts.Values.Where(b => b.UserId == userId).ToList();
-        return Task.FromResult<IEnumerable<BankAccountInfo>>(list);
+        if (_stateStore is not null)
+        {
+            var rows = await _stateStore.GetByUserAsync("dbo.onofframp_bank_accounts", "account_id", userId);
+            return rows.Select(r => JsonSerializer.Deserialize<BankAccountInfo>(r.Payload, QuoteJsonOptions))
+                .Where(a => a is not null).Select(a => a!).ToList();
+        }
+        return _bankAccounts.Values.Where(b => b.UserId == userId).ToList();
     }
 
-    public Task<bool> UnlinkBankAccountAsync(string accountId)
-        => Task.FromResult(_bankAccounts.TryRemove(accountId, out _));
-
-    public Task<BankVerificationResult> VerifyBankAccountAsync(string accountId, BankVerificationRequest request)
+    public async Task<bool> UnlinkBankAccountAsync(string accountId)
     {
+        if (_stateStore is not null)
+            return await _stateStore.DeleteAsync("dbo.onofframp_bank_accounts", "account_id", accountId);
+        return _bankAccounts.TryRemove(accountId, out _);
+    }
+
+    public async Task<BankVerificationResult> VerifyBankAccountAsync(string accountId, BankVerificationRequest request)
+    {
+        if (_stateStore is not null)
+        {
+            var payload = await _stateStore.GetPayloadAsync("dbo.onofframp_bank_accounts", "account_id", accountId);
+            var account = payload is null ? null : JsonSerializer.Deserialize<BankAccountInfo>(payload, QuoteJsonOptions);
+            if (account is null)
+                return new BankVerificationResult(false, "NotFound", "Account not found");
+            if (request.Amount1 <= 0 || request.Amount2 <= 0)
+                return new BankVerificationResult(false, "Invalid", "Micro-deposit amounts invalid");
+            await _stateStore.UpsertAsync("dbo.onofframp_bank_accounts", "account_id", accountId, account.UserId,
+                JsonSerializer.Serialize(account with { Status = "Verified" }, QuoteJsonOptions));
+            return new BankVerificationResult(true, "Verified", null);
+        }
         if (!_bankAccounts.TryGetValue(accountId, out var b))
-            return Task.FromResult(new BankVerificationResult(false, "NotFound", "Account not found"));
+            return new BankVerificationResult(false, "NotFound", "Account not found");
         if (request.Amount1 <= 0 || request.Amount2 <= 0)
-            return Task.FromResult(new BankVerificationResult(false, "Invalid", "Micro-deposit amounts invalid"));
+            return new BankVerificationResult(false, "Invalid", "Micro-deposit amounts invalid");
         _bankAccounts[accountId] = b with { Status = "Verified" };
-        return Task.FromResult(new BankVerificationResult(true, "Verified", null));
+        return new BankVerificationResult(true, "Verified", null);
     }
 
     // ----------------- Reference lookups -----------------
@@ -478,11 +611,11 @@ public class OnOffRampService : IOnOffRampService
     public Task<IEnumerable<ExchangePair>> GetSupportedPairsAsync()
         => Task.FromResult<IEnumerable<ExchangePair>>(_pairs.Where(p => p.IsEnabled).ToList());
 
-    public Task<UserLimits> GetUserLimitsAsync(string userId)
+    public async Task<UserLimits> GetUserLimitsAsync(string userId)
     {
-        var l = GetOrCreateLimits(userId);
-        return Task.FromResult(new UserLimits(userId, l.KYCLevel, l.DailyLimit, l.DailyUsed,
-            l.MonthlyLimit, l.MonthlyUsed, l.PerTransactionLimit));
+        var l = await GetOrCreateLimitsAsync(userId);
+        return new UserLimits(userId, l.KYCLevel, l.DailyLimit, l.DailyUsed,
+            l.MonthlyLimit, l.MonthlyUsed, l.PerTransactionLimit);
     }
 
     public Task<FeeStructure> GetFeeStructureAsync(string assetPair, string paymentMethod)
@@ -496,52 +629,66 @@ public class OnOffRampService : IOnOffRampService
 
     // ----------------- KYC -----------------
 
-    public Task<KYCStatus> GetKYCStatusAsync(string userId)
+    public async Task<KYCStatus> GetKYCStatusAsync(string userId)
     {
-        var k = GetOrCreateKyc(userId);
-        return Task.FromResult(new KYCStatus(userId, k.CurrentLevel, 3,
-            k.PendingDocuments.ToList(), k.ApprovedDocuments.ToList(), k.LastUpdated));
+        var k = await GetOrCreateKycAsync(userId);
+        return new KYCStatus(userId, k.CurrentLevel, 3,
+            k.PendingDocuments.ToList(), k.ApprovedDocuments.ToList(), k.LastUpdated);
     }
 
     public async Task<KYCResult> SubmitKYCDocumentsAsync(KYCSubmissionRequest request)
     {
-        var k = GetOrCreateKyc(request.UserId);
+        var k = await GetOrCreateKycAsync(request.UserId);
         if (request.DocumentData.Length < 16) return new KYCResult(false, "Rejected", "Document too small");
         k.ApprovedDocuments.Add(request.DocumentType);
         k.PendingDocuments.Remove(request.DocumentType);
         k.LastUpdated = DateTime.UtcNow;
+        await PersistKycAsync(request.UserId, k);
         await _auditTrail.LogAsync("OnOffRamp.KYCSubmitted", new { request.UserId, request.DocumentType });
         return new KYCResult(true, "Submitted", null);
     }
 
-    public Task<KYCResult> UpdateKYCLevelAsync(string userId, int targetLevel)
+    public async Task<KYCResult> UpdateKYCLevelAsync(string userId, int targetLevel)
     {
-        if (targetLevel is < 0 or > 3) return Task.FromResult(new KYCResult(false, "Rejected", "Level out of range"));
-        var k = GetOrCreateKyc(userId);
+        if (targetLevel is < 0 or > 3) return new KYCResult(false, "Rejected", "Level out of range");
+        var k = await GetOrCreateKycAsync(userId);
         k.CurrentLevel = targetLevel;
         k.LastUpdated = DateTime.UtcNow;
-        var l = GetOrCreateLimits(userId);
+        await PersistKycAsync(userId, k);
+        var l = await GetOrCreateLimitsAsync(userId);
         l.KYCLevel = targetLevel;
         l.DailyLimit = targetLevel switch { 0 => 1_000m, 1 => 10_000m, 2 => 100_000m, 3 => 1_000_000m, _ => 1_000m };
         l.MonthlyLimit = l.DailyLimit * 30;
         l.PerTransactionLimit = l.DailyLimit;
-        return Task.FromResult(new KYCResult(true, "Updated", null));
+        await PersistLimitsAsync(userId, l);
+        return new KYCResult(true, "Updated", null);
     }
 
     // ----------------- Webhooks -----------------
 
-    public Task<bool> RegisterWebhookAsync(string userId, string webhookUrl, IEnumerable<string> events)
+    public async Task<bool> RegisterWebhookAsync(string userId, string webhookUrl, IEnumerable<string> events)
     {
         var webhookId = $"WH-{Guid.NewGuid():N}";
-        _webhooks[webhookId] = new WebhookSubscription(webhookId, userId, webhookUrl, events.ToList());
-        return Task.FromResult(true);
+        var subscription = new WebhookSubscription(webhookId, userId, webhookUrl, events.ToList());
+        if (_stateStore is not null)
+        {
+            await _stateStore.UpsertAsync("dbo.onofframp_webhooks", "webhook_id", webhookId, userId,
+                JsonSerializer.Serialize(subscription, QuoteJsonOptions));
+        }
+        else
+        {
+            _webhooks[webhookId] = subscription;
+        }
+        return true;
     }
 
-    public Task<bool> UnregisterWebhookAsync(string userId, string webhookId)
+    public async Task<bool> UnregisterWebhookAsync(string userId, string webhookId)
     {
+        if (_stateStore is not null)
+            return await _stateStore.DeleteOwnedAsync("dbo.onofframp_webhooks", "webhook_id", webhookId, userId);
         if (_webhooks.TryGetValue(webhookId, out var w) && w.UserId == userId)
-            return Task.FromResult(_webhooks.TryRemove(webhookId, out _));
-        return Task.FromResult(false);
+            return _webhooks.TryRemove(webhookId, out _);
+        return false;
     }
 
     // ----------------- Helpers -----------------
@@ -553,21 +700,85 @@ public class OnOffRampService : IOnOffRampService
         throw new KeyNotFoundException($"No rate for {key}");
     }
 
-    private UserLimitsInternal GetOrCreateLimits(string userId)
-        => _userLimits.GetOrAdd(userId, _ => new UserLimitsInternal
-        {
-            KYCLevel = 0, DailyLimit = 1_000m, DailyUsed = 0, MonthlyLimit = 30_000m,
-            MonthlyUsed = 0, PerTransactionLimit = 1_000m
-        });
+    private static UserLimitsInternal NewDefaultLimits() => new()
+    {
+        KYCLevel = 0, DailyLimit = 1_000m, DailyUsed = 0, MonthlyLimit = 30_000m,
+        MonthlyUsed = 0, PerTransactionLimit = 1_000m
+    };
 
-    private KYCStatusInternal GetOrCreateKyc(string userId)
-        => _kyc.GetOrAdd(userId, _ => new KYCStatusInternal
+    private static KYCStatusInternal NewDefaultKyc() => new()
+    {
+        CurrentLevel = 0,
+        PendingDocuments = new HashSet<string> { "id_document", "proof_of_address", "selfie" },
+        ApprovedDocuments = new HashSet<string>(),
+        LastUpdated = DateTime.UtcNow
+    };
+
+    private async Task<UserLimitsInternal> GetOrCreateLimitsAsync(string userId)
+    {
+        if (_stateStore is not null)
         {
-            CurrentLevel = 0,
-            PendingDocuments = new HashSet<string> { "id_document", "proof_of_address", "selfie" },
-            ApprovedDocuments = new HashSet<string>(),
-            LastUpdated = DateTime.UtcNow
-        });
+            var payload = await _stateStore.GetPayloadAsync("dbo.onofframp_user_limits", "user_id", userId);
+            if (payload is not null)
+            {
+                var loaded = JsonSerializer.Deserialize<UserLimitsInternal>(payload, QuoteJsonOptions);
+                if (loaded is not null) return loaded;
+            }
+            return NewDefaultLimits();
+        }
+        return _userLimits.GetOrAdd(userId, _ => NewDefaultLimits());
+    }
+
+    private async Task PersistLimitsAsync(string userId, UserLimitsInternal limits)
+    {
+        if (_stateStore is not null)
+        {
+            await _stateStore.UpsertAsync("dbo.onofframp_user_limits", "user_id", userId, userId,
+                JsonSerializer.Serialize(limits, QuoteJsonOptions));
+        }
+    }
+
+    private async Task<KYCStatusInternal> GetOrCreateKycAsync(string userId)
+    {
+        if (_stateStore is not null)
+        {
+            var payload = await _stateStore.GetPayloadAsync("dbo.onofframp_kyc", "user_id", userId);
+            if (payload is not null)
+            {
+                var loaded = JsonSerializer.Deserialize<KYCStatusInternal>(payload, QuoteJsonOptions);
+                if (loaded is not null) return loaded;
+            }
+            return NewDefaultKyc();
+        }
+        return _kyc.GetOrAdd(userId, _ => NewDefaultKyc());
+    }
+
+    private async Task PersistKycAsync(string userId, KYCStatusInternal kyc)
+    {
+        if (_stateStore is not null)
+        {
+            await _stateStore.UpsertAsync("dbo.onofframp_kyc", "user_id", userId, userId,
+                JsonSerializer.Serialize(kyc, QuoteJsonOptions));
+        }
+    }
+
+    /// <summary>
+    /// Reverts a limit consumption committed during quote execution — in SQL
+    /// when durable, against the in-memory aggregate otherwise.
+    /// </summary>
+    private async Task RevertLimitConsumptionAsync(string userId, decimal amount, UserLimitsInternal userLimits)
+    {
+        if (_stateStore is not null)
+        {
+            await _stateStore.RevertLimitConsumptionAsync(userId, amount);
+            return;
+        }
+        lock (userLimits)
+        {
+            userLimits.DailyUsed -= amount;
+            userLimits.MonthlyUsed -= amount;
+        }
+    }
 
     private static string MaskAccount(string num)
     {

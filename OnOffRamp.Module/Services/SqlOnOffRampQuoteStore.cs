@@ -34,6 +34,16 @@ internal sealed class SqlOnOffRampQuoteStore
     /// </summary>
     public static SqlOnOffRampQuoteStore? TryCreate(Microsoft.Extensions.Configuration.IConfiguration configuration, ILogger logger)
     {
+        var connectionString = ResolveConnectionString(configuration);
+        return string.IsNullOrWhiteSpace(connectionString) ? null : new SqlOnOffRampQuoteStore(connectionString, logger);
+    }
+
+    /// <summary>
+    /// Resolves the Fabric SQL connection string from configuration or the
+    /// environment. Returns null when no connection string is configured.
+    /// </summary>
+    public static string? ResolveConnectionString(Microsoft.Extensions.Configuration.IConfiguration configuration)
+    {
         ArgumentNullException.ThrowIfNull(configuration);
 
         var connectionString = configuration.GetConnectionString("FabricSqlDb")
@@ -42,10 +52,11 @@ internal sealed class SqlOnOffRampQuoteStore
         {
             connectionString = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+                ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+                ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
         }
 
-        return string.IsNullOrWhiteSpace(connectionString) ? null : new SqlOnOffRampQuoteStore(connectionString, logger);
+        return connectionString;
     }
 
     /// <summary>Persists a quote payload. Kind is "ONRAMP" or "OFFRAMP".</summary>
