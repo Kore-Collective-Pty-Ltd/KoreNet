@@ -52,6 +52,12 @@ export function withDriveDiscovery(value: unknown, server?: string): unknown {
       description: 'Work IQ OneDrive via direct gateway session. Verify with korenet.mcp_tools before use. API invoke is not implied.'
     });
   }
+  if (!active.some(row => row.server.toLowerCase() === 'azure-ai-foundry')) {
+    active.push({
+      server: 'azure-ai-foundry', transport: 'direct-session', declaredOnly: true,
+      description: 'Azure AI Foundry via existing foundry-toolkit MCP. Verify with korenet.mcp_tools before use. API invoke is not implied.'
+    });
+  }
   if (!retired.length && active.length === rows.length) return value;
   return { ...data, mcpServers: active,
     ...(retired.length ? { retiredCatalogueEntries: retired.map(row => row.server) } : {}) };
