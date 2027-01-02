@@ -47,9 +47,22 @@ test('static USETTL local admission evidence exposes Capitec and does not treat 
     if (file === 'index.json') continue;
     signedUnion.add(memberKeyFromEnvelope(path.join(bundleDir, 'envelopes', file)));
   }
-  assert.equal(rootMembers.length, 80);
-  assert.equal(envelopeFiles.length, 81);
-  assert.equal(signedUnion.size, 80);
+  const index = JSON.parse(fs.readFileSync(path.join(bundleDir, 'envelopes', 'index.json'), 'utf8'));
+  const indexed = index.members.map(row => String(row.bankNodeId).toLowerCase());
+  const actualEnvelopes = envelopeFiles.filter(file => file !== 'index.json');
+  const envelopeMembers = actualEnvelopes.map(file => memberKeyFromEnvelope(path.join(bundleDir, 'envelopes', file)));
+  assert.equal(new Set(rootMembers).size, rootMembers.length, 'duplicate root identifiers');
+  assert.equal(new Set(indexed).size, indexed.length, 'duplicate indexed identifiers');
+  assert.equal(index.memberCount, indexed.length);
+  assert.deepEqual(envelopeMembers.sort(), [...indexed].sort(), 'envelope/index drift');
+  for (const id of indexed) assert.ok(rootMembers.includes(id), 'orphan admission envelope: ' + id);
+  const unmatched = rootMembers.filter(id => !indexed.includes(id)).sort();
+  assert.deepEqual(unmatched, [
+    'anz','bank-of-china','bdo','citibank-uganda','commonwealth-bank','deutsche-bank-deutdeff',
+    'dfcu-uganda','eml-mutual','equity-uganda','hsbc-hong-kong','mizuho','mufg',
+    'sbs-eswatini','standardchartered','stanlib','ubs','westpac'
+  ].sort(), 'tracked unresolved admission evidence; reconcile before changing this list');
+  assert.equal(signedUnion.size, rootMembers.length);
   assert.ok(manifestFiles.length > 0);
   assert.equal(signedUnion.has('capitec'), true);
   assert.equal(signedUnion.has('mercantile'), true);

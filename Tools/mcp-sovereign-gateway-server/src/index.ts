@@ -1,9 +1,8 @@
 import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
-import { prepareHubToolPalette } from './hubToolPalette.js';
-import { HUB_REGISTRY } from './managementRegistry.js';
 import { createSessionfulMcpHandler } from './hubSessions.js';
+import { prepareHubToolPalette } from './hubToolPalette.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -1911,8 +1910,14 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
-  // A 2xx confirms transport acceptance only, never recipient acknowledgement.
-  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus, messageId };
+  const delivered = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
+    mailboxPersisted: Boolean(delivered.persisted && delivered.value?.persisted),
+    recipientAcknowledged: false };
+  if (!delivered.persisted || !delivered.value?.persisted)
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted but durable delivery update unverified; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN', delivery });
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
@@ -2228,24 +2233,8 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
-
-  // The positional SDK overload only accepts a raw shape. Preserve full
-  // object schemas (including passthrough) through the config-based API.
-  // Install before the palette and alias wrappers so both retain their handles.
-  const positionalTool = mcpServer.tool.bind(mcpServer);
-  Object.assign(mcpServer, {
-    tool(name: string, ...args: unknown[]) {
-      const [description, inputSchema, handler] = args;
-      if (args.length === 3 && typeof description === 'string' &&
-          inputSchema instanceof z.ZodObject && typeof handler === 'function') {
-        return Reflect.apply(Reflect.get(mcpServer, 'registerTool' as string), mcpServer,
-          [name, { description, inputSchema }, handler]);
-      }
-      return Reflect.apply(positionalTool, mcpServer, [name, ...args]);
-    },
-  });
-  const palette = process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true'
-    ? prepareHubToolPalette(mcpServer) : undefined;
+  const dynamicHub = process.env.MCP_HUB_DYNAMIC_ENABLED === 'true';
+  const palette = dynamicHub ? prepareHubToolPalette(mcpServer) : undefined;
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -2290,7 +2279,7 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2300,7 +2289,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(
@@ -3720,15 +3709,11 @@ function createMcpServer(): McpServer {
     });
 
   palette?.install({
-    enabled: true,
-    discover: async (server, cursor, correlationId) => {
-      if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
-      const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
-      if (rpc.error || !rpc.result) throw new Error('Fleet discovery failed');
-      const page = rpc.result;
-      return page as { tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[]; nextCursor?: string };
-    },
-    call: (server, name, args, correlationId) => fleetMcpCall(server, name, args, correlationId),
+    enabled: dynamicHub,
+    // Remote imports require a separately verified governed invocation adapter.
+    // Never route imported tools directly to the raw fleet transport.
+    discover: async () => { throw new Error('Governed remote catalogue adapter unavailable'); },
+    call: async () => { throw new Error('Governed remote invocation adapter unavailable'); },
     audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
   });
   return mcpServer;

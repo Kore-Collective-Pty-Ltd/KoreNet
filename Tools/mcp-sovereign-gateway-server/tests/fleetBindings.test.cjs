@@ -81,3 +81,9 @@ test('retired Postgres is diagnostic metadata, never an active SQL fallback', ()
   const already={mcpServers:[{server:'sql',description:'API-provided'}]};
   assert.equal(withDriveDiscovery(already),already);
 });
+
+ test('Benjii Prime requires an explicit MCP binding and never guesses a service', () => {
+  assert.throws(() => fleetMcpUrls('benjii-prime', {}), /BENJII_MCP_BINDING_REQUIRED/);
+  assert.throws(() => fleetMcpUrls('benjii-prime', {FLEET_MCP_BENJII_PRIME_URL:'  '}), /BENJII_MCP_BINDING_REQUIRED/);
+  assert.deepEqual(fleetMcpUrls('benjii-prime', {FLEET_MCP_BENJII_PRIME_URL:'https://adapter.example.invalid/mcp/'}), ['https://adapter.example.invalid/mcp']);
+});
