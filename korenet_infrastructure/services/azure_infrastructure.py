@@ -7,7 +7,7 @@ Features:
 - Azure Key Vault secret fetching (connection strings, API keys, certificates)
 - ARM template generation and validation for KoreNet infrastructure
 - Container Apps deployment configuration
-- PostgreSQL Flexible Server connection management
+- Azure SQL connection binding
 - Environment-aware configuration (dev/staging/production)
 - Health probes for all Azure resources
 """
@@ -130,7 +130,7 @@ class AzureInfrastructureManager:
     Manages Azure infrastructure for KoreNet.
 
     Handles Key Vault secrets, ARM templates, Container Apps,
-    and PostgreSQL connections.
+    and approved Azure SQL connections.
     """
 
     def __init__(
@@ -151,7 +151,7 @@ class AzureInfrastructureManager:
         self._health_checks: List[Dict[str, Any]] = []
         self._total_secret_fetches = 0
         self._total_deployments = 0
-        self._pg_connection_string = os.environ.get("KORENET_SQL_CONNECTION_STRING")
+        self._sql_connection_string = os.environ.get("KORENET_SQL_CONNECTION_STRING")
         self._kv_client_initialized = False
 
         self._register_default_resources()
@@ -170,11 +170,11 @@ class AzureInfrastructureManager:
                 status=ResourceStatus.HEALTHY if self._key_vault_url else ResourceStatus.UNKNOWN,
             ),
             AzureResource(
-                name=f"pg-korenet-{env}",
-                resource_type="Microsoft.DBforPostgreSQL/flexibleServers",
+                name=os.environ.get("SQL_SERVER", "unconfigured-sql-binding"),
+                resource_type="Microsoft.Sql/servers",
                 resource_group=self._resource_group,
                 location=self._location,
-                status=ResourceStatus.HEALTHY if self._pg_connection_string else ResourceStatus.UNKNOWN,
+                status=ResourceStatus.UNKNOWN,
             ),
             AzureResource(
                 name=f"ca-korenet-api-{env}",
@@ -264,21 +264,25 @@ class AzureInfrastructureManager:
         logger.warning("Secret '%s' not found in env or Key Vault", secret_name)
         return None
 
-    def get_pg_connection_string(self) -> str:
+    def get_sql_connection_string(self) -> str:
         """Get the SQL connection string from Key Vault or environment.
 
         Name kept for caller compatibility; PostgreSQL is retired — this
         resolves the Azure SQL (KoreNetProd) connection string.
         """
-        if self._pg_connection_string:
-            return self._pg_connection_string
+        if self._sql_connection_string:
+            return self._sql_connection_string
 
         secret = self.get_secret("KORENET_SQL_CONNECTION_STRING")
         if secret:
-            self._pg_connection_string = secret.value
-            return self._pg_connection_string
+            self._sql_connection_string = secret.value
+            return self._sql_connection_string
 
         return ""
+
+    def get_pg_connection_string(self) -> str:
+        """Deprecated compatibility alias; resolves the SQL-only binding."""
+        return self.get_sql_connection_string()
 
     def generate_arm_template(self, template_type: str = "full") -> ARMTemplate:
         """Generate ARM template for KoreNet infrastructure."""
@@ -290,7 +294,9 @@ class AzureInfrastructureManager:
             "environment": {"type": "string", "defaultValue": env},
             "location": {"type": "string", "defaultValue": loc},
             "resourceGroup": {"type": "string", "defaultValue": rg},
-            "postgresAdminPassword": {"type": "securestring"},
+            "sqlConnectionString": {"type": "securestring"},
+            "redisConnectionString": {"type": "securestring"},
+            "sqlServerName": {"type": "string"},
             "containerRegistryName": {"type": "string", "defaultValue": f"crkorenet{env}"},
             "apiImageTag": {"type": "string", "defaultValue": "latest"},
         }
@@ -312,25 +318,7 @@ class AzureInfrastructureManager:
             },
         })
 
-        # PostgreSQL Flexible Server
-        resources.append({
-            "type": "Microsoft.DBforPostgreSQL/flexibleServers",
-            "apiVersion": "2023-06-01-preview",
-            "name": f"pg-korenet-{env}",
-            "location": "[parameters('location')]",
-            "sku": {
-                "name": "Standard_B1ms" if env == "dev" else "Standard_D2s_v3",
-                "tier": "Burstable" if env == "dev" else "GeneralPurpose",
-            },
-            "properties": {
-                "version": "16",
-                "administratorLogin": "korenetadmin",
-                "administratorLoginPassword": "[parameters('postgresAdminPassword')]",
-                "storage": {"storageSizeGB": 32 if env == "dev" else 128},
-                "backup": {"backupRetentionDays": 7 if env == "dev" else 35, "geoRedundantBackup": "Disabled" if env == "dev" else "Enabled"},
-                "highAvailability": {"mode": "Disabled" if env == "dev" else "ZoneRedundant"},
-            },
-        })
+        # The approved Azure SQL database is external to this deployment.
 
         # Container Apps Environment
         resources.append({
@@ -359,8 +347,8 @@ class AzureInfrastructureManager:
                     "ingress": {"external": True, "targetPort": 8000, "transport": "auto"},
                     "registries": [{"server": f"[concat(parameters('containerRegistryName'), '.azurecr.io')]"}],
                     "secrets": [
-                        {"name": "pg-connection-string", "keyVaultUrl": f"https://kv-korenet-{env}.vault.azure.net/secrets/KORENET-PG-CONNECTION-STRING"},
-                        {"name": "redis-connection-string", "keyVaultUrl": f"https://kv-korenet-{env}.vault.azure.net/secrets/KORENET-REDIS-URL"},
+                        {"name": "sql-connection-string", "value": "[parameters('sqlConnectionString')]"},
+                        {"name": "redis-connection-string", "value": "[parameters('redisConnectionString')]"},
                     ],
                 },
                 "template": {
@@ -397,6 +385,12 @@ class AzureInfrastructureManager:
             "dependsOn": [f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]"],
             "properties": {
                 "managedEnvironmentId": f"[resourceId('Microsoft.App/managedEnvironments', 'cae-korenet-{env}')]",
+                "configuration": {
+                    "secrets": [
+                        {"name": "sql-connection-string", "value": "[parameters('sqlConnectionString')]"},
+                        {"name": "redis-connection-string", "value": "[parameters('redisConnectionString')]"},
+                    ],
+                },
                 "template": {
                     "containers": [{
                         "name": "korenet-worker",
@@ -442,7 +436,7 @@ class AzureInfrastructureManager:
         outputs = {
             "apiUrl": {"type": "string", "value": f"[reference(resourceId('Microsoft.App/containerApps', 'ca-korenet-api-{env}')).configuration.ingress.fqdn]"},
             "keyVaultUri": {"type": "string", "value": f"[reference(resourceId('Microsoft.KeyVault/vaults', 'kv-korenet-{env}')).vaultUri]"},
-            "postgresServer": {"type": "string", "value": f"[reference(resourceId('Microsoft.DBforPostgreSQL/flexibleServers', 'pg-korenet-{env}')).fullyQualifiedDomainName]"},
+            "sqlServer": {"type": "string", "value": "[parameters('sqlServerName')]"},
         }
 
         template = ARMTemplate(
@@ -488,17 +482,17 @@ class AzureInfrastructureManager:
                     check["status"] = "DEGRADED"
                     check["detail"] = "Key Vault URL not configured, using env fallback"
 
-            # Check PostgreSQL connectivity
-            elif resource.resource_type == "Microsoft.DBforPostgreSQL/flexibleServers":
-                pg_conn = self.get_pg_connection_string()
-                if pg_conn:
-                    resource.status = ResourceStatus.HEALTHY
-                    check["status"] = "HEALTHY"
-                    check["detail"] = "PostgreSQL connection string available"
+            # Report SQL configuration separately from verified connectivity
+            elif resource.resource_type == "Microsoft.Sql/servers":
+                sql_conn = self.get_sql_connection_string()
+                if sql_conn:
+                    resource.status = ResourceStatus.UNKNOWN
+                    check["status"] = "UNKNOWN"
+                    check["detail"] = "Azure SQL connection configured; connectivity unverified"
                 else:
                     resource.status = ResourceStatus.DEGRADED
                     check["status"] = "DEGRADED"
-                    check["detail"] = "PostgreSQL connection string not configured"
+                    check["detail"] = "Azure SQL connection string not configured"
 
             # Check Redis
             elif resource.resource_type == "Microsoft.Cache/Redis":
@@ -543,7 +537,7 @@ class AzureInfrastructureManager:
             "arm_templates": len(self._arm_templates),
             "total_deployments": self._total_deployments,
             "key_vault_configured": bool(self._key_vault_url),
-            "pg_configured": bool(self._pg_connection_string),
+            "sql_configured": bool(self._sql_connection_string),
         }
 
     def to_dict(self) -> Dict[str, Any]:

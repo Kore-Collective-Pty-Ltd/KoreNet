@@ -28,7 +28,7 @@ KORECHAIN_ENDPOINT=""
 # Module deployment order (respects dependencies)
 declare -a DEPLOYMENT_ORDER=(
     "vaults"
-    "korechain" 
+    "korechain"
     "ull"
     "lick"
     "sentinel"
@@ -72,7 +72,7 @@ EOF
 update_deployment_log() {
     local key="$1"
     local value="$2"
-    
+
     if command -v jq &> /dev/null; then
         local temp_file=$(mktemp)
         jq ".$key = $value" "$DEPLOYMENT_LOG" > "$temp_file" && mv "$temp_file" "$DEPLOYMENT_LOG"
@@ -84,7 +84,7 @@ update_phase_status() {
     local phase="$1"
     local status="$2"
     local timestamp="\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\""
-    
+
     if command -v jq &> /dev/null; then
         local temp_file=$(mktemp)
         if [[ "$status" == "started" ]]; then
@@ -99,45 +99,45 @@ update_phase_status() {
 check_prerequisites() {
     log "Checking deployment prerequisites..."
     update_phase_status "prerequisites" "started"
-    
+
     # Check required tools
     local required_tools=("kubectl" "docker" "jq" "curl" "openssl")
     local missing_tools=()
-    
+
     for tool in "${required_tools[@]}"; do
         if ! command -v "$tool" &> /dev/null; then
             missing_tools+=("$tool")
         fi
     done
-    
+
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         error "Missing required tools: ${missing_tools[*]}"
         return 1
     fi
-    
+
     # Check Kubernetes cluster connection
     if ! kubectl cluster-info &> /dev/null; then
         error "Cannot connect to Kubernetes cluster"
         return 1
     fi
-    
+
     # Check cluster resources
     local nodes=$(kubectl get nodes --no-headers 2>/dev/null | wc -l)
     if [[ $nodes -lt 1 ]]; then
         error "No Kubernetes nodes available"
         return 1
     fi
-    
+
     # Check Docker daemon
     if ! docker info &> /dev/null; then
         warning "Docker daemon not accessible (container builds may fail)"
     fi
-    
+
     # Check if .NET SDK is available for builds
     if ! command -v dotnet &> /dev/null; then
         warning ".NET SDK not available (manual container builds required)"
     fi
-    
+
     update_phase_status "prerequisites" "completed"
     success "Prerequisites check passed ($nodes nodes available)"
     return 0
@@ -147,25 +147,25 @@ check_prerequisites() {
 setup_infrastructure() {
     log "Setting up cluster infrastructure..."
     update_phase_status "infrastructure" "started"
-    
+
     # Create namespaces
     create_namespaces
-    
+
     # Setup RBAC
     setup_rbac
-    
+
     # Create network policies
     create_network_policies
-    
+
     # Setup persistent volumes
     setup_persistent_volumes
-    
+
     # Create secrets
     create_initial_secrets
-    
+
     # Setup service mesh (if Istio available)
     setup_service_mesh
-    
+
     update_phase_status "infrastructure" "completed"
     success "Cluster infrastructure setup completed"
 }
@@ -173,22 +173,22 @@ setup_infrastructure() {
 # Create namespaces
 create_namespaces() {
     log "Creating namespaces..."
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         kubectl create namespace "$namespace" --dry-run=client -o yaml | kubectl apply -f - &> /dev/null
-        
+
         # Label namespace for monitoring and security
         kubectl label namespace "$namespace" \
             kip.module="$module" \
             kip.managed="true" \
             security.policy="strict" \
             --overwrite &> /dev/null
-            
+
         success "Created namespace: $namespace"
     done
-    
+
     # Create system namespace
     kubectl create namespace "${NAMESPACE_PREFIX}-system" --dry-run=client -o yaml | kubectl apply -f - &> /dev/null
     kubectl label namespace "${NAMESPACE_PREFIX}-system" \
@@ -196,18 +196,18 @@ create_namespaces() {
         kip.managed="true" \
         security.policy="strict" \
         --overwrite &> /dev/null
-    
+
     success "All namespaces created"
 }
 
 # Setup RBAC
 setup_rbac() {
     log "Setting up RBAC..."
-    
+
     # Create service accounts for each module
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         cat <<EOF | kubectl apply -f - &> /dev/null
 apiVersion: v1
 kind: ServiceAccount
@@ -255,7 +255,7 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
 EOF
     done
-    
+
     # Create cluster-wide RBAC for cross-module communication
     cat <<EOF | kubectl apply -f - &> /dev/null
 apiVersion: rbac.authorization.k8s.io/v1
@@ -285,17 +285,17 @@ roleRef:
   name: kip-cross-module
   apiGroup: rbac.authorization.k8s.io
 EOF
-    
+
     success "RBAC setup completed"
 }
 
 # Create network policies
 create_network_policies() {
     log "Creating network policies..."
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         cat <<EOF | kubectl apply -f - &> /dev/null
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -342,21 +342,21 @@ spec:
     - protocol: TCP
       port: 80
     - protocol: TCP
-      port: 5432
+      port: 1433
     - protocol: TCP
       port: 6379
     - protocol: TCP
       port: 8200
 EOF
     done
-    
+
     success "Network policies created"
 }
 
 # Setup persistent volumes
 setup_persistent_volumes() {
     log "Setting up persistent volumes..."
-    
+
     # Create storage class if not exists
     if ! kubectl get storageclass kip-ssd &> /dev/null; then
         cat <<EOF | kubectl apply -f - &> /dev/null
@@ -371,13 +371,13 @@ volumeBindingMode: WaitForFirstConsumer
 reclaimPolicy: Retain
 EOF
     fi
-    
+
     # Create PVCs for modules that need storage
     local storage_modules=("vaults" "korechain" "ull")
-    
+
     for module in "${storage_modules[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         cat <<EOF | kubectl apply -f - &> /dev/null
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -396,80 +396,80 @@ spec:
   storageClassName: kip-ssd
 EOF
     done
-    
+
     success "Persistent volumes setup completed"
 }
 
 # Create initial secrets
 create_initial_secrets() {
     log "Creating initial secrets..."
-    
+
     # Generate master encryption key
     local master_key=$(openssl rand -base64 32)
-    
+
     # Create system secrets
     kubectl create secret generic kip-master-key \
         --from-literal=encryption-key="$master_key" \
         --namespace="${NAMESPACE_PREFIX}-system" \
         --dry-run=client -o yaml | kubectl apply -f - &> /dev/null
-    
+
     # Create database credentials
     for module in "ull" "korechain"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
         local db_password=$(openssl rand -base64 32)
-        
+
         kubectl create secret generic "${module}-db-credentials" \
             --from-literal=username="${module}user" \
             --from-literal=password="$db_password" \
             --namespace="$namespace" \
             --dry-run=client -o yaml | kubectl apply -f - &> /dev/null
     done
-    
+
     # Create TLS certificates (self-signed for development)
     create_tls_certificates
-    
+
     success "Initial secrets created"
 }
 
 # Create TLS certificates
 create_tls_certificates() {
     log "Creating TLS certificates..."
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Generate certificate
         openssl req -x509 -newkey rsa:4096 -keyout /tmp/${module}.key -out /tmp/${module}.crt \
             -days 365 -nodes -subj "/CN=${module}.${namespace}.svc.cluster.local" &> /dev/null
-        
+
         # Create secret
         kubectl create secret tls "${module}-tls" \
             --cert=/tmp/${module}.crt \
             --key=/tmp/${module}.key \
             --namespace="$namespace" \
             --dry-run=client -o yaml | kubectl apply -f - &> /dev/null
-        
+
         # Cleanup
         rm -f /tmp/${module}.key /tmp/${module}.crt
     done
-    
+
     success "TLS certificates created"
 }
 
 # Setup service mesh
 setup_service_mesh() {
     log "Setting up service mesh (if available)..."
-    
+
     # Check if Istio is available
     if kubectl get namespace istio-system &> /dev/null; then
         log "Istio detected, enabling service mesh..."
-        
+
         # Label namespaces for Istio injection
         for module in "${DEPLOYMENT_ORDER[@]}"; do
             local namespace="${NAMESPACE_PREFIX}-${module}"
             kubectl label namespace "$namespace" istio-injection=enabled --overwrite &> /dev/null
         done
-        
+
         success "Service mesh enabled"
     else
         warning "Istio not available, skipping service mesh setup"
@@ -480,12 +480,12 @@ setup_service_mesh() {
 deploy_modules() {
     log "Deploying KIP modules..."
     update_phase_status "modules" "started"
-    
+
     local deployed_modules=()
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         log "Deploying module: $module"
-        
+
         if deploy_module "$module"; then
             deployed_modules+=("\"$module\"")
             success "Module $module deployed successfully"
@@ -493,18 +493,18 @@ deploy_modules() {
             error "Failed to deploy module: $module"
             return 1
         fi
-        
+
         # Wait for module to be ready before deploying next
         if ! wait_for_module_ready "$module"; then
             error "Module $module failed to become ready"
             return 1
         fi
     done
-    
+
     # Update deployment log
     local deployed_json="[$(IFS=,; echo "${deployed_modules[*]}")]"
     update_deployment_log "modules_deployed" "$deployed_json"
-    
+
     update_phase_status "modules" "completed"
     success "All modules deployed successfully"
 }
@@ -513,21 +513,21 @@ deploy_modules() {
 deploy_module() {
     local module="$1"
     local namespace="${NAMESPACE_PREFIX}-${module}"
-    
+
     log "Deploying $module to namespace $namespace..."
-    
+
     # Check if module directory exists
     if [[ ! -d "$PROJECT_ROOT/kip/$module" ]]; then
         error "Module directory not found: $PROJECT_ROOT/kip/$module"
         return 1
     fi
-    
+
     # Apply Kubernetes manifests
     local k8s_dir="$PROJECT_ROOT/kip/$module/k8s"
     if [[ -d "$k8s_dir" ]]; then
         # Apply in specific order: configmaps, secrets, services, deployments
         local manifest_order=("configmap" "secret" "service" "deployment" "statefulset" "ingress")
-        
+
         for manifest_type in "${manifest_order[@]}"; do
             if ls "$k8s_dir"/*"$manifest_type"*.yaml &> /dev/null 2>&1; then
                 kubectl apply -f "$k8s_dir"/*"$manifest_type"*.yaml &> /dev/null || {
@@ -535,7 +535,7 @@ deploy_module() {
                 }
             fi
         done
-        
+
         # Apply any remaining manifests
         kubectl apply -f "$k8s_dir" &> /dev/null || {
             warning "Failed to apply some manifests for $module"
@@ -543,7 +543,7 @@ deploy_module() {
     else
         warning "No Kubernetes manifests found for $module"
     fi
-    
+
     return 0
 }
 
@@ -553,34 +553,34 @@ wait_for_module_ready() {
     local namespace="${NAMESPACE_PREFIX}-${module}"
     local timeout=300
     local elapsed=0
-    
+
     log "Waiting for module $module to be ready..."
-    
+
     while [[ $elapsed -lt $timeout ]]; do
         # Check if deployments are ready
         local ready_deployments=$(kubectl get deployments -n "$namespace" -o jsonpath='{.items[*].status.readyReplicas}' 2>/dev/null | wc -w)
         local total_deployments=$(kubectl get deployments -n "$namespace" --no-headers 2>/dev/null | wc -l)
-        
+
         # Check if statefulsets are ready
         local ready_statefulsets=$(kubectl get statefulsets -n "$namespace" -o jsonpath='{.items[*].status.readyReplicas}' 2>/dev/null | wc -w)
         local total_statefulsets=$(kubectl get statefulsets -n "$namespace" --no-headers 2>/dev/null | wc -l)
-        
+
         local total_workloads=$((total_deployments + total_statefulsets))
         local ready_workloads=$((ready_deployments + ready_statefulsets))
-        
+
         if [[ $total_workloads -gt 0 && $ready_workloads -eq $total_workloads ]]; then
             success "Module $module is ready ($ready_workloads/$total_workloads workloads)"
             return 0
         fi
-        
+
         sleep 10
         elapsed=$((elapsed + 10))
-        
+
         if [[ $((elapsed % 60)) -eq 0 ]]; then
             log "Still waiting for $module... ($ready_workloads/$total_workloads workloads ready)"
         fi
     done
-    
+
     error "Timeout waiting for module $module to be ready"
     return 1
 }
@@ -589,7 +589,7 @@ wait_for_module_ready() {
 run_integration_tests() {
     log "Running integration tests..."
     update_phase_status "integration" "started"
-    
+
     # Initialize test results
     cat > "$TEST_RESULTS_FILE" <<EOF
 {
@@ -601,7 +601,7 @@ run_integration_tests() {
   "tests": []
 }
 EOF
-    
+
     # Run individual module tests
     test_module_connectivity
     test_module_health
@@ -609,14 +609,14 @@ EOF
     test_security_configurations
     test_performance_benchmarks
     test_remediation_scripts
-    
+
     update_phase_status "integration" "completed"
-    
+
     # Generate test summary
     local total_tests=$(jq '.total_tests' "$TEST_RESULTS_FILE")
     local passed_tests=$(jq '.passed' "$TEST_RESULTS_FILE")
     local failed_tests=$(jq '.failed' "$TEST_RESULTS_FILE")
-    
+
     if [[ $failed_tests -eq 0 ]]; then
         success "All integration tests passed ($passed_tests/$total_tests)"
         return 0
@@ -629,14 +629,14 @@ EOF
 # Test module connectivity
 test_module_connectivity() {
     log "Testing module connectivity..."
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
         local endpoint="${TEST_ENDPOINTS[$module]}"
-        
+
         # Test internal service connectivity
         local test_pod="connectivity-test-$module"
-        
+
         kubectl run "$test_pod" \
             --image=curlimages/curl:latest \
             --restart=Never \
@@ -644,7 +644,7 @@ test_module_connectivity() {
             --timeout=30s \
             --namespace="$namespace" \
             -- curl -s -o /dev/null -w "%{http_code}" "$endpoint/health" &> /dev/null
-        
+
         local exit_code=$?
         record_test_result "connectivity_${module}" "$exit_code" "Module $module connectivity test"
     done
@@ -653,14 +653,14 @@ test_module_connectivity() {
 # Test module health
 test_module_health() {
     log "Testing module health endpoints..."
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Check if pods are running
         local running_pods=$(kubectl get pods -n "$namespace" --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l)
         local total_pods=$(kubectl get pods -n "$namespace" --no-headers 2>/dev/null | wc -l)
-        
+
         if [[ $total_pods -gt 0 && $running_pods -eq $total_pods ]]; then
             record_test_result "health_${module}" "0" "Module $module health check"
         else
@@ -672,13 +672,13 @@ test_module_health() {
 # Test cross-module communication
 test_cross_module_communication() {
     log "Testing cross-module communication..."
-    
+
     # Test KoreChain to ULL communication
     test_cross_module "korechain" "ull" "audit log submission"
-    
+
     # Test LICK to Vaults communication
     test_cross_module "lick" "vaults" "certificate management"
-    
+
     # Test Sentinel to all modules communication
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         if [[ "$module" != "sentinel" ]]; then
@@ -692,13 +692,13 @@ test_cross_module() {
     local source_module="$1"
     local target_module="$2"
     local test_description="$3"
-    
+
     local source_namespace="${NAMESPACE_PREFIX}-${source_module}"
     local target_endpoint="${TEST_ENDPOINTS[$target_module]}"
-    
+
     # Create a test pod in source namespace to test connectivity to target
     local test_pod="cross-module-test-${source_module}-to-${target_module}"
-    
+
     kubectl run "$test_pod" \
         --image=curlimages/curl:latest \
         --restart=Never \
@@ -706,7 +706,7 @@ test_cross_module() {
         --timeout=30s \
         --namespace="$source_namespace" \
         -- curl -s -o /dev/null -w "%{http_code}" "$target_endpoint/health" &> /dev/null
-    
+
     local exit_code=$?
     record_test_result "cross_module_${source_module}_to_${target_module}" "$exit_code" "$test_description"
 }
@@ -714,16 +714,16 @@ test_cross_module() {
 # Test security configurations
 test_security_configurations() {
     log "Testing security configurations..."
-    
+
     # Test RBAC
     test_rbac_configurations
-    
+
     # Test network policies
     test_network_policies
-    
+
     # Test TLS certificates
     test_tls_certificates
-    
+
     # Test secret management
     test_secret_management
 }
@@ -732,7 +732,7 @@ test_security_configurations() {
 test_rbac_configurations() {
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Check if service account exists
         if kubectl get serviceaccount "kip-${module}" -n "$namespace" &> /dev/null; then
             record_test_result "rbac_${module}" "0" "RBAC configuration for $module"
@@ -746,7 +746,7 @@ test_rbac_configurations() {
 test_network_policies() {
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Check if network policy exists
         if kubectl get networkpolicy "kip-${module}-policy" -n "$namespace" &> /dev/null; then
             record_test_result "network_policy_${module}" "0" "Network policy for $module"
@@ -760,7 +760,7 @@ test_network_policies() {
 test_tls_certificates() {
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Check if TLS secret exists
         if kubectl get secret "${module}-tls" -n "$namespace" &> /dev/null; then
             record_test_result "tls_${module}" "0" "TLS certificate for $module"
@@ -778,7 +778,7 @@ test_secret_management() {
     else
         record_test_result "secret_master_key" "1" "Master encryption key"
     fi
-    
+
     # Check database credentials
     for module in "ull" "korechain"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
@@ -793,15 +793,15 @@ test_secret_management() {
 # Test performance benchmarks
 test_performance_benchmarks() {
     log "Running performance benchmarks..."
-    
+
     # Simple load test for each module
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
         local endpoint="${TEST_ENDPOINTS[$module]}"
-        
+
         # Run a simple load test with curl
         local test_pod="perf-test-$module"
-        
+
         kubectl run "$test_pod" \
             --image=curlimages/curl:latest \
             --restart=Never \
@@ -809,15 +809,15 @@ test_performance_benchmarks() {
             --timeout=60s \
             --namespace="$namespace" \
             -- sh -c "for i in \$(seq 1 10); do curl -s $endpoint/health > /dev/null && echo 'Success' || echo 'Fail'; done | grep -c Success" &> /tmp/perf_result_$module || echo "0" > /tmp/perf_result_$module
-        
+
         local success_count=$(cat /tmp/perf_result_$module 2>/dev/null || echo "0")
-        
+
         if [[ $success_count -ge 8 ]]; then
             record_test_result "performance_${module}" "0" "Performance test for $module ($success_count/10 requests succeeded)"
         else
             record_test_result "performance_${module}" "1" "Performance test for $module ($success_count/10 requests succeeded)"
         fi
-        
+
         rm -f /tmp/perf_result_$module
     done
 }
@@ -825,7 +825,7 @@ test_performance_benchmarks() {
 # Test remediation scripts
 test_remediation_scripts() {
     log "Testing remediation scripts..."
-    
+
     local remediation_scripts=(
         "resolve-merge-conflicts.sh"
         "fix-authentication.sh"
@@ -833,10 +833,10 @@ test_remediation_scripts() {
         "optimize-database.sh"
         "resolve-dependencies.sh"
     )
-    
+
     for script in "${remediation_scripts[@]}"; do
         local script_path="$PROJECT_ROOT/kip/remediation/$script"
-        
+
         if [[ -f "$script_path" && -x "$script_path" ]]; then
             record_test_result "remediation_${script}" "0" "Remediation script $script availability"
         else
@@ -850,7 +850,7 @@ record_test_result() {
     local test_name="$1"
     local exit_code="$2"
     local description="$3"
-    
+
     local status
     if [[ $exit_code -eq 0 ]]; then
         status="PASS"
@@ -859,12 +859,12 @@ record_test_result() {
         status="FAIL"
         warning "Test $test_name: FAIL"
     fi
-    
+
     # Update test results file
     if command -v jq &> /dev/null; then
         local temp_file=$(mktemp)
         local test_result="{\"name\": \"$test_name\", \"status\": \"$status\", \"description\": \"$description\", \"timestamp\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\"}"
-        
+
         jq ".tests += [$test_result] | .total_tests += 1 | if \"$status\" == \"PASS\" then .passed += 1 else .failed += 1 end" "$TEST_RESULTS_FILE" > "$temp_file" && mv "$temp_file" "$TEST_RESULTS_FILE"
     fi
 }
@@ -873,19 +873,19 @@ record_test_result() {
 run_final_validation() {
     log "Running final validation..."
     update_phase_status "validation" "started"
-    
+
     # Validate all modules are running
     validate_all_modules_running
-    
+
     # Validate compliance controls
     validate_compliance_controls
-    
+
     # Validate monitoring and logging
     validate_monitoring_logging
-    
+
     # Validate backup and recovery
     validate_backup_recovery
-    
+
     update_phase_status "validation" "completed"
     success "Final validation completed"
 }
@@ -893,24 +893,24 @@ run_final_validation() {
 # Validate all modules running
 validate_all_modules_running() {
     log "Validating all modules are running..."
-    
+
     local all_running=true
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Check deployments
         local not_ready_deployments=$(kubectl get deployments -n "$namespace" -o jsonpath='{.items[?(@.status.readyReplicas!=@.status.replicas)].metadata.name}' 2>/dev/null)
-        
+
         # Check statefulsets
         local not_ready_statefulsets=$(kubectl get statefulsets -n "$namespace" -o jsonpath='{.items[?(@.status.readyReplicas!=@.status.replicas)].metadata.name}' 2>/dev/null)
-        
+
         if [[ -n "$not_ready_deployments" || -n "$not_ready_statefulsets" ]]; then
             warning "Module $module has not ready workloads"
             all_running=false
         fi
     done
-    
+
     if [[ "$all_running" == "true" ]]; then
         record_test_result "validation_all_running" "0" "All modules running validation"
     else
@@ -921,24 +921,24 @@ validate_all_modules_running() {
 # Validate compliance controls
 validate_compliance_controls() {
     log "Validating compliance controls..."
-    
+
     # Check if namespaces have proper labels
     local compliance_issues=0
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Check security policy label
         if ! kubectl get namespace "$namespace" -o jsonpath='{.metadata.labels.security\.policy}' | grep -q "strict"; then
             compliance_issues=$((compliance_issues + 1))
         fi
-        
+
         # Check kip.managed label
         if ! kubectl get namespace "$namespace" -o jsonpath='{.metadata.labels.kip\.managed}' | grep -q "true"; then
             compliance_issues=$((compliance_issues + 1))
         fi
     done
-    
+
     if [[ $compliance_issues -eq 0 ]]; then
         record_test_result "validation_compliance" "0" "Compliance controls validation"
     else
@@ -949,22 +949,22 @@ validate_compliance_controls() {
 # Validate monitoring and logging
 validate_monitoring_logging() {
     log "Validating monitoring and logging..."
-    
+
     # Check if pods have proper labels for monitoring
     local monitoring_ready=true
-    
+
     for module in "${DEPLOYMENT_ORDER[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         # Check if pods have monitoring labels
         local unlabeled_pods=$(kubectl get pods -n "$namespace" -o jsonpath='{.items[?(!@.metadata.labels.kip\.module)].metadata.name}' 2>/dev/null)
-        
+
         if [[ -n "$unlabeled_pods" ]]; then
             monitoring_ready=false
             break
         fi
     done
-    
+
     if [[ "$monitoring_ready" == "true" ]]; then
         record_test_result "validation_monitoring" "0" "Monitoring and logging validation"
     else
@@ -975,20 +975,20 @@ validate_monitoring_logging() {
 # Validate backup and recovery
 validate_backup_recovery() {
     log "Validating backup and recovery..."
-    
+
     # Check if PVCs exist for stateful modules
     local backup_ready=true
     local storage_modules=("vaults" "korechain" "ull")
-    
+
     for module in "${storage_modules[@]}"; do
         local namespace="${NAMESPACE_PREFIX}-${module}"
-        
+
         if ! kubectl get pvc "${module}-data" -n "$namespace" &> /dev/null; then
             backup_ready=false
             break
         fi
     done
-    
+
     if [[ "$backup_ready" == "true" ]]; then
         record_test_result "validation_backup" "0" "Backup and recovery validation"
     else
@@ -999,20 +999,20 @@ validate_backup_recovery() {
 # Generate comprehensive report
 generate_deployment_report() {
     log "Generating deployment report..."
-    
+
     local report_file="/tmp/kip-deployment-report-$(date +%Y%m%d-%H%M%S).md"
-    
+
     # Get test summary
     local total_tests=$(jq '.total_tests' "$TEST_RESULTS_FILE" 2>/dev/null || echo "0")
     local passed_tests=$(jq '.passed' "$TEST_RESULTS_FILE" 2>/dev/null || echo "0")
     local failed_tests=$(jq '.failed' "$TEST_RESULTS_FILE" 2>/dev/null || echo "0")
-    
+
     cat > "$report_file" <<EOF
 # KorePay Infrastructure Platform (KIP) Deployment Report
 
-**Date**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")  
-**Operator**: ${USER:-unknown}  
-**Project Root**: $PROJECT_ROOT  
+**Date**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+**Operator**: ${USER:-unknown}
+**Project Root**: $PROJECT_ROOT
 
 ## Deployment Summary
 
@@ -1053,7 +1053,7 @@ $(printf '%s\n' "${DEPLOYMENT_ORDER[@]}" | sed 's/^/- ✅ /')
 
 ### 4. ULL Module (Universal Liquidity Ledger)
 - **Namespace**: ${NAMESPACE_PREFIX}-ull
-- **Services**: Financial transactions, PostgreSQL, PgBouncer
+- **Services**: Financial transactions, Azure SQL
 - **Status**: $(kubectl get pods -n "${NAMESPACE_PREFIX}-ull" --no-headers 2>/dev/null | grep -c Running || echo 0) pods running
 
 ### 5. LICK Module (Certificate Management)
@@ -1170,60 +1170,60 @@ EOF
 # Cleanup deployment
 cleanup_deployment() {
     log "Cleaning up deployment resources..."
-    
+
     # Clean up test pods
     kubectl delete pods -A -l kip.test=true --ignore-not-found=true &> /dev/null || true
-    
+
     # Clean up temporary files
     rm -f /tmp/perf_result_* /tmp/*.key /tmp/*.crt
-    
+
     success "Cleanup completed"
 }
 
 # Main execution
 main() {
     log "Starting KIP complete deployment and testing..."
-    
+
     # Create deployment log
     create_deployment_log
-    
+
     # Check prerequisites
     if ! check_prerequisites; then
         error "Prerequisites check failed"
         exit 1
     fi
-    
+
     # Setup infrastructure
     if ! setup_infrastructure; then
         error "Infrastructure setup failed"
         exit 1
     fi
-    
+
     # Deploy modules
     if ! deploy_modules; then
         error "Module deployment failed"
         exit 1
     fi
-    
+
     # Run integration tests
     if ! run_integration_tests; then
         warning "Some integration tests failed"
     fi
-    
+
     # Run final validation
     if ! run_final_validation; then
         warning "Some validation tests failed"
     fi
-    
+
     # Update final status
     update_deployment_log "final_status" "\"completed\""
-    
+
     # Generate report
     generate_deployment_report
-    
+
     # Cleanup
     cleanup_deployment
-    
+
     success "KIP deployment and testing completed!"
     log ""
     log "🎉 KorePay Infrastructure Platform is now operational!"

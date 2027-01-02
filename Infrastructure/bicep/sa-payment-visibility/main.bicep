@@ -1,5 +1,5 @@
-@description('SA Payment Visibility Infrastructure - Azure Managed Services')
-@description('Deploys PostgreSQL, Service Bus, Storage, Redis, and Key Vault for SA Payment Visibility Module')
+// SA Payment Visibility Infrastructure - Azure Managed Services
+// Binds existing Azure SQL and deploys Service Bus, Storage, Redis, and Key Vault.
 
 targetScope = 'resourceGroup'
 
@@ -13,13 +13,9 @@ param location string = resourceGroup().location
 @description('Base name for resources')
 param baseName string = 'korenet-sa-vis'
 
-@description('PostgreSQL administrator login')
+@description('Approved Azure SQL connection string; supplied by the governed SQL owner')
 @secure()
-param postgresAdminLogin string
-
-@description('PostgreSQL administrator password')
-@secure()
-param postgresAdminPassword string
+param sqlConnectionString string
 
 @description('Tags for all resources')
 param tags object = {
@@ -30,64 +26,12 @@ param tags object = {
 }
 
 var uniqueSuffix = uniqueString(resourceGroup().id, baseName)
-var pgServerName = '${baseName}-pg-${uniqueSuffix}'
 var sbNamespaceName = '${baseName}-sb-${uniqueSuffix}'
 var storageName = replace('${baseName}st${uniqueSuffix}', '-', '')
 var redisName = '${baseName}-redis-${uniqueSuffix}'
 @description('Name of existing KoreNet Key Vault (korenet-kv)')
 param existingKeyVaultName string = 'korenet-kv'
 
-
-// Azure Database for PostgreSQL Flexible Server
-resource postgresServer 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview' = {
-  name: pgServerName
-  location: location
-  tags: tags
-  sku: {
-    name: environment == 'production' ? 'Standard_D4ds_v5' : 'Standard_B2ms'
-    tier: environment == 'production' ? 'GeneralPurpose' : 'Burstable'
-  }
-  properties: {
-    version: '16'
-    administratorLogin: postgresAdminLogin
-    administratorLoginPassword: postgresAdminPassword
-    storage: {
-      storageSizeGB: environment == 'production' ? 256 : 32
-      autoGrow: 'Enabled'
-    }
-    backup: {
-      backupRetentionDays: environment == 'production' ? 35 : 7
-      geoRedundantBackup: environment == 'production' ? 'Enabled' : 'Disabled'
-    }
-    highAvailability: {
-      mode: environment == 'production' ? 'ZoneRedundant' : 'Disabled'
-    }
-    maintenanceWindow: {
-      customWindow: 'Enabled'
-      dayOfWeek: 0
-      startHour: 2
-      startMinute: 0
-    }
-  }
-}
-
-resource postgresDatabase 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12-01-preview' = {
-  parent: postgresServer
-  name: 'sa_payment_visibility'
-  properties: {
-    charset: 'UTF8'
-    collation: 'en_US.utf8'
-  }
-}
-
-resource postgresFirewall 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2023-12-01-preview' = {
-  parent: postgresServer
-  name: 'AllowAzureServices'
-  properties: {
-    startIpAddress: '0.0.0.0'
-    endIpAddress: '0.0.0.0'
-  }
-}
 
 // Azure Service Bus Namespace
 resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' = {
@@ -242,7 +186,7 @@ resource pgConnectionStringSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01'
   parent: keyVault
   name: 'sa-visibility-pg-connection'
   properties: {
-    value: 'Host=${postgresServer.properties.fullyQualifiedDomainName};Database=sa_payment_visibility;Username=${postgresAdminLogin};Password=${postgresAdminPassword};SSL Mode=Require;Trust Server Certificate=true'
+    value: sqlConnectionString
   }
 }
 
@@ -271,7 +215,6 @@ resource redisConnectionStringSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-
 }
 
 // Outputs
-output postgresServerFqdn string = postgresServer.properties.fullyQualifiedDomainName
 output serviceBusNamespace string = serviceBusNamespace.name
 output storageAccountName string = storageAccount.name
 output redisCacheHostName string = redisCache.properties.hostName

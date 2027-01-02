@@ -194,7 +194,7 @@ class _AsyncSqlConn:
 
 
 class _SqlPool:
-    """asyncpg-pool-compatible facade; opens a fresh pyodbc conn per acquire."""
+    """asynchronous pool-compatible facade; opens a fresh pyodbc conn per acquire."""
 
     def acquire(self):
         pool = self

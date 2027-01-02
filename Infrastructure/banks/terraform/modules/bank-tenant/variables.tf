@@ -9,8 +9,7 @@ variable "bank" {
     region           = string
     primary_currency = string
     azure_region     = string
-    pg_database_name = string
-    pg_role_name     = string
+    sql_schema       = string
     kv_key_name      = string
     k8s_namespace    = string
     corridors        = list(string)
@@ -32,4 +31,9 @@ variable "tags" {
   description = "Common tags."
   type        = map(string)
   default     = {}
+}
+
+variable "sql_server_fqdn" {
+  description = "Approved Azure SQL endpoint from regional platform state."
+  type = string
 }

@@ -56,10 +56,7 @@ data:
   MCP_HTTP_ENABLED: "true"
   HEALTH_PORT: "8080"
   # PostgreSQL via Workload Identity (token fetched at runtime; no password).
-  PGHOST: "${MCP_BRAIN_PGHOST}"
   PGPORT: "5432"
-  PGDATABASE: "${MCP_BRAIN_PGDATABASE}"
-  PGUSER: "${MCP_BRAIN_PGUSER}"
   POSTGRES_AAD_SCOPE: "https://ossrdbms-aad.database.windows.net/.default"
   # Service Bus namespace for error routing + event fan-out.
   SERVICE_BUS_NAMESPACE_FQDN: "${MCP_BRAIN_SERVICE_BUS_FQDN}"
@@ -891,7 +888,7 @@ spec:
 #   NOT unified with mcp-brain-config's PG (korenet_brain): its own
 #   mcp-vectormesh-db secret provides POSTGRES_CONNECTION_STRING targeting the
 #   separate korenet_fabric DB, which src/index.ts always prefers over
-#   mcp-brain-config's PGHOST/PGDATABASE/PGUSER (those are present but dead for
+#   the retired split database settings (previously dead for
 #   this deployment -- do not read them as evidence of which DB is really used).
 #   mcp-brain-config is kept here only for SERVICE_BUS_NAMESPACE_FQDN (error
 #   routing); it contributes nothing to this server's PG connection.

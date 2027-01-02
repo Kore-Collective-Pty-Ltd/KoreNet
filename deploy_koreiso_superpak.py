@@ -96,7 +96,7 @@ LAYER_DEFINITIONS = {
 CORE_INFRASTRUCTURE = [
     {"name": "fabric-data", "port": 50051, "grpc": True},
     {"name": "korenet-api", "port": 8080, "grpc": False, "alias": "api"},
-    {"name": "postgresql", "port": 5432, "grpc": False},
+    # Persistence is external managed Azure SQL, never an in-cluster Deployment.
     {"name": "koreid", "port": 5002, "grpc": True},
     {"name": "korepulse", "port": 80, "grpc": False},
     {"name": "korevalues", "port": 5003, "grpc": True},

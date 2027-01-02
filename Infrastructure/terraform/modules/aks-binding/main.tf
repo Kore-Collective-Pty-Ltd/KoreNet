@@ -76,10 +76,10 @@ variable "cosmos_account_name" {
   default     = "korenetcosmos"
 }
 
-variable "postgresql_server_name" {
-  description = "Name of the existing Azure Database for PostgreSQL Flexible Server"
+variable "sql_server_name" {
+  description = "Name of the existing Azure SQL logical server"
   type        = string
-  default     = "korenetprog"
+  default     = "korenet-sql-san-prod"
 }
 
 variable "subscription_id" {
@@ -124,9 +124,9 @@ data "azurerm_servicebus_namespace" "korenet" {
   resource_group_name = var.shared_resource_group
 }
 
-# Data source: Existing Azure Database for PostgreSQL Flexible Server
-data "azurerm_postgresql_flexible_server" "korenetprog" {
-  name                = var.postgresql_server_name
+# Data source: Existing Azure SQL logical server
+data "azurerm_mssql_server" "korenet_sql" {
+  name                = var.sql_server_name
   resource_group_name = var.shared_resource_group
 }
 
@@ -195,14 +195,14 @@ output "service_bus_endpoint" {
   value       = data.azurerm_servicebus_namespace.korenet.endpoint
 }
 
-output "postgresql_server_fqdn" {
-  description = "Fully qualified domain name of the PostgreSQL server"
-  value       = data.azurerm_postgresql_flexible_server.korenetprog.fqdn
+output "sql_server_fqdn" {
+  description = "Fully qualified domain name of the Azure SQL server"
+  value       = data.azurerm_mssql_server.korenet_sql.fully_qualified_domain_name
 }
 
-output "postgresql_server_id" {
-  description = "ID of the PostgreSQL server"
-  value       = data.azurerm_postgresql_flexible_server.korenetprog.id
+output "sql_server_id" {
+  description = "ID of the Azure SQL server"
+  value       = data.azurerm_mssql_server.korenet_sql.id
 }
 
 # Local values for Helm deployment
@@ -223,8 +223,8 @@ locals {
       serviceBus = {
         endpoint = data.azurerm_servicebus_namespace.korenet.endpoint
       }
-      postgresql = {
-        server = data.azurerm_postgresql_flexible_server.korenetprog.fqdn
+      sqlServer = {
+        server = data.azurerm_mssql_server.korenet_sql.fully_qualified_domain_name
       }
     }
   }

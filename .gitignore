@@ -495,3 +495,5 @@ docs/runbooks/registration/signer/*.exe
 # Large scan artifacts - exceed GitHub 100MB blob limit
 config/certification/evidence/trivy-fs-scan.json
 config/certification/evidence/container-scans/
+
+Tools/runbook-executor/.tsc-verify-resync/

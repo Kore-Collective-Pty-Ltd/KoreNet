@@ -199,7 +199,7 @@ spec:
           value: "const"
         - name: JAEGER_SAMPLER_PARAM
           value: "1"
-        - name: POSTGRESQL_CONNECTION_STRING
+        - name: AZURE_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: e2e-db-credentials
@@ -325,7 +325,7 @@ metadata:
   namespace: e2e-monitoring
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=e2e_monitoring;Username=e2e;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False"
 ---
 apiVersion: v1
 kind: Secret

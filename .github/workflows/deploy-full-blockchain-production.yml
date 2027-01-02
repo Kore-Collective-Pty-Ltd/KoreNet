@@ -125,8 +125,6 @@ jobs:
         run: |
           kubectl -n "${NS}" create secret generic korenet-secrets \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
-            --from-literal=postgres-password="${{ secrets.POSTGRES_PASSWORD }}" \
-            --from-literal=postgres-user-password="${{ secrets.POSTGRES_USER_PASSWORD }}" \
             --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
@@ -161,8 +159,8 @@ jobs:
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
-          kubectl -n "${NS}" create secret generic postgresql-credentials \
-            --from-literal=connection-string="postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@postgresql:5432/korenet" \
+          kubectl -n "${NS}" create secret generic azure-sql-credentials \
+            --from-literal=connection-string="Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active Directory Default;Encrypt=True" \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl -n "${NS}" create secret generic governance-config \

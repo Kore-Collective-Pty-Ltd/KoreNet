@@ -36,7 +36,7 @@ variable "tenant_id" {
 }
 
 variable "aad_admin_object_id" {
-  description = "Object id of the Entra admin group for Postgres + platform RBAC."
+  description = "Object id of the Entra admin group for platform RBAC."
   type        = string
 }
 
@@ -44,4 +44,13 @@ variable "aad_admin_name" {
   description = "Entra admin group display name."
   type        = string
   default     = "korenet-platform-admins"
+}
+
+variable "sql_server_name" {
+  description = "Existing approved Azure SQL server; review state cutover before any apply."
+  type = string
+}
+variable "sql_resource_group_name" {
+  description = "Resource group of the approved Azure SQL server."
+  type = string
 }

@@ -4,10 +4,14 @@ if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL must be set; no default credentials are permitted');
 }
 
+if (!process.env.DATABASE_URL.startsWith('mssql://')) {
+  throw new Error('DATABASE_URL must use the SQL Server dialect');
+}
+
 const sequelize = new Sequelize(
   process.env.DATABASE_URL,
   {
-    dialect: 'postgres',
+    dialect: 'mssql',
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
     pool: {
       max: 10,
@@ -123,8 +127,15 @@ const ComplianceCheck = sequelize.define('ComplianceCheck', {
     defaultValue: false
   },
   checkResults: {
-    type: DataTypes.JSONB,
-    allowNull: true
+    type: DataTypes.TEXT,
+    allowNull: true,
+    get() {
+      const value = this.getDataValue('checkResults');
+      return value == null ? null : JSON.parse(value);
+    },
+    set(value) {
+      this.setDataValue('checkResults', value == null ? null : JSON.stringify(value));
+    }
   },
   createdAt: {
     type: DataTypes.DATE,
