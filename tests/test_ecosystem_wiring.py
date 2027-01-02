@@ -113,3 +113,39 @@ def test_apim_bicep_consumes_catalog_and_applies_governed_policy() -> None:
     assert 'require-signed-tokens="true"' in template
     assert 'require-expiration-time="true"' in template
     assert "korenet-infrastructure-errors" in FANOUT.read_text(encoding="utf-8")
+
+
+def test_api_ecosystem_urls_match_service_ingress_hosts() -> None:
+    settings = json.loads(
+        (ROOT / "KoreNet.API" / "appsettings.json").read_text(encoding="utf-8")
+    )
+    for module, chart in (("KoreRouter", "korerouter"), ("KorePulse", "korepulse")):
+        values = yaml.safe_load(
+            (
+                ROOT
+                / "Infrastructure"
+                / "helm"
+                / "korenet-umbrella"
+                / "charts"
+                / chart
+                / "values.yaml"
+            ).read_text(encoding="utf-8")
+        )
+        host = values["ingress"]["hosts"][0]["host"]
+        assert settings["EcosystemServices"][module]["Url"] == f"https://{host}"
+
+
+def test_api_ecosystem_registry_uses_existing_canonical_services() -> None:
+    registry = json.loads(
+        (ROOT / "KoreNet.API" / "Ecosystem" / "ecosystem-registry.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    modules = {module["id"]: module for module in registry["modules"]}
+    for module, service in (
+        ("KoreValues", "korevalues"),
+        ("KoreExchange", "koreexchange"),
+    ):
+        assert modules[module]["clusterHost"] == f"{service}.default.svc"
+        assert modules[module]["port"] == 80
+        assert modules[module]["healthPath"] == "/health"

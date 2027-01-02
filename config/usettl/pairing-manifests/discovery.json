@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-DISCZAJJ-KORE-ZA-001",
   "bankNodeId": "discovery",
   "edgeNodeId": "agent-discovery",

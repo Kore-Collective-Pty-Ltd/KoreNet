@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-BKCHHKHH-KORE-HK-001",
   "bankNodeId": "bochk",
   "edgeNodeId": "agent-bochk",

@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-WPACAU2S-KORE-AU-001",
   "bankNodeId": "westpac",
   "edgeNodeId": "agent-westpac",

@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-MODHBDDH-KORE-FC-USD-001",
   "bankNodeId": "modhumoti",
   "edgeNodeId": "agent-modhumoti",

@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-BSOTOMRU-KORE-TREASURY-OM-001",
   "bankNodeId": "sohar-international",
   "edgeNodeId": "agent-sohar-international",
