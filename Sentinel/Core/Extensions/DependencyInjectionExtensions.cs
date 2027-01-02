@@ -12,7 +12,7 @@ using Sentinel.Core.Services;
 using Biometric = Sentinel.Core.Services.Biometric;
 using Compliance = Sentinel.Core.Services.Compliance;
 using Integration = Sentinel.Core.Services.Integration;
-using Security = Sentinel.Core.Services.Security;
+using SecurityServices = Sentinel.Core.Services.Security;
 using Blockchain = Sentinel.Core.Services.Blockchain;
 using SmartContract = Sentinel.Core.Services.SmartContract;
 using Orchestration = Sentinel.Core.Services.Orchestration;
@@ -192,7 +192,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<Integration.IBankingIntegrationService, Integration.BankingIntegrationService>();
         services.AddHttpClient<Integration.BankingIntegrationService>();
         
-        services.AddScoped<Security.IPrivacyPreservingService, Security.PrivacyPreservingService>();
+        services.AddScoped<SecurityServices.IPrivacyPreservingService, SecurityServices.PrivacyPreservingService>();
         
         services.AddScoped<Blockchain.IBlockchainIntegrationService, Blockchain.BlockchainIntegrationService>();
         services.AddHttpClient<Blockchain.BlockchainIntegrationService>();
