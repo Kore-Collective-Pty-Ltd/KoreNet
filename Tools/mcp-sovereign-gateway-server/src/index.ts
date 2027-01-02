@@ -1,8 +1,9 @@
 import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
-import { createSessionfulMcpHandler } from './hubSessions.js';
 import { prepareHubToolPalette } from './hubToolPalette.js';
+import { HUB_REGISTRY } from './managementRegistry.js';
+import { createSessionfulMcpHandler } from './hubSessions.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -3759,10 +3760,14 @@ function createMcpServer(): McpServer {
 
   palette?.install({
     enabled: dynamicHub,
-    // Remote imports require a separately verified governed invocation adapter.
-    // Never route imported tools directly to the raw fleet transport.
-    discover: async () => { throw new Error('Governed remote catalogue adapter unavailable'); },
-    call: async () => { throw new Error('Governed remote invocation adapter unavailable'); },
+    discover: async (server, cursor, correlationId) => {
+      if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
+      const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
+      if (rpc.error || !rpc.result) throw new Error('Fleet discovery failed');
+      const page = rpc.result;
+      return page as { tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[]; nextCursor?: string };
+    },
+    call: (server, name, args, correlationId) => fleetMcpCall(server, name, args, correlationId),
     audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
   });
   return mcpServer;
