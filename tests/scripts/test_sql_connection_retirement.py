@@ -1,8 +1,8 @@
 """Offline regression tests for the two SQL connection helper copies."""
 
 import importlib.util
-from pathlib import Path
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,7 +40,10 @@ class SqlRetirementTests(unittest.TestCase):
         for path in HELPERS:
             helper = load_helper(path)
             with self.subTest(path=path):
-                kwargs = {"create": True, "return_value": "ODBC Driver 18 for SQL Server"}
+                kwargs = {
+                    "create": True,
+                    "return_value": "ODBC Driver 18 for SQL Server",
+                }
                 with patch.object(helper, "_pick_sql_driver", **kwargs):
                     result = helper.to_pyodbc(
                         "Server=tcp:example.database.windows.net,1433;Database=KoreNetProd;"
@@ -59,10 +62,17 @@ class SqlRetirementTests(unittest.TestCase):
 class SqlWorkloadIdentityTests(unittest.TestCase):
     def test_explicit_token_takes_precedence_over_managed_identity(self):
         helper = load_helper(HELPERS[0])
-        with patch.dict("os.environ", {
-            "KORENET_SQL_ACCESS_TOKEN": "fixture-token",
-            "AZURE_FEDERATED_TOKEN_FILE": "/invalid/fixture",
-        }, clear=True), patch.object(helper.shutil, "which") as cli:
+        with (
+            patch.dict(
+                "os.environ",
+                {
+                    "KORENET_SQL_ACCESS_TOKEN": "fixture-token",
+                    "AZURE_FEDERATED_TOKEN_FILE": "/invalid/fixture",
+                },
+                clear=True,
+            ),
+            patch.object(helper.shutil, "which") as cli,
+        ):
             self.assertEqual(helper._aad_access_token(), "fixture-token")
             cli.assert_not_called()
 
@@ -76,11 +86,23 @@ class SqlWorkloadIdentityTests(unittest.TestCase):
         credential.get_token.return_value = SimpleNamespace(token="identity-fixture")
         factory = Mock(return_value=credential)
         module = SimpleNamespace(DefaultAzureCredential=factory)
-        with patch.dict("os.environ", {
-            "AZURE_FEDERATED_TOKEN_FILE": "/invalid/fixture",
-        }, clear=True), patch.dict(sys.modules, {
-            "azure": SimpleNamespace(identity=module), "azure.identity": module,
-        }), patch.object(helper.shutil, "which") as cli:
+        with (
+            patch.dict(
+                "os.environ",
+                {
+                    "AZURE_FEDERATED_TOKEN_FILE": "/invalid/fixture",
+                },
+                clear=True,
+            ),
+            patch.dict(
+                sys.modules,
+                {
+                    "azure": SimpleNamespace(identity=module),
+                    "azure.identity": module,
+                },
+            ),
+            patch.object(helper.shutil, "which") as cli,
+        ):
             self.assertEqual(helper._aad_access_token(), "identity-fixture")
             credential.get_token.assert_called_once_with(
                 "https://database.windows.net/.default"
