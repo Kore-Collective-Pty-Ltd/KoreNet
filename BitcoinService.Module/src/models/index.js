@@ -7,7 +7,7 @@ if (!process.env.DATABASE_URL) {
 const sequelize = new Sequelize(
   process.env.DATABASE_URL,
   {
-    dialect: 'postgres',
+    dialect: 'mssql',
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
     pool: {
       max: 10,

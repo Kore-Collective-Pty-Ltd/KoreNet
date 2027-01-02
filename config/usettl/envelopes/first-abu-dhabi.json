@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "AMBIGUOUS_PAIRING_MANIFESTS",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -51,12 +51,17 @@
     },
     "pairingManifest": {
       "present": true,
-      "ref": "config/usettl/pairing-manifests/fab.json",
-      "pairingId": "BAP-NBADOMAS-KORE-TREASURY-AE-001",
-      "issuedAt": "2026-12-10T00:00:00Z",
-      "expiresAt": "2027-12-10T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "resolution": "AMBIGUOUS_QUARANTINED",
+      "candidates": [
+        {
+          "ref": "config/usettl/pairing-manifests/fab.json",
+          "sha256": "a4eaf6d010f7974e590a14a4327a4ebb39bc1fb733197ed76f0fe79cd4efd119"
+        },
+        {
+          "ref": "config/usettl/pairing-manifests/first-abu-dhabi.json",
+          "sha256": "092b321d857c19ebb689def5074fcc9abdafae6c6d30afd81166fda99481a08b"
+        }
+      ]
     },
     "agentNodeDesk": {
       "declared": true,
@@ -70,7 +75,7 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/31"
     },
@@ -80,8 +85,8 @@
       "kind": "ksscp-pairing-manifest"
     },
     {
-      "ref": "config/usettl/pairing-manifests/fab.json",
-      "sha256": "a4eaf6d010f7974e590a14a4327a4ebb39bc1fb733197ed76f0fe79cd4efd119",
+      "ref": "config/usettl/pairing-manifests/first-abu-dhabi.json",
+      "sha256": "092b321d857c19ebb689def5074fcc9abdafae6c6d30afd81166fda99481a08b",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,15 +106,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "first-abu-dhabi",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "PUBLISHABLE",
+    "publishState": "BLOCKED_AMBIGUOUS_PAIRING_MANIFESTS",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "6c0c6e0d-4386-583a-9a00-e7d48798d194",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "aaa5176fd345d9608a702be5619fbd032a1eaee2ff35a5f68dcddd27d66b6082"
+  "eventId": "d542ff7f-62b0-5080-aa1f-c0dc2ad52ed6",
+  "eventTimeUtc": "2026-12-31T22:54:00Z",
+  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
+  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
+  "idempotencyKey": "015eed95aaa47aab1d93760c8ff27844255829f76c8273b755804371a18ac0c2"
 }

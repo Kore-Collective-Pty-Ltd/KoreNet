@@ -986,6 +986,41 @@ credentials in tedious → empty-user login failures). Write scripts under
   staging on Windows, audit `git diff --cached --name-only` file-by-file and
   unstage phantom deletions before committing.
 
+## Operational Notes — GL service persistence remediation (learned 2026-12-31)
+
+- **`korebank-ledger` (default ns, "KoreBank Core Ledger") is SQL-backed** at
+  `korenetsacr.azurecr.io/korebank-ledger@sha256:c1aaec9492ddd9a8c7f0660e1eb4c6858a3ba5542ff6f5ca671c5926add4c7c6`
+  (tag `sql-latest`). Event store: `KoreNetProd.dbo.bankledger_events`
+  (aggregate_id+version, optimistic concurrency; append is fail-closed —
+  "SQL append outcome unknown" is a CRITICAL signal to reconcile before retry,
+  but the batch is transactional so a retry is safe after confirming the row
+  is absent). API: `/api/v1/ledgers/{ledgerId}/accounts`,
+  `/api/v1/ledgers/journals` (idempotent on client `journal_id`).
+  `BANK-KORE-GL` holds `SARB-SETTLEMENT-ZAR` (asset, dr) and `PA0009525`
+  (liability, holder `prudential-authority-jem`), ZAR 10B each side.
+- **`koregl` (default ns) is SQL-backed** at
+  `korenetsacr.azurecr.io/koregl@sha256:a401ed25ad87941b5c4769059a5ef753360d1234ad48119708fa9cf2d2e907b6`
+  (tag `sql-latest`, ACR-built 2026-12-31 from `services/koregl`). Event store:
+  `KoreNetProd.dbo.gl_events`. The pre-`sql-latest` image (77.7.7) was
+  psycopg-based with no driver in the image → silently in-memory, and uvicorn
+  `--workers 2` made each pod split-brain. Do not trust ledger reads from the
+  old image; its state was never durable.
+- **DSN that works in-pod:** `korenet-secrets/korenet-sql-odbc`
+  (`Authentication=ActiveDirectoryServicePrincipal`, ConnectRetryCount=3).
+  `Authentication=Active Directory Default` normalizes to
+  `ActiveDirectoryDefault`, which the image's msodbcsql18 rejects
+  ("Invalid value specified for connection string attribute 'Authentication'").
+  `korenet-sql-connection/KORENET_SQL_CONNECTION_STRING_ODBC` is the same SP
+  but ConnectRetryCount=0 — usable but flakier; it caused one transient
+  `SQL_APPEND_FAILED` on first use.
+- **No registered runbook dispatcher covers `korebank-ledger`/`koregl` image
+  changes** — `RB-GOLIVE-ROLLOUT-<service>` only exists for registered
+  services; a `kubectl set image` + env patch is what actually rolled these.
+- In-pod API access: `kubectl exec <pod> -- python -c` with urllib to
+  `localhost:8080` is the reliable path; `kubectl port-forward` to the svc was
+  unstable on this cluster, and a stale forward silently served an OLD pod —
+  always check `service` in `/readyz` before trusting what you're talking to.
+
 ## Operational Notes — korenet-api image lineage (learned 2026-12-10)
 
 - **Deploy ONLY from the `korenetsacr.azurecr.io/korenet-api` repository.** The legacy `korenetsacr.azurecr.io/korenet/api` repo (note the extra slash) is a stale November lineage that predates the Standard Bank (`SBZAZAJJ`) balance-hydration mapping (commit `746d53b132`, 2026-12-04). Pinning it silently breaks account-search balances for all SBZA accounts — hydration queries never reach the posting service — while ABN accounts keep working, so the regression is easy to miss.
