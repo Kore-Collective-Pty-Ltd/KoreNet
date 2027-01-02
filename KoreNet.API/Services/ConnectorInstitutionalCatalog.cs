@@ -138,9 +138,14 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
                     yield return vaultId;
         }
 
+        // Institution posting vaults follow the <prefix>-TENANT-ACC-<accountId>
+        // convention for short ledger account ids as well as IBANs, so resolve
+        // the convention for any safe account id, not just IBAN-shaped ones.
         var normalized = key.Replace(" ", string.Empty).ToUpperInvariant();
-        if (prefixes != null && normalized.Length >= 15
-            && char.IsLetter(normalized[0]) && char.IsDigit(normalized[1]))
+        if (prefixes != null
+            && !normalized.Contains("-TENANT", StringComparison.Ordinal)
+            && normalized.Length is >= 3 and <= 64
+            && normalized.All(c => char.IsLetterOrDigit(c) || c is '-' or '_'))
         {
             foreach (var prefix in prefixes)
             {
@@ -152,18 +157,43 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
     }
 
     /// <summary>All KoreNet.Posting vault ids attributable to this connector's institution.</summary>
-    private IEnumerable<string> ConnectorPostingVaults(string connectorId)
+    private async Task<List<string>> ConnectorPostingVaultsAsync(string connectorId, CancellationToken ct)
     {
         var prefixes = InstitutionPrefixesFor(connectorId);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var vaults = new List<string>();
         foreach (var account in _fabricCatalog.GetAccounts())
         {
             if (prefixes != null && !CoreLedgerMatchesConnector(account, prefixes))
                 continue;
             foreach (var vaultId in PostingVaultCandidates(account, prefixes))
                 if (seen.Add(vaultId))
-                    yield return vaultId;
+                    vaults.Add(vaultId);
         }
+
+        // The fabric vault registry names institution posting vaults with the
+        // institution prefix (SARBZAJP-TENANT-ACC-*, SBZAZAJJ-TENANT-ACC-*).
+        // Enumerate it so posting lookups can scan real vault histories even
+        // when no CoreLedger account binds a vault for this connector.
+        try
+        {
+            var registered = await _vaultHandler.GetAllVaultsAsync();
+            foreach (var vault in registered)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (prefixes != null
+                    && !prefixes.Any(p => vault.VaultId.Contains(p, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                if (!string.IsNullOrWhiteSpace(vault.VaultId) && seen.Add(vault.VaultId))
+                    vaults.Add(vault.VaultId);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex,
+                "Vault registry enumeration unavailable for posting-status scan {ConnectorId}", connectorId);
+        }
+        return vaults;
     }
 
     private async Task<LedgerStateResult?> TryPostingBalanceAsync(
@@ -567,7 +597,7 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
 
         // Fall back to scanning this connector's posting vault histories for the
         // transactionId / externalReference.
-        foreach (var vaultId in ConnectorPostingVaults(connectorId))
+        foreach (var vaultId in await ConnectorPostingVaultsAsync(connectorId, ct))
         {
             var entries = await TryPostingHistoryAsync(vaultId, ct);
             if (entries == null)

@@ -3093,6 +3093,39 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.FromMinutes(5)
         };
     })
+    .AddJwtBearer(KoreNet.API.Authorization.PaymentObserverAuthorization.Scheme, options =>
+    {
+        options.Authority = entraAuthority;
+        options.MapInboundClaims = false;
+        options.RequireHttpsMetadata = true;
+        options.SaveToken = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            AuthenticationType = KoreNet.API.Authorization.PaymentObserverAuthorization.Scheme,
+            ValidateIssuerSigningKey = true,
+            ValidateIssuer = true,
+            ValidIssuer = entraAuthority,
+            ValidateAudience = true,
+            ValidAudiences = entraAudiences,
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 },
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var principal = KoreNet.API.Authorization.PaymentObserverAuthorization.MapPrincipal(
+                    context.Principal, builder.Configuration["PAYMENTS_OBSERVER_CLIENT_ID"], entraTenantId);
+                if (principal is null)
+                    context.Fail("Delegated payment observer required");
+                else
+                    context.Principal = principal;
+                return Task.CompletedTask;
+            }
+        };
+    })
     .AddJwtBearer("VectorZulu", options =>
     {
         options.RequireHttpsMetadata = false;

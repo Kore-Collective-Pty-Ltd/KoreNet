@@ -62,7 +62,7 @@ export function prepareHubToolPalette(server: McpServer) {
           options.audit('hub.palette.changed', [...selected], correlationId ?? randomUUID());
           return result({ status: 'SELECTED', ...snapshot() });
         });
-      original('hub_active_tools', 'Show this session\'s immediate tool selection and catalogue revision.', {}, async () => result(snapshot()));
+      server.registerTool('hub_active_tools', { description: 'Show this session\'s immediate tool selection and catalogue revision.', inputSchema: {} }, async () => result(snapshot()));
       original('hub_discover_server', 'Import one registered fleet server\'s live tools/list page into this session catalogue. Repeat with nextCursor until absent, then search and select. Does not execute discovered tools.',
         { server: z.string().min(1).max(60), cursor: z.string().max(2048).optional(), correlationId: z.string().uuid().optional() },
         async ({ server: upstream, cursor, correlationId }: { server: string; cursor?: string; correlationId?: string }) => {

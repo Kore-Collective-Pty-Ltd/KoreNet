@@ -18,6 +18,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Authorize(Policy = "TransfersRead")]
+[Authorize(AuthenticationSchemes = "Bearer," + KoreNet.API.Authorization.PaymentObserverAuthorization.Scheme)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("api/payments")]
 public sealed class PostSettlementEvidenceReadController(
@@ -214,6 +215,16 @@ public sealed class PostSettlementEvidenceReadController(
                 .Select(p => new { p.Id, p.KoreId, p.UETR, p.SourceVaultId, p.Amount, p.Currency,
                     p.Rail, p.ReceiverInstitution, p.CurrentState, p.CreatedAt })
                 .Take(2).ToListAsync(ct);
+            // A UETR search must answer "no record" for a reference that is
+            // registered nowhere (e.g. connector-originated lineage that never
+            // entered the payment register) — that reveals nothing about which
+            // keys exist. Other lookups keep hiding existence behind Forbid.
+            if (view == View.Uetr && payments.Count == 0)
+                return Ok(new
+                {
+                    success = true, found = false, uetr = koreId,
+                    message = "No payment record found for the given UETR"
+                });
             // Do not expose which lookup keys exist outside the caller's grant.
             if (payments.Count != 1) return Forbid();
             var p = payments[0];

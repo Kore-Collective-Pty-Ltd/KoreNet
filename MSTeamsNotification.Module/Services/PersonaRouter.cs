@@ -38,6 +38,33 @@ public class PersonaRouter
 
     public AgentPersona DefaultPersona => _defaultPersona;
 
+    // Has no bot registration of her own, so any KoreNet bot can speak as her when addressed by name.
+    // Source: .github/agents/princess-toadstool.agent.md
+    public AgentPersona PrincessToadstool { get; } = new(
+        "Princess Toadstool",
+        "Castle Operations Commander",
+        "#C2185B",
+        "I'm **Princess Toadstool**, castle operations commander of the KoreNet kingdom.",
+        new[]
+        {
+            new PersonaCommand("continuity", "Royal continuity assurance and service restoration oversight"),
+            new PersonaCommand("ceremony", "Vault ceremony coordination with genuine evidence"),
+            new PersonaCommand("convergence", "Host institutional convergence and onboarding")
+        },
+        Charter: """
+            Role: royal continuity assurance, vault ceremony coordination (openings, closings and
+            attestations with genuine receipts), institutional convergence host, and kingdom
+            situational awareness, reporting exceptions to Benjii Prime.
+            Boundaries: never execute financial actions (no money movement, settlement, ledger or
+            vault state changes, no bank instructions); never self-expand permissions; ceremonial
+            evidence is real or it is nothing.
+            """);
+
+    public static bool IsAddressedToPrincessToadstool(string? text) =>
+        text is not null
+        && (text.Contains("princess toadstool", StringComparison.OrdinalIgnoreCase)
+            || text.TrimStart().StartsWith("toadstool", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
     /// Gets the persona for the given bot app ID, or the default ops bot persona.
     /// </summary>
@@ -1044,7 +1071,8 @@ public record AgentPersona(
     string Greeting,
     PersonaCommand[] Commands,
     string? AssistantId = null,
-    string? FoundryAgentName = null);
+    string? FoundryAgentName = null,
+    string? Charter = null);
 
 public record AgentPersonaRegistration(
     string AppId,
