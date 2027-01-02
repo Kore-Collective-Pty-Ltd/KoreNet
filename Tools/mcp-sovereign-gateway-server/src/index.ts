@@ -1909,6 +1909,13 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  const delivered = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
+  if (!delivered.persisted || !delivered.value?.persisted || !delivered.value.record)
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted transport but durable delivery update failed; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN' });
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
+    mailboxPersisted: true, recipientAcknowledged: false };
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
@@ -2268,7 +2275,7 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2278,7 +2285,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(

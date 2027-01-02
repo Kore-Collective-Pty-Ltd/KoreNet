@@ -4,6 +4,8 @@ const SERVICE_ALIASES: Record<string, string> = {
   runbook: 'runbook-executor',
   fabric: 'fabric-proxy',
   treasury: 'treasury-ops',
+  foundry: 'foundry-toolkit',
+  'azure-ai-foundry': 'foundry-toolkit',
 };
 
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
@@ -48,6 +50,12 @@ export function withDriveDiscovery(value: unknown, server?: string): unknown {
     active.push({
       server, transport: 'direct-session', declaredOnly: true,
       description: 'Work IQ OneDrive via direct gateway session. Verify with korenet.mcp_tools before use. API invoke is not implied.'
+    });
+  }
+  if (!active.some(row => row.server.toLowerCase() === 'azure-ai-foundry')) {
+    active.push({
+      server: 'azure-ai-foundry', transport: 'direct-session', declaredOnly: true,
+      description: 'Azure AI Foundry via existing foundry-toolkit MCP. Verify with korenet.mcp_tools before use. API invoke is not implied.'
     });
   }
   if (!retired.length && active.length === rows.length) return value;

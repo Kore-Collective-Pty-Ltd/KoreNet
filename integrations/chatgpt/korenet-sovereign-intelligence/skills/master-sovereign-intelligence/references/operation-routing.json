@@ -512,6 +512,23 @@
         "existing_authority_and_execution_contract",
         "independent_result_evidence"
       ]
+    },
+    {
+      "intent": "azure_ai_foundry",
+      "server": "korenet-sovereign",
+      "sourceToolFamilies": [
+        "foundry.*",
+        "korenet.mcp_tools",
+        "korenet.mcp_call"
+      ],
+      "requirements": [
+        "authenticated_catalogue",
+        "discover_foundry_toolkit_route",
+        "resource_specific_auth_verified",
+        "read_only_identity_recovery_first",
+        "no_replacement_identity",
+        "existing_approval_and_receipt_controls"
+      ]
     }
   ],
   "onMissingRoute": "REPORT_BLOCKED_NO_SILENT_FALLBACK",

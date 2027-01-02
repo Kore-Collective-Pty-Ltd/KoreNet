@@ -58,11 +58,11 @@ test('direct OneDrive discovery preserves API routes, errors and metadata', () =
   const result = withDriveDiscovery(original, server);
   assert.equal(original.mcpServers.length, 1);
   assert.equal(result.timestamp, original.timestamp);
-  assert.deepEqual(result.mcpServers.map(r => r.server), ['fabric-proxy', 'sql', server]);
+  assert.deepEqual(result.mcpServers.map(r => r.server), ['fabric-proxy', 'sql', server, 'azure-ai-foundry']);
   assert.equal(result.mcpServers[2].transport, 'direct-session');
   assert.equal(result.mcpServers[2].declaredOnly, true);
   assert.equal(withDriveDiscovery(result, server), result);
-  assert.deepEqual(withDriveDiscovery(original).mcpServers.map(r => r.server), ['fabric-proxy', 'sql']);
+  assert.deepEqual(withDriveDiscovery(original).mcpServers.map(r => r.server), ['fabric-proxy', 'sql', 'azure-ai-foundry']);
   for (const invalid of [null, {}, {error: 'denied', mcpServers: []}, {mcpServers:[null]}, {success:false,mcpServers:[]}])
     assert.equal(withDriveDiscovery(invalid, server), invalid);
 });
@@ -71,13 +71,29 @@ test('retired Postgres is diagnostic metadata, never an active SQL fallback', ()
   const { withDriveDiscovery } = require('../dist/fleetBindings.js');
   const original = {timestamp:'sample',mcpServers:[{server:'postgres'},{server:'payments'}]};
   const result = withDriveDiscovery(original);
-  assert.deepEqual(result.mcpServers.map(r => r.server),['payments','sql']);
+  assert.deepEqual(result.mcpServers.map(r => r.server),['payments','sql','azure-ai-foundry']);
   assert.deepEqual(result.retiredCatalogueEntries,['postgres']);
   assert.equal(result.mcpServers[1].declaredOnly,true);
   assert.equal(result.mcpServers[1].transport,'direct-session');
   assert.match(result.mcpServers[1].description,/read-only/);
   assert.equal(original.mcpServers.length,2);
   assert.equal(withDriveDiscovery(result),result);
-  const already={mcpServers:[{server:'sql',description:'API-provided'}]};
+  const already={mcpServers:[{server:'sql',description:'API-provided'},{server:'azure-ai-foundry',description:'API-provided'}]};
   assert.equal(withDriveDiscovery(already),already);
+});
+
+test('Foundry aliases resolve to the existing toolkit service', () => {
+  const expected = fleetMcpUrls('foundry-toolkit', {});
+  assert.equal(expected[0], 'http://mcp-foundry-toolkit.korenet-copilot.svc.cluster.local:8080/mcp');
+  for (const alias of ['foundry', 'azure-ai-foundry']) assert.deepEqual(fleetMcpUrls(alias, {}), expected);
+});
+
+test('Foundry discovery is declared only and idempotent', () => {
+  const { withDriveDiscovery } = require('../dist/fleetBindings.js');
+  const result = withDriveDiscovery({mcpServers: []});
+  const foundry = result.mcpServers.filter(r => r.server === 'azure-ai-foundry');
+  assert.equal(foundry.length, 1);
+  assert.equal(foundry[0].declaredOnly, true);
+  assert.equal(foundry[0].transport, 'direct-session');
+  assert.equal(withDriveDiscovery(result), result);
 });
