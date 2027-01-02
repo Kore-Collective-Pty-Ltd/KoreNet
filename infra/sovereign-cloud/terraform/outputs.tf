@@ -14,8 +14,8 @@ output "event_grid_endpoint" {
   value = azurerm_eventgrid_topic.eg.endpoint
 }
 
-output "postgres_fqdn" {
-  value = azurerm_postgresql_flexible_server.pg.fqdn
+output "sql_server_fqdn" {
+  value = data.azurerm_mssql_server.sql.fully_qualified_domain_name
 }
 
 output "openai_endpoint" {

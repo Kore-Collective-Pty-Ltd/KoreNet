@@ -144,40 +144,10 @@ resource "azurerm_redis_cache" "redis" {
   tags                          = local.tags
 }
 
-# -- PostgreSQL Flexible Server (Entra-only, passwordless) ---------------------
-resource "azurerm_postgresql_flexible_server" "pg" {
-  name                          = "${var.name_prefix}-pg-${local.unique}"
-  location                      = azurerm_resource_group.this.location
-  resource_group_name           = azurerm_resource_group.this.name
-  version                       = "16"
-  storage_mb                    = 131072
-  sku_name                      = "GP_Standard_D2ds_v5"
-  backup_retention_days         = 35
-  geo_redundant_backup_enabled  = true
-  zone                          = "1"
-
-  authentication {
-    active_directory_auth_enabled = true
-    password_auth_enabled         = false
-    tenant_id                     = var.tenant_id
-  }
-  tags = local.tags
-}
-
-resource "azurerm_postgresql_flexible_server_active_directory_administrator" "admin" {
-  server_name         = azurerm_postgresql_flexible_server.pg.name
-  resource_group_name = azurerm_resource_group.this.name
-  tenant_id           = var.tenant_id
-  object_id           = var.aad_admin_object_id
-  principal_name      = var.aad_admin_name
-  principal_type      = "Group"
-}
-
-resource "azurerm_postgresql_flexible_server_database" "korenet" {
-  name      = "korenet"
-  server_id = azurerm_postgresql_flexible_server.pg.id
-  charset   = "UTF8"
-  collation = "en_US.utf8"
+# Existing Azure SQL, separately governed; no database mutations.
+data "azurerm_mssql_server" "sql" {
+  name = var.sql_server_name
+  resource_group_name = var.sql_resource_group_name
 }
 
 # -- Azure OpenAI (chat + embeddings, Entra-only) ------------------------------

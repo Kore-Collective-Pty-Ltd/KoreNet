@@ -85,13 +85,7 @@ resource "azurerm_subnet" "database" {
 
   service_endpoints = ["Microsoft.Sql"]
 
-  delegation {
-    name = "postgresql-delegation"
-    service_delegation {
-      name    = "Microsoft.DBforPostgreSQL/flexibleServers"
-      actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"]
-    }
-  }
+
 }
 
 resource "azurerm_subnet" "appgateway" {
@@ -175,13 +169,13 @@ resource "azurerm_network_security_group" "onboarding_db" {
   resource_group_name = var.resource_group_name
 
   security_rule {
-    name                       = "AllowPostgreSQLFromAKS"
+    name                       = "AllowSqlFromAKS"
     priority                   = 100
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
-    destination_port_range     = "5432"
+    destination_port_range     = "1433"
     source_address_prefix      = var.aks_subnet_prefix
     destination_address_prefix = var.db_subnet_prefix
   }
@@ -211,7 +205,7 @@ resource "azurerm_subnet_network_security_group_association" "db" {
 }
 
 resource "azurerm_private_dns_zone" "postgresql" {
-  name                = "onboarding.private.postgres.database.azure.com"
+  name                = "privatelink.database.windows.net"
   resource_group_name = var.resource_group_name
 }
 
@@ -222,58 +216,18 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgresql" {
   virtual_network_id    = azurerm_virtual_network.onboarding.id
 }
 
-resource "azurerm_postgresql_flexible_server" "onboarding" {
-  name                          = "korenet-onboarding-pg"
-  resource_group_name           = var.resource_group_name
-  location                      = var.location
-  version                       = "15"
-  delegated_subnet_id           = azurerm_subnet.database.id
-  private_dns_zone_id           = azurerm_private_dns_zone.postgresql.id
-  administrator_login           = "onboarding_admin"
-  administrator_password        = var.db_admin_password
-  zone                          = "1"
-  storage_mb                    = 65536
-  sku_name                      = "GP_Standard_D2s_v3"
-  backup_retention_days         = 35
-  geo_redundant_backup_enabled  = true
 
-  authentication {
-    active_directory_auth_enabled = true
-    password_auth_enabled         = true
-  }
-
-  tags = {
-    environment = var.environment
-    service     = "bank-onboarding"
-    isolation   = "true"
-  }
-
-  depends_on = [azurerm_private_dns_zone_virtual_network_link.postgresql]
+variable "sql_server_name" {
+  description = "Existing approved Azure SQL server; review state cutover before any apply."
+  type = string
 }
-
-variable "db_admin_password" {
-  description = "Administrator password for onboarding PostgreSQL"
-  type        = string
-  sensitive   = true
+variable "sql_resource_group_name" {
+  description = "Resource group of the approved Azure SQL server."
+  type = string
 }
-
-resource "azurerm_postgresql_flexible_server_database" "onboarding" {
-  name      = "korenet_onboarding"
-  server_id = azurerm_postgresql_flexible_server.onboarding.id
-  charset   = "UTF8"
-  collation = "en_US.utf8"
-}
-
-resource "azurerm_postgresql_flexible_server_configuration" "ssl" {
-  name      = "require_secure_transport"
-  server_id = azurerm_postgresql_flexible_server.onboarding.id
-  value     = "on"
-}
-
-resource "azurerm_postgresql_flexible_server_configuration" "log_connections" {
-  name      = "log_connections"
-  server_id = azurerm_postgresql_flexible_server.onboarding.id
-  value     = "on"
+data "azurerm_mssql_server" "sql" {
+  name = var.sql_server_name
+  resource_group_name = var.sql_resource_group_name
 }
 
 resource "azurerm_user_assigned_identity" "onboarding_api" {
@@ -299,9 +253,7 @@ resource "azurerm_role_definition" "onboarding_restricted" {
       "Microsoft.Storage/storageAccounts/blobServices/containers/write",
       "Microsoft.ServiceBus/namespaces/queues/send",
       "Microsoft.ServiceBus/namespaces/queues/listen",
-      "Microsoft.KeyVault/vaults/secrets/read",
-      "Microsoft.DBforPostgreSQL/flexibleServers/databases/read",
-      "Microsoft.DBforPostgreSQL/flexibleServers/databases/write"
+      "Microsoft.KeyVault/vaults/secrets/read"
     ]
     not_actions = [
       "Microsoft.Sql/servers/*",
@@ -438,7 +390,7 @@ output "aks_subnet_id" {
 }
 
 output "db_server_fqdn" {
-  value = azurerm_postgresql_flexible_server.onboarding.fqdn
+  value = data.azurerm_mssql_server.sql.fully_qualified_domain_name
 }
 
 output "storage_account_name" {

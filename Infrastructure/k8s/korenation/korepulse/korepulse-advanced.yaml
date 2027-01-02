@@ -231,7 +231,7 @@ spec:
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
           value: "korenet-sbus-alias.servicebus.windows.net"
-        - name: POSTGRESQL_CONNECTION_STRING
+        - name: AZURE_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korepulse-db-credentials
@@ -398,7 +398,7 @@ metadata:
   namespace: korepulse
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False"
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

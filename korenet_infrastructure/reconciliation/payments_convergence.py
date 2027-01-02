@@ -161,7 +161,7 @@ class InvalidPaymentAmountError(ValueError):
 class PaymentStoreReader(Protocol):
     """Read-only source of payment records per store.
 
-    Implementations MUST perform read-only queries only. The asyncpg-backed adapter
+    Implementations MUST perform read-only queries only. The asynchronous SQL-backed adapter
     lives in :class:`AsyncpgPaymentStoreReader`; tests use an in-memory fake.
     """
 
@@ -831,7 +831,7 @@ def publish_shadow_projection(
 
 
 # --------------------------------------------------------------------------- #
-#  asyncpg-backed reader (READ-ONLY). Optional dependency; guarded import.     #
+#  asynchronous SQL-backed reader (READ-ONLY). Optional dependency; guarded import.     #
 # --------------------------------------------------------------------------- #
 
 _STORE_QUERIES: Mapping[Store, str] = {
@@ -861,14 +861,14 @@ _STORE_QUERIES: Mapping[Store, str] = {
 
 
 class AsyncpgPaymentStoreReader:
-    """Read-only reader that materialises records from Postgres via asyncpg.
+    """Read-only reader that materialises records from Azure SQL through the asynchronous SQL adapter.
 
     Usage (caller owns the connection lifecycle):
         rows = await reader.load()   # runs the four read-only SELECTs
         report = reconcile(reader)
     """
 
-    def __init__(self, connection) -> None:  # connection: asyncpg.Connection
+    def __init__(self, connection) -> None:  # connection: an asynchronous SQL connection
         self._conn = connection
         self._cache: dict[Store, list[PaymentRecord]] = {}
         self._quarantined: list[QuarantinedPaymentRecord] = []
@@ -941,7 +941,7 @@ class AsyncpgCrmPaymentReader:
     as read-only before execution, so this reader cannot mutate the CRM island.
     """
 
-    def __init__(self, connection) -> None:  # connection: asyncpg.Connection
+    def __init__(self, connection) -> None:  # connection: an asynchronous SQL connection
         self._conn = connection
         self._cache: list[CrmPaymentRecord] = []
         self._quarantined: list[QuarantinedPaymentRecord] = []

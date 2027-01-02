@@ -9,8 +9,6 @@ requests>=2.31.0
 httpx>=0.26.0
 cryptography>=41.0.0
 SQLAlchemy>=2.0.36
-psycopg[binary]>=3.2.2
-psycopg2-binary==2.9.9
 redis>=5.0.0
 openpyxl>=3.1.0
 python-docx>=1.1.0
@@ -21,3 +19,4 @@ aiohttp>=3.9.0
 azure-identity>=1.15.0
 azure-keyvault-secrets>=4.8.0
 azure-servicebus>=7.11.0
+pyodbc>=5.1,<6

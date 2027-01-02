@@ -22,19 +22,15 @@ output "key_vault_uri" {
   value = module.region_platform.key_vault_uri
 }
 
-output "postgresql_server_fqdn" {
-  value = module.region_platform.postgresql_server_fqdn
-}
 
-output "postgresql_admin_login" {
-  value = module.region_platform.postgresql_admin_login
-}
+
+
 
 output "vnet_id" {
   value = module.region_platform.vnet_id
 }
 
-output "postgresql_admin_password_secret_id" {
-  value     = module.region_platform.postgresql_admin_password_secret_id
-  sensitive = true
-}
+
+
+output "sql_server_fqdn" { value = module.region_platform.sql_server_fqdn }
+output "sql_database_name" { value = module.region_platform.sql_database_name }

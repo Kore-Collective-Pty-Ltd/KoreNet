@@ -1,0 +1,53 @@
+name: SQL retirement contracts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Infrastructure/**'
+      - 'infra/sovereign-cloud/**'
+      - 'deploy/**'
+      - 'Scripts/**'
+      - 'korenet_infrastructure/services/azure_infrastructure.py'
+      - 'nostro-operations/nostro-services/common/_sql_env.py'
+      - 'BitcoinService.Module/**'
+      - 'tests/scripts/test_*retirement*.py'
+      - '.github/workflows/sql-retirement-contracts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install offline validation dependencies
+        run: python -m pip install pytest PyYAML
+      - name: Verify SQL connection, ARM, compose and retirement contracts
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: >-
+          python -m pytest --override-ini addopts=''
+          tests/scripts/test_sql_connection_retirement.py
+          tests/scripts/test_sql_retirement_bindings.py
+          tests/scripts/test_retired_javascript_jobs.py
+          tests/scripts/test_db_rotation_retirement.py -q
+      - name: Install Bitcoin model dependencies without lifecycle scripts
+        run: npm ci --prefix BitcoinService.Module --ignore-scripts --no-audit --no-fund
+      - name: Verify SQL Server model without database access
+        run: npm run test:sql --prefix BitcoinService.Module

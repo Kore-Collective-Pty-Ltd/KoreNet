@@ -237,7 +237,7 @@ spec:
           value: "korechain-validator-0.korenation:26657"
         - name: KOREID_SERVICE_ENDPOINT
           value: "koreid.koreid:50051"
-        - name: POSTGRESQL_CONNECTION_STRING
+        - name: AZURE_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenow-db-credentials
@@ -376,7 +376,7 @@ metadata:
   namespace: korenow
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korenow;Username=korenow;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
