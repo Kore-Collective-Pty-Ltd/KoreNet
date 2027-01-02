@@ -158,7 +158,7 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
         value = str(parameter.get("value", ""))
         chart_name, separator, values_path = name.partition(".")
         values_file = chart_path / "charts" / chart_name / "values.yaml"
-        if not separator:
+        if not separator or not chart_name or not values_path:
             findings.append(
                 Finding(
                     "gitops.override-resolves",
@@ -175,8 +175,9 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
             except KeyError:
                 pass
 
-        # Parent-chart templates can consume values without a child chart.
-        # Resolve the exact full path in the umbrella before rejecting it.
+        # Umbrella templates can consume root values without a subchart.
+        # Require the complete dotted path, including the namespace.
+
         if not resolved:
             umbrella_values_file = chart_path / "values.yaml"
             if umbrella_values_file.is_file():
