@@ -246,6 +246,7 @@ def test_terminate_application_operation_clears_stale_operation(monkeypatch):
         lambda args: calls.append(args)
         or SimpleNamespace(returncode=0, stdout="patched", stderr=""),
     )
+    monkeypatch.setattr(runbook, "application_state", lambda: {})
 
     runbook.terminate_application_operation()
 
@@ -341,7 +342,7 @@ def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "wait_for_recovery",
-        lambda revision, _timeout, names, pods: calls.append(
+        lambda revision, _timeout, names, pods, _mutation: calls.append(
             ("wait", revision, names, pods)
         )
         or {"revision": revision},
@@ -405,7 +406,7 @@ def test_explicit_recovery_already_on_rollback_does_not_repatch(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "wait_for_recovery",
-        lambda revision, _timeout, names, pods: calls.append(
+        lambda revision, _timeout, names, pods, _mutation: calls.append(
             ("wait", revision, names, pods)
         )
         or {"revision": revision},
@@ -693,7 +694,7 @@ def test_successful_release_terminates_active_operation_before_target_patch(
     monkeypatch.setattr(
         runbook,
         "wait_for_release",
-        lambda revision, _timeout, names, pods: calls.append(
+        lambda revision, _timeout, names, pods, _mutation: calls.append(
             ("wait", revision, names, pods)
         )
         or {"revision": revision},
@@ -719,12 +720,13 @@ def test_successful_release_terminates_active_operation_before_target_patch(
 
 def application_state(revision, phase, health="Progressing", degraded=0):
     return {
+        "spec": {"source": {"targetRevision": revision}},
         "status": {
             "sync": {"revision": revision},
             "health": {"status": health},
             "operationState": {"phase": phase},
             "resources": [{"health": {"status": "Degraded"}} for _ in range(degraded)],
-        }
+        },
     }
 
 
@@ -819,7 +821,11 @@ def test_release_accepts_approved_baseline_after_successful_sync(monkeypatch):
     )
 
     result = runbook.wait_for_release(
-        TARGET_REVISION, 300, ["existing-a", "existing-b"], 2
+        TARGET_REVISION,
+        300,
+        ["existing-a", "existing-b"],
+        2,
+        "2020-01-01T00:00:00+00:00",
     )
 
     assert result["unavailableDeploymentNames"] == ["existing-a", "existing-b"]
@@ -839,7 +845,11 @@ def test_release_accepts_improvement_within_approved_baseline(monkeypatch):
     )
 
     result = runbook.wait_for_release(
-        TARGET_REVISION, 300, ["existing-a", "existing-b"], 2
+        TARGET_REVISION,
+        300,
+        ["existing-a", "existing-b"],
+        2,
+        "2020-01-01T00:00:00+00:00",
     )
 
     assert result["unavailableDeploymentNames"] == ["existing-a"]
@@ -849,7 +859,7 @@ def test_release_accepts_improvement_within_approved_baseline(monkeypatch):
 def test_release_tolerates_transient_new_unavailable_deployment(monkeypatch):
     states = iter(
         [
-            application_state(TARGET_REVISION, "Running"),
+            application_state(ROLLBACK_REVISION, "Running"),
             application_state(TARGET_REVISION, "Succeeded"),
         ]
     )
@@ -858,7 +868,9 @@ def test_release_tolerates_transient_new_unavailable_deployment(monkeypatch):
     monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
-    result = runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0)
+    result = runbook.wait_for_release(
+        TARGET_REVISION, 300, ["existing-a"], 0, "2020-01-01T00:00:00+00:00"
+    )
 
     assert result["unavailableDeploymentNames"] == ["existing-a"]
 
@@ -876,7 +888,9 @@ def test_release_rejects_persistent_new_unavailable_deployment(monkeypatch):
     )
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
     with pytest.raises(RuntimeError, match="persistent unavailable deployments"):
-        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0)
+        runbook.wait_for_release(
+            TARGET_REVISION, 300, ["existing-a"], 0, "2020-01-01T00:00:00+00:00"
+        )
 
 
 def test_release_ignores_namespace_wide_non_running_pod_regression(monkeypatch):
@@ -890,7 +904,9 @@ def test_release_ignores_namespace_wide_non_running_pod_regression(monkeypatch):
         "namespace_health",
         lambda: health(["existing-a"], 2),
     )
-    result = runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 1)
+    result = runbook.wait_for_release(
+        TARGET_REVISION, 300, ["existing-a"], 1, "2020-01-01T00:00:00+00:00"
+    )
 
     assert result["nonRunningPods"] == 2
 
@@ -899,7 +915,7 @@ def test_release_allows_recovery_to_return_within_approved_baseline(monkeypatch)
     health_states = iter([health(["existing-a"]), health(["existing-a", "existing-b"])])
     states = iter(
         [
-            application_state(TARGET_REVISION, "Running"),
+            application_state(ROLLBACK_REVISION, "Running"),
             application_state(TARGET_REVISION, "Succeeded"),
         ]
     )
@@ -912,7 +928,11 @@ def test_release_allows_recovery_to_return_within_approved_baseline(monkeypatch)
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
     result = runbook.wait_for_release(
-        TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
+        TARGET_REVISION,
+        300,
+        ["existing-a", "existing-b"],
+        0,
+        "2020-01-01T00:00:00+00:00",
     )
 
     assert result["unavailableDeploymentNames"] == ["existing-a", "existing-b"]
@@ -1002,14 +1022,14 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "wait_for_release",
-        lambda _revision, _timeout, _names, _pods: (_ for _ in ()).throw(
+        lambda _revision, _timeout, _names, _pods, _mutation: (_ for _ in ()).throw(
             RuntimeError("health gate failed")
         ),
     )
     monkeypatch.setattr(
         runbook,
         "wait_for_recovery",
-        lambda revision, _timeout, _names, _pods: {"revision": revision},
+        lambda revision, _timeout, _names, _pods, _mutation: {"revision": revision},
     )
     monkeypatch.setattr(
         runbook,
