@@ -12,5 +12,5 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: 80
+      targetPort: {{ .Values.globalmeshDashboard.service.targetPort | default 8080 }}
 {{- end }}

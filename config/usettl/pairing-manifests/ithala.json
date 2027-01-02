@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-ITHLZAJJ-KORE-ZA-001",
   "bankNodeId": "ithala",
   "edgeNodeId": "agent-ithala",

@@ -1018,6 +1018,7 @@ globalmeshDashboard:
   service:
     type: ClusterIP
     httpPort: 80
+    targetPort: 8080
   ingress:
     enabled: false
     className: nginx

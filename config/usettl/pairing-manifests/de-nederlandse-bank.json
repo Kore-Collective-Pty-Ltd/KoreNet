@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-FLORNL2A-KORE-CENTRAL-NL-001",
   "bankNodeId": "de-nederlandse-bank",
   "edgeNodeId": "agent-de-nederlandse-bank",

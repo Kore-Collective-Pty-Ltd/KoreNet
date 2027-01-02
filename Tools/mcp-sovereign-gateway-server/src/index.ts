@@ -1,6 +1,8 @@
 import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
+import { createSessionfulMcpHandler } from './hubSessions.js';
+import { prepareHubToolPalette } from './hubToolPalette.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -457,19 +459,6 @@ function questConfigured(): boolean {
 // ---------------------------------------------------------------------------
 
 // Short names callers use whose Service is deployed under a different name.
-const FLEET_SERVICE_ALIASES: Record<string, string> = { fabric: 'fabric-proxy', treasury: 'treasury-ops' };
-
-function fleetMcpUrls(server: string): string[] {
-  const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
-  const service = FLEET_SERVICE_ALIASES[server] ?? server;
-  const urls = [
-    process.env[envKey],
-    `http://mcp-${service}.korenet-copilot.svc.cluster.local:8080/mcp`,
-    `http://mcp-${service}.default.svc.cluster.local:8080/mcp`,
-  ];
-  return urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, ''));
-}
-
 function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
 }
@@ -1097,7 +1086,6 @@ const nodeDeskCrossings = new NodeDeskCrossingStore(NODE_DESK_STORE_ROOT);
 const nodeDeskReservations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('reservations'));
 const nodeDeskLedgerEntries = new NodeDeskCrossingStore(nodeDeskDurableSubstore('ledger'));
 const nodeDeskSettlementRegistrations = new NodeDeskCrossingStore(nodeDeskDurableSubstore('settlement-registrations'));
-const agentMailboxStore = new NodeDeskCrossingStore(nodeDeskDurableSubstore('agent-mailbox'));
 const NODE_DESK_AUDIT_DIR = nodeDeskDurableSubstore('audit');
 const AGENT_MAILBOX_DIR = nodeDeskDurableSubstore('agent-mailbox');
 const agentMailboxStore = AGENT_MAILBOX_DIR ? new NodeDeskCrossingStore(AGENT_MAILBOX_DIR) : undefined;
@@ -1922,6 +1910,14 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  const delivered = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
+    mailboxPersisted: Boolean(delivered.persisted && delivered.value?.persisted),
+    recipientAcknowledged: false };
+  if (!delivered.persisted || !delivered.value?.persisted)
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted but durable delivery update unverified; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN', delivery });
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
@@ -2237,6 +2233,8 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
+  const dynamicHub = process.env.MCP_HUB_DYNAMIC_ENABLED === 'true';
+  const palette = dynamicHub ? prepareHubToolPalette(mcpServer) : undefined;
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -2281,7 +2279,7 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2291,7 +2289,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(
@@ -3710,6 +3708,14 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
+  palette?.install({
+    enabled: dynamicHub,
+    // Remote imports require a separately verified governed invocation adapter.
+    // Never route imported tools directly to the raw fleet transport.
+    discover: async () => { throw new Error('Governed remote catalogue adapter unavailable'); },
+    call: async () => { throw new Error('Governed remote invocation adapter unavailable'); },
+    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
+  });
   return mcpServer;
 }
 
@@ -4686,6 +4692,25 @@ if (ENTRA_CLIENT_ID && ENTRA_TENANT_ID) {
     verifyAccessToken: entraTokenClaims,
     onFailure: (action, reason) => log(uuidv4(), 'HIGH', 'secretless OAuth failed', { action, reason }),
   }));
+}
+
+let graphToken: { token: string; expiresAt: number } | null = null;
+
+async function graphAccessToken(): Promise<string> {
+  if (graphToken && Date.now() < graphToken.expiresAt - 60_000) return graphToken.token;
+  const cid = process.env['AZURE_SP_CLIENT_ID'] ?? '';
+  const sec = process.env['AZURE_SP_CLIENT_SECRET'] ?? '';
+  if (!cid || !sec) throw new Error('Graph SP credentials not configured');
+  const res = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `client_id=${encodeURIComponent(cid)}&client_secret=${encodeURIComponent(sec)}&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials`,
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await res.text()) as { access_token?: string; expires_in?: number };
+  if (!body.access_token) throw new Error('Graph token request failed');
+  graphToken = { token: body.access_token, expiresAt: Date.now() + (body.expires_in ?? 3600) * 1000 };
+  return graphToken.token;
 }
 
 async function ensureRedirectUris(uris: string[]): Promise<string[]> {

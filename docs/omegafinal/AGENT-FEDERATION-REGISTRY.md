@@ -126,6 +126,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `omegafinal-librarian` | OMEGAFINAL Librarian | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `omegafinal-training-director` | OMEGAFINAL Training Director | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `orchestrator` | Orchestrator | PRODUCTION | DELEGATED_WORKER | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
+| `princess-toadstool` | Princess Toadstool | CANDIDATE | SPECIALIST | - | REPO_ONLY | 5 | NO_LIVE_IDENTITY, NO_TEAMS_MANIFEST, NO_CAPABILITY_TAGS, NO_DEVIN_PROFILE |
 | `quantum-satellite-mesh` | Quantum Satellite Mesh | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `sentinel` | Sentinel | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `settlement-reconciliation-agent` | Settlement Reconciliation Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
@@ -153,6 +154,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | Rule | Source | Observed | Recommendation | Owner |
 |---|---|---|---|---|
 | XX.10 (no unrestricted memory sharing between agents) | config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities.persistentMemory | namespaceStrategy=shared-benjii-prime, acrossUsers=True | Scope VectorMesh namespaces per agent and per tenant, with explicit read grants between agents; owner decision. | Bryan (owner) |
+| No PostgreSQL (Azure SQL is the only persistence target) | config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities (postgres_read) | fleet-wide inherited tool postgres_read | Replace with an Azure SQL read tool; this is a tool-grant change, so the owner must approve it. | Bryan (owner) |
 
 ## Observations (read-only public probes)
 
