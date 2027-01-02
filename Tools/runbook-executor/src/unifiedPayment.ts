@@ -89,13 +89,20 @@ function submitOnce(body: string, correlationId: string): Promise<string> {
 }
 
 export function acceptedPayment(raw: string, correlationId: string, p: z.infer<typeof parametersSchema>) {
-  const ack = z.object({ success: z.literal(true), koreId: z.literal(correlationId),
-    escrow: z.object({ success: z.literal(true), uetr: uuid, escrowId: id }),
-    settlement: z.object({ status: z.string().min(1), errors: z.array(z.unknown()).max(0).nullish() }),
+  // A request for production cannot establish the response environment.
+  const flags = {
+    shadow: z.literal(false).optional(), simulated: z.literal(false).optional(),
+    simulation: z.literal(false).optional(), dryRun: z.literal(false).optional(),
+    mock: z.literal(false).optional(), sandbox: z.literal(false).optional(),
+    mode: z.literal('PRODUCTION').optional(),
+  };
+  const ack = z.object({ ...flags, mode: z.literal('PRODUCTION'), success: z.literal(true), koreId: z.literal(correlationId),
+    escrow: z.object({ ...flags, success: z.literal(true), uetr: uuid, escrowId: id }),
+    settlement: z.object({ ...flags, status: z.string().min(1), errors: z.array(z.unknown()).max(0).nullish() }),
   }).parse(JSON.parse(raw));
   if (!/^(ACCEPTED|SUBMITTED|PENDING|PROCESSING|SETTLED|COMPLETED)$/i.test(ack.settlement.status) ||
       /^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(ack.escrow.uetr)) throw Error('UNVERIFIED_RECEIPT');
-  return { status: 'ACCEPTED' as const, runbookId: PAYMENT_ID, correlationId,
+  return { mode: ack.mode, status: 'ACCEPTED' as const, runbookId: PAYMENT_ID, correlationId,
     executedAt: new Date().toISOString(), uetr: ack.escrow.uetr, receiptSha256: sha(raw),
     instructionSha256: p.instructionSha256, releaseSha256: p.releaseSha256,
     bankPostingVerified: false, finalityVerified: false };

@@ -33,7 +33,7 @@ function fixture() {
     members:()=>new Map([['one',m]]), invokeOnce:async (args, id) => {
       calls.push(args);
       return { jsonrpc:'2.0', id, result:{content:[{type:'text',text:JSON.stringify({
-        runbookId:paymentRunbook, status:'ACCEPTED', correlationId:id, receiptSha256:hash('receipt'), uetr:randomUUID(),
+        mode:'PRODUCTION', runbookId:paymentRunbook, status:'ACCEPTED', correlationId:id, receiptSha256:hash('receipt'), uetr:randomUUID(),
         instructionSha256:args.parameters.instructionSha256, releaseSha256:args.parameters.releaseSha256,
       })}]}};
     } };
@@ -89,5 +89,21 @@ test('timeout, rejected envelope or malformed response never triggers automatic 
     f.desk.invokeOnce=async()=>{ count++; if(!response) throw Error('timeout'); return response };
     const result=await f.submit(await command(f));
     assert.equal(count,1); assert.equal(result.status,'RECONCILE_REQUIRED'); assert.equal(result.retryAllowed,false);
+  }
+});
+
+test('uncertain or shadow receipts require reconciliation with no replay', async () => {
+  for (const patch of [{mode:undefined},{mode:'SHADOW'},{shadow:true},{dryRun:true},{simulated:true}]) {
+    const f = fixture(), submit = f.desk.invokeOnce;
+    f.desk.invokeOnce = async (...args) => {
+      const rpc = await submit(...args);
+      const item = rpc.result.content[0];
+      item.text = JSON.stringify({...JSON.parse(item.text), ...patch});
+      return rpc;
+    };
+    const result = await f.submit(await command(f));
+    assert.equal(f.calls.length, 1);
+    assert.equal(result.status, 'RECONCILE_REQUIRED');
+    assert.equal(result.retryAllowed, false);
   }
 });

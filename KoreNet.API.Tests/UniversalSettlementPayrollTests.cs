@@ -15,6 +15,22 @@ namespace KoreNet.API.Tests
 {
     public class UniversalSettlementPayrollTests
     {
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("SHADOW")]
+        [InlineData("DRY_RUN")]
+        [InlineData("SANDBOX")]
+        public async Task RejectUnverifiedModeBeforeAnyEscrowCall(string? mode)
+        {
+            var (sut, escrow, orchestrator) = BuildSuccess();
+            var request = PayrollRequest();
+            request.Mode = mode;
+            Assert.IsType<BadRequestObjectResult>(await sut.ExecuteUniversalSettlement(request));
+            Assert.Null(escrow.LastRequest);
+            Assert.Null(orchestrator.LastRequest);
+        }
+
         [Fact]
         public async Task PayrollSettlement_UsesEscrowIdentityAndUetrForPreSettlement()
         {
@@ -100,6 +116,7 @@ namespace KoreNet.API.Tests
 
         private static UniversalSettlementRequest PayrollRequest() => new()
         {
+            Mode = "PRODUCTION",
             Amount = 1000m,
             Currency = "ZAR",
             Purpose = "PAYROLL 2026-12 EMP-001",

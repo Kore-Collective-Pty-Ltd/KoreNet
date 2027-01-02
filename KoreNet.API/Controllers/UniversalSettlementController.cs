@@ -57,6 +57,10 @@ namespace KoreNet.API.Controllers
             [FromBody] UniversalSettlementRequest request,
             CancellationToken ct = default)
         {
+            // An omitted or test mode must never enter the production escrow path.
+            if (request is null || !string.Equals(request.Mode, "PRODUCTION", System.StringComparison.Ordinal))
+                return BadRequest(new { success = false, error = "explicit_production_mode_required" });
+
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var uetr = Guid.NewGuid().ToString("D");
             try
@@ -452,7 +456,7 @@ namespace KoreNet.API.Controllers
     public class UniversalSettlementRequest
     {
         public string? TransactionType { get; set; } = "ESCROW_SETTLEMENT";
-        public string? Mode { get; set; } = "PRODUCTION";
+        public string? Mode { get; set; }
         public string? Workflow { get; set; } = "FORCED_RELEASE_T0";
         public string? KoreId { get; set; }
         public string? Uetr { get; set; }
