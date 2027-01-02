@@ -227,3 +227,29 @@ def test_argocd_bootstrap_has_no_retired_cluster_registration() -> None:
     assert all(
         cluster_name not in workflow_text for cluster_name in RETIRED_CLUSTER_NAMES
     )
+
+
+def test_umbrella_template_overrides_without_subchart(tmp_path: Path) -> None:
+    app, root = _write_contract(tmp_path)
+    values = {"migrationRunnerCron": {"image": {"tag": "v1"}, "schedule": "0 2 * * *"}}
+    (tmp_path / root / "values.yaml").write_text(yaml.safe_dump(values), encoding="utf-8")
+    spec = yaml.safe_load(app.read_text(encoding="utf-8"))
+    helm = spec["spec"]["template"]["spec"]["source"]["helm"]
+    helm["parameters"] = [
+        {"name": "migrationRunnerCron.image.tag", "value": "v2"},
+        {"name": "migrationRunnerCron.schedule", "value": "0 3 * * *"},
+    ]
+    app.write_text(yaml.safe_dump(spec), encoding="utf-8")
+    assert all(f.status == "PASS" for f in validate_contract(app, root))
+
+    for key, value, control in [
+        ("migrationRunnerCron.image.tag", "latest", "gitops.immutable-image-tag"),
+        ("migrationRunnerCron.schedul", "x", "gitops.override-resolves"),
+        ("unknown.schedule", "x", "gitops.override-resolves"),
+    ]:
+        helm["parameters"] = [{"name": key, "value": value}]
+        app.write_text(yaml.safe_dump(spec), encoding="utf-8")
+        assert any(
+            f.control == control and f.status == "FAIL"
+            for f in validate_contract(app, root)
+        )
