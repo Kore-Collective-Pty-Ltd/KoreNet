@@ -200,6 +200,8 @@ async function httpGet(
       ...(tls.ca ? { ca: tls.ca } : {}),
       headers,
     }, (response) => {
+      // Preserve the original failure. Never replay a vault request automatically.
+      if (response.statusCode === 401) getBearerToken.invalidate(token);
       let text = '';
       response.setEncoding('utf8');
       response.on('data', (chunk) => { text += chunk; });
