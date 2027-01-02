@@ -110,12 +110,26 @@ def mint_service_jwt() -> str:
     return f"{signing_input}.{b64url(signature)}"
 
 
+def token_is_usable(token: str) -> bool:
+    parts = token.split(".")
+    if len(parts) != 3:
+        return True
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(parts[1] + "=="))
+        exp = payload.get("exp")
+        if exp is None:
+            return True
+        return int(exp) > int(time.time()) + 30
+    except Exception:
+        return True
+
+
 def resolve_bearer_token(explicit: Optional[str] = None) -> str:
-    if explicit and explicit.strip():
+    if explicit and explicit.strip() and token_is_usable(explicit.strip()):
         return explicit.strip()
     for env_name in ("JWT_BEARER", "KORENET_API_BEARER_TOKEN", "KORENET_BEARER_TOKEN"):
         bearer = os.getenv(env_name)
-        if bearer and bearer.strip():
+        if bearer and bearer.strip() and token_is_usable(bearer.strip()):
             return bearer.strip()
     return mint_service_jwt()
 
@@ -146,7 +160,7 @@ def check_pnr_status(pnr_base_url: str, bearer_token: Optional[str]) -> Dict[str
     if kill_switch is None:
         kill_switch = status.get("KillSwitchArmed")
 
-    allowed = state == "Armed" and kill_switch is False
+    allowed = state in ("Armed", "ARMED", 1, "1") and kill_switch is False
     return {
         "reachable": True,
         "allowed": allowed,

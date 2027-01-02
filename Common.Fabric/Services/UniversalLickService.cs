@@ -363,7 +363,7 @@ namespace Common.Fabric.Services
                     try
                     {
                         var hmacKey = await _lickKeyService.GetLickKeyAsync(sig.SignerId, ct);
-                        var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                        var keyBytes = DecodeLickKeyBytes(hmacKey);
                         var canonical = LickHmac.Canonicalize(sig.Payload);
                         var expected = LickHmac.ComputeHexHmac(canonical, sig.Timestamp, keyBytes);
                         if (string.Equals(expected, sig.Signature, StringComparison.OrdinalIgnoreCase))
