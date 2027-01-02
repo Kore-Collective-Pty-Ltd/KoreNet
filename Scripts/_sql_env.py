@@ -237,9 +237,10 @@ def _aad_access_token() -> str:
     token = _nonempty(os.environ.get("KORENET_SQL_ACCESS_TOKEN"))
     if token:
         return token
-    if any(_nonempty(os.environ.get(name)) for name in (
-        "AZURE_FEDERATED_TOKEN_FILE", "IDENTITY_ENDPOINT", "MSI_ENDPOINT"
-    )):
+    if any(
+        _nonempty(os.environ.get(name))
+        for name in ("AZURE_FEDERATED_TOKEN_FILE", "IDENTITY_ENDPOINT", "MSI_ENDPOINT")
+    ):
         try:
             from azure.identity import DefaultAzureCredential
 
@@ -251,9 +252,9 @@ def _aad_access_token() -> str:
                 exclude_visual_studio_code_credential=True,
                 exclude_powershell_credential=True,
             )
-            return _nonempty(credential.get_token(
-                "https://database.windows.net/.default"
-            ).token)
+            return _nonempty(
+                credential.get_token("https://database.windows.net/.default").token
+            )
         except Exception:
             return ""
     az = shutil.which("az")
