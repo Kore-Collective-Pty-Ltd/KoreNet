@@ -105,7 +105,10 @@ def main(argv: list[str] | None = None) -> int:
     collected: list[dict] = []
 
     if args.dry_run:
-        collected = [report.summary_event(correlation_id), *report.to_events(correlation_id)]
+        collected = [
+            report.summary_event(correlation_id),
+            *report.to_events(correlation_id),
+        ]
         collected.extend(q.to_event() for q in quarantined)
         print(json.dumps(collected, indent=2, default=str))
     else:

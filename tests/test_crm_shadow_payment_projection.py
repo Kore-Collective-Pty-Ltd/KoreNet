@@ -184,9 +184,9 @@ def test_portal_shadow_plan_refuses_live_crm_target():
 
 
 def test_portal_module_contains_no_live_crm_write_statement():
-    lowered = (CRM_ROOT / "shadow_payment_projection.py").read_text(
-        encoding="utf-8"
-    ).lower()
+    lowered = (
+        (CRM_ROOT / "shadow_payment_projection.py").read_text(encoding="utf-8").lower()
+    )
     for verb in ("insert into ", "update ", "delete from "):
         assert f"{verb}{LIVE_CRM_TABLE}" not in lowered
     # No execution surface at all: it renders statements, it never runs them.
