@@ -1,6 +1,8 @@
 import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
+import { prepareHubToolPalette } from './hubToolPalette.js';
+import { HUB_REGISTRY } from './managementRegistry.js';
 import { createSessionfulMcpHandler } from './hubSessions.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
@@ -2225,6 +2227,9 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
 
+  const palette = process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true'
+    ? prepareHubToolPalette(mcpServer) : undefined;
+
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
   {
@@ -3697,6 +3702,18 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
+  palette?.install({
+    enabled: true,
+    discover: async (server, cursor, correlationId) => {
+      if (!/^[a-z0-9-]{1,60}$/.test(server) || !HUB_REGISTRY.some(entry => entry.key === server)) throw new Error('Unregistered fleet server');
+      const rpc = await fleetMcpCallOnce(server, 'tools/list', cursor ? { cursor } : {}, correlationId) as { result?: unknown; error?: unknown };
+      if (rpc.error || !rpc.result) throw new Error('Fleet discovery failed');
+      const page = rpc.result;
+      return page as { tools: { name: string; description?: string; inputSchema: Record<string, unknown> }[]; nextCursor?: string };
+    },
+    call: (server, name, args, correlationId) => fleetMcpCall(server, name, args, correlationId),
+    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
+  });
   return mcpServer;
 }
 
