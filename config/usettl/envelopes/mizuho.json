@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "mizuho:BAP-MHCBJPJT-KORE-JP-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "MHCBJPJT",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-MHCBJPJT-KORE-JP-001",
+    "MHCBJPJT"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "MHCBJPJT",
+    "nodeId": "mizuho",
+    "pairingId": "BAP-MHCBJPJT-KORE-JP-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "mizuho-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "mizuho",
+      "bic": "MHCBJPJT",
+      "bankName": "Mizuho",
+      "jurisdiction": "JP",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-MHCBJPJT-KORE-JP-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/mizuho.json",
+      "pairingId": "BAP-MHCBJPJT-KORE-TREASURY-JP-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "mizuho-agent-node",
+      "namespace": "bank-mhcbjpjt",
+      "cluster": "aks-korenet-banks-japanwest",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/87"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/mizuho.json",
+      "sha256": "0d9dd7c1eafecb9ca04ef725192a719b6ad82d50d29397e66c9a1aaaef605343",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-japanwest.banks.json",
+      "sha256": "f1a3ea13f1c54760287d60bc49a10ba420db5d9508cf9855d6ab36704636f80f",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=mizuho-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "mizuho",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "BLOCKED",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "e04a9e8c-3385-53a3-92fc-d2048ca2d7e3",
+  "eventTimeUtc": "2027-01-01T00:43:52Z",
+  "correlationId": "b167b06c-943f-5e2f-afe7-e7dd367f63cd",
+  "runId": "a29d10cd-dea5-5c18-93d9-81bd1befe1e6",
+  "idempotencyKey": "809fa7f4f73bcf5f18535fb46ef1dfc70b009e1114e521e3b7e8d1f976356986"
+}

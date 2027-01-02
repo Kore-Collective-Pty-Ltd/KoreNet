@@ -22,41 +22,47 @@ Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 """
 
+raise RuntimeError(
+    "RETIRED (fail-closed): ungated global vault synchronization write. Rebuild as a gated runbook "
+    "(CONFIRM RUNBOOK EXECUTION + PNR preflight) before use."
+)
+
+import base64
+import concurrent.futures
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
 import time
-import logging
-import requests
+import uuid
 import zipfile
-import concurrent.futures
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # PDF generation imports
 try:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import Image as RLImage
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        ListFlowable,
+        ListItem,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image as RLImage,
-        ListFlowable,
-        ListItem,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -901,17 +907,42 @@ COUNTRY_NAMES = {
 import re as _w12_re
 
 _W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "SETTLED",
+    "SETTLED_T0",
+    "COMPLETED",
+    "POSTED",
+    "SPENDABLE",
+    "CREDITED",
+    "CONFIRMED",
+    "RELEASED",
+    "SUCCESS",
+    "NOSTRO_COMPLETED",
+    "FLASH_SETTLED",
+    "ACCC",
+    "FINAL",
+    "FINAL_AND_IRREVOCABLE",
+    "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
-    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
-    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
-    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "IRREVOCABLE",
+    "SETTLED_IRREVOCABLE",
+    "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED",
+    "COUNTERPARTY_CONFIRMED",
+    "FNB_CONFIRMED",
+    "BANK_CONFIRMED",
+    "BANK_FINAL",
+    "SETTLED_FUNDS",
+    "FUNDS_AVAILABLE",
     "BANK_ISSUED_PROOF_OF_PAYMENT",
-    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
-    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+    "ACSC",
+    "ACCEPTEDSETTLEMENTCOMPLETED",
+    "DEBITED",
+    "VERIFIED",
+    "AVAILABLE",
+    "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -937,9 +968,18 @@ def _w12_defabricate(obj, _path=""):
                 vu = v.upper()
                 kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
+                    t in ku
+                    for t in (
+                        "status",
+                        "state",
+                        "outcome",
+                        "result",
+                        "posting",
+                        "apo",
+                        "gpi",
+                        "desk",
+                        "finality",
+                        "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -951,26 +991,49 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
-                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
-                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
-                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                elif vu in (
+                    "SETTLED",
+                    "SETTLED_T0",
+                    "FLASH_SETTLED",
+                    "NOSTRO_COMPLETED",
+                    "ACCC",
+                    "FINAL_AND_IRREVOCABLE",
+                    "IRREVOCABLE",
+                    "SETTLED_IRREVOCABLE",
+                    "FORCE_SETTLED_IRREVOCABLE",
+                    "ACSC",
+                    "ACCEPTEDSETTLEMENTCOMPLETED",
+                    "DEBITED",
+                ):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED",
-                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
-                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
-                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-                            "BANK_CONFIRMED", "BANK_FINAL",
-                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                elif vu in (
+                    "CREDITED",
+                    "CONFIRMED",
+                    "SETTLEMENT_CONFIRMED",
+                    "CREDIT_CONFIRMED",
+                    "PAYMENT_CONFIRMED",
+                    "TRANSFER_CONFIRMED",
+                    "COUNTERPARTY_CONFIRMED",
+                    "FNB_CONFIRMED",
+                    "BANK_CONFIRMED",
+                    "BANK_FINAL",
+                    "BANK_ISSUED_PROOF_OF_PAYMENT",
+                ):
                     obj[k] = "UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
-                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                elif vu in (
+                    "COMPLETED",
+                    "SUCCESS",
+                    "FINAL",
+                    "TRANSFER_COMPLETE",
+                    "VERIFIED",
+                    "AVAILABLE",
+                    "ACKNOWLEDGED",
+                ):
                     if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
@@ -1187,9 +1250,7 @@ class GlobalVaultSyncAllBanksDLT:
                     "KORE_LICK_HMAC_KEY environment variable is required"
                 )
         if not self.jwt_token:
-            self.jwt_token = self._generate_jwt(
-                os.environ["JWT_SECRET"]
-            )
+            self.jwt_token = self._generate_jwt(os.environ["JWT_SECRET"])
         return True
 
     def _generate_jwt(self, secret: str) -> str:

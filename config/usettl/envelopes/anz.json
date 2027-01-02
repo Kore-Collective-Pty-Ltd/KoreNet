@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "anz:BAP-ANZBAU3M-KORE-AU-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "ANZBAU3M",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-ANZBAU3M-KORE-AU-001",
+    "ANZBAU3M"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "ANZBAU3M",
+    "nodeId": "anz",
+    "pairingId": "BAP-ANZBAU3M-KORE-AU-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_PAIRING_ID_MISMATCH",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "anz-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "anz",
+      "bic": "ANZBAU3M",
+      "bankName": "ANZ",
+      "jurisdiction": "AU",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-ANZBAU3M-KORE-AU-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "owner-admission-2026-12-07"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/anz.json",
+      "pairingId": "BAP-ANZBAU3M-KORE-TREASURY-AU-001",
+      "issuedAt": "2026-12-11T14:30:55+00:00",
+      "expiresAt": "2027-12-11T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "anz-agent-node",
+      "namespace": "bank-anzbau3m",
+      "cluster": "aks-korenet-banks-australiasoutheast",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/81"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/anz.json",
+      "sha256": "7a353b2f25e30eb669cf940e1b96d08799ab9d06a04838e6f0fcb743a8011102",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-australiasoutheast.banks.json",
+      "sha256": "b10e8b26513ad194e760f8f98cd646dbd7cb78efc300138161d60c2c4733c16f",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=anz-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "anz",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "BLOCKED",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "840afb0c-cb82-5afb-bbb2-a6af66873bef",
+  "eventTimeUtc": "2027-01-01T00:43:52Z",
+  "correlationId": "b167b06c-943f-5e2f-afe7-e7dd367f63cd",
+  "runId": "a29d10cd-dea5-5c18-93d9-81bd1befe1e6",
+  "idempotencyKey": "0d9edfd7a8a5f4c979ad04879b823968c123a7113fe72f3c62db46dc4cd17233"
+}
