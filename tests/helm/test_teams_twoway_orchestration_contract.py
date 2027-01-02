@@ -61,15 +61,15 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
         "MicrosoftGraph__TenantId": "MicrosoftGraph__TenantId",
         "MicrosoftGraph__ClientId": "MicrosoftGraph__ClientId",
         "MicrosoftGraph__ClientSecret": "MicrosoftGraph__ClientSecret",
-        "AZURE_TENANT_ID": "AZURE_TENANT_ID",
-        "AZURE_CLIENT_ID": "AZURE_CLIENT_ID",
-        "AZURE_CLIENT_SECRET": "AZURE_CLIENT_SECRET",
         "REDIS_CONNECTION_STRING": "REDIS_CONNECTION_STRING",
         "ConnectionStrings__Redis": "REDIS_CONNECTION_STRING",
     }
     for env_name, secret_key in expected_keys.items():
         secret_ref = env[env_name]["valueFrom"]["secretKeyRef"]
         assert secret_ref == {"name": "korenet-secrets", "key": secret_key}
+
+    # Workload identity: static Azure credentials would override the federated token.
+    assert not {"AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET"} & set(env)
 
     for env_name in ("VECTOR_ZULU_JWT_SECRET", "VECTOR_ZULU_LICK_KEY"):
         assert env[env_name]["valueFrom"]["secretKeyRef"] == {

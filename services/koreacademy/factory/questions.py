@@ -165,6 +165,19 @@ _DOCTRINE: Dict[str, List[Dict]] = {
             "explanation": "LICK uses Signature, Timestamp and Nonce headers (HMAC-SHA256, anti-replay).",
             "difficulty": 3,
         },
+        {
+            "type": "mcq",
+            "stem": "An agent needs settlement data from the KoreNet database. Which access path is correct now that PostgreSQL is retired (epic #7978)?",
+            "options": [
+                "A read-only sql.query call through the Azure SQL MCP (sql-mcp)",
+                "A direct database connection using the agent's own credentials",
+                "A postgres.query call through postgres-mcp",
+                "An UPDATE statement issued through sql.query",
+            ],
+            "answer": 0,
+            "explanation": "PostgreSQL is retired (epic #7978). Database reads go through sql-mcp (https://mcp-sql.korenet.cloud/mcp) as parameterized SELECT queries; sql-mcp rejects DDL, DML and stored-procedure execution.",
+            "difficulty": 2,
+        },
     ],
     "mcp-server": [
         {
@@ -200,6 +213,41 @@ _DOCTRINE: Dict[str, List[Dict]] = {
             "answer": 0,
             "explanation": "Failing to settle a peek-locked message counts as silent error suppression.",
             "difficulty": 3,
+        },
+        {
+            "type": "mcq",
+            "stem": "Which MCP server gives the fleet read-only database access now that PostgreSQL is retired (epic #7978)?",
+            "options": [
+                "sql-mcp, the Azure SQL MCP at https://mcp-sql.korenet.cloud/mcp",
+                "postgres-mcp",
+                "eventbus-mcp",
+                "graph-mcp",
+            ],
+            "answer": 0,
+            "explanation": "The retired postgres-mcp server was replaced by the Azure SQL MCP sql-mcp (Tools/mcp-sql-server, https://mcp-sql.korenet.cloud/mcp), which is read-only.",
+            "difficulty": 1,
+        },
+        {
+            "type": "multi",
+            "stem": "Which read-only tools does the Azure SQL MCP (sql-mcp) expose? (select all that apply)",
+            "options": [
+                "sql.query",
+                "sql.listSchemas",
+                "sql.listTables",
+                "sql.describeTable",
+                "sql.execute",
+            ],
+            "answer": [0, 1, 2, 3],
+            "explanation": "sql-mcp exposes sql.query (parameterized SELECT/WITH), sql.listSchemas, sql.listTables and sql.describeTable. It has no write or execute tool.",
+            "difficulty": 2,
+        },
+        {
+            "type": "true_false",
+            "stem": "The sql.query tool on sql-mcp runs an INSERT, UPDATE or DELETE statement when the caller supplies a valid correlationId.",
+            "options": ["True", "False"],
+            "answer": 1,
+            "explanation": "sql-mcp is read-only. sql.query accepts only SELECT/WITH queries and rejects DDL, DML and stored-procedure execution whatever the caller supplies. Writes go through the governed fabric-proxy-mcp gateway.",
+            "difficulty": 2,
         },
     ],
     "helm-chart": [
@@ -871,6 +919,8 @@ def build_question_bank(
                 bank.add(q)
     apply_platform_currency(bank, registry)
     return bank
+
+
 # Retired estate components and the current component that replaces them as a
 # distractor.  Dependency distractors are sampled from every registry record,
 # including retired ones, so a removed component can appear as a wrong answer

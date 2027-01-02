@@ -92,9 +92,12 @@ def build(settlement, emp, ben):
     internal_claimed_credit = recon.get("beneficiary_bank_credit")
     recon_source = recon.get("source")  # e.g. ASSUMED_FULL_BANK_CREDIT
 
-    # Honest classification: the stored record CLAIMS full bank credit, but the
-    # basis is "ASSUMED..." with no bank attestation -> UNCONFIRMED for fiat.
-    bank_attested = bool(recon_source) and "ASSUMED" not in str(recon_source).upper()
+    # Honest classification: an "ASSUMED..." or NO_BANK_EVIDENCE basis carries no
+    # bank attestation -> UNCONFIRMED for fiat.
+    bank_attested = bool(recon_source) and not any(
+        marker in str(recon_source).upper()
+        for marker in ("ASSUMED", "NO_BANK_EVIDENCE")
+    )
 
     doc = {
         "document": "EMP-001 January Payroll — Honest Reconciliation",
