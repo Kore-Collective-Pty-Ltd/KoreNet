@@ -17,7 +17,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-korenet-mobile-app.yml'
-      - 'Scripts/mobile/sign_android_release.py'
+      - 'KoreNetMobileApp/**'
+      - 'KoreNetMobileApp.Tests/**'
+      - 'Scripts/mobile/**'
 
 permissions:
   contents: read
