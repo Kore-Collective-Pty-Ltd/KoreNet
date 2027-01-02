@@ -14,12 +14,18 @@ on:
       - 'services/koreacademy/**'
       - 'docs/whitepapers/build/courses/**'
       - 'tests/**'
+      - 'KoreNet.API/Services/Gateway/SovereignEndpointRegistry.cs'
+      - 'KoreNet.API/Services/Gateway/SovereignGatewayService.cs'
+      - 'config/fleet/mcp-hub.json'
       - '.github/workflows/koreacademy-ci.yml'
   pull_request:
     paths:
       - 'services/koreacademy/**'
       - 'docs/whitepapers/build/courses/**'
       - 'tests/**'
+      - 'KoreNet.API/Services/Gateway/SovereignEndpointRegistry.cs'
+      - 'KoreNet.API/Services/Gateway/SovereignGatewayService.cs'
+      - 'config/fleet/mcp-hub.json'
       - '.github/workflows/koreacademy-ci.yml'
 
 permissions:
@@ -156,8 +162,10 @@ jobs:
           python-version: '3.11'
       - name: Install test dependencies
         run: |
-          pip install pytest
+          pip install pytest PyYAML
           pip install -r services/koreacademy/requirements.txt
+      - name: Verify Academy gateway readiness contract
+        run: python -m pytest tests/test_koreacademy_gateway_readiness.py -q
       - name: Run KoreAcademy module tests
         run: |
           if [ -f tests/test_koreacademy_modules.py ]; then
