@@ -3714,7 +3714,7 @@ function createMcpServer(): McpServer {
     // Never route imported tools directly to the raw fleet transport.
     discover: async () => { throw new Error('Governed remote catalogue adapter unavailable'); },
     call: async () => { throw new Error('Governed remote invocation adapter unavailable'); },
-    audit: (event, names, correlationId) => log(correlationId, 'INFO', event, { names }),
+    audit: (event, names, correlationId) => log(correlationId, 'LOW', event, { names }),
   });
   return mcpServer;
 }
