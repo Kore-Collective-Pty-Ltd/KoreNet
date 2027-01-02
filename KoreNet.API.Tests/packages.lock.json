@@ -2,6 +2,17 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "Microsoft.EntityFrameworkCore.InMemory": {
+        "type": "Direct",
+        "requested": "[10.0.3, )",
+        "resolved": "10.0.3",
+        "contentHash": "Gw8wef/BAHx59FiFJzgVHpccq/Qwtrghb3NzofgHZwhKxkmc9ePB7bqVhMZzrceQ4wTEwfPwD8y61FaOFPIf7Q==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "10.0.3",
+          "Microsoft.Extensions.Caching.Memory": "10.0.3",
+          "Microsoft.Extensions.Logging": "10.0.3"
+        }
+      },
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
         "requested": "[17.14.0, )",
@@ -923,16 +934,6 @@
         "type": "Transitive",
         "resolved": "10.0.3",
         "contentHash": "lVABgJTyTUNE7Bi0bSu4dWHiCHIXEGzTh/kLh0N07IgU/tIKwTeBPp8tgV4x2iKj4h7iPLo8oXzyHmLDGtAE1g=="
-      },
-      "Microsoft.EntityFrameworkCore.InMemory": {
-        "type": "Transitive",
-        "resolved": "10.0.3",
-        "contentHash": "Gw8wef/BAHx59FiFJzgVHpccq/Qwtrghb3NzofgHZwhKxkmc9ePB7bqVhMZzrceQ4wTEwfPwD8y61FaOFPIf7Q==",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore": "10.0.3",
-          "Microsoft.Extensions.Caching.Memory": "10.0.3",
-          "Microsoft.Extensions.Logging": "10.0.3"
-        }
       },
       "Microsoft.EntityFrameworkCore.Relational": {
         "type": "Transitive",
@@ -2434,12 +2435,10 @@
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
           "KoreNet.Sentinel.Contracts": "[7.7.7, )",
-          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
-          "RailSync.Contracts": "[7.7.7, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+          "RailSync.Contracts": "[7.7.7, )"
         }
       },
       "fleettoolsclient": {
@@ -2566,14 +2565,12 @@
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
-          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Nethereum.Contracts": "[4.*, )",
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "Swashbuckle.AspNetCore": "[10.2.3, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+          "Swashbuckle.AspNetCore": "[10.2.3, )"
         }
       },
       "koreledger.module": {
@@ -2773,15 +2770,13 @@
       "korenet.common": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.Data.SqlClient": "[6.1.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.3, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.compliance.sa.application": {
@@ -2922,7 +2917,7 @@
         "dependencies": {
           "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "Google.Protobuf": "[3.36.2, )",
+          "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.Extensions.Configuration": "[10.0.3, )",
@@ -3130,7 +3125,7 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.3, )",
-          "Microsoft.Graph": "[5.56.0, )"
+          "Microsoft.Graph": "[5.78.0, )"
         }
       },
       "korenet.topology": {
@@ -3320,7 +3315,7 @@
         "dependencies": {
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Common.Fabric": "[1.0.0, )",
-          "Google.Protobuf": "[3.28.3, )",
+          "Google.Protobuf": "[3.36.2, )",
           "Grpc.AspNetCore": "[2.67.0, )",
           "Grpc.AspNetCore.HealthChecks": "[2.70.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",

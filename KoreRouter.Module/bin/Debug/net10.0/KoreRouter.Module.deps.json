@@ -10,7 +10,7 @@
         "dependencies": {
           "Azure.Messaging.EventGrid": "4.25.0",
           "Common.Fabric": "1.0.0",
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.AspNetCore": "2.67.0",
           "Grpc.AspNetCore.HealthChecks": "2.70.0",
           "Grpc.AspNetCore.Server.Reflection": "2.67.0",
@@ -152,17 +152,17 @@
           }
         }
       },
-      "Google.Protobuf/3.28.3": {
+      "Google.Protobuf/3.36.2": {
         "runtime": {
-          "lib/net5.0/Google.Protobuf.dll": {
-            "assemblyVersion": "3.28.3.0",
-            "fileVersion": "3.28.3.0"
+          "lib/net8.0/Google.Protobuf.dll": {
+            "assemblyVersion": "3.36.2.0",
+            "fileVersion": "3.36.2.0"
           }
         }
       },
       "Grpc.AspNetCore/2.67.0": {
         "dependencies": {
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.AspNetCore.Server.ClientFactory": "2.67.0"
         }
       },
@@ -203,7 +203,7 @@
       },
       "Grpc.AspNetCore.Server.Reflection/2.67.0": {
         "dependencies": {
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.AspNetCore.Server": "2.70.0",
           "Grpc.Reflection": "2.67.0"
         },
@@ -262,7 +262,7 @@
       },
       "Grpc.HealthCheck/2.70.0": {
         "dependencies": {
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.Core.Api": "2.71.0"
         },
         "runtime": {
@@ -307,7 +307,7 @@
       },
       "Grpc.Reflection/2.67.0": {
         "dependencies": {
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.Core.Api": "2.71.0"
         },
         "runtime": {
@@ -1355,11 +1355,11 @@
           }
         }
       },
-      "YamlDotNet/16.3.0": {
+      "YamlDotNet/18.1.2": {
         "runtime": {
-          "lib/net8.0/YamlDotNet.dll": {
-            "assemblyVersion": "16.0.0.0",
-            "fileVersion": "16.3.0.0"
+          "lib/net10.0/YamlDotNet.dll": {
+            "assemblyVersion": "18.0.0.0",
+            "fileVersion": "18.1.2.0"
           }
         }
       },
@@ -1372,7 +1372,7 @@
           "Azure.Security.KeyVault.Secrets": "4.8.0",
           "BouncyCastle.Cryptography": "2.7.0",
           "Fabric.Data": "1.0.0",
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.Core": "2.46.6",
           "Grpc.Core.Api": "2.71.0",
           "Grpc.Net.Client": "2.71.0",
@@ -1399,7 +1399,7 @@
           "StackExchange.Redis": "2.8.16",
           "Stripe.net": "45.14.0",
           "System.IdentityModel.Tokens.Jwt": "8.19.1",
-          "YamlDotNet": "16.3.0"
+          "YamlDotNet": "18.1.2"
         },
         "runtime": {
           "Common.Fabric.dll": {
@@ -1412,7 +1412,7 @@
         "dependencies": {
           "Azure.Identity": "1.14.2",
           "Azure.Security.KeyVault.Keys": "4.8.0",
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.AspNetCore": "2.67.0",
           "Grpc.AspNetCore.Server.Reflection": "2.67.0",
           "KoreNet.Sentinel.Contracts": "7.7.7",
@@ -1463,7 +1463,7 @@
         "dependencies": {
           "Azure.Identity": "1.14.2",
           "Azure.Messaging.ServiceBus": "7.18.2",
-          "Google.Protobuf": "3.28.3",
+          "Google.Protobuf": "3.36.2",
           "Grpc.Net.Client": "2.71.0",
           "Microsoft.ApplicationInsights": "2.22.0",
           "Microsoft.IdentityModel.Tokens": "8.19.1",
@@ -1586,12 +1586,12 @@
       "path": "fluentvalidation/11.9.2",
       "hashPath": "fluentvalidation.11.9.2.nupkg.sha512"
     },
-    "Google.Protobuf/3.28.3": {
+    "Google.Protobuf/3.36.2": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-OewySX3aQCdKfMJsj2DzBMXQJPI+lm0CBzamU9ViFu3CU9tXYrQWqJ1CZ+/UWtkwOjUeIzbXmoOjRc7B8pbMrA==",
-      "path": "google.protobuf/3.28.3",
-      "hashPath": "google.protobuf.3.28.3.nupkg.sha512"
+      "sha512": "sha512-Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ==",
+      "path": "google.protobuf/3.36.2",
+      "hashPath": "google.protobuf.3.36.2.nupkg.sha512"
     },
     "Grpc.AspNetCore/2.67.0": {
       "type": "package",
@@ -2293,12 +2293,12 @@
       "path": "system.security.cryptography.protecteddata/9.0.4",
       "hashPath": "system.security.cryptography.protecteddata.9.0.4.nupkg.sha512"
     },
-    "YamlDotNet/16.3.0": {
+    "YamlDotNet/18.1.2": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA==",
-      "path": "yamldotnet/16.3.0",
-      "hashPath": "yamldotnet.16.3.0.nupkg.sha512"
+      "sha512": "sha512-tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w==",
+      "path": "yamldotnet/18.1.2",
+      "hashPath": "yamldotnet.18.1.2.nupkg.sha512"
     },
     "Common.Fabric/1.0.0": {
       "type": "project",

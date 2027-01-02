@@ -1267,11 +1267,11 @@
           }
         }
       },
-      "YamlDotNet/16.3.0": {
+      "YamlDotNet/18.1.2": {
         "runtime": {
-          "lib/net8.0/YamlDotNet.dll": {
-            "assemblyVersion": "16.0.0.0",
-            "fileVersion": "16.3.0.0"
+          "lib/net10.0/YamlDotNet.dll": {
+            "assemblyVersion": "18.0.0.0",
+            "fileVersion": "18.1.2.0"
           }
         }
       },
@@ -1311,7 +1311,7 @@
           "StackExchange.Redis": "2.8.16",
           "Stripe.net": "45.14.0",
           "System.IdentityModel.Tokens.Jwt": "8.19.1",
-          "YamlDotNet": "16.3.0"
+          "YamlDotNet": "18.1.2"
         },
         "runtime": {
           "Common.Fabric.dll": {
@@ -2111,12 +2111,12 @@
       "path": "system.security.cryptography.protecteddata/9.0.4",
       "hashPath": "system.security.cryptography.protecteddata.9.0.4.nupkg.sha512"
     },
-    "YamlDotNet/16.3.0": {
+    "YamlDotNet/18.1.2": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA==",
-      "path": "yamldotnet/16.3.0",
-      "hashPath": "yamldotnet.16.3.0.nupkg.sha512"
+      "sha512": "sha512-tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w==",
+      "path": "yamldotnet/18.1.2",
+      "hashPath": "yamldotnet.18.1.2.nupkg.sha512"
     },
     "Common.Fabric/1.0.0": {
       "type": "project",

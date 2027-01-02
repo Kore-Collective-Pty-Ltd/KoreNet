@@ -1,0 +1,30 @@
+[
+  {
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "sourceChannel": "sovereign-quorum-approvals",
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "objectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+    "keyId": "https://koreconfigsa.vault.azure.net/keys/rb-approval-bryan-maiden/8acb7ff3657f4f9b801b7c58111e6cf6",
+    "runbookIds": [
+      "RB-KORENET-API-ROLLOUT-001",
+      "RB-KORENET-NS-API-ROLLOUT-001",
+      "RB-MCP-GOLIVE-ROLLOUT-001"
+    ],
+    "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f"
+  },
+  {
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "sourceChannel": "sovereign-quorum-approvals",
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "objectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+    "keyId": "https://koreconfigsa.vault.azure.net/keys/rb-approval-bryan-maiden/8acb7ff3657f4f9b801b7c58111e6cf6",
+    "runbookIds": [
+      "RB-KORENET-API-ROLLOUT-001",
+      "RB-KORENET-NS-API-ROLLOUT-001",
+      "RB-MCP-GOLIVE-ROLLOUT-001"
+    ],
+    "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32"
+  }
+]

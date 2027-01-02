@@ -639,6 +639,34 @@
         <member name="P:Fabric.Data.Data.Models.SovereignParticipant.OidcDiscoveryUrl">
             <summary>URL of the participant's OIDC discovery document.</summary>
         </member>
+        <member name="T:Fabric.Data.Data.Models.SovereignProductEntitlement">
+            <summary>
+            A product entitlement registered for a person on Eternal Gateway — binds a
+            person sovereign to a product sovereign surface (KoreID, passport, eSIM,
+            KoreSafe vault, card, benefits) under treaty scope.
+            </summary>
+        </member>
+        <member name="F:Fabric.Data.Data.Models.SovereignProductEntitlement.ProductCodes">
+            <summary>Canonical product codes registered for a person.</summary>
+        </member>
+        <member name="P:Fabric.Data.Data.Models.SovereignProductEntitlement.PersonSovereignId">
+            <summary>The person the entitlement belongs to (e.g. sovereign/payroll/EMP-001).</summary>
+        </member>
+        <member name="P:Fabric.Data.Data.Models.SovereignProductEntitlement.ProductCode">
+            <summary>Product code — see <see cref="F:Fabric.Data.Data.Models.SovereignProductEntitlement.ProductCodes"/>.</summary>
+        </member>
+        <member name="P:Fabric.Data.Data.Models.SovereignProductEntitlement.ProductSovereignId">
+            <summary>The product surface sovereign (e.g. sovereign/product/koreid).</summary>
+        </member>
+        <member name="P:Fabric.Data.Data.Models.SovereignProductEntitlement.IssuerSovereignId">
+            <summary>The issuer sovereign that grants the entitlement (e.g. sovereign/korenet).</summary>
+        </member>
+        <member name="P:Fabric.Data.Data.Models.SovereignProductEntitlement.ExternalRef">
+            <summary>Optional external reference — vault id, card token ref, passport id, ICCID, benefit plan ref.</summary>
+        </member>
+        <member name="P:Fabric.Data.Data.Models.SovereignProductEntitlement.TreatyId">
+            <summary>Treaty under which this entitlement was registered, when applicable.</summary>
+        </member>
         <member name="T:Fabric.Data.Data.Models.SettlementInstruction">
             <summary>
             Immutable settlement instruction. All state transitions are recorded
@@ -7778,6 +7806,24 @@
         <member name="M:Fabric.Data.Migrations.TransferHolds.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
+        <member name="T:Fabric.Data.Migrations._inspect.ModelAuthorityResync">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations._inspect.ModelAuthorityResync.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations._inspect.ModelAuthorityResync.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Fabric.Data.Migrations._inspect2.TriggerEventIdGuidResync">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations._inspect2.TriggerEventIdGuidResync.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations._inspect2.TriggerEventIdGuidResync.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
         <member name="T:Fabric.Data.Migrations.PostResyncModelDrift">
             <inheritdoc />
         </member>
@@ -7802,7 +7848,40 @@
         <member name="M:Fabric.Data.Migrations.FabricModelResyncRepair.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
-        <member name="M:Fabric.Data.Migrations.FabricDbContextModelSnapshot.BuildModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+        <member name="T:Fabric.Data.Migrations.FabricPlacementConverge">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.FabricPlacementConverge.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.FabricPlacementConverge.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.FabricPlacementConverge.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Fabric.Data.Migrations.SovereignProductEntitlements">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.SovereignProductEntitlements.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.SovereignProductEntitlements.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.SovereignProductEntitlements.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Fabric.Data.Migrations.EternalGatewaySharedTables">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.EternalGatewaySharedTables.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.EternalGatewaySharedTables.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Fabric.Data.Migrations.EternalGatewaySharedTables.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
         <member name="T:Fabric.Data.Protos.KorefabricReflection">
