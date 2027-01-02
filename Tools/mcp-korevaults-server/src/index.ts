@@ -208,7 +208,7 @@ async function httpGet(
       response.on('end', () => {
         const status = response.statusCode ?? 0;
         try {
-          resolve({ status, body: decodeVaultResponse(path, status, text) });
+          resolve({ status, body: decodeVaultResponse(path, status, text, response.headers['www-authenticate']) });
         } catch (err: unknown) {
           reject(err);
         }
