@@ -69,13 +69,13 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/7"
     },
     {
       "ref": "config/usettl/pairing-manifests/bank-of-ceylon-london.json",
-      "sha256": "ab39eb3c70165da33b3a53db16230a7cd145c6246af5c834d0bc9237e3450719",
+      "sha256": "085abdefb5054f89d1274f75126333ff0a577b588792c3f555bebb409b901dbe",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -95,15 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bank-of-ceylon-london",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "255b7e38-9012-5246-b534-dcd60c3b5c99",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "f58972b79e8ed0e60926323aa2404ecccab639dce0a69a5b1db13abbdc0f4700"
+  "eventId": "2947c8c3-91c0-55df-bf47-47c30ff6ba7c",
+  "eventTimeUtc": "2026-12-31T22:54:00Z",
+  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
+  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
+  "idempotencyKey": "da0920416423c27def6f752f70c131da5c1a5dafbc470fb1d106a9d7f543c6fc"
 }
