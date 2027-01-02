@@ -1,7 +1,7 @@
 """Survey Azure DR evidence and publish a dr-readiness inventory snapshot.
 
 Collects real backup / replication / restore-drill evidence from ARM REST for
-the KoreNet estate (PostgreSQL flexible servers, SQL databases, Recovery
+the KoreNet estate (SQL databases, Recovery
 Services vaults, ACR geo-replication, Service Bus DR pairing, Key Vault
 posture) and publishes it as a ``dr-readiness`` collection payload to the
 intel-snapshot API consumed by omega20-dr-intelligence.
@@ -39,7 +39,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 ARM = "https://management.azure.com"
 API_VERSIONS = {
-    "pgflex": "2023-06-01-preview",
     "sql_servers": "2023-08-01",
     "sql_dbs": "2023-08-01",
     "sql_links": "2023-08-01",
@@ -235,40 +234,6 @@ def survey(subscription: str) -> Dict[str, Any]:
     resources: List[Dict[str, Any]] = []
     notes: List[str] = []
 
-    # --- PostgreSQL flexible servers -------------------------------------
-    pgs = arm.list(
-        f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"
-        f"/flexibleServers",
-        API_VERSIONS["pgflex"],
-    )
-    pg_drills = _drill_map(pgs)
-    for s in pgs:
-        if "_error" in s:
-            notes.append(f"pg list error: {s['_error']}")
-            continue
-        name = s["name"]
-        if _is_drill_artifact(name):
-            continue  # the drill artifact itself is not a protected resource
-        props = s.get("properties", {})
-        backup = props.get("backup", {})
-        rg = s["id"].split("/")[4]
-        loc = s.get("location", "")
-        geo = (backup.get("geoRedundantBackup") or "").lower() == "enabled"
-        retention = int(backup.get("backupRetentionDays") or 0)
-        tier = _tier(rg)
-        has_pitr = bool(backup.get("earliestRestoreDate"))
-        resources.append(
-            _res(
-                name=name,
-                tier=tier,
-                # Continuous PITR => recoverable state is current.
-                last_backup=now_iso if has_pitr else EPOCH,
-                freq_h=24,
-                replica=PAIRED_REGION.get(loc) if geo else None,
-                retention=retention,
-                drill=pg_drills.get(name),
-            )
-        )
 
     # --- Azure SQL servers + databases ------------------------------------
     sqls = arm.list(

@@ -36,7 +36,7 @@ variable "tenant_id" {
 }
 
 variable "aad_admin_object_id" {
-  description = "Object id of the Entra admin group for Postgres + platform RBAC."
+  description = "Object id of the Entra admin group for Azure SQL + platform RBAC."
   type        = string
 }
 

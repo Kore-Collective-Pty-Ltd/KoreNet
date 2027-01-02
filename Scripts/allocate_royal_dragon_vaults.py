@@ -54,7 +54,7 @@ BTC_USD_RATE = Decimal("95000")
 ETH_USD_RATE = Decimal("3500")
 PER_VAULT_NOTIONAL = Decimal("7760000000")
 
-DB_HOST = os.getenv("KORENET_SQL_HOST", "korenetprog.postgres.database.azure.com")
+DB_HOST = os.getenv("KORENET_SQL_HOST", "korenet-sql-san-prod.database.windows.net")
 DB_NAME = os.getenv("KORENET_SQL_DATABASE", "korenet_fabric")
 DB_USER = os.getenv("KORENET_SQL_USER", "bryanadmin")
 DB_PASS = os.getenv("KORENET_SQL_PASSWORD", "")

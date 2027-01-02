@@ -151,7 +151,7 @@ $data
     Write-Host "== ROTATE category: $RotateCategory (writes NEW values to Key Vault only) =="
 
     $categoryKeys = @{
-      'database'      = @('POSTGRES_PASSWORD','postgres-password')
+      'database'      = @('AZURE_SQL_PASSWORD','sql-password')
       'redis'         = @('REDIS_PASSWORD','redis-password')
       'servicebus'    = @()   # rotate the SAS key in Azure, then update KV connection strings
       'jwt'           = @('JWT_SECRET_KEY','jwt-secret','jwt-secret-key','JWT__SecretKey')

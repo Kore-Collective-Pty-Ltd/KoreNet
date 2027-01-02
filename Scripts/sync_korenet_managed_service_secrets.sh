@@ -125,9 +125,9 @@ then
 fi
 log "Redis credential verified against ${REDIS_HOST}:${REDIS_PORT}."
 
-# Derive the Postgres password from the FabricDb connection string for legacy
-# consumers that read POSTGRES_PASSWORD directly.
-KV_POSTGRES_PW="$(printf '%s' "$KV_POSTGRES" | sed -n 's/.*Password=\([^;]*\).*/\1/p')"
+# Derive the SQL password from the FabricDb connection string for legacy
+# consumers that read the SQL password env directly.
+KV_SQL_PW="$(printf '%s' "$KV_POSTGRES" | sed -n 's/.*Password=\([^;]*\).*/\1/p')"
 
 for ns in $NAMESPACES; do
     log "Patching namespace: ${ns}"
@@ -147,9 +147,9 @@ for ns in $NAMESPACES; do
     MERGE_ARGS=(
         "DATABASE_CONNECTION_STRING=${KV_POSTGRES}"
         "database-connection-string=${KV_POSTGRES}"
-        "KORENET_PG_CONNECTION_STRING=${KV_POSTGRES}"
-        "postgres-connection-string=${KV_POSTGRES}"
-        "POSTGRES_PASSWORD=${KV_POSTGRES_PW}"
+        "KORENET_SQL_CONNECTION_STRING=${KV_POSTGRES}"
+        "sql-connection-string=${KV_POSTGRES}"
+        "AZURE_SQL_PASSWORD=${KV_SQL_PW}"
         "REDIS_PASSWORD=${KV_REDIS_PW}"
         "REDIS_CONNECTION_STRING=${KV_REDIS_CONN}"
         "redis-connection-string=${KV_REDIS_CONN}"

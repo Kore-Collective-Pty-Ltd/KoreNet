@@ -2,7 +2,7 @@
 Universal Visibility (UV) Service — KoreNet Production
 Provides omni-visibility of transaction status across rails, ledger, and UV sources.
 Fail-closed: refuses to start without DATABASE_CONNECTION_STRING.
-Targets Azure SQL / SQL Server via pyodbc (PostgreSQL retired).
+Targets Azure SQL / SQL Server via pyodbc.
 """
 
 from __future__ import annotations
@@ -153,7 +153,7 @@ def _db_connect():
 
 
 class _AsyncSqlConn:
-    """Asyncpg-shaped async facade over a pyodbc connection."""
+    """Async async facade over a pyodbc connection."""
 
     def __init__(self, conn) -> None:
         self._conn = conn
@@ -194,7 +194,7 @@ class _AsyncSqlConn:
 
 
 class _SqlPool:
-    """asyncpg-pool-compatible facade; opens a fresh pyodbc conn per acquire."""
+    """Async-pool-compatible facade; opens a fresh pyodbc conn per acquire."""
 
     def acquire(self):
         pool = self

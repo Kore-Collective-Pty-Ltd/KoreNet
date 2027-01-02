@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 CORRELATION_ID = "ROYAL-DRAGON-PROVISION-20260607"
 OWNER = "eternal-dragon-kingdom"
 
-DB_HOST = os.getenv("KORENET_SQL_HOST", "korenetprog.postgres.database.azure.com")
+DB_HOST = os.getenv("KORENET_SQL_HOST", "korenet-sql-san-prod.database.windows.net")
 DB_NAME = os.getenv("KORENET_SQL_DATABASE", "korenet_fabric")
 DB_USER = os.getenv("KORENET_SQL_USER", "bryanadmin")
 DB_PASS = os.getenv("KORENET_SQL_PASSWORD", "")

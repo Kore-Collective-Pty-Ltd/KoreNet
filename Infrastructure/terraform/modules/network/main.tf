@@ -158,8 +158,8 @@ resource "aws_security_group" "database" {
   
   ingress {
     description = "PostgreSQL from application"
-    from_port   = 5432
-    to_port     = 5432
+    from_port   = 1433
+    to_port     = 1433
     protocol    = "tcp"
     security_groups = [aws_security_group.application.id]
   }

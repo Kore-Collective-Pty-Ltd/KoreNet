@@ -19,7 +19,7 @@ globally with Azure Front Door / Traffic Manager for multi-region resilience.
 | Service Bus (Premium) | Event fabric + doctrine `korenet-*-errors` topics | zone-redundant, dup-detection |
 | Event Hub + Event Grid | High-volume streams + fan-out | zone-redundant |
 | Redis (TLS-only) | Short-term memory backend | non-SSL port disabled |
-| PostgreSQL Flexible Server | Durable state | **Entra-only (passwordless)**, geo-redundant backup, zone-redundant HA |
+| Azure SQL | Durable state | **Entra-only (passwordless)**, zone-redundant |
 | Azure OpenAI | Chat + embeddings | **local auth disabled** (Entra only), text-embedding-3-large + gpt-4o |
 | AKS | Workloads | Workload Identity, OIDC, Azure RBAC, local accounts disabled, Cilium, AzureLinux |
 | Policy assignment | **Data residency** | built-in "Allowed locations" → deny outside sovereign regions |
@@ -48,6 +48,6 @@ terraform apply -var-file=prod.tfvars
 
 ## Multi-region resilience
 - Deploy the stack per sovereign region (e.g. `southafricanorth` + `southafricawest`).
-- ACR is geo-replicated; Postgres uses geo-redundant backup for cross-region DR.
+- ACR is geo-replicated; Azure SQL provides the durable state store.
 - Add Azure Front Door / Traffic Manager (global scope) to route + failover.
 - Data-residency policy denies any resource created outside `allowed_locations`.

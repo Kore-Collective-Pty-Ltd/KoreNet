@@ -2,7 +2,7 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "KoreNet API — Azure Container App deployment with managed PostgreSQL Flexible Server and Azure Cache for Redis"
+    "description": "KoreNet API — Azure Container App deployment with Azure SQL and Azure Cache for Redis"
   },
   "parameters": {
     "location": {
@@ -21,7 +21,7 @@
     },
     "pgAdminPassword": {
       "type": "securestring",
-      "metadata": { "description": "PostgreSQL administrator password" }
+      "metadata": { "description": "Azure SQL administrator password" }
     },
     "jwtSecret": {
       "type": "securestring",
@@ -67,32 +67,23 @@
       }
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers",
+      "apiVersion": "2023-08-01-preview",
       "name": "[variables('pgServerName')]",
       "location": "[parameters('location')]",
-      "sku": {
-        "name": "Standard_B1ms",
-        "tier": "Burstable"
-      },
       "properties": {
-        "version": "16",
+        "version": "12.0",
         "administratorLogin": "korenet",
         "administratorLoginPassword": "[parameters('pgAdminPassword')]",
-        "storage": { "storageSizeGB": 32 },
-        "backup": {
-          "backupRetentionDays": 7,
-          "geoRedundantBackup": "Disabled"
-        },
-        "highAvailability": { "mode": "Disabled" }
+        "minimalTlsVersion": "1.2"
       }
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/firewallRules",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/AllowAzureServices')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
       "properties": {
         "startIpAddress": "0.0.0.0",
@@ -100,85 +91,85 @@
       }
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_fabric')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_persistence')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_onboarding')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_topology')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_swift')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_monitoring')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_fx')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_auth')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
-      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
-      "apiVersion": "2023-03-01-preview",
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01-preview",
       "name": "[concat(variables('pgServerName'), '/korenet_repair')]",
       "dependsOn": [
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+        "[resourceId('Microsoft.Sql/servers', variables('pgServerName'))]"
       ],
-      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+      "properties": {}
     },
     {
       "condition": "[parameters('enableRedis')]",
@@ -221,7 +212,7 @@
       "location": "[parameters('location')]",
       "dependsOn": [
         "[resourceId('Microsoft.App/managedEnvironments', variables('managedEnvironmentName'))]",
-        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', variables('pgServerName'), 'korenet_fabric')]"
+        "[resourceId('Microsoft.Sql/servers/databases', variables('pgServerName'), 'korenet_fabric')]"
       ],
       "properties": {
         "managedEnvironmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('managedEnvironmentName'))]",
@@ -234,8 +225,8 @@
           },
           "secrets": [
             {
-              "name": "pg-connection-string",
-              "value": "[concat('postgresql://korenet:', parameters('pgAdminPassword'), '@', variables('pgServerName'), '.postgres.database.azure.com:5432/korenet_fabric?sslmode=require')]"
+              "name": "sql-connection-string",
+              "value": "[concat('Server=', variables('pgServerName'), '.database.windows.net;Database=korenet_fabric;User ID=korenet;Password=', parameters('pgAdminPassword'), ';Encrypt=True')]"
             },
             {
               "name": "redis-url",
@@ -299,9 +290,9 @@
       "type": "string",
       "value": "[concat('https://', reference(resourceId('Microsoft.App/containerApps', variables('containerAppName'))).configuration.ingress.fqdn)]"
     },
-    "pgServerFqdn": {
+    "sqlServerFqdn": {
       "type": "string",
-      "value": "[concat(variables('pgServerName'), '.postgres.database.azure.com')]"
+      "value": "[concat(variables('pgServerName'), '.database.windows.net')]"
     },
     "redisConnectionString": {
       "condition": "[parameters('enableRedis')]",

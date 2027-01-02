@@ -43,7 +43,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence"
 
 DEFAULT_API_BASE = os.getenv("KORENET_API_BASE", "http://127.0.0.1:8080").rstrip("/")
-DB_HOST = os.getenv("KORENET_SQL_HOST", "korenetprog.postgres.database.azure.com")
+DB_HOST = os.getenv("KORENET_SQL_HOST", "korenet-sql-san-prod.database.windows.net")
 DB_NAME = os.getenv("KORENET_SQL_DATABASE", "korenet_fabric")
 DB_USER = os.getenv("KORENET_SQL_USER", "bryanadmin")
 DB_PASS = os.getenv("KORENET_SQL_PASSWORD", "")

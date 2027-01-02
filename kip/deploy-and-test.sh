@@ -342,8 +342,6 @@ spec:
     - protocol: TCP
       port: 80
     - protocol: TCP
-      port: 5432
-    - protocol: TCP
       port: 6379
     - protocol: TCP
       port: 8200
@@ -1053,7 +1051,7 @@ $(printf '%s\n' "${DEPLOYMENT_ORDER[@]}" | sed 's/^/- ✅ /')
 
 ### 4. ULL Module (Universal Liquidity Ledger)
 - **Namespace**: ${NAMESPACE_PREFIX}-ull
-- **Services**: Financial transactions, PostgreSQL, PgBouncer
+- **Services**: Financial transactions, Azure SQL
 - **Status**: $(kubectl get pods -n "${NAMESPACE_PREFIX}-ull" --no-headers 2>/dev/null | grep -c Running || echo 0) pods running
 
 ### 5. LICK Module (Certificate Management)

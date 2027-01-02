@@ -133,7 +133,7 @@ items:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
       app.kubernetes.io/name: postgresql
-    name: data-korenet-postgresql-0
+    name: data-korenet-azuresql-0
     namespace: default
     resourceVersion: "253385315"
     uid: ce8b5710-d096-4fdc-8055-833755720471

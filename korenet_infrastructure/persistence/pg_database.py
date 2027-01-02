@@ -6,7 +6,7 @@ relational backend. This module survives only so that legacy import paths
 KoreNetPGDatabase, get_database``) keep resolving while callers migrate.
 
 All names below delegate to :mod:`korenet_infrastructure.persistence.sql_database`
-(the Azure SQL implementation, ``KoreNetSqlDatabase``). There is no psycopg2
+(the Azure SQL implementation, ``KoreNetSqlDatabase``). There is no the retired driver
 code path, no ``KORENET_PG_*`` / ``POSTGRES_*`` env-var read, and no
 PostgreSQL DDL left in this file — importing it cannot reach a Postgres
 driver or a Postgres server.
@@ -37,7 +37,7 @@ from korenet_infrastructure.persistence.sql_database import (
 # explode, not to keep a Postgres backend alive.
 KoreNetPGDatabase = KoreNetSqlDatabase
 
-# ``backend`` used to return "postgresql" when live; the SQL twin reports
+# ``backend`` used to return the retired provider when live; the SQL twin reports
 # "azure_sql". Introspection helpers kept for parity with the old module
 # surface.
 PG_CONNECTION_STRING = ""  # retired: never populated; SQL envs own resolution

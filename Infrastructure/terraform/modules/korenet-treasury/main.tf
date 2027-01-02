@@ -36,16 +36,15 @@ variable "aks_cluster_name" {
   default     = "akskoreneet"
 }
 
-variable "postgres_host" {
-  description = "PostgreSQL server host"
+variable "sql_host" {
+  description = "Azure SQL server host (KoreNetProd)"
   type        = string
-  default     = "korenetprog.postgres.database.azure.com"
+  default     = "korenet-sql-san-prod.database.windows.net"
 }
 
-variable "postgres_database" {
-  description = "PostgreSQL database name"
-  type        = string
-  default     = "korenet_fabric"
+variable "sql_database" {
+  type    = string
+  default = "KoreNetProd"
 }
 
 variable "cosmos_account_name" {
@@ -169,10 +168,10 @@ resource "kubernetes_config_map" "treasury_config" {
 
   data = {
     "ASPNETCORE_ENVIRONMENT"     = "Production"
-    "POSTGRES_HOST"              = var.postgres_host
-    "POSTGRES_DATABASE"          = var.postgres_database
-    "POSTGRES_PORT"              = "5432"
-    "POSTGRES_SSL_MODE"          = "Require"
+    "AZURE_SQL_HOST"             = var.sql_host
+    "AZURE_SQL_DATABASE"        = var.sql_database
+    "AZURE_SQL_PORT"             = "1433"
+    "AZURE_SQL_ENCRYPT"         = "true"
     "REDIS_HOST"                 = var.redis_host
     "REDIS_PORT"                 = "6380"
     "REDIS_SSL"                  = "true"
