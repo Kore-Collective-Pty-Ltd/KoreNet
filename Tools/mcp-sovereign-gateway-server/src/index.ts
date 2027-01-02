@@ -292,11 +292,12 @@ function generalBenjiiConfigured(): boolean {
 /** Signed call to the General Benjii Command Center (api/v1/benjii/command-center/*). */
 async function generalBenjiiRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
   if (!generalBenjiiConfigured()) throw new Error('General Benjii signing credential unavailable');
+  const bytes = body ? Buffer.from(JSON.stringify(body)) : null;
   const headers: Record<string, string> = {
     Accept: 'application/json',
     Authorization: `Bearer ${mintGeneralBenjiiJwt(Math.floor(Date.now() / 1000))}`,
     'X-Correlation-Id': correlationId,
-    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+    ...(receivesIdentityHeaders(GENERAL_BENJII_URL) ? chatGptIdentityHeaders(bytes) : {}),
   };
   if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
   const response = (await fetch(`${GENERAL_BENJII_URL}${path}`, {
@@ -686,15 +687,17 @@ function globalBenjiiIdentityRecord(correlationId: string) {
  * honest evidence the gate works, and is surfaced, not hidden.
  */
 async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  const bytes = body ? Buffer.from(JSON.stringify(body)) : null;
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Correlation-Id': correlationId,
-    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+    ...(receivesIdentityHeaders(BENJII_DELEGATE_URL) ? chatGptIdentityHeaders(bytes) : {}),
   };
   if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
   const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
     method,
     headers,
+    redirect: 'error',
     ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(BENJII_DELEGATE_TIMEOUT_MS),
   })) as unknown as FetchResponse;

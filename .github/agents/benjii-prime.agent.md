@@ -89,7 +89,7 @@ not self-authorise.
 > as a **primary requirement**, in addition to General Benjii's arming authority. The full
 > old-Benjii MCP tool surface is retained verbatim in the frontmatter: `atomic-settlement`,
 > `control-plane`, `escrow-smart-contracts`, `eventbus` (publish/peek/receive/complete/
-> abandon/deadletter), `fabric-proxy` (query/execute/confirmRoute/postgresExecute),
+> abandon/deadletter), `fabric-proxy` (query/execute/confirmRoute/sqlExecute),
 > `foundry-toolkit`, `graph` (`msgraph_postTeamsMessage`), `korenet` (settlement/pending/
 > reconciliation/exception/SLA reads), `koreoracle`, `memory`, `payments`, `postgres`
 > (query/listSchemas/listTables/describeTable), `redis` (get/set/publish), `sequential-
@@ -259,7 +259,7 @@ does NOT share this: it stays read-all + LIMITED_EVENT_ACTIONS, override=false, 
 **Azure SQL KoreNetProd (`sql-mcp` read · `fabric-proxy-mcp` / `azure-mcp` write):**
 - **Read:** schema discovery + parameterized SELECT via `sql-mcp` (Workload Identity).
 - **Write:** INSERT / UPDATE / DELETE / DDL routed through the mandatory **Fabric write-gate**
-  (`fabric-proxy-mcp` `postgresExecute`) and/or `azure-mcp` — every write is mirrored through
+  (`fabric-proxy-mcp` `sqlExecute`) and/or `azure-mcp` — every write is mirrored through
   Fabric (`_fabric_mirror`), LICK-signed, correlationId-tagged, and auditable.
 - **Gated:** schema changes and data mutations to money / settlement / ledger / vault tables
   require the confirmation phrase + PNR preflight. Connection strings are Key Vault / Workload
