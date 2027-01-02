@@ -17,6 +17,7 @@ import asyncio
 import json
 import logging
 import os
+from dataclasses import replace
 from pathlib import Path
 from uuid import UUID
 
@@ -454,6 +455,27 @@ async def payment_gateway_token(assertion: str) -> str:
         return token
 
 
+def execution_discovery_policy(policy: chatgpt_policy.Policy) -> chatgpt_policy.Policy:
+    """Advertise execution only when its local routing prerequisites are configured.
+
+    This is a discovery filter, not an entitlement or readiness decision.
+    Per-request OBO, gateway authorization, signing and PNR still apply.
+    """
+    try:
+        configured = (
+            os.environ.get("CHATGPT_OPERATIONAL_EXECUTION_ENABLED") == "true"
+            and UPSTREAM == "https://mcp-sovereign.korenet.cloud/mcp"
+            and UUID(os.environ.get("EXECUTION_GATEWAY_CLIENT_ID", "")).int != 0
+        )
+    except ValueError:
+        configured = False
+    if configured:
+        return policy
+    return replace(
+        policy, exposed_tiers=policy.exposed_tiers - {"OPERATIONAL_EXECUTION"}
+    )
+
+
 async def execution_gateway_token(assertion: str) -> str:
     """User-bound OBO for the fixed operational execution endpoint only."""
     if os.environ.get("CHATGPT_OPERATIONAL_EXECUTION_ENABLED") != "true":
@@ -772,14 +794,15 @@ async def mcp_proxy(request: Request):
     content = upstream.content
     content_type = upstream.headers.get("content-type", "application/json")
     removed: list[str] = []
+    discovery_policy = execution_discovery_policy(POLICY)
     if content_type.startswith("text/event-stream"):
         text, removed = chatgpt_policy.rewrite_sse(
-            content.decode("utf-8", "replace"), POLICY
+            content.decode("utf-8", "replace"), discovery_policy
         )
         content = text.encode()
     elif content_type.startswith("application/json") and content:
         try:
-            filtered, removed = POLICY.filter_tools_list(json.loads(content))
+            filtered, removed = discovery_policy.filter_tools_list(json.loads(content))
             content = json.dumps(filtered).encode()
         except ValueError:
             pass
