@@ -2227,6 +2227,21 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
 
+  // The positional SDK overload only accepts a raw shape. Preserve full
+  // object schemas (including passthrough) through the config-based API.
+  // Install before the palette and alias wrappers so both retain their handles.
+  const positionalTool = mcpServer.tool.bind(mcpServer);
+  Object.assign(mcpServer, {
+    tool(name: string, ...args: unknown[]) {
+      const [description, inputSchema, handler] = args;
+      if (args.length === 3 && typeof description === 'string' &&
+          inputSchema instanceof z.ZodObject && typeof handler === 'function') {
+        return Reflect.apply(mcpServer.registerTool, mcpServer,
+          [name, { description, inputSchema }, handler]);
+      }
+      return Reflect.apply(positionalTool, mcpServer, [name, ...args]);
+    },
+  });
   const palette = process.env['MCP_HUB_DYNAMIC_ENABLED'] === 'true'
     ? prepareHubToolPalette(mcpServer) : undefined;
 
