@@ -47,6 +47,17 @@ namespace KoreSettlement.Module.Services
         private readonly IKoreIdService _koreIdService;
         private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses = new();
 
+        /// <summary>
+        /// Durable write-through snapshot of settlement statuses (Azure SQL).
+        /// When configured, statuses survive pod restarts; null means volatile
+        /// in-memory (dev/test only).
+        /// </summary>
+        private readonly Common.Fabric.Persistence.SqlJsonStateStore? _stateStore;
+        private readonly SemaphoreSlim _stateGate = new(1, 1);
+        private bool _stateLoaded;
+        private const string StateKey = "rt-settlement-statuses-v1";
+        private static readonly System.Text.Json.JsonSerializerOptions StateJsonOptions = new(System.Text.Json.JsonSerializerDefaults.Web);
+
         public RealTimeSettlementService(
             ILogger<RealTimeSettlementService> logger,
             IAuditTrail auditTrail,
@@ -61,10 +72,18 @@ namespace KoreSettlement.Module.Services
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
             _koreIdService = koreIdService;
+            _stateStore = Common.Fabric.Persistence.SqlJsonStateStore.TryCreate(configuration);
+            if (_stateStore is null)
+        {
+            _logger.LogWarning("No Fabric SQL connection string configured — real-time settlement statuses are volatile in-memory (not durable across restarts)");
+        }
+
         }
 
         public async Task<ProtoSettlementResponse> ProcessSettlementAsync(ProtoSettlementRequest request)
         {
+            await EnsureStateLoadedAsync();
+
             _logger.LogInformation("Processing settlement for transaction {TransactionKoreId} via {SettlementRail}", request.TransactionKoreId, request.SettlementRail);
 
             var settlementId = _koreIdService.GenerateSettlementKoreId();
@@ -204,6 +223,8 @@ namespace KoreSettlement.Module.Services
 
         public async Task<SettlementStatusResponse> GetSettlementStatusAsync(SettlementStatusRequest request)
         {
+            await EnsureStateLoadedAsync();
+
             _logger.LogInformation("Retrieving settlement status for {SettlementKoreId}", request.SettlementKoreId);
             
             if (_settlementStatuses.TryGetValue(request.SettlementKoreId, out var statusInfo))
@@ -375,6 +396,49 @@ namespace KoreSettlement.Module.Services
             public string NetworkStatus { get; set; } = string.Empty;
         }
 
+        private async Task EnsureStateLoadedAsync()
+        {
+            if (_stateStore is null || _stateLoaded) return;
+            await _stateGate.WaitAsync();
+            try
+            {
+                if (_stateLoaded) return;
+                var persisted = await _stateStore.LoadAsync<Dictionary<string, SettlementStatusInfo>>(StateKey, StateJsonOptions, CancellationToken.None);
+                if (persisted is not null)
+                {
+                    foreach (var kv in persisted) _settlementStatuses[kv.Key] = kv.Value;
+                }
+                _stateLoaded = true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Durable settlement-status load failed — refusing to run on volatile memory");
+                throw new InvalidOperationException("Durable settlement status state unavailable; refusing to continue on volatile memory", ex);
+            }
+            finally
+            {
+                _stateGate.Release();
+            }
+        }
+
+        private async Task SaveStateAsync()
+        {
+            if (_stateStore is null) return;
+            await _stateGate.WaitAsync();
+            try
+            {
+                await _stateStore.SaveAsync(StateKey, new Dictionary<string, SettlementStatusInfo>(_settlementStatuses), StateJsonOptions, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Durable settlement-status save failed — state is memory-only until the next successful save");
+            }
+            finally
+            {
+                _stateGate.Release();
+            }
+        }
+
         private async Task<SettlementResult> ExecuteSettlementAsync(ProtoSettlementRequest request, string settlementId)
         {
             var steps = new List<SettlementStep>();
@@ -388,6 +452,8 @@ namespace KoreSettlement.Module.Services
                 Steps = steps,
                 EstimatedCompletion = DateTime.UtcNow.AddSeconds(300).ToString("yyyy-MM-ddTHH:mm:ssZ")
             };
+
+            await SaveStateAsync();
 
             switch (request.SettlementRail.ToUpper())
             {
@@ -440,6 +506,7 @@ namespace KoreSettlement.Module.Services
 
             _settlementStatuses[settlementId].CurrentStatus = blockchainSettled ? "SETTLED" : "PROCESSING";
             _settlementStatuses[settlementId].ProgressPercentage = blockchainSettled ? 100 : 60;
+            await SaveStateAsync();
 
             return new SettlementResult
             {
@@ -536,6 +603,7 @@ namespace KoreSettlement.Module.Services
 
             _settlementStatuses[settlementId].CurrentStatus = fedwireSettled ? "SETTLED" : "PROCESSING";
             _settlementStatuses[settlementId].ProgressPercentage = fedwireSettled ? 100 : 60;
+            await SaveStateAsync();
 
             return new SettlementResult
             {
@@ -655,6 +723,7 @@ namespace KoreSettlement.Module.Services
 
             _settlementStatuses[settlementId].CurrentStatus = swiftSettled ? "SETTLED" : "PROCESSING";
             _settlementStatuses[settlementId].ProgressPercentage = swiftSettled ? 100 : 60;
+            await SaveStateAsync();
 
             return new SettlementResult
             {
@@ -749,6 +818,7 @@ namespace KoreSettlement.Module.Services
 
             _settlementStatuses[settlementId].CurrentStatus = sepaSettled ? "SETTLED" : "PROCESSING";
             _settlementStatuses[settlementId].ProgressPercentage = sepaSettled ? 100 : 60;
+            await SaveStateAsync();
 
             return new SettlementResult
             {

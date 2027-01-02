@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.Persistence;
 
-internal sealed class SqlJsonStateStore
+public sealed class SqlJsonStateStore
 {
     private const string TableName = "fabric_json_state_store";
     private readonly string _connectionString;
@@ -29,7 +29,8 @@ internal sealed class SqlJsonStateStore
         {
             connectionString = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+                ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+                ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
         }
 
         return string.IsNullOrWhiteSpace(connectionString) ? null : new SqlJsonStateStore(connectionString);

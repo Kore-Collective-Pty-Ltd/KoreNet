@@ -15,9 +15,18 @@ if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<CorrespondentDbContext>(opts => opts.UseKoreDb(connectionString, builder.Configuration));
 }
+else if (builder.Environment.IsDevelopment())
+{
+    // Dev/test-only volatile fallback. In any deployed environment a missing
+    // connection string must fail closed: correspondent mirror/ledger state
+    // in memory would silently diverge across replicas and vanish on restart.
+    builder.Services.AddDbContext<CorrespondentDbContext>(opts => opts.UseInMemoryDatabase("CorrespondentDb"));
+}
 else
 {
-    builder.Services.AddDbContext<CorrespondentDbContext>(opts => opts.UseInMemoryDatabase("CorrespondentDb"));
+    throw new InvalidOperationException(
+        "CorrespondentDb connection string is required outside Development — " +
+        "in-memory persistence is not durable and is refused in deployed environments");
 }
 
 builder.Services.AddScoped<ICorrespondentRepository, CorrespondentRepository>();
