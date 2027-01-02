@@ -50,6 +50,7 @@ import re
 import time
 import uuid
 from contextlib import contextmanager
+from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any, Dict, Generator, List, Optional
 
@@ -1756,6 +1757,55 @@ class KoreNetSqlDatabase:
                 {"metric_id": metric_id, "recorded_at": ts, **metric_data}
             )
         return metric_id
+
+    def get_monitoring_metrics(
+        self, metric_type: Optional[str] = None, limit: int = 100
+    ) -> List[Dict[str, Any]]:
+        """Read persisted monitoring rows, newest first, without inventing evidence."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+            raise ValueError("limit must be a non-negative integer")
+        if not limit:
+            return []
+        if self._sql_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                if metric_type is not None:
+                    self._exec(
+                        cur,
+                        "SELECT * FROM monitoring_metrics WHERE metric_type = %s "
+                        "ORDER BY recorded_at DESC, metric_id DESC LIMIT %s",
+                        (metric_type, limit),
+                    )
+                else:
+                    self._exec(
+                        cur,
+                        "SELECT * FROM monitoring_metrics "
+                        "ORDER BY recorded_at DESC, metric_id DESC LIMIT %s",
+                        (limit,),
+                    )
+                columns = [desc[0] for desc in cur.description]
+                rows = [dict(zip(columns, row)) for row in cur.fetchall()]
+            for row in rows:
+                # Preserve the canonical raw data column for existing readers;
+                # expose evidence directly only when the stored JSON has it.
+                try:
+                    data = json.loads(row.get("data") or "")
+                except (TypeError, ValueError):
+                    continue
+                if isinstance(data, dict) and isinstance(data.get("evidence"), dict):
+                    row["evidence"] = data["evidence"]
+            return rows
+
+        rows = [
+            row
+            for row in self._mem.monitoring_metrics
+            if metric_type is None or row.get("metric_type") == metric_type
+        ]
+        rows.sort(
+            key=lambda row: (row.get("recorded_at", ""), row.get("metric_id", "")),
+            reverse=True,
+        )
+        return deepcopy(rows[:limit])
 
     # Feature 2: FX settlement persistence
     def save_fx_settlement(
