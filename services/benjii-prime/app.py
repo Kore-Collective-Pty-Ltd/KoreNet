@@ -3635,6 +3635,7 @@ def runtime_readiness(body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     packaging = (body or {}).get("packaging")
     return RUNTIME.planner.validate_readiness(packaging).to_dict()
 
+
 # Private gateway MCP transport. Do not add /mcp to public ingress or open QUEST paths.
 @app.post("/mcp", include_in_schema=False)
 def benjii_mcp(request: Request, body: Any = Body(...)):
@@ -3662,14 +3663,16 @@ def benjii_mcp(request: Request, body: Any = Body(...)):
             "executionStatus": "UNVERIFIED",
         }
 
-    status, payload = mcp.dispatch_rpc(body, {
-        "benjii_health": health,
-        "benjii_status": prime_status,
-        "benjii_autonomy_policy": autonomy_policy,
-        "benjii_mesh_stats": mesh_stats,
-        "benjii_mail_evidence": mail_evidence,
-    })
+    status, payload = mcp.dispatch_rpc(
+        body,
+        {
+            "benjii_health": health,
+            "benjii_status": prime_status,
+            "benjii_autonomy_policy": autonomy_policy,
+            "benjii_mesh_stats": mesh_stats,
+            "benjii_mail_evidence": mail_evidence,
+        },
+    )
     if payload is None:
         return Response(status_code=status)
     return JSONResponse(status_code=status, content=payload)
-
