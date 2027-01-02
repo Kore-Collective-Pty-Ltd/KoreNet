@@ -2268,7 +2268,7 @@ function createMcpServer(): McpServer {
       readOnly
         ? 'Read or validate the independently governed KoreNet Entra execution entitlement. No consent or role assignment is performed.'
         : 'Prepare an independently approved Entra entitlement request or revocation request. No consent, grant or revocation is performed.',
-      z.object({
+      {
         correlationId: z.string().uuid().optional(),
         tenantId: z.string().uuid().optional(),
         principalId: z.string().uuid().optional(),
@@ -2278,7 +2278,7 @@ function createMcpServer(): McpServer {
         issuer: z.string().optional(),
         tokenTenantId: z.string().uuid().optional(),
         exp: z.number().optional(),
-      }).passthrough(),
+      },
       async (args: Record<string, unknown>) => {
         const corrId = typeof args.correlationId === 'string' ? args.correlationId : uuidv4();
         return tool(operation, corrId, async () => toolResult(
