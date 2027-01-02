@@ -72,11 +72,26 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     private readonly Dictionary<string, List<AuditEventState>> _auditEvents = new();
     private readonly Dictionary<string, List<StateTransitionState>> _stateTransitions = new();
 
+    /// <summary>
+    /// Durable write-through state snapshot (Azure SQL). When configured,
+    /// the full treasury-crypto state is persisted after every mutation and
+    /// reloaded on first access after a restart, so payment intents,
+    /// maker-checker approvals, withdrawals and audit events survive pod
+    /// restarts. Null when no Fabric SQL connection string is configured —
+    /// the service then runs volatile in-memory (dev/test only).
+    /// </summary>
+    private readonly Common.Fabric.Persistence.SqlJsonStateStore? _stateStore;
+    private readonly SemaphoreSlim _stateGate = new(1, 1);
+    private bool _stateLoaded;
+    private const string StateKey = "treasury-crypto-state-v1";
+    private static readonly JsonSerializerOptions StateJsonOptions = new(JsonSerializerDefaults.Web);
+
     public TreasuryCryptoService(
         ILogger<TreasuryCryptoService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
         IUniversalVisibilityService visibilityService,
+        IConfiguration configuration,
         ILickSigner? lickSigner = null)
     {
         _logger = logger;
@@ -84,6 +99,99 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         _structuredLogger = structuredLogger;
         _visibilityService = visibilityService;
         _lickSigner = lickSigner;
+        _stateStore = Common.Fabric.Persistence.SqlJsonStateStore.TryCreate(configuration);
+        if (_stateStore is null)
+        {
+            _logger.LogWarning("No Fabric SQL connection string configured — Treasury crypto state is volatile in-memory (not durable across restarts)");
+        }
+    }
+
+    /// <summary>Serializable snapshot of the full treasury-crypto state.</summary>
+    private sealed class PersistedState
+    {
+        public Dictionary<string, PaymentIntentState> PaymentIntents { get; set; } = new();
+        public Dictionary<string, List<ApprovalState>> Approvals { get; set; } = new();
+        public Dictionary<string, FedwireState> FedwireDetails { get; set; } = new();
+        public Dictionary<string, LiquidityCreditState> LiquidityCredits { get; set; } = new();
+        public Dictionary<string, MarketOrderState> MarketOrders { get; set; } = new();
+        public Dictionary<string, WithdrawalState> Withdrawals { get; set; } = new();
+        public Dictionary<string, List<AuditEventState>> AuditEvents { get; set; } = new();
+        public Dictionary<string, List<StateTransitionState>> StateTransitions { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Loads the persisted state snapshot into the live dictionaries once per
+    /// process. Mutations are serialized with saves through the same gate, so
+    /// a load can never interleave with a partial write.
+    /// </summary>
+    private async Task EnsureStateLoadedAsync(CancellationToken cancellationToken = default)
+    {
+        if (_stateStore is null || _stateLoaded) return;
+        await _stateGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (_stateLoaded) return;
+            var persisted = await _stateStore.LoadAsync<PersistedState>(StateKey, StateJsonOptions, cancellationToken);
+            if (persisted is not null)
+            {
+                foreach (var kv in persisted.PaymentIntents) _paymentIntents[kv.Key] = kv.Value;
+                foreach (var kv in persisted.Approvals) _approvals[kv.Key] = kv.Value;
+                foreach (var kv in persisted.FedwireDetails) _fedwireDetails[kv.Key] = kv.Value;
+                foreach (var kv in persisted.LiquidityCredits) _liquidityCredits[kv.Key] = kv.Value;
+                foreach (var kv in persisted.MarketOrders) _marketOrders[kv.Key] = kv.Value;
+                foreach (var kv in persisted.Withdrawals) _withdrawals[kv.Key] = kv.Value;
+                foreach (var kv in persisted.AuditEvents) _auditEvents[kv.Key] = kv.Value;
+                foreach (var kv in persisted.StateTransitions) _stateTransitions[kv.Key] = kv.Value;
+                _logger.LogInformation("Treasury crypto state reloaded from durable store ({Count} payment intents)", _paymentIntents.Count);
+            }
+            _stateLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            // Fail closed on reads: a treasury service that cannot trust its
+            // state must not act on partial memory.
+            _logger.LogError(ex, "Durable treasury state load failed — refusing to run on volatile memory");
+            throw new InvalidOperationException("Durable treasury state unavailable; refusing to continue on volatile memory", ex);
+        }
+        finally
+        {
+            _stateGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Write-through persist of the full state snapshot after a mutation.
+    /// Best-effort with error logging — the mutation is already committed in
+    /// memory and the next save will carry it forward; a persistent store
+    /// outage surfaces here rather than corrupting financial state.
+    /// </summary>
+    private async Task SaveStateAsync(CancellationToken cancellationToken = default)
+    {
+        if (_stateStore is null) return;
+        await _stateGate.WaitAsync(cancellationToken);
+        try
+        {
+            var snapshot = new PersistedState
+            {
+                PaymentIntents = new Dictionary<string, PaymentIntentState>(_paymentIntents),
+                Approvals = _approvals.ToDictionary(kv => kv.Key, kv => kv.Value.ToList()),
+                FedwireDetails = new Dictionary<string, FedwireState>(_fedwireDetails),
+                LiquidityCredits = new Dictionary<string, LiquidityCreditState>(_liquidityCredits),
+                MarketOrders = new Dictionary<string, MarketOrderState>(_marketOrders),
+                Withdrawals = new Dictionary<string, WithdrawalState>(_withdrawals),
+                AuditEvents = _auditEvents.ToDictionary(kv => kv.Key, kv => kv.Value.ToList()),
+                StateTransitions = _stateTransitions.ToDictionary(kv => kv.Key, kv => kv.Value.ToList()),
+            };
+            await _stateStore.SaveAsync(StateKey, snapshot, StateJsonOptions, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Durable treasury state save failed — state is memory-only until the next successful save");
+        }
+        finally
+        {
+            _stateGate.Release();
+        }
     }
 
     // W24 remediation: the Fedwire ack/settle waits, liquidity credit, market
@@ -113,6 +221,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         TreasuryCryptoIntentRequest request,
         CancellationToken cancellationToken = default)
     {
+        await EnsureStateLoadedAsync(cancellationToken);
+
         var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         var koreId = $"KORE-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
         string? intentExecutionId = null;
@@ -269,6 +379,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         TreasuryCryptoApprovalRequest request,
         CancellationToken cancellationToken = default)
     {
+        await EnsureStateLoadedAsync(cancellationToken);
+
         _logger.LogInformation(
             "Processing approval for {CorrelationId} from {ApproverKoreId}",
             correlationId, request.ApproverKoreId);
@@ -361,6 +473,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         string correlationId,
         CancellationToken cancellationToken = default)
     {
+        await EnsureStateLoadedAsync(cancellationToken);
+
         _logger.LogInformation("Executing payment intent: {CorrelationId}", correlationId);
 
         string? execExecutionId = null;
@@ -608,6 +722,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         string correlationId,
         CancellationToken cancellationToken = default)
     {
+        await EnsureStateLoadedAsync(cancellationToken);
+
         _logger.LogInformation("Getting status for payment intent: {CorrelationId}", correlationId);
 
         if (!_paymentIntents.TryGetValue(correlationId, out var intent))
@@ -663,6 +779,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         string correlationId,
         CancellationToken cancellationToken = default)
     {
+        await EnsureStateLoadedAsync(cancellationToken);
+
         _logger.LogInformation("Generating audit pack for: {CorrelationId}", correlationId);
 
         if (!_paymentIntents.TryGetValue(correlationId, out var intent))
@@ -1103,6 +1221,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             ["toState"] = toState,
             ["trigger"] = trigger
         });
+
+        await SaveStateAsync();
     }
 
     private async Task LogAuditEventAsync(
@@ -1152,6 +1272,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             signedHash,
             timestamp = DateTime.UtcNow
         });
+
+        await SaveStateAsync();
     }
 
     private static string ComputeHash(string input)
