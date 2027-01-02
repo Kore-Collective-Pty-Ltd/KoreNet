@@ -436,7 +436,10 @@ def build_evidence_envelope(
         "rtnClass": rtn_class,
         "classificationBasis": basis,
         "bankId": bank_key,
-        "bankCode": bank_key,
+        # Corridor evidence issuer identity is the bank's BIC — the settlement
+        # callback compares bankCode to the corridor-certificate attestation
+        # ({bic}.rtn-corridor.korenet.cloud); a slug key would never match.
+        "bankCode": bank_bic or bank_key,
         "bankSlug": bank_slug,
         "bankBic": bank_bic,
         "nodeId": node_id,
@@ -571,7 +574,7 @@ def build_registration_payload(
         "uetr": envelope.get("uetr") or None,
         "koreId": envelope.get("koreId") or None,
         "endToEndId": envelope.get("endToEndId") or None,
-        "bankCode": bank_key,
+        "bankCode": envelope.get("bankCode") or bank_key,
         "bankId": envelope.get("bankId") or bank_key,
         "nodeId": node_id,
         "counterpartyBankCode": counterparty_bic or None,

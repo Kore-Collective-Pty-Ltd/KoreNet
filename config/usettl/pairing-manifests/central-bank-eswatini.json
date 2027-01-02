@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-SWAZSZMB-KORE-CENTRAL-SZ-001",
   "bankNodeId": "central-bank-eswatini",
   "edgeNodeId": "agent-central-bank-eswatini",

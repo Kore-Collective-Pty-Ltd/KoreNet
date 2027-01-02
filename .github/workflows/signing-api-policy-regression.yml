@@ -1,0 +1,60 @@
+name: Signing API policy regression
+
+"on":
+  pull_request:
+    paths:
+      - 'KoreNet.API/Services/SigningApprovalPolicy.cs'
+      - 'KoreNet.API/Services/EscrowDuplicateReview.cs'
+      - 'KoreNet.API/Controllers/EscrowStatusController.cs'
+      - 'KoreNet.API.Tests/SigningApprovalPolicyTests.cs'
+      - 'KoreNet.API.Tests/EscrowDuplicateReviewTests.cs'
+      - 'KoreNet.API.Tests/KoreNet.API.Tests.csproj'
+      - 'KoreNet.API/KoreNet.API.csproj'
+      - 'global.json'
+      - '.github/workflows/signing-api-policy-regression.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  signing-api-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run offline signing policy and duplicate-review regressions
+        shell: bash
+        run: |
+          dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj \
+            --configuration Release \
+            --filter 'FullyQualifiedName~SigningApprovalPolicyTests|FullyQualifiedName~EscrowDuplicateReviewTests' \
+            --logger 'trx;LogFileName=signing-api-policy.trx' \
+            --results-directory "$RUNNER_TEMP/signing-api-test-results"
+      - name: Require both new regression cases to have passed
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import xml.etree.ElementTree as ET
+          result_dir = pathlib.Path(os.environ["RUNNER_TEMP"]) / "signing-api-test-results"
+          results = [
+              (node.get("testName", ""), node.get("outcome", ""))
+              for path in result_dir.glob("*.trx")
+              for node in ET.parse(path).findall(".//{*}UnitTestResult")
+          ]
+          required = (
+              "SigningApprovalPolicyTests.ApprovalVerifierRejectsIdenticalRsaKeysInDifferentPemEncodings",
+              "EscrowDuplicateReviewTests.FlagsCloseDistinctEscrowsWithoutChangingRecords",
+          )
+          for case in required:
+              matched = [outcome for name, outcome in results if case in name]
+              if not matched or any(outcome != "Passed" for outcome in matched):
+                  raise SystemExit(f"Required test did not pass: {case}")
+              print(f"PASS: {case}")
+          PY

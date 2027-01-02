@@ -1,0 +1,149 @@
+# African Sovereign Wealth Management Pty Ltd Botswana Pula cash-grant vault
+# hosted at the Bank of Botswana — owner-directed 2026-12-31.
+#
+# Declaration layer only: no bank-side balance, account issuance, settlement
+# finality, member admission, or spendability is asserted by this file. Bank of
+# Botswana is currently recorded as a USETTL prospect, not an admitted member.
+version: "1.0.0"
+pairingId: BAP-BBOTBWGX-KORE-BW-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_BBOTBWGX_ASWM_BWP_GRANT
+ownerEntity: Kore Collective (Pty) Ltd
+holder: African Sovereign Wealth Management Pty Ltd
+beneficiaryRef: config/beneficiaries/aswm-pty-ltd-beneficiary.yaml
+vaultClass: OMEGA777
+canonicalVaultType: SOVEREIGN
+purpose: REFERENCE CASH GRANT FOR INVESTMENT PURPOSES
+rootVaultRef: M00LIQROOT
+allocationId: ALLOC-229
+operationsId: OP-ALLOC229-ASWM-BWP-20261231-001
+allocationRegisterRef: config/blockchain/csrb-allocation-register.v1.33-amendments.json
+
+bank:
+  name: Bank of Botswana
+  legalName: Bank of Botswana
+  swiftBic: BBOTBWGX
+  swiftBic11: BBOTBWGXXXX
+  branchCode: "910167"
+  branchCodeFormatted: "91-01-67"
+  jurisdiction: BW
+  institutionClass: CENTRAL_BANK
+  usettlStatus: PROSPECT_PENDING_ADMISSION
+  edgeNodeId: bank-of-botswana-agent-node
+  bankPairingRef: BAP-BBOTBWGX-KORE-BW-001
+  physicalAddress: 17938 Khama Crescent, Gaborone, Botswana
+  postalAddress: Private Bag 154, Gaborone, Botswana
+  ibanApplicability: NOT_APPLICABLE_BOTSWANA_DOES_NOT_USE_IBAN
+
+beneficiaryBank:
+  name: African Sovereign Wealth
+  beneficiaryLegalName: African Sovereign Wealth Management Pty Ltd
+  swiftBic: ASWMZAJJ
+  bankNodeId: asw
+  jurisdiction: ZA
+  pairingId: BAP-ASWMZAJJ-KORE-ZA-001
+  membership: ADMITTED
+  memberNodeState: BLOCKED
+
+currencyConversion:
+  declaredCurrency: EUR
+  declaredAmount: "1000000000000"
+  settlementCurrency: BWP
+  settlementAmount: "15426680000000"
+  fxPair: EUR/BWP
+  fxRate: "15.426680"
+  fxBasis: X_RATES_DECEMBER_2026_MONTHLY_AVERAGE_OWNER_SELECTED
+  fxNote: Conversion basis selected by the owner for registry allocation. It is a declared reference basis, not a bank dealing rate or executed FX confirmation.
+
+governance:
+  evidenceState: OWNER_DECLARED_UNVERIFIED
+  postingScope: DECLARATION_ONLY_PENDING_GATED_CREATE_AND_FUND_EXECUTION
+  bankSideAuthority: EXTERNAL_APPROVAL_REQUIRED
+  financialExecution: RUNBOOK_CONFIRMATION_PNR_AND_SIGNED_APPROVAL_REQUIRED
+  amountBasis: OWNER_DIRECTED_EUR1T_AS_BWP15_42668T_2026-12-31
+  centralBankMembershipNote: Bank of Botswana is a prospect in config/usettl/prospects/global-prospect-institutions.json; no USETTL admission, signed pairing, runtime connectivity, or bank-issued account evidence is asserted.
+  syncTargets:
+    - fabric.Vaults
+    - fabric.VaultBalances
+    - USETTL node-desk member registry
+    - bank-core-gateway institutions registry
+  errorTopics:
+    vault: korenet-vault-errors
+    settlement: korenet-settlement-errors
+    infrastructure: korenet-infrastructure-errors
+
+vaults:
+  - vault_id: M00LIQROOT-BOB-ASWM-BWP-GRANT-001
+    vault_name: African Sovereign Wealth Management Pty Ltd BWP Cash Grant Vault — Bank of Botswana
+    currency: BWP
+    role: beneficiary_cash_grant_custody
+    vault_class: OMEGA777
+    vault_type: sovereign
+    state: PAIRED_DECLARATION_PENDING_CREATION_AND_FUNDING
+    bank_name: Bank of Botswana
+    swift_bic: BBOTBWGX
+    settlement_corridor_ref: BBOTBWGX_BWP_CORRIDOR
+    bank_pairing_id: BAP-BBOTBWGX-KORE-BW-001
+    account_id: null
+    parent_vault_ref: M00LIQROOT
+    allocationId: ALLOC-229
+    declared_balance_bwp: 15426680000000
+    # RB-BANK-VAULT-FUND-001 reads this field as the target funding amount.
+    # It is a declared target only; the governed creation runbook creates the
+    # vault locked at zero. This is not a current bank balance.
+    balance: 15426680000000
+    balanceSemantics: DECLARED_TARGET_NOT_CURRENT_BANK_BALANCE
+    seedVaultBalanceRow: false
+    is_locked: true
+    compliance_level: QUARANTINED
+    evidence_state: OWNER_DECLARED_UNVERIFIED
+    posting_scope: OBSERVE_ONLY_UNTIL_GATED_ACTIVATION
+    rails: [USETTL]
+    activationRequirements:
+      - Bank of Botswana USETTL admission or an owner-approved admitted-member alternative
+      - bank-signed pairing manifest before external activation
+      - RB-BANK-VAULT-CREATE-001 zero-balance locked creation
+      - RB-BANK-VAULT-FUND-001 governed funding to the declared amount
+      - bank-side confirmation evidence before ACTIVE settlement use
+      - beneficiary KYC/mandate evidence before external release
+
+treasuryPairing:
+  pairWithMemberTreasury: false
+  syncOnInitialize: false
+  treasuryVaultRef: null
+  pairingId: BAP-BBOTBWGX-KORE-BW-001
+  pairingStatus: LOCAL_PROSPECT_MANIFEST_UNSIGNED
+
+authorisedRecipientList:
+  source: owner-supplied image captioned authorised recipients
+  note: Recorded as engagement recipients only; no approval or signature is asserted.
+  recipients:
+    - name: Lesego Caster Moseki
+      role: Governor, Bank of Botswana
+    - name: Kealeboga S Masalila
+      role: Deputy Governor, Bank of Botswana
+    - name: Kenneth Molosi
+      role: Chairman, Bank of Botswana Board
+
+state:
+  registrationState: DECLARATION_ONLY
+  deployed: false
+  created: false
+  funded: false
+  synced: false
+  tradingEnabled: false
+  registeredAt: "2026-12-31T00:00:00+00:00"
+
+authorisers:
+  owner: Bryan Maiden
+
+truthNote: >-
+  Owner-directed allocation of EUR 1,000,000,000,000 declared for settlement as
+  BWP 15,426,680,000,000 at the owner-selected EUR/BWP 15.426680 December 2026
+  monthly-average reference basis. The vault is declared at the Bank of Botswana
+  for the benefit of African Sovereign Wealth Management Pty Ltd, attention Mr
+  GE Serfontein. Amounts are extraordinary registry-scale owner declarations,
+  are not evidence of funds, and are not bank-confirmed. Bank of Botswana is a
+  USETTL prospect only. Creation, funding, posting, settlement and external
+  activation remain separately gated and require the exact confirmation
+  controls, signed approval envelope, PNR armed state and kill-switch clear.
