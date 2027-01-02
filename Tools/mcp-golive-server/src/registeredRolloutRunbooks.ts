@@ -3,10 +3,20 @@ export interface RegisteredRolloutRunbook {
   requestedAction: string;
   migrationSha256?: readonly string[];
   maximumHealthTimeoutSeconds?: number;
-  parameterProfile?: 'redis-mcp';
+  parameterProfile?: 'redis-mcp' | 'korenet-api';
 }
 
 export const REGISTERED_ROLLOUT_RUNBOOKS: Readonly<Record<string, RegisteredRolloutRunbook>> = {
+  'default/korenet-api': {
+    runbookId: 'RB-KORENET-API-ROLLOUT-001',
+    requestedAction: 'ROLLOUT_KORENET_API',
+    parameterProfile: 'korenet-api',
+  },
+  'korenet/korenet-api': {
+    runbookId: 'RB-KORENET-NS-API-ROLLOUT-001',
+    requestedAction: 'ROLLOUT_KORENET_NS_API',
+    parameterProfile: 'korenet-api',
+  },
   'korenet-copilot/mcp-redis': {
     runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
     requestedAction: 'ROLLOUT_MCP_REDIS_IMAGE',
@@ -40,6 +50,71 @@ export const REGISTERED_ROLLOUT_RUNBOOKS: Readonly<Record<string, RegisteredRoll
     ],
   },
 };
+
+export type RolloutProposalInput = {
+  service: string;
+  image: string;
+  namespace?: string;
+  healthTimeoutSeconds?: number;
+  rollbackImage?: string;
+  sourceCommit?: string;
+  execute?: boolean;
+};
+
+export function buildRegisteredRolloutProposal(input: RolloutProposalInput) {
+  const key = `${input.namespace ?? 'default'}/${input.service}`;
+  const target = Object.hasOwn(REGISTERED_ROLLOUT_RUNBOOKS, key)
+    ? REGISTERED_ROLLOUT_RUNBOOKS[key]
+    : undefined;
+  if (!target) throw new Error(`No registered fixed-target rollout for ${key}`);
+  if (target.parameterProfile === 'redis-mcp') {
+    return {
+      runbookId: target.runbookId,
+      action: 'deployment.rollout',
+      executor: 'runbook-executor',
+      proposalOnly: true,
+      ...createRedisRolloutTemplate(input.image),
+    };
+  }
+  if (target.parameterProfile !== 'korenet-api') {
+    throw new Error(`Use the parameter contract for ${target.runbookId}; no generic rollout parameters are supported`);
+  }
+  const imagePattern = /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/;
+  if (!imagePattern.test(input.image) || typeof input.rollbackImage !== 'string' || !imagePattern.test(input.rollbackImage)) {
+    throw new Error('API rollout requires exact immutable API image and rollbackImage digests');
+  }
+  if (input.image === input.rollbackImage) throw new Error('image and rollbackImage must differ');
+  if (typeof input.sourceCommit !== 'string' || !/^[a-f0-9]{40}$/.test(input.sourceCommit)) {
+    throw new Error('sourceCommit must be a reviewed 40-character lowercase hex commit');
+  }
+  if (input.healthTimeoutSeconds !== undefined && input.healthTimeoutSeconds !== 600) {
+    throw new Error('The registered API dispatcher has a fixed 600-second rollout timeout');
+  }
+  if (input.execute !== undefined && typeof input.execute !== 'boolean') {
+    throw new Error('execute must be boolean');
+  }
+  return {
+    runbookId: target.runbookId,
+    action: 'deployment.rollout',
+    executor: 'runbook-executor',
+    proposalOnly: true,
+    parameters: {
+      image: input.image,
+      rollbackImage: input.rollbackImage,
+      sourceCommit: input.sourceCommit,
+      rollbackOnFailure: true,
+      execute: input.execute ?? false,
+      executionIntentObject: {
+        runbookId: target.runbookId,
+        requestedAction: target.requestedAction,
+        verificationOnly: false,
+        movesMoney: false,
+      },
+    },
+    confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${target.runbookId}`,
+    note: 'PROPOSAL ONLY. Verify the dispatcher is registered in the live executor, review image/source provenance and attest the rollback digest from a Ready pod before signing the final parameters. execute=false validates only. Execution requires the exact operator confirmation, RS256 approval, PNR preflight and executor audit gates. The dispatcher verifies rollout health and rolls back on failure.',
+  };
+}
 
 export function createRedisRolloutTemplate(image: string) {
   if (!/^korenetsacr\.azurecr\.io\/mcp\/redis@sha256:[a-f0-9]{64}$/.test(image)) {
