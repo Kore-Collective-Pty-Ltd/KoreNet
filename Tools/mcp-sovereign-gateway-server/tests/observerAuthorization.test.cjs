@@ -41,3 +41,17 @@ test('never exchanges for fallback hosts or a configured insecure destination', 
   finally { process.env.FLEET_MCP_PAYMENTS_URL = target; }
   assert.equal(exchange.mock.callCount(), 0);
 });
+
+test('invalid observer bindings identify the setting without disclosing values or exchanging tokens', async t => {
+  const exchange = t.mock.method(OnBehalfOfCredential.prototype, 'getToken', async () => { throw Error(); });
+  for (const key of ['PAYMENTS_MCP_CLIENT_ID', 'ENTRA_CLIENT_ID']) {
+    const previous = process.env[key];
+    try {
+      delete process.env[key];
+      await assert.rejects(authorize(), new RegExp(key));
+      process.env[key] = 'invalid-fixture';
+      await assert.rejects(authorize(), e => e.message.includes(key) && !e.message.includes('invalid-fixture'));
+    } finally { process.env[key] = previous; }
+  }
+  assert.equal(exchange.mock.callCount(), 0);
+});

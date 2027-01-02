@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-POSKZAJJ-KORE-ZA-001",
   "bankNodeId": "postbank",
   "edgeNodeId": "agent-postbank",

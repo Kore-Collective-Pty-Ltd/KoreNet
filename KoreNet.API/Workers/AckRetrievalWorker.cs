@@ -165,15 +165,15 @@ public sealed class AckRetrievalWorker : BackgroundService
                     continue;
                 }
 
-                // 2) Durable, bounded retry state in row metadata.
-                var retrieval = ReadRetrievalState(txn.Metadata);
+                // 2) Durable, bounded retry state — append-only journal first,
+                // legacy row metadata as fallback for pre-migration rows.
+                var retrieval = await ReadRetrievalStateAsync(db, txn, ct);
                 if (retrieval.Exhausted || retrieval.Attempts >= maxAttempts)
                 {
                     if (!retrieval.Exhausted)
                     {
                         retrieval.Exhausted = true;
-                        WriteRetrievalState(txn, retrieval);
-                        await db.SaveChangesAsync(ct);
+                        await AppendRetrievalEventAsync(db, txn, retrieval, ct);
                         exhausted++;
                         await TryPublishAsync(_scopeFactory, SettlementEventsTopic, new
                         {
@@ -240,8 +240,7 @@ public sealed class AckRetrievalWorker : BackgroundService
                     }
                 }
 
-                WriteRetrievalState(txn, retrieval);
-                await db.SaveChangesAsync(ct);
+                await AppendRetrievalEventAsync(db, txn, retrieval, ct);
             }
             catch (Exception ex)
             {
@@ -347,23 +346,13 @@ public sealed class AckRetrievalWorker : BackgroundService
         return new RetrievalState();
     }
 
-    private static void WriteRetrievalState(SettlementTransactionEntity txn, RetrievalState state)
+    private static async Task AppendRetrievalEventAsync(
+        FabricDbContext db, SettlementTransactionEntity txn, RetrievalState state, CancellationToken ct)
     {
-        JsonElement? existing = null;
-        if (!string.IsNullOrWhiteSpace(txn.Metadata))
-        {
-            try { existing = JsonDocument.Parse(txn.Metadata).RootElement.Clone(); }
-            catch (JsonException) { /* keep non-JSON metadata untouched below */ }
-        }
-
-        var merged = new Dictionary<string, JsonElement>();
-        if (existing is { ValueKind: JsonValueKind.Object } root)
-        {
-            foreach (var prop in root.EnumerateObject())
-                merged[prop.Name] = prop.Value.Clone();
-        }
-
-        merged["ackRetrieval"] = JsonSerializer.SerializeToElement(new
+        // Append-only stage journal: the retrieval state is durable evidence, but
+        // writing it as an UPDATE on the shared settlement row serialised every
+        // pod's cycle on the same hot row. An INSERT contends on nothing.
+        var payload = JsonSerializer.Serialize(new
         {
             attempts = state.Attempts,
             lastAttemptAtUtc = state.LastAttemptAtUtc,
@@ -372,8 +361,51 @@ public sealed class AckRetrievalWorker : BackgroundService
             lastError = state.LastError,
             exhausted = state.Exhausted,
         });
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO fabric.settlement_transaction_events
+                (transaction_id, event_key, actor, payload)
+            VALUES ({txn.Id}, {"ackRetrieval"}, {"ack-retrieval-worker"}, {payload})
+            """, ct);
+    }
 
-        txn.Metadata = JsonSerializer.Serialize(merged);
+    private static async Task<RetrievalState> ReadRetrievalStateAsync(
+        FabricDbContext db, SettlementTransactionEntity txn, CancellationToken ct)
+    {
+        try
+        {
+            var payload = await db.Database
+                .SqlQuery<string>($"""
+                    SELECT TOP 1 payload AS [Value] FROM fabric.settlement_transaction_events
+                    WHERE transaction_id = {txn.Id} AND event_key = {"ackRetrieval"}
+                    ORDER BY recorded_at DESC
+                    """)
+                .FirstOrDefaultAsync(ct);
+            if (!string.IsNullOrWhiteSpace(payload))
+            {
+                var el = JsonDocument.Parse(payload).RootElement;
+                return new RetrievalState
+                {
+                    Attempts = el.TryGetProperty("attempts", out var a) ? a.GetInt32() : 0,
+                    LastAttemptAtUtc = el.TryGetProperty("lastAttemptAtUtc", out var t)
+                        && t.TryGetDateTime(out var dt) ? dt : null,
+                    LastGpiStatus = el.TryGetProperty("lastGpiStatus", out var s)
+                        ? s.GetString() : null,
+                    LastPcfAccepted = el.TryGetProperty("lastPcfAccepted", out var p)
+                        && p.ValueKind is JsonValueKind.True,
+                    LastError = el.TryGetProperty("lastError", out var e)
+                        ? e.GetString() : null,
+                    Exhausted = el.TryGetProperty("exhausted", out var x)
+                        && x.ValueKind is JsonValueKind.True,
+                };
+            }
+        }
+        catch (Exception)
+        {
+            // Journal unreadable (pre-migration DB or transient fault) — fall
+            // through to the legacy row-metadata path; retrieval state is
+            // bounded-state, never financial evidence.
+        }
+        return ReadRetrievalState(txn.Metadata);
     }
 
     private static async Task TryPublishAsync(

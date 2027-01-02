@@ -1,9 +1,11 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-  Aligns appsettings and k8s manifests to managed Azure Redis, PostgreSQL, and Service Bus only.
+  Aligns appsettings and k8s manifests to managed Azure Redis and Service Bus.
 .DESCRIPTION
-  Replaces in-cluster redis/postgresql/rabbitmq host patterns with managed endpoints.
+  Replaces in-cluster Redis and RabbitMQ host patterns with managed endpoints.
+  Database migration requires a reviewed Azure SQL adapter and connection contract;
+  this script does not rewrite database hosts or credentials.
   Run from repo root: pwsh Scripts/Align-ManagedServicesConfig.ps1
 #>
 param(
@@ -18,9 +20,6 @@ $managed = @{
     'redis-master.korenet.svc.cluster.local:6379' = 'korenet-redis.redis.cache.windows.net:6380'
     'korenet-redis-master.korenet-prod.svc.cluster.local:6379' = 'korenet-redis.redis.cache.windows.net:6380'
     'redis:6379' = '${REDIS_CONNECTION_STRING}'
-    'Host=postgresql.korenet' = 'Host=korenetprog.postgres.database.azure.com'
-    'postgresql.korenet.svc.cluster.local' = 'korenetprog.postgres.database.azure.com'
-    'korenet-postgresql.korenet-prod.svc.cluster.local' = 'korenetprog.postgres.database.azure.com'
     'rabbitmq.korenet:5672' = 'korenet-servicebus.servicebus.windows.net'
     'rabbitmq.korenet.svc.cluster.local' = 'korenet-servicebus.servicebus.windows.net'
     'korenet-rabbitmq.korenet-prod.svc.cluster.local' = 'korenet-servicebus.servicebus.windows.net'

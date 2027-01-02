@@ -1,5 +1,6 @@
 {
   "manifestVersion": "1.0.0",
+  "revocationState": "Active",
   "pairingId": "BAP-AFRCZAJJ-KORE-ZA-001",
   "bankNodeId": "african-bank",
   "edgeNodeId": "agent-african-bank",

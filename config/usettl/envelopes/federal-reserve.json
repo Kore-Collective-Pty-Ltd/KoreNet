@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "AMBIGUOUS_PAIRING_MANIFESTS",
       "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
@@ -51,12 +51,17 @@
     },
     "pairingManifest": {
       "present": true,
-      "ref": "config/usettl/pairing-manifests/federal-reserve-ny.json",
-      "pairingId": "BAP-FRNYUS33-KORE-TREASURY-US-001",
-      "issuedAt": "2026-12-11T14:30:55+00:00",
-      "expiresAt": "2027-12-11T00:00:00Z",
-      "bankSignaturePresent": false,
-      "bankSignatureVerification": "ABSENT"
+      "resolution": "AMBIGUOUS_QUARANTINED",
+      "candidates": [
+        {
+          "ref": "config/usettl/pairing-manifests/federal-reserve-ny.json",
+          "sha256": "efcdc778374b565162ee5f4d2b404f806accec92e5deb351e2c305d31e105a84"
+        },
+        {
+          "ref": "config/usettl/pairing-manifests/federal-reserve.json",
+          "sha256": "c8230f441455660dca0a719bff83d45f9438c46ba04d0977efb7aa227a484e90"
+        }
+      ]
     },
     "agentNodeDesk": {
       "declared": true,
@@ -70,13 +75,18 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/30"
     },
     {
       "ref": "config/usettl/pairing-manifests/federal-reserve-ny.json",
       "sha256": "efcdc778374b565162ee5f4d2b404f806accec92e5deb351e2c305d31e105a84",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/federal-reserve.json",
+      "sha256": "c8230f441455660dca0a719bff83d45f9438c46ba04d0977efb7aa227a484e90",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -96,15 +106,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "federal-reserve",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
-    "publishState": "PUBLISHABLE",
+    "publishState": "BLOCKED_AMBIGUOUS_PAIRING_MANIFESTS",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "bb6cd7fb-d46f-5dc8-a67d-9f7b70ac051f",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "f712807d0d9e961be96f2847076dcf9f5a8d29973fcff67fad2b4d1fd3e70bab"
+  "eventId": "73d5f201-817a-5a4e-be93-6a8c467641ad",
+  "eventTimeUtc": "2026-12-31T22:54:00Z",
+  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
+  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
+  "idempotencyKey": "a158ce19378c27971264acc44dae4cfb8b1b8dda3b62f242a6bc78968f60c7b9"
 }

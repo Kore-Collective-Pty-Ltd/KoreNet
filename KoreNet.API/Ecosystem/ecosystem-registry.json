@@ -145,7 +145,7 @@
     {
       "id": "KoreValues",
       "category": "policy",
-      "clusterHost": "korevalues.korenet.svc",
+      "clusterHost": "korevalues.default.svc",
       "port": 80,
       "healthPath": "/health",
       "auth": [
@@ -205,7 +205,7 @@
     {
       "id": "KoreExchange",
       "category": "markets",
-      "clusterHost": "koreexchange.korenet.svc",
+      "clusterHost": "koreexchange.default.svc",
       "port": 80,
       "healthPath": "/health",
       "auth": [
