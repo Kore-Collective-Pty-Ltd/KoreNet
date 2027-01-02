@@ -2,6 +2,7 @@ import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
 import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
 import { createSessionfulMcpHandler } from './hubSessions.js';
+import { prepareHubToolPalette } from './hubToolPalette.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
 /**
  * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
@@ -2232,6 +2233,8 @@ async function teamsNotifyFleet(corrId: string, message: string, channel?: strin
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
+  const dynamicHub = process.env.MCP_HUB_DYNAMIC_ENABLED === 'true';
+  const palette = dynamicHub ? prepareHubToolPalette(mcpServer) : undefined;
 
   // Dual-register: expose every tool under a dot-free (compliant) name AND its
   // legacy dotted name so existing callers keep working during migration.
@@ -3705,6 +3708,14 @@ function createMcpServer(): McpServer {
       return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
     });
 
+  palette?.install({
+    enabled: dynamicHub,
+    // Remote imports require a separately verified governed invocation adapter.
+    // Never route imported tools directly to the raw fleet transport.
+    discover: async () => { throw new Error('Governed remote catalogue adapter unavailable'); },
+    call: async () => { throw new Error('Governed remote invocation adapter unavailable'); },
+    audit: (event, names, correlationId) => log(correlationId, 'INFO', event, { names }),
+  });
   return mcpServer;
 }
 
