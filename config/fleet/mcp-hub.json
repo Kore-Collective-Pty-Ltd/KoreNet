@@ -4,6 +4,15 @@
   "version": "1.0.0",
   "servers": [
     {
+      "key": "benjii-prime",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "FLEET_MCP_BENJII_PRIME_URL",
+      "defaultBaseUrl": "http://benjii-prime.default.svc.cluster.local/mcp",
+      "tier": "Read",
+      "deployed": false,
+      "description": "Benjii Prime private QUEST-authenticated read-only direct MCP transport. Source implementation; activation and mTLS verification required. No API invoke, mailbox mutation, acknowledgement certification, or mission execution."
+    },
+    {
       "key": "benjii-controlplane",
       "kind": "ControlPlane",
       "baseUrlEnvVar": "BENJII_CONTROLPLANE_URL",
