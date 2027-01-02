@@ -11,10 +11,10 @@ export function createBearerTokenProvider(
   credential: TokenCredential,
   scope: string,
   now: () => number = Date.now,
-): () => Promise<string> {
+): (() => Promise<string>) & { invalidate(rejected: string): void } {
   let cachedAccessToken: { token: string; refreshAfter: number } | undefined;
 
-  return async () => {
+  const acquire = async () => {
     const currentTime = now();
     if (cachedAccessToken && cachedAccessToken.refreshAfter > currentTime) {
       return cachedAccessToken.token;
@@ -39,4 +39,11 @@ export function createBearerTokenProvider(
     };
     return accessToken.token;
   };
+
+  return Object.assign(acquire, {
+    invalidate(rejected: string): void {
+      // A late 401 must not evict a newer token acquired by another request.
+      if (cachedAccessToken?.token === rejected) cachedAccessToken = undefined;
+    },
+  });
 }
