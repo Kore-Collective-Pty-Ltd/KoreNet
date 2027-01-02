@@ -9,7 +9,7 @@ export interface HubEntry {
   readonly clusterUrl?: string;
 }
 export const HUB_REGISTRY_VERSION = "2.0.0";
-export const HUB_REGISTRY_DIGEST = 'cf42942426758ff4852edceb6a06439113c78742f0ba86e591d7a27326186b68';
+export const HUB_REGISTRY_DIGEST = '838656b26c9ce40c38efb4548eb9e5fb693e5411f541f9863a4df55b5f6c6b20';
 export const HUB_REGISTRY: readonly HubEntry[] = [
   {"key":"benjii-controlplane","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
   {"key":"mcp-control-plane","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
@@ -48,6 +48,7 @@ export const HUB_REGISTRY: readonly HubEntry[] = [
   {"key":"gbcc","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
   {"key":"watchdog","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
   {"key":"kors","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
+  {"key":"signing-portal","kind":"ControlPlane","tier":"Read","declaredDeployed":true},
   {"key":"memory","kind":"Memory","tier":"WriteGated","declaredDeployed":true},
   {"key":"presence","kind":"Mesh","tier":"WriteGated","declaredDeployed":true},
   {"key":"knowledge-graph","kind":"Memory","tier":"WriteGated","declaredDeployed":true},

@@ -58,7 +58,7 @@ test('OAuth exchange to principal-bound HTTP hub exposes verified inbox discover
   const listed = (await client.listTools()).tools.map(tool=>tool.name);
   const call = async (name,args={})=>{
     const reply = await client.callTool({name,arguments:args});
-    assert.ok(!reply.isError);
+    assert.ok(!reply.isError, `${name}: ${JSON.stringify(reply.content).slice(0, 1000)}`);
     return JSON.parse(reply.content[0].text);
   };
   const snapshot = await call('hub_active_tools');

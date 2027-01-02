@@ -204,7 +204,7 @@ spec:
           value: "true"
         - name: ENABLE_PARENT_VALIDATION
           value: "true"
-        - name: POSTGRESQL_CONNECTION_STRING
+        - name: AZURE_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: koreid-db-credentials
@@ -326,7 +326,7 @@ metadata:
   namespace: koreid
 type: Opaque
 stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=koreid;Username=koreid;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=koreid;User Id=koreid;Password=PLACEHOLDER_PASSWORD;Encrypt=True;TrustServerCertificate=False"
 ---
 apiVersion: v1
 kind: Secret
