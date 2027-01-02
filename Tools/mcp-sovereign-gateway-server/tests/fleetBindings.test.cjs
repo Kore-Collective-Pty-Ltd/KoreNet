@@ -81,3 +81,9 @@ test('retired Postgres is diagnostic metadata, never an active SQL fallback', ()
   const already={mcpServers:[{server:'sql',description:'API-provided'}]};
   assert.equal(withDriveDiscovery(already),already);
 });
+
+ test('Foundry aliases resolve to the existing toolkit service', () => {
+  const expected = fleetMcpUrls('foundry-toolkit', {});
+  assert.equal(expected[0], 'http://mcp-foundry-toolkit.korenet-copilot.svc.cluster.local:8080/mcp');
+  for (const alias of ['foundry', 'azure-ai-foundry']) assert.deepEqual(fleetMcpUrls(alias, {}), expected);
+});
