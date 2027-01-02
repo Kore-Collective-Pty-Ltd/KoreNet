@@ -87,8 +87,21 @@ test('retired Postgres is diagnostic metadata, never an active SQL fallback', ()
   assert.equal(withDriveDiscovery(already),already);
 });
 
- test('Benjii Prime requires an explicit MCP binding and never guesses a service', () => {
+
+test('Benjii Prime signs only the declared canonical private MCP endpoint', () => {
+  const { configuredBenjiiMcp, withBenjiiDiscovery } = require('../dist/fleetBindings.js');
+  const url = 'http://benjii-prime.default.svc.cluster.local/mcp';
   assert.throws(() => fleetMcpUrls('benjii-prime', {}), /BENJII_MCP_BINDING_REQUIRED/);
-  assert.throws(() => fleetMcpUrls('benjii-prime', {FLEET_MCP_BENJII_PRIME_URL:'  '}), /BENJII_MCP_BINDING_REQUIRED/);
-  assert.deepEqual(fleetMcpUrls('benjii-prime', {FLEET_MCP_BENJII_PRIME_URL:'https://adapter.example.invalid/mcp/'}), ['https://adapter.example.invalid/mcp']);
+  for (const invalid of ['  ', 'https://adapter.example.invalid/mcp/', url + '?x=y', url.replace('http:', 'https:')]) {
+    assert.throws(() => fleetMcpUrls('benjii-prime', {FLEET_MCP_BENJII_PRIME_URL:invalid}), /BENJII_MCP_BINDING_REQUIRED/);
+  }
+  const env = {FLEET_MCP_BENJII_PRIME_URL:url};
+  assert.equal(configuredBenjiiMcp(env),url);
+  assert.deepEqual(fleetMcpUrls('benjii-prime', env), [url]);
+  const raw = {mcpServers:[]};
+  assert.equal(withBenjiiDiscovery(raw, {}),raw);
+  const declared = withBenjiiDiscovery(raw, env);
+  assert.equal(declared.mcpServers[0].server,'benjii-prime');
+  assert.equal(declared.mcpServers[0].declaredOnly,true);
+  assert.equal(withBenjiiDiscovery(declared,env),declared);
 });

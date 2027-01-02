@@ -36,6 +36,8 @@ config:
   SAFE_MODE: "true"
   BENJII_GATE_ENFORCE: "true"
   QUEST_ENFORCE: "false"
+  # Activate only after governed release and verified private mTLS transport.
+  BENJII_MCP_ENABLED: "false"
   BENJII_REQUIRE_SERVICE_BUS: "false"
   BENJII_LIVE_CONNECTORS: "false"
   APPROVAL_DEFAULT_TTL: "3600"
@@ -69,6 +71,8 @@ secretRefs:
     KORENET_JWT_PUBLIC_KEY: KORENET_JWT_PUBLIC_KEY
     # SQGA LICK-HMAC signing key (from Key Vault LICK-HMAC-KEY).
     KORENET_LICK_HMAC_KEY: KORENET_LICK_HMAC_KEY
+    # Dedicated existing gateway LICK key; required by /mcp, no fallback.
+    LICK_KEY_MCP_SOVEREIGN_GATEWAY: LICK_KEY_MCP_SOVEREIGN_GATEWAY
     # Exact principal-to-recipient binding JSON, independently provisioned.
     AGENT_MAIL_RECIPIENT_BINDINGS: AGENT_MAIL_RECIPIENT_BINDINGS
 

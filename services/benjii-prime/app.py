@@ -3634,3 +3634,45 @@ def runtime_readiness(body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Produce a deployment-readiness report for the AKS package."""
     packaging = (body or {}).get("packaging")
     return RUNTIME.planner.validate_readiness(packaging).to_dict()
+
+
+# Private gateway MCP transport. Do not add /mcp to public ingress or open QUEST paths.
+@app.post("/mcp", include_in_schema=False)
+def benjii_mcp(request: Request, body: Any = Body(...)):
+    import benjii_mcp_transport as mcp
+
+    if os.getenv("BENJII_MCP_ENABLED", "false") != "true":
+        raise HTTPException(status_code=404, detail="MCP transport disabled")
+    # No report-only QUEST or generic shared LICK fallback for this endpoint.
+    if not _QUEST_ENFORCE or not os.getenv("LICK_KEY_MCP_SOVEREIGN_GATEWAY"):
+        raise HTTPException(status_code=503, detail="MCP trust not provisioned")
+    if not mcp.gateway_principal(getattr(request.state, "quest", None)):
+        raise HTTPException(status_code=403, detail="Gateway QUEST identity required")
+
+    def mail_evidence(correlation_id):
+        inbox = authenticated_agent_inbox(request, correlation_id=correlation_id)
+        # Do not expose shared-agent mailbox contents or signed tokens through
+        # this generic connector. A count is not recipient signature verification.
+        rows = inbox["changes"]
+        return {
+            "correlationId": correlation_id,
+            "recipientBound": inbox["recipientBound"],
+            "recordCount": len(rows),
+            "completeness": inbox["completeness"],
+            "acknowledgementStatus": "UNVERIFIED",
+            "executionStatus": "UNVERIFIED",
+        }
+
+    status, payload = mcp.dispatch_rpc(
+        body,
+        {
+            "benjii_health": health,
+            "benjii_status": prime_status,
+            "benjii_autonomy_policy": autonomy_policy,
+            "benjii_mesh_stats": mesh_stats,
+            "benjii_mail_evidence": mail_evidence,
+        },
+    )
+    if payload is None:
+        return Response(status_code=status)
+    return JSONResponse(status_code=status, content=payload)
