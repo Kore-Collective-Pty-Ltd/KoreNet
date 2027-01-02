@@ -18,7 +18,7 @@ RUN pip3 install \
     fastapi==0.104.1 \
     uvicorn==0.24.0 \
     redis==5.0.1 \
-    pytds==1.15.0 \
+    python-tds==1.15.0 \
     asyncio==3.4.3 \
     aiohttp==3.9.1 \
     lxml==4.9.3 \

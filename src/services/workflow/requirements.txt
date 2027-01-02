@@ -18,7 +18,7 @@ passlib[bcrypt]==1.7.4
 # Database and data handling
 sqlalchemy==2.0.23
 alembic==1.12.1
-pytds==1.15.0
+python-tds==1.15.0
 redis==5.0.1
 
 # Async and concurrency
