@@ -4,6 +4,8 @@ const SERVICE_ALIASES: Record<string, string> = {
   runbook: 'runbook-executor',
   fabric: 'fabric-proxy',
   treasury: 'treasury-ops',
+  foundry: 'foundry-toolkit',
+  'azure-ai-foundry': 'foundry-toolkit',
 };
 
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
