@@ -84,6 +84,27 @@ def test_workflow_queue_uses_authenticated_user(monkeypatch, status, payload):
     upstream.assert_called_once_with("GET", "/api/approval/pending", user)
 
 
+def test_malformed_portal_key_preserves_assigned_queue(monkeypatch):
+    from unittest.mock import Mock
+
+    import escrow_signoff
+
+    user = {"sub": "user-1", "email": "reviewer@example.test"}
+    payload = {"success": True, "approvals": [{"requestId": "synthetic-assigned"}]}
+    upstream = Mock(return_value=Mock(status_code=200, json=lambda: payload))
+    monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", "invalid-test-key")
+    monkeypatch.setattr(escrow_signoff, "configured", lambda: True)
+    monkeypatch.setattr(
+        escrow_signoff.approval_policy, "operator", lambda user: user["email"]
+    )
+    monkeypatch.setattr(escrow_signoff, "_request", upstream)
+    assert escrow_signoff.fetch_pending_approvals(user) == {
+        "approvals": payload["approvals"],
+        "error": None,
+    }
+    upstream.assert_called_once_with("GET", "/api/approval/pending", user)
+
+
 @pytest.mark.parametrize(
     "status,payload",
     [
@@ -680,8 +701,28 @@ def test_health_unauthenticated(client):
     assert body.get("serviceName", body.get("service")) == "signing-portal"
 
 
-def test_ready_reports_store_readable(client):
-    assert client.get("/health/ready").status_code == 200
+def test_ready_reports_store_readable(client, monkeypatch):
+    monkeypatch.delenv("SIGNING_APPROVAL_PRIVATE_KEY", raising=False)
+    monkeypatch.delenv("IRON_SHEIKH_APPROVAL_PUBLIC_KEY", raising=False)
+    response = client.get("/health/ready")
+    assert response.status_code == 200
+    assert response.get_json()["internalApproval"] == {
+        "portalKey": "missing",
+        "agentKey": "missing",
+        "keySeparation": "unverified",
+        "apiTrust": "unverified",
+    }
+
+
+def test_ready_reports_invalid_approval_key_without_leaking_material(
+    client, monkeypatch
+):
+    monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", "malformed-test-key")
+    monkeypatch.delenv("IRON_SHEIKH_APPROVAL_PUBLIC_KEY", raising=False)
+    response = client.get("/health/ready")
+    assert response.status_code == 200
+    assert response.get_json()["internalApproval"]["portalKey"] == "invalid"
+    assert "malformed-test-key" not in response.get_data(as_text=True)
 
 
 def test_ready_fails_closed_when_store_unreadable(client, monkeypatch):
@@ -1146,6 +1187,41 @@ def test_signing_queue_tabs_and_owner_eligibility(client, monkeypatch):
     )
     assert called[0][1:] == ("unsigned-row", "Treasury_Signer")
     assert called[0][0]["email"] == "owner@korenet.cloud"
+
+
+def test_possible_duplicate_warning_is_read_only_on_signing_surfaces(
+    client, monkeypatch
+):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud", name="Owner")
+    row = {
+        "escrowId": "synthetic-duplicate-review",
+        "purpose": "Synthetic duplicate candidate",
+        "finalStatus": "AWAITING_SIGNATURE",
+        "treasurySigned": False,
+        "legalSigned": False,
+        "possibleDuplicate": True,
+    }
+    queue = {
+        "callerRole": "Owner_Signer",
+        "callerSignerId": "owner@korenet.cloud",
+        "pending": [row],
+    }
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+
+    def unexpected_sign(*args, **kwargs):
+        pytest.fail("A read-only warning must not call the sign-off API")
+
+    monkeypatch.setattr(portal.escrow_signoff, "sign_off", unexpected_sign)
+    for path in ("/?tab=inbox", "/escrow/synthetic-duplicate-review", "/bulk"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert b"Possible duplicate escrow" in response.data
+    bulk = client.get("/bulk").data
+    assert b'data-duplicate="true"' in bulk
+    assert b"Select all unflagged primary actions" in bulk
+    assert row["treasurySigned"] is False
 
 
 def test_complete_history_only_visible_to_parties(client):
@@ -1634,3 +1710,171 @@ def test_approval_is_not_a_signature(client, monkeypatch):
     assert updated["approval"]["actor"] == "guy@korenet.cloud"
     assert updated["status"] == "approved" and updated["signers"] == env["signers"]
     assert b"Pending elsewhere" not in client.get("/?tab=outbox").data
+
+
+@pytest.mark.parametrize("approval_key", [None, "invalid-test-key"])
+def test_pending_escrow_explains_missing_override_key_and_evidence(
+    client, monkeypatch, approval_key
+):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud", name="Owner")
+    monkeypatch.setattr(portal.approval_policy, "operator", lambda user: user["email"])
+    if approval_key is None:
+        monkeypatch.delenv("SIGNING_APPROVAL_PRIVATE_KEY", raising=False)
+    else:
+        monkeypatch.setenv("SIGNING_APPROVAL_PRIVATE_KEY", approval_key)
+    approval_only = {
+        "escrowId": "approval-blocked",
+        "purpose": "approval-blocked",
+        "finalStatus": "AWAITING_SIGNATURE",
+        "treasurySigned": True,
+        "treasurySignerName": "Owner <owner@korenet.cloud>",
+        "legalSigned": False,
+        "canOverride": True,
+        "revision": "review-1",
+    }
+    credit = {
+        "escrowId": "credit-blocked",
+        "purpose": "credit-blocked",
+        "finalStatus": "RELEASED_PENDING_CREDIT",
+        "treasurySigned": True,
+        "legalSigned": True,
+    }
+    queue = {
+        "callerRole": "Owner_Signer",
+        "callerSignerId": "owner@korenet.cloud",
+        "pending": [approval_only, credit],
+    }
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Pending views must not approve or sign anything")
+
+    monkeypatch.setattr(portal.escrow_signoff, "sign_off", unexpected)
+    monkeypatch.setattr(portal.escrow_signoff, "approve_internal", unexpected)
+    inbox = client.get("/?tab=inbox").data
+    assert b"approval-blocked" not in inbox
+    for path in ("/?tab=pending", "/escrow/approval-blocked"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert b"Why is this pending?" in response.data
+        assert b"Outstanding sign-off: Legal." in response.data
+        assert b"approved portal signing-key configuration missing" in response.data
+        assert b"Approve override in my name" not in response.data
+    assert (
+        b"awaiting beneficiary credit evidence"
+        in client.get("/escrow/credit-blocked").data
+    )
+    assert b"Sign Legal leg" not in client.get("/escrow/approval-blocked").data
+    assert b"approval-blocked" not in client.get("/bulk").data
+
+
+def test_bulk_selection_limit_has_visible_feedback_and_rejects_oversize(
+    client, monkeypatch
+):
+    import re
+    from html import unescape
+
+    import app as portal
+
+    _login(client)
+    monkeypatch.setattr(
+        portal.escrow_signoff,
+        "fetch_pending_approvals",
+        lambda user: [
+            {"requestId": f"synthetic-{i}", "canAct": True, "revision": f"rev-{i}"}
+            for i in range(portal.BULK_MAX_ITEMS + 1)
+        ],
+    )
+    page = client.get("/bulk")
+    assert page.status_code == 200
+    assert f'data-limit="{portal.BULK_MAX_ITEMS}"' in page.text
+    assert "Return to Pending" in page.text
+    tokens = [
+        unescape(token)
+        for token in re.findall(r'name="selection" value="([^"]+)"', page.text)
+    ]
+    assert len(tokens) == portal.BULK_MAX_ITEMS + 1
+    response = client.post("/bulk/review", data={"selection": tokens})
+    assert response.status_code == 400
+    assert b"distinct items per batch" in response.data
+    assert not portal.STORE._read().get("batches")
+    review = client.post("/bulk/review", data={"selection": tokens[:-1]})
+    assert review.status_code == 200
+    assert b"Confirm selected actions once" in review.data
+
+
+@pytest.mark.parametrize(
+    "role,already_signed",
+    [
+        ("Treasury_Signer", False),
+        (None, True),
+    ],
+)
+def test_escrow_signer_cannot_override_same_record(
+    client, monkeypatch, role, already_signed
+):
+    import app as portal
+
+    _login(client, email="owner@korenet.cloud", name="Owner")
+    monkeypatch.setattr(portal.approval_policy, "operator", lambda user: user["email"])
+    monkeypatch.setattr(
+        portal.approval_policy, "portal_approval_key_ready", lambda: True
+    )
+    item = {
+        "escrowId": "synthetic-separation",
+        "purpose": "Synthetic separation fixture",
+        "finalStatus": "INITIATED_AWAITING_BANK_CONFIRMATION",
+        "treasurySigned": already_signed,
+        "legalSigned": False,
+        "signedByCaller": already_signed,
+        "canOverride": True,
+        "revision": "review-1",
+    }
+    queue = {
+        "callerRole": role,
+        "callerSignerId": "owner@korenet.cloud",
+        "pending": [item],
+    }
+    monkeypatch.setattr(portal.escrow_signoff, "fetch_queue", lambda user: queue)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail(
+            "A current or previous sign-off actor must not generate an override"
+        )
+
+    monkeypatch.setattr(portal.approval_policy, "portal_proof", unexpected)
+    monkeypatch.setattr(portal.escrow_signoff, "approve_internal", unexpected)
+    detail = client.get("/escrow/synthetic-separation")
+    assert detail.status_code == 200
+    assert b"Approve override in my name" not in detail.data
+
+    with client.session_transaction() as state:
+        user = state["user"]
+    with portal.app.test_request_context():
+        catalog, _ = portal._bulk_catalog(user)
+    assert "escrow:synthetic-separation" not in catalog
+    assert ("escrow-sign:synthetic-separation" in catalog) is (not already_signed)
+
+    # Simulate a form token issued before the caller became ineligible.
+    token = portal._forms().dumps(
+        [user["sub"], "escrow", "synthetic-separation", "review-1"]
+    )
+    response = client.post("/pending/approve", data={"token": token, "reason": "test"})
+    assert response.status_code == 403
+
+
+def test_independent_escrow_reviewer_still_has_override_option():
+    import escrow_signoff
+
+    item = {
+        "canOverride": True,
+        "signedByCaller": False,
+        "finalStatus": "INITIATED_AWAITING_BANK_CONFIRMATION",
+    }
+    assert escrow_signoff.escrow_override_eligible(item, [])
+    assert not escrow_signoff.escrow_override_eligible(item, ["Legal_Signer"])
+    assert not escrow_signoff.escrow_override_eligible(
+        {**item, "finalStatus": "SETTLED"}, []
+    )
