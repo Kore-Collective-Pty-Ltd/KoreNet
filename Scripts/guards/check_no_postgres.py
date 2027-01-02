@@ -77,7 +77,6 @@ ALLOWED_PREFIXES = (
     # commented-out COPY manifest of the executor image build — frozen
     # provenance of what the image contains; editing falsifies the manifest
     "Tools/runbook-executor/Dockerfile",
-    "Tools/runbook-executor/Dockerfile.merged",
     "kore_diagnostics_20261013_174119/",
     "kip/remediation/fix-infrastructure.sh",
     "tests/scripts/test_rb_sa_bank_edge_mssql_infra_001.py",
@@ -199,29 +198,25 @@ EXACT_NON_PERSISTENCE_LINES = {
         "    && node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
     ),
     (
+        "Tools/runbook-executor/Dockerfile.merged",
+        "    && python -c \"import importlib.util; assert importlib.util.find_spec('psycopg') is None; assert importlib.util.find_spec('psycopg2') is None; import pyodbc\"",
+    ),
+    (
         "build-stage-edge/korenet_infrastructure/persistence/sync_ledger_schema.py",
         '    "postgres.database.azure.com",',
     ),
 }
 
-# Exact retirement-only statements; never exempt an entire workload or file.
-RETIREMENT_ONLY_LINES = {
-    "Scripts/dr_readiness_snapshot.py": [
-        'f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"'
-    ],
-    "Tools/runbook-executor/Dockerfile.merged": [
-        "&& python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\",
-        "&& node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
-    ],
-}
-
-
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
-    if (p, line.rstrip("\r\n")) in EXACT_NON_PERSISTENCE_LINES:
+    exact_line = line.rstrip("\r\n")
+    if (p, exact_line) in EXACT_NON_PERSISTENCE_LINES:
         return True
-    if line.strip() in RETIREMENT_ONLY_LINES.get(p, ()):
-        return True
+    # Exact reviewed statements are path-bound, and their files must not fall
+    # through to broad directory, filename or content-marker exemptions.
+    if any(p == review_path or exact_line == review_line
+           for review_path, review_line in EXACT_NON_PERSISTENCE_LINES):
+        return False
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
         return True
     if any(m in line for m in ALLOWED_CONTENT_MARKERS):
