@@ -81,3 +81,24 @@ describe('decodeVaultResponse', () => {
       .toThrow('KoreNet API response HTTP 502');
   });
 });
+
+describe('sanitized downstream authorization diagnostics', () => {
+  it.each([
+    [401, 'Bearer error="invalid_token", error_description="sensitive-marker"', 'INVALID_TOKEN'],
+    [403, 'Bearer realm="sensitive-marker", error=insufficient_scope', 'INSUFFICIENT_SCOPE'],
+    [401, 'Bearer error_description="error=invalid_token, sensitive-marker"', 'AUTHENTICATION_REJECTED'],
+    [401, 'Bearer error="invalid_token", error="other"', 'AUTHENTICATION_REJECTED'],
+    [403, 'Basic realm="sensitive-marker"', 'AUTHORIZATION_REJECTED'],
+    [401, undefined, 'AUTHENTICATION_REJECTED'],
+  ])('returns only allowlisted status and code (%s)', (status, challenge, code) => {
+    try {
+      decodeVaultResponse(operationsPath, status as number, 'sensitive-marker', challenge as string | undefined);
+      throw new Error('Expected failure');
+    } catch (error) {
+      const result = createToolFailureResult('offline-read', 'offline-correlation', {}, error);
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.content[0].text).error).toMatchObject({ statusCode: status, code });
+      expect(JSON.stringify(result)).not.toContain('sensitive-marker');
+    }
+  });
+});

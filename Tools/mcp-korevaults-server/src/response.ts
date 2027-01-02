@@ -1,6 +1,39 @@
-export function decodeVaultResponse(path: string, status: number, text: string): unknown {
+// Preserve only the HTTP status and standard OAuth error code. Challenge
+// descriptions, realms, parameters and response bodies can contain secrets.
+function authenticationErrorCode(status: number, challenge?: string): string {
+  const fallback = status === 401 ? 'AUTHENTICATION_REJECTED' : 'AUTHORIZATION_REJECTED';
+  if (typeof challenge !== 'string' || !/^Bearer\s+/i.test(challenge)) return fallback;
+
+  let remaining = challenge.replace(/^Bearer\s+/i, '').trim();
+  let code: string | undefined;
+  // Parse one Bearer challenge. Reject ambiguous or malformed parameters.
+  const seen = new Set<string>();
+  while (remaining) {
+    const match = /^([!#$%&'*+.^_`|~0-9A-Za-z-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([!#$%&'*+.^_`|~0-9A-Za-z-]+))\s*(,\s*|$)/.exec(remaining);
+    if (!match) return fallback;
+    const name = match[1].toLowerCase();
+    if (seen.has(name)) return fallback;
+    seen.add(name);
+    if (name === 'error') code = match[2] ?? match[3];
+    remaining = remaining.slice(match[0].length);
+    if (match[4] && !remaining) return fallback;
+  }
+
+  if (status === 401 && code === 'invalid_token') return 'INVALID_TOKEN';
+  if (status === 403 && code === 'insufficient_scope') return 'INSUFFICIENT_SCOPE';
+  return fallback;
+}
+
+export function decodeVaultResponse(path: string, status: number, text: string, challenge?: string): unknown {
   if (status < 200 || status >= 300) {
-    throw new Error(`KoreNet API response HTTP ${status}`);
+    const error = new Error(`KoreNet API response HTTP ${status}`);
+    if (status === 401 || status === 403) {
+      throw Object.assign(error, {
+        statusCode: status,
+        code: authenticationErrorCode(status, challenge),
+      });
+    }
+    throw error;
   }
   if (!text.trim()) throw new Error('KoreNet API returned an empty JSON response');
 
