@@ -50,3 +50,12 @@ def test_driver_install_still_denied_even_in_reviewed_executor_path():
     path = "Tools/runbook-executor/Dockerfile.merged"
     assert any(pattern.search(line) for pattern, _ in guard.PATTERNS)
     assert not guard.allowed(path, line)
+
+
+def test_reviewed_path_cannot_fall_through_to_generic_exemptions():
+    path = "Tools/runbook-executor/Dockerfile.merged"
+    install = "RUN pip install " + "psy" + "copg2-binary # Blockscout"
+    assertion = "RUN python -c \"assert find_spec('psy" + "copg') is None\""
+    for line in (install, assertion):
+        assert any(pattern.search(line) for pattern, _ in guard.PATTERNS)
+        assert not guard.allowed(path, line)
