@@ -70,7 +70,7 @@
   "evidenceRefs": [
     {
       "ref": "config/usettl/member-bank-roots.json",
-      "sha256": "156c2d22274aac2f3fe32ada7cd742dd65e92992c227db7f06f055ec36bfbb17",
+      "sha256": "ac689e5631c9156bc94d6f64f7dbae57e1e847c04857bc1fb7c8f5fafe16427a",
       "kind": "usettl-member-registry",
       "pointer": "/members/12"
     },
@@ -96,15 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bny-mellon",
-    "namespace": "korenet-servicebus-premium",
+    "namespace": "korenet-servicebus",
     "topic": "usettl-member-events",
     "messageIdSource": "eventId",
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "81e783d7-b01f-5942-b39c-b6c4462ac6ba",
-  "eventTimeUtc": "2026-12-25T14:57:43Z",
-  "correlationId": "31acdf16-6234-540d-9033-111da5402683",
-  "runId": "b935664f-96b2-5e6d-999c-95632546ea28",
-  "idempotencyKey": "9421cdd0abae5709e8ab9ba9d268a7efec137c904e17a2689c30caac63d27be7"
+  "eventId": "703ae8f5-57ff-5e03-92cb-d00a10994c3e",
+  "eventTimeUtc": "2026-12-31T22:54:00Z",
+  "correlationId": "a17112b4-400b-5244-8b23-d50e4df0f546",
+  "runId": "12ec0325-4e79-5879-b7e1-a7740d5b3dcd",
+  "idempotencyKey": "3702df4265e6a24db09f7dca2ee1f985b732878245824ab6fce2c0e3d876c97d"
 }

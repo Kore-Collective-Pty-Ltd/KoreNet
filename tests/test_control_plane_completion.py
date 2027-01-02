@@ -137,8 +137,29 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
         "http://koreoracle.korenet.svc.cluster.local:8080",
         "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local",
         "http://korenet-watchdog.korenet.svc.cluster.local:8080",
+        "http://signing-portal.default.svc.cluster.local:8080",
     ):
         assert endpoint in compiled_registry
+    # #9971: readiness must stay a control-plane (GET-only) surface, never POSTable.
+    assert servers["signing-portal"] == {
+        "key": "signing-portal",
+        "kind": "ControlPlane",
+        "baseUrlEnvVar": "SIGNING_PORTAL_URL",
+        "defaultBaseUrl": "http://signing-portal.default.svc.cluster.local:8080",
+        "statusPath": "/health/ready",
+        "tier": "Read",
+        "deployed": True,
+        "description": "Signing portal readiness (read status only; no signing via gateway).",
+    }
+    signing_entry = re.search(
+        r'new\(\)\s*\{\s*Key\s*=\s*"signing-portal"\s*,(?P<entry>[^}]+)\}',
+        compiled_registry,
+    )
+    assert signing_entry is not None
+    assert re.search(
+        r"\bKind\s*=\s*SovereignSurfaceKind\.ControlPlane\b", signing_entry["entry"]
+    )
+    assert re.search(r'\bStatusPath\s*=\s*"/health/ready"\s*,', signing_entry["entry"])
     assert "http://apex-elite.default.svc.cluster.local" not in compiled_registry
     assert "http://koreops-pnr.default.svc.cluster.local" not in compiled_registry
 

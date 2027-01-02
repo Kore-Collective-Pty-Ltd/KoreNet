@@ -6,7 +6,7 @@
 # Kubernetes secret across the requested namespace(s).
 #
 # KoreNet production policy: Redis is Azure Cache for Redis only, message bus
-# is Azure Service Bus only, Postgres is Azure Database for PostgreSQL only.
+# is Azure Service Bus only, persistence is Azure SQL only.
 # There must be no in-cluster Redis / RabbitMQ / PostgreSQL pods, and no
 # placeholder passwords stamped into the Kubernetes secret. This script is the
 # canonical way to refresh those secrets after a Key Vault key rotation.
@@ -64,7 +64,7 @@ fetch() {
 KV_REDIS_CONN="$(fetch Redis-ConnectionString)"
 KV_REDIS_PW="$(fetch redis-password)"
 KV_SERVICEBUS="$(fetch ServiceBus-ConnectionString)"
-KV_POSTGRES="$(fetch FabricDb-ConnectionString)"
+KV_SQL="$(fetch korenet-sql-connection-string)"
 KV_JWT="$(fetch SUPERADMIN-JWT-TOKEN)"
 KV_LICK_HMAC="$(fetch UNIVERSAL-LICK-HMAC-KEY)"
 KV_STORAGE="$(fetch Storage-ConnectionString)"
@@ -88,7 +88,7 @@ declare -a OPTIONAL_KV_PAIRS=(
 )
 
 # Required: refuse to write placeholders into production.
-for var in KV_REDIS_CONN KV_REDIS_PW KV_SERVICEBUS KV_POSTGRES; do
+for var in KV_REDIS_CONN KV_REDIS_PW KV_SERVICEBUS KV_SQL; do
     if [ -z "${!var}" ]; then
         fail "Required Key Vault secret missing (${var}). Aborting \u2014 production secrets must never carry a placeholder."
     fi
@@ -125,9 +125,6 @@ then
 fi
 log "Redis credential verified against ${REDIS_HOST}:${REDIS_PORT}."
 
-# Derive the Postgres password from the FabricDb connection string for legacy
-# consumers that read POSTGRES_PASSWORD directly.
-KV_POSTGRES_PW="$(printf '%s' "$KV_POSTGRES" | sed -n 's/.*Password=\([^;]*\).*/\1/p')"
 
 for ns in $NAMESPACES; do
     log "Patching namespace: ${ns}"
@@ -145,11 +142,9 @@ for ns in $NAMESPACES; do
     done
 
     MERGE_ARGS=(
-        "DATABASE_CONNECTION_STRING=${KV_POSTGRES}"
-        "database-connection-string=${KV_POSTGRES}"
-        "KORENET_PG_CONNECTION_STRING=${KV_POSTGRES}"
-        "postgres-connection-string=${KV_POSTGRES}"
-        "POSTGRES_PASSWORD=${KV_POSTGRES_PW}"
+        "KORENET_SQL_CONNECTION_STRING=${KV_SQL}"
+        "sql-connection-string=${KV_SQL}"
+        "ConnectionStrings__FabricSqlDb=${KV_SQL}"
         "REDIS_PASSWORD=${KV_REDIS_PW}"
         "REDIS_CONNECTION_STRING=${KV_REDIS_CONN}"
         "redis-connection-string=${KV_REDIS_CONN}"

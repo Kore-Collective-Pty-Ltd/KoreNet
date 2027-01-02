@@ -26,6 +26,8 @@ namespace MSTeamsNotification.Module.Services;
 ///                                         Foundry agent (foundry-agents.json), the call goes to that
 ///                                         agent via agent_reference with an Entra token (workload
 ///                                         identity). Any agent failure falls back to the model path.
+///                                         Without an API key the model path also uses this project
+///                                         endpoint with the same Entra token.
 /// </summary>
 public sealed class GptResponsesFallbackService : IConversationalAIService
 {
@@ -36,7 +38,7 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
     private readonly string _model;
     private readonly string _apiVersion;
     private readonly string _apiKey;
-    private readonly bool _configured;
+    private readonly bool _useApiKey;
     private readonly string _projectEndpoint;
     private readonly TokenCredential? _credential;
 
@@ -73,9 +75,7 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
             ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY")
             ?? "";
 
-        _configured = !string.IsNullOrEmpty(_endpoint) && !string.IsNullOrEmpty(_apiKey);
-        if (_configured)
-            _logger.LogInformation("GptResponsesFallbackService ready (endpoint {Endpoint}, model {Model})", _endpoint, _model);
+        _useApiKey = !string.IsNullOrEmpty(_endpoint) && !string.IsNullOrEmpty(_apiKey);
 
         _projectEndpoint = (configuration["AzureAI__ProjectEndpoint"]
             ?? configuration["AzureAI:ProjectEndpoint"]
@@ -86,10 +86,13 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
             _credential = credential ?? new DefaultAzureCredential();
             _logger.LogInformation("GptResponsesFallbackService Foundry agents enabled (project {Project})", _projectEndpoint);
         }
+
+        if (_useApiKey)
+            _logger.LogInformation("GptResponsesFallbackService model path ready (endpoint {Endpoint}, model {Model})", _endpoint, _model);
+        else if (_credential is not null)
+            _logger.LogInformation("GptResponsesFallbackService model path uses workload identity (model {Model})", _model);
         else
-        {
-            _logger.LogWarning("GptResponsesFallbackService: endpoint or API key missing — fallback path unavailable");
-        }
+            _logger.LogWarning("GptResponsesFallbackService: no project endpoint and no API key — bot replies unavailable");
     }
 
     public Task<string> GetResponseAsync(
@@ -109,7 +112,7 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
             return agentText;
         }
 
-        if (!_configured)
+        if (!_useApiKey && _credential is null)
         {
             _logger.LogWarning("[{Persona}] gpt-5.4-pro fallback not configured", persona.Name);
             return BuildErrorMessage(persona);
@@ -131,12 +134,21 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
 
                 var payload = new { model = _model, input };
 
-                using var req = new HttpRequestMessage(HttpMethod.Post,
-                    $"{_endpoint}/openai/responses?api-version={_apiVersion}")
+                using var req = new HttpRequestMessage(HttpMethod.Post, _useApiKey
+                    ? $"{_endpoint}/openai/responses?api-version={_apiVersion}"
+                    : $"{_projectEndpoint}/openai/v1/responses")
                 {
                     Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
                 };
-                req.Headers.Add("api-key", _apiKey);
+                if (_useApiKey)
+                {
+                    req.Headers.Add("api-key", _apiKey);
+                }
+                else
+                {
+                    var token = await _credential!.GetTokenAsync(new TokenRequestContext(FoundryScopes), cancellationToken);
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
+                }
 
                 using var resp = await _http.SendAsync(req, cancellationToken);
                 var raw = await resp.Content.ReadAsStringAsync(cancellationToken);
@@ -258,8 +270,9 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
         var commandList = string.Join("\n", persona.Commands
             .Where(c => c.Name != "help" && c.Name != "status")
             .Select(c => $"- {c.Name}: {c.Description}"));
+        var charter = persona.Charter is null ? string.Empty : $"\n\n{persona.Charter}";
         return $"You are {persona.Name}, {persona.Title}. You have full memory of this conversation; " +
-               $"build on prior turns naturally.\n\nCapabilities:\n{commandList}";
+               $"build on prior turns naturally.\n\nCapabilities:\n{commandList}{charter}";
     }
 
     public async Task ResetConversationAsync(
@@ -315,6 +328,7 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
 
             Capabilities:
             {commandList}
+            {persona.Charter}
 
             Rules:
             - You have full memory of this conversation; build on prior turns naturally.
