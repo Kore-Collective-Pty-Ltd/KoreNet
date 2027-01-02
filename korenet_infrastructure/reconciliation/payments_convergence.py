@@ -355,7 +355,9 @@ def publish_report(
         try:
             publisher(event["topic"], event)
         except Exception as exc:  # noqa: BLE001 - re-raised, never suppressed
-            raise DriftPublishError(published=sent, total=len(events), cause=exc) from exc
+            raise DriftPublishError(
+                published=sent, total=len(events), cause=exc
+            ) from exc
 
     return events
 
@@ -666,9 +668,7 @@ def _compare_row(row: ShadowCrmRow, crm: CrmPaymentRecord) -> list[CrmDriftItem]
             CrmDriftItem(
                 uetr=row.uetr,
                 kind=CRM_AMOUNT_MISMATCH,
-                detail=(
-                    f"settlement={row.amount} != {LIVE_CRM_TABLE}={crm.amount}"
-                ),
+                detail=(f"settlement={row.amount} != {LIVE_CRM_TABLE}={crm.amount}"),
             )
         )
     elif (row.amount is None) != (crm.amount is None):
@@ -825,6 +825,8 @@ def publish_shadow_projection(
         try:
             publisher(event["topic"], event)
         except Exception as exc:  # noqa: BLE001 - re-raised, never suppressed
-            raise DriftPublishError(published=sent, total=len(events), cause=exc) from exc
+            raise DriftPublishError(
+                published=sent, total=len(events), cause=exc
+            ) from exc
 
     return events

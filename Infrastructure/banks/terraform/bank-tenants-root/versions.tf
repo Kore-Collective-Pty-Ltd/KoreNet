@@ -50,4 +50,3 @@ provider "mssql" {
     password = local.mssql_admin_password
   }
 }
-
