@@ -21,14 +21,15 @@
     }
   },
   "summary": {
-    "repositoryCatalogue": 77,
+    "repositoryCatalogue": 94,
     "deployedCatalogue": 76,
+    "sourceReportedConverged": false,
     "liveConverged": false,
     "byCertification": {
-      "NOT_CERTIFIED": 77
+      "NOT_CERTIFIED": 94
     },
     "byLiveState": {
-      "NotDeployed": 1,
+      "NotDeployed": 18,
       "Operational": 76
     },
     "undeclaredDeployedEntries": []
@@ -155,6 +156,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -167,6 +170,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -179,6 +184,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -191,6 +198,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -203,6 +212,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -215,6 +226,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -227,6 +240,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -239,6 +254,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -251,6 +268,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -263,6 +282,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -275,6 +296,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -287,6 +310,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -299,6 +324,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -311,6 +338,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -323,6 +352,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -335,6 +366,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -347,6 +380,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -359,6 +394,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -371,6 +408,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -383,6 +422,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -395,6 +436,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -407,6 +450,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -419,6 +464,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -431,6 +478,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -443,6 +492,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -455,6 +506,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -467,6 +520,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -479,6 +534,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -491,6 +548,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -503,6 +562,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -515,6 +576,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -527,6 +590,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -539,6 +604,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -551,6 +618,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -563,6 +632,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -575,6 +646,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -587,6 +660,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -599,6 +674,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -611,6 +688,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -623,6 +702,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -635,6 +716,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -647,6 +730,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -659,6 +744,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -671,6 +758,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -683,6 +772,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -695,6 +786,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -707,6 +800,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -719,6 +814,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -731,6 +828,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -743,6 +842,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -755,6 +856,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -767,6 +870,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -779,6 +884,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -791,6 +898,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -803,6 +912,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -815,6 +926,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -827,6 +940,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -839,6 +954,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -851,6 +968,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -863,6 +982,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -875,6 +996,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -887,6 +1010,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -899,6 +1024,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -911,6 +1038,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -923,6 +1052,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -935,6 +1066,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -947,6 +1080,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -959,6 +1094,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -971,6 +1108,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -983,6 +1122,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -995,6 +1136,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -1007,6 +1150,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -1019,6 +1164,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -1031,6 +1178,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -1043,6 +1192,8 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
@@ -1055,12 +1206,201 @@
       "certification": "NOT_CERTIFIED",
       "reasons": [
         "live state is Operational, not Certified",
+        "evidence is internal probe output, not independent certification evidence",
+        "MQSGA audit reference is missing",
         "unmet: recovery_verified"
       ]
     },
     {
       "catalogueId": "OMEGA-A17",
       "name": "OmegaInfinityPrime",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A18",
+      "name": "OmegaFederation",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A19",
+      "name": "OmegaMemory",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A20",
+      "name": "OmegaCommand",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A21",
+      "name": "OmegaTopology",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A22",
+      "name": "OmegaEnterprise",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A23",
+      "name": "OmegaQuantum",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A24",
+      "name": "OmegaAI",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A25",
+      "name": "OmegaBlockchain",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A26",
+      "name": "OmegaFinancialEngineering",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A27",
+      "name": "OmegaGlobalCompliance",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A28",
+      "name": "OmegaAdvancedSecurity",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A29",
+      "name": "OmegaPredictiveAnalytics",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A30",
+      "name": "OmegaCrossChain",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A31",
+      "name": "OmegaSupreme",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A32",
+      "name": "OmegaCredit",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A33",
+      "name": "OmegaCollateral",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A34",
+      "name": "OmegaExposure",
       "tier": 60,
       "liveState": null,
       "verification": null,
@@ -1309,7 +1649,7 @@
     },
     {
       "node": "SN-CORE-OMEGA-ENDSTATE",
-      "applicable": 77,
+      "applicable": 94,
       "certified": 0,
       "capabilities": [
         "OMEGA-01",
@@ -1388,7 +1728,24 @@
         "OMEGA-A14",
         "OMEGA-A15",
         "OMEGA-A16",
-        "OMEGA-A17"
+        "OMEGA-A17",
+        "OMEGA-A18",
+        "OMEGA-A19",
+        "OMEGA-A20",
+        "OMEGA-A21",
+        "OMEGA-A22",
+        "OMEGA-A23",
+        "OMEGA-A24",
+        "OMEGA-A25",
+        "OMEGA-A26",
+        "OMEGA-A27",
+        "OMEGA-A28",
+        "OMEGA-A29",
+        "OMEGA-A30",
+        "OMEGA-A31",
+        "OMEGA-A32",
+        "OMEGA-A33",
+        "OMEGA-A34"
       ]
     },
     {
