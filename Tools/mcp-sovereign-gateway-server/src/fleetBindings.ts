@@ -6,18 +6,38 @@ const SERVICE_ALIASES: Record<string, string> = {
   treasury: 'treasury-ops',
 };
 
+export const BENJII_MCP_CANONICAL_URL = 'http://benjii-prime.default.svc.cluster.local/mcp';
+
+export function configuredBenjiiMcp(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const binding = env.FLEET_MCP_BENJII_PRIME_URL?.trim().replace(/\/+$/, '');
+  return binding === BENJII_MCP_CANONICAL_URL ? binding : undefined;
+}
+
+// Declaration only: transport health and authorization are verified by tools/list.
+export function withBenjiiDiscovery(value: unknown, env: NodeJS.ProcessEnv = process.env): unknown {
+  if (!configuredBenjiiMcp(env) || !value || typeof value !== 'object') return value;
+  const data = value as Record<string, unknown>;
+  const rows = data.mcpServers;
+  if (!Array.isArray(rows) || data.error || data.success === false ||
+      rows.some(row => typeof row?.server !== 'string') ||
+      rows.some(row => row.server.toLowerCase() === 'benjii-prime')) return value;
+  return { ...data, mcpServers: [...rows, {
+    server: 'benjii-prime', transport: 'direct-session', declaredOnly: true,
+    description: 'Private read-only Benjii MCP binding. Verify authenticated tools/list; not API invoke or mission completion.'
+  }] };
+}
+
 export function fleetMcpUrls(server: string, env: NodeJS.ProcessEnv = process.env): string[] {
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(server)) throw new Error('Invalid fleet MCP server name');
   // Bob is the dedicated mTLS executor only — it has no generic fleet endpoint.
   // Surface the correct path rather than an opaque upstream 401.
   if (server === 'bob') throw new Error('bob is the dedicated mTLS executor — use executor.readiness / executor.requirements, not a generic fleet call');
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
-  // Benjii Prime is a REST control plane, not a declared direct MCP Service.
-  // Require an operator-provisioned MCP adapter binding; never guess a DNS name.
+  // Benjii's signed requests may target only its canonical private Service.
   if (server === 'benjii-prime') {
-    const binding = env[envKey]?.trim();
-    if (!binding) throw new Error('BENJII_MCP_BINDING_REQUIRED: configure FLEET_MCP_BENJII_PRIME_URL for a verified MCP transport');
-    return [binding.replace(/\/+$/, '')];
+    const binding = configuredBenjiiMcp(env);
+    if (!binding) throw new Error('BENJII_MCP_BINDING_REQUIRED: configure the verified canonical private MCP transport');
+    return [binding];
   }
   // K-ALEF and MQSGA share Service kalef but expose distinct MCP paths
   // (services/kalef/k8s.yaml, config/fleet/mcp-hub.json). Keep overrides
