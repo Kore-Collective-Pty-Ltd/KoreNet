@@ -1,3 +1,11 @@
+{{- if eq (toString .Values.config.BENJII_MCP_ENABLED) "true" }}
+{{- if ne (toString .Values.config.QUEST_ENFORCE) "true" }}
+{{- fail "Benjii MCP requires QUEST_ENFORCE=true" }}
+{{- end }}
+{{- if not .Values.networkPolicy.enabled }}
+{{- fail "Benjii MCP requires networkPolicy.enabled=true" }}
+{{- end }}
+{{- end }}
 {{- if .Values.autoscaling.enabled }}
 {{- fail "Benjii Prime authority cannot use HPA; use a separate consumer deployment" }}
 {{- end }}
