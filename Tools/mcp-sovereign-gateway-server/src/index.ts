@@ -1909,6 +1909,14 @@ async function agentsAsk(corrId: string, agent: string, message: string, confirm
       { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN',
         delivery: { agentMail: { written: false, httpStatus: status, mailboxPersisted: Boolean(failed.persisted && failed.value?.persisted) } } });
   }
+  const delivered = agentMailboxPersisted(() => upsertAgentMailMessage(agentMailboxStore,
+    { ...intent, feedHttpStatus: feed.httpStatus, state: 'DELIVERED' }));
+  delivery['agentMail'] = { written: true, httpStatus: feed.httpStatus,
+    mailboxPersisted: Boolean(delivered.persisted && delivered.value?.persisted),
+    recipientAcknowledged: false };
+  if (!delivered.persisted || !delivered.value?.persisted)
+    return report('DISPATCH_RECONCILIATION_REQUIRED', 'Mailbox accepted but durable delivery update unverified; no plan or retry attempted',
+      { status: 'RECONCILE_REQUIRED', messageId, dispatchState: 'OUTCOME_UNKNOWN', delivery });
   const mailboxAccepted = (delivery['agentMail'] as Record<string, unknown> | undefined)?.['written'] === true;
   const dispatchStatus = mailboxAccepted ? 'MAILBOX_ACCEPTED' : 'MAILBOX_WRITE_UNVERIFIED';
   const mailEvidence = delivery['agentMail'] as Record<string, unknown> | undefined;
