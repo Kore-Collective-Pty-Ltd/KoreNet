@@ -575,6 +575,7 @@ def _payroll_env(monkeypatch, tmp_path, execute=True):
             },
             "expectedRowCount": 1,
             "mappingSha256": hashlib.sha256(payload).hexdigest(),
+            "registryTenantId": "test-tenant",
             "execute": execute,
         },
     )
@@ -590,22 +591,31 @@ def test_payroll_backfill_writes_only_the_mapped_identity(
         [
             ("crm.crm_payroll_employees WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
             (
-                "GROUP BY LOWER(TRIM(email)) COLLATE Latin1_General_100_BIN2",
-                [R("a@korenet.cloud", 1), R("b@korenet.cloud", 1)],
+                "SELECT id, email, status, kore_id",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE ", None, 1),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
+                ],
                 -1,
             ),
-            ("WHERE NOT (", [R(5)], -1),
+            ("WITH claims AS", [R(1, KORE_ID)], -1),
             ("UPDATE crm.crm_payroll_employees", [], 1),
-            ("WHERE NOT (", [R(6)], -1),
-            ("WHERE updated_at = ?", [R("a@korenet.cloud", KORE_ID)], -1),
+            (
+                "SELECT id,",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE ", KORE_ID, 1),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
+                ],
+                -1,
+            ),
         ],
     )
     payroll.main()
     conn.assert_consumed()
     _assert_tsql(conn)
     ((sql, params),) = conn.writes()
-    assert params[0] == KORE_ID and params[2] == "a@korenet.cloud"
-    assert "[rows]" in conn.cursor_obj.executed[1][0]
+    assert params[0] == KORE_ID and params[2:] == (1, "a@korenet.cloud")
+    assert "WHERE id = ?" in sql and "status = N'ACTIVE'" in sql
     assert json.loads(capsys.readouterr().out)["rowsBackfilled"] == 1
 
 
@@ -618,14 +628,20 @@ def test_payroll_backfill_dry_run_rolls_back(
         payroll,
         [
             ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-            ("GROUP BY", [R("a@korenet.cloud", 1)], -1),
-            ("WHERE NOT (", [R(5)], -1),
+            (
+                "SELECT id,",
+                [R(1, "a@korenet.cloud", "ACTIVE", None, 1), R(2, None, "ACTIVE", None, 1)],
+                -1,
+            ),
+            ("WITH claims AS", [R(1, KORE_ID)], -1),
         ],
     )
     payroll.main()
     conn.assert_consumed()
     assert conn.writes() == [] and conn.rollbacks == 1
-    assert json.loads(capsys.readouterr().out)["status"] == "DRY_RUN"
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["status"] == "DRY_RUN"
+    assert receipt["unmappedRemaining"] == 1
 
 
 def test_payroll_backfill_refuses_duplicate_addresses(
@@ -637,12 +653,62 @@ def test_payroll_backfill_refuses_duplicate_addresses(
         payroll,
         [
             ("WITH (TABLOCKX, HOLDLOCK)", [R(0)], -1),
-            ("GROUP BY", [R("a@korenet.cloud", 2)], -1),
+            (
+                "SELECT id,",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE", None, 1),
+                    R(2, "a@korenet.cloud\u00a0", "INACTIVE", None, 0),
+                ],
+                -1,
+            ),
         ],
     )
     with pytest.raises(SystemExit):
         payroll.main()
     assert conn.writes() == [] and conn.rollbacks == 1
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        [],
+        [
+            R(1, "a@korenet.cloud", "ACTIVE", "WRONG", 1),
+            R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
+        ],
+        [
+            R(1, "a@korenet.cloud", "ACTIVE", KORE_ID, 1),
+            R(2, "b@korenet.cloud", "ACTIVE", "CHANGED", 1),
+        ],
+    ],
+)
+def test_payroll_backfill_rolls_back_bad_readback(
+    monkeypatch, sql_configured, tmp_path, after, capsys
+):
+    _payroll_env(monkeypatch, tmp_path)
+    conn = _install(
+        monkeypatch,
+        payroll,
+        [
+            ("WITH (TABLOCKX, HOLDLOCK)", [R(2)], -1),
+            (
+                "SELECT id,",
+                [
+                    R(1, "a@korenet.cloud", "ACTIVE", None, 1),
+                    R(2, "b@korenet.cloud", "ACTIVE", "EXISTING", 1),
+                ],
+                -1,
+            ),
+            ("WITH claims AS", [R(1, KORE_ID)], -1),
+            ("UPDATE crm.crm_payroll_employees", [], 1),
+            ("SELECT id,", after, -1),
+        ],
+    )
+    with pytest.raises(SystemExit):
+        payroll.main()
+    conn.assert_consumed()
+    assert conn.rollbacks == 1 and conn.commits == 0
+    assert "@korenet.cloud" not in capsys.readouterr().err
 
 
 # --------------------------------------------------------------------------- #
@@ -779,3 +845,28 @@ def test_explicitly_blocked_runbook_fails_closed(filename):
     script = ROOT / "Scripts" / filename
     with pytest.raises(RuntimeError, match="provenance only and cannot run"):
         runpy.run_path(str(script))
+
+
+@pytest.mark.parametrize(
+    "claims", [[], [R(1, "wrong")], [R(2, KORE_ID)], [R(1, KORE_ID), R(1, KORE_ID)]]
+)
+def test_payroll_requires_exact_registry_claim(
+    monkeypatch, sql_configured, tmp_path, claims
+):
+    _payroll_env(monkeypatch, tmp_path)
+    conn = _install(
+        monkeypatch,
+        payroll,
+        [
+            ("WITH (TABLOCKX, HOLDLOCK)", [R(1)], -1),
+            ("SELECT id,", [R(1, "a@korenet.cloud", "ACTIVE", None, 1)], -1),
+            ("WITH claims AS", claims, -1),
+        ],
+    )
+    with pytest.raises(SystemExit):
+        payroll.main()
+    conn.assert_consumed()
+    query, bound = conn.cursor_obj.executed[-1]
+    assert "tenant_id = ?" in query and bound == ("test-tenant",)
+    assert "c.emp = r.employee_id" in query and "c.assignments = 1" in query
+    assert conn.writes() == [] and conn.rollbacks == 1

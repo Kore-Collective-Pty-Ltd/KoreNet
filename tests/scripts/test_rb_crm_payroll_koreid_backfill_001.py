@@ -80,7 +80,8 @@ def test_specification_is_not_registered_for_execution() -> None:
 def test_specification_writes_only_the_identity_column() -> None:
     spec = yaml.safe_load(SPEC_PATH.read_text(encoding="utf-8"))
 
-    assert spec["persistence"]["table"] == "public.crm_payroll_employees"
+    assert spec["persistence"]["database"] == backfill.DATABASE == "KoreNetProd"
+    assert spec["persistence"]["table"] == backfill.TABLE == "crm.crm_payroll_employees"
     assert spec["persistence"]["columns"] == ["kore_id", "updated_at"]
     assert (
         spec["implementation"]["scriptPath"]
@@ -279,7 +280,75 @@ def test_missing_database_configuration_refuses(monkeypatch) -> None:
         ),
     )
     monkeypatch.setenv("KOREID_ALLOCATION_PATH", "/tmp/whatever.csv")
-    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
 
     with pytest.raises(SystemExit):
         backfill.main()
+
+
+@pytest.mark.parametrize(
+    "email, identity",
+    [
+        ("a@example.invalid", KORE_ID),
+        ("b@example.invalid", KORE_ID.upper()),
+        ("b@example.invalid", ""),
+    ],
+)
+def test_rejects_non_unique_or_incomplete_allocations(
+    tmp_path, capsys, email, identity
+):
+    path, digest = _mapping_file(
+        tmp_path,
+        [
+            {"email": "A@example.invalid ", "kore_id": KORE_ID, "status": "ACTIVE"},
+            {"email": email, "kore_id": identity, "status": "ACTIVE"},
+        ],
+    )
+    with pytest.raises(SystemExit):
+        backfill.load_mapping(path, digest)
+    assert "@" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        ("a@example.invalid", "INACTIVE", OTHER_KORE_ID, False),
+        ("a@example.invalid", "ACTIVE", OTHER_KORE_ID, True),
+        ("b@example.invalid", "ACTIVE", KORE_ID, True),
+        ("a@example.invalid\u00a0", "INACTIVE", OTHER_KORE_ID, False),
+        (" A@example.invalid\t", "ACTIVE", OTHER_KORE_ID, True),
+    ],
+)
+def test_existing_links_cannot_be_reused(other):
+    rows = {1: ("a@example.invalid", "ACTIVE", None, True), 2: other}
+    with pytest.raises(SystemExit):
+        backfill.select_matches(rows, {"a@example.invalid": KORE_ID})
+
+
+def test_only_active_unlinked_rows_count_and_repeat_is_noop():
+    rows = {
+        1: ("a@example.invalid", "ACTIVE ", " ", True),
+        2: ("b@example.invalid", "INACTIVE", None, False),
+        3: (None, "ACTIVE", None, True),
+    }
+    mapping = {"a@example.invalid": KORE_ID, "b@example.invalid": OTHER_KORE_ID}
+    assert backfill.select_matches(rows, mapping) == ({1: KORE_ID}, 1)
+    rows[1] = ("a@example.invalid", "ACTIVE ", KORE_ID, True)
+    assert backfill.select_matches(rows, mapping) == ({}, 1)
+
+
+def test_sql_eligibility_and_raw_address_are_preserved_in_snapshot():
+    class Cursor:
+        def execute(self, query):
+            assert "CASE WHEN status = N'ACTIVE' THEN 1 ELSE 0 END" in query
+            assert "SELECT id, email, status, kore_id" in query
+
+        def fetchall(self):
+            return [(1, " A@example.invalid ", "ACTIVE ", None, 1)]
+
+    snapshot = backfill.roster_snapshot(Cursor())
+    assert snapshot == {1: (" A@example.invalid ", "ACTIVE ", None, True)}
+    assert backfill.select_matches(snapshot, {"a@example.invalid": KORE_ID}) == (
+        {1: KORE_ID},
+        0,
+    )
