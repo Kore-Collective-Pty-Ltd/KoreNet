@@ -987,3 +987,55 @@ def test_execution_delegation_disabled_fails_before_network(monkeypatch, tmp_pat
     response = client.post("/mcp", headers=AUTH, json=_call("executor.execute", {"request": {"correlationId": CORR}}))
     assert response.status_code == 403
     assert not upstream.calls
+
+
+@pytest.mark.parametrize("media", ["application/json", "text/event-stream"])
+@pytest.mark.parametrize(
+    "enabled,endpoint,client_id,visible",
+    [
+        ("false", "https://mcp-sovereign.korenet.cloud/mcp", TENANT, False),
+        ("true", "https://upstream.invalid/mcp", TENANT, False),
+        ("true", "https://mcp-sovereign.korenet.cloud/mcp", "", False),
+        ("true", "https://mcp-sovereign.korenet.cloud/mcp",
+         "00000000-0000-0000-0000-000000000000", False),
+        ("true", "https://mcp-sovereign.korenet.cloud/mcp", TENANT, True),
+    ],
+)
+def test_execution_discovery_requires_local_binding(
+    monkeypatch, tmp_path, media, enabled, endpoint, client_id, visible
+):
+    def opened(raw):
+        raw["tiers"]["OPERATIONAL_EXECUTION"]["exposed"] = True
+
+    module = _load_app(monkeypatch, _write(tmp_path, opened))
+    monkeypatch.setenv("CHATGPT_OPERATIONAL_EXECUTION_ENABLED", enabled)
+    monkeypatch.setenv("EXECUTION_GATEWAY_CLIENT_ID", client_id)
+    module.UPSTREAM = endpoint
+    listing = {
+        "jsonrpc": "2.0", "id": 2,
+        "result": {"tools": [
+            {"name": "executor.execute"},
+            {"name": "executor.requirements"},
+            {"name": "fabric.execute"},
+        ]},
+    }
+    body = listing if media == "application/json" else (
+        "data: " + json.dumps(listing) + "\n\n"
+    ).encode()
+    upstream = FakeUpstream(body, media)
+    module.forward = upstream
+    response = TestClient(module.app).post(
+        "/mcp", headers=AUTH,
+        json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+    )
+    assert response.status_code == 200
+    returned = response.json() if media == "application/json" else json.loads(
+        next(line[5:] for line in response.text.splitlines()
+             if line.startswith("data:"))
+    )
+    names = {tool["name"] for tool in returned["result"]["tools"]}
+    assert "executor.requirements" in names
+    assert ("executor.execute" in names) is visible
+    assert "fabric.execute" not in names
+    assert module.POLICY.is_exposed("executor.execute")  # no policy mutation
+    assert len(upstream.calls) == 1  # list only; no execution or token exchange
