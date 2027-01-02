@@ -1,0 +1,71 @@
+# African Sovereign Wealth Management Pty Ltd — beneficiary stub for the Botswana Pula cash grant
+#
+# Owner-directed beneficiary record for ALLOC-229. The beneficiary and attention
+# line are owner-supplied; no bank-issued account confirmation is evidenced here.
+# Bank of Botswana identifiers are owner-supplied and agree with the public BIC
+# pattern BBOTBWGX / BBOTBWGXXXX, but the receiving vault/account remains
+# unresolved until central-bank evidence exists.
+
+beneficiaryId: ASWMZAJJ-BENEFICIARY-ASWM-PTY-001
+legalName: African Sovereign Wealth Management Pty Ltd
+accountTitle: African Sovereign Wealth Management Pty Ltd — BWP cash grant
+status: PENDING-BANK-EVIDENCE
+entityType: COMPANY
+country: ZA
+attention: Mr GE Serfontein
+purposeReference: REFERENCE CASH GRANT FOR INVESTMENT PURPOSES
+
+registeredUsettlMember:
+  bankNodeId: asw
+  bic: ASWMZAJJ
+  registeredName: African Sovereign Wealth
+  jurisdiction: ZA
+  membership: ADMITTED
+  memberNodeState: BLOCKED
+  blockedReasons:
+    - PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE
+    - NO_AGENT_NODE_DESK_DECLARED
+    - BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED
+  evidenceRef: config/usettl/envelopes/asw.json
+  note: The user-facing beneficiary name is recorded exactly as supplied. The USETTL member registry carries the shorter institution name African Sovereign Wealth.
+
+authorisedRecipientList:
+  source: owner-supplied image captioned authorised recipients
+  independentlyVerifiedAgainstBankMandate: false
+  note: These names are recorded as the owner-supplied recipient/attention list for central-bank engagement. This record does not assert that any listed official has approved the grant, signed a pairing manifest, or authorised disbursement.
+  recipients:
+    - name: Lesego Caster Moseki
+      role: Governor, Bank of Botswana
+      publicVerification: Bank of Botswana leadership page / 2025 annual report
+    - name: Kealeboga S Masalila
+      role: Deputy Governor, Bank of Botswana
+      publicVerification: Bank of Botswana Senior Leadership Forum
+    - name: Kenneth Molosi
+      role: Chairman, Bank of Botswana Board
+      publicVerification: Bank of Botswana Board page / 2025 annual report
+
+provenance:
+  source: owner instruction and owner-supplied authorised-recipient/bank-identifier images
+  receivedUtc: "2026-12-31"
+  verificationStatus: OWNER_SUPPLIED_UNVERIFIED
+  independentlyVerified: false
+  requiredEvidence: bank-issued vault/account confirmation and beneficiary KYC/mandate evidence before external activation
+
+accounts:
+  - key: bank-of-botswana-custody-vault
+    bank: Bank of Botswana
+    swift: BBOTBWGX
+    swift11: BBOTBWGXXXX
+    branchCode: "910167"
+    branchCodeFormatted: "91-01-67"
+    physicalAddress: 17938 Khama Crescent, Gaborone, Botswana
+    postalAddress: Private Bag 154, Gaborone, Botswana
+    currency: BWP
+    iban: NOT_APPLICABLE_BOTSWANA_DOES_NOT_USE_IBAN
+    vaultId: M00LIQROOT-BOB-ASWM-BWP-GRANT-001
+    accountNumber: null
+    accountSuffix: UNRESOLVED
+    status: DECLARED_VAULT_PENDING_BANK_CONFIRMATION
+
+usedBy:
+  - ALLOC-229

@@ -1,0 +1,338 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-payments
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-payments
+    app.kubernetes.io/version: 1.0.0
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: mcp-payments
+  template:
+    metadata:
+      labels:
+        app: mcp-payments
+        app.kubernetes.io/name: mcp-payments
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-payments
+        image: korenetsacr.azurecr.io/mcp/payments@sha256:f50b024e23219e62a029a60128f555102effa48bebbd8289b33634868bcba6ef
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        env:
+        - name: MCP_HTTP_ENABLED
+          value: 'true'
+        - name: KORENET_API_BASE_URL
+          value: https://api.korenet.cloud
+        - name: KORENET_API_INTERNAL_URL
+          value: https://api.korenet.cloud
+        - name: KORENET_USE_CLUSTER_INTERNAL
+          value: 'false'
+        - name: ENTRA_TENANT_ID
+          value: c44685be-fd01-4433-a3b6-c46d3e11b82c
+        - name: PAYMENTS_GATEWAY_CLIENT_ID
+          value: b145aae8-d696-45db-b2f3-edb06cf75c32
+        - name: PAYMENTS_MCP_CLIENT_ID
+          value: 903b637d-c599-42d0-9ab5-cfed6bdafd44
+        - name: PAYMENTS_API_READ_SCOPE
+          value: api://korenet-api/transfers.read
+        envFrom:
+        - configMapRef:
+            name: mcp-common-config
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: mcp-payments
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: '2'
+    korenet.io/scale-down-requires: authenticated-human-instruction
+  name: mcp-sovereign-gateway
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-gateway
+    app.kubernetes.io/version: 1.0.0
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-sovereign-gateway
+  template:
+    metadata:
+      labels:
+        app: mcp-sovereign-gateway
+        app.kubernetes.io/name: mcp-sovereign-gateway
+        azure.workload.identity/use: 'true'
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mcp-sovereign-gateway
+        image: korenetsacr.azurecr.io/mcp/sovereign-gateway@sha256:1357090735901750d93dc67322d99557ac17b8525d081b4ddf07c209321f25bb
+        imagePullPolicy: Always
+        ports:
+        - name: health
+          containerPort: 8080
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: mcp-common-config
+        env:
+        - name: KORENET_NATIVE_POLICY
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-native-routing-ae75e11d8901
+              key: policy.json
+              optional: false
+        - name: NODEDESK_ISSUER_PEM
+          value: /mnt/node-desk-trust/issuer.pem
+        - name: NODEDESK_PASSPORT_STATE
+          value: /mnt/node-desk-passports/state.json
+        - name: MCP_HTTP_ENABLED
+          value: 'true'
+        - name: MCP_HUB_DYNAMIC_ENABLED
+          value: 'false'
+        - name: FLEET_MCP_RUNBOOK_URL
+          value: http://mcp-runbook-executor.korenet-copilot.svc.cluster.local:8080/mcp
+        - name: SOVEREIGN_GATEWAY_URL
+          value: http://korenet-api.default.svc.cluster.local
+        - name: OMEGA_PORTAL_BASE_URL
+          value: http://omegaomega-korenet-portal.default.svc.cluster.local
+        - name: SOVEREIGN_GATEWAY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: agent-api-key
+        - name: SOVEREIGN_MCP_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: sovereign-mcp-auth-token
+        - name: BENJII_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: benjii-jwt-secret
+        - name: BENJII_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: benjii-lick-hmac-key
+        - name: GENERAL_BENJII_URL
+          value: http://benjii.default.svc.cluster.local
+        - name: GENERAL_BENJII_JWT_KEY
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: GENERAL_BENJII_JWT_KEY
+        - name: CHATGPT_KOREID
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: CHATGPT_KOREID
+        - name: CHATGPT_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: CHATGPT_LICK_HMAC_KEY
+        - name: CHATGPT_CERT_THUMBPRINT
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: CHATGPT_CERT_THUMBPRINT
+        - name: ENTRA_TENANT_ID
+          value: c44685be-fd01-4433-a3b6-c46d3e11b82c
+        - name: ENTRA_CLIENT_ID
+          value: b145aae8-d696-45db-b2f3-edb06cf75c32
+        - name: OAUTH_REDIRECT_URIS
+          valueFrom:
+            configMapKeyRef:
+              name: mcp-sovereign-oauth
+              key: redirect-uris
+        - name: PUBLIC_BASE_URL
+          value: https://mcp-sovereign.korenet.cloud
+        - name: NODE_DESK_REGISTRY_DIR
+          value: ./config/usettl/pairing-manifests
+        - name: NODE_DESK_CROSSING_STORE_DIR
+          value: /var/lib/nodedesk-crossings
+        - name: PAYROLL_CRM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: pnr-ops-auth
+              key: CRM_PAYROLL_SERVICE_KEY
+              optional: true
+        - name: TEAMS_NOTIFY_WEBHOOK
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: teams-notify-webhook
+              optional: true
+        - name: FABRIC_FACADE_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: mcp-sovereign-gateway-secrets
+              key: fabric-facade-lick-key
+        - name: KORENET_BOB_READ_ENABLED
+          value: 'true'
+        - name: KORENET_BOB_READ_ENTRA_AUDIENCE
+          value: b145aae8-d696-45db-b2f3-edb06cf75c32
+        - name: KORENET_BOB_READ_CERT_FILE
+          value: /mnt/bob-read-mtls/tls.crt
+        - name: KORENET_BOB_READ_KEY_FILE
+          value: /mnt/bob-read-mtls/tls.key
+        - name: KORENET_BOB_READ_CA_FILE
+          value: /etc/ssl/certs/ca-certificates.crt
+        - name: FLEET_MCP_PAYMENTS_URL
+          value: https://mcp-payments.korenet.cloud/mcp
+        - name: PAYMENTS_MCP_CLIENT_ID
+          value: 903b637d-c599-42d0-9ab5-cfed6bdafd44
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        volumeMounts:
+        - name: node-desk-trust
+          mountPath: /mnt/node-desk-trust
+          readOnly: true
+        - name: node-desk-passports
+          mountPath: /mnt/node-desk-passports
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: nodedesk-crossings
+          mountPath: /var/lib/nodedesk-crossings
+        - name: bob-read-mtls
+          mountPath: /mnt/bob-read-mtls
+          readOnly: true
+      volumes:
+      - name: node-desk-trust
+        secret:
+          secretName: korenet-nodedesk-passport-trust
+          optional: true
+          items:
+          - key: issuer.pem
+            path: issuer.pem
+      - name: node-desk-passports
+        secret:
+          secretName: korenet-nodedesk-passport-state
+          optional: true
+          items:
+          - key: state.json
+            path: state.json
+      - name: tmp
+        emptyDir: {}
+      - name: nodedesk-crossings
+        persistentVolumeClaim:
+          claimName: mcp-sovereign-gateway-crossings
+      - name: bob-read-mtls
+        secret:
+          secretName: mcp-sovereign-gateway-bob-read-mtls
+          optional: true
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: mcp-sovereign-gateway
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
