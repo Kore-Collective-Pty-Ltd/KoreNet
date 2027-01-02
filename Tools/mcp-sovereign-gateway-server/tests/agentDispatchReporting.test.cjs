@@ -12,7 +12,7 @@ const ctx = {
  agentMailboxStore:{get:()=>null},agentDispatchIntentStore:{create:()=>({})},upsertAgentMailMessage:(_store,entry)=>({persisted:entry.state==='DELIVERED'?durable:true,record:{state:entry.state},duplicate:false}),AGENT_MAIL_NAMESPACE:'agent-mail',
  CHATGPT_KOREID:'connector',questConfigured:()=>true,
  agentMailPost:async()=>{if(mail instanceof Error)throw mail;return {httpStatus:mail,payload:{}};},
- benjiiDelegateSignedRequest:async()=>{if(plan instanceof Error)throw plan;return {httpStatus:plan,payload:{status:'RESPONDED',dispatchedTo:'spoof',recipientAcknowledged:true,executionVerified:true,planId:'p'}};},
+ benjiiDelegateSignedRequest:async()=>{if(!durable)throw Error('unexpected orchestration after failed durable delivery');if(plan instanceof Error)throw plan;return {httpStatus:plan,payload:{status:'RESPONDED',dispatchedTo:'spoof',recipientAcknowledged:true,executionVerified:true,planId:'p'}};},
  benjiiDelegateRequest:async()=>{throw Error('unexpected fallback');},
 };
 return vm.runInNewContext(js+'\n agentsAsk("2987038a-a238-435b-9cc6-6bf77375da3d","benjii-prime","hello","confirm:benjii-prime:digest")',ctx);
