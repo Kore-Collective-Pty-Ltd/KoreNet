@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Retired runbook; historical implementation retained in retired/pg-scripts/rb_all_account_unification_orchestrator_001.py."""
+"""Retired runbook; historical implementation retained for provenance only."""
+
+RUNBOOK_ID = "RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
 
 raise RuntimeError(
-    "RETIRED (fail-closed): this runbook is provenance only and cannot run. "
-    "Rebuild against canonical Azure SQL with governed execution approval."
+    "RETIRED: PostgreSQL-era tool (fail-closed). "
+    "KoreNetProd (Azure SQL) is authoritative; a reviewed port and governed "
+    "execution approval are required before this runbook can execute."
 )
