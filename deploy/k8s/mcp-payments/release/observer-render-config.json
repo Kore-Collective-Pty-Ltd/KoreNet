@@ -1,0 +1,8 @@
+{
+  "payments_image": "korenetsacr.azurecr.io/mcp/payments@sha256:f50b024e23219e62a029a60128f555102effa48bebbd8289b33634868bcba6ef",
+  "gateway_image": "korenetsacr.azurecr.io/mcp/sovereign-gateway@sha256:1357090735901750d93dc67322d99557ac17b8525d081b4ddf07c209321f25bb",
+  "payments_client_id": "903b637d-c599-42d0-9ab5-cfed6bdafd44",
+  "api_scope": "api://korenet-api/transfers.read",
+  "payments_url": "https://mcp-payments.korenet.cloud/mcp",
+  "api_url": "https://api.korenet.cloud"
+}

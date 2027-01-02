@@ -1,0 +1,83 @@
+{
+  "amendmentVersion": "v1.33",
+  "amends": "config/blockchain/csrb-allocation-register.v1.json + v1.32 amendments",
+  "amendsMethod": "owner-directed ASWM Botswana Pula cash-grant allocation 2026-12-31",
+  "note": "African Sovereign Wealth Management Pty Ltd BWP cash grant hosted at the Bank of Botswana: EUR 1T declared, BWP 15,426,680,000,000 settlement amount at owner-selected EUR/BWP 15.426680 December 2026 monthly-average reference basis.",
+  "allocations": [
+    {
+      "id": "ALLOC-229",
+      "beneficiary": "African Sovereign Wealth Management Pty Ltd",
+      "beneficiaryRef": "config/beneficiaries/aswm-pty-ltd-beneficiary.yaml",
+      "attention": "Mr GE Serfontein",
+      "sovereignBeneficiary": "African Sovereign Wealth Management Pty Ltd / Bank of Botswana BWP grant vault",
+      "amount": "15426680000000",
+      "currency": "BWP",
+      "declaredAmount": {
+        "amount": "1000000000000",
+        "currency": "EUR"
+      },
+      "settlementAmount": {
+        "amount": "15426680000000",
+        "currency": "BWP"
+      },
+      "fxBasis": {
+        "pair": "EUR/BWP",
+        "rate": "15.426680",
+        "basis": "X_RATES_DECEMBER_2026_MONTHLY_AVERAGE_OWNER_SELECTED",
+        "note": "Declared reference conversion basis selected by the owner; not a bank dealing rate or executed FX confirmation."
+      },
+      "source": "CSRB",
+      "sourceVault": "KCSA-MASTER-VAULT-OMEGA777",
+      "destinationBank": "Bank of Botswana",
+      "destinationBic": "BBOTBWGX",
+      "destinationBankIdentifiers": {
+        "swiftBic": "BBOTBWGX",
+        "swiftBic11": "BBOTBWGXXXX",
+        "branchCode": "910167",
+        "physicalAddress": "17938 Khama Crescent, Gaborone, Botswana",
+        "postalAddress": "Private Bag 154, Gaborone, Botswana",
+        "iban": "NOT_APPLICABLE_BOTSWANA_DOES_NOT_USE_IBAN"
+      },
+      "beneficiaryBank": "African Sovereign Wealth",
+      "beneficiaryBic": "ASWMZAJJ",
+      "bankNodeId": "bank-of-botswana",
+      "beneficiaryBankNodeId": "asw",
+      "pairingId": "BAP-BBOTBWGX-KORE-BW-001",
+      "beneficiaryPairingId": "BAP-ASWMZAJJ-KORE-ZA-001",
+      "receivingVaultId": "M00LIQROOT-BOB-ASWM-BWP-GRANT-001",
+      "vaultDeclarationRef": "config/vaults/aswm-bob-bwp-grant-vault-declaration.yaml",
+      "purpose": "REFERENCE CASH GRANT FOR INVESTMENT PURPOSES",
+      "status": "AUTHORIZED_FOR_GOVERNED_DISBURSEMENT",
+      "vaultType": "sovereign",
+      "settlementRail": "USETTL + universal settlement",
+      "disbursementRunbookRef": "config/runbooks/RB-BANK-VAULT-FUND-001.yaml",
+      "notes": "Owner-directed 2026-12-31 cash grant allocation. Extraordinary registry-scale amount; not evidence of funds and not bank-confirmed. Bank of Botswana is a USETTL prospect only; no member admission, signed pairing, account issuance, runtime connectivity, posting receipt, TRN/UETR or settlement finality is evidenced. Requires separate vault creation/funding execution under exact confirmation phrase, signed approval envelope, PNR armed and kill-switch clear, plus beneficiary KYC/mandate evidence before external release.",
+      "operationsId": "OP-ALLOC229-ASWM-BWP-20261231-001"
+    }
+  ],
+  "execution": {
+    "state": "PREPARED_NOT_EXECUTED",
+    "requiredSequence": [
+      "Bank of Botswana USETTL admission or owner-approved admitted-member alternative",
+      "RB-BANK-VAULT-CREATE-001 for M00LIQROOT-BOB-ASWM-BWP-GRANT-001",
+      "RB-BANK-VAULT-FUND-001 for M00LIQROOT-BOB-ASWM-BWP-GRANT-001",
+      "USETTL node-desk crossing create/match/settle only after membership and runtime prerequisites are satisfied"
+    ],
+    "externalActivationRequires": [
+      "bank-signed pairing manifest",
+      "executed agreement",
+      "bank-issued/confirmed vault or nostro arrangement",
+      "runtime connectivity verification",
+      "beneficiary KYC/mandate evidence"
+    ],
+    "operationsId": "OP-ALLOC229-ASWM-BWP-20261231-001"
+  },
+  "seal": {
+    "version": "v1.33",
+    "status": "SEALED",
+    "note": "sealed per owner instruction 2026-12-31 (ASWM BWP cash grant at Bank of Botswana); sha256 over canonical JSON of all fields except seal",
+    "sealedAt": "2026-12-31T10:51:18Z",
+    "sealedBy": "devin-cli governed seal (owner directive)",
+    "sha256": "da4f9c5217dd3306f7e3d441fa9dc226d70ecea37ddfe3001184ff56191acc8c"
+  }
+}

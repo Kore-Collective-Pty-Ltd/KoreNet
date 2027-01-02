@@ -1,8 +1,12 @@
+using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Services;
 using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using Xunit;
 
 namespace KoreNet.API.Tests;
@@ -103,6 +107,47 @@ public class SigningApprovalPolicyTests
     }
 
     [Fact]
+    public void ApprovalVerifierRejectsIdenticalRsaKeysInDifferentPemEncodings()
+    {
+        using var agent = RSA.Create(2048);
+        using var portal = RSA.Create(2048);
+        var now = DateTime.UtcNow.AddSeconds(-1);
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, SigningApprovalPolicy.Agent),
+            new Claim(JwtRegisteredClaimNames.Iat, EpochTime.GetIntDate(now).ToString(CultureInfo.InvariantCulture),
+                ClaimValueTypes.Integer64),
+            new Claim("reason", "Synthetic read-only verification"),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new Claim("kind", "queue"),
+            new Claim("item", "synthetic-test-item"),
+            new Claim("revision", "synthetic-test-revision"),
+            new Claim("decision", "READ")
+        };
+        var token = new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+            issuer: SigningApprovalPolicy.Agent,
+            audience: "korenet-internal-approval",
+            claims: claims,
+            notBefore: now,
+            expires: now.AddSeconds(90),
+            signingCredentials: new SigningCredentials(new RsaSecurityKey(agent), SecurityAlgorithms.RsaSha256)));
+
+        var agentPem = agent.ExportSubjectPublicKeyInfoPem();
+        IConfiguration Trust(string? portalPem) => new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Signing:IronSheikhPublicKey"] = agentPem,
+                ["Signing:PortalPublicKey"] = portalPem
+            }).Build();
+
+        Assert.NotNull(SigningApprovalPolicy.Verify(Trust(portal.ExportSubjectPublicKeyInfoPem()), token, read: true));
+        Assert.NotNull(SigningApprovalPolicy.Verify(Trust(null), token, read: true));
+        Assert.Null(SigningApprovalPolicy.Verify(Trust(agentPem), token, read: true));
+        Assert.Null(SigningApprovalPolicy.Verify(Trust(agent.ExportRSAPublicKeyPem()), token, read: true));
+        Assert.Null(SigningApprovalPolicy.Verify(Trust("invalid-test-public-key"), token, read: true));
+    }
+
+    [Fact]
     public void ApprovalIsBoundToEscrowAndLeavesSignaturesEmpty()
     {
         var row = new EscrowSettlementEntity
@@ -123,5 +168,57 @@ public class SigningApprovalPolicyTests
         Assert.False(row.BankCreditConfirmed);
         row.Amount += .01m;
         Assert.Throws<InvalidOperationException>(() => SigningApprovalPolicy.Authority(row));
+    }
+
+
+    [Fact]
+    public void HumanEscrowOverrideRequiresIndependentRosterActor()
+    {
+        const string reviewer = "buddyf@korenet.cloud";
+        const string other = "guy@korenet.cloud";
+        var path = Path.GetTempFileName();
+        try
+        {
+            IConfiguration Roster(string? role, bool duplicate = false)
+            {
+                var entry = new { signerId = reviewer, role, entraObjectId = Guid.NewGuid().ToString() };
+                File.WriteAllText(path, JsonSerializer.Serialize(new
+                {
+                    signers = duplicate ? new[] { entry, entry } : new[] { entry }
+                }));
+                return new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    [EscrowSignerRoster.ConfigKey] = path
+                }).Build();
+            }
+
+            var row = new EscrowSettlementEntity
+            {
+                EscrowId = "synthetic-separation", Uetr = "synthetic-uetr",
+                Amount = 100m, Currency = "USD", TreasuryHoldId = "synthetic-hold",
+                FinalStatus = "INITIATED_AWAITING_BANK_CONFIRMATION"
+            };
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("treasury_support"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("legal_primary"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("dual"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("owner"), row, reviewer));
+            Assert.True(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null, true), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, other));
+
+            row.TreasurySignature = "synthetic-test-signature";
+            row.TreasurySignerName = "Reviewer <BUDDYF@KORENET.CLOUD>";
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, reviewer));
+            row.TreasurySignerName = "Unverified display name";
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster(null), row, reviewer));
+            row.TreasurySignerName = "Other <guy@korenet.cloud>";
+            Assert.True(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("treasury_support"), row, reviewer));
+            Assert.False(SigningApprovalPolicy.HumanEscrowOverrideAllowed(Roster("legal_primary"), row, reviewer));
+
+            Assert.Empty(row.LegalSignature);
+            Assert.False(row.BankCreditConfirmed);
+            Assert.True(SigningApprovalPolicy.Open(row));
+        }
+        finally { File.Delete(path); }
     }
 }
