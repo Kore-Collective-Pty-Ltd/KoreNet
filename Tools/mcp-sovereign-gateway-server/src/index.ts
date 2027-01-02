@@ -2236,7 +2236,7 @@ function createMcpServer(): McpServer {
       const [description, inputSchema, handler] = args;
       if (args.length === 3 && typeof description === 'string' &&
           inputSchema instanceof z.ZodObject && typeof handler === 'function') {
-        return Reflect.apply(mcpServer.registerTool, mcpServer,
+        return Reflect.apply(Reflect.get(mcpServer, 'registerTool' as string), mcpServer,
           [name, { description, inputSchema }, handler]);
       }
       return Reflect.apply(positionalTool, mcpServer, [name, ...args]);
