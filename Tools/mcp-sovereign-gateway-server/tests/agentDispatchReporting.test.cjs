@@ -9,7 +9,7 @@ const ctx = {
  toolResult:(...args)=>({decision:args[4],result:args[6]}), agentMailKey:()=> 'key',
  buildAgentMailValue:()=>({}), agentMailboxMessageId:()=> 'id',agentMailSlug:x=>x,
  agentMailboxPersisted:(operation)=>({persisted:true,value:operation()}),
- agentMailboxStore:{get:()=>null},agentDispatchIntentStore:{create:()=>({})},upsertAgentMailMessage:(_store,entry)=>({persisted:durable,record:{state:entry.state},duplicate:false}),AGENT_MAIL_NAMESPACE:'agent-mail',
+ agentMailboxStore:{get:()=>null},agentDispatchIntentStore:{create:()=>({})},upsertAgentMailMessage:(_store,entry)=>({persisted:entry.state==='DELIVERED'?durable:true,record:{state:entry.state},duplicate:false}),AGENT_MAIL_NAMESPACE:'agent-mail',
  CHATGPT_KOREID:'connector',questConfigured:()=>true,
  agentMailPost:async()=>{if(mail instanceof Error)throw mail;return {httpStatus:mail,payload:{}};},
  benjiiDelegateSignedRequest:async()=>{if(plan instanceof Error)throw plan;return {httpStatus:plan,payload:{status:'RESPONDED',dispatchedTo:'spoof',recipientAcknowledged:true,executionVerified:true,planId:'p'}};},
