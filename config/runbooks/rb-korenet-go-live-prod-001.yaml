@@ -5,6 +5,9 @@ runbookId: RB-KORENET-GO-LIVE-PROD-001
 title: KoreNet Production Go-Live (KORS Pipeline)
 version: "1.0.0"
 risk: CRITICAL
+registrationStatus: ACTIVE
+implementationStatus: READY
+executable: true
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORENET-GO-LIVE-PROD-001"
 
 phases:
