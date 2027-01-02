@@ -26,6 +26,11 @@ test('server names cannot inject URL syntax or another authority', () => {
     assert.throws(() => fleetMcpUrls(name, {}), /Invalid fleet MCP server name/);
 });
 
+test('bob is never a generic fleet target — dedicated mTLS executor only', () => {
+  assert.throws(() => fleetMcpUrls('bob', {}), /dedicated mTLS executor/);
+  assert.throws(() => fleetMcpUrls('bob', {FLEET_MCP_BOB_URL: 'http://mcp-bob:8080/mcp'}), /dedicated mTLS executor/);
+});
+
 test('payments uses the declared namespace without default fallback', () => {
   const url = 'http://mcp-payments.korenet-copilot.svc.cluster.local:8080/mcp';
   assert.deepEqual(fleetMcpUrls('payments', {}), [url]);
@@ -80,4 +85,10 @@ test('retired Postgres is diagnostic metadata, never an active SQL fallback', ()
   assert.equal(withDriveDiscovery(result),result);
   const already={mcpServers:[{server:'sql',description:'API-provided'}]};
   assert.equal(withDriveDiscovery(already),already);
+});
+
+ test('Benjii Prime requires an explicit MCP binding and never guesses a service', () => {
+  assert.throws(() => fleetMcpUrls('benjii-prime', {}), /BENJII_MCP_BINDING_REQUIRED/);
+  assert.throws(() => fleetMcpUrls('benjii-prime', {FLEET_MCP_BENJII_PRIME_URL:'  '}), /BENJII_MCP_BINDING_REQUIRED/);
+  assert.deepEqual(fleetMcpUrls('benjii-prime', {FLEET_MCP_BENJII_PRIME_URL:'https://adapter.example.invalid/mcp/'}), ['https://adapter.example.invalid/mcp']);
 });

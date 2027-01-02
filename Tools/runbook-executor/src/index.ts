@@ -379,6 +379,7 @@ import {
   POSTING_ROLLOUT_RUNBOOK_ID,
   MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
   MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID,
+  MCP_PAYMENTS_ROLLOUT_RUNBOOK_ID,
   MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID,
   WATCHDOG_ROLLOUT_RUNBOOK_ID,
   WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -7573,6 +7574,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Exact target korenet-copilot/mcp-sovereign-gateway only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /readyz verification (public ingress is mTLS client-cert gated), and automatic rollback.',
+  },
+  {
+    runbookId: MCP_PAYMENTS_ROLLOUT_RUNBOOK_ID,
+    title: 'Payments MCP Immutable Digest Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_PAYMENTS_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-PAYMENTS-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet-copilot/mcp-payments only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /readyz verification (public ingress is mTLS client-cert gated), and automatic rollback.',
   },
   {
     runbookId: MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
@@ -17178,6 +17202,7 @@ function createMcpServer(): McpServer {
       || runbookId === POSTING_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_SOVEREIGN_GATEWAY_ROLLOUT_RUNBOOK_ID
+      || runbookId === MCP_PAYMENTS_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID
       || runbookId === WATCHDOG_ROLLOUT_RUNBOOK_ID

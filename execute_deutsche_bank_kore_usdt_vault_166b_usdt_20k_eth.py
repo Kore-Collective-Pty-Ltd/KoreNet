@@ -49,6 +49,7 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+from credential_export_redaction import redact_wallet_key_material
 
 # ---------------------------------------------------------------------------
 # W13-B04 — durable payment idempotency guard + de-fabrication pass
@@ -139,7 +140,8 @@ def _w12_guard():
 def _w12_pid(endpoint, site, body):
     canon = _w12_json.dumps(
         {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
-        sort_keys=True, default=str,
+        sort_keys=True,
+        default=str,
     )
     digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
     return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
@@ -166,13 +168,16 @@ def _w12_finish(g, payment_id, instruction, outcome, detail=""):
 
 def _w12_requests_post():
     import requests as _w12_requests
+
     return _w12_requests.post
 
 
 def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     """Guarded POST preserving ``requests.post``/``session.post`` semantics."""
     s = str(url)
-    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    _send = _post_fn or (
+        _session.post if _session is not None else _w12_requests_post()
+    )
     if _W12_PASSTHROUGH_URL.search(s):
         return _send(url, **kwargs)
     try:
@@ -190,31 +195,49 @@ def _w12_post(url, _session=None, _post_fn=None, **kwargs):
     try:
         _resp = _send(url, **kwargs)
     except Exception as _exc:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"{type(_exc).__name__}: {_exc}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
         raise
     _code = getattr(_resp, "status_code", 0) or 0
     if _code >= 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_INDETERMINATE,
+            detail=f"HTTP {_code}",
+        )
     elif 400 <= _code < 500:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g, _pid, _instruction, _w12_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
     else:
-        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
-                    detail=f"HTTP {_code}")
+        _w12_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w12_idem.STATUS_ACKNOWLEDGED,
+            detail=f"HTTP {_code}",
+        )
     return _resp
 
 
 def _w12_put(url, **kwargs):
     """Guarded PUT (requests.put semantics)."""
     import requests as _w12_requests
+
     return _w12_post(url, _post_fn=_w12_requests.put, **kwargs)
 
 
 def _w12_patch(url, **kwargs):
     """Guarded PATCH (requests.patch semantics)."""
     import requests as _w12_requests
+
     return _w12_post(url, _post_fn=_w12_requests.patch, **kwargs)
 
 
@@ -227,6 +250,7 @@ def _w12_request(method, url, **kwargs):
     """
     m = str(method).upper()
     import requests as _w12_requests
+
     if m in ("GET", "HEAD", "OPTIONS"):
         return _w12_requests.request(method, url, **kwargs)
     _fn = getattr(_w12_requests, m.lower(), None)
@@ -263,18 +287,43 @@ def _w12_session_patch(sess, url, **kwargs):
 # phase/step bookkeeping that does not assert a funds outcome is left intact.
 # ---------------------------------------------------------------------------
 _W12_CLAIMED = {
-    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
-    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
-    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "SETTLED",
+    "SETTLED_T0",
+    "COMPLETED",
+    "POSTED",
+    "SPENDABLE",
+    "CREDITED",
+    "CONFIRMED",
+    "RELEASED",
+    "SUCCESS",
+    "NOSTRO_COMPLETED",
+    "FLASH_SETTLED",
+    "ACCC",
+    "FINAL",
+    "FINAL_AND_IRREVOCABLE",
+    "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
     # W14 additions — asserted outcomes the W12 set missed
-    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
-    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
-    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "IRREVOCABLE",
+    "SETTLED_IRREVOCABLE",
+    "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED",
+    "CREDIT_CONFIRMED",
+    "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED",
+    "COUNTERPARTY_CONFIRMED",
+    "FNB_CONFIRMED",
+    "BANK_CONFIRMED",
+    "BANK_FINAL",
+    "SETTLED_FUNDS",
+    "FUNDS_AVAILABLE",
     "BANK_ISSUED_PROOF_OF_PAYMENT",
-    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
-    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+    "ACSC",
+    "ACCEPTEDSETTLEMENTCOMPLETED",
+    "DEBITED",
+    "VERIFIED",
+    "AVAILABLE",
+    "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -307,9 +356,18 @@ def _w12_defabricate(obj, _path=""):
                 vu = v.upper()
                 kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
-                    t in ku for t in (
-                        "status", "state", "outcome", "result", "posting",
-                        "apo", "gpi", "desk", "finality", "settlement",
+                    t in ku
+                    for t in (
+                        "status",
+                        "state",
+                        "outcome",
+                        "result",
+                        "posting",
+                        "apo",
+                        "gpi",
+                        "desk",
+                        "finality",
+                        "settlement",
                     )
                 )
                 if vu in ("POSTED",):
@@ -321,26 +379,49 @@ def _w12_defabricate(obj, _path=""):
                 elif vu in ("RELEASED",):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
-                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
-                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
-                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
-                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                elif vu in (
+                    "SETTLED",
+                    "SETTLED_T0",
+                    "FLASH_SETTLED",
+                    "NOSTRO_COMPLETED",
+                    "ACCC",
+                    "FINAL_AND_IRREVOCABLE",
+                    "IRREVOCABLE",
+                    "SETTLED_IRREVOCABLE",
+                    "FORCE_SETTLED_IRREVOCABLE",
+                    "ACSC",
+                    "ACCEPTEDSETTLEMENTCOMPLETED",
+                    "DEBITED",
+                ):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED",
-                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
-                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
-                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
-                            "BANK_CONFIRMED", "BANK_FINAL",
-                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                elif vu in (
+                    "CREDITED",
+                    "CONFIRMED",
+                    "SETTLEMENT_CONFIRMED",
+                    "CREDIT_CONFIRMED",
+                    "PAYMENT_CONFIRMED",
+                    "TRANSFER_CONFIRMED",
+                    "COUNTERPARTY_CONFIRMED",
+                    "FNB_CONFIRMED",
+                    "BANK_CONFIRMED",
+                    "BANK_FINAL",
+                    "BANK_ISSUED_PROOF_OF_PAYMENT",
+                ):
                     obj[k] = "UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
-                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                elif vu in (
+                    "COMPLETED",
+                    "SUCCESS",
+                    "FINAL",
+                    "TRANSFER_COMPLETE",
+                    "VERIFIED",
+                    "AVAILABLE",
+                    "ACKNOWLEDGED",
+                ):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
                     # key — local phase COMPLETED/VERIFIED stays honest
@@ -362,6 +443,7 @@ def _w12_defabricate(obj, _path=""):
             _w12_defabricate(item, _path)
         return obj
     return obj
+
 
 results = {}
 
@@ -707,18 +789,18 @@ class DeutscheBankKoreUSDTVaultCreator:
 
         try:
             if method == "POST":
-                response = _w12_session_post(self.session, 
-                    url, json=payload, headers=headers, timeout=120
+                response = _w12_session_post(
+                    self.session, url, json=payload, headers=headers, timeout=120
                 )
             elif method == "GET":
                 response = self.session.get(url, headers=headers, timeout=60)
             elif method == "PUT":
-                response = _w12_session_put(self.session, 
-                    url, json=payload, headers=headers, timeout=60
+                response = _w12_session_put(
+                    self.session, url, json=payload, headers=headers, timeout=60
                 )
             else:
-                response = _w12_session_post(self.session, 
-                    url, json=payload, headers=headers, timeout=120
+                response = _w12_session_post(
+                    self.session, url, json=payload, headers=headers, timeout=120
                 )
 
             if response.status_code in [200, 201]:
@@ -1301,7 +1383,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             print(f"\n   KoreSafe Wallet {i}:")
             print(f"      Wallet ID: {wallet_id}")
             print(f"      Address: {wallet_address}")
-            print(f"      Private Key: {wallet_private_key}")
+            print("      Private Key: NOT EXPORTED")
             print(f"      Key Vault Ref: {key_vault_ref}")
             print(f"      All Integrations: ENABLED")
             print(f"      All Security Features: ENABLED")
@@ -1435,7 +1517,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 ["USDT Balance", f"{VAULT_CONFIG['usdt_balance']:,.2f} USDT (ERC20)"],
                 ["ETH Balance", f"{VAULT_CONFIG['eth_balance']:,.4f} ETH"],
                 ["ETH Wallet Address", self.eth_wallet_address],
-                ["ETH Private Key", self.eth_private_key],
+                ["ETH Private Key", "NOT EXPORTED"],
                 ["Escrow ID", self.escrow_id or "N/A"],
                 ["Escrow Contract", self.escrow_contract_address or "N/A"],
                 ["Blockchain Anchor", self.blockchain_anchor_id or "N/A"],
@@ -1466,7 +1548,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                     ["Wallet ID", wallet["wallet_id"]],
                     ["Wallet Name", wallet["wallet_name"]],
                     ["Address", wallet["address"]],
-                    ["Private Key", wallet["private_key"]],
+                    ["Private Key", "NOT EXPORTED"],
                     ["Network", wallet["network"]],
                     ["Key Vault Ref", wallet["key_vault_reference"]],
                     ["STP Enabled", "UNVERIFIED"],
@@ -1546,7 +1628,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 )
                 f.write(f"ETH Balance: {VAULT_CONFIG['eth_balance']:,.4f} ETH\n")
                 f.write(f"ETH Wallet Address: {self.eth_wallet_address}\n")
-                f.write(f"ETH Private Key: {self.eth_private_key}\n")
+                f.write("ETH Private Key: NOT EXPORTED\n")
                 f.write(f"Escrow ID: {self.escrow_id or 'N/A'}\n")
                 f.write(f"Escrow Contract: {self.escrow_contract_address or 'N/A'}\n")
                 f.write(f"Blockchain Anchor: {self.blockchain_anchor_id or 'N/A'}\n\n")
@@ -1557,7 +1639,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                     f.write(f"Wallet ID: {wallet['wallet_id']}\n")
                     f.write(f"Wallet Name: {wallet['wallet_name']}\n")
                     f.write(f"Address: {wallet['address']}\n")
-                    f.write(f"Private Key: {wallet['private_key']}\n")
+                    f.write("Private Key: NOT EXPORTED\n")
                     f.write(f"Network: {wallet['network']}\n")
                     f.write(f"Key Vault Ref: {wallet['key_vault_reference']}\n")
                     f.write("All Integrations: ENABLED\n")
@@ -1631,12 +1713,12 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   Vault ID: {self.vault_id}")
         print(f"   Vault Name: {VAULT_CONFIG['vault_name']}")
         print(f"   ETH Wallet Address: {self.eth_wallet_address}")
-        print(f"   ETH Private Key: {self.eth_private_key}")
+        print("   ETH Private Key: NOT EXPORTED")
         print(
             f"   Key Vault Reference: koreconfigsa/secrets/ETH-PRIVATE-KEY-{self.vault_id}"
         )
         print("=" * 100)
-        print("   WARNING: Store this private key securely!")
+        print("   Managed key custody must be verified independently.")
         print("   This key provides full control over the ETH wallet.")
         print("=" * 100)
 
@@ -1674,7 +1756,7 @@ class DeutscheBankKoreUSDTVaultCreator:
 
         print("\nETH WALLET:")
         print(f"   Address: {self.eth_wallet_address}")
-        print(f"   Private Key: {self.eth_private_key}")
+        print("   Private Key: NOT EXPORTED")
 
         print("\nBLOCKCHAIN & ESC INTEGRATION:")
         print(f"   Escrow ID: {self.escrow_id}")
@@ -1690,7 +1772,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             print(f"   Wallet {i}:")
             print(f"      ID: {wallet['wallet_id']}")
             print(f"      Address: {wallet['address']}")
-            print(f"      Private Key: {wallet['private_key']}")
+            print("      Private Key: NOT EXPORTED")
             print(f"      All Integrations: ENABLED")
 
         print("\nADDITIONAL INTEGRATIONS:")
@@ -1727,59 +1809,63 @@ class DeutscheBankKoreUSDTVaultCreator:
         # Save results to JSON file
         output_file = f"kore_usdt_vault_creation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, "w") as f:
-            json.dump(_w12_defabricate(
-                {
-                    "operation_kore_id": self.operation_kore_id,
-                    "vault_id": self.vault_id,
-                    "vault_name": VAULT_CONFIG["vault_name"],
-                    "account_number": self.account_number,
-                    "bank": DEUTSCHE_BANK_CONFIG,
-                    "balances": {
-                        "usdt": VAULT_CONFIG["usdt_balance"],
-                        "eth": VAULT_CONFIG["eth_balance"],
-                    },
-                    "drawdown_transactions": {
-                        "usdt": self.usdt_drawdown_tx_hash,
-                        "eth": self.eth_drawdown_tx_hash,
-                    },
-                    "eth_wallet": {
-                        "address": self.eth_wallet_address,
-                        "private_key": self.eth_private_key,
-                    },
-                    "blockchain_escrow": {
-                        "escrow_id": self.escrow_id,
-                        "contract_address": self.escrow_contract_address,
-                        "anchor_hash": self.escrow_anchor_hash,
-                        "blockchain_anchor_id": self.blockchain_anchor_id,
-                        "blockchain_tx_hash": self.blockchain_tx_hash,
-                        "blockchain_integration_enabled": True,
-                        "escrow_smart_contract_enabled": True,
-                    },
-                    "koresafe_wallets": self.koresafe_wallets,
-                    "additional_integrations": {
-                        "stp_enabled": True,
-                        "ledger_sync_enabled": True,
-                        "exodus_enabled": True,
-                        "ledger_nano_x_enabled": True,
-                        "blockchain_enabled": True,
-                        "korebridge_enabled": True,
-                        "koreguard_security_enabled": True,
-                        "koreid_authentication_enabled": True,
-                        "korepulse_visibility_enabled": True,
-                        "koreoracle_enabled": True,
-                        "koresettlement_enabled": True,
-                        "korerouter_enabled": True,
-                        "koremesh_enabled": True,
-                        "koretunnel_enabled": True,
-                    },
-                    "pdf_documentation": {
-                        "pdf_path": self.pdf_output_path,
-                        "generated": True,
-                    },
-                    "integration_tags": INTEGRATION_TAGS,
-                    "results": self.results,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }),
+            json.dump(
+                _w12_defabricate(
+                    redact_wallet_key_material(
+                        {
+                            "operation_kore_id": self.operation_kore_id,
+                            "vault_id": self.vault_id,
+                            "vault_name": VAULT_CONFIG["vault_name"],
+                            "account_number": self.account_number,
+                            "bank": DEUTSCHE_BANK_CONFIG,
+                            "balances": {
+                                "usdt": VAULT_CONFIG["usdt_balance"],
+                                "eth": VAULT_CONFIG["eth_balance"],
+                            },
+                            "drawdown_transactions": {
+                                "usdt": self.usdt_drawdown_tx_hash,
+                                "eth": self.eth_drawdown_tx_hash,
+                            },
+                            "eth_wallet": {
+                                "address": self.eth_wallet_address,
+                                "private_key": self.eth_private_key,
+                            },
+                            "blockchain_escrow": {
+                                "escrow_id": self.escrow_id,
+                                "contract_address": self.escrow_contract_address,
+                                "anchor_hash": self.escrow_anchor_hash,
+                                "blockchain_anchor_id": self.blockchain_anchor_id,
+                                "blockchain_tx_hash": self.blockchain_tx_hash,
+                                "blockchain_integration_enabled": True,
+                                "escrow_smart_contract_enabled": True,
+                            },
+                            "koresafe_wallets": self.koresafe_wallets,
+                            "additional_integrations": {
+                                "stp_enabled": True,
+                                "ledger_sync_enabled": True,
+                                "exodus_enabled": True,
+                                "ledger_nano_x_enabled": True,
+                                "blockchain_enabled": True,
+                                "korebridge_enabled": True,
+                                "koreguard_security_enabled": True,
+                                "koreid_authentication_enabled": True,
+                                "korepulse_visibility_enabled": True,
+                                "koreoracle_enabled": True,
+                                "koresettlement_enabled": True,
+                                "korerouter_enabled": True,
+                                "koremesh_enabled": True,
+                                "koretunnel_enabled": True,
+                            },
+                            "pdf_documentation": {
+                                "pdf_path": self.pdf_output_path,
+                                "generated": True,
+                            },
+                            "integration_tags": INTEGRATION_TAGS,
+                            "results": self.results,
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                        }
+                    )
+                ),
                 f,
                 indent=2,
             )
