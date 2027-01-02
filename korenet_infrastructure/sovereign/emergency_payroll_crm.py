@@ -134,9 +134,16 @@ def resolve_crm_service_key(env: Optional[Dict[str, str]] = None) -> str:
             )
             if proc.returncode != 0 or not (proc.stdout or "").strip():
                 continue
-            decoded = base64.b64decode(proc.stdout.strip()).decode("utf-8", errors="ignore").strip()
+            decoded = (
+                base64.b64decode(proc.stdout.strip())
+                .decode("utf-8", errors="ignore")
+                .strip()
+            )
             if decoded:
-                logger.info("CRM service key resolved from kubectl secret korenet-secrets/%s", ns)
+                logger.info(
+                    "CRM service key resolved from kubectl secret korenet-secrets/%s",
+                    ns,
+                )
                 return decoded
     except Exception as exc:
         logger.warning("kubectl CRM key lookup failed: %s", exc)
@@ -302,18 +309,26 @@ class EmergencyPayrollCrmClient:
 
     def endpoint(self) -> str:
         return (
-            self._env.get("PnrEmergencyPayroll:CrmApiEndpoint")
-            or self._env.get("CRM_API_ENDPOINT")
-            or self._env.get("Escalation:Crm:CrmApiEndpoint")
-            or "https://crm.korenet.cloud/api/v1"
-        ).strip().rstrip("/")
+            (
+                self._env.get("PnrEmergencyPayroll:CrmApiEndpoint")
+                or self._env.get("CRM_API_ENDPOINT")
+                or self._env.get("Escalation:Crm:CrmApiEndpoint")
+                or "https://crm.korenet.cloud/api/v1"
+            )
+            .strip()
+            .rstrip("/")
+        )
 
     def payroll_api_base(self) -> str:
         explicit = (
-            self._env.get("CRM_PAYROLL_API_BASE")
-            or self._env.get("PnrEmergencyPayroll:CrmPayrollApiBase")
-            or ""
-        ).strip().rstrip("/")
+            (
+                self._env.get("CRM_PAYROLL_API_BASE")
+                or self._env.get("PnrEmergencyPayroll:CrmPayrollApiBase")
+                or ""
+            )
+            .strip()
+            .rstrip("/")
+        )
         if explicit:
             return explicit
         base = self.endpoint()
@@ -327,7 +342,11 @@ class EmergencyPayrollCrmClient:
     def require_success(self) -> bool:
         if not self.is_configured():
             return False
-        return self._env.get("PAYROLL_REQUIRE_CRM", "1").strip().lower() in ("1", "true", "yes")
+        return self._env.get("PAYROLL_REQUIRE_CRM", "1").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+        )
 
     def _resolve_page_size(
         self,
@@ -364,7 +383,9 @@ class EmergencyPayrollCrmClient:
 
         while True:
             query = f"status={status_filter}&limit={page_size}&page={page}"
-            ok, data, detail = self._http_get(f"/api/payroll?{query}", base=self.payroll_api_base())
+            ok, data, detail = self._http_get(
+                f"/api/payroll?{query}", base=self.payroll_api_base()
+            )
             if not ok:
                 raise RuntimeError(f"CRM payroll fetch failed: {detail}")
 
@@ -378,7 +399,8 @@ class EmergencyPayrollCrmClient:
             page += 1
 
         mapped = [
-            crm_payroll_row_to_roster_line(row, default_ssi_zar=default_ssi_zar) for row in all_rows
+            crm_payroll_row_to_roster_line(row, default_ssi_zar=default_ssi_zar)
+            for row in all_rows
         ]
         payable = [e for e in mapped if e.get("payable")]
         exec_rows = payable if payable_only else mapped
@@ -401,7 +423,9 @@ class EmergencyPayrollCrmClient:
             base=self.payroll_api_base(),
         )
         if not ok:
-            logger.warning("CRM full-profile fetch failed for %s: %s", employee_id, detail)
+            logger.warning(
+                "CRM full-profile fetch failed for %s: %s", employee_id, detail
+            )
             return None
         return data if isinstance(data, dict) else None
 
@@ -420,9 +444,7 @@ class EmergencyPayrollCrmClient:
         }
         # W14: card provisioning issues value (amount_usd) — durable claim first.
         sorted_ids = sorted(str(x) for x in employee_ids)
-        leg_id = _stable_leg_id(
-            "EPR-CARDPROV", sorted_ids, amount_usd, "KOREONE-BLACK"
-        )
+        leg_id = _stable_leg_id("EPR-CARDPROV", sorted_ids, amount_usd, "KOREONE-BLACK")
         instruction = {
             "op": "crm_payroll_card_provision",
             "employee_ids": sorted_ids,
@@ -439,7 +461,12 @@ class EmergencyPayrollCrmClient:
         )
         if _mode in ("GUARD_UNAVAILABLE", "IDEMPOTENT_BLOCKED"):
             logger.warning("CRM card provision refused: %s", detail)
-            return {"success": False, "detail": detail, "provisioned": [], "mode": _mode}
+            return {
+                "success": False,
+                "detail": detail,
+                "provisioned": [],
+                "mode": _mode,
+            }
         if not ok:
             logger.warning("CRM card provision failed: %s", detail)
             return {"success": False, "detail": detail, "provisioned": []}
@@ -487,9 +514,7 @@ class EmergencyPayrollCrmClient:
             # W14: sovereign-stack activation loads card value + Fabric sync —
             # each chunk is a separate claimed leg (stable per employee set).
             chunk_sorted = sorted(chunk)
-            leg_id = _stable_leg_id(
-                "EPR-CARDSTACK", chunk_sorted, actor, bool(dry_run)
-            )
+            leg_id = _stable_leg_id("EPR-CARDSTACK", chunk_sorted, actor, bool(dry_run))
             instruction = {
                 "op": "crm_payroll_card_activate_sovereign_stack",
                 "employee_ids": chunk_sorted,
@@ -663,7 +688,9 @@ class EmergencyPayrollCrmClient:
         }
         if not self.is_configured():
             self._write_local_case(f"{runbook_id}-final", payload)
-            return CrmSyncResult(success=True, case_id=case_id, detail="local update", mode="LOCAL")
+            return CrmSyncResult(
+                success=True, case_id=case_id, detail="local update", mode="LOCAL"
+            )
 
         ok, data, detail = self._post_emergency_case_update(case_id, payload)
         return CrmSyncResult(
@@ -713,12 +740,15 @@ class EmergencyPayrollCrmClient:
                 case_id=runbook_id,
             )
         emp_ids = sorted(
-            str(e.get("employeeId") or e.get("employee_id") or e.get("beneficiaryId") or "")
+            str(
+                e.get("employeeId")
+                or e.get("employee_id")
+                or e.get("beneficiaryId")
+                or ""
+            )
             for e in employee_payments
         )
-        leg_id = _stable_leg_id(
-            "EPR-SYNCSETTLE", runbook_id, emp_ids, payroll_run_date
-        )
+        leg_id = _stable_leg_id("EPR-SYNCSETTLE", runbook_id, emp_ids, payroll_run_date)
         instruction = {
             "op": "crm_payroll_sync_settlement",
             "runbookId": runbook_id,
@@ -741,12 +771,16 @@ class EmergencyPayrollCrmClient:
         last_detail = ""
         statuses: List[int] = []
         for path in paths:
-            ok, data, detail, status = self._http_post_status(path, payload, base=self.payroll_api_base())
+            ok, data, detail, status = self._http_post_status(
+                path, payload, base=self.payroll_api_base()
+            )
             if ok:
                 sync = data.get("paymentSync") or data
                 updated = int(sync.get("updated") or 0)
                 idem.finish_leg(
-                    guard, leg_id, instruction,
+                    guard,
+                    leg_id,
+                    instruction,
                     idem.STATUS_ACKNOWLEDGED,
                     detail=(detail or f"updated {updated} payment rows")[:200],
                 )
@@ -776,14 +810,18 @@ class EmergencyPayrollCrmClient:
             mode="API_FAILED",
         )
 
-    def _post_emergency_case(self, payload: Dict[str, Any]) -> tuple[bool, Dict[str, Any], str]:
+    def _post_emergency_case(
+        self, payload: Dict[str, Any]
+    ) -> tuple[bool, Dict[str, Any], str]:
         paths = (
             "/api/payroll/emergency-case",
             "/api/v1/cases/emergency-payroll",
         )
         last_detail = ""
         for path in paths:
-            ok, data, detail = self._http_post(path, payload, base=self.payroll_api_base())
+            ok, data, detail = self._http_post(
+                path, payload, base=self.payroll_api_base()
+            )
             if ok:
                 return True, data, detail
             last_detail = detail
@@ -798,7 +836,9 @@ class EmergencyPayrollCrmClient:
         )
         last_detail = ""
         for path in paths:
-            ok, data, detail = self._http_post(path, payload, base=self.payroll_api_base())
+            ok, data, detail = self._http_post(
+                path, payload, base=self.payroll_api_base()
+            )
             if ok:
                 return True, data, detail
             last_detail = detail
@@ -835,7 +875,12 @@ class EmergencyPayrollCrmClient:
             return False, {}, str(exc)
 
     def _http_post(
-        self, path: str, body: Dict[str, Any], *, base: Optional[str] = None, timeout: int = 120
+        self,
+        path: str,
+        body: Dict[str, Any],
+        *,
+        base: Optional[str] = None,
+        timeout: int = 120,
     ) -> tuple[bool, Dict[str, Any], str]:
         ok, data, detail, _status = self._http_post_status(
             path, body, base=base, timeout=timeout
@@ -843,7 +888,12 @@ class EmergencyPayrollCrmClient:
         return ok, data, detail
 
     def _http_post_status(
-        self, path: str, body: Dict[str, Any], *, base: Optional[str] = None, timeout: int = 120
+        self,
+        path: str,
+        body: Dict[str, Any],
+        *,
+        base: Optional[str] = None,
+        timeout: int = 120,
     ) -> tuple[bool, Dict[str, Any], str, int]:
         """POST returning (ok, data, detail, http_status). status=0 on transport error."""
         root = (base or self.endpoint()).rstrip("/")
@@ -897,9 +947,7 @@ class EmergencyPayrollCrmClient:
             guard, payment_id, instruction, channel=channel
         )
         if claim is None or getattr(claim, "status", None) != "proceed":
-            cdetail = (
-                getattr(claim, "detail", "") or claim_err or "claim not proceed"
-            )
+            cdetail = getattr(claim, "detail", "") or claim_err or "claim not proceed"
             return (
                 False,
                 {},
@@ -914,7 +962,9 @@ class EmergencyPayrollCrmClient:
         return ok, data, detail, "API"
 
     def _write_local_case(self, key: str, payload: Dict[str, Any]) -> None:
-        root = self._env.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "deployments/sovereign_evidence")
+        root = self._env.get(
+            "KORENET_SOVEREIGN_EVIDENCE_DIR", "deployments/sovereign_evidence"
+        )
         path = os.path.join(root, "emergency_payroll_crm", f"{key}.json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
