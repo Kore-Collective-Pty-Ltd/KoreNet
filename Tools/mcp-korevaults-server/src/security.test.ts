@@ -82,3 +82,17 @@ describe('createBearerTokenProvider', () => {
     expect(calls).toBe(3);
   });
 });
+it('evicts only the rejected cached token without retrying a request', async () => {
+  let calls = 0;
+  const acquire = createBearerTokenProvider({
+    getToken: async () => ({ token: String(++calls), expiresOnTimestamp: 900_000 }),
+  }, 'test-scope', () => 100_000);
+  const first = await acquire();
+  acquire.invalidate(first);
+  expect(calls).toBe(1);
+  const second = await acquire();
+  expect(second).not.toBe(first);
+  acquire.invalidate(first);
+  expect(await acquire()).toBe(second);
+  expect(calls).toBe(2);
+});
