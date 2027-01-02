@@ -1,6 +1,6 @@
 import { operatorPayment } from './paymentExecution.js';
 import { invokePaymentOnce } from './paymentTransport.js';
-import { fleetMcpUrls, withDriveDiscovery } from './fleetBindings';
+import { fleetMcpUrls, withDriveDiscovery, withBenjiiDiscovery, BENJII_MCP_CANONICAL_URL } from './fleetBindings';
 import { createSessionfulMcpHandler } from './hubSessions.js';
 import { prepareHubToolPalette } from './hubToolPalette.js';
 import { validateKsscpMemberRows } from './ksscpRegistryContract.js';
@@ -464,8 +464,12 @@ function fleetMcpUrl(server: string): string {
   return fleetMcpUrls(server)[0];
 }
 
-async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string, signal?: AbortSignal): Promise<{ payload: unknown; sessionId?: string }> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(authorization ? { Authorization: authorization } : chatGptIdentityHeaders(Buffer.from(JSON.stringify(body)))) };
+async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, authorization?: string, signal?: AbortSignal, questCorrelationId?: string): Promise<{ payload: unknown; sessionId?: string }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(questCorrelationId ? {} : authorization ? { Authorization: authorization } : chatGptIdentityHeaders(Buffer.from(JSON.stringify(body)))) };
+  if (questCorrelationId) {
+    if (url !== BENJII_MCP_CANONICAL_URL || !questConfigured()) throw new Error('BENJII_MCP_TRUST_REQUIRED');
+    Object.assign(headers, questSignedHeaders(Buffer.from(JSON.stringify(body)), questCorrelationId), { Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-03-26' });
+  }
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: signal ?? AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
@@ -480,15 +484,29 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string, auth
 async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
   url = url ?? fleetMcpUrl(server);
   const auth = server === 'payments' ? await observerAuthorization(callerContext.getStore(), url) : undefined;
+  const benjii = server === 'benjii-prime';
+  if (benjii) {
+    const caller = callerContext.getStore();
+    const scopes = String(caller?.verifiedClaims?.scp ?? '').split(/\s+/);
+    if (caller?.authenticationMethod !== 'entra-oauth' || !scopes.includes('KoreNet.Read') ||
+        !questConfigured() || BENJII_AGENT_ID !== 'mcp-sovereign-gateway' ||
+        url !== BENJII_MCP_CANONICAL_URL) throw new Error('BENJII_MCP_AUTHORIZATION_REQUIRED');
+  }
+  const questCorr = benjii ? correlationId : undefined;
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
-    params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
-  }, undefined, auth);
+    params: { protocolVersion: benjii ? '2025-03-26' : '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
+  }, undefined, auth, undefined, questCorr);
+  if (benjii) {
+    const initialized = (init.payload as { result?: { serverInfo?: { name?: string }; protocolVersion?: string } })?.result;
+    if (initialized?.serverInfo?.name !== 'benjii-prime' ||
+        initialized.protocolVersion !== '2025-03-26' || init.sessionId) throw new Error('BENJII_MCP_INITIALIZATION_UNVERIFIED');
+  }
   const sid = init.sessionId;
   // Stateless servers return no session id — they take calls directly
   // without notifications/initialized (e.g. mcp-vectormesh).
   if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid, auth);
-  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth);
+  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid, auth, undefined, questCorr);
   return result.payload;
 }
 
@@ -600,8 +618,8 @@ function adminDeps(): AdminDeps {
 }
 
 async function discoverGateway(correlationId: string) {
-  const catalogue = withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, correlationId),
-    REST_FLEET['m365.onedrive_drive']?.server);
+  const catalogue = withBenjiiDiscovery(withDriveDiscovery(await gatewayRequest('GET', '/api/v1/mcp', null, correlationId),
+    REST_FLEET['m365.onedrive_drive']?.server));
   // One stateless list. An older replica may reject it, in which case the
   // API catalogue remains intact and the observation is unverified.
   const observed = await withGoLiveDiscovery(catalogue, correlationId, async signal => {
