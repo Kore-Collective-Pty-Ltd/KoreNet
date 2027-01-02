@@ -3,6 +3,7 @@
 This transformation is for export copies only. It does not create, rotate,
 recover, validate or store a wallet key.
 """
+
 from __future__ import annotations
 
 import re

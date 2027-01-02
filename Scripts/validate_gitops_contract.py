@@ -158,19 +158,28 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
         value = str(parameter.get("value", ""))
         chart_name, separator, values_path = name.partition(".")
         values_file = chart_path / "charts" / chart_name / "values.yaml"
-        # Overrides may address a subchart or an umbrella-native template.
-        # A missing subchart is not proof that an umbrella value is absent.
+        if not separator:
+            findings.append(
+                Finding(
+                    "gitops.override-resolves",
+                    "FAIL",
+                    f"{name}: chart values not found",
+                )
+            )
+            continue
         resolved = False
-        if separator and values_file.is_file():
+        if values_file.is_file():
             try:
                 _get_path(_load_yaml(values_file), values_path)
                 resolved = True
             except KeyError:
                 pass
 
+        # Parent-chart templates can consume values without a child chart.
+        # Resolve the exact full path in the umbrella before rejecting it.
         if not resolved:
             umbrella_values_file = chart_path / "values.yaml"
-            if separator and umbrella_values_file.is_file():
+            if umbrella_values_file.is_file():
                 try:
                     _get_path(_load_yaml(umbrella_values_file), name)
                     resolved = True

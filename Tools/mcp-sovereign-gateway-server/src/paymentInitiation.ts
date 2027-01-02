@@ -68,12 +68,16 @@ export async function observerAuthorization(caller: CallerIdentity | undefined, 
   const c = caller?.verifiedClaims;
   const assertion = assertions.getStore();
   const target = process.env.FLEET_MCP_PAYMENTS_URL?.replace(/\/+$/, '');
-  const client = uuid.parse(process.env.ENTRA_CLIENT_ID);
-  const audience = uuid.parse(process.env.PAYMENTS_MCP_CLIENT_ID);
+  const gateway = uuid.safeParse(process.env.ENTRA_CLIENT_ID);
+  const payments = uuid.safeParse(process.env.PAYMENTS_MCP_CLIENT_ID);
+  if (!gateway.success) throw Error('Payments observer unavailable: invalid or missing ENTRA_CLIENT_ID');
+  if (!payments.success) throw Error('Payments observer unavailable: invalid or missing PAYMENTS_MCP_CLIENT_ID');
+  const client = gateway.data;
+  const audience = payments.data;
   const file = process.env.AZURE_FEDERATED_TOKEN_FILE;
   const now = Math.floor(Date.now() / 1000);
   if (!target || target !== url || !/^https:\/\/[a-z0-9.-]+(:[0-9]+)?\/mcp$/i.test(target) ||
-      client === audience || !file || !assertion || caller?.authenticationMethod !== 'entra-oauth' ||
+      client.toLowerCase() === audience.toLowerCase() || !file || !assertion || caller?.authenticationMethod !== 'entra-oauth' ||
       !c || c.idtyp === 'app' || !uuid.safeParse(c.oid).success ||
       typeof c.tid !== 'string' || !uuid.safeParse(c.tid).success || c.tid !== process.env.ENTRA_TENANT_ID ||
       typeof c.scp !== 'string' || !c.scp.split(' ').includes('KoreNet.Read') ||

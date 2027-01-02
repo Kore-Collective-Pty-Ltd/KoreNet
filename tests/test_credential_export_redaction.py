@@ -1,4 +1,5 @@
 """Exercise the credential export boundary without importing an executor."""
+
 from credential_export_redaction import redact_wallet_key_material
 
 
@@ -23,7 +24,10 @@ def test_redacts_nested_wallet_keys_without_mutating_original():
     assert result["results"]["public_key"] == "fixture-public-value"
     assert result["results"]["anchor_hash"] == "fixture-hash"
     assert original["eth_wallet"]["private_key"] == "fixture-only-key-material"
-    assert original["results"]["wallets"][0]["ETH-Private-Key"] == "fixture-only-nested-key"
+    assert (
+        original["results"]["wallets"][0]["ETH-Private-Key"]
+        == "fixture-only-nested-key"
+    )
 
 
 def test_empty_and_already_redacted_values():
