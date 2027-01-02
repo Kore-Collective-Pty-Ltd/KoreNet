@@ -184,9 +184,9 @@ def test_portal_shadow_plan_refuses_live_crm_target():
 
 
 def test_portal_module_contains_no_live_crm_write_statement():
-    lowered = (CRM_ROOT / "shadow_payment_projection.py").read_text(
-        encoding="utf-8"
-    ).lower()
+    lowered = (
+        (CRM_ROOT / "shadow_payment_projection.py").read_text(encoding="utf-8").lower()
+    )
     for verb in ("insert into ", "update ", "delete from "):
         assert f"{verb}{LIVE_CRM_TABLE}" not in lowered
     # No execution surface at all: it renders statements, it never runs them.
@@ -512,7 +512,7 @@ def test_asyncpg_crm_reader_issues_only_the_read_only_select():
                 }
             ]
 
-    reader = shadow_portal.AsyncpgCrmPaymentReader(CrmConnection())
+    reader = shadow_portal.AsyncSqlCrmPaymentReader(CrmConnection())
     asyncio.run(reader.load(correlation_id="cid-read"))
 
     assert issued == [CRM_PAYMENTS_READ_SQL]
@@ -537,7 +537,7 @@ def test_asyncpg_crm_reader_quarantines_inexact_amount():
                 }
             ]
 
-    reader = shadow_portal.AsyncpgCrmPaymentReader(CrmConnection())
+    reader = shadow_portal.AsyncSqlCrmPaymentReader(CrmConnection())
     asyncio.run(reader.load(correlation_id="cid-q", causation_id="cause-q"))
 
     assert reader.records() == []

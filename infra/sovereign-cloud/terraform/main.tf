@@ -144,40 +144,28 @@ resource "azurerm_redis_cache" "redis" {
   tags                          = local.tags
 }
 
-# -- PostgreSQL Flexible Server (Entra-only, passwordless) ---------------------
-resource "azurerm_postgresql_flexible_server" "pg" {
-  name                          = "${var.name_prefix}-pg-${local.unique}"
-  location                      = azurerm_resource_group.this.location
-  resource_group_name           = azurerm_resource_group.this.name
-  version                       = "16"
-  storage_mb                    = 131072
-  sku_name                      = "GP_Standard_D2ds_v5"
-  backup_retention_days         = 35
-  geo_redundant_backup_enabled  = true
-  zone                          = "1"
+# -- Azure SQL (Entra-only, passwordless) --------------------------------------
+resource "azurerm_mssql_server" "sql" {
+  name                         = "${var.name_prefix}-sql-${local.unique}"
+  location                     = azurerm_resource_group.this.location
+  resource_group_name          = azurerm_resource_group.this.name
+  version                      = "12.0"
+  minimum_tls_version          = "1.2"
 
-  authentication {
-    active_directory_auth_enabled = true
-    password_auth_enabled         = false
-    tenant_id                     = var.tenant_id
+  azuread_administrator {
+    login_username              = var.aad_admin_name
+    object_id                   = var.aad_admin_object_id
+    tenant_id                   = var.tenant_id
+    azuread_authentication_only = true
   }
   tags = local.tags
 }
 
-resource "azurerm_postgresql_flexible_server_active_directory_administrator" "admin" {
-  server_name         = azurerm_postgresql_flexible_server.pg.name
-  resource_group_name = azurerm_resource_group.this.name
-  tenant_id           = var.tenant_id
-  object_id           = var.aad_admin_object_id
-  principal_name      = var.aad_admin_name
-  principal_type      = "Group"
-}
-
-resource "azurerm_postgresql_flexible_server_database" "korenet" {
+resource "azurerm_mssql_database" "korenet" {
   name      = "korenet"
-  server_id = azurerm_postgresql_flexible_server.pg.id
-  charset   = "UTF8"
-  collation = "en_US.utf8"
+  server_id = azurerm_mssql_server.sql.id
+  sku_name  = "GP_Gen5_2"
+  tags      = local.tags
 }
 
 # -- Azure OpenAI (chat + embeddings, Entra-only) ------------------------------

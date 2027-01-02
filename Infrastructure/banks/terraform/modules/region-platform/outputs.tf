@@ -43,23 +43,23 @@ output "key_vault_uri" {
   value = azurerm_key_vault.this.vault_uri
 }
 
-output "postgresql_server_id" {
-  value = azurerm_postgresql_flexible_server.this.id
+output "mssql_server_id" {
+  value = azurerm_mssql_server.this.id
 }
 
-output "postgresql_server_name" {
-  value = azurerm_postgresql_flexible_server.this.name
+output "mssql_server_name" {
+  value = azurerm_mssql_server.this.name
 }
 
-output "postgresql_server_fqdn" {
-  value = azurerm_postgresql_flexible_server.this.fqdn
+output "mssql_server_fqdn" {
+  value = azurerm_mssql_server.this.fqdn
 }
 
-output "postgresql_admin_login" {
-  value = azurerm_postgresql_flexible_server.this.administrator_login
+output "mssql_admin_login" {
+  value = azurerm_mssql_server.this.administrator_login
 }
 
-output "postgresql_admin_password_secret_id" {
+output "mssql_admin_password_secret_id" {
   value     = azurerm_key_vault_secret.pg_admin_password.id
   sensitive = true
 }

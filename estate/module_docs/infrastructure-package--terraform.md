@@ -1,17 +1,17 @@
 # terraform
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2027-01-02T08:10:41.759772+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00400 |
+| Module ID | KORE-MOD-00401 |
 | Kind | infrastructure-package |
 | Category | infrastructure |
 | Family | unclassified |
 | Path | `Infrastructure/terraform` |
-| Files / size | 17 / 97741 B |
+| Files / size | 17 / 102755 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/terraform`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00400` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00401` for the full
 evidence map backing every truth state above.

@@ -3,11 +3,11 @@ output "institution_id" {
 }
 
 output "pg_database_name" {
-  value = postgresql_database.bank.name
+  value = azurerm_mssql_database.bank.name
 }
 
 output "pg_role_name" {
-  value = postgresql_role.bank.name
+  value = mssql_login.bank.login_name
 }
 
 output "kv_key_id" {

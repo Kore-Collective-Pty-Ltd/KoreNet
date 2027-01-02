@@ -6,9 +6,9 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 3.110"
     }
-    postgresql = {
-      source  = "cyrilgdn/postgresql"
-      version = "~> 1.22"
+    mssql = {
+      source  = "PGurnig/mssql"
+      version = "~> 0.7"
     }
     random = {
       source  = "hashicorp/random"

@@ -58,9 +58,49 @@ ALLOWED_PREFIXES = (
     "Infrastructure/blockchain/slashing-protection/",
     "Infrastructure/banks/terraform/plans/",
     "OMEGAFINAL-LIBRARY/99_CONVERGENCE/azure-resource-inventory.json",
+    # mcp brain layer: live deployments consume POSTGRES_*/PG* env names as
+    # config keys; values were repointed to Azure SQL at cutover — renaming
+    # the keys would break the running fleet's config lookups.
+    "deploy/k8s/mcp-brain-layer.yaml",
+    # frozen generated/attestation artifacts (immutable evidence, same class
+    # as Receipts/ + config/certification/evidence/)
+    "KoreNet.Blockchain/artifacts/",
+    "KoreNet.Blockchain/artifacts_v2/",
+    "Quarantine/",
+    "evidence/",
+    "docs/mqsga/evidence-export-20261211/",
+    # fail-closed driver-prohibition assertions: they must name the retired
+    # drivers to assert absence (same class as KoreDb.cs)
+    "Dockerfile.fix",
+    "deploy/globalpipelines/Dockerfile",
+    "Tools/runbook-executor/src/productionSqlOnly.test.ts",
+    # commented-out COPY manifest of the executor image build — frozen
+    # provenance of what the image contains; editing falsifies the manifest
+    "Tools/runbook-executor/Dockerfile",
+    "Tools/runbook-executor/Dockerfile.merged",
     "kore_diagnostics_20261013_174119/",
     "kip/remediation/fix-infrastructure.sh",
     "tests/scripts/test_rb_sa_bank_edge_mssql_infra_001.py",
+    # migration-alignment tooling: names the retired patterns on the search side
+    # only, to replace them with Azure SQL endpoints.
+    "Scripts/Align-ManagedServicesConfig.ps1",
+    # compat shim: translates legacy psycopg2 paramstyles onto pyodbc — the
+    # docstrings must name the retired driver to document the accepted input.
+    "nostro-operations/nostro-services/common/_sql_env.py",
+    # estate audit report generator: emits an optional comparative Postgres
+    # dialect artifact alongside the canonical SQL; not a persistence target.
+    "Scripts/build_estate_audit_sql.py",
+    # mcp/postgres image name is the live deployment pin (renaming breaks the
+    # workload); its env reads AZURE_SQL_CONNECTION_STRING — same sanctioned
+    # compat class as deploy/k8s/mcp-brain-layer.yaml.
+    "deploy/staging/prod-ns-korenet-copilot.yaml",
+    # point-in-time deep-trace evidence generators: the narrated host is the
+    # pre-migration estate the evidence documents — rewriting falsifies the
+    # historical record (same class as frozen evidence).
+    "generate_deep_root_trace_2.5m_zar.py",
+    "generate_deep_root_trace_49m_ing_iban.py",
+    "generate_deep_root_trace_50k_zar.py",
+    "generate_deep_root_trace_50m_put_call_downstream.py",
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.

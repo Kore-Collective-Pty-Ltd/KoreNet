@@ -30,7 +30,7 @@ import sys
 import uuid
 
 from korenet_infrastructure.reconciliation.payments_convergence import (
-    AsyncpgPaymentStoreReader,
+    AsyncSqlPaymentStoreReader,
     DriftPublishError,
     publish_report,
     reconcile,
@@ -67,7 +67,7 @@ async def _collect(correlation_id: str):
 
     conn = await sql_connect(_connection_string())
     try:
-        reader = AsyncpgPaymentStoreReader(conn)
+        reader = AsyncSqlPaymentStoreReader(conn)
         await reader.load(correlation_id=correlation_id)
         return reconcile(reader), list(reader.quarantined)
     finally:

@@ -18,6 +18,11 @@ variable "bank" {
   })
 }
 
+variable "mssql_server_id" {
+  type        = string
+  description = "azurerm_mssql_server id for the regional Azure SQL server (KoreNetProd target)"
+}
+
 variable "key_vault_id" {
   description = "Resource id of the regional Key Vault (Premium / HSM)."
   type        = string
@@ -32,4 +37,11 @@ variable "tags" {
   description = "Common tags."
   type        = map(string)
   default     = {}
+}
+
+variable "mssql_host" { type = string }
+variable "mssql_admin_login" { type = string }
+variable "mssql_admin_password" {
+  type      = string
+  sensitive = true
 }

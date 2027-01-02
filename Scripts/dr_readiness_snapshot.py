@@ -1,7 +1,7 @@
 """Survey Azure DR evidence and publish a dr-readiness inventory snapshot.
 
 Collects real backup / replication / restore-drill evidence from ARM REST for
-the KoreNet estate (PostgreSQL flexible servers, SQL databases, Recovery
+the KoreNet estate (SQL databases, Recovery
 Services vaults, ACR geo-replication, Service Bus DR pairing, Key Vault
 posture) and publishes it as a ``dr-readiness`` collection payload to the
 intel-snapshot API consumed by omega20-dr-intelligence.
@@ -32,14 +32,13 @@ import os
 import re
 import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 ARM = "https://management.azure.com"
 API_VERSIONS = {
-    "pgflex": "2023-06-01-preview",
     "sql_servers": "2023-08-01",
     "sql_dbs": "2023-08-01",
     "sql_links": "2023-08-01",
@@ -208,9 +207,7 @@ def _drill_map(items: List[Dict[str, Any]]) -> Dict[str, str]:
             m = pat.match(n)
             if not m:
                 continue
-            parent = _KNOWN_DRILL_PARENTS.get(
-                m.group("parent"), m.group("parent")
-            )
+            parent = _KNOWN_DRILL_PARENTS.get(m.group("parent"), m.group("parent"))
             created = (it.get("systemData") or {}).get("createdAt")
             d = m.groupdict().get("d")
             if created:
@@ -235,41 +232,6 @@ def survey(subscription: str) -> Dict[str, Any]:
     resources: List[Dict[str, Any]] = []
     notes: List[str] = []
 
-    # --- PostgreSQL flexible servers -------------------------------------
-    pgs = arm.list(
-        f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"
-        f"/flexibleServers",
-        API_VERSIONS["pgflex"],
-    )
-    pg_drills = _drill_map(pgs)
-    for s in pgs:
-        if "_error" in s:
-            notes.append(f"pg list error: {s['_error']}")
-            continue
-        name = s["name"]
-        if _is_drill_artifact(name):
-            continue  # the drill artifact itself is not a protected resource
-        props = s.get("properties", {})
-        backup = props.get("backup", {})
-        rg = s["id"].split("/")[4]
-        loc = s.get("location", "")
-        geo = (backup.get("geoRedundantBackup") or "").lower() == "enabled"
-        retention = int(backup.get("backupRetentionDays") or 0)
-        tier = _tier(rg)
-        has_pitr = bool(backup.get("earliestRestoreDate"))
-        resources.append(
-            _res(
-                name=name,
-                tier=tier,
-                # Continuous PITR => recoverable state is current.
-                last_backup=now_iso if has_pitr else EPOCH,
-                freq_h=24,
-                replica=PAIRED_REGION.get(loc) if geo else None,
-                retention=retention,
-                drill=pg_drills.get(name),
-            )
-        )
-
     # --- Azure SQL servers + databases ------------------------------------
     sqls = arm.list(
         f"/subscriptions/{subscription}/providers/Microsoft.Sql/servers",
@@ -291,9 +253,7 @@ def survey(subscription: str) -> Dict[str, Any]:
                 continue
             props = db.get("properties", {})
             has_pitr = bool(props.get("earliestRestoreDate"))
-            links = arm.list(
-                f"{db['id']}/replicationLinks", API_VERSIONS["sql_links"]
-            )
+            links = arm.list(f"{db['id']}/replicationLinks", API_VERSIONS["sql_links"])
             replica = None
             for lk in links:
                 lp = lk.get("properties", {})
@@ -344,9 +304,7 @@ def survey(subscription: str) -> Dict[str, Any]:
             .get("standardTierStorageRedundancy", "")
         )
         vloc = v.get("location", "")
-        items = arm.list(
-            f"{vid}/backupProtectedItems", API_VERSIONS["rsv_items"]
-        )
+        items = arm.list(f"{vid}/backupProtectedItems", API_VERSIONS["rsv_items"])
         for it in items:
             if "_error" in it:
                 continue
@@ -358,11 +316,7 @@ def survey(subscription: str) -> Dict[str, Any]:
                     tier=_tier(rg),
                     last_backup=last_rp or EPOCH,
                     freq_h=24,
-                    replica=(
-                        PAIRED_REGION.get(vloc)
-                        if "Geo" in redundancy
-                        else None
-                    ),
+                    replica=(PAIRED_REGION.get(vloc) if "Geo" in redundancy else None),
                     retention=0,
                     drill=None,
                 )
@@ -403,8 +357,7 @@ def survey(subscription: str) -> Dict[str, Any]:
 
     # --- Service Bus namespaces (geo-DR requires Premium) ------------------
     sbs = arm.list(
-        f"/subscriptions/{subscription}/providers/Microsoft.ServiceBus"
-        f"/namespaces",
+        f"/subscriptions/{subscription}/providers/Microsoft.ServiceBus" f"/namespaces",
         API_VERSIONS["sb"],
     )
     for sb in sbs:
@@ -415,17 +368,13 @@ def survey(subscription: str) -> Dict[str, Any]:
         paired = False
         partner_region = None
         if premium:
-            drs = arm.list(
-                f"{sb['id']}/disasterRecoveryConfigs", API_VERSIONS["sb_dr"]
-            )
+            drs = arm.list(f"{sb['id']}/disasterRecoveryConfigs", API_VERSIONS["sb_dr"])
             for d in drs:
                 if "_error" in d:
                     continue
                 if (d.get("properties", {}).get("role") or "") == "Primary":
                     paired = True
-                    partner = d.get("properties", {}).get(
-                        "partnerNamespace", ""
-                    )
+                    partner = d.get("properties", {}).get("partnerNamespace", "")
                     partner_region = partner.split("/")[4] if partner else None
         resources.append(
             _res(
@@ -534,8 +483,9 @@ def main() -> None:
     ap.add_argument("--publish", action="store_true")
     ap.add_argument(
         "--base-url",
-        default=os.environ.get("DR_INVENTORY_API_BASE_URL",
-                               "https://api.korenet.cloud"),
+        default=os.environ.get(
+            "DR_INVENTORY_API_BASE_URL", "https://api.korenet.cloud"
+        ),
     )
     args = ap.parse_args()
 
@@ -545,7 +495,9 @@ def main() -> None:
 
         subscription = subprocess.run(
             ["az", "account", "show", "--query", "id", "-o", "tsv"],
-            capture_output=True, text=True, check=True,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
 
     inventory = survey(subscription)

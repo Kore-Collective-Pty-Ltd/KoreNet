@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y \
     python3 \
     python3-pip \
     redis-tools \
-    postgresql-client \
+    mssql-tools18 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python blockchain and bridge libraries
@@ -31,7 +31,7 @@ RUN pip3 install \
     redis==5.0.1 \
     asyncio==3.4.3 \
     aiohttp==3.9.1 \
-    psycopg2-binary==2.9.9
+    pytds==1.15.0
 
 # Create bridge user
 RUN useradd -r -m -s /bin/bash bridge

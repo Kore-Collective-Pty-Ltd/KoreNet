@@ -1,12 +1,12 @@
 # M1TokenDeployment.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-31T03:25:57.948436+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2027-01-02T08:10:41.759772+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00607 |
+| Module ID | KORE-MOD-00608 |
 | Kind | module |
 | Category | smart-contract-dlt |
 | Family | M-Architecture |
@@ -26,5 +26,5 @@ Implementation lives at `M1TokenDeployment.Module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00607` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00608` for the full
 evidence map backing every truth state above.

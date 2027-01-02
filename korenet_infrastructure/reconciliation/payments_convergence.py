@@ -161,8 +161,8 @@ class InvalidPaymentAmountError(ValueError):
 class PaymentStoreReader(Protocol):
     """Read-only source of payment records per store.
 
-    Implementations MUST perform read-only queries only. The asyncpg-backed adapter
-    lives in :class:`AsyncpgPaymentStoreReader`; tests use an in-memory fake.
+    Implementations MUST perform read-only queries only. The async-SQL adapter
+    lives in :class:`AsyncSqlPaymentStoreReader`; tests use an in-memory fake.
     """
 
     def records(self, store: Store) -> Sequence[PaymentRecord]: ...
@@ -355,7 +355,9 @@ def publish_report(
         try:
             publisher(event["topic"], event)
         except Exception as exc:  # noqa: BLE001 - re-raised, never suppressed
-            raise DriftPublishError(published=sent, total=len(events), cause=exc) from exc
+            raise DriftPublishError(
+                published=sent, total=len(events), cause=exc
+            ) from exc
 
     return events
 
@@ -666,9 +668,7 @@ def _compare_row(row: ShadowCrmRow, crm: CrmPaymentRecord) -> list[CrmDriftItem]
             CrmDriftItem(
                 uetr=row.uetr,
                 kind=CRM_AMOUNT_MISMATCH,
-                detail=(
-                    f"settlement={row.amount} != {LIVE_CRM_TABLE}={crm.amount}"
-                ),
+                detail=(f"settlement={row.amount} != {LIVE_CRM_TABLE}={crm.amount}"),
             )
         )
     elif (row.amount is None) != (crm.amount is None):
@@ -825,13 +825,15 @@ def publish_shadow_projection(
         try:
             publisher(event["topic"], event)
         except Exception as exc:  # noqa: BLE001 - re-raised, never suppressed
-            raise DriftPublishError(published=sent, total=len(events), cause=exc) from exc
+            raise DriftPublishError(
+                published=sent, total=len(events), cause=exc
+            ) from exc
 
     return events
 
 
 # --------------------------------------------------------------------------- #
-#  asyncpg-backed reader (READ-ONLY). Optional dependency; guarded import.     #
+#  Async SQL reader (READ-ONLY). Optional dependency; guarded import.     #
 # --------------------------------------------------------------------------- #
 
 _STORE_QUERIES: Mapping[Store, str] = {
@@ -860,15 +862,15 @@ _STORE_QUERIES: Mapping[Store, str] = {
 }
 
 
-class AsyncpgPaymentStoreReader:
-    """Read-only reader that materialises records from Postgres via asyncpg.
+class AsyncSqlPaymentStoreReader:
+    """Read-only reader that materialises records via the async SQL connection.
 
     Usage (caller owns the connection lifecycle):
         rows = await reader.load()   # runs the four read-only SELECTs
         report = reconcile(reader)
     """
 
-    def __init__(self, connection) -> None:  # connection: asyncpg.Connection
+    def __init__(self, connection) -> None:  # connection: async SQL connection
         self._conn = connection
         self._cache: dict[Store, list[PaymentRecord]] = {}
         self._quarantined: list[QuarantinedPaymentRecord] = []
@@ -933,7 +935,7 @@ class AsyncpgPaymentStoreReader:
         return tuple(self._quarantined)
 
 
-class AsyncpgCrmPaymentReader:
+class AsyncSqlCrmPaymentReader:
     """Read-only reader for live ``crm_payments`` in the separate korenet_crm database.
 
     The connection is owned by the caller and is expected to be opened against the
@@ -941,7 +943,7 @@ class AsyncpgCrmPaymentReader:
     as read-only before execution, so this reader cannot mutate the CRM island.
     """
 
-    def __init__(self, connection) -> None:  # connection: asyncpg.Connection
+    def __init__(self, connection) -> None:  # connection: async SQL connection
         self._conn = connection
         self._cache: list[CrmPaymentRecord] = []
         self._quarantined: list[QuarantinedPaymentRecord] = []

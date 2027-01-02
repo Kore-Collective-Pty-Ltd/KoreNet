@@ -86,10 +86,10 @@ def test_asyncpg_reader_quarantines_invalid_source_amount():
             ]
 
     from korenet_infrastructure.reconciliation.payments_convergence import (
-        AsyncpgPaymentStoreReader,
+        AsyncSqlPaymentStoreReader,
     )
 
-    reader = AsyncpgPaymentStoreReader(SourceConnection())
+    reader = AsyncSqlPaymentStoreReader(SourceConnection())
     asyncio.run(reader.load(correlation_id="cid", causation_id="cause"))
 
     assert all(reader.records(store) == [] for store in Store)
@@ -260,12 +260,17 @@ def test_runner_dry_run_signals_drift_via_exit_code(monkeypatch, capsys):
     from korenet_infrastructure.reconciliation import run_payments_convergence as runner
 
     u = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1111"
-    report = reconcile(FakeReader({Store.SETTLEMENT: [_rec(u, Store.SETTLEMENT, "3.00")]}))
+    report = reconcile(
+        FakeReader({Store.SETTLEMENT: [_rec(u, Store.SETTLEMENT, "3.00")]})
+    )
     monkeypatch.setattr(runner, "_collect", lambda cid: (report, []))
     monkeypatch.setattr(runner.asyncio, "run", lambda coro: coro)
 
     # A scheduler has to be able to alert on drift without parsing stdout.
-    assert runner.main(["--dry-run", "--correlation-id", "cid-run"]) == runner.EXIT_DRIFT_FOUND
+    assert (
+        runner.main(["--dry-run", "--correlation-id", "cid-run"])
+        == runner.EXIT_DRIFT_FOUND
+    )
     out = capsys.readouterr().out
     assert "PAYMENT_STORE_DRIFT" in out
     assert "cid-run" in out
