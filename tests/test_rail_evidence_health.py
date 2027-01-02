@@ -418,7 +418,10 @@ def test_standard_bank_technical_probe_uses_read_only_status_query() -> None:
     assert seen["token"] == "live-token"
 
 
-def test_fnb_technical_probe_uses_read_only_transfer_query() -> None:
+def test_fnb_technical_probe_uses_read_only_transfer_query(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FNB_RAIL_EVIDENCE_STATUS_PATH", "/transfers/{probe_id}")
     connector = FNBConnector()
     connector._client_id = "client-id"
     connector._client_secret = "secret"
@@ -442,6 +445,123 @@ def test_fnb_technical_probe_uses_read_only_transfer_query() -> None:
     assert result["acknowledgementId"] == "fnb-ack-1"
     assert "/transfers/RHP-" in seen["url"]
     assert seen["token"] == "live-token"
+
+
+def test_fnb_technical_probe_refuses_unconfigured_route_and_missing_ack(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    connector = FNBConnector()
+    monkeypatch.delenv("FNB_RAIL_EVIDENCE_STATUS_PATH", raising=False)
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("network must not be touched without a reviewed binding")
+
+    connector._http_get = unexpected
+    with pytest.raises(ConnectionError, match="not configured"):
+        connector.technical_probe(access_token="fixture-token")
+    monkeypatch.setenv("FNB_RAIL_EVIDENCE_STATUS_PATH", "/transfers/{probe_id}")
+    connector._http_get = lambda *args, **kwargs: {
+        "status_code": 404,
+        "ok": False,
+        "body": {"status": "NOT_FOUND"},
+    }
+    with pytest.raises(ConnectionError, match="external acknowledgement"):
+        connector.technical_probe(access_token="fixture-token")
+    with pytest.raises(PermissionError, match="authenticated FNB token"):
+        connector.technical_probe(access_token="SOVEREIGN_OVERRIDE")
+
+
+def test_rail_evidence_store_refuses_missing_production_sql(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from korenet_infrastructure.persistence import rail_evidence_store
+
+    monkeypatch.setattr(
+        rail_evidence_store, "resolve_sql_connection_string", lambda: ""
+    )
+    monkeypatch.delenv("AZURE_SQL_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("KORENET_PRODUCTION", "1")
+    with pytest.raises(
+        RuntimeError, match="production rail evidence requires Azure SQL"
+    ):
+        rail_evidence_store.RailEvidenceSqlStore()
+
+
+def test_rail_evidence_sql_adapter_only_reads_and_inserts_metrics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+    from types import SimpleNamespace
+
+    from korenet_infrastructure.persistence import rail_evidence_store
+
+    monkeypatch.setitem(sys.modules, "pyodbc", SimpleNamespace())
+    monkeypatch.setattr(
+        rail_evidence_store,
+        "resolve_sql_connection_string",
+        lambda: "Server=tcp:test.database.windows.net,1433;Database=KoreNetProd;Encrypt=yes",
+    )
+    queries = []
+
+    class Cursor:
+        description = [
+            (key,)
+            for key in ("metric_id", "metric_type", "value", "recorded_at", "data")
+        ]
+
+        def execute(self, query, params):
+            queries.append((query, params))
+
+        def fetchall(self):
+            return [
+                (
+                    "fixture",
+                    "rail_health_evidence",
+                    1,
+                    "date",
+                    '{"evidence":{"bankBic":"TESTXX99"}}',
+                )
+            ]
+
+    class Conn:
+        def cursor(self):
+            return Cursor()
+
+        def commit(self):
+            pass
+
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    def connect(raw):
+        assert "Database=KoreNetProd" in raw
+        return Conn()
+
+    monkeypatch.setattr(rail_evidence_store, "pyodbc_connect", connect)
+    store = rail_evidence_store.RailEvidenceSqlStore()
+    assert store.backend == "azure_sql"
+    assert store.save_monitoring_metric(
+        {"metric_type": "rail_health_evidence", "value": 1}
+    )
+    assert (
+        store.get_monitoring_metrics("rail_health_evidence", 5)[0]["data"]["evidence"][
+            "bankBic"
+        ]
+        == "TESTXX99"
+    )
+    assert [query.split()[0] for query, _ in queries] == ["INSERT", "SELECT"]
+    assert all("[monitoring].[monitoring_metrics]" in query for query, _ in queries)
+
+    def unavailable(_):
+        raise ConnectionError("fixture DB unavailable")
+
+    monkeypatch.setattr(rail_evidence_store, "pyodbc_connect", unavailable)
+    with pytest.raises(ConnectionError, match="fixture DB unavailable"):
+        store.get_monitoring_metrics()
+    assert store.backend == "azure_sql"
 
 
 class FakeDispatcher:
